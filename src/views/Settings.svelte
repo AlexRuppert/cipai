@@ -1,0 +1,228 @@
+<script lang="ts">
+  import Card from '@/components/Card.svelte'
+  import CharacterDisplay from '@/components/CharacterDisplay.svelte'
+  import {
+    characterDisplayOptions,
+    llmApiKey,
+    persistAppSettings,
+  } from '@/stores/app'
+  import {
+    Database,
+    Eye,
+    EyeOff,
+    KeyRound,
+    Languages,
+    Palette,
+    Save,
+    ShieldCheck,
+    Sparkles,
+    Trash2,
+  } from '@lucide/svelte'
+
+  let apiKeyInput = $state(llmApiKey.value)
+  let revealApiKey = $state(false)
+  let storagePersisted = $state<boolean | null>(null)
+
+  async function updateDisplayOption(
+    key: 'showPinyin' | 'showToneMarks' | 'colorizeCharacters',
+    value: boolean,
+  ) {
+    characterDisplayOptions.value = {
+      ...characterDisplayOptions.value,
+      [key]: value,
+    }
+
+    await persistAppSettings()
+  }
+
+  async function saveApiKey() {
+    llmApiKey.value = apiKeyInput.trim()
+    await persistAppSettings()
+  }
+
+  async function clearApiKey() {
+    apiKeyInput = ''
+    llmApiKey.value = ''
+    await persistAppSettings()
+  }
+
+  async function refreshStoragePersistenceState() {
+    storagePersisted = await navigator.storage.persisted()
+  }
+
+  $effect.pre(() => {
+    refreshStoragePersistenceState()
+  })
+</script>
+
+<section class="mx-auto w-full max-w-4xl p-4 sm:p-6 lg:p-8">
+  <Card border class="p-5">
+    <div class="relative flex items-start justify-between gap-3">
+      <div>
+        <p
+          class="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.2em] text-primary-500"
+        >
+          <Sparkles class="size-4" />
+          Preferences
+        </p>
+        <h2 class="mt-2 text-2xl font-semibold tracking-tight">Settings</h2>
+        <p class="mt-1 text-sm text-surface-600-400">
+          Personalize character rendering and secure your AI dictionary access.
+        </p>
+      </div>
+    </div>
+
+    <div class="mt-6 grid gap-4 lg:grid-cols-2">
+      <article class="card preset-filled-surface-100-900 rounded-xl p-4">
+        <header class="mb-3 flex items-center gap-2">
+          <Palette class="size-5 text-primary-500" />
+          <h3 class="font-medium">Character Display</h3>
+        </header>
+
+        <div class="space-y-3">
+          <label
+            class="flex items-center justify-between gap-2 rounded-lg border border-surface-300-700 p-3"
+          >
+            <span class="inline-flex items-center gap-2 text-sm">
+              <Languages class="size-4" /> Show pinyin
+            </span>
+            <input
+              class="checkbox"
+              type="checkbox"
+              checked={characterDisplayOptions.value.showPinyin}
+              onchange={(event) =>
+                updateDisplayOption(
+                  'showPinyin',
+                  (event.currentTarget as HTMLInputElement).checked,
+                )}
+            />
+          </label>
+
+          <label
+            class="flex items-center justify-between gap-2 rounded-lg border border-surface-300-700 p-3"
+          >
+            <span class="inline-flex items-center gap-2 text-sm">
+              <ShieldCheck class="size-4" /> Show tone marks
+            </span>
+            <input
+              class="checkbox"
+              type="checkbox"
+              checked={characterDisplayOptions.value.showToneMarks}
+              onchange={(event) =>
+                updateDisplayOption(
+                  'showToneMarks',
+                  (event.currentTarget as HTMLInputElement).checked,
+                )}
+            />
+          </label>
+
+          <label
+            class="flex items-center justify-between gap-2 rounded-lg border border-surface-300-700 p-3"
+          >
+            <span class="inline-flex items-center gap-2 text-sm">
+              <Palette class="size-4" /> Colorize characters
+            </span>
+            <input
+              class="checkbox"
+              type="checkbox"
+              checked={characterDisplayOptions.value.colorizeCharacters}
+              onchange={(event) =>
+                updateDisplayOption(
+                  'colorizeCharacters',
+                  (event.currentTarget as HTMLInputElement).checked,
+                )}
+            />
+          </label>
+        </div>
+
+        <div
+          class="mt-4 rounded-lg border border-dashed border-surface-400-600 p-3"
+        >
+          <p class="mb-2 text-xs uppercase tracking-[0.15em] text-surface-500">
+            Preview
+          </p>
+          <CharacterDisplay
+            char="好"
+            pinyinToneNumbers="hao3"
+            viewOptions={{
+              showPinyin: characterDisplayOptions.value.showPinyin,
+              showToneMarks: characterDisplayOptions.value.showToneMarks,
+              showColor: characterDisplayOptions.value.colorizeCharacters,
+            }}
+          />
+        </div>
+      </article>
+
+      <article class="card preset-filled-surface-100-900 rounded-xl p-4">
+        <header class="mb-3 flex items-center gap-2">
+          <KeyRound class="size-5 text-primary-500" />
+          <h3 class="font-medium">AI API Key</h3>
+        </header>
+
+        <p class="mb-3 text-sm text-surface-600-400">
+          Used for AI dictionary lookup calls in browser sessions.
+        </p>
+
+        <div class="flex gap-2">
+          <input
+            class="input"
+            type={revealApiKey ? 'text' : 'password'}
+            placeholder="Paste DeepSeek-compatible API key"
+            value={apiKeyInput}
+            oninput={(event) =>
+              (apiKeyInput = (event.currentTarget as HTMLInputElement).value)}
+            onblur={saveApiKey}
+          />
+          <button
+            class="btn-icon hover:preset-tonal"
+            type="button"
+            title={revealApiKey ? 'Hide API key' : 'Reveal API key'}
+            aria-label={revealApiKey ? 'Hide API key' : 'Reveal API key'}
+            onclick={() => (revealApiKey = !revealApiKey)}
+          >
+            {#if revealApiKey}
+              <EyeOff class="size-4" />
+            {:else}
+              <Eye class="size-4" />
+            {/if}
+          </button>
+        </div>
+
+        <div class="mt-3 flex flex-wrap gap-2">
+          <button
+            class="btn preset-filled-primary"
+            type="button"
+            onclick={saveApiKey}
+          >
+            <Save class="mr-1 size-4" /> Save key
+          </button>
+          <button class="btn preset-tonal" type="button" onclick={clearApiKey}>
+            <Trash2 class="mr-1 size-4" /> Clear key
+          </button>
+        </div>
+
+        <div class="mt-4 rounded-lg border border-surface-300-700 p-3">
+          <div class="flex items-center justify-between gap-2">
+            <p class="inline-flex items-center gap-2 text-sm">
+              <Database class="size-4" /> Persistent browser storage
+            </p>
+            <span
+              class={[
+                'badge whitespace-nowrap',
+                storagePersisted
+                  ? 'preset-filled-success'
+                  : 'preset-filled-warning',
+              ]}
+            >
+              {#if storagePersisted}
+                Enabled
+              {:else}
+                Not enabled
+              {/if}
+            </span>
+          </div>
+        </div>
+      </article>
+    </div>
+  </Card>
+</section>

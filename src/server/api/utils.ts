@@ -1,0 +1,29 @@
+import { t, type Static } from 'elysia'
+
+export function optionalizeKeys<T extends Record<string, any>>(schema: T) {
+  const optionalizedSchema: Record<string, any> = {}
+  for (const key in schema) {
+    optionalizedSchema[key] = t.Optional(schema[key])
+  }
+  return optionalizedSchema as T
+}
+
+export const idColumn = t.Object({
+  id: t.Number(),
+})
+const DEFAULT_PAGE = 1
+const DEFAULT_LIMIT = 1000
+const MAX_LIMIT = 1000
+export const paginationQuery = t.Object({
+  page: t.Optional(t.Numeric({ minimum: 1, default: DEFAULT_PAGE })),
+  limit: t.Optional(
+    t.Numeric({ minimum: 1, maximum: MAX_LIMIT, default: DEFAULT_LIMIT }),
+  ),
+})
+
+export const getPaginationQueryValues = (
+  query: Static<typeof paginationQuery>,
+) => ({
+  limit: query?.limit ?? DEFAULT_LIMIT,
+  offset: ((query?.page ?? DEFAULT_PAGE) - 1) * (query?.limit ?? DEFAULT_LIMIT),
+})

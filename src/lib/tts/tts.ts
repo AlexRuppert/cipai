@@ -1,0 +1,60 @@
+import { singleCharPinyinToCharMap } from './tts-tonemap'
+
+const preferredVoiceNameSubstrings = ['Microsoft 晓晓 Online', 'Tingting']
+let voicesLoaded = false
+let selectedVoice: SpeechSynthesisVoice | null = null
+function pickVoice(lang: string): SpeechSynthesisVoice | null {
+  if (voicesLoaded) {
+    return selectedVoice
+  }
+  const voices = window.speechSynthesis.getVoices()
+  const filteredVoices = voices.filter((voice) => voice.lang === lang)
+  if (filteredVoices.length > 0) {
+    voicesLoaded = true
+  }
+  let voice = filteredVoices[0] ?? null
+
+  const findResult =
+    preferredVoiceNameSubstrings
+      .map(
+        (preferredSubstring) =>
+          filteredVoices.find((candidateVoice) =>
+            candidateVoice.name.includes(preferredSubstring),
+          ) ?? null,
+      )
+      .find((candidateVoice) => candidateVoice !== null) ?? null
+
+  if (findResult) {
+    voice = findResult
+  }
+  selectedVoice = voice
+  return voice
+}
+const LANG = 'zh-CN'
+setTimeout(() => {
+  pickVoice(LANG)
+}, 1000) // Delay to allow voices to load
+
+export function readAloud(text: string, pinyinToneNumbers?: string | null) {
+  if (!('speechSynthesis' in window)) {
+    console.warn('Text-to-speech is not supported in this browser.')
+    return
+  }
+  let voice = pickVoice(LANG)
+
+  const synth = window.speechSynthesis
+
+  if (text.length === 1 && pinyinToneNumbers) {
+    text = singleCharPinyinToCharMap[pinyinToneNumbers] ?? text
+  }
+  const utterance = new SpeechSynthesisUtterance(text)
+
+  if (voice) {
+    utterance.voice = voice
+  }
+
+  utterance.rate = 1
+  utterance.lang = LANG
+  synth.cancel() // Cancel any ongoing speech
+  synth.speak(utterance)
+}

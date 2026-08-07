@@ -1,0 +1,49 @@
+import { normalizePinyin } from './pinyin'
+
+export interface BaseDictionaryEntry {
+  type: 'character' | 'word' | 'phrase'
+  key: string
+  definitions: string[]
+}
+export function normalizeHanzi(chars: string): string {
+  return chars.replace(/[\p{P}\p{S}]/gu, '')
+}
+export function getKey(
+  charText: string,
+  pinyinToneNumbersText: string,
+): string {
+  pinyinToneNumbersText = normalizePinyin(pinyinToneNumbersText)
+  charText = normalizeHanzi(charText)
+  return `${charText}-${pinyinToneNumbersText}`
+}
+
+export class MeasureWordParser {
+  static extractSimplified(str: string): string[] {
+    const matches = str.match(/\|([^\[\]]*?)\[/g)
+    if (!matches) return []
+    return matches.map((m) => m.replace(/\|/, '').replace(/\[$/, ''))
+  }
+
+  static extractFirstSimplified(str: string): string | null {
+    const results = this.extractSimplified(str)
+    return results.length > 0 ? results[0] : null
+  }
+
+  static extractAllWithPinyin(
+    str: string,
+  ): Array<{ simplified: string; traditional: string; pinyin: string }> {
+    // More complex: extracts both traditional and simplified
+    const results = []
+    const pattern = /([^\|,]*?)\|([^\[\]]*?)\[([^\]]*)\]/g
+    let match
+
+    while ((match = pattern.exec(str)) !== null) {
+      results.push({
+        traditional: match[1].trim(),
+        simplified: match[2],
+        pinyin: match[3],
+      })
+    }
+    return results
+  }
+}

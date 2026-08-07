@@ -1,0 +1,52 @@
+import { toToneMarks, toToneNumbers } from 'pinyin-tone-tool'
+
+export function convertPinyinToToneNumbers(
+  pinyin: string | null,
+): string | null {
+  if (!pinyin) return null
+  return toToneNumbers(pinyin)
+}
+
+export function convertPinyinToToneMarks(
+  pinyinToneNumbers: string | null,
+): string | null {
+  if (!pinyinToneNumbers) return null
+
+  return toToneMarks(pinyinToneNumbers)
+}
+
+const IS_HANZI_REGEX = /\p{Script=Han}/u
+export function tokenizeChinese(
+  textCharacters: string,
+  pinyinToneNumbers: string,
+) {
+  const tokens = []
+
+  let pinyinList = pinyinToneNumbers.match(/[a-züv]+[1-5]/gi)
+  let pinyinIndex = 0
+  for (let i = 0; i < textCharacters.length; i++) {
+    const char = textCharacters[i]
+    const isHanzi = IS_HANZI_REGEX.test(char)
+    let pinyinToneNumbers = null
+    if (isHanzi && pinyinList && pinyinIndex < pinyinList.length) {
+      pinyinToneNumbers = pinyinList[pinyinIndex]
+      pinyinIndex++
+    }
+
+    tokens.push({
+      char,
+      pinyinToneNumbers,
+    })
+  }
+
+  return tokens
+}
+
+export function normalizePinyin(pinyin: string): string {
+  return pinyin
+    .toLowerCase()
+    .replaceAll(/(u:)|(ü)/g, 'v')
+    .replaceAll(/([a-züv])[\s.!?]/g, '$15')
+    .replaceAll(/([a-züv])$/g, '$15')
+    .replaceAll(/[^a-z0-9v1-5]/g, '')
+}

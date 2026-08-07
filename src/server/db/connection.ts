@@ -1,0 +1,15 @@
+import config from '@/../drizzle.config'
+import { logger } from '@/server/db/logger'
+import { Database, constants } from 'bun:sqlite'
+import { drizzle } from 'drizzle-orm/bun-sqlite'
+import { relations } from './relations'
+
+const sqlite = new Database(config.dbCredentials.url, { create: true })
+sqlite.run('PRAGMA journal_mode = WAL;')
+sqlite.fileControl(constants.SQLITE_FCNTL_PERSIST_WAL, 0)
+
+export const db = drizzle({ client: sqlite, logger, relations })
+export const closeDb = () => sqlite.close()
+export const rawDb = sqlite
+
+export default db
