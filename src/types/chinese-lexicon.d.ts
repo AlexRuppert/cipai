@@ -1,7 +1,7 @@
 declare module 'chinese-lexicon' {
   export function getEntries(query: string): DictionaryEntry[]
-  export function search(query: string, limit?: number = 100): DictionaryEntry[]
-
+  export function search(query: string, limit?: number): DictionaryEntry[]
+  export const allEntries: DictionaryEntry[]
   export interface DictionaryEntry {
     simp: string
     trad: string

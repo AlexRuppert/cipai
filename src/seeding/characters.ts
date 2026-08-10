@@ -1,0 +1,56 @@
+import { getKey } from '@/lib/dictionary/dictionary'
+import { normalizePinyin } from '@/lib/dictionary/pinyin'
+import type { CharactersPostInput } from '@/server/api/dictionary/characters/characters.schema'
+import { CharactersService } from '@/server/api/dictionary/characters/characters.service'
+import type { DictionaryEntry } from 'chinese-lexicon'
+import { allEntries } from 'chinese-lexicon'
+
+function mergeDuplicates(
+  entries: CharactersPostInput[],
+): CharactersPostInput[] {
+  const seen: Record<string, CharactersPostInput> = {}
+  for (const entry of entries) {
+    const key = getKey(entry.char, entry.pinyin)
+    if (seen[key]) {
+      // merge definitions
+      seen[key].definitions = Array.from(
+        new Set([...seen[key].definitions, ...entry.definitions]),
+      )
+    } else {
+      seen[key] = entry
+    }
+  }
+  return Object.values(seen)
+}
+
+export function createCharacter(entry: DictionaryEntry): CharactersPostInput {
+  const pinyin = normalizePinyin(entry.pinyinTones ?? entry.pinyin)
+  return {
+    char: entry.simp,
+    trad: entry.trad,
+    pinyin: pinyin,
+    hsk: entry.statistics.hskLevel,
+    rank: entry.statistics.movieCharRank,
+    components:
+      entry.simpEtymology?.components.map((c) => {
+        const pinyin = normalizePinyin(c.pinyin)
+
+        return {
+          type: c.type,
+          char: c.char,
+          notes: c.notes,
+          definition: c.definition,
+          pinyin: pinyin,
+        }
+      }) ?? [],
+    definitions: entry.definitions,
+  }
+}
+
+export async function createAllCharacters() {
+  const merged = mergeDuplicates(
+    allEntries.filter((entry) => entry.simp.length === 1).map(createCharacter),
+  )
+  const inserted = await CharactersService.addCharacters(merged)
+  return inserted
+}

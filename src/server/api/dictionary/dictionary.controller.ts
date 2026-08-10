@@ -1,6 +1,7 @@
 import { Elysia, t } from 'elysia'
 import { DictionaryService } from './dictionary.service'
 export const dictionaryController = new Elysia({ prefix: '/dictionary' })
+
   .get(
     '/characters',
     async ({ query }) => DictionaryService.lookupCharacters(query.q),

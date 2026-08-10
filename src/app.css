@@ -8,3 +8,55 @@
 html {
   @apply scrollbar-gutter-stable;
 }
+
+[data-theme='rosepine'] {
+  --color-error-50: oklch(79.24% 0.12 29.97deg);
+  --color-error-100: oklch(72.28% 0.13 27.67deg);
+  --color-error-200: oklch(65.3% 0.14 26.95deg);
+  --color-error-300: oklch(58.35% 0.14 25.62deg);
+  --color-error-400: oklch(51.5% 0.15 25.85deg);
+  --color-error-500: oklch(45.02% 0.16 26.08deg);
+  --color-error-600: oklch(40.52% 0.14 26.25deg);
+  --color-error-700: oklch(35.91% 0.13 26.47deg);
+  --color-error-800: oklch(31.45% 0.11 26.64deg);
+  --color-error-900: oklch(26.5% 0.1 27.09deg);
+  --color-error-950: oklch(20.91% 0.09 29.23deg);
+  --color-error-contrast-dark: var(--color-error-950);
+  --color-error-contrast-light: var(--white);
+  --color-error-contrast-50: var(--color-error-contrast-dark);
+  --color-error-contrast-100: var(--color-error-contrast-dark);
+  --color-error-contrast-200: var(--color-error-contrast-dark);
+  --color-error-contrast-300: var(--color-error-contrast-dark);
+  --color-error-contrast-400: var(--color-error-contrast-light);
+  --color-error-contrast-500: var(--color-error-contrast-light);
+  --color-error-contrast-600: var(--color-error-contrast-light);
+  --color-error-contrast-700: var(--color-error-contrast-light);
+  --color-error-contrast-800: var(--color-error-contrast-light);
+  --color-error-contrast-900: var(--color-error-contrast-light);
+  --color-error-contrast-950: var(--color-error-contrast-light);
+
+  --color-success-50: oklch(98.47% 0.02 196.72deg);
+  --color-success-100: oklch(94.73% 0.04 173.6deg);
+  --color-success-200: oklch(91% 0.07 165.41deg);
+  --color-success-300: oklch(87.72% 0.1 161.15deg);
+  --color-success-400: oklch(84.3% 0.12 158.2deg);
+  --color-success-500: oklch(81.13% 0.15 155.96deg);
+  --color-success-600: oklch(74.04% 0.14 155.29deg);
+  --color-success-700: oklch(66.53% 0.14 154.77deg);
+  --color-success-800: oklch(59.14% 0.13 153.26deg);
+  --color-success-900: oklch(51.34% 0.13 151.97deg);
+  --color-success-950: oklch(43.67% 0.12 149.86deg);
+  --color-success-contrast-dark: var(--color-success-950);
+  --color-success-contrast-light: var(--color-success-50);
+  --color-success-contrast-50: var(--color-success-contrast-dark);
+  --color-success-contrast-100: var(--color-success-contrast-dark);
+  --color-success-contrast-200: var(--color-success-contrast-dark);
+  --color-success-contrast-300: var(--color-success-contrast-dark);
+  --color-success-contrast-400: var(--color-success-contrast-dark);
+  --color-success-contrast-500: var(--color-success-contrast-dark);
+  --color-success-contrast-600: var(--color-success-contrast-dark);
+  --color-success-contrast-700: var(--color-success-contrast-dark);
+  --color-success-contrast-800: var(--color-success-contrast-light);
+  --color-success-contrast-900: var(--color-success-contrast-light);
+  --color-success-contrast-950: var(--color-success-contrast-light);
+}

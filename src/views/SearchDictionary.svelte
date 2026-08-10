@@ -17,6 +17,8 @@
   import { BookSearch, Bot, Search } from '@lucide/svelte'
   import { SegmentedControl } from '@skeletonlabs/skeleton-svelte'
   import { isEmpty, throttle } from 'radashi'
+  import { cubicIn } from 'svelte/easing'
+  import { fly } from 'svelte/transition'
   interface Props extends CustomElement {}
   let { class: className, ...rest }: Props = $props()
 
@@ -180,12 +182,20 @@
       >
     </div>
   </div>
-  <div class="flex flex-col gap-2 p-2">
+  <div class="flex flex-col gap-2 p-2 relative">
     {#if isSearching}
-      <Spinner class="place-self-center" sizeClass="size-20"></Spinner>
+      <Spinner class="place-self-center absolute" sizeClass="size-20"></Spinner>
     {/if}
-    {#each searchResults as result}
-      <div class="card preset-tonal rounded-lg overflow-hidden">
+    {#each searchResults as result, index}
+      <div
+        in:fly={{
+          x: 200,
+          duration: 200,
+          delay: Math.min(index * 20, 300),
+          easing: cubicIn,
+        }}
+        class="card preset-tonal rounded-lg overflow-hidden"
+      >
         {#if result.type === 'character'}
           <CharacterCard character={result as Character} />
         {:else if result.type === 'word'}

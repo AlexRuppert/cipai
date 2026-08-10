@@ -1,3 +1,4 @@
+import { toaster } from '@/components/Toaster.svelte'
 import type { Character } from '@/lib/dictionary/character'
 import type { App } from '@/server'
 import { treaty } from '@elysia/eden'
@@ -5,39 +6,53 @@ import type { Word } from './dictionary/word'
 
 const client = treaty<App>(window.location.origin)
 
+function errorHandler<T>(
+  defaultValue: T,
+  data: any,
+  error?: { status: number; value?: any } | null,
+): T {
+  if (error) {
+    let title = 'Error'
+    let description = `Error ${error.status}: ${error.value || 'Unknown error'}`
+    toaster.error({
+      title,
+      description,
+    })
+    return defaultValue
+  }
+  if (data === undefined || data === null) {
+    return defaultValue
+  }
+  return data
+}
+
 export class DictionaryApi {
   static async getCharacters(query: string[]): Promise<Character[]> {
-    const { data, error } = await client.api.dictionary.characters.get({
+    let { data, error } = await client.api.dictionary.characters.get({
       query: {
         q: query,
       },
     })
-    if (error) {
-      throw new Error('' + error.value)
-    }
+    data = errorHandler([], data, error)
     return data
   }
 
   static async getWords(query: string[]): Promise<Word[]> {
-    const { data, error } = await client.api.dictionary.words.get({
+    let { data, error } = await client.api.dictionary.words.get({
       query: {
         q: query,
       },
     })
-    if (error) {
-      throw new Error('' + error.value)
-    }
+    data = errorHandler([], data, error)
     return data
   }
   static async search(query: string): Promise<(Character | Word)[]> {
-    const { data, error } = await client.api.dictionary.search.get({
+    let { data, error } = await client.api.dictionary.search.get({
       query: {
         q: query,
       },
     })
-    if (error) {
-      throw new Error('' + error.value)
-    }
+    data = errorHandler([], data, error)
     return data
   }
 }

@@ -6,7 +6,10 @@ export interface BaseDictionaryEntry {
   definitions: string[]
 }
 export function normalizeHanzi(chars: string): string {
-  return chars.replace(/[\p{P}\p{S}]/gu, '')
+  return chars.replace(
+    /[^\p{Script_Extensions=Han}\u2E80-\u2EFF\u2F00-\u2FD5\u3300-\u33FF]/gu,
+    '',
+  )
 }
 export function getKey(
   charText: string,

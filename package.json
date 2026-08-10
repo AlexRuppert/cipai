@@ -14,9 +14,10 @@
     "test:server": "bun test",
     "auth:setup": "bunx --bun auth@latest generate --output=./generated",
     "migration:push": "bunx --bun drizzle-kit push",
-    "migration:create": "bunx --bun drizzle-kit generate",
+    "migration:generate": "bunx --bun drizzle-kit generate",
     "migration:drop": "bunx --bun drizzle-kit drop",
-    "migration:run": "bunx --bun drizzle-kit migrate",
+    "migration:migrate": "bunx --bun drizzle-kit migrate",
+    "migration:pull": "bunx --bun drizzle-kit pull",
     "migration:snapshots": "bunx --bun drizzle-kit up"
   },
   "devDependencies": {
@@ -35,7 +36,9 @@
     "vite-tsconfig-paths": "^6.1.1"
   },
   "dependencies": {
+    "@elysia/cors": "^1.4.2",
     "@elysia/eden": "^1.4.10",
+    "@elysia/static": "^1.4.11",
     "@logtape/elysia": "^2.2.4",
     "@logtape/file": "^2.2.4",
     "@lucide/svelte": "^1.25.0",

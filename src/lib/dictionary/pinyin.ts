@@ -42,7 +42,8 @@ export function tokenizeChinese(
   return tokens
 }
 
-export function normalizePinyin(pinyin: string): string {
+export function normalizePinyin(pinyin: string | undefined): string {
+  pinyin = convertPinyinToToneNumbers(pinyin ?? 'xx') ?? 'xx'
   return pinyin
     .toLowerCase()
     .replaceAll(/(u:)|(ü)/g, 'v')

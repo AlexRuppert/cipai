@@ -1,12 +1,14 @@
 <script lang="ts">
-  import { Menu, Search, Settings2 } from '@lucide/svelte'
+  import { LogIn, Search, Settings2 } from '@lucide/svelte'
 
   import { AppBar } from '@skeletonlabs/skeleton-svelte'
 
   import { toaster } from '@/components/Toaster.svelte'
+  import Login from '@/views/Login.svelte'
   import SearchDictionary from '@/views/SearchDictionary.svelte'
   import Settings from '@/views/Settings.svelte'
   import { Toast } from '@skeletonlabs/skeleton-svelte'
+  import { title } from 'radashi'
   import type { Snippet } from 'svelte'
   interface Props {
     children?: Snippet
@@ -14,7 +16,7 @@
 
   const props: Props = $props()
 
-  const viewModes = ['search', 'settings'] as const
+  const viewModes = ['search', 'settings', 'login'] as const
   type ViewMode = (typeof viewModes)[number]
 
   let activeView = $state<ViewMode>('search')
@@ -24,15 +26,10 @@
   <!-- Header -->
   <header>
     <AppBar>
-      <AppBar.Toolbar class="grid-cols-[auto_1fr_auto]">
-        <AppBar.Lead>
-          <button type="button" class="btn-icon btn-icon-lg hover:preset-tonal"
-            ><Menu /></button
-          >
-        </AppBar.Lead>
+      <AppBar.Toolbar class="grid-cols-[auto_auto]">
         <AppBar.Headline>
           <p class="text-2xl text-center">
-            {activeView === 'search' ? '词牌' : 'Settings'}
+            {title(activeView)} Mode
           </p>
         </AppBar.Headline>
         <AppBar.Trail>
@@ -54,6 +51,15 @@
             onclick={() => (activeView = 'settings')}
             ><Settings2 class="size-6" /></button
           >
+          <button
+            type="button"
+            class={[
+              'btn-icon hover:preset-tonal',
+              activeView === 'login' && 'preset-tonal-primary',
+            ]}
+            onclick={() => (activeView = 'login')}
+            ><LogIn class="size-6" /></button
+          >
         </AppBar.Trail>
       </AppBar.Toolbar>
     </AppBar>
@@ -62,8 +68,10 @@
   <main>
     {#if activeView === viewModes[0]}
       <SearchDictionary />
-    {:else}
+    {:else if activeView === viewModes[1]}
       <Settings />
+    {:else}
+      <Login onSuccess={() => (activeView = 'search')} />
     {/if}
   </main>
   <!-- Footer

@@ -1,6 +1,5 @@
 <script lang="ts">
   import type { CustomElement } from '@/lib/svelte.svelte'
-  import { fade } from 'svelte/transition'
   interface Props extends CustomElement {
     sizeClass?: string
   }
@@ -8,7 +7,6 @@
 </script>
 
 <div
-  transition:fade={{ duration: 200 }}
   role="status "
   class={['flex items-center justify-center', sizeClass, className]}
   {...rest}
