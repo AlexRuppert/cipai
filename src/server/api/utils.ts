@@ -1,4 +1,5 @@
 import { t, type Static } from 'elysia'
+import { cluster, parallel } from 'radashi'
 
 export function optionalizeKeys<T extends Record<string, any>>(schema: T) {
   const optionalizedSchema: Record<string, any> = {}
@@ -27,3 +28,19 @@ export const getPaginationQueryValues = (
   limit: query?.limit ?? DEFAULT_LIMIT,
   offset: ((query?.page ?? DEFAULT_PAGE) - 1) * (query?.limit ?? DEFAULT_LIMIT),
 })
+
+export async function doInChunks<T, R>(
+  items: T[],
+  chunkSize: number,
+  parallelism: number,
+  fn: (chunk: T[]) => Promise<R>,
+): Promise<R[]> {
+  const chunkedItemList = cluster(items, chunkSize)
+
+  const chunkedResult = await parallel(
+    parallelism,
+    chunkedItemList,
+    async (chunk) => await fn(chunk),
+  )
+  return chunkedResult
+}

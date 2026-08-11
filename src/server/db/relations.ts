@@ -20,4 +20,10 @@ export const relations = defineRelations(schema, (r) => ({
       ),
     }),
   },
+  phrases: {
+    segments: r.many.phrases({
+      from: r.phrases.id.through(r.phrasesToSegments.phraseId),
+      to: r.phrases.id.through(r.phrasesToSegments.segmentId),
+    }),
+  },
 }))

@@ -19,7 +19,11 @@ try {
 } catch (error) {}
 */
 
+import { createAllPhrases } from '@/seeding/phrases'
 import { CharactersService } from '@/server/api/dictionary/characters/characters.service'
+import { PhrasesService } from '@/server/api/dictionary/phrases/phrases.service'
+
+//import { CharactersService } from '@/server/api/dictionary/characters/characters.service'
 
 //import { createAllCharacters } from '@/seeding/characters'
 
@@ -40,8 +44,18 @@ console.log(components.length)
 console.log(unique(components.map((c) => c.key)).length)
 await Bun.write('result.temp.json', JSON.stringify(result, null, 2))*/
 //console.log(await createAllCharacters())
-console.time('addCharacters')
+/*console.time('addCharacters')
+const results = await CharactersService.getCharacters(['tan2'])
+console.log(results)
+console.log(results.length)
+console.timeEnd('addCharacters')*/
 
-console.log(await CharactersService.getCharacters(['罙-tan4', '嶰-xie4']))
-console.timeEnd('addCharacters')
+console.time('addPhrases')
+/*await PhrasesService.clearPhrases()
+await createAllPhrases()*/
+//console.log(await PhrasesService.getPhrases(['哀叹-ai1tan4']))
+
+console.log(await CharactersService.getCharacters(['mei']))
+console.timeEnd('addPhrases')
+
 console.log('Done')

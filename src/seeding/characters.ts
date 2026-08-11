@@ -4,18 +4,24 @@ import type { CharactersPostInput } from '@/server/api/dictionary/characters/cha
 import { CharactersService } from '@/server/api/dictionary/characters/characters.service'
 import type { DictionaryEntry } from 'chinese-lexicon'
 import { allEntries } from 'chinese-lexicon'
+import { unique } from 'radashi'
 
-function mergeDuplicates(
-  entries: CharactersPostInput[],
-): CharactersPostInput[] {
-  const seen: Record<string, CharactersPostInput> = {}
+function mergeDuplicates(entries: DictionaryEntry[]): DictionaryEntry[] {
+  const seen: Record<string, DictionaryEntry> = {}
   for (const entry of entries) {
-    const key = getKey(entry.char, entry.pinyin)
+    const key = getKey(entry.simp, entry.pinyinTones ?? entry.pinyin)
     if (seen[key]) {
       // merge definitions
-      seen[key].definitions = Array.from(
-        new Set([...seen[key].definitions, ...entry.definitions]),
+      seen[key].definitions = unique([
+        ...seen[key].definitions,
+        ...entry.definitions,
+      ])
+
+      if (
+        !seen[key].simpEtymology?.components &&
+        entry.simpEtymology?.components
       )
+        seen[key].simpEtymology.components = entry.simpEtymology.components
     } else {
       seen[key] = entry
     }
@@ -49,8 +55,9 @@ export function createCharacter(entry: DictionaryEntry): CharactersPostInput {
 
 export async function createAllCharacters() {
   const merged = mergeDuplicates(
-    allEntries.filter((entry) => entry.simp.length === 1).map(createCharacter),
-  )
+    allEntries.filter((entry) => entry.simp.length === 1),
+  ).map(createCharacter)
+
   const inserted = await CharactersService.addCharacters(merged)
   return inserted
 }

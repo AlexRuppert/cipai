@@ -1,4 +1,8 @@
-import { toToneMarks, toToneNumbers } from 'pinyin-tone-tool'
+import {
+  toToneMarks,
+  toToneNumbers,
+  stripTonesAndLowercase,
+} from 'pinyin-tone-tool'
 
 export function convertPinyinToToneNumbers(
   pinyin: string | null,
@@ -13,6 +17,11 @@ export function convertPinyinToToneMarks(
   if (!pinyinToneNumbers) return null
 
   return toToneMarks(pinyinToneNumbers)
+}
+
+export function removePinyinToneMarks(pinyin: string | null): string | null {
+  if (!pinyin) return null
+  return normalizePinyin(pinyin).replaceAll(/\d+/g, '')
 }
 
 const IS_HANZI_REGEX = /\p{Script=Han}/u

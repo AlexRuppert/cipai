@@ -1,7 +1,7 @@
 import { normalizePinyin } from '@/lib/dictionary/pinyin'
 import db from '@/server/db/connection'
-import { eq, inArray } from 'drizzle-orm/sqlite-core/expressions'
-import { unique, group } from 'radashi'
+import { eq, inArray, or, and } from 'drizzle-orm/sqlite-core/expressions'
+import { unique, group, fork } from 'radashi'
 import type {
   CharacterComponentInsert,
   CharacterInsert,
@@ -15,8 +15,9 @@ import {
   characterToCharacterComponents,
   type CharacterComponentType,
 } from '@/server/db/schema'
-import { sql } from 'drizzle-orm'
+import { like, sql } from 'drizzle-orm'
 import { cluster, parallel } from 'radashi'
+import { normalizeHanzi } from '@/lib/dictionary/dictionary'
 
 export abstract class CharactersService {
   static getKey(char: string, pinyin: string) {
@@ -34,8 +35,6 @@ export abstract class CharactersService {
         const characterToComponentLinks: {
           characterKey: string
           componentKey: string
-          characterId: number
-          componentId: number
           type: CharacterComponentType
         }[] = []
 
@@ -65,8 +64,6 @@ export abstract class CharactersService {
               characterKey: characterKey,
               componentKey: componentKey,
               type: c.type,
-              characterId: 0, // Placeholder, will be resolved in the database
-              componentId: 0, // Placeholder, will be resolved in the database
             })
           })
         })
@@ -104,11 +101,52 @@ export abstract class CharactersService {
     )
     return chunkedResult.reduce((acc, count) => acc + count, 0)
   }
-  static async getCharacters(keys: string[]): Promise<CharactersGetResult[]> {
-    const dbResults = await db
+  static async getCharacters(
+    queryItems: string[],
+  ): Promise<CharactersGetResult[]> {
+    if (queryItems.length === 0) return []
+
+    queryItems = unique(queryItems)
+      .map((item) => item.trim())
+      .filter((item) => item.length > 0)
+
+    let dbResults = []
+    function isKey(item: string) {
+      return item.includes('-')
+    }
+    function isHanzi(item: string) {
+      return !isKey(item) && normalizeHanzi(item) === item
+    }
+    function isPinyin(item: string) {
+      return !isKey(item) && !isHanzi(item)
+    }
+
+    function isTonelessPinyin(item: string) {
+      return isPinyin(item) && !/\d/.test(item)
+    }
+    let keys = queryItems.filter(isKey)
+    let justHanzi = queryItems.filter(isHanzi)
+    let justPinyin = queryItems.filter(isPinyin)
+    let tonelessPinyin = queryItems.filter(isTonelessPinyin)
+
+    const conditions = [
+      keys.length > 0 ? inArray(characters.key, keys) : undefined,
+      justHanzi.length > 0 ? inArray(characters.char, justHanzi) : undefined,
+      justPinyin.length > 0
+        ? inArray(characters.pinyin, justPinyin)
+        : undefined,
+      ...tonelessPinyin.map((term) =>
+        and(
+          like(characters.pinyin, `${term}%`),
+          sql`length(${characters.pinyin}) = ${term.length + 1}`,
+        ),
+      ),
+    ]
+
+    dbResults = await db
       .select()
       .from(characters)
-      .where(inArray(characters.key, keys))
+      .where(or(...conditions))
       .leftJoin(
         characterToCharacterComponents,
         eq(characters.id, characterToCharacterComponents.characterId),
@@ -117,31 +155,28 @@ export abstract class CharactersService {
         characterComponents,
         eq(characterComponents.id, characterToCharacterComponents.componentId),
       )
+      .orderBy(characters.hsk, characters.rank)
 
     const grouped = group(dbResults, (row) => row.characters.key)
 
-    const result: CharactersGetResult[] = []
-
-    for (const [key, rows] of Object.entries(grouped)) {
-      const characterRow = rows![0]
-
-      let validRows =
+    const result: CharactersGetResult[] = Object.values(grouped).map((rows) => {
+      const characters = rows![0].characters
+      let componentRows =
         rows?.filter(
           (row) =>
             row.character_to_character_components !== null &&
             row.character_components !== null,
         ) ?? []
+      const components = componentRows.map((row) => ({
+        ...row.character_components!,
+        type: row.character_to_character_components!.type,
+      }))
+      return {
+        ...characters,
+        components,
+      }
+    })
 
-      result.push({
-        ...characterRow.characters,
-        components: validRows!
-          .map((row) => ({
-            ...row.character_components!,
-            type: row.character_to_character_components!.type,
-          }))
-          .filter(Boolean),
-      })
-    }
     return result
   }
   static async clearCharacters() {

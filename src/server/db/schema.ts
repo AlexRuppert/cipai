@@ -1,5 +1,6 @@
 import {
   customType,
+  index,
   integer,
   primaryKey,
   snakeCase,
@@ -26,6 +27,10 @@ export const tags = snakeCase.table('tags', {
   name: text().notNull().unique(),
   color: text().notNull().default('#000000'),
 })
+
+/***
+ * Characters
+ */
 export const characters = snakeCase.table(
   'characters',
   {
@@ -38,7 +43,11 @@ export const characters = snakeCase.table(
     rank: integer().notNull(),
     definitions: text({ mode: 'json' }).$type<string[]>().notNull(),
   },
-  (table) => [uniqueIndex('characters_key_idx').on(table.key)],
+  (table) => [
+    uniqueIndex('characters_key_idx').on(table.key),
+    index('characters_char_idx').on(table.char),
+    index('characters_pinyin_idx').on(table.pinyin),
+  ],
 )
 
 export const CharacterComponentTypeEnum = [
@@ -64,7 +73,7 @@ export const characterToCharacterComponents = snakeCase.table(
   },
   (table) => [
     primaryKey({
-      name: 'custom_name',
+      name: 'character_to_character_components_pk',
       columns: [table.characterId, table.componentId],
     }),
   ],
@@ -81,4 +90,74 @@ export const characterComponents = snakeCase.table(
     definition: text().notNull(),
   },
   (table) => [uniqueIndex('character_components_key_idx').on(table.key)],
+)
+
+/***
+ * Phrases
+ */
+export const PhrasesTypeEnum = ['phrase', 'word'] as const
+export type PhrasesType = (typeof PhrasesTypeEnum)[number]
+
+export const SegmentsTypeEnum = [
+  'noun',
+  'verb',
+  'adjective',
+  'adverb',
+  'pronoun',
+  'preposition',
+  'conjunction',
+  'particle',
+  'measure word',
+  'interjection',
+  'numeral',
+  'idiom',
+  'phrase',
+  'unknown',
+] as const
+export type SegmentsType = (typeof SegmentsTypeEnum)[number]
+
+export const phrases = snakeCase.table(
+  'phrases',
+  {
+    id: integer().primaryKey({ autoIncrement: true }),
+    type: text({ enum: PhrasesTypeEnum }).notNull().default('word'),
+    key: text().notNull(),
+    charText: text().notNull(),
+    pinyinText: text().notNull(),
+    pinyinTextNoTones: text().notNull(),
+    hsk: integer().notNull().default(0),
+    rank: integer().notNull().default(0),
+    definitions: text({ mode: 'json' }).$type<string[]>().notNull().default([]),
+    measureWord: text(),
+    exampleCharText: text(),
+    examplePinyinText: text(),
+    exampleTranslation: text(),
+  },
+  (table) => [
+    uniqueIndex('phrases_key_idx').on(table.key),
+    index('phrases_char_text_idx').on(table.charText),
+    index('phrases_pinyin_text_idx').on(table.pinyinText),
+    index('phrases_pinyin_text_no_tones_idx').on(table.pinyinTextNoTones),
+  ],
+)
+
+export const phrasesToSegments = snakeCase.table(
+  'phrases_to_segments',
+  {
+    phraseId: integer()
+      .notNull()
+      .references(() => phrases.id),
+    segmentId: integer()
+      .notNull()
+      .references(() => phrases.id),
+
+    order: integer().notNull(),
+    type: text({ enum: SegmentsTypeEnum }).notNull().default('unknown'),
+  },
+  (table) => [
+    primaryKey({
+      name: 'phrases_to_segments_pk',
+      columns: [table.phraseId, table.segmentId, table.order],
+    }),
+  ],
 )
