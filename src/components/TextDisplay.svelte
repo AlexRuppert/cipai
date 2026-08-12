@@ -1,67 +1,62 @@
 <script lang="ts">
-  import type { Character } from '@/lib/dictionary/character'
   import { getKey } from '@/lib/dictionary/dictionary'
   import { tokenizeChinese } from '@/lib/dictionary/pinyin'
   import type { CustomElement } from '@/lib/svelte.svelte'
   import { Popover, Portal } from '@skeletonlabs/skeleton-svelte'
 
-  import { DictionaryApi } from '@/lib/api'
+  import { LocalDictionaryApi } from '@/lib/api/dictionary'
   import { type CharacterViewOptions } from '@/lib/dictionary/character'
   import CharacterCard from './CharacterCard.svelte'
   import CharacterDisplay from './CharacterDisplay.svelte'
+  import type { CharactersGetResult } from '@/server/api/dictionary/characters/characters.schema'
   interface Props extends CustomElement {
     charText: string
-    pinyinToneNumbersText: string
+    pinyinText: string
     characterViewOptions?: CharacterViewOptions
   }
   let {
     charText,
-    pinyinToneNumbersText,
+    pinyinText,
     class: className,
     characterViewOptions,
     ...rest
   }: Props = $props()
-  let textTokens = $derived.by(() =>
-    tokenizeChinese(charText, pinyinToneNumbersText),
-  )
+  let textTokens = $derived.by(() => tokenizeChinese(charText, pinyinText))
 
-  const loadedCharacters = $state<Record<string, Array<Character | undefined>>>(
-    {},
-  )
-  async function loadPopoverContent(char: string, pinyinToneNumbers: string) {
-    const key = getKey(char, pinyinToneNumbers)
+  const loadedCharacters = $state<
+    Record<string, Array<CharactersGetResult | undefined>>
+  >({})
+  async function loadPopoverContent(char: string, pinyin: string) {
+    const key = getKey(char, pinyin)
     if (loadedCharacters[key]) {
       return
     }
 
-    const characters = await DictionaryApi.getCharacters([char])
-    let matches = [
-      characters.find((c) => c.key === getKey(char, pinyinToneNumbers)),
-    ]
+    const characters = await LocalDictionaryApi.getCharacters([char])
+    let matches = [characters.find((c) => c.key === getKey(char, pinyin))]
 
     if (!matches[0] && characters.length > 0) {
       matches = characters
     }
     loadedCharacters[key] = matches.filter(
       (c) => c !== undefined,
-    ) as Array<Character>
+    ) as Array<CharactersGetResult>
   }
-  //$inspect(charText, usedCharacters)
+  //$inspect(charText)
 </script>
 
 <div class={[className]}>
-  {#each textTokens as { char, pinyinToneNumbers }, index}
-    {@const characters =
-      loadedCharacters[getKey(char, pinyinToneNumbers ?? '')]}
+  {#each textTokens as { char, pinyin }, index}
+    {@const characters = loadedCharacters[getKey(char, pinyin ?? '')]}
     <Popover
       onOpenChange={async () => {
-        loadPopoverContent(char, pinyinToneNumbers ?? '')
+        loadPopoverContent(char, pinyin ?? '')
       }}
     >
       <Popover.Trigger
         ><CharacterDisplay
           {char}
-          {pinyinToneNumbers}
+          {pinyin}
           viewOptions={characterViewOptions}
         /></Popover.Trigger
       >

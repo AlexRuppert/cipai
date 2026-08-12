@@ -6,7 +6,7 @@
 
   interface Props extends CustomElement {
     char: string
-    pinyinToneNumbers?: string | null
+    pinyin?: string | null
     viewOptions?: CharacterViewOptions
   }
 
@@ -14,7 +14,7 @@
 
   let {
     char,
-    pinyinToneNumbers,
+    pinyin,
     class: className,
     viewOptions = {
       showPinyin: false,
@@ -25,19 +25,19 @@
     ...rest
   }: Props = $props()
 
-  let pinyin = $derived.by(() =>
-    convertPinyinToToneMarks(pinyinToneNumbers ?? ''),
+  let pinyinToneMarks = $derived.by(() =>
+    convertPinyinToToneMarks(pinyin ?? ''),
   )
 
   let toneNumber: 1 | 2 | 3 | 4 | 5 = $derived.by(() => {
     try {
-      return +(pinyinToneNumbers?.slice(-1) ?? 5) as 1 | 2 | 3 | 4 | 5
+      return +(pinyin?.slice(-1) ?? 5) as 1 | 2 | 3 | 4 | 5
     } catch (e) {
       return 5 // Default to neutral tone if there's an error
     }
   })
   let colorClass = $derived.by(() => {
-    if (!viewOptions.showColor || !pinyinToneNumbers) {
+    if (!viewOptions.showColor || !pinyin) {
       return ''
     }
 
@@ -67,18 +67,13 @@
         {/if}
       </div>
     {/if}
-    <div
-      class={[
-        'px-[0.07em] [text-shadow:0px_0px_2px_#000000] mb-[.1em]',
-        { 'px-[0.2em]': viewOptions.showPinyin },
-      ]}
-    >
+    <div class={['[text-shadow:0px_0px_2px_#000000] mb-[.1em]']}>
       {char}
     </div>
   </div>
   {#if viewOptions.showPinyin}
     <div class="text-lg leading-[.5em] font-light pb-2">
-      {pinyin ?? ''}
+      {pinyinToneMarks ?? ''}
     </div>
   {/if}
 </div>

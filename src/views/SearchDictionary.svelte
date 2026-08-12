@@ -1,12 +1,17 @@
 <script lang="ts">
+  import {
+    search,
+    SearchModeArray,
+    type SearchMode,
+  } from '@/views/searchDictionary'
   import llmData from '@/../data/mock/llmdict.json'
   import CharacterCard from '@/components/CharacterCard.svelte'
   import PhraseCard from '@/components/PhraseCard.svelte'
   import Spinner from '@/components/Spinner.svelte'
   import WordCard from '@/components/WordCard.svelte'
-  import { DictionaryApi } from '@/lib/api'
-  import type { Character } from '@/lib/dictionary/character'
+  import { LocalDictionaryApi } from '@/lib/api/dictionary'
   import type { BaseDictionaryEntry } from '@/lib/dictionary/dictionary'
+  import type { PhrasesGetResult } from '@/server/api/dictionary/phrases/phrases.schema'
   import { createPhraseFromLlm, type Phrase } from '@/lib/dictionary/phrase'
   import { createWordFromLlm, type Word } from '@/lib/dictionary/word'
   import {
@@ -30,31 +35,7 @@
     isSearching = true
     clearSearchResults()
 
-    if (searchMode === SearchModeArray[1]) {
-      // AI search mode
-
-      const lookupResult = await lookupDictionary([searchQuery])
-      if (!lookupResult?.[0]?.entries) {
-        console.error(
-          'Error parsing LLM dictionary lookup result:',
-          lookupResult,
-        )
-        isSearching = false
-      }
-      const llmResults = lookupResult?.[0]?.entries ?? []
-
-      searchResults = llmResults.map((entry) => {
-        if (entry.pos === 'phrase') {
-          return createPhraseFromLlm(entry as unknown as LlmDictionaryEntry)
-        } else {
-          return createWordFromLlm(entry as unknown as LlmDictionaryEntry)
-        }
-      })
-    } else if (searchMode === SearchModeArray[0]) {
-      // Dictionary search mode
-      const wordsResults = await DictionaryApi.search(searchQuery)
-      searchResults = wordsResults
-    }
+    searchResults = await search(searchQuery, searchMode)
     isSearching = false
   }
   const throttledSearch = throttle(
@@ -62,21 +43,20 @@
     performSearch,
   )
 
-  let searchResults = $state<BaseDictionaryEntry[]>([])
+  let searchResults = $state<PhrasesGetResult[]>([])
   let searchQuery = $state<string>('')
 
   function handleSearchSelection({ charText }: { charText: string }) {
     searchQuery = charText
   }
-  const SearchModeArray = ['dict', 'ai'] as const
-  type SearchMode = (typeof SearchModeArray)[number]
+
   let searchMode = $state<SearchMode>(SearchModeArray[0])
   let isSearching = $state<boolean>(false)
   function clearSearchResults() {
     searchResults = []
   }
   $effect(() => {
-    let llmResults = llmData.flatMap(
+    /*let llmResults = llmData.flatMap(
       (entry) => entry.entries as LlmDictionaryEntry[],
     )
 
@@ -88,9 +68,10 @@
           return createWordFromLlm(entry as unknown as LlmDictionaryEntry)
         }
       })
-      .filter(Boolean) as BaseDictionaryEntry[]
+      .filter(Boolean) as BaseDictionaryEntry[]*/
   })
-
+  searchQuery = '没'
+  performSearch()
   const commonPropsWordsPhrases = {
     copyMenuOptions: [
       {
@@ -155,17 +136,14 @@
       <div
         class={[
           'p-0.5 w-full max-w-md',
-          searchMode === SearchModeArray[1] &&
+          searchMode === 'ai' &&
             'max-w-md bg-linear-120  from-violet-600 via-violet-600 to-pink-500 rounded-full',
         ]}
       >
         <input
-          class={[
-            'input ring-1  ',
-            searchMode === SearchModeArray[1] && 'ring-transparent ',
-          ]}
+          class={['input ring-1', searchMode === 'ai' && 'ring-transparent ']}
           type="search"
-          placeholder={`Search ${searchMode === SearchModeArray[0] ? 'dictionary' : 'AI'}...`}
+          placeholder={`Search ${searchMode === 'dict' ? 'dictionary' : 'AI'}...`}
           bind:value={searchQuery}
           onkeypress={(e) => {
             if (e.key === 'Enter') {
@@ -186,23 +164,17 @@
     {#if isSearching}
       <Spinner class="place-self-center absolute" sizeClass="size-20"></Spinner>
     {/if}
+    {#if searchResults.length > 0 && !isSearching}
+      <p class="text-center text-sm opacity-50">
+        {searchResults.length} result{searchResults.length > 1 ? 's' : ''} found
+      </p>
+    {/if}
     {#each searchResults as result, index}
-      <div
-        in:fly={{
-          x: 200,
-          duration: 200,
-          delay: Math.min(index * 20, 300),
-          easing: cubicIn,
-        }}
-        class="card preset-tonal rounded-lg overflow-hidden"
-      >
-        {#if result.type === 'character'}
-          <CharacterCard character={result as Character} />
-        {:else if result.type === 'word'}
-          <WordCard word={result as Word} {...commonPropsWordsPhrases} />
-        {:else if result.type === 'phrase'}
-          <PhraseCard phrase={result as Phrase} {...commonPropsWordsPhrases} />
-        {/if}
+      <div class="card preset-tonal rounded-lg overflow-hidden">
+        <PhraseCard
+          phrase={result as PhrasesGetResult}
+          {...commonPropsWordsPhrases}
+        />
       </div>
     {/each}
     <!-- Display search results here -->

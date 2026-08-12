@@ -19,10 +19,12 @@ try {
 } catch (error) {}
 */
 
+import { createAllCharacters } from '@/seeding/characters'
 import { createAllPhrases } from '@/seeding/phrases'
 import { CharactersService } from '@/server/api/dictionary/characters/characters.service'
 import { PhrasesService } from '@/server/api/dictionary/phrases/phrases.service'
 
+import { allEntries } from 'chinese-lexicon'
 //import { CharactersService } from '@/server/api/dictionary/characters/characters.service'
 
 //import { createAllCharacters } from '@/seeding/characters'
@@ -50,12 +52,17 @@ console.log(results)
 console.log(results.length)
 console.timeEnd('addCharacters')*/
 
+const all = allEntries
+let result = all.filter((entry) => entry.simp === '呒')
+await Bun.write('result.temp.json', JSON.stringify(result, null, 2))
 console.time('addPhrases')
-/*await PhrasesService.clearPhrases()
-await createAllPhrases()*/
-//console.log(await PhrasesService.getPhrases(['哀叹-ai1tan4']))
+await PhrasesService.clearPhrases()
+await createAllPhrases()
+//await CharactersService.clearCharacters()
+//await createAllCharacters()
+//console.log(await PhrasesService.searchPhrases('red panda'))
 
-console.log(await CharactersService.getCharacters(['mei']))
+//console.log(await CharactersService.getCharacters(['meng4']))
 console.timeEnd('addPhrases')
 
 console.log('Done')

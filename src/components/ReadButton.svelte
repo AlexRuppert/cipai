@@ -5,16 +5,16 @@
 
   interface Props extends CustomElement {
     charText: string
-    pinyinToneNumbersText: string
+    pinyinText: string
   }
-  let { charText, pinyinToneNumbersText, class: className }: Props = $props()
+  let { charText, pinyinText, class: className }: Props = $props()
 </script>
 
 <button
   type="button"
   class={['btn p-2', className]}
   onclick={() => {
-    readAloud(charText, pinyinToneNumbersText)
+    readAloud(charText, pinyinText)
   }}
 >
   <Speech class="size-[1em]" />

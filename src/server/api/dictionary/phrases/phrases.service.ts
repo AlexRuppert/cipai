@@ -1,4 +1,8 @@
-import { normalizePinyin, removePinyinToneMarks } from '@/lib/dictionary/pinyin'
+import {
+  isPinyin,
+  normalizePinyin,
+  removePinyinToneMarks,
+} from '@/lib/dictionary/pinyin'
 import db from '@/server/db/connection'
 import { eq, inArray, or, and } from 'drizzle-orm/sqlite-core/expressions'
 import { unique, group, fork, omit } from 'radashi'
@@ -9,6 +13,7 @@ import type {
   PhraseSelect,
   PhrasesGetResultFlat,
   SegmentsGetResult,
+  PhrasesToSegmentsInsert,
 } from './phrases.schema'
 
 import {
@@ -20,8 +25,9 @@ import {
 } from '@/server/db/schema'
 import { like, sql } from 'drizzle-orm'
 import { cluster, parallel } from 'radashi'
-import { normalizeHanzi } from '@/lib/dictionary/dictionary'
+import { containsHanzi, normalizeHanzi } from '@/lib/dictionary/dictionary'
 import { doInChunks } from '../../utils'
+import { unfoldJunction } from '@/server/db/utils'
 
 export abstract class PhrasesService {
   static getKey(charText: string, pinyinText: string) {
@@ -97,9 +103,7 @@ export abstract class PhrasesService {
     return result
   }
 
-  static mapExampleToPhrase(
-    phrase: PhraseSelect & { segments: SegmentsGetResult[] },
-  ): PhrasesGetResult {
+  private static mapExample(phrase: PhraseSelect): PhrasesGetResultFlat {
     const filteredPhrase = omit(phrase, [
       'exampleCharText',
       'examplePinyinText',
@@ -121,6 +125,27 @@ export abstract class PhrasesService {
       },
     }
   }
+  private static mapPhrase(
+    phrase: PhraseSelect & {
+      phrasesToSegments: (PhrasesToSegmentsInsert & {
+        phrases: PhraseSelect | null
+      })[]
+    },
+  ): PhrasesGetResult {
+    const result = unfoldJunction(
+      phrase,
+      'phrasesToSegments',
+      'phrases',
+      'segments',
+      ['phraseId', 'segmentId'],
+      PhrasesService.mapExample,
+    )
+
+    return {
+      ...PhrasesService.mapExample(result),
+      segments: result.segments,
+    }
+  }
   static async getPhrases(queryItems: string[]): Promise<PhrasesGetResult[]> {
     if (queryItems.length === 0) return []
 
@@ -134,14 +159,71 @@ export abstract class PhrasesService {
           key: { in: queryItems.map((item) => item) },
         },
         with: {
-          segments: true,
+          phrasesToSegments: {
+            with: {
+              phrases: true,
+            },
+          },
         },
       })
-    ).map(this.mapExampleToPhrase)
+    ).map((phrase) => PhrasesService.mapPhrase(phrase))
 
     return result
   }
 
+  static rerankPhrases(phraseList: PhrasesGetResult[], query: string) {}
+  static async searchPhrases(
+    query: string,
+    limit: number = 10,
+  ): Promise<PhrasesGetResult[]> {
+    const buildSearch = {
+      isHanzi: containsHanzi(query),
+      isPinyin: isPinyin(query),
+    }
+
+    const result = (
+      await db.query.phrases.findMany({
+        where: {
+          OR: [
+            {
+              charText: buildSearch.isHanzi
+                ? { like: `%${query}%` }
+                : undefined,
+            },
+            {
+              pinyinText:
+                !buildSearch.isHanzi && buildSearch.isPinyin
+                  ? { like: `%${query}%` }
+                  : undefined,
+            },
+            {
+              pinyinTextNoTones: !buildSearch.isHanzi
+                ? { like: `%${query}%` }
+                : undefined,
+            },
+            {
+              definitions: !buildSearch.isHanzi
+                ? { like: `%${query}%` }
+                : undefined,
+            },
+          ],
+        },
+        with: {
+          phrasesToSegments: {
+            with: {
+              phrases: true,
+            },
+          },
+        },
+        orderBy: {
+          rank: 'asc',
+          hsk: 'asc',
+        },
+        limit: 500,
+      })
+    ).map((phrase) => PhrasesService.mapPhrase(phrase))
+    return result
+  }
   static async clearPhrases() {
     await db.delete(phrasesToSegments).execute()
     await db.delete(phrases).execute()

@@ -12,10 +12,12 @@ function mergeDuplicates(entries: DictionaryEntry[]): DictionaryEntry[] {
     const key = getKey(entry.simp, entry.pinyinTones ?? entry.pinyin)
     if (seen[key]) {
       // merge definitions
-      seen[key].definitions = unique([
-        ...seen[key].definitions,
-        ...entry.definitions,
-      ])
+
+      const newDefinitions =
+        entry.boost > seen[key].boost
+          ? [...entry.definitions, ...seen[key].definitions]
+          : [...seen[key].definitions, ...entry.definitions]
+      seen[key].definitions = unique(newDefinitions)
     } else {
       seen[key] = entry
     }
@@ -35,7 +37,8 @@ export function createPhrase(entry: DictionaryEntry): PhrasesPostInput {
     charText: entry.simp,
     pinyinText: pinyin,
     hsk: entry.statistics.hskLevel,
-    rank: entry.statistics.movieCharRank,
+    rank: entry.statistics.bookCharRank || entry.statistics.bookWordRank,
+    measureWord: potentialMeasureWords?.[0],
     definitions: entry.definitions,
   }
 }

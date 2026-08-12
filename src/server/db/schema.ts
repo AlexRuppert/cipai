@@ -39,8 +39,8 @@ export const characters = snakeCase.table(
     char: text().notNull(),
     trad: text().notNull(),
     pinyin: text().notNull(),
-    hsk: integer().notNull(),
-    rank: integer().notNull(),
+    hsk: integer().notNull().default(999999),
+    rank: integer().notNull().default(999999),
     definitions: text({ mode: 'json' }).$type<string[]>().notNull(),
   },
   (table) => [
@@ -125,8 +125,8 @@ export const phrases = snakeCase.table(
     charText: text().notNull(),
     pinyinText: text().notNull(),
     pinyinTextNoTones: text().notNull(),
-    hsk: integer().notNull().default(0),
-    rank: integer().notNull().default(0),
+    hsk: integer().notNull().default(999999),
+    rank: integer().notNull().default(999999),
     definitions: text({ mode: 'json' }).$type<string[]>().notNull().default([]),
     measureWord: text(),
     exampleCharText: text(),
@@ -152,7 +152,7 @@ export const phrasesToSegments = snakeCase.table(
       .references(() => phrases.id),
 
     order: integer().notNull(),
-    type: text({ enum: SegmentsTypeEnum }).notNull().default('unknown'),
+    pos: text({ enum: SegmentsTypeEnum }).notNull().default('unknown'),
   },
   (table) => [
     primaryKey({

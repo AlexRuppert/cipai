@@ -1,4 +1,9 @@
-import { phrases, PhrasesTypeEnum, SegmentsTypeEnum } from '@/server/db/schema'
+import {
+  phrases,
+  phrasesToSegments,
+  PhrasesTypeEnum,
+  SegmentsTypeEnum,
+} from '@/server/db/schema'
 import { createInsertSchema, createSelectSchema } from 'drizzle-typebox'
 import { t, type Static } from 'elysia'
 
@@ -6,6 +11,11 @@ export type PhraseInsert = Static<typeof phraseInsert>
 const phraseInsert = createInsertSchema(phrases, {})
 export type PhraseSelect = Static<typeof phraseSelect>
 const phraseSelect = createSelectSchema(phrases, {})
+
+export type PhrasesToSegmentsInsert = Static<typeof phrasesToSegmentsInsert>
+const phrasesToSegmentsInsert = createInsertSchema(phrasesToSegments, {
+  pos: t.UnionEnum(SegmentsTypeEnum),
+})
 
 const commonRemovedProperties = [
   'id',

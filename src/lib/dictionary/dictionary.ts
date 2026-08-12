@@ -5,11 +5,15 @@ export interface BaseDictionaryEntry {
   key: string
   definitions: string[]
 }
-export function normalizeHanzi(chars: string): string {
-  return chars.replace(
-    /[^\p{Script_Extensions=Han}\u2E80-\u2EFF\u2F00-\u2FD5\u3300-\u33FF]/gu,
-    '',
+const HANZI_REGEX =
+  /[^\p{Script_Extensions=Han}\u2E80-\u2EFF\u2F00-\u2FD5\u3300-\u33FF]/gu
+export function containsHanzi(text: string): boolean {
+  return /[\p{Script_Extensions=Han}\u2E80-\u2EFF\u2F00-\u2FD5\u3300-\u33FF]/gu.test(
+    text,
   )
+}
+export function normalizeHanzi(chars: string): string {
+  return chars.replace(HANZI_REGEX, '')
 }
 export function getKey(
   charText: string,

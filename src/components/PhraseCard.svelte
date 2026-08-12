@@ -1,7 +1,6 @@
 <script lang="ts">
-  import type { Phrase } from '@/lib/dictionary/phrase'
   import type { CustomElement } from '@/lib/svelte.svelte'
-
+  import type { PhrasesGetResult } from '@/server/api/dictionary/phrases/phrases.schema'
   import Card from './Card.svelte'
   import type {
     CopyMenuOption,
@@ -15,7 +14,7 @@
   } from './InfoCard.svelte'
   import WordCard from './WordCard.svelte'
   interface Props extends CustomElement {
-    phrase: Phrase
+    phrase: PhrasesGetResult
     copyMenuOptions?: CopyMenuOption[]
     onCopyMenuSelect?: (
       context: CopyMenuSelectionContext,
@@ -34,7 +33,7 @@
   <div class="flex flex-col" {...rest}>
     {@render wordDisplay(
       phrase.charText,
-      phrase.pinyinToneNumbersText,
+      phrase.pinyinText,
       'text-4xl',
       copyMenuOptions,
       onCopyMenuSelect,
@@ -54,7 +53,7 @@
           {/each}
         </summary>
 
-        <div class="flex flex-wrap gap-2 m-2">
+        <!-- <div class="flex flex-wrap gap-2 m-2">
           {#each phrase.segments as segment}
             <WordCard
               word={segment}
@@ -64,7 +63,7 @@
               {onCopyMenuSelect}
             />
           {/each}
-        </div>
+        </div> -->
       </details>
     {/if}
     <hr class="hr" />
@@ -74,7 +73,7 @@
       {@render exampleElement(
         {
           charText: phrase.example?.charText ?? '',
-          pinyinToneNumbersText: phrase.example?.pinyinToneNumbersText ?? '',
+          pinyinText: phrase.example?.pinyinText ?? '',
           translation: phrase.example?.translation ?? '',
         },
         copyMenuOptions,
@@ -83,5 +82,5 @@
     {/if}
     <hr class="hr" />
   </div>
-  {@render wordFooterElement(phrase.hsk, phrase.rank, phrase.pos)}
+  {@render wordFooterElement(phrase)}
 </Card>

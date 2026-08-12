@@ -11,7 +11,7 @@
     onSelect?: (context: {
       value: string
       charText: string
-      pinyinToneNumbersText: string
+      pinyinText: string
     }) => void | Promise<void>
   }
 
@@ -19,19 +19,19 @@
     value: string
     option: CopyMenuOption
     charText: string
-    pinyinToneNumbersText: string
+    pinyinText: string
   }
 
   interface Props extends CustomElement {
     charText: string
-    pinyinToneNumbersText: string
+    pinyinText: string
     options?: CopyMenuOption[]
     onOptionSelect?: (context: CopyMenuSelectionContext) => void | Promise<void>
   }
 
   let {
     charText,
-    pinyinToneNumbersText,
+    pinyinText,
     options = [],
     onOptionSelect,
     class: className,
@@ -56,15 +56,14 @@
       value: option.value,
       option,
       charText,
-      pinyinToneNumbersText,
+      pinyinText,
     }
 
     if (option.value === 'copy-hanzi') {
       navigator.clipboard.writeText(charText)
       toaster.success({ title: 'Copied Hanzi', description: charText })
     } else if (option.value === 'copy-pinyin') {
-      const pinyinWithToneMarks =
-        convertPinyinToToneMarks(pinyinToneNumbersText) ?? ''
+      const pinyinWithToneMarks = convertPinyinToToneMarks(pinyinText) ?? ''
       navigator.clipboard.writeText(pinyinWithToneMarks)
       toaster.success({
         title: 'Copied Pinyin',

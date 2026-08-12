@@ -19,6 +19,7 @@
   } from './CopyButton.svelte'
   import ReadButton from './ReadButton.svelte'
   import TextDisplay from './TextDisplay.svelte'
+  import { type PhrasesGetResult } from '@/server/api/dictionary/phrases/phrases.schema'
 
   export { definitionsElement, exampleElement, wordDisplay, wordFooterElement }
 
@@ -124,10 +125,8 @@
 {/snippet}
 
 {#snippet wordFooterElement(
-  hsk: string | number | undefined,
-  rank: string | number | undefined,
+  word: Partial<Pick<PhrasesGetResult, 'hsk' | 'rank' | 'measureWord'>>,
   pos: string | undefined = undefined,
-  measureWord: string | undefined = undefined,
 )}
   {@const posVisual = getPosVisual(pos)}
   {@const PosIcon = posVisual.icon}
@@ -135,18 +134,18 @@
     <div
       class={[
         'flex gap-1 place-items-baseline',
-        (hsk === undefined || +hsk < 0) && 'hidden',
+        (word.hsk === undefined || +word.hsk < 1) && 'hidden',
       ]}
     >
-      <span class="w-[1ch]">{hsk}</span>
+      <span class="w-[1ch]">{word.hsk}</span>
       <span class="text-xs opacity-50 mr-1 tracking-tighter">HSK</span>
     </div>
     <div class={['flex gap-2 place-items-center w-full justify-center']}>
-      <span class={[measureWord === undefined && 'hidden']}>
+      <span class={[word.measureWord === undefined && 'hidden']}>
         <TextDisplay
           class="text-xs!"
-          charText={measureWord ?? ''}
-          pinyinToneNumbersText={''}
+          charText={word.measureWord ?? ''}
+          pinyinText={''}
         ></TextDisplay>
       </span>
       <span
@@ -161,8 +160,13 @@
         {pos}
       </span>
     </div>
-    <div class={[(rank === undefined || +rank < 0) && 'opacity-0']}>
-      <span class="opacity-50 mr-0.5">#</span>{rank}
+    <div
+      class={[
+        (word.rank === undefined || +word.rank < 1 || +word.rank >= 999999) &&
+          'opacity-0',
+      ]}
+    >
+      <span class="opacity-50 mr-0.5">#</span>{word.rank}
     </div>
   </div>
 {/snippet}
@@ -170,7 +174,7 @@
 {#snippet exampleElement(
   example: {
     charText: string
-    pinyinToneNumbersText: string
+    pinyinText: string
     translation: string
   },
   copyMenuOptions: CopyMenuOption[] = [],
@@ -187,7 +191,7 @@
       <div class="flex gap-2 justify-between">
         <TextDisplay
           charText={example.charText}
-          pinyinToneNumbersText={example.pinyinToneNumbersText}
+          pinyinText={example.pinyinText}
           characterViewOptions={{
             showColor: true,
             showPinyin: true,
@@ -198,13 +202,13 @@
         >
           <CopyButton
             charText={example.charText}
-            pinyinToneNumbersText={example.pinyinToneNumbersText}
+            pinyinText={example.pinyinText}
             options={copyMenuOptions}
             onOptionSelect={onCopyMenuSelect}
           ></CopyButton>
           <ReadButton
             charText={example.charText}
-            pinyinToneNumbersText={example.pinyinToneNumbersText}
+            pinyinText={example.pinyinText}
           ></ReadButton>
         </div>
       </div>
@@ -215,7 +219,7 @@
 
 {#snippet wordDisplay(
   charText: string,
-  pinyinToneNumbersText: string,
+  pinyinText: string,
   textDisplayClass: string = '',
   copyMenuOptions: CopyMenuOption[] = [],
   onCopyMenuSelect?: (
@@ -226,24 +230,24 @@
     <TextDisplay
       class={`p-2 cursor-pointer grow content-center ${textDisplayClass}`}
       {charText}
-      {pinyinToneNumbersText}
+      {pinyinText}
       characterViewOptions={{
         showColor: true,
         showPinyin: true,
       }}
       onclick={() => {
-        readAloud(charText, pinyinToneNumbersText)
+        readAloud(charText, pinyinText)
       }}
     />
     <div class="flex flex-col gap-2 place-self-center text-secondary-300-700">
       <CopyButton
         {charText}
-        {pinyinToneNumbersText}
+        {pinyinText}
         class="btn-icon-2xl"
         options={copyMenuOptions}
         onOptionSelect={onCopyMenuSelect}
       />
-      <ReadButton {charText} {pinyinToneNumbersText} class="btn-icon-2xl" />
+      <ReadButton {charText} {pinyinText} class="btn-icon-2xl" />
     </div>
   </div>
 {/snippet}

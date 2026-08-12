@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Character } from '@/lib/dictionary/character'
+  import type { CharactersGetResult } from '@/server/api/dictionary/characters/characters.schema'
   import { convertPinyinToToneNumbers } from '@/lib/dictionary/pinyin'
   import type { CustomElement } from '@/lib/svelte.svelte'
   import {
@@ -15,7 +15,7 @@
   import { definitionsElement, wordFooterElement } from './InfoCard.svelte'
 
   interface Props extends CustomElement {
-    character: Character
+    character: CharactersGetResult
   }
   let { character, class: className, ...rest }: Props = $props()
 
@@ -33,6 +33,15 @@
         return CircleQuestionMark
     }
   }
+
+  let components = $derived(
+    character.components.filter(
+      (component) =>
+        component.type != 'deleted' &&
+        component.pinyin != 'xx' &&
+        !component.definition.includes('characterless'),
+    ),
+  )
 </script>
 
 <div
@@ -47,13 +56,13 @@
       <CharacterDisplay
         class="text-5xl! p-2 cursor-pointer "
         char={character.char}
-        pinyinToneNumbers={character.pinyinToneNumbers}
+        pinyin={character.pinyin}
         viewOptions={{
           showColor: true,
           showPinyin: true,
         }}
         onclick={() => {
-          readAloud(character.char, character.pinyinToneNumbers)
+          readAloud(character.char, character.pinyin)
         }}
       />
 
@@ -62,7 +71,7 @@
         <div class="grow">
           <table>
             <tbody class="overflow-auto">
-              {#each character.components.filter((component) => component.type != 'deleted' && component.pinyin != 'xx') as component}
+              {#each components as component}
                 {@const Icon = getComponentIcon(component.type)}
                 <tr class="">
                   <td class="pr-1"> <Icon class="opacity-50 w-[1em] " /></td>
@@ -101,7 +110,7 @@
 
     {@render definitionsElement(character.definitions)}
   </div>
-  {@render wordFooterElement(character.hsk, character.rank)}
+  {@render wordFooterElement(character)}
 </div>
 
 <style>

@@ -11,19 +11,28 @@ export const authRelations = defineRelations(schema, (r) => ({
 export const relations = defineRelations(schema, (r) => ({
   tags: {},
   characters: {
-    components: r.many.characterComponents({
-      from: r.characters.id.through(
-        r.characterToCharacterComponents.characterId,
-      ),
-      to: r.characterComponents.id.through(
-        r.characterToCharacterComponents.componentId,
-      ),
+    characterToCharacterComponents: r.many.characterToCharacterComponents({
+      from: r.characters.id,
+      to: r.characterToCharacterComponents.characterId,
     }),
   },
+  characterToCharacterComponents: {
+    characterComponents: r.one.characterComponents({
+      from: r.characterToCharacterComponents.componentId,
+      to: r.characterComponents.id,
+    }),
+  },
+
   phrases: {
-    segments: r.many.phrases({
-      from: r.phrases.id.through(r.phrasesToSegments.phraseId),
-      to: r.phrases.id.through(r.phrasesToSegments.segmentId),
+    phrasesToSegments: r.many.phrasesToSegments({
+      from: r.phrases.id,
+      to: r.phrasesToSegments.phraseId,
+    }),
+  },
+  phrasesToSegments: {
+    phrases: r.one.phrases({
+      from: r.phrasesToSegments.phraseId,
+      to: r.phrases.id,
     }),
   },
 }))

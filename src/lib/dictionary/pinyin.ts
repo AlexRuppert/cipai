@@ -25,13 +25,10 @@ export function removePinyinToneMarks(pinyin: string | null): string | null {
 }
 
 const IS_HANZI_REGEX = /\p{Script=Han}/u
-export function tokenizeChinese(
-  textCharacters: string,
-  pinyinToneNumbers: string,
-) {
+export function tokenizeChinese(textCharacters: string, pinyin: string) {
   const tokens = []
 
-  let pinyinList = pinyinToneNumbers.match(/[a-züv]+[1-5]/gi)
+  let pinyinList = pinyin.match(/[a-züv]+[1-5]/gi)
   let pinyinIndex = 0
   for (let i = 0; i < textCharacters.length; i++) {
     const char = textCharacters[i]
@@ -44,11 +41,16 @@ export function tokenizeChinese(
 
     tokens.push({
       char,
-      pinyinToneNumbers,
+      pinyin: pinyinToneNumbers,
     })
   }
 
   return tokens
+}
+
+export function isPinyin(text: string): boolean {
+  const pinyinRegex = /^[a-züv]+[1-5]$/i
+  return pinyinRegex.test(normalizePinyin(text) ?? '')
 }
 
 export function normalizePinyin(pinyin: string | undefined): string {

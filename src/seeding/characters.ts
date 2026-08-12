@@ -12,16 +12,19 @@ function mergeDuplicates(entries: DictionaryEntry[]): DictionaryEntry[] {
     const key = getKey(entry.simp, entry.pinyinTones ?? entry.pinyin)
     if (seen[key]) {
       // merge definitions
-      seen[key].definitions = unique([
-        ...seen[key].definitions,
-        ...entry.definitions,
-      ])
+
+      const newDefinitions =
+        entry.boost > seen[key].boost
+          ? [...entry.definitions, ...seen[key].definitions]
+          : [...seen[key].definitions, ...entry.definitions]
+      seen[key].definitions = unique(newDefinitions)
 
       if (
         !seen[key].simpEtymology?.components &&
         entry.simpEtymology?.components
-      )
-        seen[key].simpEtymology.components = entry.simpEtymology.components
+      ) {
+        seen[key].simpEtymology = entry.simpEtymology
+      }
     } else {
       seen[key] = entry
     }
@@ -36,7 +39,7 @@ export function createCharacter(entry: DictionaryEntry): CharactersPostInput {
     trad: entry.trad,
     pinyin: pinyin,
     hsk: entry.statistics.hskLevel,
-    rank: entry.statistics.movieCharRank,
+    rank: entry.statistics.bookCharRank,
     components:
       entry.simpEtymology?.components.map((c) => {
         const pinyin = normalizePinyin(c.pinyin)
@@ -57,7 +60,6 @@ export async function createAllCharacters() {
   const merged = mergeDuplicates(
     allEntries.filter((entry) => entry.simp.length === 1),
   ).map(createCharacter)
-
   const inserted = await CharactersService.addCharacters(merged)
   return inserted
 }

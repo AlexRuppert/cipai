@@ -1,7 +1,7 @@
 import { normalizePinyin } from '@/lib/dictionary/pinyin'
 import db from '@/server/db/connection'
 import { eq, inArray, or, and } from 'drizzle-orm/sqlite-core/expressions'
-import { unique, group, fork } from 'radashi'
+import { unique, group, fork, omit } from 'radashi'
 import type {
   CharacterComponentInsert,
   CharacterInsert,
@@ -15,9 +15,10 @@ import {
   characterToCharacterComponents,
   type CharacterComponentType,
 } from '@/server/db/schema'
-import { like, sql } from 'drizzle-orm'
+import { like, sql, type RelationsFilterCommons } from 'drizzle-orm'
 import { cluster, parallel } from 'radashi'
 import { normalizeHanzi } from '@/lib/dictionary/dictionary'
+import { unfoldJunction } from '@/server/db/utils'
 
 export abstract class CharactersService {
   static getKey(char: string, pinyin: string) {
@@ -46,8 +47,8 @@ export abstract class CharactersService {
             pinyin: characterPinyin,
             key: characterKey,
             trad: character.trad ?? character.char,
-            hsk: character.hsk ?? 0,
-            rank: character.rank ?? 0,
+            hsk: character.hsk,
+            rank: character.rank,
             definitions: character.definitions ?? [],
           })
           character.components?.forEach((c) => {
@@ -129,54 +130,38 @@ export abstract class CharactersService {
     let justPinyin = queryItems.filter(isPinyin)
     let tonelessPinyin = queryItems.filter(isTonelessPinyin)
 
-    const conditions = [
-      keys.length > 0 ? inArray(characters.key, keys) : undefined,
-      justHanzi.length > 0 ? inArray(characters.char, justHanzi) : undefined,
-      justPinyin.length > 0
-        ? inArray(characters.pinyin, justPinyin)
-        : undefined,
-      ...tonelessPinyin.map((term) =>
-        and(
-          like(characters.pinyin, `${term}%`),
-          sql`length(${characters.pinyin}) = ${term.length + 1}`,
-        ),
-      ),
-    ]
-
-    dbResults = await db
-      .select()
-      .from(characters)
-      .where(or(...conditions))
-      .leftJoin(
-        characterToCharacterComponents,
-        eq(characters.id, characterToCharacterComponents.characterId),
-      )
-      .leftJoin(
-        characterComponents,
-        eq(characterComponents.id, characterToCharacterComponents.componentId),
-      )
-      .orderBy(characters.hsk, characters.rank)
-
-    const grouped = group(dbResults, (row) => row.characters.key)
-
-    const result: CharactersGetResult[] = Object.values(grouped).map((rows) => {
-      const characters = rows![0].characters
-      let componentRows =
-        rows?.filter(
-          (row) =>
-            row.character_to_character_components !== null &&
-            row.character_components !== null,
-        ) ?? []
-      const components = componentRows.map((row) => ({
-        ...row.character_components!,
-        type: row.character_to_character_components!.type,
-      }))
-      return {
-        ...characters,
-        components,
-      }
+    dbResults = await db.query.characters.findMany({
+      where: {
+        OR: [
+          { key: keys.length > 0 ? { in: keys } : undefined },
+          { char: justHanzi.length > 0 ? { in: justHanzi } : undefined },
+          { pinyin: justPinyin.length > 0 ? { in: justPinyin } : undefined },
+          {
+            OR: tonelessPinyin.map((term) => ({
+              RAW: (table) =>
+                sql`${table.pinyin} LIKE ${term + '%'}  || '_' AND length(${table.pinyin}) = ${term.length + 1}`,
+            })),
+          },
+        ],
+      },
+      with: {
+        characterToCharacterComponents: {
+          with: {
+            characterComponents: true,
+          },
+        },
+      },
     })
 
+    const result: CharactersGetResult[] = dbResults.map((row) =>
+      unfoldJunction(
+        row,
+        'characterToCharacterComponents',
+        'characterComponents',
+        'components',
+        ['characterId', 'componentId'],
+      ),
+    )
     return result
   }
   static async clearCharacters() {

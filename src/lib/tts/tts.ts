@@ -35,7 +35,7 @@ setTimeout(() => {
   pickVoice(LANG)
 }, 1000) // Delay to allow voices to load
 
-export function readAloud(text: string, pinyinToneNumbers?: string | null) {
+export function readAloud(text: string, pinyin?: string | null) {
   if (!('speechSynthesis' in window)) {
     console.warn('Text-to-speech is not supported in this browser.')
     return
@@ -44,8 +44,8 @@ export function readAloud(text: string, pinyinToneNumbers?: string | null) {
 
   const synth = window.speechSynthesis
 
-  if (text.length === 1 && pinyinToneNumbers) {
-    text = singleCharPinyinToCharMap[pinyinToneNumbers] ?? text
+  if (text.length === 1 && pinyin) {
+    text = singleCharPinyinToCharMap[pinyin] ?? text
   }
   const utterance = new SpeechSynthesisUtterance(text)
 
