@@ -1,29 +1,16 @@
 <script lang="ts">
+  import PhraseCard from '@/components/PhraseCard.svelte'
+  import Spinner from '@/components/Spinner.svelte'
+  import type { CustomElement } from '@/lib/svelte.svelte'
+  import type { PhrasesGetResult } from '@/server/api/dictionary/phrases/phrases.schema'
   import {
     search,
     SearchModeArray,
     type SearchMode,
   } from '@/views/searchDictionary'
-  import llmData from '@/../data/mock/llmdict.json'
-  import CharacterCard from '@/components/CharacterCard.svelte'
-  import PhraseCard from '@/components/PhraseCard.svelte'
-  import Spinner from '@/components/Spinner.svelte'
-  import WordCard from '@/components/WordCard.svelte'
-  import { LocalDictionaryApi } from '@/lib/api/dictionary'
-  import type { BaseDictionaryEntry } from '@/lib/dictionary/dictionary'
-  import type { PhrasesGetResult } from '@/server/api/dictionary/phrases/phrases.schema'
-  import { createPhraseFromLlm, type Phrase } from '@/lib/dictionary/phrase'
-  import { createWordFromLlm, type Word } from '@/lib/dictionary/word'
-  import {
-    lookupDictionary,
-    type LlmDictionaryEntry,
-  } from '@/lib/llm/dictionaryLookup'
-  import type { CustomElement } from '@/lib/svelte.svelte'
   import { BookSearch, Bot, Search } from '@lucide/svelte'
   import { SegmentedControl } from '@skeletonlabs/skeleton-svelte'
   import { isEmpty, throttle } from 'radashi'
-  import { cubicIn } from 'svelte/easing'
-  import { fly } from 'svelte/transition'
   interface Props extends CustomElement {}
   let { class: className, ...rest }: Props = $props()
 
@@ -55,23 +42,9 @@
   function clearSearchResults() {
     searchResults = []
   }
-  $effect(() => {
-    /*let llmResults = llmData.flatMap(
-      (entry) => entry.entries as LlmDictionaryEntry[],
-    )
-
-    searchResults = llmResults
-      .map((entry) => {
-        if (entry.pos === 'phrase') {
-          return createPhraseFromLlm(entry as unknown as LlmDictionaryEntry)
-        } else {
-          return createWordFromLlm(entry as unknown as LlmDictionaryEntry)
-        }
-      })
-      .filter(Boolean) as BaseDictionaryEntry[]*/
-  })
-  searchQuery = '没'
-  performSearch()
+  $effect(() => {})
+  //searchQuery = '没'
+  //performSearch()
   const commonPropsWordsPhrases = {
     copyMenuOptions: [
       {
@@ -160,9 +133,9 @@
       >
     </div>
   </div>
-  <div class="flex flex-col gap-2 p-2 relative">
+  <div class="flex flex-col gap-2 p-2 relative min-h-20">
     {#if isSearching}
-      <Spinner class="place-self-center absolute" sizeClass="size-20"></Spinner>
+      <Spinner class="place-self-center absolute" sizeClass="size-24"></Spinner>
     {/if}
     {#if searchResults.length > 0 && !isSearching}
       <p class="text-center text-sm opacity-50">

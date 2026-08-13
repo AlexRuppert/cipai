@@ -1,5 +1,4 @@
 <script lang="ts" module>
-  import type { LlmPosValues } from '@/lib/llm/dictionaryLookup'
   import { readAloud } from '@/lib/tts/tts'
   import {
     BookOpen,
@@ -20,15 +19,22 @@
   import ReadButton from './ReadButton.svelte'
   import TextDisplay from './TextDisplay.svelte'
   import { type PhrasesGetResult } from '@/server/api/dictionary/phrases/phrases.schema'
+  import type { SegmentsType } from '@/server/db/schema'
 
-  export { definitionsElement, exampleElement, wordDisplay, wordFooterElement }
+  export {
+    definitionsElement,
+    exampleElement,
+    wordDisplay,
+    wordFooterElement,
+    posElement,
+  }
 
   type PosVisual = {
     icon: typeof BookOpen
     className: string
   }
 
-  const POS_VISUALS: Record<LlmPosValues, PosVisual> = {
+  const POS_VISUALS: Record<SegmentsType | 'phrase', PosVisual> = {
     noun: {
       icon: BookOpen,
       className: 'text-sky-200 bg-sky-500/15 ring-sky-400/30',
@@ -81,11 +87,17 @@
       icon: MessageSquareText,
       className: 'text-rose-200 bg-rose-500/15 ring-rose-400/30',
     },
+    unknown: {
+      icon: CircleEllipsis,
+      className: 'text-secondary-200 bg-secondary-500/15 ring-secondary-400/30',
+    },
   }
 
-  function normalizePos(pos: string): LlmPosValues | undefined {
+  function normalizePos(pos: string): SegmentsType | 'phrase' | undefined {
     const normalized = pos.trim().toLowerCase()
-    return normalized in POS_VISUALS ? (normalized as LlmPosValues) : undefined
+    return normalized in POS_VISUALS
+      ? (normalized as SegmentsType | 'phrase')
+      : undefined
   }
 
   function getPosVisual(pos: string | undefined): PosVisual {
@@ -108,10 +120,13 @@
 
     return POS_VISUALS[normalizedPos]
   }
+  function hideUnknownValues(elemnt: number | string | undefined): boolean {
+    return elemnt === undefined || +elemnt < 1 || +elemnt >= 999999
+  }
 </script>
 
-{#snippet definitionsElement(definitions: string[])}
-  <p class="px-2 py-4 flex flex-wrap gap-1 leading-4">
+{#snippet definitionsElement(definitions: string[], className: string = '')}
+  <p class={['px-2 py-4 flex flex-wrap gap-1 leading-4', className]}>
     {#each definitions as definition, index}
       <span class="max-w-[calc(100%-2em)]">{definition}</span
       >{#if index < definitions.length - 1}<span
@@ -124,6 +139,22 @@
   </p>
 {/snippet}
 
+{#snippet posElement(pos: string | undefined = undefined)}
+  {@const posVisual = getPosVisual(pos)}
+  {@const PosIcon = posVisual.icon}
+  <span
+    class={[
+      'inline-flex items-center place-content-center gap-1 rounded-full px-2 py-0.5 ring-1 text-xs font-medium capitalize tracking-wide',
+      ,
+      !pos && 'hidden!',
+      posVisual.className,
+    ]}
+  >
+    <PosIcon class="size-[.9em]" />
+    {pos}
+  </span>
+{/snippet}
+
 {#snippet wordFooterElement(
   word: Partial<Pick<PhrasesGetResult, 'hsk' | 'rank' | 'measureWord'>>,
   pos: string | undefined = undefined,
@@ -134,7 +165,7 @@
     <div
       class={[
         'flex gap-1 place-items-baseline',
-        (word.hsk === undefined || +word.hsk < 1) && 'hidden',
+        hideUnknownValues(word.hsk) && 'hidden',
       ]}
     >
       <span class="w-[1ch]">{word.hsk}</span>
@@ -148,24 +179,8 @@
           pinyinText={''}
         ></TextDisplay>
       </span>
-      <span
-        class={[
-          'inline-flex items-center gap-1 rounded-full px-2 py-0.5 ring-1 text-xs font-medium capitalize tracking-wide',
-          ,
-          !pos && 'hidden!',
-          posVisual.className,
-        ]}
-      >
-        <PosIcon class="size-[0.9em]" />
-        {pos}
-      </span>
     </div>
-    <div
-      class={[
-        (word.rank === undefined || +word.rank < 1 || +word.rank >= 999999) &&
-          'opacity-0',
-      ]}
-    >
+    <div class={[hideUnknownValues(word.rank) && 'opacity-0']}>
       <span class="opacity-50 mr-0.5">#</span>{word.rank}
     </div>
   </div>
@@ -183,7 +198,9 @@
   ) => void | Promise<void>,
 )}
   <details class="disclosure">
-    <summary class="flex my-2 text-xl! cursor-pointer disclosure-summary">
+    <summary
+      class="rounded-none! flex text-xl! cursor-pointer disclosure-summary"
+    >
       {example.charText}
     </summary>
 
@@ -239,15 +256,15 @@
         readAloud(charText, pinyinText)
       }}
     />
-    <div class="flex flex-col gap-2 place-self-center text-secondary-300-700">
+    <div class="flex flex-col gap-1 place-self-start text-secondary-300-700">
       <CopyButton
         {charText}
         {pinyinText}
-        class="btn-icon-2xl"
+        class="btn-icon-xl p-1!"
         options={copyMenuOptions}
         onOptionSelect={onCopyMenuSelect}
       />
-      <ReadButton {charText} {pinyinText} class="btn-icon-2xl" />
+      <ReadButton {charText} {pinyinText} class="btn-icon-xl p-1!" />
     </div>
   </div>
 {/snippet}

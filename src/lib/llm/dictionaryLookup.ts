@@ -1,51 +1,96 @@
+import type { PhrasesGetResult } from '@/server/api/dictionary/phrases/phrases.schema'
+import { normalizePinyin } from '@/lib/dictionary/pinyin'
 import { invoke } from './ai'
 import { systemPrompts } from './systemPrompts'
+import type { SegmentsType } from '@/server/db/schema'
 
 interface Example {
   sentence: string
   pinyinToneNumbersText: string
   translation: string
 }
-export type LlmPosValues =
-  | 'noun'
-  | 'verb'
-  | 'adjective'
-  | 'adverb'
-  | 'pronoun'
-  | 'preposition'
-  | 'conjunction'
-  | 'particle'
-  | 'measure word'
-  | 'interjection'
-  | 'numeral'
-  | 'idiom'
-  | 'phrase'
 
 export interface LlmDictionaryEntrySegment {
   charText: string
   pinyinToneNumbersText: string
   definitions: string[]
   measureWord?: string | null // Optional, can be null
-  pos: LlmPosValues
+  pos: SegmentsType | null // Optional, can be null
   example?: Example
 }
 
-export interface LlmDictionaryEntry extends LlmDictionaryEntrySegment {
+interface LlmDictionaryEntry extends LlmDictionaryEntrySegment {
   segments?: LlmDictionaryEntrySegment[] // Optional, only for multi-character entries
 }
 
-export interface LlmDictionaryResult {
+interface LlmDictionaryResult {
   input: string
   entries: LlmDictionaryEntry[]
 }
 
 export async function lookupDictionary(
   query: string[],
-): Promise<LlmDictionaryResult[]> {
+): Promise<PhrasesGetResult[]> {
   const systemPrompt = systemPrompts.lookupDictionary
-  const result = await invoke(systemPrompt, JSON.stringify(query))
-  if (!Array.isArray(result)) {
-    return [result]
+  const data = await invoke(systemPrompt, JSON.stringify(query))
+  let result: LlmDictionaryResult[] = []
+  if (!Array.isArray(data)) {
+    result = [data]
+  } else {
+    result = data
   }
-  return result
+
+  return result.flatMap((el) =>
+    el.entries.map((entry) => mapDictionaryToPhrase(entry)),
+  )
+}
+
+function mapDictionaryToPhrase(entry: LlmDictionaryEntry): PhrasesGetResult {
+  const example = entry.example
+    ? {
+        charText: entry.example.sentence,
+        pinyinText: normalizePinyin(entry.example.pinyinToneNumbersText),
+        translation: entry.example.translation,
+      }
+    : undefined
+
+  const mapSegment = (
+    segment: LlmDictionaryEntrySegment,
+    order: number,
+  ): PhrasesGetResult['segments'][number] => ({
+    charText: segment.charText,
+    pinyinText: normalizePinyin(segment.pinyinToneNumbersText),
+    definitions: segment.definitions,
+    measureWord: segment.measureWord ?? undefined,
+    order,
+    pos: segment.pos ?? 'unknown',
+    type: 'word',
+    hsk: 999999,
+    rank: 999999,
+    example: segment.example
+      ? {
+          charText: segment.example.sentence,
+          pinyinText: normalizePinyin(segment.example.pinyinToneNumbersText),
+          translation: segment.example.translation,
+        }
+      : undefined,
+  })
+
+  return {
+    charText: entry.charText,
+    pinyinText: normalizePinyin(entry.pinyinToneNumbersText),
+    type: entry.segments?.length
+      ? 'phrase'
+      : entry.pos === 'phrase'
+        ? 'phrase'
+        : 'word',
+    hsk: 999999,
+    rank: 999999,
+    definitions: entry.definitions,
+    measureWord: entry.measureWord ?? null,
+    example,
+    segments: (entry.segments ?? []).map((segment, index) =>
+      mapSegment(segment, index),
+    ),
+  }
 }

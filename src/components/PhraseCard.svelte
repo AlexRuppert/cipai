@@ -9,10 +9,10 @@
   import {
     definitionsElement,
     exampleElement,
+    posElement,
     wordDisplay,
     wordFooterElement,
   } from './InfoCard.svelte'
-  import WordCard from './WordCard.svelte'
   interface Props extends CustomElement {
     phrase: PhrasesGetResult
     copyMenuOptions?: CopyMenuOption[]
@@ -29,6 +29,39 @@
   }: Props = $props()
 </script>
 
+{#snippet segmentChip(segment: PhrasesGetResult['segments'][number])}
+  <button
+    type="button"
+    class="chip preset-tonal-brand hover:preset-tonal text-lg py-0 pointer-events-none"
+  >
+    {segment.charText}
+  </button>
+{/snippet}
+
+{#snippet segmentCard(segment: PhrasesGetResult['segments'][number])}
+  <div
+    class="flex flex-col gap-1 rounded-lg border border-secondary-200/10 bg-secondary-900/20 grow basis-[min(16rem,100%)]"
+  >
+    {@render wordDisplay(
+      segment.charText,
+      segment.pinyinText,
+      'text-xl',
+      copyMenuOptions,
+      onCopyMenuSelect,
+    )}
+    {@render definitionsElement(segment.definitions, 'py-2!')}
+    {@render posElement(segment.pos)}
+  </div>
+{/snippet}
+
+{#snippet segmentList(segments: PhrasesGetResult['segments'])}
+  <div class="flex flex-wrap gap-2 m-2">
+    {#each segments as segment}
+      {@render segmentCard(segment)}
+    {/each}
+  </div>
+{/snippet}
+
 <Card class={[' preset-tonal rounded-lg overflow-hidden', className]} border>
   <div class="flex flex-col" {...rest}>
     {@render wordDisplay(
@@ -40,30 +73,16 @@
     )}
     <hr class="hr" />
     {#if phrase.segments.length > 0}
-      <details class="disclosure">
+      <details class="disclosure group">
         <summary
-          class="my-2 text-xl! cursor-pointer disclosure-summary flex flex-wrap gap-2"
+          class="group-open:bg-primary-700/20 rounded-none! px-2! text-xl! cursor-pointer disclosure-summary flex flex-wrap gap-2"
         >
           {#each phrase.segments as segment}
-            <button
-              type="button"
-              class="chip preset-tonal-brand hover:preset-tonal text-lg py-0 pointer-events-none"
-              >{segment.charText}</button
-            >
+            {@render segmentChip(segment)}
           {/each}
         </summary>
 
-        <!-- <div class="flex flex-wrap gap-2 m-2">
-          {#each phrase.segments as segment}
-            <WordCard
-              word={segment}
-              textDisplayClass="text-xl"
-              class="from-secondary-900/30! grow"
-              {copyMenuOptions}
-              {onCopyMenuSelect}
-            />
-          {/each}
-        </div> -->
+        {@render segmentList(phrase.segments)}
       </details>
     {/if}
     <hr class="hr" />

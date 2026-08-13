@@ -178,9 +178,14 @@ export abstract class PhrasesService {
   ): Promise<PhrasesGetResult[]> {
     const buildSearch = {
       isHanzi: containsHanzi(query),
-      isPinyin: isPinyin(query),
+      isPinyin: isPinyin(normalizePinyin(query)),
     }
-
+    console.log(
+      buildSearch.isPinyin,
+      buildSearch.isHanzi,
+      query,
+      normalizePinyin(query),
+    )
     const result = (
       await db.query.phrases.findMany({
         where: {
@@ -193,7 +198,7 @@ export abstract class PhrasesService {
             {
               pinyinText:
                 !buildSearch.isHanzi && buildSearch.isPinyin
-                  ? { like: `%${query}%` }
+                  ? { like: `%${normalizePinyin(query)}%` }
                   : undefined,
             },
             {
