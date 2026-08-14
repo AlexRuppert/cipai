@@ -1,5 +1,6 @@
 import { t, type Static } from 'elysia'
-import { cluster, parallel } from 'radashi'
+import { cluster, omit, parallel } from 'radashi'
+import { push } from 'svelte-spa-router'
 
 export function optionalizeKeys<T extends Record<string, any>>(schema: T) {
   const optionalizedSchema: Record<string, any> = {}
@@ -43,4 +44,8 @@ export async function doInChunks<T, R>(
     async (chunk) => await fn(chunk),
   )
   return chunkedResult
+}
+
+export function omitIds<T extends Record<string, any>>(obj: T) {
+  return omit(obj, ['id'])
 }

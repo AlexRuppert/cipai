@@ -2,10 +2,6 @@
   import type { CustomElement } from '@/lib/svelte.svelte'
   import type { PhrasesGetResult } from '@/server/api/dictionary/phrases/phrases.schema'
   import Card from './Card.svelte'
-  import type {
-    CopyMenuOption,
-    CopyMenuSelectionContext,
-  } from './CopyButton.svelte'
   import {
     definitionsElement,
     exampleElement,
@@ -15,16 +11,11 @@
   } from './InfoCard.svelte'
   interface Props extends CustomElement {
     phrase: PhrasesGetResult
-    copyMenuOptions?: CopyMenuOption[]
-    onCopyMenuSelect?: (
-      context: CopyMenuSelectionContext,
-    ) => void | Promise<void>
   }
   let {
     phrase,
     class: className,
-    copyMenuOptions = [],
-    onCopyMenuSelect,
+
     ...rest
   }: Props = $props()
 </script>
@@ -42,13 +33,7 @@
   <div
     class="flex flex-col gap-1 rounded-lg border border-secondary-200/10 bg-secondary-900/20 grow basis-[min(16rem,100%)]"
   >
-    {@render wordDisplay(
-      segment.charText,
-      segment.pinyinText,
-      'text-xl',
-      copyMenuOptions,
-      onCopyMenuSelect,
-    )}
+    {@render wordDisplay(segment.charText, segment.pinyinText, 'text-xl')}
     {@render definitionsElement(segment.definitions, 'py-2!')}
     {@render posElement(segment.pos)}
   </div>
@@ -64,13 +49,7 @@
 
 <Card class={[' preset-tonal rounded-lg overflow-hidden', className]} border>
   <div class="flex flex-col" {...rest}>
-    {@render wordDisplay(
-      phrase.charText,
-      phrase.pinyinText,
-      'text-4xl',
-      copyMenuOptions,
-      onCopyMenuSelect,
-    )}
+    {@render wordDisplay(phrase.charText, phrase.pinyinText, 'text-4xl')}
     <hr class="hr" />
     {#if phrase.segments.length > 0}
       <details class="disclosure group">
@@ -89,15 +68,11 @@
     {@render definitionsElement(phrase.definitions)}
     {#if phrase.example}
       <hr class="hr" />
-      {@render exampleElement(
-        {
-          charText: phrase.example?.charText ?? '',
-          pinyinText: phrase.example?.pinyinText ?? '',
-          translation: phrase.example?.translation ?? '',
-        },
-        copyMenuOptions,
-        onCopyMenuSelect,
-      )}
+      {@render exampleElement({
+        charText: phrase.example?.charText ?? '',
+        pinyinText: phrase.example?.pinyinText ?? '',
+        translation: phrase.example?.translation ?? '',
+      })}
     {/if}
     <hr class="hr" />
   </div>

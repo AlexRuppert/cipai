@@ -5,6 +5,10 @@ export const authRelations = defineRelations(schema, (r) => ({
   user: {
     sessions: r.many.session({ from: r.user.id, to: r.session.userId }),
     accounts: r.many.account({ from: r.user.id, to: r.account.userId }),
+    flashcards: r.many.flashcards({
+      from: r.user.id,
+      to: r.flashcards.userId,
+    }),
   },
 }))
 
@@ -28,11 +32,48 @@ export const relations = defineRelations(schema, (r) => ({
       from: r.phrases.id,
       to: r.phrasesToSegments.phraseId,
     }),
+    flashcards: r.many.flashcards({
+      from: r.phrases.id,
+      to: r.flashcards.phraseId,
+    }),
   },
   phrasesToSegments: {
     phrases: r.one.phrases({
       from: r.phrasesToSegments.phraseId,
       to: r.phrases.id,
+    }),
+  },
+
+  flashcards: {
+    phrases: r.one.phrases({
+      from: r.flashcards.phraseId,
+      to: r.phrases.id,
+    }),
+    user: r.one.user({
+      from: r.flashcards.userId,
+      to: r.user.id,
+    }),
+    flashcardDirections: r.many.flashcardDirections({
+      from: r.flashcards.id,
+      to: r.flashcardDirections.flashcardId,
+    }),
+  },
+
+  flashcardDirections: {
+    flashcards: r.one.flashcards({
+      from: r.flashcardDirections.flashcardId,
+      to: r.flashcards.id,
+    }),
+    fsrsState: r.one.fsrsStates({
+      from: r.flashcardDirections.id,
+      to: r.fsrsStates.flashcardDirectionId,
+    }),
+  },
+
+  fsrsState: {
+    flashcardDirections: r.one.flashcardDirections({
+      from: r.fsrsStates.flashcardDirectionId,
+      to: r.flashcardDirections.id,
     }),
   },
 }))

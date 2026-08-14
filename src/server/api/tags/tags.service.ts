@@ -1,14 +1,15 @@
 import { eq } from 'drizzle-orm/sqlite-core/expressions'
 
 import db from '../../db/connection'
-import { tags } from '../../db/schema'
-import { getPaginationQueryValues } from '../utils'
+import { flashcardsToTags, tags } from '../../db/schema'
+import { getPaginationQueryValues, omitIds } from '../utils'
 import type {
   TagGetResult,
   TagPostInput,
   TagPutInput,
   TagsQuery,
 } from './tags.schema'
+import { omit } from 'radashi'
 
 type _TagGet = Promise<TagGetResult | undefined>
 
@@ -31,16 +32,34 @@ export abstract class TagService {
     })
     return tag
   }
+  static async getByNames(
+    names: string[],
+  ): Promise<TagGetResult[] | undefined> {
+    const tags = await db.query.tags.findMany({
+      where: { name: { in: names } },
+    })
+    return tags
+  }
 
   static async create(tag: TagPostInput): _TagGet {
-    await db
-      .insert(tags)
-      .values({ ...tag })
-      .onConflictDoNothing()
-    return (await TagService.all({ name: tag.name }))[0]
+    await TagService.createMultiple([tag])
+
+    const existingTags = await TagService.getByNames([tag.name])
+    return existingTags?.[0]
+  }
+
+  static async createMultiple(
+    manyTags: TagPostInput[],
+  ): Promise<TagGetResult[] | undefined> {
+    if (!manyTags.length) return [] as TagGetResult[]
+    const names = manyTags.map((tag) => tag.name)
+    await db.insert(tags).values(manyTags).onConflictDoNothing()
+    const existingTags = await TagService.getByNames(names)
+    return existingTags
   }
 
   static async update(id: number, tag: TagPutInput): _TagGet {
+    tag = omitIds(tag)
     await db
       .update(tags)
       .set({ ...tag })
@@ -49,6 +68,7 @@ export abstract class TagService {
   }
 
   static async delete(id: number): Promise<void> {
+    await db.delete(flashcardsToTags).where(eq(flashcardsToTags.tagId, id))
     await db.delete(tags).where(eq(tags.id, id))
   }
 }

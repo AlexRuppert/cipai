@@ -1,25 +1,29 @@
 <script lang="ts">
-  import { LogIn, Search, Settings2 } from '@lucide/svelte'
+  import { LibraryBig, LogIn, Search, Settings2, Tags } from '@lucide/svelte'
 
   import { AppBar } from '@skeletonlabs/skeleton-svelte'
 
+  import { Navigation } from '@skeletonlabs/skeleton-svelte'
   import { toaster } from '@/components/Toaster.svelte'
   import Login from '@/views/Login.svelte'
   import SearchDictionary from '@/views/SearchDictionary.svelte'
   import Settings from '@/views/Settings.svelte'
+  import Router, { push, router } from 'svelte-spa-router'
   import { Toast } from '@skeletonlabs/skeleton-svelte'
   import { title } from 'radashi'
   import type { Snippet } from 'svelte'
+  import { goRoute, routes } from './routes'
   interface Props {
     children?: Snippet
   }
 
   const props: Props = $props()
 
-  const viewModes = ['search', 'settings', 'login'] as const
-  type ViewMode = (typeof viewModes)[number]
-
-  let activeView = $state<ViewMode>('search')
+  type ViewMode = keyof typeof routes
+  let activeView = $state<ViewMode>('/search')
+  function onRouteLoaded(detail: any) {
+    activeView = detail.route as ViewMode
+  }
 </script>
 
 <div class="h-screen grid grid-rows-[auto_1fr_auto]">
@@ -29,7 +33,7 @@
       <AppBar.Toolbar class="grid-cols-[auto_auto]">
         <AppBar.Headline>
           <p class="text-2xl text-center">
-            {title(activeView)} Mode
+            {title(activeView.substring(1) || 'Search Dictionary')}
           </p>
         </AppBar.Headline>
         <AppBar.Trail>
@@ -37,68 +41,62 @@
             type="button"
             class={[
               'btn-icon hover:preset-tonal',
-              activeView === 'search' && 'preset-tonal-primary',
+              activeView === '/tags' && 'preset-tonal-primary',
             ]}
-            onclick={() => (activeView = 'search')}
-            ><Search class="size-6" /></button
+            onclick={() => push('/tags')}><Tags class="size-6" /></button
           >
           <button
             type="button"
             class={[
               'btn-icon hover:preset-tonal',
-              activeView === 'settings' && 'preset-tonal-primary',
+              activeView === '/settings' && 'preset-tonal-primary',
             ]}
-            onclick={() => (activeView = 'settings')}
+            onclick={() => push('/settings')}
             ><Settings2 class="size-6" /></button
           >
           <button
             type="button"
             class={[
               'btn-icon hover:preset-tonal',
-              activeView === 'login' && 'preset-tonal-primary',
+              activeView === '/login' && 'preset-tonal-primary',
             ]}
-            onclick={() => (activeView = 'login')}
-            ><LogIn class="size-6" /></button
+            onclick={() => push('/login')}><LogIn class="size-6" /></button
           >
         </AppBar.Trail>
       </AppBar.Toolbar>
     </AppBar>
   </header>
   <!-- Main -->
-  <main>
-    {#if activeView === viewModes[0]}
-      <SearchDictionary />
-    {:else if activeView === viewModes[1]}
-      <Settings />
-    {:else}
-      <Login onSuccess={() => (activeView = 'search')} />
-    {/if}
+  <main class="overflow-auto">
+    <Router {routes} {onRouteLoaded} />
   </main>
-  <!-- Footer
-  <footer class="border-t border-surface-300-700 bg-surface-50-950 p-2">
-    <div class="mx-auto flex w-full max-w-xl justify-center gap-2">
+
+  <footer
+    class="border-t rounded-none border-surface-300-700 bg-surface-50-950"
+  >
+    <div class="mx-auto flex w-full max-w-xl justify-center">
       <button
         type="button"
         class={[
-          'btn flex-1',
-          activeView === 'search' ? 'preset-filled-primary' : 'preset-tonal',
+          'btn py-3 flex-1 rounded-none flex flex-col gap-1 items-center justify-center max-w-32',
+          activeView === '/search' ? 'preset-filled-primary-50-950' : ' ',
         ]}
-        onclick={() => (activeView = 'search')}
+        onclick={() => goRoute('/search')}
       >
-        <Search class="size-4" /> Search
+        <Search class="size-5" /><span class="text-sm">Search</span>
       </button>
       <button
         type="button"
         class={[
-          'btn flex-1',
-          activeView === 'settings' ? 'preset-filled-primary' : 'preset-tonal',
+          'btn py-3 flex-1 rounded-none flex flex-col gap-1 items-center justify-center max-w-32',
+          activeView === '/library' ? 'preset-filled-primary-50-950' : ' ',
         ]}
-        onclick={() => (activeView = 'settings')}
+        onclick={() => goRoute('/library')}
       >
-        <Settings2 class="size-4" /> Settings
+        <LibraryBig class="size-5" /><span class="text-sm">Library</span>
       </button>
     </div>
-  </footer> -->
+  </footer>
 </div>
 {@render props.children?.()}
 

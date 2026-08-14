@@ -180,12 +180,7 @@ export abstract class PhrasesService {
       isHanzi: containsHanzi(query),
       isPinyin: isPinyin(normalizePinyin(query)),
     }
-    console.log(
-      buildSearch.isPinyin,
-      buildSearch.isHanzi,
-      query,
-      normalizePinyin(query),
-    )
+
     const result = (
       await db.query.phrases.findMany({
         where: {

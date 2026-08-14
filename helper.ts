@@ -21,6 +21,7 @@ try {
 
 import { createAllCharacters } from '@/seeding/characters'
 import { createAllPhrases } from '@/seeding/phrases'
+import { createSeedTags } from '@/seeding/tags'
 import { CharactersService } from '@/server/api/dictionary/characters/characters.service'
 import { PhrasesService } from '@/server/api/dictionary/phrases/phrases.service'
 
@@ -52,9 +53,33 @@ console.log(results)
 console.log(results.length)
 console.timeEnd('addCharacters')*/
 
-const all = allEntries
-let result = all.filter((entry) => entry.simp === '呒')
-await Bun.write('result.temp.json', JSON.stringify(result, null, 2))
+import { createEmptyCard, fsrs, Rating } from 'ts-fsrs'
+createSeedTags()
+const scheduler = fsrs()
+const card = createEmptyCard()
+console.log(card)
+const preview = scheduler.repeat(card, new Date())
+
+const result = scheduler.next(card, new Date(), Rating.Again)
+console.log(result.card)
+/*
+console.log('Rating.Again', preview[Rating.Again].card)
+console.log('Rating.Hard', preview[Rating.Hard].card)
+console.log('Rating.Good', preview[Rating.Good].card)
+console.log('Rating.Easy', preview[Rating.Easy].card)
+
+
+
+console.log(result.card)
+console.log(
+  scheduler.get_retrievability(
+    result.card,
+    new Date(Date.now() + 1000 * 60 * 60 * 24),
+    false,
+  ),
+)
+console.log(result.log)
+*/
 console.time('addPhrases')
 //await PhrasesService.clearPhrases()
 //await createAllPhrases()

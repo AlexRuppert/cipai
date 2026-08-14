@@ -19,3 +19,7 @@
 - Use `$props()` to read props. Use snippets rather than legacy slots for new composition APIs.
 - Preserve SSR safety: browser-only APIs (`window`, `document`, `localStorage`) may run only in browser-safe code.
 - Do not mutate props. Keep state ownership clear.
+
+## Paths
+
+- [./skeleton-ui-llm.txt](./skeleton-ui-llm.txt) skeleton ui framework is documented here

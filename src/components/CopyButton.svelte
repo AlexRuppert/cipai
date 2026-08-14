@@ -1,5 +1,6 @@
 <script lang="ts">
   import { toaster } from '@/components/Toaster.svelte'
+  import { pushWithQueryParams } from '@/lib/api/utils'
   import { convertPinyinToToneMarks } from '@/lib/dictionary/pinyin'
   import type { CustomElement } from '@/lib/svelte.svelte'
   import { Copy } from '@lucide/svelte'
@@ -26,14 +27,12 @@
     charText: string
     pinyinText: string
     options?: CopyMenuOption[]
-    onOptionSelect?: (context: CopyMenuSelectionContext) => void | Promise<void>
   }
 
   let {
     charText,
     pinyinText,
     options = [],
-    onOptionSelect,
     class: className,
     ...rest
   }: Props = $props()
@@ -41,6 +40,7 @@
   const DEFAULT_OPTIONS: CopyMenuOption[] = [
     { value: 'copy-hanzi', label: 'Copy Hanzi' },
     { value: 'copy-pinyin', label: 'Copy Pinyin' },
+    { value: 'search-hanzi', label: 'Search Hanzi' },
   ]
 
   let menuOptions = $derived.by(() => [...DEFAULT_OPTIONS, ...options])
@@ -69,11 +69,11 @@
         title: 'Copied Pinyin',
         description: pinyinWithToneMarks,
       })
+    } else if (option.value === 'search-hanzi') {
+      pushWithQueryParams('/search', { q: charText })
     } else {
       void option.onSelect?.(context)
     }
-
-    void onOptionSelect?.(context)
   }
 </script>
 

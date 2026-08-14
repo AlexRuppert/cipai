@@ -6,7 +6,6 @@
 @import '@skeletonlabs/skeleton/themes/rosepine';
 
 html {
-  @apply scrollbar-gutter-stable;
 }
 
 [data-theme='rosepine'] {

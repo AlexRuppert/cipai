@@ -49,6 +49,8 @@ export const tagsController = new Elysia({ prefix: '/tags' })
           return status(409, {
             error: `Name ${body.name} already exists`,
           })
+        } else {
+          throw error
         }
       }
     },

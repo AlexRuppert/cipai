@@ -1,6 +1,8 @@
 <script lang="ts">
-  import PhraseCard from '@/components/PhraseCard.svelte'
   import Spinner from '@/components/Spinner.svelte'
+
+  import SvelteVirtualList from '@humanspeak/svelte-virtual-list'
+  import { decodeQueryParams, pushWithQueryParams } from '@/lib/api/utils'
   import type { CustomElement } from '@/lib/svelte.svelte'
   import type { PhrasesGetResult } from '@/server/api/dictionary/phrases/phrases.schema'
   import {
@@ -8,20 +10,25 @@
     SearchModeArray,
     type SearchMode,
   } from '@/views/searchDictionary'
+
   import { BookSearch, Bot, Search } from '@lucide/svelte'
   import { SegmentedControl } from '@skeletonlabs/skeleton-svelte'
   import { isEmpty, throttle } from 'radashi'
+  import { router } from 'svelte-spa-router'
+  import PhraseCard from '@/components/PhraseCard.svelte'
+
   interface Props extends CustomElement {}
   let { class: className, ...rest }: Props = $props()
 
   async function performSearch() {
+    searchQuery = searchQuery.trim()
     if (isEmpty(searchQuery)) {
       searchResults = []
       return
     }
     isSearching = true
     clearSearchResults()
-
+    pushWithQueryParams('/search', { q: searchQuery })
     searchResults = await search(searchQuery, searchMode)
     isSearching = false
   }
@@ -33,48 +40,48 @@
   let searchResults = $state<PhrasesGetResult[]>([])
   let searchQuery = $state<string>('')
 
-  function handleSearchSelection({ charText }: { charText: string }) {
-    searchQuery = charText
-  }
-
   let searchMode = $state<SearchMode>(SearchModeArray[0])
   let isSearching = $state<boolean>(false)
   function clearSearchResults() {
     searchResults = []
   }
-  $effect(() => {})
+
+  let routeParameters = $derived.by(() => {
+    return decodeQueryParams(router.querystring)
+  })
+
+  let lastSyncedRouteQuery = ''
+
+  $effect(() => {
+    const mode = routeParameters.mode
+    const query = routeParameters.q
+
+    if (mode && mode !== searchMode) {
+      searchMode = mode as SearchMode
+    }
+
+    if (typeof query === 'string' && query !== lastSyncedRouteQuery) {
+      lastSyncedRouteQuery = query
+      searchQuery = query
+      performSearch()
+    }
+  })
   //searchQuery = '没'
   //performSearch()
-  const commonPropsWordsPhrases = {
-    copyMenuOptions: [
-      {
-        value: 'search-hanzi',
-        label: 'Search Hanzi',
-      },
-    ],
-    onCopyMenuSelect: ({
-      value,
-      charText,
-    }: {
-      value: string
-      charText: string
-    }) => {
-      if (value === 'search-hanzi') {
-        handleSearchSelection({ charText })
-      }
-    },
-  }
 </script>
 
 <div
   class={[
-    'card preset-filled-surface-50-950 rounded-lg overflow-hidden',
+    'card preset-filled-surface-50-950 rounded-lg grow h-[calc(100%-1px)] overflow-hidden',
     className,
   ]}
   {...rest}
 >
-  <div class={['flex place-items-center gap-2 p-2 flex-col sm:flex-row']}>
-    <div class="flex justify-center">
+  <div
+    class={['flex  p-2  w-full justify-center items-center', className]}
+    {...rest}
+  >
+    <div class="flex flex-col sm:flex-row gap-2">
       <SegmentedControl
         defaultValue={SearchModeArray[0]}
         onValueChange={({ value }) =>
@@ -104,36 +111,47 @@
           </SegmentedControl.Item>
         </SegmentedControl.Control>
       </SegmentedControl>
-    </div>
-    <div class="flex gap-2 justify-center w-full">
-      <div
-        class={[
-          'p-0.5 w-full max-w-md',
-          searchMode === 'ai' &&
-            'max-w-md bg-linear-120  from-violet-600 via-violet-600 to-pink-500 rounded-full',
-        ]}
-      >
-        <input
-          class={['input ring-1', searchMode === 'ai' && 'ring-transparent ']}
-          type="search"
-          placeholder={`Search ${searchMode === 'dict' ? 'dictionary' : 'AI'}...`}
-          bind:value={searchQuery}
-          onkeypress={(e) => {
-            if (e.key === 'Enter') {
-              throttledSearch()
-            }
-          }}
-        />
+
+      <div class="flex gap-2 grow w-sm md:w-xl">
+        <div
+          class={[
+            'p-0.5 w-full max-w-md justify-center grow',
+            searchMode === 'ai' &&
+              'max-w-md bg-linear-120  from-violet-600 via-violet-600 to-pink-500 rounded-full',
+          ]}
+        >
+          <div class="relative w-full">
+            <Search
+              class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 opacity-60"
+            />
+            <input
+              class={[
+                'pl-9 input ring-1 w-full',
+                searchMode === 'ai' && 'ring-transparent ',
+              ]}
+              type="search"
+              placeholder={`Search ${searchMode === 'dict' ? 'dictionary' : 'AI'}...`}
+              bind:value={searchQuery}
+              onkeypress={(e) => {
+                if (e.key === 'Enter') {
+                  throttledSearch()
+                }
+              }}
+            />
+          </div>
+        </div>
+        <button
+          class="btn preset-tonal"
+          onclick={() => {
+            throttledSearch()
+          }}><Search></Search></button
+        >
       </div>
-      <button
-        class="btn preset-tonal"
-        onclick={() => {
-          throttledSearch()
-        }}><Search></Search></button
-      >
     </div>
   </div>
-  <div class="flex flex-col gap-2 p-2 relative min-h-20">
+  <div
+    class="flex flex-col gap-2 relative h-full lg:max-w-5xl lg:mx-auto overflow-hidden"
+  >
     {#if isSearching}
       <Spinner class="place-self-center absolute" sizeClass="size-24"></Spinner>
     {/if}
@@ -142,14 +160,15 @@
         {searchResults.length} result{searchResults.length > 1 ? 's' : ''} found
       </p>
     {/if}
-    {#each searchResults as result, index}
-      <div class="card preset-tonal rounded-lg overflow-hidden">
-        <PhraseCard
-          phrase={result as PhrasesGetResult}
-          {...commonPropsWordsPhrases}
-        />
-      </div>
-    {/each}
+
+    <SvelteVirtualList items={searchResults}>
+      {#snippet renderItem(result)}
+        <div class="card preset-tonal rounded-lg overflow-hidden mb-2 ml-2">
+          <PhraseCard phrase={result as PhrasesGetResult} />
+        </div>
+      {/snippet}
+    </SvelteVirtualList>
+
     <!-- Display search results here -->
   </div>
 </div>

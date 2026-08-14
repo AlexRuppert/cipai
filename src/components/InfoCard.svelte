@@ -1,5 +1,7 @@
 <script lang="ts" module>
   import { readAloud } from '@/lib/tts/tts'
+  import { type PhrasesGetResult } from '@/server/api/dictionary/phrases/phrases.schema'
+  import type { SegmentsType } from '@/server/db/schema'
   import {
     BookOpen,
     Calculator,
@@ -8,6 +10,7 @@
     Link,
     MessageSquareText,
     Play,
+    Plus,
     Sparkles,
     SquareFunction,
     User,
@@ -18,15 +21,13 @@
   } from './CopyButton.svelte'
   import ReadButton from './ReadButton.svelte'
   import TextDisplay from './TextDisplay.svelte'
-  import { type PhrasesGetResult } from '@/server/api/dictionary/phrases/phrases.schema'
-  import type { SegmentsType } from '@/server/db/schema'
 
   export {
     definitionsElement,
     exampleElement,
+    posElement,
     wordDisplay,
     wordFooterElement,
-    posElement,
   }
 
   type PosVisual = {
@@ -228,6 +229,7 @@
             pinyinText={example.pinyinText}
           ></ReadButton>
         </div>
+        a
       </div>
       <p class="text-primary-50 text-lg">{example.translation}</p>
     </div>
@@ -238,10 +240,6 @@
   charText: string,
   pinyinText: string,
   textDisplayClass: string = '',
-  copyMenuOptions: CopyMenuOption[] = [],
-  onCopyMenuSelect?: (
-    context: CopyMenuSelectionContext,
-  ) => void | Promise<void>,
 )}
   <div class="flex gap-2 w-full">
     <TextDisplay
@@ -256,15 +254,14 @@
         readAloud(charText, pinyinText)
       }}
     />
-    <div class="flex flex-col gap-1 place-self-start text-secondary-300-700">
-      <CopyButton
-        {charText}
-        {pinyinText}
-        class="btn-icon-xl p-1!"
-        options={copyMenuOptions}
-        onOptionSelect={onCopyMenuSelect}
-      />
-      <ReadButton {charText} {pinyinText} class="btn-icon-xl p-1!" />
+    <div
+      class="flex flex-col p-2 gap-1 place-content-between text-secondary-300-700 *:p-1"
+    >
+      <CopyButton {charText} {pinyinText} class="btn-icon-xl" />
+      <ReadButton {charText} {pinyinText} class="btn-icon-xl" />
+      <button class="btn-icon-xl" onclick={() => {}}>
+        <Plus class="size-[1em]" />
+      </button>
     </div>
   </div>
 {/snippet}

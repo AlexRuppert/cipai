@@ -36,15 +36,19 @@
     "vite-tsconfig-paths": "^6.1.1"
   },
   "dependencies": {
+    "@dayflow/blossom-color-picker-svelte": "^1.2.1",
     "@elysia/cors": "^1.4.2",
     "@elysia/eden": "^1.4.10",
     "@elysia/static": "^1.4.11",
+    "@humanspeak/svelte-virtual-list": "^0.5.14",
+    "@josesan9/svelte-virtual-scroll-list": "ArcticKeaton/svelte-virtual-scroll-list",
     "@logtape/elysia": "^2.2.4",
     "@logtape/file": "^2.2.4",
     "@lucide/svelte": "^1.25.0",
     "@tailwindcss/vite": "^4.3.3",
     "better-auth": "^1.6.26",
     "chinese-lexicon": "^1.0.43",
+    "date-fns": "^4.4.0",
     "drizzle-orm": "^1.0.0-rc.4",
     "drizzle-typebox": "^0.3.3",
     "elysia": "^1.4.29",
@@ -54,6 +58,8 @@
     "pinyin-tone-tool": "^1.0.5",
     "radashi": "^12.9.1",
     "sql-log-prettifier": "^0.2.0",
-    "tailwindcss": "^4.3.3"
+    "svelte-spa-router": "^5.1.1",
+    "tailwindcss": "^4.3.3",
+    "ts-fsrs": "^5.4.1"
   }
 }

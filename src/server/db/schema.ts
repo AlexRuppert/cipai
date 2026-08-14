@@ -6,7 +6,10 @@ import {
   snakeCase,
   text,
   uniqueIndex,
+  real,
+  unique,
 } from 'drizzle-orm/sqlite-core'
+import { user } from './auth-schema'
 
 export * from './auth-schema'
 
@@ -20,12 +23,6 @@ const timestamp = customType<{
   fromDriver(value: string): Date {
     return new Date(value)
   },
-})
-
-export const tags = snakeCase.table('tags', {
-  id: integer().primaryKey({ autoIncrement: true }),
-  name: text().notNull().unique(),
-  color: text().notNull().default('#000000'),
 })
 
 /***
@@ -65,10 +62,10 @@ export const characterToCharacterComponents = snakeCase.table(
   {
     characterId: integer()
       .notNull()
-      .references(() => characters.id),
+      .references(() => characters.id, { onDelete: 'cascade' }),
     componentId: integer()
       .notNull()
-      .references(() => characterComponents.id),
+      .references(() => characterComponents.id, { onDelete: 'cascade' }),
     type: text().$type<CharacterComponentType>().notNull(), // 'meaning' | 'sound' | 'iconic' | 'simplified' | 'deleted' | 'unknown'
   },
   (table) => [
@@ -146,10 +143,10 @@ export const phrasesToSegments = snakeCase.table(
   {
     phraseId: integer()
       .notNull()
-      .references(() => phrases.id),
+      .references(() => phrases.id, { onDelete: 'cascade' }),
     segmentId: integer()
       .notNull()
-      .references(() => phrases.id),
+      .references(() => phrases.id, { onDelete: 'cascade' }),
 
     order: integer().notNull(),
     pos: text({ enum: SegmentsTypeEnum }).notNull().default('unknown'),
@@ -161,3 +158,108 @@ export const phrasesToSegments = snakeCase.table(
     }),
   ],
 )
+
+export const flashcards = snakeCase.table(
+  'flashcards',
+  {
+    id: integer().primaryKey({ autoIncrement: true }),
+    phraseId: integer()
+      .notNull()
+      .references(() => phrases.id, { onDelete: 'cascade' }),
+    userId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+
+    createdAt: timestamp().notNull(),
+    updatedAt: timestamp().notNull(),
+  },
+  (t) => [unique().on(t.userId, t.phraseId)],
+)
+export const CardDirectionEnum = [
+  'hanzi_to_meaning',
+  'hanzi_to_pinyin',
+  'meaning_to_hanzi',
+  'meaning_to_pinyin',
+  'pinyin_to_meaning',
+] as const
+export const flashcardDirections = snakeCase.table(
+  'flashcard_directions',
+  {
+    id: integer().primaryKey({ autoIncrement: true }),
+    flashcardId: integer()
+      .notNull()
+      .references(() => flashcards.id, { onDelete: 'cascade' }),
+    direction: text({ enum: CardDirectionEnum }).notNull(),
+    isActive: integer({ mode: 'boolean' }).notNull().default(true),
+  },
+  (t) => [unique().on(t.flashcardId, t.direction)],
+)
+export const FsrsStateEnum = [
+  'new',
+  'learning',
+  'reviewing',
+  'relearning',
+] as const
+export type FsrsState = (typeof FsrsStateEnum)[number]
+//FSRS (Free Spaced Repetition Scheduler) flashcard reviews
+export const fsrsStates = snakeCase.table(
+  'fsrs_state',
+  {
+    flashcardDirectionId: integer()
+      .primaryKey()
+      .references(() => flashcardDirections.id, { onDelete: 'cascade' }),
+    due: timestamp().notNull(),
+    stability: real().notNull(),
+    difficulty: real().notNull(),
+    elapsedDays: integer().notNull(),
+    scheduledDays: integer().notNull(),
+    learningSteps: integer().notNull(),
+    reps: integer().notNull(),
+    lapses: integer().notNull(),
+    state: text({ enum: FsrsStateEnum }).notNull().default('new'),
+    lastReview: timestamp(),
+  },
+  (table) => [index('fsrs_state_due_idx').on(table.due)],
+)
+export const FsrsRatingEnum = ['again', 'hard', 'good', 'easy'] as const
+export type Rating = (typeof FsrsRatingEnum)[number]
+export const flashcardReviewLogs = snakeCase.table('flashcard_review_logs', {
+  id: integer().primaryKey({ autoIncrement: true }),
+  flashcardDirectionId: integer()
+    .notNull()
+    .references(() => flashcardDirections.id, { onDelete: 'cascade' }),
+
+  rating: text({
+    enum: FsrsRatingEnum,
+  }).notNull(),
+
+  reviewedAt: timestamp().notNull(),
+  elapsedDays: integer().notNull(),
+  scheduledDays: integer().notNull(),
+  state: text({ enum: FsrsStateEnum }).notNull(),
+  stateAfter: text({ enum: FsrsStateEnum }).notNull(),
+})
+
+export const flashcardsToTags = snakeCase.table(
+  'flashcards_to_tags',
+  {
+    flashcardId: integer()
+      .notNull()
+      .references(() => flashcards.id, { onDelete: 'cascade' }),
+    tagId: integer()
+      .notNull()
+      .references(() => tags.id, { onDelete: 'cascade' }),
+  },
+  (table) => [
+    primaryKey({
+      name: 'flashcards_to_tags_pk',
+      columns: [table.flashcardId, table.tagId],
+    }),
+  ],
+)
+
+export const tags = snakeCase.table('tags', {
+  id: integer().primaryKey({ autoIncrement: true }),
+  name: text().notNull().unique(),
+  color: text().notNull().default('#000000'),
+})
