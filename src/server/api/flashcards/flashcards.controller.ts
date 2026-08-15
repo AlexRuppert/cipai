@@ -1,15 +1,18 @@
 import { auth } from '@/auth'
-import { idColumn } from '@/server/api/utils'
-import { getDbErrorCode } from '@/server/db/utils'
-import Elysia, { NotFoundError } from 'elysia'
+import { deriveUserHelper } from '@/server/api/utils'
 import {
   flashcardPostInput,
   flashcardPutInput,
   flashcardsQuery,
-} from './flashcards.schema'
+} from '@/server/api/flashcards/flashcards.schema'
+import { idColumn } from '@/server/api/utils'
+import { getDbErrorCode } from '@/server/db/utils'
+import type { User } from 'better-auth'
+import Elysia, { NotFoundError } from 'elysia'
 import { FlashcardsService } from './flashcards.service'
 
 export const flashcardsController = new Elysia({ prefix: '/flashcards' })
+  .derive(deriveUserHelper)
   .get(
     '',
     async ({ query, request: { headers }, status }) => {
@@ -25,16 +28,16 @@ export const flashcardsController = new Elysia({ prefix: '/flashcards' })
   )
   .get(
     ':id',
-    async ({ params, request: { headers }, status }) => {
-      const session = await auth.api.getSession({ headers })
-      if (!session) return status(401)
+    async ({ params, user, status }) => {
+      console.log(user)
 
-      const flashcard = await FlashcardsService.get(params.id, session.user.id)
-      if (!flashcard) throw new NotFoundError()
+      const flashcard = await FlashcardsService.get(params.id, user.id)
+      if (!flashcard) return status(404)
       return flashcard
     },
     {
       params: idColumn,
+      auth: true,
     },
   )
   .post(

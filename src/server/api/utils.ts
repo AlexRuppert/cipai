@@ -1,3 +1,4 @@
+import type { User } from 'better-auth'
 import { t, type Static } from 'elysia'
 import { cluster, omit, parallel } from 'radashi'
 import { push } from 'svelte-spa-router'
@@ -48,4 +49,10 @@ export async function doInChunks<T, R>(
 
 export function omitIds<T extends Record<string, any>>(obj: T) {
   return omit(obj, ['id'])
+}
+
+export const deriveUserHelper = (all: any & { user: User }) => {
+  return {
+    user: all.user as User,
+  }
 }

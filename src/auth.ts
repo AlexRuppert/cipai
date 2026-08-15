@@ -1,8 +1,9 @@
 import { db } from '@/server/db/connection' // your drizzle instance
 import * as schema from '@/server/db/schema'
-import { betterAuth } from 'better-auth'
+import { betterAuth, type User } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import { username } from 'better-auth/plugins'
+import Elysia from 'elysia'
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
     provider: 'sqlite',
@@ -15,3 +16,23 @@ export const auth = betterAuth({
   disabledPaths: ['/is-username-available'],
   trustedOrigins: ['http://localhost:5173'],
 })
+
+export const authMacro = new Elysia().resolve(
+  { as: 'global' }, // <-- propagates to EVERY .use()'r, transitively
+  async ({ request: { headers }, status }) => {
+    const session = await auth.api.getSession({
+      headers,
+    })
+
+    // Returning `status(401, ...)` here short-circuits the
+    // request with a typed error response — no need to repeat
+    // this check in every handler.
+    if (!session) return status(401, 'Unauthorized')
+
+    return {
+      // Whatever shape you return becomes concretely-typed
+      // context wherever `auth: true` is used.
+      user: session.user as User,
+    }
+  },
+)

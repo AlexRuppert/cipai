@@ -1,6 +1,6 @@
 import { Elysia, t } from 'elysia'
 import { CharactersService } from './characters/characters.service'
-import { flashcardsController } from './flashcards/flashcards.controller'
+import { flashcardsController } from '../flashcards/flashcards.controller'
 import { PhrasesService } from './phrases/phrases.service'
 export const dictionaryController = new Elysia({ prefix: '/dictionary' })
   .get(
