@@ -4,13 +4,19 @@ import {
   PhrasesTypeEnum,
   SegmentsTypeEnum,
 } from '@/server/db/schema'
-import { createInsertSchema, createSelectSchema } from 'drizzle-typebox'
+import {
+  createInsertSchema,
+  createSelectSchema,
+  createUpdateSchema,
+} from 'drizzle-typebox'
 import { t, type Static } from 'elysia'
 
 export type PhraseInsert = Static<typeof phraseInsert>
 const phraseInsert = createInsertSchema(phrases, {})
 export type PhraseSelect = Static<typeof phraseSelect>
 const phraseSelect = createSelectSchema(phrases, {})
+export type PhraseUpdate = Static<typeof phraseUpdate>
+export const phraseUpdate = createUpdateSchema(phrases)
 
 export type PhrasesToSegmentsInsert = Static<typeof phrasesToSegmentsInsert>
 const phrasesToSegmentsInsert = createInsertSchema(phrasesToSegments, {
@@ -18,8 +24,6 @@ const phrasesToSegmentsInsert = createInsertSchema(phrasesToSegments, {
 })
 
 const commonRemovedProperties = [
-  'id',
-  'key',
   'definitions',
   'exampleCharText',
   'examplePinyinText',
@@ -72,6 +76,14 @@ export const phrasesGetResult = t.Intersect([
   }),
 ])
 
+export type PhrasesPutInput = Static<typeof phrasesPutInput>
+export const phrasesPutInput = t.Intersect([
+  t.Omit(phraseUpdate, commonRemovedProperties),
+  t.Partial(commonRedefinedProperties),
+  t.Object({
+    segments: t.Optional(t.Array(segmentsGetResult)),
+  }),
+])
 export type PhrasesQuery = Static<typeof phrasesQuery>
 export const phrasesQuery = t.Object({
   charText: t.Optional(t.String()),

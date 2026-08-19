@@ -1,92 +1,59 @@
-import { getPaginationQueryValues } from '@/server/api/utils'
 import db from '@/server/db/connection'
 import { flashcards, flashcardsToTags } from '@/server/db/schema'
-import { and, eq } from 'drizzle-orm/sqlite-core/expressions'
+import { unique } from 'radashi'
+import type { PhraseSelect } from '../dictionary/phrases/phrases.schema'
+import { PhrasesService } from '../dictionary/phrases/phrases.service'
+import type { TagSelect } from '../tags/tags.schema'
 import type {
   FlashcardGetResult,
   FlashcardPostInput,
-  FlashcardPutInput,
+  FlashcardSelect,
   FlashcardsQuery,
 } from './flashcards.schema'
-import { isDefined } from '@/server/db/utils'
 
-type FlashcardRow = Awaited<
-  ReturnType<typeof db.query.flashcards.findMany>
->[number]
-type PhraseRow = NonNullable<
-  Awaited<ReturnType<typeof db.query.phrases.findFirst>>
->
-type FlashcardHydratedRow = FlashcardRow & {
-  phrases: PhraseRow | null
-}
 type _FlashcardGet = Promise<FlashcardGetResult | undefined>
 
 export abstract class FlashcardsService {
   private static hasPhrase(
-    row: FlashcardHydratedRow,
-  ): row is FlashcardRow & { phrases: PhraseRow } {
-    return row.phrases !== null
+    row: FlashcardSelect & { phrases: PhraseSelect | null } & {
+      tags: TagSelect[]
+    },
+  ): row is FlashcardSelect & { phrases: PhraseSelect } & {
+    tags: TagSelect[]
+  } {
+    return row.phrases !== null && Array.isArray(row.tags)
   }
 
   private static async mapRows(
-    flashcardRows: FlashcardHydratedRow[],
+    flashcardRows: (FlashcardSelect & { phrases: PhraseSelect } & {
+      tags: TagSelect[]
+    })[],
   ): Promise<FlashcardGetResult[]> {
     if (!flashcardRows.length) return []
 
-    const flashcardIds = flashcardRows.map((flashcard) => flashcard.id)
-
-    const flashcardsToTagsRows = await db.query.flashcardsToTags.findMany({
-      where: {
-        flashcardId: {
-          in: flashcardIds,
-        },
-      },
-    })
-
-    const tagIds = [...new Set(flashcardsToTagsRows.map((row) => row.tagId))]
-    const existingTags = tagIds.length
-      ? await db.query.tags.findMany({
-          where: {
-            id: {
-              in: tagIds,
-            },
-          },
-        })
-      : []
-
-    const tagsById = new Map(existingTags.map((tag) => [tag.id, tag]))
-    const tagLinksByFlashcardId = new Map<number, number[]>()
-    flashcardsToTagsRows.forEach((row) => {
-      const existingTagIds = tagLinksByFlashcardId.get(row.flashcardId) ?? []
-      existingTagIds.push(row.tagId)
-      tagLinksByFlashcardId.set(row.flashcardId, existingTagIds)
-    })
-
-    return flashcardRows.filter(FlashcardsService.hasPhrase).map((row) => {
-      const mappedTags = (tagLinksByFlashcardId.get(row.id) ?? [])
-        .map((tagId) => tagsById.get(tagId))
-        .filter(isDefined)
-
+    return flashcardRows.map((row) => {
       return {
         id: row.id,
         phraseId: row.phraseId,
-        userId: row.userId,
+
         createdAt: row.createdAt,
         updatedAt: row.updatedAt,
-        phrase: row.phrases,
-        tags: mappedTags,
+        phrase: PhrasesService.mapPhrase(row.phrases),
+        tags: row.tags,
       }
     })
   }
 
-  private static async attachTags(flashcardId: number, tagIds: number[]) {
-    if (!tagIds.length) return
+  private static async attachTags(
+    flashcardId: number,
+    tagNames: string[] = [],
+  ) {
+    if (!tagNames.length) return
 
-    const uniqueTagIds = [...new Set(tagIds)]
     const existingTags = await db.query.tags.findMany({
       where: {
-        id: {
-          in: uniqueTagIds,
+        name: {
+          in: unique(tagNames),
         },
       },
     })
@@ -108,40 +75,35 @@ export abstract class FlashcardsService {
     query: FlashcardsQuery,
     userId: string,
   ): Promise<FlashcardGetResult[]> {
-    const { phraseId, tagId } = query
+    const { phraseQuery, tagNames } = query
 
-    let flashcardIdsByTag: number[] | undefined = undefined
-    if (tagId !== undefined) {
-      const tagLinks = await db.query.flashcardsToTags.findMany({
-        where: {
-          tagId,
-        },
-      })
-      flashcardIdsByTag = [...new Set(tagLinks.map((link) => link.flashcardId))]
-      if (!flashcardIdsByTag.length) return []
+    let hasPhraseQuery =
+      phraseQuery !== undefined && phraseQuery.trim().length > 0
+    let hasTagQuery = tagNames !== undefined && tagNames.length > 0
+    //TODO
+    let phraseIds: PhraseSelect['id'][] = []
+    if (hasPhraseQuery) {
+      let phrases = await PhrasesService.searchPhrases(phraseQuery!)
+      phraseIds = phrases.map((phrase) => phrase.id)
     }
 
     const flashcardRows = await db.query.flashcards.findMany({
       where: {
         userId,
-        phraseId,
-        id:
-          flashcardIdsByTag !== undefined
-            ? {
-                in: flashcardIdsByTag,
-              }
-            : undefined,
+        phraseId: hasPhraseQuery ? { in: phraseIds } : undefined,
       },
       with: {
         phrases: true,
+        tags: true,
       },
       orderBy: {
         createdAt: 'desc',
       },
-      ...getPaginationQueryValues(query),
     })
 
-    return FlashcardsService.mapRows(flashcardRows)
+    return FlashcardsService.mapRows(
+      flashcardRows.filter(FlashcardsService.hasPhrase),
+    )
   }
 
   static async get(id: number, userId: string): _FlashcardGet {
@@ -152,36 +114,37 @@ export abstract class FlashcardsService {
       },
       with: {
         phrases: true,
+        tags: true,
       },
     })
-
+    console.log('flashcardRow', flashcardRow)
     if (!flashcardRow) return undefined
 
-    const mapped = await FlashcardsService.mapRows([flashcardRow])
+    const mapped = await FlashcardsService.mapRows(
+      [flashcardRow].filter(FlashcardsService.hasPhrase),
+    )
+
     return mapped[0]
   }
 
   static async create(
     payload: FlashcardPostInput,
-    authenticatedUserId: string,
+    userId: string,
   ): _FlashcardGet {
-    const userId = payload.userId ?? authenticatedUserId
-    if (userId !== authenticatedUserId) {
-      throw new Error('FORBIDDEN')
-    }
-
     const phrase = await db.query.phrases.findFirst({
       where: {
-        id: payload.phraseId,
+        key: payload.phraseKey,
       },
     })
+
     if (!phrase) return undefined
 
     const now = new Date()
+
     await db
       .insert(flashcards)
       .values({
-        phraseId: payload.phraseId,
+        phraseId: phrase.id,
         userId,
         createdAt: now,
         updatedAt: now,
@@ -190,16 +153,17 @@ export abstract class FlashcardsService {
 
     const flashcard = await db.query.flashcards.findFirst({
       where: {
-        phraseId: payload.phraseId,
+        phraseId: phrase.id,
         userId,
       },
     })
+
     if (!flashcard) return undefined
 
-    await FlashcardsService.attachTags(flashcard.id, payload.tagIds ?? [])
+    await FlashcardsService.attachTags(flashcard.id, payload.tagNames)
     return FlashcardsService.get(flashcard.id, userId)
   }
-
+  /*
   static async update(
     id: number,
     payload: FlashcardPutInput,
@@ -216,7 +180,7 @@ export abstract class FlashcardsService {
     await db
       .delete(flashcardsToTags)
       .where(eq(flashcardsToTags.flashcardId, id))
-    await FlashcardsService.attachTags(id, payload.tagIds)
+    await FlashcardsService.attachTags(id, payload.tagNames)
 
     await db
       .update(flashcards)
@@ -242,5 +206,5 @@ export abstract class FlashcardsService {
       .where(and(eq(flashcards.id, id), eq(flashcards.userId, userId)))
 
     return true
-  }
+  }*/
 }

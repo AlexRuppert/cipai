@@ -13,11 +13,13 @@ const customValidation = {
 
 export const tagPostInput = createInsertSchema(tags, customValidation)
 export const tagPutInput = createUpdateSchema(tags, customValidation)
-export const tagGetResult = createSelectSchema(tags)
+export type TagSelect = Static<typeof tagSelect>
+export const tagSelect = createSelectSchema(tags)
 export type TagsQuery = Static<typeof tagsQuery>
 export type TagPostInput = Static<typeof tagPostInput>
 export type TagPutInput = Static<typeof tagPutInput>
-export type TagGetResult = Static<typeof tagGetResult>
+export type TagGetResult = Static<typeof tagSelect>
+export const tagGetResult = tagSelect
 
 export const tagsQuery = t.Object({
   name: t.Optional(t.String()),

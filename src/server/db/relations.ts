@@ -13,7 +13,6 @@ export const authRelations = defineRelations(schema, (r) => ({
 }))
 
 export const relations = defineRelations(schema, (r) => ({
-  tags: {},
   characters: {
     characterToCharacterComponents: r.many.characterToCharacterComponents({
       from: r.characters.id,
@@ -56,6 +55,10 @@ export const relations = defineRelations(schema, (r) => ({
     flashcardDirections: r.many.flashcardDirections({
       from: r.flashcards.id,
       to: r.flashcardDirections.flashcardId,
+    }),
+    tags: r.many.tags({
+      from: r.flashcards.id.through(r.flashcardsToTags.flashcardId),
+      to: r.tags.id.through(r.flashcardsToTags.tagId),
     }),
   },
 

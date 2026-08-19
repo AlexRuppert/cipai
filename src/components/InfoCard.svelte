@@ -205,7 +205,7 @@
       {example.charText}
     </summary>
 
-    <div class="flex flex-col gap-1 p-2 disclosure-content">
+    <div class="flex flex-col gap-1 pl-3 pr-0 disclosure-content">
       <div class="flex gap-2 justify-between">
         <TextDisplay
           charText={example.charText}
@@ -229,7 +229,6 @@
             pinyinText={example.pinyinText}
           ></ReadButton>
         </div>
-        a
       </div>
       <p class="text-primary-50 text-lg">{example.translation}</p>
     </div>
@@ -240,6 +239,7 @@
   charText: string,
   pinyinText: string,
   textDisplayClass: string = '',
+  onAdd: (() => void) | undefined = undefined,
 )}
   <div class="flex gap-2 w-full">
     <TextDisplay
@@ -259,7 +259,7 @@
     >
       <CopyButton {charText} {pinyinText} class="btn-icon-xl" />
       <ReadButton {charText} {pinyinText} class="btn-icon-xl" />
-      <button class="btn-icon-xl" onclick={() => {}}>
+      <button class="btn-icon-xl" onclick={onAdd}>
         <Plus class="size-[1em]" />
       </button>
     </div>

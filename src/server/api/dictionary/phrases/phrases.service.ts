@@ -4,34 +4,32 @@ import {
   removePinyinToneMarks,
 } from '@/lib/dictionary/pinyin'
 import db from '@/server/db/connection'
-import { eq, inArray, or, and } from 'drizzle-orm/sqlite-core/expressions'
-import { unique, group, fork, omit } from 'radashi'
+import { fork, omit, unique } from 'radashi'
 import type {
   PhraseInsert,
-  PhrasesGetResult,
-  PhrasesPostInput,
   PhraseSelect,
+  PhrasesGetResult,
   PhrasesGetResultFlat,
-  SegmentsGetResult,
+  PhrasesPostInput,
+  PhrasesPutInput,
   PhrasesToSegmentsInsert,
+  PhraseUpdate,
 } from './phrases.schema'
 
 import {
-  characterComponents,
-  phrases,
-  phrasesToSegments,
-  type PhrasesType,
-  type PhrasesTypeEnum,
-} from '@/server/db/schema'
-import { like, sql } from 'drizzle-orm'
-import { cluster, parallel } from 'radashi'
-import { containsHanzi, normalizeHanzi } from '@/lib/dictionary/dictionary'
-import { doInChunks } from '../../utils'
+  containsHanzi,
+  getKey,
+  normalizeHanzi,
+} from '@/lib/dictionary/dictionary'
+import { phrases, phrasesToSegments } from '@/server/db/schema'
 import { unfoldJunction } from '@/server/db/utils'
+import { eq, sql } from 'drizzle-orm'
+import { doInChunks } from '../../utils'
+import { resolvePhraseConflict } from './phrasesConflict'
 
 export abstract class PhrasesService {
   static getKey(charText: string, pinyinText: string) {
-    return `${normalizeHanzi(charText)}-${normalizePinyin(pinyinText)}`
+    return getKey(charText, pinyinText)
   }
   static async addPhrases(phraseList: PhrasesPostInput[]) {
     function mapExample(phrase: PhrasesPostInput) {
@@ -125,25 +123,30 @@ export abstract class PhrasesService {
       },
     }
   }
-  private static mapPhrase(
+  static mapPhrase(
     phrase: PhraseSelect & {
-      phrasesToSegments: (PhrasesToSegmentsInsert & {
+      phrasesToSegments?: (PhrasesToSegmentsInsert & {
         phrases: PhraseSelect | null
       })[]
     },
   ): PhrasesGetResult {
-    const result = unfoldJunction(
-      phrase,
-      'phrasesToSegments',
-      'phrases',
-      'segments',
-      ['phraseId', 'segmentId'],
-      PhrasesService.mapExample,
-    )
-
+    if (phrase.phrasesToSegments) {
+      const result = unfoldJunction(
+        phrase,
+        'phrasesToSegments',
+        'phrases',
+        'segments',
+        ['phraseId', 'segmentId'],
+        PhrasesService.mapExample,
+      )
+      return {
+        ...PhrasesService.mapExample(result),
+        segments: result.segments ?? undefined,
+      }
+    }
     return {
-      ...PhrasesService.mapExample(result),
-      segments: result.segments,
+      ...PhrasesService.mapExample(phrase),
+      segments: [],
     }
   }
   static async getPhrases(queryItems: string[]): Promise<PhrasesGetResult[]> {
@@ -169,6 +172,103 @@ export abstract class PhrasesService {
     ).map((phrase) => PhrasesService.mapPhrase(phrase))
 
     return result
+  }
+  /*
+  static async isPhraseInDb(
+    charText: string,
+    pinyinText: string,
+  ): Promise<{ result: true; phrase: PhrasesGetResult } | { result: false }> {
+    const phraseKey = this.getKey(charText, pinyinText)
+    const phrase = await this.getPhrases([phraseKey])
+    return phrase.length > 0
+      ? { result: true, phrase: phrase[0] }
+      : { result: false }
+  }*/
+
+  static async updatePhrase(
+    key: string,
+    phraseUpdate: PhrasesPutInput,
+  ): Promise<PhrasesGetResult | null> {
+    const existing = await db.query.phrases.findFirst({
+      where: { key },
+      with: { phrasesToSegments: { with: { phrases: true } } },
+    })
+
+    if (!existing) return null
+
+    const rowUpdate: PhraseUpdate = resolvePhraseConflict(
+      existing,
+      phraseUpdate,
+    )
+    await db.update(phrases).set(rowUpdate).where(eq(phrases.id, existing.id))
+    await PhrasesService._updatePhraseSegments(existing, phraseUpdate.segments)
+
+    return (await this.getPhrases([existing.key]))[0] ?? null
+  }
+
+  static async _updatePhraseSegments(
+    existingPhrase: PhraseSelect,
+    phraseSegments?: PhrasesPutInput['segments'],
+  ) {
+    async function getPhrasesByKeys(keys: string[]): Promise<
+      {
+        id: number
+        key: string
+      }[]
+    > {
+      if (keys.length === 0) return []
+      return db.query.phrases.findMany({
+        where: {
+          key: {
+            in: keys,
+          },
+        },
+        columns: { id: true, key: true },
+      })
+    }
+
+    if (Array.isArray(phraseSegments)) {
+      const segmentKeys = phraseSegments.map((s, index) => ({
+        key: PhrasesService.getKey(s.charText, s.pinyinText),
+        segment: s,
+      }))
+
+      let existingPhrases = await getPhrasesByKeys(
+        segmentKeys.map((s) => s.key),
+      )
+      const [existingSegmentKeys, notExistingSegmentKeys] = fork(
+        segmentKeys,
+        (s) => existingPhrases.some((e) => e.key === s.key),
+      )
+      for (const { key, segment } of existingSegmentKeys) {
+        await PhrasesService.updatePhrase(key, segment)
+      }
+      await PhrasesService.addPhrases(
+        notExistingSegmentKeys.map((s) => s.segment),
+      )
+
+      existingPhrases = await getPhrasesByKeys(segmentKeys.map((s) => s.key))
+      const persistedPhraseSegments = segmentKeys.map(({ segment, key }) => {
+        const persistedSegment = existingPhrases.find((p) => p.key === key)
+        if (!persistedSegment) {
+          throw new Error(`Segment not found for key: ${key}`)
+        }
+        return {
+          phraseId: existingPhrase.id,
+          segmentId: persistedSegment.id,
+          order: segment.order,
+          pos: segment.pos ?? 'unknown',
+        }
+      })
+      db.transaction((tx) => {
+        tx.delete(phrasesToSegments)
+          .where(eq(phrasesToSegments.phraseId, existingPhrase.id))
+          .execute()
+        tx.insert(phrasesToSegments)
+          .values(persistedPhraseSegments)
+          .onConflictDoNothing()
+      })
+    }
   }
 
   static rerankPhrases(phraseList: PhrasesGetResult[], query: string) {}

@@ -2,37 +2,39 @@ import { paginationQuery } from '@/server/api/utils'
 import { flashcards, flashcardsToTags, phrases, tags } from '@/server/db/schema'
 import { createInsertSchema, createSelectSchema } from 'drizzle-typebox'
 import { t, type Static } from 'elysia'
+import { phrasesGetResult } from '../dictionary/phrases/phrases.schema'
+import { tagGetResult } from '../tags/tags.schema'
 
+export type FlashcardInsert = Static<typeof flashcardInsert>
+export type FlashcardToTagInsert = Static<typeof flashcardToTagInsert>
 const flashcardInsert = createInsertSchema(flashcards)
 const flashcardToTagInsert = createInsertSchema(flashcardsToTags)
+export type FlashcardSelect = Static<typeof flashcardSelect>
 const flashcardSelect = createSelectSchema(flashcards)
-const phraseGetResult = createSelectSchema(phrases)
-const tagGetResult = createSelectSchema(tags)
 
 export type FlashcardPostInput = Static<typeof flashcardPostInput>
 export const flashcardPostInput = t.Object({
-  phraseId: flashcardInsert.properties.phraseId,
-  userId: t.Optional(flashcardInsert.properties.userId),
-  tagIds: t.Optional(t.Array(flashcardToTagInsert.properties.tagId)),
+  phraseKey: t.String(),
+  tagNames: t.Optional(t.Array(t.String())),
 })
 
 export type FlashcardPutInput = Static<typeof flashcardPutInput>
 export const flashcardPutInput = t.Object({
-  tagIds: t.Array(flashcardToTagInsert.properties.tagId),
+  tagNames: t.Array(t.String()),
 })
 
 export type FlashcardsQuery = Static<typeof flashcardsQuery>
 export const flashcardsQuery = t.Object({
-  phraseId: t.Optional(flashcardInsert.properties.phraseId),
-  tagId: t.Optional(flashcardToTagInsert.properties.tagId),
-  ...paginationQuery.properties,
+  phraseQuery: t.Optional(t.String()),
+  tagNames: t.Optional(t.Array(t.String())),
 })
 
 export type FlashcardGetResult = Static<typeof flashcardGetResult>
 export const flashcardGetResult = t.Intersect([
-  flashcardSelect,
+  t.Omit(flashcardSelect, ['userId']),
+
   t.Object({
-    phrase: phraseGetResult,
+    phrase: phrasesGetResult,
     tags: t.Array(tagGetResult),
   }),
 ])

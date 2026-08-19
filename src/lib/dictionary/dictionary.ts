@@ -15,13 +15,10 @@ export function containsHanzi(text: string): boolean {
 export function normalizeHanzi(chars: string): string {
   return chars.replace(HANZI_REGEX, '')
 }
-export function getKey(
-  charText: string,
-  pinyinToneNumbersText: string,
-): string {
-  pinyinToneNumbersText = normalizePinyin(pinyinToneNumbersText)
+export function getKey(charText: string, pinyin: string): string {
+  pinyin = normalizePinyin(pinyin)
   charText = normalizeHanzi(charText)
-  return `${charText}-${pinyinToneNumbersText}`
+  return `${charText}-${pinyin}`
 }
 
 export class MeasureWordParser {

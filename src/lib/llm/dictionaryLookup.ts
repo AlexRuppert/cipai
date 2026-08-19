@@ -84,6 +84,7 @@ function mapDictionaryToPhrase(entry: LlmDictionaryEntry): PhrasesGetResult {
       : entry.pos === 'phrase'
         ? 'phrase'
         : 'word',
+    source: 'LLM',
     hsk: 999999,
     rank: 999999,
     definitions: entry.definitions,

@@ -1,6 +1,5 @@
 import type { App } from '@/server'
 import { treaty } from '@elysia/eden'
-import type { Word } from '../dictionary/word'
 
 const client = treaty<App>(window.location.origin)
 
@@ -23,5 +22,17 @@ export class LocalDictionaryApi {
     })
     data = errorHandler([], data, error)
     return data
+  }
+  static async getPhrases(keys: string[]) {
+    let { data, error } = await client.api.dictionary.phrases.get({
+      query: {
+        q: keys,
+      },
+    })
+    data = errorHandler([], data, error)
+    return data
+  }
+  static async phraseExists(key: string) {
+    return (await this.getPhrases([key])).length > 0
   }
 }

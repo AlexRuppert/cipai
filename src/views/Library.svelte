@@ -1,21 +1,15 @@
 <script lang="ts">
   import PhraseCard from '@/components/PhraseCard.svelte'
   import Spinner from '@/components/Spinner.svelte'
-  import type { CustomElement } from '@/lib/svelte.svelte'
-  import type { PhrasesGetResult } from '@/server/api/dictionary/phrases/phrases.schema'
   import type { TagCreateInput } from '@/components/TagsPicker.svelte'
-  import {
-    search,
-    SearchModeArray,
-    type SearchMode,
-  } from '@/views/searchDictionary'
-  import { BookSearch, Bot, Search } from '@lucide/svelte'
-  import { SegmentedControl } from '@skeletonlabs/skeleton-svelte'
-  import { isEmpty, throttle } from 'radashi'
-  import Tags from './Tags.svelte'
   import TagsPicker from '@/components/TagsPicker.svelte'
+  import { FlashcardsApi } from '@/lib/api/flashcards'
   import { TagsApi } from '@/lib/api/tags'
+  import type { CustomElement } from '@/lib/svelte.svelte'
+  import type { FlashcardGetResult } from '@/server/api/flashcards/flashcards.schema'
   import type { TagGetResult } from '@/server/api/tags/tags.schema'
+  import { Search } from '@lucide/svelte'
+  import { isEmpty, throttle } from 'radashi'
   interface Props extends CustomElement {}
   let { class: className, ...rest }: Props = $props()
 
@@ -27,7 +21,8 @@
     isSearching = true
     clearSearchResults()
 
-    //searchResults = await search(searchQuery, searchMode)
+    searchResults = (await FlashcardsApi.getFlashcards(searchQuery)) ?? []
+
     isSearching = false
   }
 
@@ -56,7 +51,7 @@
     performSearch,
   )
 
-  let searchResults = $state<PhrasesGetResult[]>([])
+  let searchResults = $state<FlashcardGetResult[]>([])
   let searchQuery = $state<string>('')
 
   let isSearching = $state<boolean>(false)
@@ -116,18 +111,27 @@
       </p>
     {/if}
     {#each searchResults as result, index}
-      <div class="card preset-tonal rounded-lg overflow-hidden">
-        <PhraseCard phrase={result as PhrasesGetResult} />
+      <div
+        class="card preset-tonal rounded-lg overflow-hidden flex flex-col gap-2"
+      >
+        <PhraseCard
+          phrase={result.phrase}
+          class="p-2"
+          on:click={() => {
+            console.log('Clicked phrase:', result.phrase)
+          }}
+        ></PhraseCard>
+        <div class="flex p-1">
+          <TagsPicker
+            {tags}
+            editable
+            onAssignTags={handleAssignTags}
+            onRemoveTags={handleRemoveTags}
+            onCreateTags={handleCreateTags}
+          />
+        </div>
       </div>
     {/each}
     <!-- Display search results here -->
-
-    <TagsPicker
-      {tags}
-      editable
-      onAssignTags={handleAssignTags}
-      onRemoveTags={handleRemoveTags}
-      onCreateTags={handleCreateTags}
-    />
   </div>
 </div>

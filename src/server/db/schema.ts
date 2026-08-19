@@ -20,6 +20,9 @@ const timestamp = customType<{
   dataType() {
     return 'datetime'
   },
+  toDriver(value: Date): string {
+    return value.toISOString()
+  },
   fromDriver(value: string): Date {
     return new Date(value)
   },
@@ -119,6 +122,7 @@ export const phrases = snakeCase.table(
     id: integer().primaryKey({ autoIncrement: true }),
     type: text({ enum: PhrasesTypeEnum }).notNull().default('word'),
     key: text().notNull(),
+    source: text().notNull().default('CC-CEDICT'),
     charText: text().notNull(),
     pinyinText: text().notNull(),
     pinyinTextNoTones: text().notNull(),
