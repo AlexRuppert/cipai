@@ -1,4 +1,4 @@
-import { TagService } from '@/server/api/tags/tags.service'
+import { TagsService } from '@/server/api/tags/tags.service'
 import type { TagPostInput } from '@/server/api/tags/tags.schema'
 import { TAGS_COLORS } from '@/views/tags'
 // Placeholder seed source. Replace this list when you provide the starting tags.
@@ -30,7 +30,10 @@ export const seedTags: TagPostInput[] = [
   },
 ]
 
-export async function createSeedTags(list: TagPostInput[] = seedTags) {
-  await TagService.createMultiple(list)
+export async function createSeedTags(
+  userId: string,
+  list: TagPostInput[] = seedTags,
+) {
+  await TagsService.createMultiple(list, userId)
   return list.length
 }

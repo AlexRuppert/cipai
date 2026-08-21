@@ -67,16 +67,11 @@ export const relations = defineRelations(schema, (r) => ({
       from: r.flashcardDirections.flashcardId,
       to: r.flashcards.id,
     }),
-    fsrsState: r.one.fsrsStates({
-      from: r.flashcardDirections.id,
-      to: r.fsrsStates.flashcardDirectionId,
-    }),
-  },
-
-  fsrsState: {
-    flashcardDirections: r.one.flashcardDirections({
-      from: r.fsrsStates.flashcardDirectionId,
-      to: r.flashcardDirections.id,
+    user: r.one.user({
+      from: r.flashcardDirections.id.through(r.flashcards.userId),
+      to: r.user.id.through(r.flashcards.userId),
     }),
   },
 }))
+
+export type Relations = typeof relations

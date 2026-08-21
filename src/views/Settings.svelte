@@ -190,7 +190,7 @@
 
         <div class="mt-3 flex flex-wrap gap-2">
           <button
-            class="btn preset-filled-primary"
+            class="btn preset-filled-primary-100-900"
             type="button"
             onclick={saveApiKey}
           >

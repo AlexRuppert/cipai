@@ -4,7 +4,7 @@ import {
   removePinyinToneMarks,
 } from '@/lib/dictionary/pinyin'
 import db from '@/server/db/connection'
-import { fork, omit, unique } from 'radashi'
+import { castArray, fork, omit, sum, unique } from 'radashi'
 import type {
   PhraseInsert,
   PhraseSelect,
@@ -21,10 +21,14 @@ import {
   getKey,
   normalizeHanzi,
 } from '@/lib/dictionary/dictionary'
-import { phrases, phrasesToSegments } from '@/server/db/schema'
-import { unfoldJunction } from '@/server/db/utils'
+import {
+  phrases,
+  phrasesToSegments,
+  type SegmentsType,
+} from '@/server/db/schema'
+import { unfoldJunction } from '@/server/db/junction'
 import { eq, sql } from 'drizzle-orm'
-import { doInChunks } from '../../utils'
+import { doInChunks, normalizeQueryStringArray } from '../../collection'
 import { resolvePhraseConflict } from './phrasesConflict'
 
 export abstract class PhrasesService {
@@ -43,43 +47,45 @@ export abstract class PhrasesService {
       }
     }
     const result = await doInChunks(phraseList, 100, 1, async (chunk) => {
+      function mapSinglePhrase(phrase: PhrasesPostInput): PhraseInsert {
+        const pinyinText = normalizePinyin(phrase.pinyinText)
+        const phraseKey = PhrasesService.getKey(
+          phrase.charText,
+          phrase.pinyinText,
+        )
+        return {
+          ...phrase,
+          pinyinText,
+          key: phraseKey,
+          pinyinTextNoTones: removePinyinToneMarks(pinyinText) ?? '',
+          type: phrase.segments?.length ? 'phrase' : 'word',
+          ...mapExample(phrase),
+        }
+      }
       const phraseItems: PhraseInsert[] = []
       const phraseToSegmentLinks: {
         phraseKey: string
         segmentKey: string
         order: number
+        pos: SegmentsType
       }[] = []
       chunk.forEach((phrase) => {
-        const pinyinText = normalizePinyin(phrase.pinyinText)
-        const phraseKey = this.getKey(
-          normalizeHanzi(phrase.charText),
-          pinyinText,
-        )
-        phraseItems.push({
-          ...phrase,
-          key: phraseKey,
-          pinyinTextNoTones: removePinyinToneMarks(pinyinText) ?? '',
-          type: phrase.segments?.length ? 'phrase' : 'word',
-          ...mapExample(phrase),
-        })
+        const mappedPhrase = mapSinglePhrase(phrase)
+        phraseItems.push(mappedPhrase)
 
-        phrase.segments?.forEach((s, index) => {
-          const pinyinText = normalizePinyin(s.pinyinText)
-          const phraseKey = this.getKey(s.charText, pinyinText)
-          phraseItems.push({
-            ...s,
-            key: phraseKey,
-            pinyinTextNoTones: removePinyinToneMarks(pinyinText) ?? '',
-            type: 'word',
-            ...mapExample(phrase),
-          })
+        phrase.segments
+          ?.filter((segment) => segment.charText !== phrase.charText)
+          .forEach((segment, index) => {
+            const mappedSegment = mapSinglePhrase(segment)
+            phraseItems.push(mappedSegment)
 
-          phraseToSegmentLinks.push({
-            phraseKey: phraseKey,
-            segmentKey: this.getKey(s.charText, normalizePinyin(s.pinyinText)),
-            order: index,
+            phraseToSegmentLinks.push({
+              phraseKey: mappedPhrase.key,
+              segmentKey: mappedSegment.key,
+              order: index,
+              pos: segment.pos ?? 'unknown',
+            })
           })
-        })
       })
       if (phraseItems.length === 0) return 0
       const changesCount = await (
@@ -94,14 +100,17 @@ export abstract class PhrasesService {
             phraseId: sql`(select ${phrases.id} from ${phrases} where ${phrases.key} = ${link.phraseKey})`,
             segmentId: sql`(select ${phrases.id} from ${phrases} where ${phrases.key} = ${link.segmentKey})`,
             order: link.order,
+            pos: link.pos,
           })),
         )
         .onConflictDoNothing()
+
+      return changesCount
     })
-    return result
+    return sum(castArray(result))
   }
 
-  private static mapExample(phrase: PhraseSelect): PhrasesGetResultFlat {
+  private static mapDbToDtoExample(phrase: PhraseSelect): PhrasesGetResultFlat {
     const filteredPhrase = omit(phrase, [
       'exampleCharText',
       'examplePinyinText',
@@ -123,7 +132,7 @@ export abstract class PhrasesService {
       },
     }
   }
-  static mapPhrase(
+  static mapDbToDtoPhrase(
     phrase: PhraseSelect & {
       phrasesToSegments?: (PhrasesToSegmentsInsert & {
         phrases: PhraseSelect | null
@@ -137,24 +146,21 @@ export abstract class PhrasesService {
         'phrases',
         'segments',
         ['phraseId', 'segmentId'],
-        PhrasesService.mapExample,
+        PhrasesService.mapDbToDtoExample,
       )
       return {
-        ...PhrasesService.mapExample(result),
+        ...PhrasesService.mapDbToDtoExample(result),
         segments: result.segments ?? undefined,
       }
     }
     return {
-      ...PhrasesService.mapExample(phrase),
+      ...PhrasesService.mapDbToDtoExample(phrase),
       segments: [],
     }
   }
   static async getPhrases(queryItems: string[]): Promise<PhrasesGetResult[]> {
+    queryItems = normalizeQueryStringArray(queryItems)
     if (queryItems.length === 0) return []
-
-    queryItems = unique(queryItems)
-      .map((item) => item.trim())
-      .filter((item) => item.length > 0)
 
     const result = (
       await db.query.phrases.findMany({
@@ -169,10 +175,11 @@ export abstract class PhrasesService {
           },
         },
       })
-    ).map((phrase) => PhrasesService.mapPhrase(phrase))
+    ).map((phrase) => PhrasesService.mapDbToDtoPhrase(phrase))
 
     return result
   }
+
   /*
   static async isPhraseInDb(
     charText: string,
@@ -321,7 +328,7 @@ export abstract class PhrasesService {
         },
         limit: 500,
       })
-    ).map((phrase) => PhrasesService.mapPhrase(phrase))
+    ).map((phrase) => PhrasesService.mapDbToDtoPhrase(phrase))
     return result
   }
   static async clearPhrases() {

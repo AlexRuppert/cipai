@@ -2,7 +2,7 @@
   import Spinner from '@/components/Spinner.svelte'
 
   import SvelteVirtualList from '@humanspeak/svelte-virtual-list'
-  import { decodeQueryParams, pushWithQueryParams } from '@/lib/api/utils'
+  import { decodeQueryParams, pushWithQueryParams } from '@/lib/query-params'
   import type { CustomElement } from '@/lib/svelte.svelte'
   import type { PhrasesGetResult } from '@/server/api/dictionary/phrases/phrases.schema'
   import {

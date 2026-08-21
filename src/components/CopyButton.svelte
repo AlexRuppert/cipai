@@ -1,6 +1,6 @@
 <script lang="ts">
   import { toaster } from '@/components/Toaster.svelte'
-  import { pushWithQueryParams } from '@/lib/api/utils'
+  import { pushWithQueryParams } from '@/lib/query-params'
   import { convertPinyinToToneMarks } from '@/lib/dictionary/pinyin'
   import type { CustomElement } from '@/lib/svelte.svelte'
   import { Copy } from '@lucide/svelte'

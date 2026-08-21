@@ -134,12 +134,6 @@
     if (!editable || !isPickerOpen) return
 
     const query = trimmedSearchQuery
-    if (!query) {
-      searchResults = []
-      isSearching = false
-      return
-    }
-
     isSearching = true
     const timer = setTimeout(async () => {
       try {
@@ -326,47 +320,61 @@
                     aria-label="Search tags"
                   />
                 </div>
-                {#if trimmedSearchQuery}
-                  <div class="max-h-48">
-                    {#if isSearching}
-                      <p class="px-2 py-1.5 text-sm opacity-60">
-                        Searching tags...
-                      </p>
-                    {/if}
-                    {#each assignableSearchResults as tag (tag.id)}
-                      <button
-                        class="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left hover:preset-tonal"
-                        type="button"
-                        onclick={() => void assignTag(tag)}
-                        disabled={isSaving}
-                      >
-                        <span
-                          class="size-3 shrink-0 rounded-full border border-surface-300-700"
-                          style={`background-color: ${tag.color ?? '#64748b'}`}
-                        ></span>
-                        <span class="truncate">{tag.name}</span>
-                      </button>
-                    {/each}
-                    {#if !exactMatch}
-                      <div
-                        class="mt-2 flex items-center gap-2 border-t border-surface-300-700 pt-2"
-                      >
-                        <ColorPickerBlossom
-                          bind:value={createColor}
-                          class=""
-                          coreSize={32}
-                        />
+                <div>
+                  {#if !trimmedSearchQuery}
+                    <p class="px-2 py-1 text-xs font-medium opacity-60">
+                      All tags
+                    </p>
+                  {/if}
+                  {#if isSearching}
+                    <p class="px-2 py-1.5 text-sm opacity-60">
+                      {trimmedSearchQuery
+                        ? 'Searching tags...'
+                        : 'Loading tags...'}
+                    </p>
+                  {:else if !assignableSearchResults.length}
+                    <p class="px-2 py-1.5 text-sm opacity-60">
+                      {trimmedSearchQuery
+                        ? 'No tags found'
+                        : 'No tags available'}
+                    </p>
+                  {:else}
+                    <div class="max-h-[10rem] overflow-y-auto">
+                      {#each assignableSearchResults as tag (tag.id)}
                         <button
-                          class="btn preset-outlined-success-500 min-w-0 flex-1"
-                          type="submit"
-                          disabled={isSearching || isSaving || !onCreateTags}
+                          class="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left hover:preset-tonal"
+                          type="button"
+                          onclick={() => void assignTag(tag)}
+                          disabled={isSaving}
                         >
-                          <Check class="size-4" /> Create “{trimmedSearchQuery}”
+                          <span
+                            class="size-3 shrink-0 rounded-full border border-surface-300-700"
+                            style={`background-color: ${tag.color ?? '#64748b'}`}
+                          ></span>
+                          <span class="truncate">{tag.name}</span>
                         </button>
-                      </div>
-                    {/if}
-                  </div>
-                {/if}
+                      {/each}
+                    </div>
+                  {/if}
+                  {#if trimmedSearchQuery && !exactMatch}
+                    <div
+                      class="mt-2 flex items-center gap-2 border-t border-surface-300-700 pt-2"
+                    >
+                      <ColorPickerBlossom
+                        bind:value={createColor}
+                        class=""
+                        coreSize={32}
+                      />
+                      <button
+                        class="btn preset-outlined-success-500 min-w-0 flex-1"
+                        type="submit"
+                        disabled={isSearching || isSaving || !onCreateTags}
+                      >
+                        <Check class="size-4" /> Create “{trimmedSearchQuery}”
+                      </button>
+                    </div>
+                  {/if}
+                </div>
               </form>
             </Popover.Content>
           </Popover.Positioner>

@@ -18,7 +18,7 @@ import {
 import { like, sql, type RelationsFilterCommons } from 'drizzle-orm'
 import { cluster, parallel } from 'radashi'
 import { normalizeHanzi } from '@/lib/dictionary/dictionary'
-import { unfoldJunction } from '@/server/db/utils'
+import { unfoldJunction } from '@/server/db/junction'
 
 export abstract class CharactersService {
   static getKey(char: string, pinyin: string) {

@@ -24,6 +24,7 @@ import { createAllPhrases } from '@/seeding/phrases'
 import { createSeedTags } from '@/seeding/tags'
 import { CharactersService } from '@/server/api/dictionary/characters/characters.service'
 import { PhrasesService } from '@/server/api/dictionary/phrases/phrases.service'
+import { setupAccount } from '@/server/auth/management'
 
 import { allEntries } from 'chinese-lexicon'
 //import { CharactersService } from '@/server/api/dictionary/characters/characters.service'
@@ -54,7 +55,7 @@ console.log(results.length)
 console.timeEnd('addCharacters')*/
 
 import { createEmptyCard, fsrs, Rating } from 'ts-fsrs'
-createSeedTags()
+createSeedTags(process.env.TEST_USER_ID!)
 const scheduler = fsrs()
 const card = createEmptyCard()
 console.log(card)
@@ -82,6 +83,7 @@ console.log(result.log)
 */
 console.time('addPhrases')
 //await PhrasesService.clearPhrases()
+//await setupAccount(process.env.TEST_USERNAME!, process.env.TEST_PASSWORD!)
 //await createAllPhrases()
 //await CharactersService.clearCharacters()
 //await createAllCharacters()

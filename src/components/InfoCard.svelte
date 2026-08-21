@@ -10,11 +10,11 @@
     Link,
     MessageSquareText,
     Play,
-    Plus,
     Sparkles,
     SquareFunction,
     User,
   } from '@lucide/svelte'
+  import type { Snippet } from 'svelte'
   import CopyButton, {
     type CopyMenuOption,
     type CopyMenuSelectionContext,
@@ -239,7 +239,7 @@
   charText: string,
   pinyinText: string,
   textDisplayClass: string = '',
-  onAdd: (() => void) | undefined = undefined,
+  addControl: Snippet | undefined = undefined,
 )}
   <div class="flex gap-2 w-full">
     <TextDisplay
@@ -259,9 +259,9 @@
     >
       <CopyButton {charText} {pinyinText} class="btn-icon-xl" />
       <ReadButton {charText} {pinyinText} class="btn-icon-xl" />
-      <button class="btn-icon-xl" onclick={onAdd}>
-        <Plus class="size-[1em]" />
-      </button>
+      {#if addControl}
+        {@render addControl()}
+      {/if}
     </div>
   </div>
 {/snippet}

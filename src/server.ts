@@ -10,7 +10,6 @@ import { flashcardsController } from './server/api/flashcards/flashcards.control
 await configureLogging()
 const api = new Elysia({ prefix: '/api' })
   .use(authMacro)
-  .as('global') // <-- propagate to EVERY .use()'r, transitively
   .use(dictionaryController)
   .use(flashcardsController)
   .use(tagsController)
@@ -21,25 +20,6 @@ const app = new Elysia()
   .mount(auth.handler)
   .use(elysiaHelmet({}))
   .use(api)
-  /*.guard(
-    {},
-    (
-      app, //everythinh that requries auth
-    ) =>
-      app
-        .resolve(async ({ request: { headers }, status }) => {
-          const session = await auth.api.getSession({
-            headers,
-          })
-          if (!session) return status(401)
-          return {
-            user: session.user,
-            session: session.session,
-          }
-        })
-        .use(api),
-  )*/
-
   .listen(Number(process.env.PORT))
 
 console.log(

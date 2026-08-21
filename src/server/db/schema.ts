@@ -186,6 +186,15 @@ export const CardDirectionEnum = [
   'meaning_to_pinyin',
   'pinyin_to_meaning',
 ] as const
+export type CardDirection = (typeof CardDirectionEnum)[number]
+export const FsrsStateEnum = [
+  'new',
+  'learning',
+  'reviewing',
+  'relearning',
+] as const
+export type FsrsState = (typeof FsrsStateEnum)[number]
+
 export const flashcardDirections = snakeCase.table(
   'flashcard_directions',
   {
@@ -195,27 +204,10 @@ export const flashcardDirections = snakeCase.table(
       .references(() => flashcards.id, { onDelete: 'cascade' }),
     direction: text({ enum: CardDirectionEnum }).notNull(),
     isActive: integer({ mode: 'boolean' }).notNull().default(true),
-  },
-  (t) => [unique().on(t.flashcardId, t.direction)],
-)
-export const FsrsStateEnum = [
-  'new',
-  'learning',
-  'reviewing',
-  'relearning',
-] as const
-export type FsrsState = (typeof FsrsStateEnum)[number]
-//FSRS (Free Spaced Repetition Scheduler) flashcard reviews
-export const fsrsStates = snakeCase.table(
-  'fsrs_state',
-  {
-    flashcardDirectionId: integer()
-      .primaryKey()
-      .references(() => flashcardDirections.id, { onDelete: 'cascade' }),
     due: timestamp().notNull(),
     stability: real().notNull(),
     difficulty: real().notNull(),
-    elapsedDays: integer().notNull(),
+
     scheduledDays: integer().notNull(),
     learningSteps: integer().notNull(),
     reps: integer().notNull(),
@@ -223,8 +215,12 @@ export const fsrsStates = snakeCase.table(
     state: text({ enum: FsrsStateEnum }).notNull().default('new'),
     lastReview: timestamp(),
   },
-  (table) => [index('fsrs_state_due_idx').on(table.due)],
+  (t) => [
+    unique().on(t.flashcardId, t.direction),
+    index('fsrs_state_due_idx').on(t.due),
+  ],
 )
+
 export const FsrsRatingEnum = ['again', 'hard', 'good', 'easy'] as const
 export type Rating = (typeof FsrsRatingEnum)[number]
 export const flashcardReviewLogs = snakeCase.table('flashcard_review_logs', {
@@ -262,8 +258,18 @@ export const flashcardsToTags = snakeCase.table(
   ],
 )
 
-export const tags = snakeCase.table('tags', {
-  id: integer().primaryKey({ autoIncrement: true }),
-  name: text().notNull().unique(),
-  color: text().notNull().default('#000000'),
-})
+export const tags = snakeCase.table(
+  'tags',
+  {
+    id: integer().primaryKey({ autoIncrement: true }),
+    userId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    name: text().notNull(),
+    color: text().notNull().default('#000000'),
+  },
+  (table) => [
+    index('tags_user_id_idx').on(table.userId),
+    uniqueIndex('tags_user_id_name_idx').on(table.userId, table.name),
+  ],
+)

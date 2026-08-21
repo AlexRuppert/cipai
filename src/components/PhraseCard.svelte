@@ -1,6 +1,8 @@
 <script lang="ts">
   import type { CustomElement } from '@/lib/svelte.svelte'
   import type { PhrasesGetResult } from '@/server/api/dictionary/phrases/phrases.schema'
+
+  import AddToLibraryButton from './AddToLibraryButton.svelte'
   import Card from './Card.svelte'
   import {
     definitionsElement,
@@ -9,35 +11,23 @@
     wordDisplay,
     wordFooterElement,
   } from './InfoCard.svelte'
-  import { LocalDictionaryApi } from '@/lib/api/dictionary'
-  import { getKey } from '@/lib/dictionary/dictionary'
-  import { FlashcardsApi } from '@/lib/api/flashcards'
   interface Props extends CustomElement {
     phrase: PhrasesGetResult
+    enableAddToLibrary?: boolean
   }
   let {
     phrase,
     class: className,
-
+    enableAddToLibrary = true,
     ...rest
   }: Props = $props()
-
-  async function handleAddPhrasetoLibrary(phrase: PhrasesGetResult) {
-    // Implement the logic to add the phrase to the library
-    console.log(`Adding phrase: ${phrase.charText} to library`)
-    console.log($state.snapshot(phrase))
-
-    console.log(
-      'Phrase exists:',
-      await LocalDictionaryApi.phraseExists(
-        getKey(phrase.charText, phrase.pinyinText),
-      ),
-    )
-
-    const result = await FlashcardsApi.createFlashcard(phrase)
-    console.log('Flashcard creation result:', result)
-  }
 </script>
+
+{#snippet addToLibraryControl()}
+  {#if enableAddToLibrary}
+    <AddToLibraryButton {phrase} class="btn-icon-xl" />
+  {/if}
+{/snippet}
 
 {#snippet segmentChip(segment: PhrasesGetResult['segments'][number])}
   <button
@@ -52,8 +42,11 @@
   <div
     class="flex flex-col gap-1 rounded-lg border border-secondary-200/10 bg-secondary-900/20 grow basis-[min(16rem,100%)]"
   >
-    {@render wordDisplay(segment.charText, segment.pinyinText, 'text-xl', () =>
-      handleAddPhrasetoLibrary(phrase),
+    {@render wordDisplay(
+      segment.charText,
+      segment.pinyinText,
+      'text-xl',
+      addToLibraryControl,
     )}
     {@render definitionsElement(segment.definitions, 'py-2!')}
     {@render posElement(segment.pos)}
@@ -70,8 +63,11 @@
 
 <Card class={[' preset-tonal rounded-lg overflow-hidden', className]} border>
   <div class="flex flex-col" {...rest}>
-    {@render wordDisplay(phrase.charText, phrase.pinyinText, 'text-4xl', () =>
-      handleAddPhrasetoLibrary(phrase),
+    {@render wordDisplay(
+      phrase.charText,
+      phrase.pinyinText,
+      'text-4xl',
+      addToLibraryControl,
     )}
     <hr class="hr" />
     {#if phrase.segments.length > 0}

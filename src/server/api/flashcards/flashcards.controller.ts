@@ -1,12 +1,12 @@
 import { auth } from '@/auth'
-import { deriveUserHelper } from '@/server/api/utils'
+import { deriveUserHelper } from '@/server/api/context'
 import {
   flashcardPostInput,
   flashcardPutInput,
   flashcardsQuery,
 } from '@/server/api/flashcards/flashcards.schema'
-import { idColumn } from '@/server/api/utils'
-import { getDbErrorCode } from '@/server/db/utils'
+import { idColumn } from '@/server/api/schema'
+import { getDbErrorCode } from '@/server/db/errors'
 import type { User } from 'better-auth'
 import Elysia, { NotFoundError } from 'elysia'
 import { FlashcardsService } from './flashcards.service'

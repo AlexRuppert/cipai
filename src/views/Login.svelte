@@ -11,6 +11,7 @@
     ShieldCheck,
     UserRound,
   } from '@lucide/svelte'
+  import { push } from 'svelte-spa-router'
 
   let username = $state('')
   let password = $state('')
@@ -43,7 +44,9 @@
         description: `Welcome, ${username.trim()}.`,
       })
       password = ''
+      isLoggedIn = true
       onSuccess?.()
+      push('/search')
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unknown error'
       toaster.error({

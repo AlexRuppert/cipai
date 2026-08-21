@@ -1,14 +1,21 @@
-import { idColumn } from '@/server/api/utils'
-import { getDbErrorCode } from '@/server/db/utils'
+import { deriveUserHelper } from '@/server/api/context'
+import { idColumn } from '@/server/api/schema'
+import { getDbErrorCode } from '@/server/db/errors'
 import Elysia, { NotFoundError } from 'elysia'
-import { tagPostInput, tagPutInput, tagsQuery } from './tags.schema'
-import { TagService } from './tags.service'
+import {
+  tagPostInput,
+  tagPutInput,
+  tagsQuery,
+  tagGetResult,
+} from './tags.schema'
+import { TagsService } from './tags.service'
 
 export const tagsController = new Elysia({ prefix: '/tags' })
+  .derive(deriveUserHelper)
   .get(
     '',
-    async ({ query }) => {
-      const tags = await TagService.all(query)
+    async ({ query, user }) => {
+      const tags = await TagsService.all(query, user.id)
       return tags
     },
     {
@@ -17,8 +24,8 @@ export const tagsController = new Elysia({ prefix: '/tags' })
   )
   .get(
     ':id',
-    async ({ params }) => {
-      const tag = await TagService.get(params.id)
+    async ({ params, user }) => {
+      const tag = await TagsService.get(params.id, user.id)
       if (!tag) throw new NotFoundError()
       return tag
     },
@@ -28,8 +35,8 @@ export const tagsController = new Elysia({ prefix: '/tags' })
   )
   .post(
     '',
-    async ({ body }) => {
-      const tag = await TagService.create(body)
+    async ({ body, user }) => {
+      const tag = await TagsService.create(body, user.id)
       if (!tag) throw new NotFoundError()
       return tag
     },
@@ -39,9 +46,9 @@ export const tagsController = new Elysia({ prefix: '/tags' })
   )
   .put(
     ':id',
-    async ({ params, body, status }) => {
+    async ({ params, body, user, status }) => {
       try {
-        const tag = await TagService.update(params.id, body)
+        const tag = await TagsService.update(params.id, body, user.id)
         if (!tag) throw new NotFoundError()
         return tag
       } catch (error) {
@@ -61,8 +68,8 @@ export const tagsController = new Elysia({ prefix: '/tags' })
   )
   .delete(
     ':id',
-    async ({ params, status }) => {
-      await TagService.delete(params.id)
+    async ({ params, user, status }) => {
+      await TagsService.delete(params.id, user.id)
       return status(204)
     },
     {

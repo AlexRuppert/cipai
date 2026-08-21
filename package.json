@@ -60,6 +60,7 @@
     "sql-log-prettifier": "^0.2.0",
     "svelte-spa-router": "^5.1.1",
     "tailwindcss": "^4.3.3",
+    "ts-extras": "^1.3.0",
     "ts-fsrs": "^5.4.1"
   }
 }

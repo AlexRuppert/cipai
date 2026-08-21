@@ -3,7 +3,7 @@ import { treaty } from '@elysia/eden'
 
 const client = treaty<App>(window.location.origin)
 
-import { errorHandler } from './utils'
+import { errorHandler } from './error-handler'
 export class LocalDictionaryApi {
   static async getCharacters(query: string[]) {
     let { data, error } = await client.api.dictionary.characters.get({

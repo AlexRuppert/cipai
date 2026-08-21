@@ -3,11 +3,11 @@ import { treaty } from '@elysia/eden'
 
 const client = treaty<App>(window.location.origin)
 
-import { errorHandler } from './utils'
+import { errorHandler } from './error-handler'
 import type { PhrasesGetResult } from '@/server/api/dictionary/phrases/phrases.schema'
 import { getKey } from '../dictionary/dictionary'
 export class FlashcardsApi {
-  static async createFlashcard(phrase: PhrasesGetResult) {
+  static async createFlashcard(phrase: PhrasesGetResult, tagNames?: string[]) {
     if (phrase.source === 'LLM') {
       //update...
       //TODO update the phrase in the database with the new source and other details
@@ -16,6 +16,7 @@ export class FlashcardsApi {
     const phraseKey = getKey(phrase.charText, phrase.pinyinText)
     let { data, error } = await client.api.flashcards.post({
       phraseKey,
+      tagNames,
     })
     data = errorHandler(null, data, error)
     return data

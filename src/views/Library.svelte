@@ -14,30 +14,30 @@
   let { class: className, ...rest }: Props = $props()
 
   async function performSearch() {
-    if (isEmpty(searchQuery)) {
-      searchResults = []
-      return
-    }
     isSearching = true
     clearSearchResults()
-
     searchResults = (await FlashcardsApi.getFlashcards(searchQuery)) ?? []
-
     isSearching = false
   }
 
-  async function handleAssignTags(assignedTags: TagGetResult[]) {
-    tags = [
+  async function handleAssignTags(
+    flashcardId: number,
+    assignedTags: TagGetResult[],
+  ) {
+    /*tags = [
       ...tags,
       ...assignedTags.filter(
         (assignedTag) => !tags.some((tag) => tag.id === assignedTag.id),
       ),
-    ]
+    ]*/
   }
 
-  async function handleRemoveTags(removedTags: TagGetResult[]) {
-    const removedTagIds = new Set(removedTags.map((tag) => tag.id))
-    tags = tags.filter((tag) => !removedTagIds.has(tag.id))
+  async function handleRemoveTags(
+    flashcardId: number,
+    removedTags: TagGetResult[],
+  ) {
+    /*const removedTagIds = new Set(removedTags.map((tag) => tag.id))
+    tags = tags.filter((tag) => !removedTagIds.has(tag.id))*/
   }
 
   async function handleCreateTags(tagInputs: TagCreateInput[]) {
@@ -58,14 +58,9 @@
   function clearSearchResults() {
     searchResults = []
   }
-  let tags = $state<TagGetResult[]>([])
 
-  async function loadTags(name?: string) {
-    tags = (await TagsApi.list(name)).slice(0, 3)
-  }
-  $effect(() => {
-    loadTags()
-  })
+  $effect(() => {})
+  performSearch()
 </script>
 
 <div
@@ -117,16 +112,17 @@
         <PhraseCard
           phrase={result.phrase}
           class="p-2"
-          on:click={() => {
+          enableAddToLibrary={false}
+          onclick={() => {
             console.log('Clicked phrase:', result.phrase)
           }}
         ></PhraseCard>
         <div class="flex p-1">
           <TagsPicker
-            {tags}
+            tags={result.tags}
             editable
-            onAssignTags={handleAssignTags}
-            onRemoveTags={handleRemoveTags}
+            onAssignTags={(tags) => handleAssignTags(result.id, tags)}
+            onRemoveTags={(tags) => handleRemoveTags(result.id, tags)}
             onCreateTags={handleCreateTags}
           />
         </div>

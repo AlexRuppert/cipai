@@ -5,7 +5,7 @@ import type {
   TagPutInput,
 } from '@/server/api/tags/tags.schema'
 import { treaty } from '@elysia/eden'
-import { errorHandler } from './utils'
+import { errorHandler } from './error-handler'
 
 const client = treaty<App>(window.location.origin)
 
