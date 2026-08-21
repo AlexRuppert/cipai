@@ -1,10 +1,6 @@
 import { auth } from '@/auth'
 import { deriveUserHelper } from '@/server/api/context'
-import {
-  flashcardPostInput,
-  flashcardPutInput,
-  flashcardsQuery,
-} from '@/server/api/flashcards/flashcards.schema'
+import { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
 import { idColumn } from '@/server/api/schema'
 import { getDbErrorCode } from '@/server/db/errors'
 import type { User } from 'better-auth'
@@ -20,7 +16,7 @@ export const flashcardsController = new Elysia({ prefix: '/flashcards' })
       return flashcards
     },
     {
-      query: flashcardsQuery,
+      query: FlashcardDto.input.query,
     },
   )
   .get(
@@ -42,7 +38,7 @@ export const flashcardsController = new Elysia({ prefix: '/flashcards' })
       return flashcard
     },
     {
-      body: flashcardPostInput,
+      body: FlashcardDto.input.post,
     },
   )
 /* .put(
@@ -54,7 +50,7 @@ export const flashcardsController = new Elysia({ prefix: '/flashcards' })
     },
     {
       params: idColumn,
-      body: flashcardPutInput,
+      body: FlashcardDto.input.put,
     },
   )
   .delete(

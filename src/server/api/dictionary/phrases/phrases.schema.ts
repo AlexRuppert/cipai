@@ -1,7 +1,6 @@
 import {
-  phrases,
-  phrasesToSegments,
-  PhrasesTypeEnum,
+  phrasesTable,
+  phrasesToSegmentsTable,
   SegmentsTypeEnum,
 } from '@/server/db/schema'
 import {
@@ -9,28 +8,16 @@ import {
   createSelectSchema,
   createUpdateSchema,
 } from 'drizzle-typebox'
-import { t, type Static } from 'elysia'
+import { t, type Static, type TSchema } from 'elysia'
 
-export type PhraseInsert = Static<typeof phraseInsert>
-const phraseInsert = createInsertSchema(phrases, {})
-export type PhraseSelect = Static<typeof phraseSelect>
-const phraseSelect = createSelectSchema(phrases, {})
-export type PhraseUpdate = Static<typeof phraseUpdate>
-export const phraseUpdate = createUpdateSchema(phrases)
-
-export type PhrasesToSegmentsInsert = Static<typeof phrasesToSegmentsInsert>
-const phrasesToSegmentsInsert = createInsertSchema(phrasesToSegments, {
-  pos: t.UnionEnum(SegmentsTypeEnum),
-})
-
-const commonRemovedProperties = [
+const phraseRemovedProperties = [
   'definitions',
   'exampleCharText',
   'examplePinyinText',
   'exampleTranslation',
   'pinyinTextNoTones',
 ] as const
-const commonRedefinedProperties = t.Object({
+const phraseRedefinedProperties = t.Object({
   definitions: t.Array(t.String()),
   example: t.Optional(
     t.Object({
@@ -41,51 +28,129 @@ const commonRedefinedProperties = t.Object({
   ),
 })
 
-const phrasesPostInputFlat = t.Intersect([
-  t.Omit(phraseInsert, commonRemovedProperties),
-  commonRedefinedProperties,
+function redefinePropsOptional<
+  Base extends TSchema,
+  RemovedProperties extends readonly (keyof Base)[],
+  RedefinedProperties extends TSchema,
+>(
+  base: Base,
+  removedProperties: RemovedProperties,
+  redefinedProperties: RedefinedProperties,
+) {
+  return t.Intersect([
+    t.Omit(base, removedProperties),
+    t.Partial(redefinedProperties),
+  ])
+}
+
+const phraseRow = {
+  create: createInsertSchema(phrasesTable),
+  update: createUpdateSchema(phrasesTable),
+  select: createSelectSchema(phrasesTable),
+} as const
+
+const phraseInputPostNoSegments = t.Intersect([
+  t.Omit(phraseRow.create, [...phraseRemovedProperties, 'type']),
+  phraseRedefinedProperties,
 ])
 
-const segmentsPostInput = t.Intersect([
-  phrasesPostInputFlat,
+const phraseInputPutNoSegments = t.Intersect([
+  t.Omit(phraseRow.update, [...phraseRemovedProperties, 'type']),
+  t.Partial(phraseRedefinedProperties),
+])
+
+const phraseOutputGetNoSegments = t.Intersect([
+  t.Omit(phraseRow.select, [...phraseRemovedProperties]),
+  t.Partial(phraseRedefinedProperties),
+])
+
+const segmentInputPost = t.Intersect([
+  phraseInputPostNoSegments,
   t.Object({
     order: t.Number(),
     pos: t.UnionEnum(SegmentsTypeEnum),
   }),
 ])
 
-export type SegmentsGetResult = Static<typeof segmentsGetResult>
-const segmentsGetResult = t.Intersect([segmentsPostInput])
-export type PhrasesPostInput = Static<typeof phrasesPostInput>
-export const phrasesPostInput = t.Intersect([
-  t.Omit(phrasesPostInputFlat, ['type']),
+const segmentOutputGet = t.Intersect([
+  phraseOutputGetNoSegments,
   t.Object({
-    segments: t.Optional(t.Array(segmentsPostInput)),
-  }),
-])
-export type PhrasesGetResultFlat = Static<typeof phrasesGetResultFlat>
-const phrasesGetResultFlat = t.Intersect([
-  t.Omit(phraseSelect, commonRemovedProperties),
-  commonRedefinedProperties,
-])
-export type PhrasesGetResult = Static<typeof phrasesGetResult>
-export const phrasesGetResult = t.Intersect([
-  phrasesGetResultFlat,
-  t.Object({
-    segments: t.Array(segmentsGetResult),
+    order: t.Number(),
+    pos: t.UnionEnum(SegmentsTypeEnum),
   }),
 ])
 
-export type PhrasesPutInput = Static<typeof phrasesPutInput>
-export const phrasesPutInput = t.Intersect([
-  t.Omit(phraseUpdate, commonRemovedProperties),
-  t.Partial(commonRedefinedProperties),
-  t.Object({
-    segments: t.Optional(t.Array(segmentsGetResult)),
-  }),
-])
-export type PhrasesQuery = Static<typeof phrasesQuery>
-export const phrasesQuery = t.Object({
-  charText: t.Optional(t.String()),
-  pinyinText: t.Optional(t.String()),
-})
+export const PhraseDto = {
+  row: phraseRow,
+  input: {
+    post: t.Intersect([
+      phraseInputPostNoSegments,
+      t.Object({
+        segments: t.Optional(t.Array(segmentInputPost)),
+      }),
+    ]),
+    put: t.Intersect([
+      phraseInputPutNoSegments,
+      t.Object({
+        segments: t.Optional(t.Array(segmentInputPost)),
+      }),
+    ]),
+    query: t.Object({
+      charText: t.Optional(t.String()),
+      pinyinText: t.Optional(t.String()),
+    }),
+  },
+
+  output: {
+    get: t.Intersect([
+      phraseOutputGetNoSegments,
+      t.Object({
+        segments: t.Array(segmentOutputGet),
+      }),
+    ]),
+    getNoSegments: phraseOutputGetNoSegments,
+  },
+}
+export namespace PhraseDto {
+  export namespace Row {
+    export type Create = Static<typeof PhraseDto.row.create>
+    export type Update = Static<typeof PhraseDto.row.update>
+    export type Select = Static<typeof PhraseDto.row.select>
+  }
+  export namespace Input {
+    export type Post = Static<typeof PhraseDto.input.post>
+    export type Put = Static<typeof PhraseDto.input.put>
+    export type Query = Static<typeof PhraseDto.input.query>
+  }
+
+  export namespace Output {
+    export type Get = Static<typeof PhraseDto.output.get>
+    export type GetNoSegments = Static<typeof PhraseDto.output.getNoSegments>
+  }
+}
+
+const PhraseToSegmentsRow = {
+  create: createInsertSchema(phrasesToSegmentsTable),
+}
+export const PhraseToSegmentsDto = {
+  row: {
+    create: PhraseToSegmentsRow.create,
+  },
+  output: {
+    get: t.Intersect([
+      PhraseToSegmentsRow.create,
+      t.Object({
+        pos: t.UnionEnum(SegmentsTypeEnum),
+      }),
+    ]),
+  },
+}
+
+export namespace PhraseToSegmentsDto {
+  export namespace Row {
+    export type Create = Static<typeof PhraseToSegmentsDto.row.create>
+  }
+  export namespace Output {
+    export type Get = Static<typeof PhraseToSegmentsDto.output.get>
+  }
+}

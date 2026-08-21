@@ -1,12 +1,12 @@
 <script lang="ts">
   import type { CustomElement } from '@/lib/svelte.svelte'
-  import type { TagGetResult } from '@/server/api/tags/tags.schema'
+  import type { TagDto } from '@/server/api/tags/tags.schema'
   import { Check, Pencil, Search, Trash2 } from '@lucide/svelte'
   import { Popover, Portal } from '@skeletonlabs/skeleton-svelte'
   import ColorPickerBlossom from './ColorPickerBlossom.svelte'
   import { TagsApi } from '@/lib/api/tags'
 
-  type Tag = Pick<TagGetResult, 'id' | 'name' | 'color'>
+  type Tag = Pick<TagDto.Output.Get, 'id' | 'name' | 'color'>
   export type TagCreateInput = Pick<Tag, 'name' | 'color'>
 
   interface Props extends CustomElement {

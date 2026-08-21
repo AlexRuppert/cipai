@@ -1,7 +1,7 @@
 import db from '@/server/db/connection'
 import {
   CardDirectionEnum,
-  flashcardDirections,
+  flashcardDirectionsTable,
   FsrsStateEnum,
 } from '@/server/db/schema'
 import { createEmptyCard } from 'ts-fsrs'
@@ -31,7 +31,7 @@ export abstract class FsrsService {
     })
 
     await db
-      .insert(flashcardDirections)
+      .insert(flashcardDirectionsTable)
       .values(flashcardDirectionsValues)
       .onConflictDoNothing()
   }

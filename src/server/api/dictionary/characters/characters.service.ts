@@ -2,17 +2,12 @@ import { normalizePinyin } from '@/lib/dictionary/pinyin'
 import db from '@/server/db/connection'
 import { eq, inArray, or, and } from 'drizzle-orm/sqlite-core/expressions'
 import { unique, group, fork, omit } from 'radashi'
-import type {
-  CharacterComponentInsert,
-  CharacterInsert,
-  CharactersGetResult,
-  CharactersPostInput,
-} from './characters.schema'
+import type { CharacterComponentDto, CharacterDto } from './characters.schema'
 
 import {
-  characterComponents,
-  characters,
-  characterToCharacterComponents,
+  characterComponentsTable,
+  charactersTable,
+  charactersToCharacterComponentsTable,
   type CharacterComponentType,
 } from '@/server/db/schema'
 import { like, sql, type RelationsFilterCommons } from 'drizzle-orm'
@@ -24,15 +19,15 @@ export abstract class CharactersService {
   static getKey(char: string, pinyin: string) {
     return `${char}-${normalizePinyin(pinyin)}`
   }
-  static async addCharacters(characterList: CharactersPostInput[]) {
+  static async addCharacters(characterList: CharacterDto.Input.Post[]) {
     const chunkedCharacterList = cluster(characterList, 100)
 
     const chunkedResult = await parallel(
       1,
       chunkedCharacterList,
       async (chunk) => {
-        const characterItems: CharacterInsert[] = []
-        let componentItems: CharacterComponentInsert[] = []
+        const characterItems: CharacterDto.Row.Create[] = []
+        let componentItems: CharacterComponentDto.Row.Create[] = []
         const characterToComponentLinks: {
           characterKey: string
           componentKey: string
@@ -73,23 +68,26 @@ export abstract class CharactersService {
 
         if (characterItems.length <= 0) return 0
 
-        await db.insert(characters).values(characterItems).onConflictDoNothing()
+        await db
+          .insert(charactersTable)
+          .values(characterItems)
+          .onConflictDoNothing()
 
         if (characterToComponentLinks.length <= 0)
-          return await db.$count(characters)
+          return await db.$count(charactersTable)
         await db
-          .insert(characterComponents)
+          .insert(characterComponentsTable)
           .values(componentItems)
           .onConflictDoNothing()
 
         if (characterToComponentLinks.length <= 0)
-          return await db.$count(characters)
+          return await db.$count(charactersTable)
         await db
-          .insert(characterToCharacterComponents)
+          .insert(charactersToCharacterComponentsTable)
           .values(
             characterToComponentLinks.map((link) => ({
-              characterId: sql`(select ${characters.id} from ${characters} where ${characters.key} = ${link.characterKey})`,
-              componentId: sql`(select ${characterComponents.id} from ${characterComponents} where ${characterComponents.key} = ${link.componentKey})`,
+              characterId: sql`(select ${charactersTable.id} from ${charactersTable} where ${charactersTable.key} = ${link.characterKey})`,
+              componentId: sql`(select ${characterComponentsTable.id} from ${characterComponentsTable} where ${characterComponentsTable.key} = ${link.componentKey})`,
               type: link.type,
             })),
           )
@@ -97,14 +95,14 @@ export abstract class CharactersService {
 
         // Insert logic for linking characters to components
 
-        return await db.$count(characters)
+        return await db.$count(charactersTable)
       },
     )
     return chunkedResult.reduce((acc, count) => acc + count, 0)
   }
   static async getCharacters(
     queryItems: string[],
-  ): Promise<CharactersGetResult[]> {
+  ): Promise<CharacterDto.Output.Get[]> {
     if (queryItems.length === 0) return []
 
     queryItems = unique(queryItems)
@@ -130,7 +128,7 @@ export abstract class CharactersService {
     let justPinyin = queryItems.filter(isPinyin)
     let tonelessPinyin = queryItems.filter(isTonelessPinyin)
 
-    dbResults = await db.query.characters.findMany({
+    dbResults = await db.query.charactersTable.findMany({
       where: {
         OR: [
           { key: keys.length > 0 ? { in: keys } : undefined },
@@ -145,19 +143,19 @@ export abstract class CharactersService {
         ],
       },
       with: {
-        characterToCharacterComponents: {
+        charactersToCharacterComponentsTable: {
           with: {
-            characterComponents: true,
+            characterComponentsTable: true,
           },
         },
       },
     })
 
-    const result: CharactersGetResult[] = dbResults.map((row) =>
+    const result: CharacterDto.Output.Get[] = dbResults.map((row) =>
       unfoldJunction(
         row,
-        'characterToCharacterComponents',
-        'characterComponents',
+        'charactersToCharacterComponentsTable',
+        'characterComponentsTable',
         'components',
         ['characterId', 'componentId'],
       ),
@@ -165,8 +163,8 @@ export abstract class CharactersService {
     return result
   }
   static async clearCharacters() {
-    await db.delete(characterToCharacterComponents).execute()
-    await db.delete(characterComponents).execute()
-    await db.delete(characters).execute()
+    await db.delete(charactersToCharacterComponentsTable).execute()
+    await db.delete(characterComponentsTable).execute()
+    await db.delete(charactersTable).execute()
   }
 }

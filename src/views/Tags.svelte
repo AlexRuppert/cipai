@@ -3,17 +3,13 @@
   import ColorPickerBlossom from '@/components/ColorPickerBlossom.svelte'
   import Spinner from '@/components/Spinner.svelte'
   import { TagsApi } from '@/lib/api/tags'
-  import type {
-    TagGetResult,
-    TagPostInput,
-    TagPutInput,
-  } from '@/server/api/tags/tags.schema'
+  import type { TagDto } from '@/server/api/tags/tags.schema'
   import { Check, Pencil, Plus, Search, Trash2, X } from '@lucide/svelte'
   import { debounce, isEmpty } from 'radashi'
   import { fade } from 'svelte/transition'
   import { TAGS_COLORS } from './tags'
 
-  let tags = $state<TagGetResult[]>([])
+  let tags = $state<TagDto.Output.Get[]>([])
   let isLoading = $state(false)
   let query = $state('')
 
@@ -42,7 +38,7 @@
     if (isEmpty(createName.trim())) return
 
     isCreating = true
-    const payload: TagPostInput = {
+    const payload: TagDto.Input.Post = {
       name: createName.trim(),
       color: createColor,
     }
@@ -56,7 +52,7 @@
     await loadTags(query.trim() || undefined)
   }
 
-  function startEdit(tag: TagGetResult) {
+  function startEdit(tag: TagDto.Output.Get) {
     editingTagId = tag.id
     editName = tag.name
     editColor = tag.color
@@ -68,11 +64,11 @@
     editColor = '#000000'
   }
 
-  async function saveEdit(tag: TagGetResult) {
+  async function saveEdit(tag: TagDto.Output.Get) {
     if (editingTagId !== tag.id || isEmpty(editName.trim())) return
 
     isSavingEdit = true
-    const payload: TagPutInput = {
+    const payload: TagDto.Input.Put = {
       name: editName.trim(),
       color: editColor,
     }
@@ -84,7 +80,7 @@
     await loadTags(query.trim() || undefined)
   }
 
-  async function deleteTag(tag: TagGetResult) {
+  async function deleteTag(tag: TagDto.Output.Get) {
     const confirmed = confirm(
       `Delete ${tag.name}? This action cannot be undone.`,
     )

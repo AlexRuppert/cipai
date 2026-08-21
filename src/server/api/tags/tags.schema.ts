@@ -4,31 +4,42 @@ import {
   createUpdateSchema,
 } from 'drizzle-typebox'
 import { type Static, t } from 'elysia'
-import { tags } from '../../db/schema'
-import { paginationQuery } from '../schema'
+import { tagsTable } from '../../db/schema'
 
-const customValidation = {
-  color: t.Optional(t.String({ format: 'hex-color' })),
+const row = {
+  create: createInsertSchema(tagsTable),
+  update: createUpdateSchema(tagsTable),
+  select: createSelectSchema(tagsTable),
+} as const
+
+const dto = {
+  row,
+
+  input: {
+    post: t.Omit(row.create, ['id', 'userId']),
+    put: t.Omit(row.update, ['userId']),
+    query: t.Object({
+      name: t.Optional(t.String()),
+    }),
+  },
+  output: {
+    get: t.Omit(row.select, ['userId']),
+  },
+} as const
+export const TagDto = dto
+export namespace TagDto {
+  export namespace Row {
+    export type Create = Static<typeof dto.row.create>
+    export type Update = Static<typeof dto.row.update>
+    export type Select = Static<typeof dto.row.select>
+  }
+  export namespace Input {
+    export type Post = Static<typeof dto.input.post>
+    export type Put = Static<typeof dto.input.put>
+    export type Query = Static<typeof dto.input.query>
+  }
+
+  export namespace Output {
+    export type Get = Static<typeof dto.output.get>
+  }
 }
-
-export const tagUpdate = createUpdateSchema(tags, customValidation)
-
-export type TagInsert = Static<typeof tagInsert>
-export const tagInsert = createInsertSchema(tags, customValidation)
-
-export const tagSelect = createSelectSchema(tags)
-export type TagSelect = Static<typeof tagSelect>
-
-export type TagPostInput = Static<typeof tagPostInput>
-export const tagPostInput = t.Intersect([t.Omit(tagInsert, ['id', 'userId'])])
-
-export type TagPutInput = Static<typeof tagPutInput>
-export const tagPutInput = t.Omit(tagUpdate, ['userId'])
-
-export type TagGetResult = Static<typeof tagGetResult>
-export const tagGetResult = t.Omit(tagSelect, ['userId'])
-
-export type TagsQuery = Static<typeof tagsQuery>
-export const tagsQuery = t.Object({
-  name: t.Optional(t.String()),
-})

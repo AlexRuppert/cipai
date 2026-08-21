@@ -6,8 +6,8 @@
   import { FlashcardsApi } from '@/lib/api/flashcards'
   import { TagsApi } from '@/lib/api/tags'
   import type { CustomElement } from '@/lib/svelte.svelte'
-  import type { FlashcardGetResult } from '@/server/api/flashcards/flashcards.schema'
-  import type { TagGetResult } from '@/server/api/tags/tags.schema'
+  import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
+  import type { TagDto } from '@/server/api/tags/tags.schema'
   import { Search } from '@lucide/svelte'
   import { isEmpty, throttle } from 'radashi'
   interface Props extends CustomElement {}
@@ -22,7 +22,7 @@
 
   async function handleAssignTags(
     flashcardId: number,
-    assignedTags: TagGetResult[],
+    assignedTags: TagDto.Output.Get[],
   ) {
     /*tags = [
       ...tags,
@@ -34,7 +34,7 @@
 
   async function handleRemoveTags(
     flashcardId: number,
-    removedTags: TagGetResult[],
+    removedTags: TagDto.Output.Get[],
   ) {
     /*const removedTagIds = new Set(removedTags.map((tag) => tag.id))
     tags = tags.filter((tag) => !removedTagIds.has(tag.id))*/
@@ -44,14 +44,14 @@
     const createdTags = await Promise.all(
       tagInputs.map((tagInput) => TagsApi.create(tagInput)),
     )
-    return createdTags.filter((tag): tag is TagGetResult => tag !== null)
+    return createdTags.filter((tag): tag is TagDto.Output.Get => tag !== null)
   }
   const throttledSearch = throttle(
     { interval: 300, trailing: true },
     performSearch,
   )
 
-  let searchResults = $state<FlashcardGetResult[]>([])
+  let searchResults = $state<FlashcardDto.Output.Get[]>([])
   let searchQuery = $state<string>('')
 
   let isSearching = $state<boolean>(false)

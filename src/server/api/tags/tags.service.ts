@@ -1,44 +1,41 @@
 import { and, eq } from 'drizzle-orm/sqlite-core/expressions'
 
 import db from '../../db/connection'
-import { flashcardsToTags, tags } from '../../db/schema'
+import { flashcardsToTagsTable, tagsTable } from '../../db/schema'
 import { stripToSchema } from '../response'
-import {
-  tagGetResult,
-  type TagGetResult,
-  type TagInsert,
-  type TagPostInput,
-  type TagPutInput,
-  type TagSelect,
-  type TagsQuery,
-} from './tags.schema'
+import { TagDto } from './tags.schema'
 import { omit, unique } from 'radashi'
 import { mapProp } from '../collection'
 import type { FindManyWhere } from '@/server/db/query-types'
-
-type _TagGet = Promise<TagGetResult | undefined>
+import type { Static } from 'elysia'
 
 export abstract class TagsService {
-  static mapDbToDtoTag(tagRow: TagSelect): TagGetResult {
-    return stripToSchema(tagGetResult, tagRow)
+  static mapDbToDtoTag(tagRow: TagDto.Row.Select): TagDto.Output.Get {
+    return stripToSchema(TagDto.output.get, tagRow)
   }
-  static mapDbArrayToDtoTag(tagRows: TagSelect[]): TagGetResult[] {
+  static mapDbArrayToDtoTag(tagRows: TagDto.Row.Select[]): TagDto.Output.Get[] {
     return tagRows.map(TagsService.mapDbToDtoTag)
   }
-  static async all(query: TagsQuery, userId: string): Promise<TagGetResult[]> {
+  static async all(
+    query: TagDto.Input.Query,
+    userId: string,
+  ): Promise<TagDto.Output.Get[]> {
     const { name } = query
-    let whereClause: FindManyWhere<typeof db.query.tags> = { userId }
+    let whereClause: FindManyWhere<typeof db.query.tagsTable> = { userId }
     if (name?.length) {
       whereClause.name = { like: `%${name}%` }
     }
 
-    const tags = await db.query.tags.findMany({
+    const tags = await db.query.tagsTable.findMany({
       where: whereClause,
     })
     return TagsService.mapDbArrayToDtoTag(tags)
   }
-  static async get(id: number, userId: string): _TagGet {
-    const tag = await db.query.tags.findFirst({
+  static async get(
+    id: number,
+    userId: string,
+  ): Promise<TagDto.Output.Get | undefined> {
+    const tag = await db.query.tagsTable.findFirst({
       where: { id, userId },
     })
     return tag ? TagsService.mapDbToDtoTag(tag) : undefined
@@ -46,27 +43,33 @@ export abstract class TagsService {
   static async getByNames(
     names: string[],
     userId: string,
-  ): Promise<TagGetResult[]> {
-    const tags = await db.query.tags.findMany({
+  ): Promise<TagDto.Output.Get[]> {
+    const tags = await db.query.tagsTable.findMany({
       where: { userId, name: { in: names } },
     })
     return TagsService.mapDbArrayToDtoTag(tags)
   }
 
-  static async create(tag: TagPostInput, userId: string): _TagGet {
+  static async create(
+    tag: TagDto.Input.Post,
+    userId: string,
+  ): Promise<TagDto.Output.Get | undefined> {
     const existingTags = await TagsService.createMultiple([tag], userId)
     return existingTags?.[0]
   }
 
   static async createMultiple(
-    tagItems: TagPostInput[],
+    tagItems: TagDto.Input.Post[],
     userId: string,
-  ): Promise<TagGetResult[] | undefined> {
+  ): Promise<TagDto.Output.Get[] | undefined> {
     if (!tagItems.length) return []
 
-    const tagValues: TagInsert[] = tagItems.map((tag) => ({ ...tag, userId }))
+    const tagValues: TagDto.Row.Create[] = tagItems.map((tag) => ({
+      ...tag,
+      userId,
+    }))
 
-    await db.insert(tags).values(tagValues).onConflictDoNothing()
+    await db.insert(tagsTable).values(tagValues).onConflictDoNothing()
     const existingTags = await TagsService.getByNames(
       mapProp(tagItems, 'name'),
       userId,
@@ -74,21 +77,29 @@ export abstract class TagsService {
     return existingTags
   }
 
-  static async update(id: number, tag: TagPutInput, userId: string): _TagGet {
+  static async update(
+    id: number,
+    tag: TagDto.Input.Put,
+    userId: string,
+  ): Promise<TagDto.Output.Get | undefined> {
     tag = omit(tag, ['id'])
 
     await db
-      .update(tags)
+      .update(tagsTable)
       .set({ ...tag })
-      .where(and(eq(tags.id, id), eq(tags.userId, userId)))
+      .where(and(eq(tagsTable.id, id), eq(tagsTable.userId, userId)))
     return TagsService.get(id, userId)
   }
 
   static async delete(id: number, userId: string): Promise<void> {
     const tag = await TagsService.get(id, userId)
     if (!tag) return
-    await db.delete(flashcardsToTags).where(eq(flashcardsToTags.tagId, id))
-    await db.delete(tags).where(eq(tags.id, id))
+    await db
+      .delete(flashcardsToTagsTable)
+      .where(eq(flashcardsToTagsTable.tagId, id))
+    await db
+      .delete(tagsTable)
+      .where(and(eq(tagsTable.id, id), eq(tagsTable.userId, userId)))
   }
 
   private static async attachTagsById(
@@ -97,7 +108,7 @@ export abstract class TagsService {
   ) {
     if (!tagIds.length) return
     await db
-      .insert(flashcardsToTags)
+      .insert(flashcardsToTagsTable)
       .values(
         tagIds.map((tagId) => ({
           flashcardId,
@@ -113,7 +124,7 @@ export abstract class TagsService {
   ) {
     if (!tagNames.length) return
 
-    const existingTags = await db.query.tags.findMany({
+    const existingTags = await db.query.tagsTable.findMany({
       where: {
         userId,
         name: {

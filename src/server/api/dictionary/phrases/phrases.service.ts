@@ -5,16 +5,7 @@ import {
 } from '@/lib/dictionary/pinyin'
 import db from '@/server/db/connection'
 import { castArray, fork, omit, sum, unique } from 'radashi'
-import type {
-  PhraseInsert,
-  PhraseSelect,
-  PhrasesGetResult,
-  PhrasesGetResultFlat,
-  PhrasesPostInput,
-  PhrasesPutInput,
-  PhrasesToSegmentsInsert,
-  PhraseUpdate,
-} from './phrases.schema'
+import type { PhraseDto, PhraseToSegmentsDto } from './phrases.schema'
 
 import {
   containsHanzi,
@@ -22,8 +13,8 @@ import {
   normalizeHanzi,
 } from '@/lib/dictionary/dictionary'
 import {
-  phrases,
-  phrasesToSegments,
+  phrasesTable,
+  phrasesToSegmentsTable,
   type SegmentsType,
 } from '@/server/db/schema'
 import { unfoldJunction } from '@/server/db/junction'
@@ -35,8 +26,8 @@ export abstract class PhrasesService {
   static getKey(charText: string, pinyinText: string) {
     return getKey(charText, pinyinText)
   }
-  static async addPhrases(phraseList: PhrasesPostInput[]) {
-    function mapExample(phrase: PhrasesPostInput) {
+  static async addPhrases(phraseList: PhraseDto.Input.Post[]) {
+    function mapExample(phrase: PhraseDto.Input.Post) {
       const examplePinyinText = phrase.example?.charText
         ? normalizePinyin(phrase.example?.pinyinText)
         : ''
@@ -47,7 +38,9 @@ export abstract class PhrasesService {
       }
     }
     const result = await doInChunks(phraseList, 100, 1, async (chunk) => {
-      function mapSinglePhrase(phrase: PhrasesPostInput): PhraseInsert {
+      function mapSinglePhrase(
+        phrase: PhraseDto.Input.Post,
+      ): PhraseDto.Row.Create {
         const pinyinText = normalizePinyin(phrase.pinyinText)
         const phraseKey = PhrasesService.getKey(
           phrase.charText,
@@ -62,7 +55,7 @@ export abstract class PhrasesService {
           ...mapExample(phrase),
         }
       }
-      const phraseItems: PhraseInsert[] = []
+      const phraseItems: PhraseDto.Row.Create[] = []
       const phraseToSegmentLinks: {
         phraseKey: string
         segmentKey: string
@@ -89,16 +82,16 @@ export abstract class PhrasesService {
       })
       if (phraseItems.length === 0) return 0
       const changesCount = await (
-        await db.insert(phrases).values(phraseItems).onConflictDoNothing()
+        await db.insert(phrasesTable).values(phraseItems).onConflictDoNothing()
       ).changes
       if (phraseToSegmentLinks.length <= 0) return changesCount
 
       await db
-        .insert(phrasesToSegments)
+        .insert(phrasesToSegmentsTable)
         .values(
           phraseToSegmentLinks.map((link) => ({
-            phraseId: sql`(select ${phrases.id} from ${phrases} where ${phrases.key} = ${link.phraseKey})`,
-            segmentId: sql`(select ${phrases.id} from ${phrases} where ${phrases.key} = ${link.segmentKey})`,
+            phraseId: sql`(select ${phrasesTable.id} from ${phrasesTable} where ${phrasesTable.key} = ${link.phraseKey})`,
+            segmentId: sql`(select ${phrasesTable.id} from ${phrasesTable} where ${phrasesTable.key} = ${link.segmentKey})`,
             order: link.order,
             pos: link.pos,
           })),
@@ -110,7 +103,9 @@ export abstract class PhrasesService {
     return sum(castArray(result))
   }
 
-  private static mapDbToDtoExample(phrase: PhraseSelect): PhrasesGetResultFlat {
+  private static mapDbToDtoExample(
+    phrase: PhraseDto.Row.Select,
+  ): PhraseDto.Output.GetNoSegments {
     const filteredPhrase = omit(phrase, [
       'exampleCharText',
       'examplePinyinText',
@@ -133,12 +128,12 @@ export abstract class PhrasesService {
     }
   }
   static mapDbToDtoPhrase(
-    phrase: PhraseSelect & {
-      phrasesToSegments?: (PhrasesToSegmentsInsert & {
-        phrases: PhraseSelect | null
+    phrase: PhraseDto.Row.Select & {
+      phrasesToSegments?: (PhraseToSegmentsDto.Row.Create & {
+        phrases: PhraseDto.Row.Select | null
       })[]
     },
-  ): PhrasesGetResult {
+  ): PhraseDto.Output.Get {
     if (phrase.phrasesToSegments) {
       const result = unfoldJunction(
         phrase,
@@ -148,9 +143,14 @@ export abstract class PhrasesService {
         ['phraseId', 'segmentId'],
         PhrasesService.mapDbToDtoExample,
       )
+      const segments =
+        result.segments?.map((segment) => ({
+          ...segment,
+          pos: segment.pos ?? 'unknown',
+        })) ?? []
       return {
         ...PhrasesService.mapDbToDtoExample(result),
-        segments: result.segments ?? undefined,
+        segments: segments.sort((a, b) => a.order - b.order),
       }
     }
     return {
@@ -158,17 +158,19 @@ export abstract class PhrasesService {
       segments: [],
     }
   }
-  static async getPhrases(queryItems: string[]): Promise<PhrasesGetResult[]> {
+  static async getPhrases(
+    queryItems: string[],
+  ): Promise<PhraseDto.Output.Get[]> {
     queryItems = normalizeQueryStringArray(queryItems)
     if (queryItems.length === 0) return []
 
     const result = (
-      await db.query.phrases.findMany({
+      await db.query.phrasesTable.findMany({
         where: {
           key: { in: queryItems.map((item) => item) },
         },
         with: {
-          phrasesToSegments: {
+          phrasesToSegmentsTable: {
             with: {
               phrases: true,
             },
@@ -180,42 +182,33 @@ export abstract class PhrasesService {
     return result
   }
 
-  /*
-  static async isPhraseInDb(
-    charText: string,
-    pinyinText: string,
-  ): Promise<{ result: true; phrase: PhrasesGetResult } | { result: false }> {
-    const phraseKey = this.getKey(charText, pinyinText)
-    const phrase = await this.getPhrases([phraseKey])
-    return phrase.length > 0
-      ? { result: true, phrase: phrase[0] }
-      : { result: false }
-  }*/
-
   static async updatePhrase(
     key: string,
-    phraseUpdate: PhrasesPutInput,
-  ): Promise<PhrasesGetResult | null> {
-    const existing = await db.query.phrases.findFirst({
+    phraseUpdate: PhraseDto.Input.Put,
+  ): Promise<PhraseDto.Output.Get | null> {
+    const existing = await db.query.phrasesTable.findFirst({
       where: { key },
-      with: { phrasesToSegments: { with: { phrases: true } } },
+      with: { phrasesToSegmentsTable: { with: { phrases: true } } },
     })
 
     if (!existing) return null
 
-    const rowUpdate: PhraseUpdate = resolvePhraseConflict(
+    const rowUpdate: PhraseDto.Row.Update = resolvePhraseConflict(
       existing,
       phraseUpdate,
     )
-    await db.update(phrases).set(rowUpdate).where(eq(phrases.id, existing.id))
+    await db
+      .update(phrasesTable)
+      .set(rowUpdate)
+      .where(eq(phrasesTable.id, existing.id))
     await PhrasesService._updatePhraseSegments(existing, phraseUpdate.segments)
 
     return (await this.getPhrases([existing.key]))[0] ?? null
   }
 
   static async _updatePhraseSegments(
-    existingPhrase: PhraseSelect,
-    phraseSegments?: PhrasesPutInput['segments'],
+    existingPhrase: PhraseDto.Row.Select,
+    phraseSegments?: PhraseDto.Input.Put['segments'],
   ) {
     async function getPhrasesByKeys(keys: string[]): Promise<
       {
@@ -224,7 +217,7 @@ export abstract class PhrasesService {
       }[]
     > {
       if (keys.length === 0) return []
-      return db.query.phrases.findMany({
+      return db.query.phrasesTable.findMany({
         where: {
           key: {
             in: keys,
@@ -268,28 +261,28 @@ export abstract class PhrasesService {
         }
       })
       db.transaction((tx) => {
-        tx.delete(phrasesToSegments)
-          .where(eq(phrasesToSegments.phraseId, existingPhrase.id))
+        tx.delete(phrasesToSegmentsTable)
+          .where(eq(phrasesToSegmentsTable.phraseId, existingPhrase.id))
           .execute()
-        tx.insert(phrasesToSegments)
+        tx.insert(phrasesToSegmentsTable)
           .values(persistedPhraseSegments)
           .onConflictDoNothing()
       })
     }
   }
 
-  static rerankPhrases(phraseList: PhrasesGetResult[], query: string) {}
+  static rerankPhrases(phraseList: PhraseDto.Output.Get[], query: string) {}
   static async searchPhrases(
     query: string,
     limit: number = 10,
-  ): Promise<PhrasesGetResult[]> {
+  ): Promise<PhraseDto.Output.Get[]> {
     const buildSearch = {
       isHanzi: containsHanzi(query),
       isPinyin: isPinyin(normalizePinyin(query)),
     }
 
     const result = (
-      await db.query.phrases.findMany({
+      await db.query.phrasesTable.findMany({
         where: {
           OR: [
             {
@@ -316,7 +309,7 @@ export abstract class PhrasesService {
           ],
         },
         with: {
-          phrasesToSegments: {
+          phrasesToSegmentsTable: {
             with: {
               phrases: true,
             },
@@ -332,7 +325,7 @@ export abstract class PhrasesService {
     return result
   }
   static async clearPhrases() {
-    await db.delete(phrasesToSegments).execute()
-    await db.delete(phrases).execute()
+    await db.delete(phrasesToSegmentsTable).execute()
+    await db.delete(phrasesTable).execute()
   }
 }

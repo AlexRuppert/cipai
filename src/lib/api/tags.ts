@@ -1,16 +1,12 @@
 import type { App } from '@/server'
-import type {
-  TagGetResult,
-  TagPostInput,
-  TagPutInput,
-} from '@/server/api/tags/tags.schema'
+import type { TagDto } from '@/server/api/tags/tags.schema'
 import { treaty } from '@elysia/eden'
 import { errorHandler } from './error-handler'
 
 const client = treaty<App>(window.location.origin)
 
 export class TagsApi {
-  static async list(name?: string): Promise<TagGetResult[]> {
+  static async list(name?: string): Promise<TagDto.Output.Get[]> {
     let { data, error } = await client.api.tags.get({
       query: {
         name,
@@ -20,7 +16,9 @@ export class TagsApi {
     return data
   }
 
-  static async create(payload: TagPostInput): Promise<TagGetResult | null> {
+  static async create(
+    payload: TagDto.Input.Post,
+  ): Promise<TagDto.Output.Get | null> {
     let { data, error } = await client.api.tags.post(payload)
     data = errorHandler(null, data, error)
     return data
@@ -28,8 +26,8 @@ export class TagsApi {
 
   static async update(
     id: number,
-    payload: TagPutInput,
-  ): Promise<TagGetResult | null> {
+    payload: TagDto.Input.Put,
+  ): Promise<TagDto.Output.Get | null> {
     let { data, error } = await client.api.tags({ id }).put(payload)
     data = errorHandler(null, data, error)
     return data

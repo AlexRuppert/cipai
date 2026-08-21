@@ -31,7 +31,7 @@ const timestamp = customType<{
 /***
  * Characters
  */
-export const characters = snakeCase.table(
+export const charactersTable = snakeCase.table(
   'characters',
   {
     id: integer().primaryKey({ autoIncrement: true }),
@@ -60,15 +60,15 @@ export const CharacterComponentTypeEnum = [
 ] as const
 
 export type CharacterComponentType = (typeof CharacterComponentTypeEnum)[number]
-export const characterToCharacterComponents = snakeCase.table(
+export const charactersToCharacterComponentsTable = snakeCase.table(
   'character_to_character_components',
   {
     characterId: integer()
       .notNull()
-      .references(() => characters.id, { onDelete: 'cascade' }),
+      .references(() => charactersTable.id, { onDelete: 'cascade' }),
     componentId: integer()
       .notNull()
-      .references(() => characterComponents.id, { onDelete: 'cascade' }),
+      .references(() => characterComponentsTable.id, { onDelete: 'cascade' }),
     type: text().$type<CharacterComponentType>().notNull(), // 'meaning' | 'sound' | 'iconic' | 'simplified' | 'deleted' | 'unknown'
   },
   (table) => [
@@ -79,7 +79,7 @@ export const characterToCharacterComponents = snakeCase.table(
   ],
 )
 
-export const characterComponents = snakeCase.table(
+export const characterComponentsTable = snakeCase.table(
   'character_components',
   {
     id: integer().primaryKey({ autoIncrement: true }),
@@ -116,7 +116,7 @@ export const SegmentsTypeEnum = [
 ] as const
 export type SegmentsType = (typeof SegmentsTypeEnum)[number]
 
-export const phrases = snakeCase.table(
+export const phrasesTable = snakeCase.table(
   'phrases',
   {
     id: integer().primaryKey({ autoIncrement: true }),
@@ -142,15 +142,15 @@ export const phrases = snakeCase.table(
   ],
 )
 
-export const phrasesToSegments = snakeCase.table(
+export const phrasesToSegmentsTable = snakeCase.table(
   'phrases_to_segments',
   {
     phraseId: integer()
       .notNull()
-      .references(() => phrases.id, { onDelete: 'cascade' }),
+      .references(() => phrasesTable.id, { onDelete: 'cascade' }),
     segmentId: integer()
       .notNull()
-      .references(() => phrases.id, { onDelete: 'cascade' }),
+      .references(() => phrasesTable.id, { onDelete: 'cascade' }),
 
     order: integer().notNull(),
     pos: text({ enum: SegmentsTypeEnum }).notNull().default('unknown'),
@@ -163,13 +163,13 @@ export const phrasesToSegments = snakeCase.table(
   ],
 )
 
-export const flashcards = snakeCase.table(
+export const flashcardsTable = snakeCase.table(
   'flashcards',
   {
     id: integer().primaryKey({ autoIncrement: true }),
     phraseId: integer()
       .notNull()
-      .references(() => phrases.id, { onDelete: 'cascade' }),
+      .references(() => phrasesTable.id, { onDelete: 'cascade' }),
     userId: text()
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
@@ -195,13 +195,13 @@ export const FsrsStateEnum = [
 ] as const
 export type FsrsState = (typeof FsrsStateEnum)[number]
 
-export const flashcardDirections = snakeCase.table(
+export const flashcardDirectionsTable = snakeCase.table(
   'flashcard_directions',
   {
     id: integer().primaryKey({ autoIncrement: true }),
     flashcardId: integer()
       .notNull()
-      .references(() => flashcards.id, { onDelete: 'cascade' }),
+      .references(() => flashcardsTable.id, { onDelete: 'cascade' }),
     direction: text({ enum: CardDirectionEnum }).notNull(),
     isActive: integer({ mode: 'boolean' }).notNull().default(true),
     due: timestamp().notNull(),
@@ -222,33 +222,36 @@ export const flashcardDirections = snakeCase.table(
 )
 
 export const FsrsRatingEnum = ['again', 'hard', 'good', 'easy'] as const
-export type Rating = (typeof FsrsRatingEnum)[number]
-export const flashcardReviewLogs = snakeCase.table('flashcard_review_logs', {
-  id: integer().primaryKey({ autoIncrement: true }),
-  flashcardDirectionId: integer()
-    .notNull()
-    .references(() => flashcardDirections.id, { onDelete: 'cascade' }),
+export type FsrsRating = (typeof FsrsRatingEnum)[number]
+export const flashcardReviewLogsTable = snakeCase.table(
+  'flashcard_review_logs',
+  {
+    id: integer().primaryKey({ autoIncrement: true }),
+    flashcardDirectionId: integer()
+      .notNull()
+      .references(() => flashcardDirectionsTable.id, { onDelete: 'cascade' }),
 
-  rating: text({
-    enum: FsrsRatingEnum,
-  }).notNull(),
+    rating: text({
+      enum: FsrsRatingEnum,
+    }).notNull(),
 
-  reviewedAt: timestamp().notNull(),
-  elapsedDays: integer().notNull(),
-  scheduledDays: integer().notNull(),
-  state: text({ enum: FsrsStateEnum }).notNull(),
-  stateAfter: text({ enum: FsrsStateEnum }).notNull(),
-})
+    reviewedAt: timestamp().notNull(),
+    elapsedDays: integer().notNull(),
+    scheduledDays: integer().notNull(),
+    state: text({ enum: FsrsStateEnum }).notNull(),
+    stateAfter: text({ enum: FsrsStateEnum }).notNull(),
+  },
+)
 
-export const flashcardsToTags = snakeCase.table(
+export const flashcardsToTagsTable = snakeCase.table(
   'flashcards_to_tags',
   {
     flashcardId: integer()
       .notNull()
-      .references(() => flashcards.id, { onDelete: 'cascade' }),
+      .references(() => flashcardsTable.id, { onDelete: 'cascade' }),
     tagId: integer()
       .notNull()
-      .references(() => tags.id, { onDelete: 'cascade' }),
+      .references(() => tagsTable.id, { onDelete: 'cascade' }),
   },
   (table) => [
     primaryKey({
@@ -258,7 +261,7 @@ export const flashcardsToTags = snakeCase.table(
   ],
 )
 
-export const tags = snakeCase.table(
+export const tagsTable = snakeCase.table(
   'tags',
   {
     id: integer().primaryKey({ autoIncrement: true }),

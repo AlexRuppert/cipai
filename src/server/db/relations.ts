@@ -5,71 +5,72 @@ export const authRelations = defineRelations(schema, (r) => ({
   user: {
     sessions: r.many.session({ from: r.user.id, to: r.session.userId }),
     accounts: r.many.account({ from: r.user.id, to: r.account.userId }),
-    flashcards: r.many.flashcards({
+    flashcards: r.many.flashcardsTable({
       from: r.user.id,
-      to: r.flashcards.userId,
+      to: r.flashcardsTable.userId,
     }),
   },
 }))
 
 export const relations = defineRelations(schema, (r) => ({
-  characters: {
-    characterToCharacterComponents: r.many.characterToCharacterComponents({
-      from: r.characters.id,
-      to: r.characterToCharacterComponents.characterId,
-    }),
+  charactersTable: {
+    charactersToCharacterComponentsTable:
+      r.many.charactersToCharacterComponentsTable({
+        from: r.charactersTable.id,
+        to: r.charactersToCharacterComponentsTable.characterId,
+      }),
   },
-  characterToCharacterComponents: {
-    characterComponents: r.one.characterComponents({
-      from: r.characterToCharacterComponents.componentId,
-      to: r.characterComponents.id,
-    }),
-  },
-
-  phrases: {
-    phrasesToSegments: r.many.phrasesToSegments({
-      from: r.phrases.id,
-      to: r.phrasesToSegments.phraseId,
-    }),
-    flashcards: r.many.flashcards({
-      from: r.phrases.id,
-      to: r.flashcards.phraseId,
-    }),
-  },
-  phrasesToSegments: {
-    phrases: r.one.phrases({
-      from: r.phrasesToSegments.phraseId,
-      to: r.phrases.id,
+  charactersToCharacterComponentsTable: {
+    characterComponentsTable: r.one.characterComponentsTable({
+      from: r.charactersToCharacterComponentsTable.componentId,
+      to: r.characterComponentsTable.id,
     }),
   },
 
-  flashcards: {
-    phrases: r.one.phrases({
-      from: r.flashcards.phraseId,
-      to: r.phrases.id,
+  phrasesTable: {
+    phrasesToSegmentsTable: r.many.phrasesToSegmentsTable({
+      from: r.phrasesTable.id,
+      to: r.phrasesToSegmentsTable.phraseId,
+    }),
+    flashcardsTable: r.many.flashcardsTable({
+      from: r.phrasesTable.id,
+      to: r.flashcardsTable.phraseId,
+    }),
+  },
+  phrasesToSegmentsTable: {
+    phrases: r.one.phrasesTable({
+      from: r.phrasesToSegmentsTable.phraseId,
+      to: r.phrasesTable.id,
+    }),
+  },
+
+  flashcardsTable: {
+    phrasesTable: r.one.phrasesTable({
+      from: r.flashcardsTable.phraseId,
+      to: r.phrasesTable.id,
     }),
     user: r.one.user({
-      from: r.flashcards.userId,
+      from: r.flashcardsTable.userId,
       to: r.user.id,
     }),
-    flashcardDirections: r.many.flashcardDirections({
-      from: r.flashcards.id,
-      to: r.flashcardDirections.flashcardId,
+    flashcardDirectionsTable: r.many.flashcardDirectionsTable({
+      from: r.flashcardsTable.id,
+      to: r.flashcardDirectionsTable.flashcardId,
     }),
-    tags: r.many.tags({
-      from: r.flashcards.id.through(r.flashcardsToTags.flashcardId),
-      to: r.tags.id.through(r.flashcardsToTags.tagId),
+    tagsTable: r.many.tagsTable({
+      from: r.flashcardsTable.id.through(r.flashcardsToTagsTable.flashcardId),
+      to: r.tagsTable.id.through(r.flashcardsToTagsTable.tagId),
     }),
   },
 
-  flashcardDirections: {
-    flashcards: r.one.flashcards({
-      from: r.flashcardDirections.flashcardId,
-      to: r.flashcards.id,
+  flashcardDirectionsTable: {
+    flashcardsTable: r.one.flashcardsTable({
+      from: r.flashcardDirectionsTable.flashcardId,
+      to: r.flashcardsTable.id,
     }),
     user: r.one.user({
-      from: r.flashcardDirections.id.through(r.flashcards.userId),
-      to: r.user.id.through(r.flashcards.userId),
+      from: r.flashcardDirectionsTable.id.through(r.flashcardsTable.userId),
+      to: r.user.id.through(r.flashcardsTable.userId),
     }),
   },
 }))

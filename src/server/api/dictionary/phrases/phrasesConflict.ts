@@ -1,5 +1,5 @@
 import { omit, unique } from 'radashi'
-import type { PhraseSelect, PhrasesPutInput } from './phrases.schema'
+import { PhraseDto } from './phrases.schema'
 import { PhrasesService } from './phrases.service'
 function mergeStringArrays(existing: string[] = [], incoming: string[] = []) {
   return unique(incoming.concat(existing).map((item) => item.trim())).filter(
@@ -7,8 +7,8 @@ function mergeStringArrays(existing: string[] = [], incoming: string[] = []) {
   )
 }
 export function resolvePhraseConflict(
-  existing: PhraseSelect,
-  incoming: PhrasesPutInput,
+  existing: PhraseDto.Row.Select,
+  incoming: PhraseDto.Input.Put,
 ) {
   //incoming has full example => overwrite
   let exampleCharText = existing.exampleCharText ?? ''
@@ -27,7 +27,6 @@ export function resolvePhraseConflict(
     'charText',
     'pinyinText',
     'example',
-    'type',
     'segments',
   ])
   return {

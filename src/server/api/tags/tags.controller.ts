@@ -2,12 +2,7 @@ import { deriveUserHelper } from '@/server/api/context'
 import { idColumn } from '@/server/api/schema'
 import { getDbErrorCode } from '@/server/db/errors'
 import Elysia, { NotFoundError } from 'elysia'
-import {
-  tagPostInput,
-  tagPutInput,
-  tagsQuery,
-  tagGetResult,
-} from './tags.schema'
+import { TagDto } from './tags.schema'
 import { TagsService } from './tags.service'
 
 export const tagsController = new Elysia({ prefix: '/tags' })
@@ -19,7 +14,7 @@ export const tagsController = new Elysia({ prefix: '/tags' })
       return tags
     },
     {
-      query: tagsQuery,
+      query: TagDto.input.query,
     },
   )
   .get(
@@ -41,7 +36,7 @@ export const tagsController = new Elysia({ prefix: '/tags' })
       return tag
     },
     {
-      body: tagPostInput,
+      body: TagDto.input.post,
     },
   )
   .put(
@@ -63,7 +58,7 @@ export const tagsController = new Elysia({ prefix: '/tags' })
     },
     {
       params: idColumn,
-      body: tagPutInput,
+      body: TagDto.input.put,
     },
   )
   .delete(

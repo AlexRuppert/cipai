@@ -1,5 +1,5 @@
 import db from '@/server/db/connection'
-import { flashcards } from '@/server/db/schema'
+import { flashcardsTable } from '@/server/db/schema'
 import type {
   DbQueryResultRelations,
   FindManyWhere,
@@ -9,48 +9,43 @@ import { PhrasesService } from '../dictionary/phrases/phrases.service'
 import { FsrsService } from '../fsrs/fsrs.service'
 import { TagsService } from '../tags/tags.service'
 import { normalizeQueryStringArray } from '../collection'
-import type {
-  FlashcardGetResult,
-  FlashcardPostInput,
-  FlashcardSelect,
-  FlashcardsQuery,
-} from './flashcards.schema'
+import type { FlashcardDto } from './flashcards.schema'
 
-type _FlashcardGet = Promise<FlashcardGetResult | undefined>
+type _FlashcardGet = Promise<FlashcardDto.Row.Select | undefined>
 type FlashcardQueryResult = DbQueryResultRelations<
-  FlashcardSelect,
+  FlashcardDto.Row.Select,
   typeof FlashcardsService.queryFlashcard
 >
 
 export abstract class FlashcardsService {
   private static async mapDbToDtoFlashcard(
     flashcardRows: FlashcardQueryResult[],
-  ): Promise<FlashcardGetResult[]> {
+  ): Promise<FlashcardDto.Row.Select[]> {
     if (!flashcardRows.length) return []
 
     return flashcardRows
-      .filter(presentKeysFor<FlashcardQueryResult>()('phrases'))
+      .filter(presentKeysFor<FlashcardQueryResult>()('phrasesTable'))
       .map((row) => {
         return {
           ...row,
-          phrase: PhrasesService.mapDbToDtoPhrase(row.phrases),
-          tags: row.tags ?? [],
-          directions: row.flashcardDirections ?? [],
+          phrase: PhrasesService.mapDbToDtoPhrase(row.phrasesTable),
+          tags: row.tagsTable ?? [],
+          directions: row.flashcardDirectionsTable ?? [],
         }
       })
   }
 
   static async all(
-    query: FlashcardsQuery,
+    query: FlashcardDto.Input.Query,
     userId: string,
-  ): Promise<FlashcardGetResult[]> {
+  ): Promise<FlashcardDto.Row.Select[]> {
     const { phraseQuery, tagNames } = query
 
     let tagQuery = normalizeQueryStringArray(tagNames)
     let hasPhraseQuery = (phraseQuery?.trim()?.length ?? 0) > 0
     let hasTagQuery = tagQuery.length > 0
 
-    const whereClause: FindManyWhere<typeof db.query.flashcards> = {
+    const whereClause: FindManyWhere<typeof db.query.flashcardsTable> = {
       userId,
     }
 
@@ -67,11 +62,11 @@ export abstract class FlashcardsService {
 
     //TODO
 
-    const flashcardRows = await db.query.flashcards.findMany({
+    const flashcardRows = await db.query.flashcardsTable.findMany({
       where: whereClause,
       with: {
-        phrases: true,
-        tags: hasTagQuery ? { where: { id: { in: tagIds } } } : true,
+        phrasesTable: true,
+        tagsTable: hasTagQuery ? { where: { id: { in: tagIds } } } : true,
       },
       orderBy: {
         createdAt: 'desc',
@@ -82,15 +77,15 @@ export abstract class FlashcardsService {
   }
 
   static async queryFlashcard(id: number, userId: string) {
-    return db.query.flashcards.findFirst({
+    return db.query.flashcardsTable.findFirst({
       where: {
         id,
         userId,
       },
       with: {
-        phrases: true,
-        tags: true,
-        flashcardDirections: true,
+        phrasesTable: true,
+        tagsTable: true,
+        flashcardDirectionsTable: true,
       },
     })
   }
@@ -104,10 +99,10 @@ export abstract class FlashcardsService {
   }
 
   static async create(
-    payload: FlashcardPostInput,
+    payload: FlashcardDto.Input.Post,
     userId: string,
   ): _FlashcardGet {
-    const phrase = await db.query.phrases.findFirst({
+    const phrase = await db.query.phrasesTable.findFirst({
       where: {
         key: payload.phraseKey,
       },
@@ -121,7 +116,7 @@ export abstract class FlashcardsService {
     const now = new Date()
 
     await db
-      .insert(flashcards)
+      .insert(flashcardsTable)
       .values({
         phraseId: phrase.id,
         userId,
@@ -130,7 +125,7 @@ export abstract class FlashcardsService {
       })
       .onConflictDoNothing()
 
-    const flashcard = await db.query.flashcards.findFirst({
+    const flashcard = await db.query.flashcardsTable.findFirst({
       where: {
         phraseId: phrase.id,
         userId,

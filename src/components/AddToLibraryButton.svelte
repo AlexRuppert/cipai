@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { CustomElement } from '@/lib/svelte.svelte'
   import type { PhrasesGetResult } from '@/server/api/dictionary/phrases/phrases.schema'
-  import type { TagGetResult } from '@/server/api/tags/tags.schema'
+  import type { TagDto } from '@/server/api/tags/tags.schema'
   import { toaster } from '@/components/Toaster.svelte'
   import { FlashcardsApi } from '@/lib/api/flashcards'
   import { TagsApi } from '@/lib/api/tags'
@@ -9,7 +9,7 @@
   import { Popover, Portal } from '@skeletonlabs/skeleton-svelte'
   import TagsPicker, { type TagCreateInput } from './TagsPicker.svelte'
 
-  type Tag = Pick<TagGetResult, 'id' | 'name' | 'color'>
+  type Tag = Pick<TagDto.Output.Get, 'id' | 'name' | 'color'>
 
   interface Props extends CustomElement {
     phrase: PhrasesGetResult
