@@ -17,14 +17,13 @@ const tag: typeof tags.$inferInsert = {
 try {
   result = await db.insert(tags).values(tag).onConflictDoNothing()
 } catch (error) {}
-*/
 
 import { createAllCharacters } from '@/seeding/characters'
 import { createAllPhrases } from '@/seeding/phrases'
 import { createSeedTags } from '@/seeding/tags'
 import { CharactersService } from '@/server/api/dictionary/characters/characters.service'
 import { PhrasesService } from '@/server/api/dictionary/phrases/phrases.service'
-import { setupAccount } from '@/server/auth/management'
+import { setupAccount } from '@/server/admin/management'
 
 import { allEntries } from 'chinese-lexicon'
 //import { CharactersService } from '@/server/api/dictionary/characters/characters.service'
@@ -54,8 +53,9 @@ console.log(results)
 console.log(results.length)
 console.timeEnd('addCharacters')*/
 
+import { FlashcardsService } from '@/server/api/flashcards/flashcards.service'
 import { createEmptyCard, fsrs, Rating } from 'ts-fsrs'
-createSeedTags(process.env.TEST_USER_ID!)
+//createSeedTags(process.env.TEST_USER_ID!)
 const scheduler = fsrs()
 const card = createEmptyCard()
 console.log(card)
@@ -88,7 +88,7 @@ console.time('addPhrases')
 //await CharactersService.clearCharacters()
 //await createAllCharacters()
 //console.log(await PhrasesService.searchPhrases('red panda'))
-
+await FlashcardsService.fixFlashcards()
 //console.log(await CharactersService.getCharacters(['meng4']))
 console.timeEnd('addPhrases')
 

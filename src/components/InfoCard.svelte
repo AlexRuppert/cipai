@@ -1,6 +1,6 @@
 <script lang="ts" module>
   import { readAloud } from '@/lib/tts/tts'
-  import { type PhrasesGetResult } from '@/server/api/dictionary/phrases/phrases.schema'
+  import { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
   import type { SegmentsType } from '@/server/db/schema'
   import {
     BookOpen,
@@ -157,7 +157,7 @@
 {/snippet}
 
 {#snippet wordFooterElement(
-  word: Partial<Pick<PhrasesGetResult, 'hsk' | 'rank' | 'measureWord'>>,
+  word: Partial<Pick<PhraseDto.Output.Get, 'hsk' | 'rank' | 'measureWord'>>,
   pos: string | undefined = undefined,
 )}
   {@const posVisual = getPosVisual(pos)}

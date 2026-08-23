@@ -1,5 +1,5 @@
 import db from '@/server/db/connection'
-import { flashcardsTable } from '@/server/db/schema'
+import { flashcardDirectionsTable, flashcardsTable } from '@/server/db/schema'
 import type {
   DbQueryResultRelations,
   FindManyWhere,
@@ -10,8 +10,9 @@ import { FsrsService } from '../fsrs/fsrs.service'
 import { TagsService } from '../tags/tags.service'
 import { normalizeQueryStringArray } from '../collection'
 import type { FlashcardDto } from './flashcards.schema'
+import { eq, isNull } from 'drizzle-orm/sqlite-core/expressions'
+import { omit } from 'radashi'
 
-type _FlashcardGet = Promise<FlashcardDto.Row.Select | undefined>
 type FlashcardQueryResult = DbQueryResultRelations<
   FlashcardDto.Row.Select,
   typeof FlashcardsService.queryFlashcard
@@ -20,7 +21,7 @@ type FlashcardQueryResult = DbQueryResultRelations<
 export abstract class FlashcardsService {
   private static async mapDbToDtoFlashcard(
     flashcardRows: FlashcardQueryResult[],
-  ): Promise<FlashcardDto.Row.Select[]> {
+  ): Promise<FlashcardDto.Output.Get[]> {
     if (!flashcardRows.length) return []
 
     return flashcardRows
@@ -30,7 +31,10 @@ export abstract class FlashcardsService {
           ...row,
           phrase: PhrasesService.mapDbToDtoPhrase(row.phrasesTable),
           tags: row.tagsTable ?? [],
-          directions: row.flashcardDirectionsTable ?? [],
+          directions:
+            row.flashcardDirectionsTable?.toSorted((a, b) =>
+              a.direction.localeCompare(b.direction),
+            ) ?? [],
         }
       })
   }
@@ -38,7 +42,7 @@ export abstract class FlashcardsService {
   static async all(
     query: FlashcardDto.Input.Query,
     userId: string,
-  ): Promise<FlashcardDto.Row.Select[]> {
+  ): Promise<FlashcardDto.Output.Get[]> {
     const { phraseQuery, tagNames } = query
 
     let tagQuery = normalizeQueryStringArray(tagNames)
@@ -67,6 +71,7 @@ export abstract class FlashcardsService {
       with: {
         phrasesTable: true,
         tagsTable: hasTagQuery ? { where: { id: { in: tagIds } } } : true,
+        flashcardDirectionsTable: true,
       },
       orderBy: {
         createdAt: 'desc',
@@ -90,7 +95,10 @@ export abstract class FlashcardsService {
     })
   }
 
-  static async get(id: number, userId: string): _FlashcardGet {
+  static async get(
+    id: number,
+    userId: string,
+  ): Promise<FlashcardDto.Output.Get | undefined> {
     const flashcardRow = await FlashcardsService.queryFlashcard(id, userId)
     if (!flashcardRow) return undefined
 
@@ -101,7 +109,7 @@ export abstract class FlashcardsService {
   static async create(
     payload: FlashcardDto.Input.Post,
     userId: string,
-  ): _FlashcardGet {
+  ): Promise<FlashcardDto.Output.Get | undefined> {
     const phrase = await db.query.phrasesTable.findFirst({
       where: {
         key: payload.phraseKey,
@@ -141,6 +149,61 @@ export abstract class FlashcardsService {
     await FsrsService.create(flashcard.id)
     return FlashcardsService.get(flashcard.id, userId)
   }
+
+  static async assignTags(
+    id: number,
+    tagIds: number[],
+    userId: string,
+  ): Promise<FlashcardDto.Output.Get | undefined> {
+    const flashcard = await db.query.flashcardsTable.findFirst({
+      where: { id, userId },
+      columns: { id: true },
+    })
+    if (!flashcard) return undefined
+
+    await TagsService.attachTagsByIds(id, tagIds, userId)
+    return FlashcardsService.get(id, userId)
+  }
+
+  static async removeTags(
+    id: number,
+    tagIds: number[],
+    userId: string,
+  ): Promise<FlashcardDto.Output.Get | undefined> {
+    const flashcard = await db.query.flashcardsTable.findFirst({
+      where: { id, userId },
+      columns: { id: true },
+    })
+    if (!flashcard) return undefined
+
+    await TagsService.detachTagsByIds(id, tagIds, userId)
+    return FlashcardsService.get(id, userId)
+  }
+
+  static async fixFlashcards() {
+    const sq = db
+      .select({
+        id: flashcardsTable.id,
+        flashcardDirectionsTableDirection: flashcardDirectionsTable.direction,
+      })
+      .from(flashcardsTable)
+      .leftJoin(
+        flashcardDirectionsTable,
+        eq(flashcardsTable.id, flashcardDirectionsTable.flashcardId),
+      )
+      .as('sq')
+
+    const flashcardsWithoutDirections = await db
+      .selectDistinct({ id: sq.id })
+      .from(sq)
+      .where(isNull(sq.flashcardDirectionsTableDirection))
+
+    for (const { id } of flashcardsWithoutDirections) {
+      await FsrsService.create(id)
+    }
+    console.log(flashcardsWithoutDirections)
+  }
+
   /*
   static async update(
     id: number,

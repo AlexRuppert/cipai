@@ -1,8 +1,7 @@
 <script lang="ts">
-  import PhraseCard from '@/components/PhraseCard.svelte'
+  import Flashcard from '@/components/Flashcard.svelte'
   import Spinner from '@/components/Spinner.svelte'
   import type { TagCreateInput } from '@/components/TagsPicker.svelte'
-  import TagsPicker from '@/components/TagsPicker.svelte'
   import { FlashcardsApi } from '@/lib/api/flashcards'
   import { TagsApi } from '@/lib/api/tags'
   import type { CustomElement } from '@/lib/svelte.svelte'
@@ -17,35 +16,10 @@
     isSearching = true
     clearSearchResults()
     searchResults = (await FlashcardsApi.getFlashcards(searchQuery)) ?? []
+    console.log('Search results:', $state.snapshot(searchResults))
     isSearching = false
   }
 
-  async function handleAssignTags(
-    flashcardId: number,
-    assignedTags: TagDto.Output.Get[],
-  ) {
-    /*tags = [
-      ...tags,
-      ...assignedTags.filter(
-        (assignedTag) => !tags.some((tag) => tag.id === assignedTag.id),
-      ),
-    ]*/
-  }
-
-  async function handleRemoveTags(
-    flashcardId: number,
-    removedTags: TagDto.Output.Get[],
-  ) {
-    /*const removedTagIds = new Set(removedTags.map((tag) => tag.id))
-    tags = tags.filter((tag) => !removedTagIds.has(tag.id))*/
-  }
-
-  async function handleCreateTags(tagInputs: TagCreateInput[]) {
-    const createdTags = await Promise.all(
-      tagInputs.map((tagInput) => TagsApi.create(tagInput)),
-    )
-    return createdTags.filter((tag): tag is TagDto.Output.Get => tag !== null)
-  }
   const throttledSearch = throttle(
     { interval: 300, trailing: true },
     performSearch,
@@ -105,28 +79,13 @@
         {searchResults.length} result{searchResults.length > 1 ? 's' : ''} found
       </p>
     {/if}
-    {#each searchResults as result, index}
-      <div
-        class="card preset-tonal rounded-lg overflow-hidden flex flex-col gap-2"
-      >
-        <PhraseCard
-          phrase={result.phrase}
-          class="p-2"
-          enableAddToLibrary={false}
-          onclick={() => {
-            console.log('Clicked phrase:', result.phrase)
-          }}
-        ></PhraseCard>
-        <div class="flex p-1">
-          <TagsPicker
-            tags={result.tags}
-            editable
-            onAssignTags={(tags) => handleAssignTags(result.id, tags)}
-            onRemoveTags={(tags) => handleRemoveTags(result.id, tags)}
-            onCreateTags={handleCreateTags}
-          />
-        </div>
-      </div>
+    {#each searchResults as result}
+      <Flashcard
+        flashcard={result}
+        onPhraseClick={(flashcard) => {
+          console.log('Clicked phrase:', flashcard.phrase)
+        }}
+      />
     {/each}
     <!-- Display search results here -->
   </div>

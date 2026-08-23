@@ -1,4 +1,4 @@
-import { and, eq } from 'drizzle-orm/sqlite-core/expressions'
+import { and, eq, inArray } from 'drizzle-orm/sqlite-core/expressions'
 
 import db from '../../db/connection'
 import { flashcardsToTagsTable, tagsTable } from '../../db/schema'
@@ -136,5 +136,44 @@ export abstract class TagsService {
     if (!existingTags.length) return
 
     await this.attachTagsById(flashcardId, mapProp(existingTags, 'id'))
+  }
+
+  static async attachTagsByIds(
+    flashcardId: number,
+    tagIds: number[] = [],
+    userId: string,
+  ) {
+    if (!tagIds.length) return
+
+    const existingTags = await db.query.tagsTable.findMany({
+      where: { userId, id: { in: unique(tagIds) } },
+    })
+
+    if (!existingTags.length) return
+
+    await this.attachTagsById(flashcardId, mapProp(existingTags, 'id'))
+  }
+
+  static async detachTagsByIds(
+    flashcardId: number,
+    tagIds: number[] = [],
+    userId: string,
+  ) {
+    if (!tagIds.length) return
+
+    const existingTags = await db.query.tagsTable.findMany({
+      where: { userId, id: { in: unique(tagIds) } },
+    })
+
+    if (!existingTags.length) return
+
+    await db
+      .delete(flashcardsToTagsTable)
+      .where(
+        and(
+          eq(flashcardsToTagsTable.flashcardId, flashcardId),
+          inArray(flashcardsToTagsTable.tagId, mapProp(existingTags, 'id')),
+        ),
+      )
   }
 }

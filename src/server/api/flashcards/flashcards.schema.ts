@@ -33,6 +33,9 @@ export const FlashcardDto = {
     put: t.Object({
       tagNames: t.Array(t.String()),
     }),
+    tags: t.Object({
+      tagIds: t.Array(t.Number()),
+    }),
     query: t.Object({
       phraseQuery: t.Optional(t.String()),
       tagNames: t.Optional(t.Array(t.String())),
@@ -40,7 +43,7 @@ export const FlashcardDto = {
   },
   output: {
     get: t.Intersect([
-      t.Omit(flashcardRow.select, ['userId']),
+      t.Omit(flashcardRow.select, ['userId', 'phraseId']),
       t.Object({
         phrase: PhraseDto.output.get,
         tags: t.Array(TagDto.output.get),
@@ -58,6 +61,7 @@ export namespace FlashcardDto {
   export namespace Input {
     export type Post = Static<typeof FlashcardDto.input.post>
     export type Put = Static<typeof FlashcardDto.input.put>
+    export type Tags = Static<typeof FlashcardDto.input.tags>
     export type Query = Static<typeof FlashcardDto.input.query>
   }
 

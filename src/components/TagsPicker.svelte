@@ -15,9 +15,7 @@
 
     onAssignTags?: (tags: Tag[]) => void | Promise<void>
     onRemoveTags?: (tags: Tag[]) => void | Promise<void>
-    onCreateTags?: (
-      tags: TagCreateInput[],
-    ) => Tag[] | null | Promise<Tag[] | null>
+    onCreateTags?: (tags: TagCreateInput[]) => Promise<Tag[] | null>
   }
 
   let {

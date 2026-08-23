@@ -4,8 +4,9 @@ import { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
 import { idColumn } from '@/server/api/schema'
 import { getDbErrorCode } from '@/server/db/errors'
 import type { User } from 'better-auth'
-import Elysia, { NotFoundError } from 'elysia'
+import Elysia, { NotFoundError, t } from 'elysia'
 import { FlashcardsService } from './flashcards.service'
+import { stripToSchema } from '../response'
 
 export const flashcardsController = new Elysia({ prefix: '/flashcards' })
   .derive(deriveUserHelper)
@@ -13,7 +14,7 @@ export const flashcardsController = new Elysia({ prefix: '/flashcards' })
     '',
     async ({ query, user, status }) => {
       const flashcards = await FlashcardsService.all(query, user.id)
-      return flashcards
+      return stripToSchema(t.Array(FlashcardDto.output.get), flashcards)
     },
     {
       query: FlashcardDto.input.query,
@@ -24,7 +25,7 @@ export const flashcardsController = new Elysia({ prefix: '/flashcards' })
     async ({ params, user, status }) => {
       const flashcard = await FlashcardsService.get(params.id, user.id)
       if (!flashcard) return status(404)
-      return flashcard
+      return stripToSchema(FlashcardDto.output.get, flashcard)
     },
     {
       params: idColumn,
@@ -35,10 +36,42 @@ export const flashcardsController = new Elysia({ prefix: '/flashcards' })
     async ({ body, user, status }) => {
       const flashcard = await FlashcardsService.create(body, user.id)
       if (!flashcard) throw new NotFoundError()
-      return flashcard
+      return stripToSchema(FlashcardDto.output.get, flashcard)
     },
     {
       body: FlashcardDto.input.post,
+    },
+  )
+  .post(
+    ':id/tags',
+    async ({ params, body, user, status }) => {
+      const flashcard = await FlashcardsService.assignTags(
+        params.id,
+        body.tagIds,
+        user.id,
+      )
+      if (!flashcard) return status(404)
+      return stripToSchema(FlashcardDto.output.get, flashcard)
+    },
+    {
+      params: idColumn,
+      body: FlashcardDto.input.tags,
+    },
+  )
+  .delete(
+    ':id/tags',
+    async ({ params, body, user, status }) => {
+      const flashcard = await FlashcardsService.removeTags(
+        params.id,
+        body.tagIds,
+        user.id,
+      )
+      if (!flashcard) return status(404)
+      return stripToSchema(FlashcardDto.output.get, flashcard)
+    },
+    {
+      params: idColumn,
+      body: FlashcardDto.input.tags,
     },
   )
 /* .put(
