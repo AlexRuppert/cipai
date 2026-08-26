@@ -126,7 +126,10 @@
   }
 </script>
 
-{#snippet definitionsElement(definitions: string[], className: string = '')}
+{#snippet definitionsElement(
+  definitions: string[] = [],
+  className: string = '',
+)}
   <p class={['px-2 py-4 flex flex-wrap gap-1 leading-4', className]}>
     {#each definitions as definition, index}
       <span class="max-w-[calc(100%-2em)]">{definition}</span

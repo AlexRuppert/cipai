@@ -337,7 +337,7 @@
                         : 'No tags available'}
                     </p>
                   {:else}
-                    <div class="max-h-[10rem] overflow-y-auto">
+                    <div class="max-h-40 overflow-y-auto">
                       {#each assignableSearchResults as tag (tag.id)}
                         <button
                           class="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left hover:preset-tonal"

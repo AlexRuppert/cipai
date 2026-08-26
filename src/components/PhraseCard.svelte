@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { CustomElement } from '@/lib/svelte.svelte'
-  import type { PhrasesGetResult } from '@/server/api/dictionary/phrases/phrases.schema'
+  import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
 
   import AddToLibraryButton from './AddToLibraryButton.svelte'
   import Card from './Card.svelte'
@@ -12,7 +12,7 @@
     wordFooterElement,
   } from './InfoCard.svelte'
   interface Props extends CustomElement {
-    phrase: PhrasesGetResult
+    phrase: PhraseDto.Output.Get
     enableAddToLibrary?: boolean
   }
   let {
@@ -29,7 +29,7 @@
   {/if}
 {/snippet}
 
-{#snippet segmentChip(segment: PhrasesGetResult['segments'][number])}
+{#snippet segmentChip(segment: PhraseDto.Output.Get['segments'][number])}
   <button
     type="button"
     class="chip preset-tonal-brand hover:preset-tonal text-lg py-0 pointer-events-none"
@@ -38,7 +38,7 @@
   </button>
 {/snippet}
 
-{#snippet segmentCard(segment: PhrasesGetResult['segments'][number])}
+{#snippet segmentCard(segment: PhraseDto.Output.Get['segments'][number])}
   <div
     class="flex flex-col gap-1 rounded-lg border border-secondary-200/10 bg-secondary-900/20 grow basis-[min(16rem,100%)]"
   >
@@ -53,7 +53,7 @@
   </div>
 {/snippet}
 
-{#snippet segmentList(segments: PhrasesGetResult['segments'])}
+{#snippet segmentList(segments: PhraseDto.Output.Get['segments'])}
   <div class="flex flex-wrap gap-2 m-2">
     {#each segments as segment}
       {@render segmentCard(segment)}

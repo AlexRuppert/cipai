@@ -3,6 +3,7 @@ import { wrap } from 'svelte-spa-router/wrap'
 
 import Library from '@/views/Library.svelte'
 import Login from '@/views/Login.svelte'
+import Review from '@/views/Review.svelte'
 import SearchDictionary from '@/views/SearchDictionary.svelte'
 import Settings from '@/views/Settings.svelte'
 import Tags from '@/views/Tags.svelte'
@@ -16,6 +17,10 @@ export const routes = {
   '/library': wrap({
     component: Library,
     userData: { title: 'Library' },
+  }),
+  '/review': wrap({
+    component: Review,
+    userData: { title: 'Review' },
   }),
   '/tags': wrap({ component: Tags, userData: { title: 'Tags' } }),
   '/settings': wrap({ component: Settings, userData: { title: 'Settings' } }),

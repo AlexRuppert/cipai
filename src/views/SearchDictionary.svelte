@@ -4,7 +4,7 @@
   import SvelteVirtualList from '@humanspeak/svelte-virtual-list'
   import { decodeQueryParams, pushWithQueryParams } from '@/lib/query-params'
   import type { CustomElement } from '@/lib/svelte.svelte'
-  import type { PhrasesGetResult } from '@/server/api/dictionary/phrases/phrases.schema'
+  import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
   import {
     search,
     SearchModeArray,
@@ -37,7 +37,7 @@
     performSearch,
   )
 
-  let searchResults = $state<PhrasesGetResult[]>([])
+  let searchResults = $state<PhraseDto.Output.Get[]>([])
   let searchQuery = $state<string>('')
 
   let searchMode = $state<SearchMode>(SearchModeArray[0])
@@ -164,7 +164,7 @@
     <SvelteVirtualList items={searchResults}>
       {#snippet renderItem(result)}
         <div class="card preset-tonal rounded-lg overflow-hidden mb-2 ml-2">
-          <PhraseCard phrase={result as PhrasesGetResult} />
+          <PhraseCard phrase={result as PhraseDto.Output.Get} />
         </div>
       {/snippet}
     </SvelteVirtualList>

@@ -1,17 +1,20 @@
 <script lang="ts">
-  import { LibraryBig, LogIn, Search, Settings2, Tags } from '@lucide/svelte'
+  import {
+    LibraryBig,
+    LogIn,
+    Search,
+    Settings2,
+    SquareLibrary,
+    Tags,
+  } from '@lucide/svelte'
 
   import { AppBar } from '@skeletonlabs/skeleton-svelte'
 
-  import { Navigation } from '@skeletonlabs/skeleton-svelte'
   import { toaster } from '@/components/Toaster.svelte'
-  import Login from '@/views/Login.svelte'
-  import SearchDictionary from '@/views/SearchDictionary.svelte'
-  import Settings from '@/views/Settings.svelte'
-  import Router, { push, router } from 'svelte-spa-router'
   import { Toast } from '@skeletonlabs/skeleton-svelte'
   import { title } from 'radashi'
   import type { Snippet } from 'svelte'
+  import Router, { push, router } from 'svelte-spa-router'
   import { goRoute, routes } from './routes'
   interface Props {
     children?: Snippet
@@ -72,7 +75,10 @@
   </main>
 
   <footer
-    class="border-t rounded-none border-surface-300-700 bg-surface-50-950"
+    class={[
+      'border-t rounded-none border-surface-300-700 bg-surface-50-950',
+      router.location === '/review' ? 'hidden' : '',
+    ]}
   >
     <div class="mx-auto flex w-full max-w-xl justify-center">
       <button
@@ -94,6 +100,16 @@
         onclick={() => goRoute('/library')}
       >
         <LibraryBig class="size-5" /><span class="text-sm">Library</span>
+      </button>
+      <button
+        type="button"
+        class={[
+          'btn py-3 flex-1 rounded-none flex flex-col gap-1 items-center justify-center max-w-32',
+          activeView === '/review' ? 'preset-filled-primary-50-950' : ' ',
+        ]}
+        onclick={() => goRoute('/review')}
+      >
+        <SquareLibrary class="size-5" /><span class="text-sm">Review</span>
       </button>
     </div>
   </footer>
