@@ -20,11 +20,10 @@
   let isLoading = $state<boolean>(false)
   let currentIndex = $state<number>(0)
 
-  // TODO: for testing only, fetch all flashcards and review their first active direction
-  async function loadTestSession() {
+  async function loadReviewSession() {
     isLoading = true
     const flashcards: FlashcardDto.Output.Get[] =
-      (await FlashcardsApi.getFlashcards('')) ?? []
+      (await FlashcardsApi.getScheduledFlashcards(7)) ?? []
 
     const items: ReviewItem[] = flashcards.flatMap((flashcard) => {
       const direction =
@@ -38,7 +37,7 @@
   }
 
   if (!reviewSession.value) {
-    loadTestSession()
+    loadReviewSession()
   }
 
   const items = $derived(reviewSession.value?.items ?? [])

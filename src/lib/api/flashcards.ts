@@ -36,6 +36,17 @@ export class FlashcardsApi {
     return data
   }
 
+  static async getScheduledFlashcards(dueInDays = 2, limit = 20) {
+    let { data, error } = await client.api.flashcards.scheduled.get({
+      query: {
+        dueInDays,
+        limit,
+      },
+    })
+    data = errorHandler([], data, error)
+    return data
+  }
+
   static async assignTags(flashcardId: number, tagIds: number[]) {
     let { data, error } = await client.api
       .flashcards({ id: flashcardId })

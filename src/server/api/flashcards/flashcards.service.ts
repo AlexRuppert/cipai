@@ -204,6 +204,69 @@ export abstract class FlashcardsService {
     console.log(flashcardsWithoutDirections)
   }
 
+  static async getScheduled(
+    userId: string,
+    dueInDays = 2,
+    limit = 20,
+  ): Promise<FlashcardDto.Output.Get[]> {
+    const now = new Date()
+    const maxDueAt = new Date(now)
+    maxDueAt.setDate(maxDueAt.getDate() + dueInDays)
+
+    const dueFlashcardIds = await db.query.flashcardDirectionsTable.findMany({
+      where: {
+        isActive: true,
+        due: {
+          gte: now,
+          lte: maxDueAt,
+        },
+      },
+      columns: {
+        flashcardId: true,
+        due: true,
+      },
+      orderBy: {
+        due: 'asc',
+      },
+      limit,
+    })
+
+    const flashcardIds = [
+      ...new Set(dueFlashcardIds.map((row) => row.flashcardId)),
+    ]
+    if (!flashcardIds.length) return []
+
+    const flashcardRows = await db.query.flashcardsTable.findMany({
+      where: {
+        userId,
+        id: {
+          in: flashcardIds,
+        },
+      },
+      with: {
+        phrasesTable: true,
+        tagsTable: true,
+        flashcardDirectionsTable: true,
+      },
+    })
+
+    const earliestDueByFlashcard = new Map<number, Date>()
+    for (const row of dueFlashcardIds) {
+      const current = earliestDueByFlashcard.get(row.flashcardId)
+      if (!current || row.due < current) {
+        earliestDueByFlashcard.set(row.flashcardId, new Date(row.due))
+      }
+    }
+
+    const sortedFlashcards = flashcardRows.sort((a, b) => {
+      const aDue = earliestDueByFlashcard.get(a.id) ?? new Date(0)
+      const bDue = earliestDueByFlashcard.get(b.id) ?? new Date(0)
+      return aDue.getTime() - bDue.getTime()
+    })
+
+    return FlashcardsService.mapDbToDtoFlashcard(sortedFlashcards)
+  }
+
   /*
   static async update(
     id: number,

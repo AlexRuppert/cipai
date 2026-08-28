@@ -8,7 +8,7 @@
   import { type CharacterViewOptions } from '@/lib/dictionary/character'
   import CharacterCard from './CharacterCard.svelte'
   import CharacterDisplay from './CharacterDisplay.svelte'
-  import type { CharactersGetResult } from '@/server/api/dictionary/characters/characters.schema'
+  import type { CharacterDto } from '@/server/api/dictionary/characters/characters.schema'
   interface Props extends CustomElement {
     charText: string
     pinyinText: string
@@ -24,7 +24,7 @@
   let textTokens = $derived.by(() => tokenizeChinese(charText, pinyinText))
 
   const loadedCharacters = $state<
-    Record<string, Array<CharactersGetResult | undefined>>
+    Record<string, Array<CharacterDto.Output.Get | undefined>>
   >({})
   async function loadPopoverContent(char: string, pinyin: string) {
     const key = getKey(char, pinyin)
@@ -40,7 +40,7 @@
     }
     loadedCharacters[key] = matches.filter(
       (c) => c !== undefined,
-    ) as Array<CharactersGetResult>
+    ) as Array<CharacterDto.Output.Get>
   }
   //$inspect(charText)
 </script>

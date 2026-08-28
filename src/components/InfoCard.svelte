@@ -1,6 +1,6 @@
 <script lang="ts" module>
   import { readAloud } from '@/lib/tts/tts'
-  import { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
+  import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
   import type { SegmentsType } from '@/server/db/schema'
   import {
     BookOpen,

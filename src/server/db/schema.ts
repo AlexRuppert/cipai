@@ -9,8 +9,8 @@ import {
   real,
   unique,
 } from 'drizzle-orm/sqlite-core'
-import { user } from './auth-schema'
 
+import { user } from './auth-schema'
 export * from './auth-schema'
 
 const timestamp = customType<{

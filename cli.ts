@@ -1,0 +1,134 @@
+#!/usr/bin/env bun
+
+import { Command } from 'commander'
+
+import { auth } from './src/auth'
+import { CharactersService } from './src/server/api/dictionary/characters/characters.service'
+import { PhrasesService } from './src/server/api/dictionary/phrases/phrases.service'
+import { FlashcardsService } from './src/server/api/flashcards/flashcards.service'
+import { setupAccount } from './src/server/admin/management'
+import db from '@/server/db/connection'
+
+const program = new Command()
+
+program
+  .name('cipai-cli')
+  .description(
+    'CLI helpers for dictionary seeding, user maintenance, and flashcard fixes.',
+  )
+  .version('0.1.0')
+
+async function seedDictionary() {
+  console.log('Loading dictionary seeders...')
+
+  const [{ createAllCharacters }, { createAllPhrases }] = await Promise.all([
+    import('./src/seeding/characters'),
+    import('./src/seeding/phrases'),
+  ])
+
+  console.log('Seeding dictionary...')
+
+  const [characters, phrases] = [
+    await createAllCharacters(),
+    await createAllPhrases(),
+  ]
+
+  console.log(
+    `Seeded dictionary: ${characters} characters and ${phrases} phrases.`,
+  )
+}
+
+async function clearDictionary() {
+  console.log('Clearing dictionary...')
+
+  await Promise.all([
+    CharactersService.clearCharacters(),
+    PhrasesService.clearPhrases(),
+  ])
+
+  console.log('Dictionary cleared.')
+}
+
+async function listUsers() {
+  const users = await db.query.user.findMany({
+    columns: { id: true, username: true, createdAt: true },
+  })
+
+  console.table(users)
+}
+
+async function addUser(username: string, password: string) {
+  console.log(`Creating user: ${username}`)
+  await setupAccount(username, password)
+  console.log(`User created: ${username}`)
+}
+
+async function removeUser(id: string) {
+  const usersApi = auth.api as any
+  const deleteUserFn = usersApi?.deleteUser
+
+  await deleteUserFn({ userId: id })
+  console.log(`User removed: ${id}`)
+}
+
+async function fixFlashcards() {
+  console.log('Fixing flashcards...')
+  await FlashcardsService.fixFlashcards()
+  console.log('Flashcard repair complete.')
+}
+
+const seedCommand = program.command('seed')
+seedCommand
+  .command('dictionary')
+  .description('Seed the character and phrase dictionary')
+  .action(async () => {
+    await seedDictionary()
+  })
+
+const clearCommand = program.command('clear')
+clearCommand
+  .command('dictionary')
+  .description('Clear the character and phrase dictionary')
+  .action(async () => {
+    await clearDictionary()
+  })
+
+const usersCommand = program.command('users')
+usersCommand
+  .command('list')
+  .description('List users')
+  .action(async () => {
+    await listUsers()
+  })
+
+const usersAddCommand = usersCommand
+  .command('add')
+  .description('Add a user')
+  .requiredOption('-u, --username <username>', 'Username for the new user')
+  .requiredOption('-p, --password <password>', 'Password for the new user')
+
+usersAddCommand.action(async (options) => {
+  await addUser(options.username, options.password)
+})
+
+const usersRemoveCommand = usersCommand
+  .command('remove')
+  .description('Remove a user by id')
+  .requiredOption('-i, --id <id>', 'Id of the user to remove')
+
+usersRemoveCommand.action(async (options) => {
+  await removeUser(options.id)
+})
+
+const flashcardsCommand = program.command('flashcards')
+flashcardsCommand
+  .command('fix')
+  .description('Repair missing or broken flashcard state')
+  .action(async () => {
+    await fixFlashcards()
+  })
+
+program.parseAsync(process.argv).catch((error) => {
+  console.error('CLI error:', error)
+  process.exitCode = 1
+})

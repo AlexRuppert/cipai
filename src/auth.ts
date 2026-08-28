@@ -15,6 +15,11 @@ export const auth = betterAuth({
   plugins: [username()],
   disabledPaths: ['/is-username-available'],
   trustedOrigins: ['http://localhost:5173'],
+  user: {
+    deleteUser: {
+      enabled: true,
+    },
+  },
 })
 
 export const authMacro = new Elysia().resolve(

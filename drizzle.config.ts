@@ -2,9 +2,9 @@ import type { Config } from 'drizzle-kit'
 
 export default {
   schema: './src/server/db/schema.ts',
-  out: './sqlite/migrations',
+  out: './db/sqlite/migrations',
   dialect: 'sqlite',
   dbCredentials: {
-    url: Bun.env.DB || './sqlite/db.sqlite',
+    url: process.env.DB || './db/sqlite/db.sqlite',
   },
 } satisfies Config

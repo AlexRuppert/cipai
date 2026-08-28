@@ -10,7 +10,13 @@
   import { FlashcardsApi } from '@/lib/api/flashcards'
   import { TagsApi } from '@/lib/api/tags'
   import { format, differenceInDays } from 'date-fns'
-  import { AudioLines, BookOpenText, Speech } from '@lucide/svelte'
+  import {
+    AudioLines,
+    BookOpenText,
+    CalendarFold,
+    CalendarPlus,
+    Speech,
+  } from '@lucide/svelte'
   import { Popover, Portal } from '@skeletonlabs/skeleton-svelte'
 
   interface Props extends CustomElement {
@@ -236,6 +242,12 @@
   ]}
   {...rest}
 >
+  <div
+    class="flex items-center justify-start px-2 pt-2 font-thin tracking-wide text-xs gap-1"
+  >
+    <CalendarPlus class="size-3.5" />
+    <span>{format(flashcard.createdAt, 'yyyy-MM-dd')}</span>
+  </div>
   <PhraseCard
     phrase={flashcard.phrase}
     class="p-2"

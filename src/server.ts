@@ -3,6 +3,7 @@ import '@/server/api/formats'
 import { tagsController } from '@/server/api/tags/tags.controller'
 import { Elysia } from 'elysia'
 import { elysiaHelmet } from 'elysiajs-helmet'
+import { staticPlugin } from '@elysia/static'
 import { auth, authMacro } from './auth'
 import { configureLogging } from './logger/logger'
 import { flashcardsController } from './server/api/flashcards/flashcards.controller'
@@ -19,6 +20,12 @@ const app = new Elysia()
   .post('/api/auth/sign-up/email', ({ status }) => status(501)) //disallow sign up for now by overriding the default sign up route
   .mount(auth.handler)
   .use(elysiaHelmet({}))
+  .use(
+    staticPlugin({
+      prefix: '/',
+      assets: process.env.NODE_ENV === 'production' ? 'ui' : 'dist/ui',
+    }),
+  )
   .use(api)
   .listen(Number(process.env.PORT))
 

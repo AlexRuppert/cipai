@@ -21,6 +21,23 @@ export const flashcardsController = new Elysia({ prefix: '/flashcards' })
     },
   )
   .get(
+    'scheduled',
+    async ({ query, user }) => {
+      const flashcards = await FlashcardsService.getScheduled(
+        user.id,
+        query.dueInDays ?? 2,
+        query.limit ?? 20,
+      )
+      return stripToSchema(t.Array(FlashcardDto.output.get), flashcards)
+    },
+    {
+      query: t.Object({
+        dueInDays: t.Optional(t.Number({ minimum: 0 })),
+        limit: t.Optional(t.Number({ minimum: 1 })),
+      }),
+    },
+  )
+  .get(
     ':id',
     async ({ params, user, status }) => {
       const flashcard = await FlashcardsService.get(params.id, user.id)
