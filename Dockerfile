@@ -3,18 +3,19 @@ FROM oven/bun as runtime
 
 WORKDIR /app
 
-RUN bun add drizzle-kit@rc drizzle-orm@rc @libsql/client
-COPY scripts scripts
-COPY drizzle.config.ts drizzle.config.ts
-COPY package.json package.json
-COPY ./src/schema.ts ./src/schema.ts
+
+COPY ./drizzle/migrations ./drizzle/migrations
 
 COPY /dist/server server
 COPY /dist/ui ui
+COPY /dist/cli cli
+COPY /dist/seeds dist/seeds
+
+RUN mkdir -p db/sqlite
 
 ENV NODE_ENV=production
 ENV PORT=8080
-RUN bun db:init
-CMD ["./server"]
+
+CMD ["bun", "./server"]
 
 EXPOSE 8080

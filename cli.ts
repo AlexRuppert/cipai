@@ -7,6 +7,7 @@ import { CharactersService } from './src/server/api/dictionary/characters/charac
 import { PhrasesService } from './src/server/api/dictionary/phrases/phrases.service'
 import { FlashcardsService } from './src/server/api/flashcards/flashcards.service'
 import { setupAccount } from './src/server/admin/management'
+import { runMigrations } from './src/server/db/migration'
 import db from '@/server/db/connection'
 
 const program = new Command()
@@ -77,6 +78,12 @@ async function fixFlashcards() {
   console.log('Flashcard repair complete.')
 }
 
+async function runDatabaseMigrations(migrationsPath: string) {
+  console.log(`Running database migrations from: ${migrationsPath}`)
+  await runMigrations(migrationsPath)
+  console.log('Database migrations complete.')
+}
+
 const seedCommand = program.command('seed')
 seedCommand
   .command('dictionary')
@@ -126,6 +133,17 @@ flashcardsCommand
   .description('Repair missing or broken flashcard state')
   .action(async () => {
     await fixFlashcards()
+  })
+
+program
+  .command('migrate')
+  .description('Run database migrations')
+  .requiredOption(
+    '-m, --migrations-path <path>',
+    'Path to the database migrations folder',
+  )
+  .action(async (options) => {
+    await runDatabaseMigrations(options.migrationsPath)
   })
 
 program.parseAsync(process.argv).catch((error) => {

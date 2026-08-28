@@ -14,7 +14,7 @@ export const auth = betterAuth({
   },
   plugins: [username()],
   disabledPaths: ['/is-username-available'],
-  trustedOrigins: ['http://localhost:5173'],
+  trustedOrigins: ['https://cipai.fly.dev/', 'http://localhost:5173'],
   user: {
     deleteUser: {
       enabled: true,
@@ -23,10 +23,10 @@ export const auth = betterAuth({
 })
 
 export const authMacro = new Elysia().resolve(
-  { as: 'global' }, // <-- propagates to EVERY .use()'r, transitively
-  async ({ request: { headers }, status }) => {
+  { as: 'scoped' }, // <-- propagates to EVERY .use()'r, transitively
+  async ({ request, status }) => {
     const session = await auth.api.getSession({
-      headers,
+      headers: request.headers,
     })
 
     // Returning `status(401, ...)` here short-circuits the

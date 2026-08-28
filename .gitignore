@@ -31,3 +31,5 @@ generated
 db
 dist
 import-graph*
+!src/server/db/
+!src/server/db/migration.ts

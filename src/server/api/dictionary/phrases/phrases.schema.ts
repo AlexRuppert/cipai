@@ -50,12 +50,12 @@ const phraseRow = {
 } as const
 
 const phraseInputPostNoSegments = t.Intersect([
-  t.Omit(phraseRow.create, [...phraseRemovedProperties, 'type']),
+  t.Omit(phraseRow.create, [...phraseRemovedProperties, 'type', 'key']),
   phraseRedefinedProperties,
 ])
 
 const phraseInputPutNoSegments = t.Intersect([
-  t.Omit(phraseRow.update, [...phraseRemovedProperties, 'type']),
+  t.Omit(phraseRow.update, [...phraseRemovedProperties, 'type', 'key']),
   t.Partial(phraseRedefinedProperties),
 ])
 

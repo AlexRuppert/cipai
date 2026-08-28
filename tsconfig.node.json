@@ -23,5 +23,10 @@
       "@/*": ["./src/*"]
     }
   },
-  "include": ["vite.config.ts", "*.ts", "src/helper.ts"]
+  "include": [
+    "vite.config.ts",
+    "*.ts",
+    "src/helper.ts",
+    "scripts/generate-seeds.ts"
+  ]
 }
