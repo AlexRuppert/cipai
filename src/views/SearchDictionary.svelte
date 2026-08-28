@@ -164,7 +164,7 @@
     <SvelteVirtualList items={searchResults}>
       {#snippet renderItem(result)}
         <div class="card preset-tonal rounded-lg overflow-hidden mb-2 ml-2">
-          <PhraseCard phrase={result as PhraseDto.Output.Get} />
+          <PhraseCard phrase={result} />
         </div>
       {/snippet}
     </SvelteVirtualList>

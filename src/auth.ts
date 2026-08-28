@@ -14,7 +14,10 @@ export const auth = betterAuth({
   },
   plugins: [username()],
   disabledPaths: ['/is-username-available'],
-  trustedOrigins: ['https://cipai.fly.dev/', 'http://localhost:5173'],
+  trustedOrigins: [
+    process.env.BETTER_AUTH_URL ?? 'https://cipai.fly.dev/',
+    'http://localhost:5173',
+  ],
   user: {
     deleteUser: {
       enabled: true,

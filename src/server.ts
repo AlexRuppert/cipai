@@ -12,7 +12,9 @@ import { runMigrations } from './server/db/migration'
 try {
   await runMigrations()
 } catch (error) {
-  console.error('Error running database migrations:', error)
+  if (!(error as any).query.includes('CREATE TABLE `account`')) {
+    console.error('Error running database migrations:', error)
+  }
 }
 
 await configureLogging()

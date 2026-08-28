@@ -21,6 +21,7 @@ import { unfoldJunction } from '@/server/db/junction'
 import { eq, sql } from 'drizzle-orm'
 import { doInChunks, normalizeQueryStringArray } from '../../collection'
 import { resolvePhraseConflict } from './phrasesConflict'
+import type { FlashcardDto } from '../../flashcards/flashcards.schema'
 
 export abstract class PhrasesService {
   static getKey(charText: string, pinyinText: string) {
@@ -106,20 +107,15 @@ export abstract class PhrasesService {
   private static mapDbToDtoExample(
     phrase: PhraseDto.Row.Select,
   ): PhraseDto.Output.GetNoSegments {
-    const filteredPhrase = omit(phrase, [
-      'exampleCharText',
-      'examplePinyinText',
-      'exampleTranslation',
-    ])
     if (
       !phrase.exampleCharText &&
       !phrase.examplePinyinText &&
       !phrase.exampleTranslation
     ) {
-      return filteredPhrase
+      return phrase
     }
     return {
-      ...filteredPhrase,
+      ...phrase,
       example: {
         charText: phrase.exampleCharText ?? '',
         pinyinText: phrase.examplePinyinText ?? '',
@@ -132,6 +128,7 @@ export abstract class PhrasesService {
       phrasesToSegments?: (PhraseToSegmentsDto.Row.Create & {
         phrases: PhraseDto.Row.Select | null
       })[]
+      flashcardsTable?: Partial<FlashcardDto.Row.Create>[]
     },
   ): PhraseDto.Output.Get {
     if (phrase.phrasesToSegments) {
@@ -155,6 +152,7 @@ export abstract class PhrasesService {
     }
     return {
       ...PhrasesService.mapDbToDtoExample(phrase),
+      hasFlashcards: (phrase?.flashcardsTable?.length ?? 0) > 0,
       segments: [],
     }
   }
@@ -312,6 +310,13 @@ export abstract class PhrasesService {
           phrasesToSegmentsTable: {
             with: {
               phrases: true,
+            },
+          },
+          flashcardsTable: {
+            columns: {
+              id: true,
+              createdAt: true,
+              updatedAt: true,
             },
           },
         },

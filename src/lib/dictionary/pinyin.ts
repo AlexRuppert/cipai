@@ -48,6 +48,11 @@ export function tokenizeChinese(textCharacters: string, pinyin: string) {
   return tokens
 }
 
+export function tokenizePinyin(pinyin: string): string[] {
+  const pinyinList = pinyin.match(/[a-züv]+[1-5]/gi)
+  return pinyinList ?? []
+}
+
 export function isPinyin(text: string): boolean {
   const pinyinRegex = /^([a-züv]+[1-5])+$/i
   return pinyinRegex.test(normalizePinyin(text) ?? '')

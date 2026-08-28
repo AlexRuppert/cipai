@@ -106,6 +106,7 @@ export const PhraseDto = {
       phraseOutputGetNoSegments,
       t.Object({
         segments: t.Array(segmentOutputGet),
+        hasFlashcards: t.Optional(t.Boolean({ default: false })),
       }),
     ]),
     getNoSegments: phraseOutputGetNoSegments,

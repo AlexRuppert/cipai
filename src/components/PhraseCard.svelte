@@ -24,7 +24,7 @@
 </script>
 
 {#snippet addToLibraryControl()}
-  {#if enableAddToLibrary}
+  {#if enableAddToLibrary && !phrase.hasFlashcards}
     <AddToLibraryButton {phrase} class="btn-icon-xl" />
   {/if}
 {/snippet}
@@ -61,7 +61,14 @@
   </div>
 {/snippet}
 
-<Card class={[' preset-tonal rounded-lg overflow-hidden', className]} border>
+<Card
+  class={[
+    'preset-tonal  rounded-lg overflow-hidden',
+    phrase.hasFlashcards && 'bg-linear-120 from-pink-900/40!',
+    className,
+  ]}
+  border
+>
   <div class="flex flex-col" {...rest}>
     {@render wordDisplay(
       phrase.charText,
