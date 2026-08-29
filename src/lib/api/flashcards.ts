@@ -4,21 +4,37 @@ import { treaty } from '@elysia/eden'
 const client = treaty<App>(window.location.origin)
 
 import { errorHandler } from './error-handler'
+import { LocalDictionaryApi } from './dictionary'
 import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
 import { getKey } from '../dictionary/dictionary'
+import { assign } from 'radashi'
 export class FlashcardsApi {
   static async createFlashcard(
     phrase: PhraseDto.Output.Get,
     tagNames?: string[],
   ) {
-    if (phrase.source === 'LLM') {
-      //update...
-      //TODO update the phrase in the database with the new source and other details
+    const phraseKey = getKey(phrase.charText, phrase.pinyinText)
+    let phrasesIds = await LocalDictionaryApi.phrasesIdsByKeys([phraseKey])
+
+    const phraseExists = phrasesIds?.length > 0
+    if (!phraseExists) {
+      const phraseForInsert = assign(phrase, {
+        definitions: phrase.definitions ?? [],
+        segments:
+          phrase.segments?.map((segment) =>
+            assign(segment, {
+              definitions: segment.definitions ?? [],
+            }),
+          ) ?? [],
+      }) satisfies Parameters<typeof LocalDictionaryApi.addPhrases>[0][number]
+      phrasesIds = await LocalDictionaryApi.addPhrases([phraseForInsert])
     }
 
-    const phraseKey = getKey(phrase.charText, phrase.pinyinText)
+    let phraseId = phrasesIds?.[0]?.id
+    if (phrasesIds.length === 0) return null
+
     let { data, error } = await client.api.flashcards.post({
-      phraseKey,
+      phraseId,
       tagNames,
     })
     data = errorHandler(null, data, error)

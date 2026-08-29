@@ -14,12 +14,14 @@
   let query = $state('')
 
   let createName = $state('')
+  let createEmoji = $state('')
 
   let createColor = $state(TAGS_COLORS[0] ?? '#2563eb')
   let isCreating = $state(false)
 
   let editingTagId = $state<number | null>(null)
   let editName = $state('')
+  let editEmoji = $state('')
   let editColor = $state('#000000')
   let isSavingEdit = $state(false)
   let isDeletingFiltered = $state(false)
@@ -41,6 +43,7 @@
     const payload: TagDto.Input.Post = {
       name: createName.trim(),
       color: createColor,
+      emoji: createEmoji.trim() || undefined,
     }
 
     const created = await TagsApi.create(payload)
@@ -48,6 +51,7 @@
 
     if (!created) return
     createName = ''
+    createEmoji = ''
     createColor = '#2563eb'
     await loadTags(query.trim() || undefined)
   }
@@ -55,12 +59,14 @@
   function startEdit(tag: TagDto.Output.Get) {
     editingTagId = tag.id
     editName = tag.name
+    editEmoji = tag.emoji ?? ''
     editColor = tag.color
   }
 
   function cancelEdit() {
     editingTagId = null
     editName = ''
+    editEmoji = ''
     editColor = '#000000'
   }
 
@@ -71,6 +77,7 @@
     const payload: TagDto.Input.Put = {
       name: editName.trim(),
       color: editColor,
+      emoji: editEmoji.trim() || undefined,
     }
     const updated = await TagsApi.update(tag.id, payload)
     isSavingEdit = false
@@ -150,6 +157,13 @@
             <div class="flex place-items-center gap-4 grow">
               <ColorPickerBlossom bind:value={editColor} colors={TAGS_COLORS} />
               <input class="input h-8" bind:value={editName} />
+              <input
+                class="input h-8 w-24"
+                bind:value={editEmoji}
+                placeholder="Emoji"
+                maxlength="8"
+                aria-label="Edit emoji"
+              />
             </div>
             <div class="flex justify-end gap-2">
               <button
@@ -175,7 +189,9 @@
                 style={`background-color: ${tag.color}`}
               ></span>
               <div>
-                <p class="font-medium">{tag.name}</p>
+                <p class="font-medium">
+                  {tag.emoji ? `${tag.emoji} ` : ''}{tag.name}
+                </p>
               </div>
             </div>
             <div class="flex justify-end gap-2">
@@ -224,6 +240,14 @@
                 createTag()
               }
             }}
+          />
+          <input
+            class="input w-24"
+            type="text"
+            placeholder="Emoji"
+            bind:value={createEmoji}
+            maxlength="8"
+            aria-label="Emoji"
           />
 
           <ColorPickerBlossom bind:value={createColor} colors={TAGS_COLORS} />

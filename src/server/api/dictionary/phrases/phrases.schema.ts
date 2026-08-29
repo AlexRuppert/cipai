@@ -42,10 +42,12 @@ function redefinePropsOptional<
     t.Partial(redefinedProperties),
   ])
 }
+const phraseRowCreate = createInsertSchema(phrasesTable)
+const phraseRowUpdate = createUpdateSchema(phrasesTable)
 
 const phraseRow = {
-  create: createInsertSchema(phrasesTable),
-  update: createUpdateSchema(phrasesTable),
+  create: t.Omit(phraseRowCreate, ['id']),
+  update: t.Omit(phraseRowUpdate, ['id']),
   select: createSelectSchema(phrasesTable),
 } as const
 
@@ -127,6 +129,7 @@ export namespace PhraseDto {
   export namespace Output {
     export type Get = Static<typeof PhraseDto.output.get>
     export type GetNoSegments = Static<typeof PhraseDto.output.getNoSegments>
+    export type GetSegment = Static<typeof segmentOutputGet>
   }
 }
 

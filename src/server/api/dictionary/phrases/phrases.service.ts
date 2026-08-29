@@ -5,7 +5,7 @@ import {
 } from '@/lib/dictionary/pinyin'
 import db from '@/server/db/connection'
 import { castArray, fork, omit, sum, unique } from 'radashi'
-import type { PhraseDto, PhraseToSegmentsDto } from './phrases.schema'
+import { PhraseDto, PhraseToSegmentsDto } from './phrases.schema'
 
 import {
   containsHanzi,
@@ -22,6 +22,7 @@ import { eq, sql } from 'drizzle-orm'
 import { doInChunks, normalizeQueryStringArray } from '../../collection'
 import { resolvePhraseConflict } from './phrasesConflict'
 import type { FlashcardDto } from '../../flashcards/flashcards.schema'
+import { stripToSchema } from '../../response'
 
 export abstract class PhrasesService {
   static getKey(charText: string, pinyinText: string) {
@@ -56,7 +57,7 @@ export abstract class PhrasesService {
           ...mapExample(phrase),
         }
       }
-      const phraseItems: PhraseDto.Row.Create[] = []
+      let phraseItems: PhraseDto.Row.Create[] = []
       const phraseToSegmentLinks: {
         phraseKey: string
         segmentKey: string
@@ -81,27 +82,41 @@ export abstract class PhrasesService {
             })
           })
       })
-      if (phraseItems.length === 0) return 0
-      const changesCount = await (
-        await db.insert(phrasesTable).values(phraseItems).onConflictDoNothing()
-      ).changes
-      if (phraseToSegmentLinks.length <= 0) return changesCount
+      if (phraseItems.length === 0) return []
+      const keys = phraseItems.map((item) => item.key)
+      phraseItems = phraseItems.map((item) =>
+        stripToSchema(PhraseDto.row.create, item),
+      )
+      db.transaction((tx) => {
+        tx.insert(phrasesTable).values(phraseItems).onConflictDoNothing().run()
 
-      await db
-        .insert(phrasesToSegmentsTable)
-        .values(
-          phraseToSegmentLinks.map((link) => ({
-            phraseId: sql`(select ${phrasesTable.id} from ${phrasesTable} where ${phrasesTable.key} = ${link.phraseKey})`,
-            segmentId: sql`(select ${phrasesTable.id} from ${phrasesTable} where ${phrasesTable.key} = ${link.segmentKey})`,
-            order: link.order,
-            pos: link.pos,
-          })),
-        )
-        .onConflictDoNothing()
+        if (phraseToSegmentLinks.length > 0) {
+          tx.insert(phrasesToSegmentsTable)
+            .values(
+              phraseToSegmentLinks.map((link) => ({
+                phraseId: sql`(select ${phrasesTable.id} from ${phrasesTable} where ${phrasesTable.key} = ${link.phraseKey})`,
+                segmentId: sql`(select ${phrasesTable.id} from ${phrasesTable} where ${phrasesTable.key} = ${link.segmentKey})`,
+                order: link.order,
+                pos: link.pos,
+              })),
+            )
+            .onConflictDoNothing()
+            .run()
+        }
+      })
 
-      return changesCount
+      const ids = db.query.phrasesTable.findMany({
+        where: {
+          key: { in: keys },
+        },
+        columns: {
+          id: true,
+          key: true,
+        },
+      })
+      return ids
     })
-    return sum(castArray(result))
+    return unique(result.flat(), (el) => el.id)
   }
 
   private static mapDbToDtoExample(
@@ -125,16 +140,16 @@ export abstract class PhrasesService {
   }
   static mapDbToDtoPhrase(
     phrase: PhraseDto.Row.Select & {
-      phrasesToSegments?: (PhraseToSegmentsDto.Row.Create & {
+      phrasesToSegmentsTable?: (PhraseToSegmentsDto.Row.Create & {
         phrases: PhraseDto.Row.Select | null
       })[]
       flashcardsTable?: Partial<FlashcardDto.Row.Create>[]
     },
   ): PhraseDto.Output.Get {
-    if (phrase.phrasesToSegments) {
+    if (phrase.phrasesToSegmentsTable) {
       const result = unfoldJunction(
         phrase,
-        'phrasesToSegments',
+        'phrasesToSegmentsTable',
         'phrases',
         'segments',
         ['phraseId', 'segmentId'],
@@ -178,6 +193,21 @@ export abstract class PhrasesService {
     ).map((phrase) => PhrasesService.mapDbToDtoPhrase(phrase))
 
     return result
+  }
+
+  static async getPhraseIdsFromKeys(
+    keys: string[],
+  ): Promise<{ id: number; key: string }[]> {
+    if (keys.length === 0) return []
+
+    return await db.query.phrasesTable.findMany({
+      where: {
+        key: {
+          in: keys,
+        },
+      },
+      columns: { id: true, key: true },
+    })
   }
 
   static async updatePhrase(

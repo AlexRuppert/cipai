@@ -11,6 +11,9 @@
     wordDisplay,
     wordFooterElement,
   } from './InfoCard.svelte'
+  import CopyButton from './CopyButton.svelte'
+  import ReadButton from './ReadButton.svelte'
+  import { assign } from 'radashi'
   interface Props extends CustomElement {
     phrase: PhraseDto.Output.Get
     enableAddToLibrary?: boolean
@@ -23,13 +26,7 @@
   }: Props = $props()
 </script>
 
-{#snippet addToLibraryControl()}
-  {#if enableAddToLibrary && !phrase.hasFlashcards}
-    <AddToLibraryButton {phrase} class="btn-icon-xl" />
-  {/if}
-{/snippet}
-
-{#snippet segmentChip(segment: PhraseDto.Output.Get['segments'][number])}
+{#snippet segmentChip(segment: PhraseDto.Output.GetSegment)}
   <button
     type="button"
     class="chip preset-tonal-brand hover:preset-tonal text-lg py-0 pointer-events-none"
@@ -38,15 +35,31 @@
   </button>
 {/snippet}
 
-{#snippet segmentCard(segment: PhraseDto.Output.Get['segments'][number])}
+{#snippet segmentCard(segment: PhraseDto.Output.GetSegment)}
   <div
     class="flex flex-col gap-1 rounded-lg border border-secondary-200/10 bg-secondary-900/20 grow basis-[min(16rem,100%)]"
   >
+    {#snippet wordDisplayButtons()}
+      {@const addAbleSegment = assign(segment, { segments: [] })}
+      <CopyButton
+        charText={segment.charText}
+        pinyinText={segment.pinyinText}
+        class="btn-icon-xl"
+      />
+      <ReadButton
+        charText={segment.charText}
+        pinyinText={segment.pinyinText}
+        class="btn-icon-xl"
+      />
+      {#if enableAddToLibrary}
+        <AddToLibraryButton phrase={addAbleSegment} class="btn-icon-xl" />
+      {/if}
+    {/snippet}
     {@render wordDisplay(
       segment.charText,
       segment.pinyinText,
       'text-xl',
-      addToLibraryControl,
+      wordDisplayButtons,
     )}
     {@render definitionsElement(segment.definitions, 'py-2!')}
     {@render posElement(segment.pos)}
@@ -70,11 +83,26 @@
   border
 >
   <div class="flex flex-col" {...rest}>
+    {#snippet wordDisplayButtons()}
+      <CopyButton
+        charText={phrase.charText}
+        pinyinText={phrase.pinyinText}
+        class="btn-icon-xl"
+      />
+      <ReadButton
+        charText={phrase.charText}
+        pinyinText={phrase.pinyinText}
+        class="btn-icon-xl"
+      />
+      {#if enableAddToLibrary && !phrase.hasFlashcards}
+        <AddToLibraryButton {phrase} class="btn-icon-xl" />
+      {/if}
+    {/snippet}
     {@render wordDisplay(
       phrase.charText,
       phrase.pinyinText,
       'text-4xl',
-      addToLibraryControl,
+      wordDisplayButtons,
     )}
     <hr class="hr" />
     {#if phrase.segments.length > 0}

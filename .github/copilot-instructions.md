@@ -7,6 +7,11 @@
 - Before adding a dependency, prefer the platform, Svelte primitives, or an existing dependency.
 - **Use Skeleton UI components** (`@skeletonlabs/skeleton`) for UI elements—Menu, Popover, Portal, AppBar, Navigation, Toast. Do NOT rebuild UI elements that Skeleton provides.
 
+## DB and Migrations
+
+- Use Drizzle ORM for database interactions.
+- DO NOT write any migrations, this is automatically handled by the ORM drizzle-kit, just don't do it!
+
 ## Reactivity
 
 - Use `$state` for local reactive state, `$derived` for derived values, and `$effect` only for imperative side effects.
@@ -82,6 +87,7 @@
   let menuOptions = $derived.by(() => [...DEFAULT_OPTIONS, ...options])
   ```
 - **$effect**: Side effects only (fetch, subscriptions, DOM manipulation):
+
   ```ts
   $effect(() => {
     if (value) {
@@ -90,6 +96,8 @@
     }
   })
   ```
+
+  avoid $effect as much as possible, and if necessary only call functions, don't do anything more than calling functions there!
 
 ## Paths
 

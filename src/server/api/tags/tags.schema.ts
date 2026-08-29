@@ -27,6 +27,10 @@ const dto = {
   },
 } as const
 export const TagDto = dto
+export type TagPostInput = Static<typeof dto.input.post>
+export type TagPutInput = Static<typeof dto.input.put>
+export type TagOutput = Static<typeof dto.output.get>
+
 export namespace TagDto {
   export namespace Row {
     export type Create = Static<typeof dto.row.create>

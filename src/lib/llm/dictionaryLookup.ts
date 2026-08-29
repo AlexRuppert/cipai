@@ -1,8 +1,9 @@
-import type { PhrasesGetResult } from '@/server/api/dictionary/phrases/phrases.schema'
+import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
 import { normalizePinyin } from '@/lib/dictionary/pinyin'
 import { invoke } from './ai'
 import { systemPrompts } from './systemPrompts'
 import type { SegmentsType } from '@/server/db/schema'
+import { getKey } from '../dictionary/dictionary'
 
 interface Example {
   sentence: string
@@ -30,7 +31,7 @@ interface LlmDictionaryResult {
 
 export async function lookupDictionary(
   query: string[],
-): Promise<PhrasesGetResult[]> {
+): Promise<PhraseDto.Output.Get[]> {
   const systemPrompt = systemPrompts.lookupDictionary
   const data = await invoke(systemPrompt, JSON.stringify(query))
   let result: LlmDictionaryResult[] = []
@@ -45,7 +46,9 @@ export async function lookupDictionary(
   )
 }
 
-function mapDictionaryToPhrase(entry: LlmDictionaryEntry): PhrasesGetResult {
+function mapDictionaryToPhrase(
+  entry: LlmDictionaryEntry,
+): PhraseDto.Output.Get {
   const example = entry.example
     ? {
         charText: entry.example.sentence,
@@ -57,14 +60,17 @@ function mapDictionaryToPhrase(entry: LlmDictionaryEntry): PhrasesGetResult {
   const mapSegment = (
     segment: LlmDictionaryEntrySegment,
     order: number,
-  ): PhrasesGetResult['segments'][number] => ({
+  ): PhraseDto.Output.GetSegment => ({
+    id: 0,
+    key: getKey(segment.charText, segment.pinyinToneNumbersText),
     charText: segment.charText,
     pinyinText: normalizePinyin(segment.pinyinToneNumbersText),
     definitions: segment.definitions,
-    measureWord: segment.measureWord ?? undefined,
+    measureWord: segment.measureWord ?? null,
     order,
     pos: segment.pos ?? 'unknown',
     type: 'word',
+    source: 'LLM',
     hsk: 999999,
     rank: 999999,
     example: segment.example
@@ -77,6 +83,8 @@ function mapDictionaryToPhrase(entry: LlmDictionaryEntry): PhrasesGetResult {
   })
 
   return {
+    id: 0,
+    key: getKey(entry.charText, entry.pinyinToneNumbersText),
     charText: entry.charText,
     pinyinText: normalizePinyin(entry.pinyinToneNumbersText),
     type: entry.segments?.length

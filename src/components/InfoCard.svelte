@@ -242,7 +242,8 @@
   charText: string,
   pinyinText: string,
   textDisplayClass: string = '',
-  addControl: Snippet | undefined = undefined,
+
+  buttonsSnippet: Snippet | undefined = undefined,
 )}
   <div class="flex gap-2 w-full">
     <TextDisplay
@@ -260,11 +261,7 @@
     <div
       class="flex flex-col p-2 gap-1 place-content-between text-secondary-300-700 *:p-1"
     >
-      <CopyButton {charText} {pinyinText} class="btn-icon-xl" />
-      <ReadButton {charText} {pinyinText} class="btn-icon-xl" />
-      {#if addControl}
-        {@render addControl()}
-      {/if}
+      {@render buttonsSnippet?.()}
     </div>
   </div>
 {/snippet}

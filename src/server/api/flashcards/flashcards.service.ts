@@ -69,7 +69,15 @@ export abstract class FlashcardsService {
     const flashcardRows = await db.query.flashcardsTable.findMany({
       where: whereClause,
       with: {
-        phrasesTable: true,
+        phrasesTable: {
+          with: {
+            phrasesToSegmentsTable: {
+              with: {
+                phrases: true,
+              },
+            },
+          },
+        },
         tagsTable: hasTagQuery ? { where: { id: { in: tagIds } } } : true,
         flashcardDirectionsTable: true,
       },
@@ -88,7 +96,15 @@ export abstract class FlashcardsService {
         userId,
       },
       with: {
-        phrasesTable: true,
+        phrasesTable: {
+          with: {
+            phrasesToSegmentsTable: {
+              with: {
+                phrases: true,
+              },
+            },
+          },
+        },
         tagsTable: true,
         flashcardDirectionsTable: true,
       },
@@ -112,7 +128,7 @@ export abstract class FlashcardsService {
   ): Promise<FlashcardDto.Output.Get | undefined> {
     const phrase = await db.query.phrasesTable.findFirst({
       where: {
-        key: payload.phraseKey,
+        id: payload.phraseId,
       },
       columns: {
         id: true,
@@ -244,7 +260,15 @@ export abstract class FlashcardsService {
         },
       },
       with: {
-        phrasesTable: true,
+        phrasesTable: {
+          with: {
+            phrasesToSegmentsTable: {
+              with: {
+                phrases: true,
+              },
+            },
+          },
+        },
         tagsTable: true,
         flashcardDirectionsTable: true,
       },

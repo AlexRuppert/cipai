@@ -27,7 +27,7 @@ export const FlashcardDto = {
 
   input: {
     post: t.Object({
-      phraseKey: t.String(),
+      phraseId: t.Number(),
       tagNames: t.Optional(t.Array(t.String())),
     }),
     put: t.Object({

@@ -5,7 +5,9 @@ import { PhrasesService } from './phrases/phrases.service'
 import { stripToSchema } from '../response'
 import { CharacterDto } from './characters/characters.schema'
 import { PhraseDto } from './phrases/phrases.schema'
+import { deriveUserHelper } from '../context'
 export const dictionaryController = new Elysia({ prefix: '/dictionary' })
+  .derive(deriveUserHelper)
   .get(
     '/characters',
     async ({ query }) =>
@@ -20,6 +22,20 @@ export const dictionaryController = new Elysia({ prefix: '/dictionary' })
     },
   )
   .get(
+    '/phrases/ids',
+    async ({ query }) => {
+      return stripToSchema(
+        t.Array(t.Object({ id: t.Number(), key: t.String() })),
+        await PhrasesService.getPhraseIdsFromKeys(query.keys),
+      )
+    },
+    {
+      query: t.Object({
+        keys: t.Array(t.String()),
+      }),
+    },
+  )
+  .get(
     '/phrases',
     async ({ query }) =>
       stripToSchema(
@@ -29,6 +45,22 @@ export const dictionaryController = new Elysia({ prefix: '/dictionary' })
     {
       query: t.Object({
         q: t.Array(t.String()),
+      }),
+    },
+  )
+  .post(
+    '/phrases',
+    async ({ body, user }) => {
+      const result = await PhrasesService.addPhrases(body.phrases)
+
+      return stripToSchema(
+        t.Array(t.Object({ id: t.Number(), key: t.String() })),
+        result,
+      )
+    },
+    {
+      body: t.Object({
+        phrases: t.Array(PhraseDto.input.post),
       }),
     },
   )

@@ -6,8 +6,8 @@
   import ColorPickerBlossom from './ColorPickerBlossom.svelte'
   import { TagsApi } from '@/lib/api/tags'
 
-  type Tag = Pick<TagDto.Output.Get, 'id' | 'name' | 'color'>
-  export type TagCreateInput = Pick<Tag, 'name' | 'color'>
+  type Tag = Pick<TagDto.Output.Get, 'id' | 'name' | 'color' | 'emoji'>
+  export type TagCreateInput = Pick<Tag, 'name' | 'color' | 'emoji'>
 
   interface Props extends CustomElement {
     tags?: Tag[]
@@ -38,6 +38,7 @@
   let searchQuery = $state('')
   let searchResults = $state<Tag[]>([])
   let createColor = $state('#2563eb')
+  let createEmoji = $state('')
   let isSearching = $state(false)
   let isSaving = $state(false)
   let isPickerOpen = $state(false)
@@ -117,31 +118,33 @@
     isSaving = true
     try {
       const createdTags = await onCreateTags([
-        { name: trimmedSearchQuery, color: createColor },
+        {
+          name: trimmedSearchQuery,
+          color: createColor,
+          emoji: createEmoji.trim() || '',
+        },
       ])
       if (!createdTags?.length) return
       locallyAssignedTags = [...locallyAssignedTags, ...createdTags]
       searchQuery = ''
       createColor = '#2563eb'
+      createEmoji = ''
     } finally {
       isSaving = false
     }
   }
 
   $effect(() => {
+    searchOnChange(trimmedSearchQuery)
+  })
+
+  async function searchOnChange(query: string) {
     if (!editable || !isPickerOpen) return
 
-    const query = trimmedSearchQuery
     isSearching = true
-    const timer = setTimeout(async () => {
-      try {
-        await searchTags(query)
-      } finally {
-        if (trimmedSearchQuery === query) isSearching = false
-      }
-    }, 200)
-    return () => clearTimeout(timer)
-  })
+    await searchTags(query)
+    isSearching = false
+  }
 
   function recalculateVisibleTags() {
     if (!containerElement || !overflowMeasureElement) return
@@ -198,18 +201,18 @@
 
 {#snippet tagChip(tag: Tag, className = '', hidden = false)}
   <span
-    class={['chip preset-tonal shrink-0 max-w-full gap-1.5   p-1', className]}
-    style={`border-color: ${tag.color ?? '#64748b'}`}
+    class={[
+      'chip preset-tonal shrink-0 max-w-full gap-1.5 ring-1 ring-inset p-1',
+      className,
+    ]}
+    style={`--tw-ring-color: ${tag.color ?? '#64748b'}`}
     class:invisible={hidden}
     class:absolute={hidden}
     aria-hidden={hidden}
   >
-    <span
-      class="size-5 shrink-0 rounded-full border border-surface-300-700"
-      style={`background-color: ${tag.color ?? '#64748b'}`}
-      aria-hidden="true"
-    ></span>
-    <span class="truncate leading-4 pr-1">{tag.name}</span>
+    <span class="truncate leading-5 pr-1">
+      {tag.emoji ? `${tag.emoji} ` : ''}{tag.name}
+    </span>
   </span>
 {/snippet}
 
@@ -263,7 +266,7 @@
         onOpenChange={({ open }) => (isPickerOpen = open)}
       >
         <Popover.Trigger
-          class="btn-icon size-8 preset-tonal shrink-0 "
+          class="btn-icon size-7 p-0 preset-tonal shrink-0 "
           aria-label="Edit tags"
           title="Edit tags"
         >
@@ -289,11 +292,13 @@
                     {#each displayedTags as tag (tag.id)}
                       <div class="flex items-center gap-2 px-2 py-1.5">
                         <span
-                          class="size-3 shrink-0 rounded-full border border-surface-300-700"
+                          class="size-3 mt-1 shrink-0 rounded-full"
                           style={`background-color: ${tag.color ?? '#64748b'}`}
                           aria-hidden="true"
                         ></span>
-                        <span class="min-w-0 flex-1 truncate">{tag.name}</span>
+                        <span class="min-w-0 flex-1 truncate">
+                          {tag.emoji ? `${tag.emoji} ` : ''}{tag.name}
+                        </span>
                         <button
                           class="btn-icon preset-tonal-error size-7 shrink-0"
                           type="button"
@@ -349,27 +354,38 @@
                             class="size-3 shrink-0 rounded-full border border-surface-300-700"
                             style={`background-color: ${tag.color ?? '#64748b'}`}
                           ></span>
-                          <span class="truncate">{tag.name}</span>
+                          <span class="truncate">
+                            {tag.emoji ? `${tag.emoji} ` : ''}{tag.name}
+                          </span>
                         </button>
                       {/each}
                     </div>
                   {/if}
                   {#if trimmedSearchQuery && !exactMatch}
                     <div
-                      class="mt-2 flex items-center gap-2 border-t border-surface-300-700 pt-2"
+                      class="mt-2 grid gap-2 border-t border-surface-300-700 pt-2"
                     >
-                      <ColorPickerBlossom
-                        bind:value={createColor}
-                        class=""
-                        coreSize={32}
-                      />
-                      <button
-                        class="btn preset-outlined-success-500 min-w-0 flex-1"
-                        type="submit"
-                        disabled={isSearching || isSaving || !onCreateTags}
-                      >
-                        <Check class="size-4" /> Create “{trimmedSearchQuery}”
-                      </button>
+                      <div class="flex items-center gap-2">
+                        <ColorPickerBlossom
+                          bind:value={createColor}
+                          class=""
+                          coreSize={32}
+                        />
+                        <input
+                          class="input h-8 w-20"
+                          bind:value={createEmoji}
+                          placeholder="Emoji"
+                          maxlength="8"
+                          aria-label="Emoji"
+                        />
+                        <button
+                          class="btn preset-outlined-success-500 min-w-0 flex-1"
+                          type="submit"
+                          disabled={isSearching || isSaving || !onCreateTags}
+                        >
+                          <Check class="size-4" /> Create “{trimmedSearchQuery}”
+                        </button>
+                      </div>
                     </div>
                   {/if}
                 </div>

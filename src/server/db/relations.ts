@@ -39,7 +39,7 @@ export const relations = defineRelations(schema, (r) => ({
   },
   phrasesToSegmentsTable: {
     phrases: r.one.phrasesTable({
-      from: r.phrasesToSegmentsTable.phraseId,
+      from: r.phrasesToSegmentsTable.segmentId,
       to: r.phrasesTable.id,
     }),
   },

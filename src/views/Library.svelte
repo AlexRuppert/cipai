@@ -62,6 +62,7 @@
   <div class="flex flex-col gap-3 p-2">
     <SegmentedControl
       defaultValue="all"
+      class="max-w-sm w-full mx-auto"
       value={libraryMode}
       onValueChange={({ value }) => {
         libraryMode = value as LibraryMode
@@ -144,12 +145,7 @@
       </p>
     {/if}
     {#each displayResults as result}
-      <Flashcard
-        flashcard={result}
-        onPhraseClick={(flashcard) => {
-          console.log('Clicked phrase:', flashcard.phrase)
-        }}
-      />
+      <Flashcard flashcard={result} onPhraseClick={(flashcard) => {}} />
     {/each}
   </div>
 </div>

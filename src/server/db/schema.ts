@@ -270,6 +270,7 @@ export const tagsTable = snakeCase.table(
       .references(() => user.id, { onDelete: 'cascade' }),
     name: text().notNull(),
     color: text().notNull().default('#000000'),
+    emoji: text(),
   },
   (table) => [
     index('tags_user_id_idx').on(table.userId),
