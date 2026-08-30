@@ -1,5 +1,6 @@
 <script lang="ts">
   import Flashcard from '@/components/Flashcard.svelte'
+  import SearchInput from '@/components/SearchInput.svelte'
   import Spinner from '@/components/Spinner.svelte'
   import type { TagCreateInput } from '@/components/TagsPicker.svelte'
   import { FlashcardsApi } from '@/lib/api/flashcards'
@@ -15,10 +16,10 @@
 
   let { class: className, ...rest }: Props = $props()
 
-  async function performSearch() {
+  async function performSearch(query: string) {
     isSearching = true
     clearSearchResults()
-    searchResults = (await FlashcardsApi.getFlashcards(searchQuery)) ?? []
+    searchResults = (await FlashcardsApi.getFlashcards(query)) ?? []
     isSearching = false
   }
 
@@ -49,7 +50,7 @@
 
   $effect(() => {})
 
-  performSearch()
+  performSearch('')
 </script>
 
 <div
@@ -59,7 +60,7 @@
   ]}
   {...rest}
 >
-  <div class="flex flex-col gap-3 p-2">
+  <div class="flex flex-col gap-2 p-2">
     <SegmentedControl
       defaultValue="all"
       class="max-w-sm w-full mx-auto"
@@ -100,31 +101,13 @@
     </SegmentedControl>
 
     {#if libraryMode === 'all'}
-      <div class={['flex place-items-center gap-2 flex-col sm:flex-row']}>
-        <div class="flex gap-2 justify-center w-full">
-          <div class={['relative p-0.5 w-full max-w-md']}>
-            <Search
-              class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 opacity-60"
-            />
-            <input
-              class={['pl-9 input ring-1']}
-              type="search"
-              placeholder={`Search library...`}
-              bind:value={searchQuery}
-              onkeypress={(e) => {
-                if (e.key === 'Enter') {
-                  throttledSearch()
-                }
-              }}
-            />
-          </div>
-          <button
-            class="btn preset-tonal"
-            onclick={() => {
-              throttledSearch()
-            }}><Search></Search></button
-          >
-        </div>
+      <div class={['flex place-self-center gap-2 flex-col sm:flex-row']}>
+        <SearchInput
+          placeholder={`Search library...`}
+          bind:searchQuery
+          onSubmit={throttledSearch}
+          class="w-sm md:w-xl"
+        />
       </div>
     {/if}
   </div>

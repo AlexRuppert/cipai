@@ -27,7 +27,9 @@ export class FlashcardsApi {
             }),
           ) ?? [],
       }) satisfies Parameters<typeof LocalDictionaryApi.addPhrases>[0][number]
-      phrasesIds = await LocalDictionaryApi.addPhrases([phraseForInsert])
+      phrasesIds = (
+        await LocalDictionaryApi.addPhrases([phraseForInsert])
+      ).filter((p) => p.key === phraseKey)
     }
 
     let phraseId = phrasesIds?.[0]?.id

@@ -16,20 +16,21 @@
   import { isEmpty, throttle } from 'radashi'
   import { router } from 'svelte-spa-router'
   import PhraseCard from '@/components/PhraseCard.svelte'
+  import SearchInput from '@/components/SearchInput.svelte'
 
   interface Props extends CustomElement {}
   let { class: className, ...rest }: Props = $props()
 
-  async function performSearch() {
-    searchQuery = searchQuery.trim()
-    if (isEmpty(searchQuery)) {
+  async function performSearch(query: string) {
+    query = query.trim()
+    if (isEmpty(query)) {
       searchResults = []
       return
     }
     isSearching = true
     clearSearchResults()
-    pushWithQueryParams('/search', { q: searchQuery })
-    searchResults = await search(searchQuery, searchMode)
+    pushWithQueryParams('/search', { q: query })
+    searchResults = await search(query, searchMode)
     isSearching = false
   }
   const throttledSearch = throttle(
@@ -63,7 +64,7 @@
     if (typeof query === 'string' && query !== lastSyncedRouteQuery) {
       lastSyncedRouteQuery = query
       searchQuery = query
-      performSearch()
+      performSearch(searchQuery)
     }
   })
   //searchQuery = '没'
@@ -86,6 +87,7 @@
         defaultValue={SearchModeArray[0]}
         onValueChange={({ value }) =>
           (searchMode = value as unknown as SearchMode)}
+        class={['w-50 place-self-center sm:w-auto']}
       >
         <SegmentedControl.Control class="p-1">
           <SegmentedControl.Indicator />
@@ -112,41 +114,13 @@
         </SegmentedControl.Control>
       </SegmentedControl>
 
-      <div class="flex gap-2 grow w-sm md:w-xl">
-        <div
-          class={[
-            'p-0.5 w-full max-w-md justify-center grow',
-            searchMode === 'ai' &&
-              'max-w-md bg-linear-120  from-violet-600 via-violet-600 to-pink-500 rounded-full',
-          ]}
-        >
-          <div class="relative w-full">
-            <Search
-              class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 opacity-60"
-            />
-            <input
-              class={[
-                'pl-9 input ring-1 w-full',
-                searchMode === 'ai' && 'ring-transparent ',
-              ]}
-              type="search"
-              placeholder={`Search ${searchMode === 'dict' ? 'dictionary' : 'AI'}...`}
-              bind:value={searchQuery}
-              onkeypress={(e) => {
-                if (e.key === 'Enter') {
-                  throttledSearch()
-                }
-              }}
-            />
-          </div>
-        </div>
-        <button
-          class="btn preset-tonal"
-          onclick={() => {
-            throttledSearch()
-          }}><Search></Search></button
-        >
-      </div>
+      <SearchInput
+        placeholder={`Search ${searchMode === 'dict' ? 'dictionary' : 'AI'}...`}
+        bind:searchQuery
+        coloredBorder={searchMode === 'ai'}
+        onSubmit={performSearch}
+        class="w-sm md:w-xl"
+      />
     </div>
   </div>
   <div

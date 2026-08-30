@@ -13,7 +13,7 @@
   import { toaster } from '@/components/Toaster.svelte'
   import { Toast } from '@skeletonlabs/skeleton-svelte'
   import { title } from 'radashi'
-  import type { Snippet } from 'svelte'
+  import type { Component, Snippet } from 'svelte'
   import Router, { push, router } from 'svelte-spa-router'
   import { goRoute, routes } from './routes'
   interface Props {
@@ -29,42 +29,65 @@
   }
 </script>
 
-<div class="h-screen grid grid-rows-[auto_1fr_auto]">
+{#snippet headerButton(route: ViewMode, Icon: Component)}
+  <button
+    type="button"
+    class={[
+      'btn-icon hover:preset-tonal size-10',
+      activeView === route && 'preset-tonal-primary',
+    ]}
+    onclick={() => push(route)}
+  >
+    <Icon class="size-6" />
+  </button>
+{/snippet}
+
+{#snippet footerButton(route: ViewMode, label: string, Icon: Component)}
+  <button
+    type="button"
+    class={[
+      'btn relative flex w-full flex-1 flex-col items-center justify-center gap-0.5 p-2 rounded-none text-xs transition-colors',
+      activeView === route
+        ? 'text-primary-600-400 font-medium'
+        : 'text-surface-500 hover:text-primary-600-400',
+    ]}
+    onclick={() => goRoute(route)}
+  >
+    {#if activeView === route}
+      <span class="absolute top-0 h-0.5 w-8 rounded-full bg-primary-500"></span>
+    {/if}
+    <span
+      class={[
+        'flex size-8 items-center justify-center rounded-full transition-colors',
+        activeView === route
+          ? 'preset-filled-primary-500 shadow-sm'
+          : 'bg-transparent',
+      ]}
+    >
+      <Icon class="size-4.5" />
+    </span>
+    <span>{label}</span>
+  </button>
+{/snippet}
+
+<div class="h-svh grid grid-rows-[auto_1fr_auto]">
   <!-- Header -->
   <header>
-    <AppBar>
+    <AppBar
+      class="px-3 py-1 bg-gray-950 bg-linear-150 from-0% from-secondary-800/30  to-secondary-800/20"
+    >
       <AppBar.Toolbar class="grid-cols-[auto_auto]">
         <AppBar.Headline>
-          <p class="text-2xl text-center">
+          <p
+            class="text-lg tracking-tight font-light text-center uppercase text-secondary-200"
+          >
             {title(activeView.substring(1) || 'Search Dictionary')}
           </p>
         </AppBar.Headline>
         <AppBar.Trail>
-          <button
-            type="button"
-            class={[
-              'btn-icon hover:preset-tonal',
-              activeView === '/tags' && 'preset-tonal-primary',
-            ]}
-            onclick={() => push('/tags')}><Tags class="size-6" /></button
-          >
-          <button
-            type="button"
-            class={[
-              'btn-icon hover:preset-tonal',
-              activeView === '/settings' && 'preset-tonal-primary',
-            ]}
-            onclick={() => push('/settings')}
-            ><Settings2 class="size-6" /></button
-          >
-          <button
-            type="button"
-            class={[
-              'btn-icon hover:preset-tonal',
-              activeView === '/login' && 'preset-tonal-primary',
-            ]}
-            onclick={() => push('/login')}><LogIn class="size-6" /></button
-          >
+          {@render headerButton('/tags', Tags)}
+          {@render headerButton('/settings', Settings2)}
+          {@render headerButton('/login', LogIn)}
         </AppBar.Trail>
       </AppBar.Toolbar>
     </AppBar>
@@ -76,41 +99,14 @@
 
   <footer
     class={[
-      'border-t rounded-none border-surface-300-700 bg-surface-50-950',
+      'border-t border-surface-300-700 bg-surface-50-950/92 shadow-[0_-8px_24px_rgb(0_0_0/0.08)] backdrop-blur-md pb-[env(safe-area-inset-bottom)]',
       router.location === '/review' ? 'hidden' : '',
     ]}
   >
-    <div class="mx-auto flex w-full max-w-xl justify-center">
-      <button
-        type="button"
-        class={[
-          'btn py-3 flex-1 rounded-none flex flex-col gap-1 items-center justify-center max-w-32',
-          activeView === '/search' ? 'preset-filled-primary-50-950' : ' ',
-        ]}
-        onclick={() => goRoute('/search')}
-      >
-        <Search class="size-5" /><span class="text-sm">Search</span>
-      </button>
-      <button
-        type="button"
-        class={[
-          'btn py-3 flex-1 rounded-none flex flex-col gap-1 items-center justify-center max-w-32',
-          activeView === '/library' ? 'preset-filled-primary-50-950' : ' ',
-        ]}
-        onclick={() => goRoute('/library')}
-      >
-        <LibraryBig class="size-5" /><span class="text-sm">Library</span>
-      </button>
-      <button
-        type="button"
-        class={[
-          'btn py-3 flex-1 rounded-none flex flex-col gap-1 items-center justify-center max-w-32',
-          activeView === '/review' ? 'preset-filled-primary-50-950' : ' ',
-        ]}
-        onclick={() => goRoute('/review')}
-      >
-        <SquareLibrary class="size-5" /><span class="text-sm">Review</span>
-      </button>
+    <div class="flex w-full max-w-md justify-self-center justify-center">
+      {@render footerButton('/search', 'Search', Search)}
+      {@render footerButton('/library', 'Library', LibraryBig)}
+      {@render footerButton('/review', 'Review', SquareLibrary)}
     </div>
   </footer>
 </div>

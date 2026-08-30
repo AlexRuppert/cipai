@@ -223,13 +223,13 @@
 {/snippet}
 
 {#snippet directionGroup(icon: Snippet, label: string, children: Snippet)}
-  <div class="flex flex-col place-items-center gap-1 grow">
+  <div class="grid grid-cols-[4rem_1fr] place-items-center gap-4 grow px-1">
     <div
-      class="flex gap-1 place-items-center uppercase tracking-tight text-xs text-secondary-600 font-medium"
+      class="flex justify-self-start gap-1 uppercase tracking-tight text-xs text-secondary-600 font-medium"
     >
       {@render icon()}{label}
     </div>
-    <div class="flex place-items-center justify-center gap-2 flex-wrap">
+    <div class="flex justify-self-start gap-4 flex-wrap *:w-20">
       {@render children()}
     </div>
   </div>
@@ -256,8 +256,8 @@
       onPhraseClick?.(flashcard)
     }}
   ></PhraseCard>
-  <div class="flex flex-col p-1 gap-2">
-    <div class="flex gap-2 flex-wrap justify-center">
+  <div class="flex flex-col sm:flex-row p-1 gap-2">
+    <div class="grid grid-cols-1 gap-1 sm:min-w-80">
       {#snippet bookIcon()}
         <BookOpenText class="size-4"></BookOpenText>
       {/snippet}
@@ -282,15 +282,6 @@
       {/snippet}
       {@render directionGroup(bookIcon, 'Read', readItems)}
 
-      {#snippet listenItems()}
-        {@render directionItem(
-          pinyin_to_meaning,
-          pinyin_to_meaning_icon,
-          'Pinyin → Meaning',
-        )}
-      {/snippet}
-      {@render directionGroup(audioIcon, 'Listen', listenItems)}
-
       {#snippet speakItems()}
         {@render directionItem(
           meaning_to_hanzi,
@@ -304,8 +295,18 @@
         )}
       {/snippet}
       {@render directionGroup(speechIcon, 'Speak', speakItems)}
+
+      {#snippet listenItems()}
+        {@render directionItem(
+          pinyin_to_meaning,
+          pinyin_to_meaning_icon,
+          'Pinyin → Meaning',
+        )}
+      {/snippet}
+      {@render directionGroup(audioIcon, 'Listen', listenItems)}
     </div>
     <TagsPicker
+      class=""
       tags={flashcard.tags}
       editable
       onAssignTags={async (tags) => handleAssignTags(flashcard.id, tags)}

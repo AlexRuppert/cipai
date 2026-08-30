@@ -31,7 +31,7 @@
       ...characterDisplayOptions.value,
       [key]: value,
     }
-
+    console
     await persistAppSettings()
   }
 
@@ -143,7 +143,7 @@
           </p>
           <CharacterDisplay
             char="好"
-            pinyinToneNumbers="hao3"
+            pinyin="hao3"
             viewOptions={{
               showPinyin: characterDisplayOptions.value.showPinyin,
               showToneMarks: characterDisplayOptions.value.showToneMarks,

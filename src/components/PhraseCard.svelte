@@ -61,7 +61,10 @@
       'text-xl',
       wordDisplayButtons,
     )}
-    {@render definitionsElement(segment.definitions, 'py-2!')}
+    {@render definitionsElement(
+      segment.definitions,
+      'py-2! max-h-32 overflow-auto',
+    )}
     {@render posElement(segment.pos)}
   </div>
 {/snippet}

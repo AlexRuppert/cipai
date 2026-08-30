@@ -17,9 +17,9 @@
     pinyin,
     class: className,
     viewOptions = {
-      showPinyin: false,
-      showToneMarks: false,
-      showColor: false,
+      showPinyin: true,
+      showToneMarks: true,
+      showColor: true,
       pinyinPosition: 'bottom',
     },
     ...rest

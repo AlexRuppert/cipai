@@ -2,7 +2,7 @@ import { dictionaryController } from '@/server/api/dictionary/dictionary.control
 import '@/server/api/formats'
 import { tagsController } from '@/server/api/tags/tags.controller'
 import { Elysia } from 'elysia'
-import { elysiaHelmet } from 'elysiajs-helmet'
+import { elysiaHelmet, permission } from 'elysiajs-helmet'
 import { staticPlugin } from '@elysia/static'
 import { auth, authMacro } from './auth'
 import { configureLogging } from './logger/logger'
@@ -33,7 +33,14 @@ const app = new Elysia()
   )
   .post('/api/auth/sign-up/email', ({ status }) => status(501)) //disallow sign up for now by overriding the default sign up route
   .mount(auth.handler)
-  .use(elysiaHelmet({}))
+  .use(
+    elysiaHelmet({
+      csp: {
+        defaultSrc: [permission.SELF],
+        connectSrc: [permission.SELF, 'https://api.deepseek.com'],
+      },
+    }),
+  )
 
   .use(api)
   .listen(Number(process.env.PORT))

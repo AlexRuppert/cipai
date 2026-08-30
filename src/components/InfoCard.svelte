@@ -130,7 +130,7 @@
   definitions: string[] = [],
   className: string = '',
 )}
-  <p class={['px-2 py-4 flex flex-wrap gap-1 leading-4', className]}>
+  <p class={['px-2 py-4 flex flex-wrap gap-1 grow leading-4', className]}>
     {#each definitions as definition, index}
       <span class="max-w-[calc(100%-2em)]">{definition}</span
       >{#if index < definitions.length - 1}<span

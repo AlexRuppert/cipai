@@ -124,7 +124,7 @@
   })
 </script>
 
-<section class="mx-auto w-full max-w-4xl p-2 sm:p-6 lg:p-8">
+<section class="mx-auto w-full max-w-4xl p-4 sm:p-6 lg:p-8">
   <Card border class="">
     <div class="mt-2 grid gap-4 md:grid-cols-[1fr_auto] p-4">
       <div class="relative">
