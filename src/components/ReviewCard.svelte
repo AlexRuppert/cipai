@@ -7,6 +7,7 @@
   import { definitionsElement } from './InfoCard.svelte'
   import { SegmentedControl } from '@skeletonlabs/skeleton-svelte'
   import { type FsrsRating } from '@/server/db/schema'
+  import ReadButton from './ReadButton.svelte'
 
   interface Props extends CustomElement {
     item: ReviewItem
@@ -31,7 +32,7 @@
   ]}
   border
 >
-  <div class="p-4">
+  <div class="p-4 relative">
     <TextDisplay
       class={[
         `text-4xl cursor-pointer grow`,
@@ -47,8 +48,13 @@
         //readAloud(phrase.charText, phrase.pinyinText)
       }}
     />
-
     {#if isRevealed}
+      <ReadButton
+        class="absolute right-0 top-0 size-10 text-secondary-200"
+        charText={phrase.charText}
+        pinyinText={phrase.pinyinText}
+      />
+
       <hr class="hr py-2 mt-4 -mx-4 w-[calc(100%+2rem)]" />
       {@render definitionsElement(phrase.definitions, 'py-2!')}
     {/if}
