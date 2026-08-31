@@ -22,21 +22,20 @@ program
 async function seedDictionary() {
   console.log('Loading dictionary seeders...')
 
-  const [{ createAllCharacters }, { createAllPhrases }] = await Promise.all([
-    import('./src/seeding/characters'),
-    import('./src/seeding/phrases'),
-  ])
+  await seedCharacters()
+  await seedPhrases()
+}
 
-  console.log('Seeding dictionary...')
+async function seedCharacters(update = false) {
+  const { createAllCharacters } = await import('./src/seeding/characters')
+  const characters = await createAllCharacters(update)
+  console.log(`Seeded dictionary: ${characters.inserted} characters.`)
+}
 
-  const [characters, phrases] = [
-    await createAllCharacters(),
-    await createAllPhrases(),
-  ]
-
-  console.log(
-    `Seeded dictionary: ${characters.inserted} characters and ${phrases.length} phrases.`,
-  )
+async function seedPhrases(update = false) {
+  const { createAllPhrases } = await import('./src/seeding/phrases')
+  const phrases = await createAllPhrases(update)
+  console.log(`Seeded dictionary: ${phrases.length} phrases.`)
 }
 
 async function clearDictionary() {
@@ -90,6 +89,20 @@ seedCommand
   .description('Seed the character and phrase dictionary')
   .action(async () => {
     await seedDictionary()
+  })
+seedCommand
+  .command('characters')
+  .description('Seed the character dictionary')
+  .option('-u, --update', 'Force seeding even if data already exists')
+  .action(async (options) => {
+    await seedCharacters(options.update)
+  })
+seedCommand
+  .command('phrases')
+  .description('Seed the phrase dictionary')
+  .option('-u, --update', 'Force seeding even if data already exists')
+  .action(async (options) => {
+    await seedPhrases(options.update)
   })
 
 const clearCommand = program.command('clear')

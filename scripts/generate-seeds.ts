@@ -141,7 +141,7 @@ function writeSeedFile(fileName: string, value: unknown) {
   )
 }
 
-const characterSeeds = mergeCharacterEntries(
+const characterSeeds = mergePhraseEntries(
   allEntries.filter((entry) => entry.simp.length === 1),
 ).map(createCharacter)
 

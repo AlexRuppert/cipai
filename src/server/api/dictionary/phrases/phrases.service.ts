@@ -28,7 +28,7 @@ export abstract class PhrasesService {
   static getKey(charText: string, pinyinText: string) {
     return getKey(charText, pinyinText)
   }
-  static async addPhrases(phraseList: PhraseDto.Input.Post[]) {
+  static async addPhrases(phraseList: PhraseDto.Input.Post[], update = false) {
     function mapExample(phrase: PhraseDto.Input.Post) {
       const examplePinyinText = phrase.example?.charText
         ? normalizePinyin(phrase.example?.pinyinText)
@@ -88,7 +88,23 @@ export abstract class PhrasesService {
         stripToSchema(PhraseDto.row.create, item),
       )
       db.transaction((tx) => {
-        tx.insert(phrasesTable).values(phraseItems).onConflictDoNothing().run()
+        if (update) {
+          tx.insert(phrasesTable)
+            .values(phraseItems)
+            .onConflictDoUpdate({
+              target: phrasesTable.key,
+              set: {
+                definitions: sql`excluded.definitions`,
+              },
+              setWhere: sql`length(excluded.definitions) > 3`,
+            })
+            .run()
+        } else {
+          tx.insert(phrasesTable)
+            .values(phraseItems)
+            .onConflictDoNothing()
+            .run()
+        }
 
         if (phraseToSegmentLinks.length > 0) {
           tx.insert(phrasesToSegmentsTable)

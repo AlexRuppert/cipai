@@ -12,12 +12,12 @@ export default defineConfig({
   plugins: [
     tailwindcss(),
     svelte(),
-    analyzer(),
+    /*analyzer(),
     importGraph({
       filename: 'import-graph.json',
       absoluteModuleIds: false,
       usePrefix: false,
-    }),
+    }),*/
   ],
   resolve: {
     tsconfigPaths: true,

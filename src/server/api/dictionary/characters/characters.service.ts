@@ -15,7 +15,10 @@ export abstract class CharactersService {
   static getKey(char: string, pinyin: string) {
     return `${char}-${normalizePinyin(pinyin)}`
   }
-  static async addCharacters(characterList: CharacterDto.Input.Post[]) {
+  static async addCharacters(
+    characterList: CharacterDto.Input.Post[],
+    update = false,
+  ) {
     const chunkedCharacterList = cluster(characterList, 100)
 
     const chunkedResult = await parallel(
@@ -39,11 +42,23 @@ export abstract class CharactersService {
         })
 
         if (characterItems.length <= 0) return 0
-
-        await db
-          .insert(charactersTable)
-          .values(characterItems)
-          .onConflictDoNothing()
+        if (update) {
+          await db
+            .insert(charactersTable)
+            .values(characterItems)
+            .onConflictDoUpdate({
+              target: charactersTable.key,
+              set: conflictUpdateAllColumns(charactersTable, [
+                'char',
+                'pinyin',
+              ]),
+            })
+        } else {
+          await db
+            .insert(charactersTable)
+            .values(characterItems)
+            .onConflictDoNothing()
+        }
 
         // Insert logic for linking characters to components
 

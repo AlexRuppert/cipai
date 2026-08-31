@@ -12,6 +12,7 @@ declare module 'chinese-lexicon' {
     simpEtymology: Etymology
     statistics: Statistics
     boost: number
+    tradEtymology?: any
     usedAsComponentIn: UsedAsComponent
   }
 
