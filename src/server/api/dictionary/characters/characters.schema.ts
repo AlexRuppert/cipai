@@ -1,8 +1,4 @@
-import {
-  characterComponentsTable,
-  CharacterComponentTypeEnum,
-  charactersTable,
-} from '@/server/db/schema'
+import { characterComponentsTable, charactersTable } from '@/server/db/schema'
 import { createInsertSchema, createSelectSchema } from 'drizzle-typebox'
 import { t, type Static } from 'elysia'
 
@@ -14,22 +10,11 @@ const characterComponentRow = {
 export const CharacterComponentDto = {
   row: characterComponentRow,
   input: {
-    post: t.Intersect([
-      t.Omit(characterComponentRow.create, ['id', 'key', 'notes']),
-      t.Object({
-        type: t.UnionEnum(CharacterComponentTypeEnum),
-        notes: t.Optional(characterComponentRow.create.properties.notes),
-      }),
-    ]),
+    post: t.Omit(characterComponentRow.create, ['id']),
   },
 
   output: {
-    get: t.Intersect([
-      characterComponentRow.select,
-      t.Object({
-        type: t.UnionEnum(CharacterComponentTypeEnum),
-      }),
-    ]),
+    get: characterComponentRow.select,
   },
 }
 
@@ -50,15 +35,19 @@ const characterRow = {
   select: createSelectSchema(charactersTable),
 } as const
 
+const characterDecompositionNode = t.Recursive((Self) =>
+  t.Object({
+    char: t.String(),
+    pinyin: t.String(),
+    definition: t.String(),
+    children: t.Array(Self),
+  }),
+)
+
 export const CharacterDto = {
   row: characterRow,
   input: {
-    post: t.Intersect([
-      t.Omit(characterRow.create, ['id', 'key']),
-      t.Object({
-        components: t.Array(CharacterComponentDto.input.post),
-      }),
-    ]),
+    post: t.Omit(characterRow.create, ['id', 'key']),
     query: t.Object({
       char: t.Optional(t.String()),
       pinyin: t.Optional(t.String()),
@@ -68,7 +57,7 @@ export const CharacterDto = {
     get: t.Intersect([
       characterRow.select,
       t.Object({
-        components: t.Array(CharacterComponentDto.output.get),
+        decompositionTree: t.Optional(characterDecompositionNode),
       }),
     ]),
   },
@@ -85,5 +74,6 @@ export namespace CharacterDto {
   }
   export namespace Output {
     export type Get = Static<typeof CharacterDto.output.get>
+    export type DecompositionNode = Static<typeof characterDecompositionNode>
   }
 }

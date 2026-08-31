@@ -246,8 +246,6 @@ export abstract class FlashcardsService {
       limit,
     })
 
-    console.log(dueFlashcardIds)
-
     const flashcardIds = [
       ...new Set(dueFlashcardIds.map((row) => row.flashcardId)),
     ]

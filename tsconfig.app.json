@@ -28,6 +28,6 @@
     "src/**/*.svelte",
     "helper.ts",
     "*.ts",
-    "scripts/generate-seeds.ts"
+    "scripts/*.ts"
   ]
 }

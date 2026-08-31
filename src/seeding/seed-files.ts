@@ -1,7 +1,11 @@
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
-import type { CharacterDto } from '@/server/api/dictionary/characters/characters.schema'
+import type {
+  CharacterDto,
+  CharacterComponentDto,
+} from '@/server/api/dictionary/characters/characters.schema'
+
 import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
 
 const seedDirectory = resolve(process.cwd(), 'dist/seeds')
@@ -22,6 +26,12 @@ async function readSeedFile<T>(fileName: string): Promise<T> {
 
 export function loadCharacterSeeds() {
   return readSeedFile<CharacterDto.Input.Post[]>('characters.json')
+}
+
+export function loadCharacterComponentSeeds() {
+  return readSeedFile<CharacterComponentDto.Input.Post[]>(
+    'charactersComponents.json',
+  )
 }
 
 export function loadPhraseSeeds() {

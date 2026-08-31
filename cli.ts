@@ -35,7 +35,7 @@ async function seedDictionary() {
   ]
 
   console.log(
-    `Seeded dictionary: ${characters} characters and ${phrases} phrases.`,
+    `Seeded dictionary: ${characters.inserted} characters and ${phrases.length} phrases.`,
   )
 }
 

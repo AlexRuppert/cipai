@@ -72,18 +72,6 @@ export function createCharacter(
     pinyin,
     hsk: entry.statistics.hskLevel,
     rank: entry.statistics.bookCharRank,
-    components:
-      entry.simpEtymology?.components.map((component) => {
-        const pinyin = normalizePinyin(component.pinyin)
-
-        return {
-          type: component.type,
-          char: component.char,
-          notes: component.notes,
-          definition: component.definition,
-          pinyin,
-        }
-      }) ?? [],
     definitions: entry.definitions,
   }
 }

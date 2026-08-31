@@ -65,16 +65,15 @@
           <Popover.Content
             class="shadow-lg  rounded-md border border-surface-200-800"
           >
-            {#each characters as character}
+            {#each characters?.filter((c) => c?.char == char) as character}
               <CharacterCard class="w-[min(90vw,400px)]" character={character!}
               ></CharacterCard>
-
-              <Popover.Arrow
-                class="[--arrow-size:--spacing(2)] [--arrow-background:var(--color-surface-50-950)]"
-              >
-                <Popover.ArrowTip />
-              </Popover.Arrow>
             {/each}
+            <Popover.Arrow
+              class="[--arrow-size:--spacing(2)] [--arrow-background:var(--color-surface-50-950)]"
+            >
+              <Popover.ArrowTip />
+            </Popover.Arrow>
           </Popover.Content>
         </Popover.Positioner>
       </Portal>

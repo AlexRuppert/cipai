@@ -63,6 +63,7 @@
     "elysia": "^1.4.29",
     "elysiajs-helmet": "^1.0.5",
     "gradient-border-plugin": "^1.1.3",
+    "hanzi_chaizi": "git+https://github.com/howl-anderson/hanzi_chaizi.git",
     "openai": "^7.3.0",
     "pinyin-tone-tool": "^1.0.5",
     "radashi": "^12.9.1",

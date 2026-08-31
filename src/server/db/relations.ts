@@ -14,19 +14,11 @@ export const authRelations = defineRelations(schema, (r) => ({
 
 export const relations = defineRelations(schema, (r) => ({
   charactersTable: {
-    charactersToCharacterComponentsTable:
-      r.many.charactersToCharacterComponentsTable({
-        from: r.charactersTable.id,
-        to: r.charactersToCharacterComponentsTable.characterId,
-      }),
-  },
-  charactersToCharacterComponentsTable: {
     characterComponentsTable: r.one.characterComponentsTable({
-      from: r.charactersToCharacterComponentsTable.componentId,
-      to: r.characterComponentsTable.id,
+      from: r.charactersTable.char,
+      to: r.characterComponentsTable.char,
     }),
   },
-
   phrasesTable: {
     phrasesToSegmentsTable: r.many.phrasesToSegmentsTable({
       from: r.phrasesTable.id,

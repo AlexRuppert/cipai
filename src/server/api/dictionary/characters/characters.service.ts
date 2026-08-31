@@ -1,19 +1,15 @@
 import { normalizePinyin } from '@/lib/dictionary/pinyin'
 import db from '@/server/db/connection'
 import { eq, inArray, or, and } from 'drizzle-orm/sqlite-core/expressions'
-import { unique, group, fork, omit } from 'radashi'
+import { unique, group, fork, omit, map } from 'radashi'
 import type { CharacterComponentDto, CharacterDto } from './characters.schema'
 
-import {
-  characterComponentsTable,
-  charactersTable,
-  charactersToCharacterComponentsTable,
-  type CharacterComponentType,
-} from '@/server/db/schema'
+import { characterComponentsTable, charactersTable } from '@/server/db/schema'
 import { like, sql, type RelationsFilterCommons } from 'drizzle-orm'
 import { cluster, parallel } from 'radashi'
 import { normalizeHanzi } from '@/lib/dictionary/dictionary'
 import { unfoldJunction } from '@/server/db/junction'
+import { conflictUpdateAllColumns } from '@/server/db/updates'
 
 export abstract class CharactersService {
   static getKey(char: string, pinyin: string) {
@@ -27,12 +23,6 @@ export abstract class CharactersService {
       chunkedCharacterList,
       async (chunk) => {
         const characterItems: CharacterDto.Row.Create[] = []
-        let componentItems: CharacterComponentDto.Row.Create[] = []
-        const characterToComponentLinks: {
-          characterKey: string
-          componentKey: string
-          type: CharacterComponentType
-        }[] = []
 
         chunk.forEach((character) => {
           const characterPinyin = normalizePinyin(character.pinyin)
@@ -46,25 +36,7 @@ export abstract class CharactersService {
             rank: character.rank,
             definitions: character.definitions ?? [],
           })
-          character.components?.forEach((c) => {
-            const pinyin = normalizePinyin(c.pinyin)
-            const componentKey = this.getKey(c.char, pinyin)
-            componentItems.push({
-              ...c,
-              key: componentKey,
-              pinyin: pinyin,
-              notes: c.notes ?? '',
-              definition: c.definition,
-            })
-            characterToComponentLinks.push({
-              characterKey: characterKey,
-              componentKey: componentKey,
-              type: c.type,
-            })
-          })
         })
-
-        componentItems = unique(componentItems, (c) => c.key)
 
         if (characterItems.length <= 0) return 0
 
@@ -73,29 +45,39 @@ export abstract class CharactersService {
           .values(characterItems)
           .onConflictDoNothing()
 
-        if (characterToComponentLinks.length <= 0)
-          return await db.$count(charactersTable)
-        await db
-          .insert(characterComponentsTable)
-          .values(componentItems)
-          .onConflictDoNothing()
-
-        if (characterToComponentLinks.length <= 0)
-          return await db.$count(charactersTable)
-        await db
-          .insert(charactersToCharacterComponentsTable)
-          .values(
-            characterToComponentLinks.map((link) => ({
-              characterId: sql`(select ${charactersTable.id} from ${charactersTable} where ${charactersTable.key} = ${link.characterKey})`,
-              componentId: sql`(select ${characterComponentsTable.id} from ${characterComponentsTable} where ${characterComponentsTable.key} = ${link.componentKey})`,
-              type: link.type,
-            })),
-          )
-          .onConflictDoNothing()
-
         // Insert logic for linking characters to components
 
         return await db.$count(charactersTable)
+      },
+    )
+    return chunkedResult.reduce((acc, count) => acc + count, 0)
+  }
+
+  static async addCharacterComponents(
+    componentList: CharacterComponentDto.Input.Post[],
+  ) {
+    if (componentList.length === 0) return 0
+
+    const chunkedComponentList = cluster(componentList, 100)
+
+    const chunkedResult = await parallel(
+      1,
+      chunkedComponentList,
+      async (chunk) => {
+        if (chunk.length === 0) return 0
+
+        await db
+          .insert(characterComponentsTable)
+          .values(chunk)
+          .onConflictDoUpdate({
+            target: characterComponentsTable.char,
+            set: conflictUpdateAllColumns(characterComponentsTable, [
+              'id',
+              'char',
+            ]),
+          })
+
+        return await db.$count(characterComponentsTable)
       },
     )
     return chunkedResult.reduce((acc, count) => acc + count, 0)
@@ -143,27 +125,74 @@ export abstract class CharactersService {
         ],
       },
       with: {
-        charactersToCharacterComponentsTable: {
-          with: {
-            characterComponentsTable: true,
-          },
-        },
+        characterComponentsTable: true,
       },
     })
 
-    const result: CharacterDto.Output.Get[] = dbResults.map((row) =>
-      unfoldJunction(
-        row,
-        'charactersToCharacterComponentsTable',
-        'characterComponentsTable',
-        'components',
-        ['characterId', 'componentId'],
-      ),
+    const result: CharacterDto.Output.Get[] = await map(
+      dbResults,
+      async (row) => {
+        let decompositionTree = undefined
+        if (row.characterComponentsTable != null)
+          decompositionTree =
+            await CharactersService.getCharacterDecompositions(
+              row.characterComponentsTable,
+            )
+
+        return {
+          ...row,
+
+          decompositionTree: decompositionTree,
+        }
+      },
     )
+
     return result
   }
+
+  static async getCharacterDecompositions(
+    characterComponent: CharacterComponentDto.Row.Select,
+  ): Promise<CharacterDto.Output.DecompositionNode> {
+    const allDecompositions = await db.query.characterComponentsTable.findMany({
+      where: {
+        char: { in: characterComponent.allDecompositionItems },
+      },
+    })
+
+    const decompositionsByChar = new Map(
+      allDecompositions.map((item) => [item.char, item]),
+    )
+
+    const buildNode = (
+      nodeChar: string,
+      nodeDecomposition: string[],
+      ancestors: ReadonlySet<string>,
+    ): CharacterDto.Output.DecompositionNode => {
+      const component = decompositionsByChar.get(nodeChar)
+      const nextAncestors = new Set(ancestors).add(nodeChar)
+
+      return {
+        char: nodeChar,
+        pinyin: component?.pinyin ?? '',
+        definition: component?.definition ?? '',
+        children: nodeDecomposition.map((childChar) => {
+          const child = decompositionsByChar.get(childChar)
+          return buildNode(
+            childChar,
+            nextAncestors.has(childChar) ? [] : (child?.decomposition ?? []),
+            nextAncestors,
+          )
+        }),
+      }
+    }
+
+    return buildNode(
+      characterComponent.char,
+      characterComponent.decomposition,
+      new Set(),
+    )
+  }
   static async clearCharacters() {
-    await db.delete(charactersToCharacterComponentsTable).execute()
     await db.delete(characterComponentsTable).execute()
     await db.delete(charactersTable).execute()
   }

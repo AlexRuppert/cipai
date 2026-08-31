@@ -50,46 +50,23 @@ export const charactersTable = snakeCase.table(
   ],
 )
 
-export const CharacterComponentTypeEnum = [
-  'meaning',
-  'sound',
-  'iconic',
-  'simplified',
-  'deleted',
-  'unknown',
-] as const
-
-export type CharacterComponentType = (typeof CharacterComponentTypeEnum)[number]
-export const charactersToCharacterComponentsTable = snakeCase.table(
-  'character_to_character_components',
-  {
-    characterId: integer()
-      .notNull()
-      .references(() => charactersTable.id, { onDelete: 'cascade' }),
-    componentId: integer()
-      .notNull()
-      .references(() => characterComponentsTable.id, { onDelete: 'cascade' }),
-    type: text().$type<CharacterComponentType>().notNull(), // 'meaning' | 'sound' | 'iconic' | 'simplified' | 'deleted' | 'unknown'
-  },
-  (table) => [
-    primaryKey({
-      name: 'character_to_character_components_pk',
-      columns: [table.characterId, table.componentId],
-    }),
-  ],
-)
-
 export const characterComponentsTable = snakeCase.table(
   'character_components',
   {
     id: integer().primaryKey({ autoIncrement: true }),
-    key: text().notNull(),
     char: text().notNull(),
-    pinyin: text().notNull(),
-    notes: text().notNull(),
-    definition: text().notNull(),
+    pinyin: text().notNull().default(''),
+    definition: text().notNull().default(''),
+    decomposition: text({ mode: 'json' })
+      .$type<string[]>()
+      .notNull()
+      .default([]),
+    allDecompositionItems: text({ mode: 'json' })
+      .$type<string[]>()
+      .notNull()
+      .default([]),
   },
-  (table) => [uniqueIndex('character_components_key_idx').on(table.key)],
+  (table) => [uniqueIndex('character_components_char_idx').on(table.char)],
 )
 
 /***

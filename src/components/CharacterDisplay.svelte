@@ -72,7 +72,12 @@
     </div>
   </div>
   {#if viewOptions.showPinyin}
-    <div class="text-lg leading-[.5em] font-light pb-2">
+    <div
+      class={[
+        'text-lg leading-[.5em] font-light',
+        viewOptions.pinyinPosition !== 'right' && 'pb-2',
+      ]}
+    >
       {pinyinToneMarks ?? ''}
     </div>
   {/if}

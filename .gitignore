@@ -23,7 +23,7 @@ dist-ssr
 *.sln
 *.sw?
 *.temp.*
-data
+/data
 .env*
 sql
 sqlite/*.sqlite*

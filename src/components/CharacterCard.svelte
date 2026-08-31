@@ -1,21 +1,7 @@
 <script lang="ts">
-  import { LocalDictionaryApi } from '@/lib/api/dictionary'
-  import { getKey } from '@/lib/dictionary/dictionary'
-  import type { CharacterDto } from '@/server/api/dictionary/characters/characters.schema'
-  import {
-    convertPinyinToToneNumbers,
-    tokenizePinyin,
-  } from '@/lib/dictionary/pinyin'
   import type { CustomElement } from '@/lib/svelte.svelte'
-  import {
-    Book,
-    Brush,
-    CircleQuestionMark,
-    FileIcon,
-    FolderIcon,
-    Speech,
-    Triangle,
-  } from '@lucide/svelte'
+  import type { CharacterDto } from '@/server/api/dictionary/characters/characters.schema'
+  import { ChevronRight } from '@lucide/svelte'
   import {
     TreeView,
     createTreeViewCollection,
@@ -30,121 +16,55 @@
   }
   let { character, class: className, ...rest }: Props = $props()
 
-  type CharacterComponent = CharacterDto.Output.Get['components'][number]
+  type CharacterComponent = CharacterDto.Output.DecompositionNode
 
   type CharacterComponentNode = {
-    id: string
-    key: string
     char: string
     pinyin: string
     definition: string
-    relationType: CharacterComponent['type']
     children: CharacterComponentNode[]
   }
 
-  function isVisibleComponent(component: CharacterComponent): boolean {
-    return (
-      component.type !== 'deleted' &&
-      component.pinyin !== 'xx' &&
-      !component.definition.includes('characterless')
-    )
-  }
-
-  function getComponentIcon(type: string) {
-    switch (type) {
-      case 'meaning':
-        return Book
-      case 'sound':
-        return Speech
-      case 'iconic':
-        return Brush
-      case 'simplified':
-        return Triangle
-      default:
-        return CircleQuestionMark
-    }
-  }
-  const loadedCharacters: Record<string, CharacterDto.Output.Get> = {}
-  async function loadComponentTree(
-    components: CharacterComponent[],
-    depth: number,
-  ): Promise<CharacterComponentNode[]> {
-    if (depth > 6) {
-      return []
-    }
-    if (!components || components.length === 0) {
-      return []
-    }
-    // Snapshot every reactive field up front (not per-iteration) since the
-    // loop below awaits, and reading proxied state after an await mid-loop
-    // still triggers await_reactivity_loss on later iterations.
-    const visibleComponents = components
-      .filter(isVisibleComponent)
-      .map((component) => {
-        const normalizedPinyin = tokenizePinyin(component.pinyin)[0]
-        return {
-          id: component.id.toString(),
-          char: component.char,
-          pinyin: normalizedPinyin,
-          definition: component.definition,
-          relationType: component.type,
-          key: getKey(component.char, normalizedPinyin),
-        }
-      })
-
-    const componentNodes: CharacterComponentNode[] = []
-    for (const component of visibleComponents) {
-      let lookup =
-        loadedCharacters[component.key] ??
-        (await LocalDictionaryApi.getCharacters([component.key]))[0]
-
-      if (lookup && !loadedCharacters[component.key]) {
-        loadedCharacters[component.key] = lookup
-      }
-
-      const children = await loadComponentTree(lookup?.components, depth + 1)
-
-      componentNodes.push({
-        id: component.id,
-        key: component.key,
-        char: component.char,
-        pinyin: component.pinyin,
-        definition: component.definition,
-        relationType: component.relationType,
-        children,
-      })
-    }
-    return componentNodes
-  }
-
-  let componentTree = $derived(await loadComponentTree(character.components, 0))
-
+  let collection = $derived(
+    character.decompositionTree
+      ? createTreeViewCollection<CharacterComponentNode>({
+          nodeToValue: (node) => node.char,
+          nodeToString: (node) => node.char,
+          rootNode: character.decompositionTree!,
+        })
+      : undefined,
+  )
   //$inspect(character)
   //console.log(await componentTree)
 </script>
 
+{#snippet treeItem(node: CharacterComponentNode, indexPath: number[])}
+  {@const definition = node.definition.includes('radical')
+    ? 'radical'
+    : node.definition}
+  <CharacterDisplay
+    char={node.char}
+    pinyin={node.pinyin}
+    viewOptions={{
+      pinyinPosition: 'right',
+      showColor: true,
+      showPinyin: true,
+    }}
+  />
+  <span class="opacity-50 line-clamp-2">{definition}</span>
+{/snippet}
 {#snippet treeNode(node: CharacterComponentNode, indexPath: number[])}
   <TreeView.NodeProvider value={{ node, indexPath }}>
-    {@const Icon = getComponentIcon(node.relationType)}
     {#if node.children?.length}
       <TreeView.Branch>
         <TreeView.BranchControl
-          class="bg-transparent *:text-white! p-0 px-2 gap-0   hover:bg-secondary-900/50 rounded-md"
+          class="relative bg-transparent *:text-white! p-0 px-2 gap-0   hover:bg-secondary-900/50 rounded-md"
           style="margin-left: calc({(indexPath.length - 1) *
             2} * var(--spacing) * 2)"
         >
+          <ChevronRight class="-ml-2 opacity-40 size-4! shrink-0" />
           <TreeView.BranchText>
-            <Icon class="size-4" />
-            <CharacterDisplay
-              char={node.char}
-              pinyin={node.pinyin}
-              viewOptions={{
-                pinyinPosition: 'right',
-                showColor: true,
-                showPinyin: true,
-              }}
-            />
-            <span class="opacity-50">{node.definition}</span>
+            {@render treeItem(node, indexPath)}
           </TreeView.BranchText>
         </TreeView.BranchControl>
         <TreeView.BranchContent>
@@ -159,17 +79,7 @@
         style="margin-left: calc({(indexPath.length - 1) *
           2} * var(--spacing) * 2)"
       >
-        <Icon class="size-4 opacity-50" />
-        <CharacterDisplay
-          char={node.char}
-          pinyin={node.pinyin}
-          viewOptions={{
-            pinyinPosition: 'right',
-            showColor: true,
-            showPinyin: true,
-          }}
-        />
-        <span class="opacity-50">{node.definition}</span>
+        {@render treeItem(node, indexPath)}
       </TreeView.Item>
     {/if}
   </TreeView.NodeProvider>
@@ -199,32 +109,16 @@
       <div class="flex w-full">
         <span class="vr mr-2"></span>
         <div class="grow">
-          <div class="max-h-56 overflow-auto pr-1">
-            {#await componentTree}
-              <div></div>
-            {:then tree}
-              {@const collection =
-                createTreeViewCollection<CharacterComponentNode>({
-                  nodeToValue: (node) => node.id,
-                  nodeToString: (node) => node.char,
-                  rootNode: {
-                    id: 'root',
-                    char: '',
-                    pinyin: '',
-                    definition: '',
-                    relationType: 'meaning',
-                    key: getKey('', ''),
-                    children: tree,
-                  },
-                })}
+          <div class="max-h-80 overflow-auto pr-1">
+            {#if character.decompositionTree}
               <TreeView {collection} class="pt-1">
                 <TreeView.Tree>
-                  {#each collection.rootNode.children || [] as node, index (node)}
+                  {#each collection?.rootNode.children || [] as node, index (node)}
                     {@render treeNode(node, [index])}
                   {/each}
                 </TreeView.Tree>
               </TreeView>
-            {/await}
+            {/if}
           </div>
         </div>
         <div
