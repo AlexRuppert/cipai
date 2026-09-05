@@ -15,6 +15,15 @@ export class LocalDictionaryApi {
     data = errorHandler([], data, error)
     return data
   }
+  static async getCharactersPinyin(chars: string[]) {
+    let { data, error } = await client.api.dictionary.charactersPinyin.get({
+      query: {
+        chars: chars,
+      },
+    })
+    data = errorHandler([], data, error)
+    return data
+  }
   static async search(query: string) {
     let { data, error } = await client.api.dictionary.search.get({
       query: {

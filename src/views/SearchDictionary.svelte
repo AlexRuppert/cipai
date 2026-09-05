@@ -1,7 +1,6 @@
 <script lang="ts">
   import Spinner from '@/components/Spinner.svelte'
 
-  import SvelteVirtualList from '@humanspeak/svelte-virtual-list'
   import { decodeQueryParams, pushWithQueryParams } from '@/lib/query-params'
   import type { CustomElement } from '@/lib/svelte.svelte'
   import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
@@ -10,13 +9,14 @@
     SearchModeArray,
     type SearchMode,
   } from '@/views/searchDictionary'
+  import SvelteVirtualList from '@humanspeak/svelte-virtual-list'
 
-  import { BookSearch, Bot, Search } from '@lucide/svelte'
+  import PhraseCard from '@/components/PhraseCard.svelte'
+  import SearchInput from '@/components/SearchInput.svelte'
+  import { BookSearch, Bot } from '@lucide/svelte'
   import { SegmentedControl } from '@skeletonlabs/skeleton-svelte'
   import { isEmpty, throttle } from 'radashi'
   import { router } from 'svelte-spa-router'
-  import PhraseCard from '@/components/PhraseCard.svelte'
-  import SearchInput from '@/components/SearchInput.svelte'
 
   interface Props extends CustomElement {}
   let { class: className, ...rest }: Props = $props()
@@ -123,6 +123,7 @@
       />
     </div>
   </div>
+
   <div
     class="flex flex-col gap-2 relative h-full lg:max-w-5xl lg:mx-auto overflow-hidden"
   >

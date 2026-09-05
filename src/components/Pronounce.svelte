@@ -1,0 +1,136 @@
+<script lang="ts">
+  import {
+    recognitionAttempt,
+    startRecognition,
+    stopRecognition,
+    type RecognitionAttemptResult,
+  } from '@/lib/speech/speech-recognition'
+  import type { CustomElement } from '@/lib/svelte.svelte'
+  import { Mic } from '@lucide/svelte'
+
+  interface Props extends CustomElement {
+    pinyinText: string
+    onAttempt?: (result: RecognitionAttemptResult) => void
+  }
+  let {
+    pinyinText = 'xiǎoxióngmāo',
+    onAttempt,
+    class: className,
+    ...rest
+  }: Props = $props()
+
+  async function onRecognize(result: {
+    transcript: string
+    confidence: number
+  }) {
+    const attempt = await recognitionAttempt(pinyinText, result)
+    console.log(attempt)
+    if (!attempt.isFullMatch) {
+      isShaking = true
+    } else {
+      isSuccess = true
+
+      stop()
+    }
+    onAttempt?.(attempt)
+  }
+  function onRecognitionEnd() {
+    isRecognizing = false
+    isListening = false
+  }
+  function onExclusiveStop() {
+    isRecognizing = false
+    isListening = false
+  }
+  function onAudioStart() {
+    isListening = true
+  }
+
+  function stop() {
+    stopRecognition()
+    isRecognizing = false
+    isListening = false
+  }
+
+  let selfId = $derived('' + pinyinText)
+  let isRecognizing = $state(false)
+  let isListening = $state(false)
+  let isShaking = $state(false)
+  let isSuccess = $state(false)
+
+  $effect(() => {
+    selfId
+    stop()
+  })
+  function toggleRecognition() {
+    if (!isRecognizing) {
+      isRecognizing = startRecognition(
+        selfId,
+        onRecognize,
+        onRecognitionEnd,
+        onExclusiveStop,
+        onAudioStart,
+      )
+    } else {
+      stop()
+    }
+  }
+</script>
+
+<button
+  type="button"
+  class={[
+    'btn btn-icon relative transition-transform',
+    isSuccess && 'text-green-400 ping scale-125',
+    isShaking && 'shake',
+    isRecognizing && '  text-orange-400',
+    className,
+  ]}
+  onclick={toggleRecognition}
+  onanimationend={() => {
+    isShaking = false
+    isSuccess = false
+  }}
+>
+  <Mic class="size-5" />
+  <div
+    class={[
+      'transition-opacity opacity-0',
+      !isRecognizing && 'hidden',
+      isListening && 'opacity-100',
+      'size-4 border-t border-l rounded-full animate-spin p-3 absolute',
+    ]}
+  ></div>
+</button>
+
+<style>
+  .shake {
+    animation: shake 0.82s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    transform: translate3d(0, 0, 0);
+    backface-visibility: hidden;
+    perspective: 1000px;
+  }
+
+  .ping {
+    animation: ping 0.2s cubic-bezier(0, 0, 0.2, 1) backwards;
+  }
+  @keyframes shake {
+    10%,
+    90% {
+      transform: translate3d(-0.5px, 0, 0);
+    }
+    20%,
+    80% {
+      transform: translate3d(0.5px, 0, 0);
+    }
+    30%,
+    50%,
+    70% {
+      transform: translate3d(-1.5px, 0, 0);
+    }
+    40%,
+    60% {
+      transform: translate3d(1.5px, 0, 0);
+    }
+  }
+</style>

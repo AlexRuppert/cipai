@@ -1,15 +1,13 @@
 import { normalizePinyin } from '@/lib/dictionary/pinyin'
 import db from '@/server/db/connection'
-import { eq, inArray, or, and } from 'drizzle-orm/sqlite-core/expressions'
-import { unique, group, fork, omit, map } from 'radashi'
+import { map, unique } from 'radashi'
 import type { CharacterComponentDto, CharacterDto } from './characters.schema'
 
-import { characterComponentsTable, charactersTable } from '@/server/db/schema'
-import { like, sql, type RelationsFilterCommons } from 'drizzle-orm'
-import { cluster, parallel } from 'radashi'
 import { normalizeHanzi } from '@/lib/dictionary/dictionary'
-import { unfoldJunction } from '@/server/db/junction'
+import { characterComponentsTable, charactersTable } from '@/server/db/schema'
 import { conflictUpdateAllColumns } from '@/server/db/updates'
+import { sql } from 'drizzle-orm'
+import { cluster, parallel } from 'radashi'
 
 export abstract class CharactersService {
   static getKey(char: string, pinyin: string) {
@@ -206,6 +204,21 @@ export abstract class CharactersService {
       characterComponent.decomposition,
       new Set(),
     )
+  }
+
+  static async getCharactersPinyin(
+    chars: string[],
+  ): Promise<{ char: string; pinyin: string }[]> {
+    const results = await db.query.characterComponentsTable.findMany({
+      where: {
+        char: { in: chars },
+      },
+      columns: {
+        char: true,
+        pinyin: true,
+      },
+    })
+    return results
   }
   static async clearCharacters() {
     await db.delete(characterComponentsTable).execute()

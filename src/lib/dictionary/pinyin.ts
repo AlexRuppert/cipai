@@ -26,6 +26,10 @@ export function removePinyinToneMarks(pinyin: string | null): string | null {
 }
 
 const IS_HANZI_REGEX = /\p{Script=Han}/u
+
+export function isHanzi(char: string): boolean {
+  return IS_HANZI_REGEX.test(char)
+}
 export function tokenizeChinese(textCharacters: string, pinyin: string) {
   const tokens = []
 

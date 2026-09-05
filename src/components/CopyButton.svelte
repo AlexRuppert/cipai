@@ -1,7 +1,7 @@
 <script lang="ts">
   import { toaster } from '@/components/Toaster.svelte'
-  import { pushWithQueryParams } from '@/lib/query-params'
   import { convertPinyinToToneMarks } from '@/lib/dictionary/pinyin'
+  import { pushWithQueryParams } from '@/lib/query-params'
   import type { CustomElement } from '@/lib/svelte.svelte'
   import { Copy } from '@lucide/svelte'
   import { Menu, Portal } from '@skeletonlabs/skeleton-svelte'
@@ -78,7 +78,9 @@
 </script>
 
 <Menu onSelect={({ value }) => handleSelect(value)}>
-  <Menu.Trigger class={['btn p-2', className]}><Copy /></Menu.Trigger>
+  <Menu.Trigger class={['btn p-2', className]}
+    ><Copy class="size-4" /></Menu.Trigger
+  >
   <Portal>
     <Menu.Positioner>
       <Menu.Content>

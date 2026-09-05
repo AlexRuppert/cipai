@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { CustomElement } from '@/lib/svelte.svelte'
   import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
+  import type { RecognitionAttemptResult } from '@/lib/speech/speech-recognition'
 
   import AddToLibraryButton from './AddToLibraryButton.svelte'
   import Card from './Card.svelte'
@@ -14,6 +15,7 @@
   import CopyButton from './CopyButton.svelte'
   import ReadButton from './ReadButton.svelte'
   import { assign } from 'radashi'
+  import Pronounce from './Pronounce.svelte'
   interface Props extends CustomElement {
     phrase: PhraseDto.Output.Get
     enableAddToLibrary?: boolean
@@ -24,6 +26,10 @@
     enableAddToLibrary = true,
     ...rest
   }: Props = $props()
+
+  function handlePronounciationAttempt(result: RecognitionAttemptResult) {
+    console.log(result)
+  }
 </script>
 
 {#snippet segmentChip(segment: PhraseDto.Output.GetSegment)}
@@ -41,6 +47,7 @@
   >
     {#snippet wordDisplayButtons()}
       {@const addAbleSegment = assign(segment, { segments: [] })}
+
       <CopyButton
         charText={segment.charText}
         pinyinText={segment.pinyinText}
@@ -85,21 +92,30 @@
   ]}
   border
 >
-  <div class="flex flex-col" {...rest}>
+  <div class="flex flex-col">
     {#snippet wordDisplayButtons()}
-      <CopyButton
-        charText={phrase.charText}
-        pinyinText={phrase.pinyinText}
-        class="btn-icon-xl"
-      />
-      <ReadButton
-        charText={phrase.charText}
-        pinyinText={phrase.pinyinText}
-        class="btn-icon-xl"
-      />
-      {#if enableAddToLibrary && !phrase.hasFlashcards}
-        <AddToLibraryButton {phrase} class="btn-icon-xl" />
-      {/if}
+      <div
+        class="grid grid-cols-2 grid-rows-2 place-items-center opacity-80 text-secondary-400"
+      >
+        <Pronounce
+          pinyinText={phrase.pinyinText}
+          class="btn-icon-xl!"
+          onAttempt={handlePronounciationAttempt}
+        />
+        <CopyButton
+          charText={phrase.charText}
+          pinyinText={phrase.pinyinText}
+          class="btn-icon-xl"
+        />
+        <ReadButton
+          charText={phrase.charText}
+          pinyinText={phrase.pinyinText}
+          class="btn-icon-xl"
+        />
+        {#if enableAddToLibrary && !phrase.hasFlashcards}
+          <AddToLibraryButton {phrase} class="btn-icon-xl" />
+        {/if}
+      </div>
     {/snippet}
     {@render wordDisplay(
       phrase.charText,

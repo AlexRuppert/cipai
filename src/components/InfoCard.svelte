@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  import { readAloud } from '@/lib/tts/tts'
+  import { readAloud } from '@/lib/speech/tts'
   import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
   import type { SegmentsType } from '@/server/db/schema'
   import {
@@ -258,10 +258,7 @@
         readAloud(charText, pinyinText)
       }}
     />
-    <div
-      class="flex flex-col p-2 gap-1 place-content-between text-secondary-300-700 *:p-1"
-    >
-      {@render buttonsSnippet?.()}
-    </div>
+
+    {@render buttonsSnippet?.()}
   </div>
 {/snippet}

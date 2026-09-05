@@ -22,6 +22,19 @@ export const dictionaryController = new Elysia({ prefix: '/dictionary' })
     },
   )
   .get(
+    '/charactersPinyin',
+    async ({ query }) =>
+      stripToSchema(
+        t.Array(t.Object({ char: t.String(), pinyin: t.String() })),
+        await CharactersService.getCharactersPinyin(query.chars),
+      ),
+    {
+      query: t.Object({
+        chars: t.Array(t.String()),
+      }),
+    },
+  )
+  .get(
     '/phrases/ids',
     async ({ query }) => {
       return stripToSchema(

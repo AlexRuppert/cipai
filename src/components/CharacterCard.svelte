@@ -8,7 +8,7 @@
   } from '@skeletonlabs/skeleton-svelte'
   import CharacterDisplay from './CharacterDisplay.svelte'
 
-  import { readAloud } from '@/lib/tts/tts'
+  import { readAloud } from '@/lib/speech/tts'
   import { definitionsElement, wordFooterElement } from './InfoCard.svelte'
 
   interface Props extends CustomElement {

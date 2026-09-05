@@ -3,6 +3,8 @@ import { svelte } from '@sveltejs/vite-plugin-svelte'
 import { analyzer } from 'vite-bundle-analyzer'
 import tailwindcss from '@tailwindcss/vite'
 import importGraph from 'vite-plugin-import-graph'
+import mkcert from 'vite-plugin-mkcert'
+
 //import tsconfigPaths from 'vite-tsconfig-paths'
 
 const env = loadEnv(process.env.NODE_ENV!, process.cwd(), '')
@@ -12,6 +14,7 @@ export default defineConfig({
   plugins: [
     tailwindcss(),
     svelte(),
+    mkcert(),
     /*analyzer(),
     importGraph({
       filename: 'import-graph.json',
@@ -33,4 +36,5 @@ export default defineConfig({
       },
     },
   },
+  assetsInclude: ['**/*.ogg'],
 })
