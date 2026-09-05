@@ -8,6 +8,7 @@ import { auth, authMacro } from './auth'
 import { configureLogging } from './logger/logger'
 import { flashcardsController } from './server/api/flashcards/flashcards.controller'
 import { runMigrations } from './server/db/migration'
+import { initializePhraseDefinitionsFts } from './server/db/fts'
 
 try {
   await runMigrations()
@@ -16,6 +17,8 @@ try {
     console.error('Error running database migrations:', error)
   }
 }
+
+initializePhraseDefinitionsFts()
 
 await configureLogging()
 const api = new Elysia({ prefix: '/api' })

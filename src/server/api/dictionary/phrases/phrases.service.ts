@@ -1,10 +1,11 @@
 import {
+  isNonPinyin,
   isPinyin,
   normalizePinyin,
   removePinyinToneMarks,
 } from '@/lib/dictionary/pinyin'
-import db from '@/server/db/connection'
-import { castArray, fork, omit, sum, unique } from 'radashi'
+import db, { rawDb } from '@/server/db/connection'
+import { castArray, fork, omit, sort, sum, unique } from 'radashi'
 import { PhraseDto, PhraseToSegmentsDto } from './phrases.schema'
 
 import {
@@ -23,6 +24,22 @@ import { doInChunks, normalizeQueryStringArray } from '../../collection'
 import { resolvePhraseConflict } from './phrasesConflict'
 import type { FlashcardDto } from '../../flashcards/flashcards.schema'
 import { stripToSchema } from '../../response'
+
+interface RerankCandidate {
+  key: string
+  charText: string
+  pinyinText: string
+  definitions: string[] | null
+}
+
+function literalFtsQuery(input: string) {
+  return input
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((term) => `"${term.replaceAll('"', '""')}"`)
+    .join(' AND ')
+}
 
 export abstract class PhrasesService {
   static getKey(charText: string, pinyinText: string) {
@@ -315,65 +332,116 @@ export abstract class PhrasesService {
     }
   }
 
-  static rerankPhrases(phraseList: PhraseDto.Output.Get[], query: string) {}
+  static _rerankPhrases<T extends RerankCandidate>(
+    phraseList: T[],
+    query: string,
+  ) {
+    function penalizeDefinitions(a: T) {
+      if (a.definitions?.[0].startsWith('variant')) return 1
+      return 0
+    }
+    let [directMatches, rest] = fork(
+      phraseList,
+      (p) =>
+        p.charText == query ||
+        p.pinyinText == query ||
+        (p.definitions ?? []).some((d) => d == query),
+    )
+    const queryNoTones = removePinyinToneMarks(query)
+    let [secondaryMatches, rest2] = fork(
+      rest,
+      (p) => removePinyinToneMarks(p.pinyinText) == queryNoTones,
+    )
+
+    directMatches = sort(directMatches, penalizeDefinitions)
+
+    return directMatches.concat(secondaryMatches, rest, rest2)
+  }
   static async searchPhrases(
     query: string,
-    limit: number = 10,
+    limit: number = 50,
   ): Promise<PhraseDto.Output.Get[]> {
+    query = query.trim()
+    const normalizedPinyin = normalizePinyin(query)
     const buildSearch = {
       isHanzi: containsHanzi(query),
-      isPinyin: isPinyin(normalizePinyin(query)),
+      isPinyin: !isNonPinyin(query) || /[a-züv]+[1-5]/i.test(query),
     }
 
-    const result = (
-      await db.query.phrasesTable.findMany({
-        where: {
-          OR: [
-            {
-              charText: buildSearch.isHanzi
-                ? { like: `%${query}%` }
-                : undefined,
-            },
-            {
-              pinyinText:
-                !buildSearch.isHanzi && buildSearch.isPinyin
-                  ? { like: `%${normalizePinyin(query)}%` }
-                  : undefined,
-            },
-            {
-              pinyinTextNoTones: !buildSearch.isHanzi
-                ? { like: `%${query}%` }
-                : undefined,
-            },
-            {
-              definitions: !buildSearch.isHanzi
-                ? { like: `%${query}%` }
-                : undefined,
-            },
-          ],
-        },
-        with: {
-          phrasesToSegmentsTable: {
-            with: {
-              phrases: true,
-            },
+    const definitionIds = buildSearch.isHanzi
+      ? []
+      : (
+          rawDb
+            .query(
+              `SELECT rowid AS id
+               FROM phrases_definitions_fts
+               WHERE phrases_definitions_fts MATCH $query`,
+            )
+            .all({ $query: literalFtsQuery(query) }) as { id: number }[]
+        ).map((row) => row.id)
+    // narrow match/rank pass first: avoids hydrating segments+flashcards for the 500 candidate rows
+    const candidates = await db.query.phrasesTable.findMany({
+      where: {
+        OR: [
+          {
+            charText: buildSearch.isHanzi ? { like: `%${query}%` } : undefined,
           },
-          flashcardsTable: {
-            columns: {
-              id: true,
-              createdAt: true,
-              updatedAt: true,
-            },
+          {
+            pinyinText:
+              !buildSearch.isHanzi && buildSearch.isPinyin
+                ? { like: `%${normalizedPinyin}%` }
+                : undefined,
+          },
+          {
+            pinyinTextNoTones: !buildSearch.isHanzi
+              ? { like: `%${query}%` }
+              : undefined,
+          },
+          { id: !buildSearch.isHanzi ? { in: definitionIds } : undefined },
+        ],
+      },
+      columns: {
+        id: true,
+        key: true,
+        charText: true,
+        pinyinText: true,
+        definitions: true,
+      },
+      orderBy: {
+        rank: 'asc',
+        hsk: 'asc',
+      },
+      limit: 500,
+    })
+
+    const rankedKeys = PhrasesService._rerankPhrases(candidates, query)
+      .slice(0, limit)
+      .map((c) => c.key)
+    if (rankedKeys.length === 0) return []
+
+    // hydrate only the final page of results with segments/flashcards
+    const hydrated = await db.query.phrasesTable.findMany({
+      where: { key: { in: rankedKeys } },
+      with: {
+        phrasesToSegmentsTable: {
+          with: {
+            phrases: true,
           },
         },
-        orderBy: {
-          rank: 'asc',
-          hsk: 'asc',
+        flashcardsTable: {
+          columns: {
+            id: true,
+            createdAt: true,
+            updatedAt: true,
+          },
         },
-        limit: 500,
-      })
-    ).map((phrase) => PhrasesService.mapDbToDtoPhrase(phrase))
-    return result
+      },
+    })
+    const byKey = new Map(hydrated.map((phrase) => [phrase.key, phrase]))
+    return rankedKeys
+      .map((key) => byKey.get(key))
+      .filter((phrase) => !!phrase)
+      .map((phrase) => PhrasesService.mapDbToDtoPhrase(phrase))
   }
   static async clearPhrases() {
     await db.delete(phrasesToSegmentsTable).execute()

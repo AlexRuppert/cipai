@@ -2,6 +2,7 @@ import {
   toToneMarks,
   toToneNumbers,
   stripTonesAndLowercase,
+  isNonPinyinWord,
 } from 'pinyin-tone-tool'
 
 export function convertPinyinToToneNumbers(
@@ -56,6 +57,10 @@ export function tokenizePinyin(pinyin: string): string[] {
 export function isPinyin(text: string): boolean {
   const pinyinRegex = /^([a-züv]+[1-5])+$/i
   return pinyinRegex.test(normalizePinyin(text) ?? '')
+}
+
+export function isNonPinyin(text: string): boolean {
+  return isNonPinyinWord(text)
 }
 
 export function normalizePinyin(pinyin: string | undefined): string {
