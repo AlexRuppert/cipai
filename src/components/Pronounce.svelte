@@ -11,10 +11,12 @@
   interface Props extends CustomElement {
     pinyinText: string
     onAttempt?: (result: RecognitionAttemptResult) => void
+    onStop?: () => void
   }
   let {
     pinyinText = 'xiǎoxióngmāo',
     onAttempt,
+    onStop,
     class: className,
     ...rest
   }: Props = $props()
@@ -37,10 +39,12 @@
   function onRecognitionEnd() {
     isRecognizing = false
     isListening = false
+    onStop?.()
   }
   function onExclusiveStop() {
     isRecognizing = false
     isListening = false
+    onStop?.()
   }
   function onAudioStart() {
     isListening = true
@@ -50,6 +54,7 @@
     stopRecognition()
     isRecognizing = false
     isListening = false
+    onStop?.()
   }
 
   let selfId = $derived('' + pinyinText)

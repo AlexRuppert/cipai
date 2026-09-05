@@ -3,6 +3,7 @@
   import { tokenizeChinese } from '@/lib/dictionary/pinyin'
   import type { CustomElement } from '@/lib/svelte.svelte'
   import { Popover, Portal } from '@skeletonlabs/skeleton-svelte'
+  import type { Snippet } from 'svelte'
 
   import { LocalDictionaryApi } from '@/lib/api/dictionary'
   import { type CharacterViewOptions } from '@/lib/dictionary/character'
@@ -13,12 +14,14 @@
     charText: string
     pinyinText: string
     characterViewOptions?: CharacterViewOptions
+    characterBadge?: Snippet<[index: number]>
   }
   let {
     charText,
     pinyinText,
     class: className,
     characterViewOptions,
+    characterBadge,
     ...rest
   }: Props = $props()
   let textTokens = $derived.by(() => tokenizeChinese(charText, pinyinText))
@@ -45,7 +48,7 @@
   //$inspect(charText)
 </script>
 
-<div class={[className]}>
+<div class={['flex flex-wrap items-start', className]}>
   {#each textTokens as { char, pinyin }, index}
     {@const characters = loadedCharacters[getKey(char, pinyin ?? '')]}
     <Popover
@@ -53,8 +56,12 @@
         loadPopoverContent(char, pinyin ?? '')
       }}
     >
-      <Popover.Trigger
-        ><CharacterDisplay
+      <Popover.Trigger class="inline-flex flex-col items-center"
+        >{#if characterBadge}
+          <div class="h-5 flex items-center justify-center pointer-events-none">
+            {@render characterBadge(index)}
+          </div>
+        {/if}<CharacterDisplay
           {char}
           {pinyin}
           viewOptions={characterViewOptions}

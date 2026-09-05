@@ -112,11 +112,13 @@ export function startRecognition(
 ): boolean {
   const recognition = getRecognition()
   if (!recognition) return false
+  recognition?.stop()
   currentOnExclusiveStop?.(selfId)
   currentOnResult = onRecognitionResult
   currentOnEnd = onRecognitionEnd
   currentOnExclusiveStop = onExclusiveStop
   currentOnAudioStart = onAudioStart ?? null
+
   recognition.start()
   return true
 }

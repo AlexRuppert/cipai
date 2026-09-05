@@ -16,6 +16,9 @@
   import ReadButton from './ReadButton.svelte'
   import { assign } from 'radashi'
   import Pronounce from './Pronounce.svelte'
+  import { Check } from '@lucide/svelte'
+  import { convertPinyinToToneMarks } from '@/lib/dictionary/pinyin'
+  import { characterDisplayOptions } from '@/stores/app'
   interface Props extends CustomElement {
     phrase: PhraseDto.Output.Get
     enableAddToLibrary?: boolean
@@ -27,8 +30,11 @@
     ...rest
   }: Props = $props()
 
+  let pronunciationAttempt = $state<RecognitionAttemptResult | null>(null)
+
   function handlePronounciationAttempt(result: RecognitionAttemptResult) {
-    console.log(result)
+    // hide feedback pills entirely once the phrase is pronounced correctly
+    pronunciationAttempt = result.isFullMatch ? null : result
   }
 </script>
 
@@ -101,6 +107,7 @@
           pinyinText={phrase.pinyinText}
           class="btn-icon-xl!"
           onAttempt={handlePronounciationAttempt}
+          onStop={() => (pronunciationAttempt = null)}
         />
         <CopyButton
           charText={phrase.charText}
@@ -117,11 +124,44 @@
         {/if}
       </div>
     {/snippet}
+    {#snippet pronunciationBadge(index: number)}
+      {@const match = pronunciationAttempt?.matches[index]}
+      {#if match}
+        {@const toneNumber = (+(match.matched.actualMatch.slice(-1) || 5) ||
+          5) as 1 | 2 | 3 | 4 | 5}
+        {@const toneMarks =
+          convertPinyinToToneMarks(match.matched.actualMatch) ||
+          match.matched.actualMatch ||
+          '?'}
+        <span
+          class={[
+            'chip h-5 min-w-5 inline-flex items-center justify-center rounded-full px-2 ring-1',
+            match.matched.isMatched
+              ? 'bg-green-500/20 ring-green-400/50'
+              : 'bg-red-500/20 ring-red-400/50',
+          ]}
+        >
+          {#if match.matched.isMatched}
+            <Check class="size-3 text-green-400" />
+          {:else}
+            <span
+              class={[
+                'text-xs font-medium leading-none',
+                characterDisplayOptions.value.colorTonesClasses[toneNumber],
+              ]}
+            >
+              {toneMarks}
+            </span>
+          {/if}
+        </span>
+      {/if}
+    {/snippet}
     {@render wordDisplay(
       phrase.charText,
       phrase.pinyinText,
       'text-4xl',
       wordDisplayButtons,
+      pronunciationAttempt ? pronunciationBadge : undefined,
     )}
     <hr class="hr" />
     {#if phrase.segments.length > 0}

@@ -244,6 +244,7 @@
   textDisplayClass: string = '',
 
   buttonsSnippet: Snippet | undefined = undefined,
+  characterBadge: Snippet<[index: number]> | undefined = undefined,
 )}
   <div class="flex gap-2 w-full">
     <TextDisplay
@@ -254,6 +255,7 @@
         showColor: true,
         showPinyin: true,
       }}
+      {characterBadge}
       onclick={() => {
         readAloud(charText, pinyinText)
       }}
