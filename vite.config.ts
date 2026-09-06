@@ -4,6 +4,7 @@ import { analyzer } from 'vite-bundle-analyzer'
 import tailwindcss from '@tailwindcss/vite'
 import importGraph from 'vite-plugin-import-graph'
 import mkcert from 'vite-plugin-mkcert'
+import { VitePWA } from 'vite-plugin-pwa'
 
 //import tsconfigPaths from 'vite-tsconfig-paths'
 
@@ -15,6 +16,12 @@ export default defineConfig({
     tailwindcss(),
     svelte(),
     mkcert(),
+    VitePWA({
+      registerType: 'autoUpdate',
+      devOptions: {
+        enabled: true,
+      },
+    }),
     /*analyzer(),
     importGraph({
       filename: 'import-graph.json',

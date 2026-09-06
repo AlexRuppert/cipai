@@ -37,7 +37,7 @@ export interface RecognitionAttemptResult {
   isFullMatch: boolean
   matches: PinyinMatch[]
 }
-
+//console.log(await LocalDictionaryApi.getCharactersPinyin(['与']))
 export async function recognitionAttempt(
   targetPinyin: string,
   result: { transcript: string; confidence: number },

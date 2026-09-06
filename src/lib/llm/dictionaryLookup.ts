@@ -1,3 +1,4 @@
+import type { Result } from '@/../llm/system-prompts/lookup-dictionary'
 import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
 import { normalizePinyin } from '@/lib/dictionary/pinyin'
 import { invoke } from './ai'
@@ -5,36 +6,12 @@ import { systemPrompts } from './systemPrompts'
 import type { SegmentsType } from '@/server/db/schema'
 import { getKey } from '../dictionary/dictionary'
 
-interface Example {
-  sentence: string
-  pinyinToneNumbersText: string
-  translation: string
-}
-
-export interface LlmDictionaryEntrySegment {
-  charText: string
-  pinyinToneNumbersText: string
-  definitions: string[]
-  measureWord?: string | null // Optional, can be null
-  pos: SegmentsType | null // Optional, can be null
-  example?: Example
-}
-
-interface LlmDictionaryEntry extends LlmDictionaryEntrySegment {
-  segments?: LlmDictionaryEntrySegment[] // Optional, only for multi-character entries
-}
-
-interface LlmDictionaryResult {
-  input: string
-  entries: LlmDictionaryEntry[]
-}
-
 export async function lookupDictionary(
   query: string[],
 ): Promise<PhraseDto.Output.Get[]> {
   const systemPrompt = systemPrompts.lookupDictionary
-  const data = await invoke(systemPrompt, JSON.stringify(query))
-  let result: LlmDictionaryResult[] = []
+  const data = (await invoke(systemPrompt, JSON.stringify(query))) as Result[]
+  let result: Result[] = []
   if (!Array.isArray(data)) {
     result = [data]
   } else {
@@ -47,7 +24,7 @@ export async function lookupDictionary(
 }
 
 function mapDictionaryToPhrase(
-  entry: LlmDictionaryEntry,
+  entry: Result['entries'][number],
 ): PhraseDto.Output.Get {
   const example = entry.example
     ? {
@@ -58,7 +35,7 @@ function mapDictionaryToPhrase(
     : undefined
 
   const mapSegment = (
-    segment: LlmDictionaryEntrySegment,
+    segment: Result['entries'][number],
     order: number,
   ): PhraseDto.Output.GetSegment => ({
     id: 0,

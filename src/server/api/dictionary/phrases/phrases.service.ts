@@ -340,7 +340,7 @@ export abstract class PhrasesService {
       if (a.definitions?.[0].startsWith('variant')) return 1
       return 0
     }
-    let [directMatches, rest] = fork(
+    let [primaryMatches, rest] = fork(
       phraseList,
       (p) =>
         p.charText == query ||
@@ -348,14 +348,14 @@ export abstract class PhrasesService {
         (p.definitions ?? []).some((d) => d == query),
     )
     const queryNoTones = removePinyinToneMarks(query)
-    let [secondaryMatches, rest2] = fork(
+    let [secondaryMatches, tertiaryMatches] = fork(
       rest,
       (p) => removePinyinToneMarks(p.pinyinText) == queryNoTones,
     )
 
-    directMatches = sort(directMatches, penalizeDefinitions)
+    primaryMatches = sort(primaryMatches, penalizeDefinitions)
 
-    return directMatches.concat(secondaryMatches, rest, rest2)
+    return primaryMatches.concat(secondaryMatches, tertiaryMatches)
   }
   static async searchPhrases(
     query: string,

@@ -209,7 +209,7 @@ export abstract class CharactersService {
   static async getCharactersPinyin(
     chars: string[],
   ): Promise<{ char: string; pinyin: string }[]> {
-    const results = await db.query.characterComponentsTable.findMany({
+    const results = await db.query.charactersTable.findMany({
       where: {
         char: { in: chars },
       },
@@ -218,6 +218,7 @@ export abstract class CharactersService {
         pinyin: true,
       },
     })
+    console.log('getCharactersPinyin results:', results)
     return results
   }
   static async clearCharacters() {

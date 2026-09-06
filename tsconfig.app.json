@@ -29,6 +29,7 @@
     "src/**/*.svelte",
     "helper.ts",
     "*.ts",
-    "scripts/*.ts"
+    "scripts/*.ts",
+    "llm/**/*.ts"
   ]
 }
