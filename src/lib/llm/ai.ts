@@ -30,13 +30,16 @@ export async function invoke(systemPrompt: string, userPrompt: string) {
   })
 
   console.log(userPrompt)
+  //@ts-ignore
   const completion = await openai.chat.completions.create({
     messages: [
       { role: 'system', content: systemPrompt },
       { role: 'user', content: userPrompt },
     ],
-    model: 'deepseek-v4-flash',
+    model: 'deepseek-flash',
     reasoning_effort: 'none',
+
+    stream: false,
     //@ts-ignore
     thinking: {
       type: 'disabled',
