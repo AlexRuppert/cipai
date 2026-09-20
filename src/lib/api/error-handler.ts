@@ -2,7 +2,7 @@ import { toaster } from '@/components/Toaster.svelte'
 
 export function errorHandler<T>(
   defaultValue: T,
-  data: unknown,
+  data: T,
   error?: { status: number; value?: unknown } | null,
 ): T {
   if (error) {
