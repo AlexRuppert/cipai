@@ -1,6 +1,12 @@
 import { createLatest } from '@/lib/search/search-state'
 import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
-import { appendPage, loadFirstAndPage, removeItem, replaceItem } from './pages'
+import {
+  appendPage,
+  applyChanges,
+  loadFirstAndPage,
+  removeItem,
+  replaceItem,
+} from './pages'
 
 type Page = FlashcardDto.Output.Page
 type Card = FlashcardDto.Output.Get
@@ -25,6 +31,8 @@ export class CardList {
   )
   hasFailed = $derived(!this.isLoading && !this.page)
 
+  /** Since the last load began; its answer may not have them yet. */
+  #changes = new Map<number, Card | null>()
   #latest = createLatest()
   #fetch: Fetch
 
@@ -38,10 +46,11 @@ export class CardList {
     this.query = query
     this.isLoading = true
     this.#isCompleting = true
+    this.#changes.clear()
 
     const show = (page: Page) => {
       if (!isCurrent()) return
-      this.page = page
+      this.page = applyChanges(page, this.#changes)
       this.isLoading = false
     }
     // the first cards alone would shorten a list that is already shown, and a text
@@ -66,10 +75,12 @@ export class CardList {
   }
 
   replace(card: Card) {
+    this.#changes.set(card.id, card)
     if (this.page) this.page = replaceItem(this.page, card)
   }
 
   remove(id: number) {
+    this.#changes.set(id, null)
     if (this.page) this.page = removeItem(this.page, id)
   }
 }

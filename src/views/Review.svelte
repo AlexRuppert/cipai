@@ -32,7 +32,8 @@
   /** How far ahead the user may continue once everything due is done. */
   const CONTINUE_DAYS = 2
 
-  let isRevealed = $state<boolean>(false)
+  /** Tied to a step, because a failed save can put another one in its place. */
+  let revealedStepId = $state<number | null>(null)
   let isLoading = $state<boolean>(false)
   let isUndoing = $state<boolean>(false)
   /** Repeats what could not be loaded. */
@@ -50,6 +51,7 @@
   let saving: Promise<void> = Promise.resolve()
 
   const currentStep = $derived(session.steps.at(0))
+  const isRevealed = $derived(revealedStepId === currentStep?.id)
   const doneCount = $derived(session.done.length)
   const total = $derived(doneCount + countSteps(session.steps))
   const canUndo = $derived(!!previous && !isLoading && !isUndoing)
@@ -92,7 +94,6 @@
     const next = buildSession(flashcards.items, dueUntil, getLimit())
     waiting = next.waiting
     loadedDays = days
-    isRevealed = false
     return next
   }
 
@@ -104,7 +105,7 @@
   ) {
     previous = { session, answers }
     session = next
-    isRevealed = false
+    revealedStepId = null
   }
 
   function handleSubmitRating(ratings: Ratings) {
@@ -131,7 +132,10 @@
         ? afterFailedSave(old, step)
         : afterSave(old, step.id, flashcard)
 
+    const wasFinished = !currentStep
     session = update(session)
+    // the only step left was a repetition that is no longer needed
+    if (!wasFinished && !currentStep) finishSession()
     if (!previous) return
     const isLastAnswer = previous.session.steps[0].id === step.id
     // Saved earlier, on another device or not at all: nothing certain to return to.
@@ -153,7 +157,7 @@
     if (status === 'failed' || !previous) return
     if (status === 'undone') {
       session = previous.session
-      isRevealed = false
+      revealedStepId = null
       retry = null
     }
     previous = null
@@ -213,7 +217,7 @@
             item={currentStep.item}
             isIntroduction={currentStep.kind === 'look'}
             {isRevealed}
-            onReveal={() => (isRevealed = true)}
+            onReveal={() => (revealedStepId = currentStep.id)}
           />
         </div>
         <!-- as high as two ratings, so that the main button never moves -->
@@ -224,7 +228,7 @@
             <NewWordControl
               {isRevealed}
               isDisabled={isUndoing}
-              onReveal={() => (isRevealed = true)}
+              onReveal={() => (revealedStepId = currentStep.id)}
               onDone={(isKnown) => showNext(afterLook(session, isKnown))}
             />
           {:else}
@@ -232,7 +236,7 @@
               directions={currentStep.item.directions}
               {isRevealed}
               isDisabled={isUndoing || currentStep.waitsFor !== undefined}
-              onReveal={() => (isRevealed = true)}
+              onReveal={() => (revealedStepId = currentStep.id)}
               onSubmitRating={handleSubmitRating}
             />
           {/if}

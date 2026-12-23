@@ -40,6 +40,18 @@ export function removeItem<T extends { id: number }>(
   return { items, total: list.total - (list.items.length - items.length) }
 }
 
+/** Repeats changes, null for a removal, that a page requested before them lacks. */
+export function applyChanges<T extends { id: number }>(
+  list: Page<T>,
+  changes: ReadonlyMap<number, T | null>,
+): Page<T> {
+  let result = list
+  for (const [id, updated] of changes) {
+    result = updated ? replaceItem(result, updated) : removeItem(result, id)
+  }
+  return result
+}
+
 /**
  * Asks for the first cards and for the whole page at the same time, so that
  * something can be shown early. `show` is not called with the first cards if the

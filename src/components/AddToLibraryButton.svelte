@@ -115,7 +115,11 @@
                     const created = await Promise.all(
                       inputs.map((input) => TagsApi.create(input)),
                     )
-                    return created.filter((tag): tag is Tag => tag !== null)
+                    const added = created.filter(
+                      (tag): tag is Tag => tag !== null,
+                    )
+                    stagedTags = [...stagedTags, ...added]
+                    return added
                   }}
                 />
                 <button

@@ -1,5 +1,11 @@
 import { expect, test } from 'bun:test'
-import { appendPage, FIRST_SIZE, loadFirstAndPage, removeItem } from './pages'
+import {
+  appendPage,
+  applyChanges,
+  FIRST_SIZE,
+  loadFirstAndPage,
+  removeItem,
+} from './pages'
 
 const page = (total: number, ...ids: number[]) => ({
   items: ids.map((id) => ({ id })),
@@ -17,6 +23,20 @@ test('a page without new cards ends the list', () => {
 test('removing a loaded card lowers the total, and no other one does', () => {
   expect(removeItem(page(4, 1, 2), 1)).toEqual(page(3, 2))
   expect(removeItem(page(4, 1, 2), 9)).toEqual(page(4, 1, 2))
+})
+
+test('changes made while a page was on its way are not lost', () => {
+  const updated = { id: 2, name: 'new' }
+  const changes = new Map([
+    [1, null],
+    [2, updated],
+    [9, null],
+  ])
+  const late = { items: [1, 2, 3].map((id) => ({ id, name: 'old' })), total: 5 }
+  expect(applyChanges(late, changes)).toEqual({
+    items: [updated, { id: 3, name: 'old' }],
+    total: 4,
+  })
 })
 
 test.each(['first', 'page'])(
