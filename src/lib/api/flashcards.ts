@@ -6,6 +6,11 @@ import type { FlashcardDirectionsDto } from '@/server/api/fsrs/fsrs.schema'
 import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
 import { getKey } from '../dictionary/dictionary'
 import { assign } from 'radashi'
+
+/** Trying again helps only after `failed`; a removed card (404) does not come back. */
+const failureStatus = (httpStatus: unknown) =>
+  httpStatus === 409 || httpStatus === 404 ? 'conflict' : 'failed'
+
 export class FlashcardsApi {
   static async createFlashcard(
     phrase: PhraseDto.Output.Get,
@@ -78,7 +83,7 @@ export class FlashcardsApi {
 
   /**
    * `conflict` means that the answer was already saved, for example when only the
-   * response got lost, or that the card changed on another device.
+   * response got lost, or that the card was changed or removed on another device.
    */
   static async review(
     flashcardId: number,
@@ -92,8 +97,7 @@ export class FlashcardsApi {
       .reviews.post({ ratings })
     if (!error) return { status: 'saved', flashcard: data }
     errorHandler(null, null, error)
-    const status = error.status === 409 ? 'conflict' : 'failed'
-    return { status, flashcard: null }
+    return { status: failureStatus(error.status), flashcard: null }
   }
 
   /** `conflict` means that the answer can no longer be undone. */
@@ -106,7 +110,7 @@ export class FlashcardsApi {
       .reviews.undo.post({ answers })
     if (!error) return 'undone'
     errorHandler(null, null, error)
-    return error.status === 409 ? 'conflict' : 'failed'
+    return failureStatus(error.status)
   }
 
   /** Makes the word new again and deletes its review history. */

@@ -93,7 +93,8 @@ nothing in the app changes that flag.
 
 A prompt (Read, Speak or Listen) is due when at least one of its answers is. A session
 takes as many as fit in the chosen length, five minutes by default, assuming ten
-seconds each: 30 prompts. Reviews come before new prompts, each longest due first.
+seconds each: 30 prompts. If not all fit, reviews are taken before new prompts. Those
+taken are asked longest due first.
 A new word counts as three prompts, so a session starts at most ten. Every card gets its first prompt before any card gets its second, because
 the answers of one prompt give away the next. The end screen shows how many words were
 reviewed, lists those forgotten at least once, tells how many prompts are still due and
@@ -128,13 +129,15 @@ The server reschedules each rated direction and adds the rating to its history, 
 or nothing. The next card is shown while the answer is saved. If saving fails, the card
 comes back after the current one and is rated again. An answer that has to be repeated
 cannot be rated before it is saved. An answer counts once: the server refuses it if the direction was
-reviewed since the card was loaded, and the app moves on.
+reviewed, reset or removed since the card was loaded, for example on another device, and
+the app moves on. It also refuses answers for Speak and Listen while they are locked. The
+second tap of a double tap neither rates nor skips a word nor shows the next answer.
 
 "Undo last answer", an icon at the top that is also on the end screen, returns to the previous step.
-The server removes the last rating of each answer from the history and calculates the
-schedule again from the earlier ones. Only one step can be undone, and only until the
+The server removes the last rating of each answer from the history and restores the exact
+schedule that was saved with it. Only one step can be undone, and only until the
 review screen is left or another session starts. The server refuses it if the
-answer has been reviewed again since then.
+answer has been reviewed again or the word was reset since then.
 
 With the library's default weights, an answer rated for the first time comes
 back after a minute for Again and about 2 days for Good (5 at Relaxed, 7 hours at

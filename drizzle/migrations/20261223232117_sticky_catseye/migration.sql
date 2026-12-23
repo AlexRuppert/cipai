@@ -1,0 +1,1 @@
+ALTER TABLE `flashcard_review_logs` ADD `schedule_before` text;

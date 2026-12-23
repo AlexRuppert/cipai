@@ -22,6 +22,11 @@ const review = t.Object({
    * already saved, here or on another device, and must not count twice.
    */
   reps: t.Integer({ minimum: 0 }),
+  /**
+   * The same for its `lastReview`: after a reset or undo on another device, `reps` can
+   * reach the same number again. Older versions of the app do not send it.
+   */
+  lastReview: t.Optional(t.Nullable(t.Date())),
 })
 
 const dto = {
@@ -29,7 +34,7 @@ const dto = {
 
   input: {
     review,
-    /** An answer to take back, with the direction's `reps` after it. */
+    /** An answer to take back, with the direction's `reps` and `lastReview` after it. */
     undo: t.Omit(review, ['rating']),
   },
   output: {

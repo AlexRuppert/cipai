@@ -12,6 +12,7 @@
     type ReviewRating,
     type SelectedRatings,
   } from '@/lib/flashcard/review'
+  import { createDoubleTapGuard } from '@/lib/double-tap'
   import { shortcutKey } from '@/lib/shortcuts'
 
   type Direction = ReviewItem['directions'][number]
@@ -36,11 +37,9 @@
 
   /** Long enough to see what was chosen. */
   const HIGHLIGHT_MS = 200
-  /** The second tap of a double tap on Show answer would land on Good. */
-  const DOUBLE_TAP_MS = 300
 
   let selected = $state<SelectedRatings>({})
-  let revealedAt = 0
+  const isSecondTap = createDoubleTapGuard()
   const ratings = $derived(buildRatings(directions, selected))
 
   $effect(() => {
@@ -86,12 +85,9 @@
   }
 
   function handleMainButton() {
-    if (!isRevealed) {
-      revealedAt = performance.now()
-      onReveal()
-    } else if (performance.now() - revealedAt > DOUBLE_TAP_MS) {
-      rateRestGood()
-    }
+    if (isSecondTap()) return
+    if (isRevealed) rateRestGood()
+    else onReveal()
   }
 
   function handleKey(event: KeyboardEvent) {

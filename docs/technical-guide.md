@@ -179,10 +179,11 @@ of a single device in [app.ts](../src/stores/app.ts).
 - **FSRS:** [FsrsService](../src/server/api/fsrs/fsrs.service.ts) initializes
   one state row for each direction using the FSRS-7 model of `ts-fsrs`. It needs
   `stabilityFast` besides stability, and its intervals are fractions of days. A rating
-  carries the direction's `reps` as the user saw it; a mismatch returns 409, so that a
-  repeated request does not count twice. Undo replays the review history instead of
-  storing earlier schedules, so `FsrsService.schedule` must stay free of side effects and
-  the history complete: one log for each of `reps`. What a session contains is decided in
+  carries the direction's `reps` and `lastReview` as the user saw them; a mismatch returns
+  409, so that a repeated request does not count twice. Each log keeps the schedule before
+  the review (`scheduleBefore`), which undo restores. Calculating it again would not be
+  exact, because the retention or the rules may have changed. Code that moves dates must
+  clear or move it too. What a session contains is decided in
   [review.ts](../src/lib/flashcard/review.ts), and how it proceeds in
   [session.ts](../src/lib/flashcard/session.ts). Whether Speak and Listen are still locked
   is not stored: use `isLocked` in

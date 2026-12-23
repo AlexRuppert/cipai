@@ -61,7 +61,10 @@ export function advanceSchedules(userId: string, days: number) {
       .where(ownDirections)
       .run()
     tx.update(flashcardReviewLogsTable)
-      .set({ reviewedAt: earlier(flashcardReviewLogsTable.reviewedAt) })
+      .set({
+        reviewedAt: earlier(flashcardReviewLogsTable.reviewedAt),
+        scheduleBefore: null, // its dates no longer fit
+      })
       .where(
         inArray(
           flashcardReviewLogsTable.flashcardDirectionId,

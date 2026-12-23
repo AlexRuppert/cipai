@@ -211,10 +211,13 @@ async function tryInBrowser() {
       `"${text}" did not appear. On the screen: ${visible.slice(0, 600)}`,
     )
   }
-  /** Until requests and rendering are done, as far as can be seen from outside. */
+  /**
+   * Until requests and rendering are done, as far as can be seen from outside, and longer
+   * than the app ignores the second tap of a double tap.
+   */
   const settle = async () => {
     let before = ''
-    for (let same = 0; same < 3; await Bun.sleep(50)) {
+    for (let same = 0; same < 6; await Bun.sleep(50)) {
       const now = await view.evaluate<string>('document.body.innerHTML')
       same = now === before ? same + 1 : 0
       before = now

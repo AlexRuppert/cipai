@@ -42,6 +42,15 @@ type FlashcardQueryResult = DbQueryResultRelations<
   typeof FlashcardsService.queryFlashcard
 >
 
+/** Whether the direction is still as the user saw it. */
+const isUnchanged = (
+  row: FlashcardDirectionsDto.Row.Select,
+  { reps, lastReview }: FlashcardDirectionsDto.Input.Undo,
+) =>
+  row.reps === reps &&
+  (lastReview === undefined ||
+    row.lastReview?.getTime() === lastReview?.getTime())
+
 export abstract class FlashcardsService {
   private static async mapDbToDtoFlashcard(
     flashcardRows: FlashcardQueryResult[],
@@ -244,9 +253,12 @@ export abstract class FlashcardsService {
       const rows = FlashcardsService.ownDirections(id, userId, tx)
       if (!rows.length) return 'not-found'
 
-      const reviews = ratings.flatMap(({ direction, rating, reps }) => {
-        const row = rows.find((r) => r.direction === direction)
-        return row?.isActive && row.reps === reps ? [{ row, rating }] : []
+      const reviews = ratings.flatMap((answer) => {
+        const row = rows.find((r) => r.direction === answer.direction)
+        // locked again if the word was reset on another device
+        const canReview =
+          row?.isActive && !isLocked(row, rows) && isUnchanged(row, answer)
+        return canReview ? [{ row, rating: answer.rating }] : []
       })
       const directions = new Set(reviews.map(({ row }) => row.id))
       if (directions.size !== ratings.length) return 'conflict'
@@ -285,10 +297,11 @@ export abstract class FlashcardsService {
         if (!rows.length) return 'not-found'
         const chosen = new Set(answers.map((answer) => answer.direction))
         if (chosen.size !== answers.length) throw conflict
-        for (const { direction, reps } of answers) {
-          const row = rows.find((r) => r.direction === direction)
+        for (const answer of answers) {
+          const row = rows.find((r) => r.direction === answer.direction)
           // thrown, so that directions already undone are rolled back
-          if (row?.reps !== reps || !FsrsService.undo(row, tx)) throw conflict
+          if (!row || !isUnchanged(row, answer) || !FsrsService.undo(row, tx))
+            throw conflict
         }
         return 'undone'
       })

@@ -196,6 +196,36 @@ test('an answer can be undone once, and a word can be reset', async () => {
   expect(reset?.directions.every((d) => d.reps === 0)).toBe(true)
 })
 
+test('a session can go on after its card was removed on another device', async () => {
+  const { FlashcardsApi } = await import('./flashcards')
+  const { buildRatings, buildUndo } = await import('@/lib/flashcard/review')
+  const card = await FlashcardsApi.createFlashcard({
+    ...phraseInput('消失', 'xiao1 shi1', 'to vanish'),
+    segments: [],
+  } as unknown as PhraseDto.Output.Get)
+  const rate = async () => {
+    const { directions } = (await FlashcardsApi.getScheduledFlashcards(
+      0,
+    ))!.items.find(({ id }) => id === card!.id)!
+    const read = directions.filter((d) => d.direction === 'hanzi_to_meaning')
+    return buildRatings(read, { hanzi_to_meaning: 'again' })!
+  }
+  const ratings = await rate()
+  const { flashcard } = await FlashcardsApi.review(card!.id, ratings)
+  const answers = buildUndo(ratings, flashcard!)
+  expect(await FlashcardsApi.undoReview(card!.id, answers)).toBe('undone')
+  expect((await FlashcardsApi.review(card!.id, await rate())).status).toBe(
+    'saved',
+  )
+
+  await FlashcardsApi.remove(card!.id)
+  // `failed` would ask the word again and again
+  expect((await FlashcardsApi.review(card!.id, ratings)).status).toBe(
+    'conflict',
+  )
+  expect(await FlashcardsApi.undoReview(card!.id, answers)).toBe('conflict')
+})
+
 test('a flashcard can be removed, also when it is already gone', async () => {
   const { FlashcardsApi } = await import('./flashcards')
   const card = await FlashcardsApi.createFlashcard({

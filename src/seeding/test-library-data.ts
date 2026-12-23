@@ -300,7 +300,7 @@ export const HISTORIES: Record<string, History> = {
     reviews: [
       { daysAgo: 60, Read: 'again' },
       { daysAgo: 58, Read: 'again' },
-      { daysAgo: 55, Read: ['good', 'again'], Speak: 'again' },
+      { daysAgo: 55, Read: 'good' },
       { daysAgo: 51, Read: 'again', Speak: 'good', Listen: 'again' },
       { daysAgo: 45, Read: ['again', 'good'], Speak: 'again', Listen: 'good' },
       { daysAgo: 38, Read: 'again', Listen: 'again' },

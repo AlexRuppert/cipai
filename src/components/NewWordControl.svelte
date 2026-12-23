@@ -1,5 +1,6 @@
 <!-- A first look at a word: nothing is rated. -->
 <script lang="ts">
+  import { createDoubleTapGuard } from '@/lib/double-tap'
   import { shortcutKey } from '@/lib/shortcuts'
 
   interface Props {
@@ -10,11 +11,18 @@
   }
   let { isRevealed, isDisabled = false, onReveal, onDone }: Props = $props()
 
+  const isSecondTap = createDoubleTapGuard()
+
+  function handleMainButton() {
+    if (isSecondTap()) return
+    if (isRevealed) onDone(false)
+    else onReveal()
+  }
+
   function handleKey(event: KeyboardEvent) {
     if (isDisabled || shortcutKey(event) !== ' ') return
     event.preventDefault()
-    if (isRevealed) onDone(false)
-    else onReveal()
+    handleMainButton()
   }
 </script>
 
@@ -35,7 +43,7 @@
   type="button"
   class="btn h-14 w-full rounded-full preset-filled-primary-500 text-base"
   disabled={isDisabled}
-  onclick={() => (isRevealed ? onDone(false) : onReveal())}
+  onclick={handleMainButton}
 >
   {isRevealed ? 'Ask me later' : 'Show me'}
 </button>

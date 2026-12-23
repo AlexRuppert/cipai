@@ -216,6 +216,25 @@ export const flashcardDirectionsTable = snakeCase.table(
   ],
 )
 
+type Direction = typeof flashcardDirectionsTable.$inferSelect
+export type Schedule = Omit<
+  Direction,
+  'id' | 'flashcardId' | 'direction' | 'isActive'
+>
+
+const schedule = customType<{ data: Schedule; driverData: string }>({
+  dataType: () => 'text',
+  toDriver: (value) => JSON.stringify(value),
+  fromDriver(value) {
+    const { due, lastReview, ...rest } = JSON.parse(value)
+    return {
+      ...rest,
+      due: new Date(due),
+      lastReview: lastReview && new Date(lastReview),
+    }
+  },
+})
+
 export const FsrsRatingEnum = ['again', 'hard', 'good', 'easy'] as const
 export type FsrsRating = (typeof FsrsRatingEnum)[number]
 export const flashcardReviewLogsTable = snakeCase.table(
@@ -235,6 +254,8 @@ export const flashcardReviewLogsTable = snakeCase.table(
     scheduledDays: real().notNull(),
     state: text({ enum: FsrsStateEnum }).notNull(),
     stateAfter: text({ enum: FsrsStateEnum }).notNull(),
+    /** What undo restores. Missing in older rows, which cannot be undone. */
+    scheduleBefore: schedule(),
   },
   (t) => [
     index('flashcard_review_logs_direction_id_idx').on(t.flashcardDirectionId),

@@ -7,6 +7,8 @@ them when done and confirmed, and delete them after that deployment.
 
 - [ ] Before deploying, take a snapshot: `fly volumes snapshots create <volume-id>`.
       The pending migrations rebuild the tables with schedules and review history.
+      One adds the column `schedule_before` to the history; no data is changed. Answers
+      saved before the deployment cannot be undone, so do not deploy during a review.
 - [ ] Build and deploy (`bun run build`, then `fly deploy`, or the "Fly Deploy" workflow).
 - [ ] In `fly ssh console`, in `/app`, run `bun ./cli repair pinyin`. Do this **before**
       any re-seeding of phrases, which would otherwise add duplicates. Note any entries it

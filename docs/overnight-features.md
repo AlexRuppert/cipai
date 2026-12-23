@@ -26,3 +26,23 @@ decisions yet: add those worth keeping.
   the review could not be loaded until it had caught up.
 
 A test with random ratings, delays and retention levels checks the scheduling rules.
+
+### Review sessions, undo, reset and remove
+
+- Undo restores exactly what was there before the answer. Until now the number of
+  forgotten answers and the learning step could be wrong, above all at Thorough, and a new
+  word moved to the end of the waiting ones. For this, each saved answer now keeps a
+  copy of the schedule before it (migration `sticky_catseye`, one new column). Answers
+  saved before the update cannot be undone.
+- A word removed on another phone came back in the running session again and again, so the
+  session could not be finished.
+- After a reset or undo on another phone, this phone could undo or repeat the wrong
+  answer. The server now notices.
+- The server accepted answers for Speak and Listen while they were still locked.
+- A double tap on "Show me" skipped the new word unseen, and one on "Ask me later" showed the
+  next answer. The second tap is now ignored for 300 ms.
+- A new word without Read took the room of six prompts instead of four in a session.
+
+A test with random answers, undos, resets and removals checks that undo is exact and that the
+schedule matches the history. To remove the exact undo, revert the commit and generate a
+migration that drops the column.

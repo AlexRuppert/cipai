@@ -5,8 +5,9 @@ import {
   flashcardReviewLogsTable,
   FsrsStateEnum,
   type FsrsRating,
+  type Schedule,
 } from '@/server/db/schema'
-import { eq, inArray } from 'drizzle-orm'
+import { desc, eq, inArray } from 'drizzle-orm'
 import {
   DefaultScheduler,
   Rating,
@@ -58,10 +59,9 @@ const SCHEDULE_STATUS = {
 } as const
 
 type Direction = FlashcardDirectionsDto.Row.Select
-type Schedule = ReturnType<typeof toColumns>
 
 /** The columns of a direction that describe its schedule. */
-function toColumns(card: DefaultSchedulerCard) {
+function toColumns(card: DefaultSchedulerCard): Schedule {
   return {
     due: card.dueAt,
     stability: card.stability,
@@ -75,6 +75,20 @@ function toColumns(card: DefaultSchedulerCard) {
     lastReview: card.lastReviewAt,
   }
 }
+
+/** The same columns of a saved direction. */
+const pickSchedule = (row: Schedule): Schedule => ({
+  due: row.due,
+  stability: row.stability,
+  stabilityFast: row.stabilityFast,
+  difficulty: row.difficulty,
+  scheduledDays: row.scheduledDays,
+  learningSteps: row.learningSteps,
+  reps: row.reps,
+  lapses: row.lapses,
+  state: row.state,
+  lastReview: row.lastReview,
+})
 
 function toCard(row: Omit<Direction, 'flashcardId'>): DefaultSchedulerCard {
   const state = FsrsStateEnum.indexOf(row.state) as State
@@ -179,40 +193,23 @@ export abstract class FsrsService {
   }
 
   /**
-   * Takes back the last rating by repeating all earlier ones from the history, so no
-   * copy of the previous schedule is needed. Returns false if the history is incomplete.
+   * Takes back the last rating with the copy of the schedule that was saved with it.
+   * Calculating it again would not be exact: the retention or the rules may have changed.
+   * Returns false if there is no copy.
    */
   static undo(row: Direction, executor: DbExecutor): boolean {
-    const logs = executor
+    const last = executor
       .select()
       .from(flashcardReviewLogsTable)
       .where(eq(flashcardReviewLogsTable.flashcardDirectionId, row.id))
-      .orderBy(flashcardReviewLogsTable.id)
-      .all()
-    const last = logs.pop()
-    if (!last || logs.length !== row.reps - 1) return false
+      .orderBy(desc(flashcardReviewLogsTable.id))
+      .limit(1)
+      .get()
+    if (last?.scheduleBefore?.reps !== row.reps - 1) return false
 
-    // a direction without earlier ratings becomes new and due now
-    let schedule: Schedule = newSchedule()
-    for (const { rating, reviewedAt } of logs) {
-      schedule = FsrsService.schedule(
-        { ...row, ...schedule },
-        rating,
-        reviewedAt,
-        'normal', // changes only intervals and states, which are replaced below
-      ).schedule
-    }
-    if (schedule.lastReview) {
-      // What really applied, even if the user's retention or the rules changed since then.
-      schedule.state = last.state
-      schedule.scheduledDays = last.scheduledDays
-      schedule.due = new Date(
-        schedule.lastReview.getTime() + last.scheduledDays * DAY_MS,
-      )
-    }
     executor
       .update(flashcardDirectionsTable)
-      .set(schedule)
+      .set(last.scheduleBefore)
       .where(eq(flashcardDirectionsTable.id, row.id))
       .run()
     executor
@@ -248,7 +245,11 @@ export abstract class FsrsService {
       .run()
     executor
       .insert(flashcardReviewLogsTable)
-      .values({ flashcardDirectionId: row.id, ...log })
+      .values({
+        flashcardDirectionId: row.id,
+        ...log,
+        scheduleBefore: pickSchedule(row),
+      })
       .run()
     return { ...row, ...schedule }
   }

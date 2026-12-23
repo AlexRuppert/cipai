@@ -5,7 +5,11 @@
   import ReviewControl from '@/components/ReviewControl.svelte'
   import SessionSummary from '@/components/SessionSummary.svelte'
   import { FlashcardsApi } from '@/lib/api/flashcards'
-  import { buildSession, promptsPerSession } from '@/lib/flashcard/review'
+  import {
+    buildSession,
+    buildUndo,
+    promptsPerSession,
+  } from '@/lib/flashcard/review'
   import {
     afterFailedSave,
     afterLook,
@@ -43,7 +47,7 @@
   /** The session before the last step, to return to. */
   let previous = $state.raw<{
     session: Session
-    /** What to take back on the server; empty after a first look. */
+    /** What to take back on the server; empty after a first look and until it is saved. */
     answers: Parameters<typeof FlashcardsApi.undoReview>[1]
   } | null>(null)
   /** Answers are saved one after the other while the user goes on. */
@@ -98,11 +102,8 @@
 
   startSession(0)
 
-  function showNext(
-    next: Session,
-    answers: NonNullable<typeof previous>['answers'] = [],
-  ) {
-    previous = { session, answers }
+  function showNext(next: Session) {
+    previous = { session, answers: [] }
     session = next
     revealedStepId = null
   }
@@ -113,10 +114,7 @@
     const selected = Object.fromEntries(
       ratings.map(({ direction, rating }) => [direction, rating]),
     )
-    showNext(
-      afterRating(session, selected),
-      ratings.map(({ direction, reps }) => ({ direction, reps: reps + 1 })),
-    )
+    showNext(afterRating(session, selected))
     saving = saving.then(() => save(step, ratings))
     if (!currentStep) finishSession()
   }
@@ -139,7 +137,15 @@
     const isLastAnswer = previous.session.steps[0].id === step.id
     // Saved earlier, on another device or not at all: nothing certain to return to.
     if (isLastAnswer && status !== 'saved') previous = null
-    else previous = { ...previous, session: update(previous.session) }
+    else {
+      previous = {
+        session: update(previous.session),
+        answers:
+          isLastAnswer && flashcard
+            ? buildUndo(ratings, flashcard)
+            : previous.answers,
+      }
+    }
   }
 
   async function handleUndo() {

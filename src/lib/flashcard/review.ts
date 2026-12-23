@@ -103,9 +103,14 @@ export function buildSession(
   const due = findDuePrompts(flashcards, now, dueInDays)
   const byPriority = due.toSorted((a, b) => Number(a.isNew) - Number(b.isNew))
   const chosen = new Set<DuePrompt>()
+  const introduced = new Set<number>()
   let room = limit
   for (const prompt of byPriority) {
-    room -= prompt.item.isNewWord ? PROMPTS_PER_NEW_WORD : 1
+    const { flashcard, isNewWord } = prompt.item
+    // without Read, the first session of a new word has both Speak and Listen
+    const isFirst = isNewWord && !introduced.has(flashcard.id)
+    room -= isFirst ? PROMPTS_PER_NEW_WORD : 1
+    introduced.add(flashcard.id)
     if (room < 0) break
     chosen.add(prompt)
   }
@@ -131,9 +136,18 @@ export function buildRatings(
   directions: Direction[],
   selected: SelectedRatings,
 ): FlashcardDirectionsDto.Input.Review[] | null {
-  const ratings = directions.flatMap(({ direction, reps }) => {
+  const ratings = directions.flatMap(({ direction, reps, lastReview }) => {
     const rating = selected[direction]
-    return rating ? [{ direction, rating, reps }] : []
+    return rating ? [{ direction, rating, reps, lastReview }] : []
   })
   return ratings.length === directions.length ? ratings : null
 }
+
+/** What to send to take these ratings back, from the card as it was saved with them. */
+export const buildUndo = (
+  ratings: FlashcardDirectionsDto.Input.Review[],
+  { directions }: FlashcardDto.Output.Get,
+): FlashcardDirectionsDto.Input.Undo[] =>
+  directions
+    .filter((d) => ratings.some(({ direction }) => direction === d.direction))
+    .map(({ direction, reps, lastReview }) => ({ direction, reps, lastReview }))
