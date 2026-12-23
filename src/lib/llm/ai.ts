@@ -3,8 +3,9 @@ import { llmApiKey } from '@/stores/app'
 import OpenAI from 'openai'
 
 function getApiKey(): string {
-  const processVars: any = typeof process !== 'undefined' ? process.env : {}
-  const key = llmApiKey.value || processVars?.DEEPSEEK_API_KEY || '' //local devmode
+  const processVars: Record<string, string | undefined> =
+    typeof process !== 'undefined' ? process.env : {}
+  const key = llmApiKey.value || processVars.DEEPSEEK_API_KEY || '' //local devmode
   if (!key) {
     toaster.error({
       title: 'Missing API Key',
@@ -14,7 +15,10 @@ function getApiKey(): string {
   return key
 }
 
-export async function invoke(systemPrompt: string, userPrompt: string) {
+export async function invoke(
+  systemPrompt: string,
+  userPrompt: string,
+): Promise<unknown> {
   const apiKey = getApiKey()
 
   if (!apiKey) {
@@ -29,9 +33,10 @@ export async function invoke(systemPrompt: string, userPrompt: string) {
     dangerouslyAllowBrowser: true,
   })
 
-  console.log(userPrompt)
-  //@ts-ignore
-  const completion = await openai.chat.completions.create({
+  // `thinking` is a DeepSeek extension of the OpenAI request
+  const request: OpenAI.ChatCompletionCreateParamsNonStreaming & {
+    thinking: { type: 'disabled' }
+  } = {
     messages: [
       { role: 'system', content: systemPrompt },
       { role: 'user', content: userPrompt },
@@ -40,7 +45,6 @@ export async function invoke(systemPrompt: string, userPrompt: string) {
     reasoning_effort: 'none',
 
     stream: false,
-    //@ts-ignore
     thinking: {
       type: 'disabled',
     },
@@ -48,11 +52,11 @@ export async function invoke(systemPrompt: string, userPrompt: string) {
     response_format: {
       type: 'json_object',
     },
-  })
+  }
+  const completion = await openai.chat.completions.create(request)
 
   try {
-    const parsed = JSON.parse(completion.choices[0].message.content ?? '[]')
-    return parsed
+    return JSON.parse(completion.choices[0].message.content ?? '[]')
   } catch (error) {
     console.error('Error parsing JSON:', error)
     console.error('Raw content:', completion.choices[0].message.content)

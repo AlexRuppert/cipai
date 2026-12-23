@@ -1,18 +1,13 @@
 import {
   isNonPinyin,
-  isPinyin,
   normalizePinyin,
   removePinyinToneMarks,
 } from '@/lib/dictionary/pinyin'
 import db, { rawDb } from '@/server/db/connection'
-import { castArray, fork, omit, sort, sum, unique } from 'radashi'
+import { fork, sort, unique } from 'radashi'
 import { PhraseDto, PhraseToSegmentsDto } from './phrases.schema'
 
-import {
-  containsHanzi,
-  getKey,
-  normalizeHanzi,
-} from '@/lib/dictionary/dictionary'
+import { containsHanzi, getKey } from '@/lib/dictionary/dictionary'
 import {
   phrasesTable,
   phrasesToSegmentsTable,
@@ -179,6 +174,10 @@ export abstract class PhrasesService {
       flashcardsTable?: Partial<FlashcardDto.Row.Create>[]
     },
   ): PhraseDto.Output.Get {
+    // absent unless the query loaded the current user's flashcards
+    const libraryStatus = phrase.flashcardsTable
+      ? { hasFlashcards: phrase.flashcardsTable.length > 0 }
+      : {}
     if (phrase.phrasesToSegmentsTable) {
       const result = unfoldJunction(
         phrase,
@@ -195,12 +194,13 @@ export abstract class PhrasesService {
         })) ?? []
       return {
         ...PhrasesService.mapDbToDtoExample(result),
+        ...libraryStatus,
         segments: segments.sort((a, b) => a.order - b.order),
       }
     }
     return {
       ...PhrasesService.mapDbToDtoExample(phrase),
-      hasFlashcards: (phrase?.flashcardsTable?.length ?? 0) > 0,
+      ...libraryStatus,
       segments: [],
     }
   }
@@ -289,7 +289,7 @@ export abstract class PhrasesService {
     }
 
     if (Array.isArray(phraseSegments)) {
-      const segmentKeys = phraseSegments.map((s, index) => ({
+      const segmentKeys = phraseSegments.map((s) => ({
         key: PhrasesService.getKey(s.charText, s.pinyinText),
         segment: s,
       }))
@@ -324,10 +324,12 @@ export abstract class PhrasesService {
       db.transaction((tx) => {
         tx.delete(phrasesToSegmentsTable)
           .where(eq(phrasesToSegmentsTable.phraseId, existingPhrase.id))
-          .execute()
+          .run()
+        if (persistedPhraseSegments.length === 0) return
         tx.insert(phrasesToSegmentsTable)
           .values(persistedPhraseSegments)
           .onConflictDoNothing()
+          .run()
       })
     }
   }
@@ -359,9 +361,11 @@ export abstract class PhrasesService {
   }
   static async searchPhrases(
     query: string,
+    userId: string,
     limit: number = 50,
   ): Promise<PhraseDto.Output.Get[]> {
     query = query.trim()
+    if (query.length === 0) return []
     const normalizedPinyin = normalizePinyin(query)
     const buildSearch = {
       isHanzi: containsHanzi(query),
@@ -429,6 +433,7 @@ export abstract class PhrasesService {
           },
         },
         flashcardsTable: {
+          where: { userId },
           columns: {
             id: true,
             createdAt: true,

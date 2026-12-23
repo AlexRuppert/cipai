@@ -1,8 +1,13 @@
-type ClassString = string | object | ClassString[]
-export interface CustomElement {
-  class?: ClassString
-  [k: string]: any
-}
+import type { HTMLAttributes } from 'svelte/elements'
+
+/**
+ * Base for the `Props` of components that forward HTML attributes. Deliberately
+ * has no index signature, so misspelled props fail the type check.
+ */
+export interface CustomElement extends Omit<
+  HTMLAttributes<HTMLElement>,
+  'children'
+> {}
 
 export function writable<T>(initial: T) {
   let value = $state<T>(initial)

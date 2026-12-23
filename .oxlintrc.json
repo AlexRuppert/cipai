@@ -1,0 +1,83 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "import"],
+  "categories": {
+    "correctness": "error"
+  },
+  "ignorePatterns": ["dist", "generated", "drizzle", "src/types"],
+  "rules": {
+    "typescript/no-explicit-any": "error",
+    "typescript/ban-ts-comment": "error",
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "svelte",
+            "importNames": [
+              "onMount",
+              "onDestroy",
+              "beforeUpdate",
+              "afterUpdate",
+              "createEventDispatcher"
+            ],
+            "message": "Use $effect for side effects and callback props for events."
+          }
+        ]
+      }
+    ],
+    "import/namespace": "off",
+    "no-useless-escape": "off",
+    "unicorn/no-new-array": "off"
+  },
+  "overrides": [
+    {
+      "files": [
+        "src/components/**",
+        "src/views/**",
+        "src/stores/**",
+        "src/lib/**",
+        "src/App.svelte"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "svelte",
+                "importNames": [
+                  "onMount",
+                  "onDestroy",
+                  "beforeUpdate",
+                  "afterUpdate",
+                  "createEventDispatcher"
+                ],
+                "message": "Use $effect for side effects and callback props for events."
+              }
+            ],
+            "patterns": [
+              {
+                "group": ["@/server/**", "@/auth"],
+                "allowTypeImports": true,
+                "message": "Browser code may only use `import type` from the server."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["**/*.test.ts"],
+      "rules": {
+        "no-restricted-imports": "off"
+      }
+    },
+    {
+      "files": ["**/*.svelte"],
+      "rules": {
+        "no-unused-expressions": "off"
+      }
+    }
+  ]
+}

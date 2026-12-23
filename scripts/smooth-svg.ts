@@ -6,7 +6,9 @@ import { readFileSync, writeFileSync } from 'node:fs'
 
 const [input, output, angleArg] = process.argv.slice(2)
 if (!input || !output) {
-  console.error('usage: bun scripts/smooth-svg.ts <input.svg> <output.svg> [cornerAngleDeg=50]')
+  console.error(
+    'usage: bun scripts/smooth-svg.ts <input.svg> <output.svg> [cornerAngleDeg=50]',
+  )
   process.exit(1)
 }
 const cornerCos = Math.cos(((angleArg ? Number(angleArg) : 50) * Math.PI) / 180)
@@ -148,7 +150,8 @@ function smooth(sub: { pts: P[]; closed: boolean }): string {
   // Catmull-Rom tangents; zero tangent at corners/endpoints -> crisp tips,
   // and corner-to-corner segments degenerate to straight lines.
   const tangent = (k: number): P => {
-    if (isCorner[k] || (!closed && (k === 0 || k === n - 1))) return { x: 0, y: 0 }
+    if (isCorner[k] || (!closed && (k === 0 || k === n - 1)))
+      return { x: 0, y: 0 }
     const a = at(k - 1)
     const b = at(k + 1)
     return { x: (b.x - a.x) / 2, y: (b.y - a.y) / 2 }
@@ -169,6 +172,9 @@ function smooth(sub: { pts: P[]; closed: boolean }): string {
 }
 
 let svg = readFileSync(input, 'utf8')
-svg = svg.replace(/\bd="([^"]+)"/g, (_m, d: string) => `d="${parseSubpaths(d).map(smooth).join('')}"`)
+svg = svg.replace(
+  /\bd="([^"]+)"/g,
+  (_m, d: string) => `d="${parseSubpaths(d).map(smooth).join('')}"`,
+)
 writeFileSync(output, svg)
 console.log(`smoothed -> ${output}`)

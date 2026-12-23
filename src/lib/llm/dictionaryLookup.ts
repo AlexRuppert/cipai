@@ -2,21 +2,17 @@ import type { Result } from '@/../llm/system-prompts/lookup-dictionary'
 import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
 import { normalizePinyin } from '@/lib/dictionary/pinyin'
 import { invoke } from './ai'
+import { parseLookupResponse } from './parseLookupResponse'
 import { systemPrompts } from './systemPrompts'
-import type { SegmentsType } from '@/server/db/schema'
 import { getKey } from '../dictionary/dictionary'
 
 export async function lookupDictionary(
   query: string[],
 ): Promise<PhraseDto.Output.Get[]> {
   const systemPrompt = systemPrompts.lookupDictionary
-  const data = (await invoke(systemPrompt, JSON.stringify(query))) as Result[]
-  let result: Result[] = []
-  if (!Array.isArray(data)) {
-    result = [data]
-  } else {
-    result = data
-  }
+  const result = parseLookupResponse(
+    await invoke(systemPrompt, JSON.stringify(query)),
+  )
 
   return result.flatMap((el) =>
     el.entries.map((entry) => mapDictionaryToPhrase(entry)),

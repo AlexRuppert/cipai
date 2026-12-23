@@ -16,8 +16,8 @@ actual installed versions before using version-specific APIs.
 | --- | --- | --- |
 | Runtime and packages | Bun runs the backend, CLI, scripts and tests; dependencies are managed with Bun. | [package.json](../package.json), [development guide](development.md) |
 | Frontend | Svelte 5 in runes mode, TypeScript, Vite, `svelte-spa-router`; client-rendered SPA, not SvelteKit. | [main.ts](../src/main.ts), [App.svelte](../src/App.svelte), [routes.ts](../src/routes.ts) |
-| UI | Skeleton 5 Svelte components, Tailwind CSS 4, Lucide icons, Rose Pine theme. | [app.css](../src/app.css), [index.html](../index.html), [Skeleton reference](../.github/skeleton-ui-llm.txt) |
-| Server and API | Elysia on Bun, Elysia Eden typed client, TypeBox-based DTOs, Better Auth. | [server.ts](../src/server.ts), [src/server/api](../src/server/api), [src/lib/api](../src/lib/api) |
+| UI | Skeleton 5 Svelte components, Tailwind CSS 4, Lucide icons, Rose Pine theme. | [app.css](../src/app.css), [index.html](../index.html), [Skeleton index](../.github/skeleton/README.md) |
+| Server and API | Elysia on Bun, Elysia Eden typed client, TypeBox-based DTOs, Better Auth. | [app.ts](../src/server/app.ts), [src/server/api](../src/server/api), [src/lib/api](../src/lib/api) |
 | Database | Bun SQLite, Drizzle ORM and drizzle-kit; schema and relations are defined separately. | [connection.ts](../src/server/db/connection.ts), [schema.ts](../src/server/db/schema.ts), [relations.ts](../src/server/db/relations.ts) |
 | Learning and language | `ts-fsrs`, `pinyin-tone-tool`, `chinese-lexicon`, character decomposition seeds, browser speech APIs. | [src/lib/dictionary](../src/lib/dictionary), [src/lib/speech](../src/lib/speech), [src/seeding](../src/seeding) |
 | AI | OpenAI-compatible client calls DeepSeek directly from the browser. | [ai.ts](../src/lib/llm/ai.ts), [dictionaryLookup.ts](../src/lib/llm/dictionaryLookup.ts) |
@@ -58,8 +58,8 @@ the configured backend port. The production server serves the built UI.
    session state in [review.ts](../src/stores/review.ts) is in memory. Choose
    the appropriate owner and persistence deliberately.
 
-The `CustomElement` index signature currently permits arbitrary values; it is
-not a reason to introduce `any` in new props or callback signatures. Consult
+`CustomElement` accepts only real HTML attributes, so an undeclared prop fails
+the type check. Consult
 the [component-specific instructions](../.github/instructions/svelte-components.instructions.md)
 when editing components.
 
@@ -77,7 +77,7 @@ endpoint:
    records and expected constraint errors explicitly. Existing controllers use
    [idColumn](../src/server/api/schema.ts) and
    [getDbErrorCode](../src/server/db/errors.ts) where appropriate. Ensure the
-   controller is mounted through [server.ts](../src/server.ts).
+   controller is mounted through [app.ts](../src/server/app.ts).
 3. Use [stripToSchema](../src/server/api/response.ts) where a response DTO is
    required: it clones and cleans the value and throws if the result does not
    validate. Keep nested mappings and DTO requirements aligned.
@@ -99,8 +99,7 @@ the authenticated session, never from a client-supplied user ID. Scope reads,
 updates, deletes, joins and associated IDs to that user, and test cross-user
 access. Do not assume a query is correctly scoped merely because it uses the
 shared auth helper; inspect the service. Dictionary data is shared, but
-per-user facts attached to it are not: see the `hasFlashcards` defect in the
-[roadmap](roadmap.md#known-defects).
+per-user facts attached to it, such as `hasFlashcards`, are not.
 Preserve the explicitly disabled public sign-up unless requirements change.
 
 ## Database, search and seeds
@@ -116,9 +115,11 @@ Preserve the explicitly disabled public sign-up unless requirements change.
   schema and use the project's drizzle-kit commands when migration generation
   is appropriate. Never run destructive database commands or use a real user
   database for tests without explicit authorization.
-- Do not rely on `onDelete: 'cascade'`: foreign keys are currently not enabled,
-  so deletes leave orphans. See the [roadmap](roadmap.md#known-defects) before
-  adding or changing any deletion.
+- Foreign keys are enforced on every connection, except while migrations run, so
+  `onDelete: 'cascade'` works. Deleting a phrase therefore deletes every user's
+  flashcard for it: see the [roadmap](roadmap.md#known-defects) before adding any
+  phrase deletion. Test deletions with `findOrphans`, as in
+  [management.test.ts](../src/server/admin/management.test.ts).
 - Phrase definition search has a separate FTS5 virtual table, triggers and
   one-time rebuild in [fts.ts](../src/server/db/fts.ts), initialized by the
   server after migrations. A schema or definition-storage change must consider
@@ -139,10 +140,10 @@ Preserve the explicitly disabled public sign-up unless requirements change.
 Some dictionary client calls use browser Cache Storage via
 [item-cache.ts](../src/lib/api/item-cache.ts), with five-minute TTLs configured
 in [dictionary.ts](../src/lib/api/dictionary.ts). Consider stale data and
-invalidation after writes. The batch helper currently associates returned
-items with requested keys by array position: do not assume it handles
-out-of-order or missing results correctly; verify or fix that behavior if a
-change depends on it. PWA/service-worker caching is separate, configured in
+invalidation after writes. The batch helper assigns returned items to keys with a
+`matches` function, so results may arrive in any order, and one key may have
+several. Unknown keys are omitted and not cached. Bump the cache name when the
+shape of cached values changes. PWA/service-worker caching is separate, configured in
 [vite.config.ts](../vite.config.ts).
 
 ## Domain-specific integrations
@@ -159,8 +160,9 @@ change depends on it. PWA/service-worker caching is separate, configured in
   [response types](../llm/system-prompts/lookup-dictionary.ts) as raw text.
   Keep those, the JSON parsing and the mapping in
   [dictionaryLookup.ts](../src/lib/llm/dictionaryLookup.ts) consistent.
-  Treat model output as untrusted and fallible; validate it at the boundary
-  when changing this flow. The current key is stored in browser local storage
+  Model output is untrusted:
+  [parseLookupResponse.ts](../src/lib/llm/parseLookupResponse.ts) validates it at
+  the boundary, and must change together with the response types. The current key is stored in browser local storage
   and requests go to DeepSeek directly: don't log keys, commit them, or
   silently introduce another recipient for user input.
 - **Speech:** [speech-recognition.ts](../src/lib/speech/speech-recognition.ts)
@@ -169,20 +171,19 @@ change depends on it. PWA/service-worker caching is separate, configured in
   local versus remote recognition vary. Test unsupported and failure paths;
   do not assume microphone input is always processed locally.
 
-## Validation checklist
+## Validation
 
-- Start with focused Bun tests, e.g.
-  `bun test src/lib/flashcard/review.test.ts`; add tests for changed behavior
-  and edge cases, not implementation details. Current tests use `bun:test`.
-- Run `bun run check:ui` for Svelte and TypeScript checks and an appropriate
-  build (`bun run build:ui`, `bun run build:server`, or `bun run build`) for
-  the affected runtime. The full build also generates seed files.
-- For backend/database work, use a temporary isolated SQLite path and test
-  migrations, ownership and relevant data transitions. Never point destructive
-  tests at the developer's or deployed database. For UI integration, verify
-  the actual flow against a configured backend; static checks do not prove
-  authentication, browser APIs or caching work.
-- There is no lint script in the current package manifest. Follow the existing
-  formatting and [.prettierrc](../.prettierrc); do not introduce a tool solely
-  to make this checklist pass. Report checks not run and pre-existing failures
-  accurately.
+[AGENTS.md](../AGENTS.md) lists the commands and the test patterns to copy.
+
+- `bun run verify` is defined in [verify.ts](../scripts/verify.ts). Lint rules are
+  in [.oxlintrc.json](../.oxlintrc.json); add a rule there when a convention can be
+  checked, instead of only describing it.
+- [bunfig.toml](../bunfig.toml) preloads
+  [preload.ts](../src/test/preload.ts), which forces an in-memory database.
+  Importing [src/test/api.ts](../src/test/api.ts) applies the real migrations and
+  FTS setup. Test files share a process, so create your own users and phrases.
+- Set `DB_LOG=1` to print every SQL query.
+- Checks and tests do not cover rendering, browser speech, service-worker caching
+  or DeepSeek. For those, verify the actual flow and report what was not checked.
+- Run the affected build (`build:ui`, `build:server` or `build:cli`) after changing
+  dependencies or build configuration. CI runs `verify` and all three on each push.

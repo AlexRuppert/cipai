@@ -81,8 +81,10 @@
       <div class="flex flex-col gap-6 w-full">
         <p>
           You are already logged in as <span
-            class="font-medium text-primary-200">{userName}</span
+            class="font-medium text-primary-200"
           >
+            {userName}
+          </span>
         </p>
         <button
           class="btn btn-xl preset-filled-primary-50-950"

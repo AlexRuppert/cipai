@@ -1,6 +1,5 @@
 import { omit, unique } from 'radashi'
 import { PhraseDto } from './phrases.schema'
-import { PhrasesService } from './phrases.service'
 function mergeStringArrays(existing: string[] = [], incoming: string[] = []) {
   return unique(incoming.concat(existing).map((item) => item.trim())).filter(
     (value) => value.length > 0,
@@ -30,7 +29,7 @@ export function resolvePhraseConflict(
     'segments',
   ])
   return {
-    ...(trimmedIncoming ?? {}),
+    ...trimmedIncoming,
 
     definitions: mergeStringArrays(existing.definitions, incoming.definitions),
     exampleCharText,

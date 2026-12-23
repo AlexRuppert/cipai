@@ -1,34 +1,7 @@
 import { ConsoleLogWriter, DefaultLogger } from 'drizzle-orm'
 
-const loggerSettings = {
-  format: false,
-  noColors: false,
-  settings: {
-    functions: {
-      color: '##50fa7b',
-      modifiers: ['bold'],
-    },
-    keywords: {
-      color: '#EE8F9E',
-      modifiers: ['bold'],
-    },
-    operators: {
-      color: '#EE9F62',
-      modifiers: ['bold'],
-    },
-    strings: {
-      color: '#D4E1B8',
-    },
-    numbers: {
-      color: '#257CA3',
-    },
-  },
-}
-
-class DbLogger extends ConsoleLogWriter {
-  write(message: string): void {
-    //console.log(prettify(message, loggerSettings))
-  }
-}
-
-export const logger = new DefaultLogger({ writer: new DbLogger() })
+/** SQL logging is off by default; set DB_LOG=1 to print every query. */
+export const logger =
+  process.env.DB_LOG === '1'
+    ? new DefaultLogger({ writer: new ConsoleLogWriter() })
+    : false

@@ -1,0 +1,14 @@
+dist
+dev-dist
+generated
+drizzle
+llm
+public
+logs
+bun.lock
+src/assets
+.github/skeleton
+.claude
+*.md
+*.yml
+index.html

@@ -1,0 +1,4 @@
+// Runs before any test file is loaded, so before connection.ts opens a database.
+process.env.DB = ':memory:'
+process.env.BETTER_AUTH_SECRET = 'test-only-secret-test-only-secret'
+process.env.BETTER_AUTH_URL = 'http://localhost'

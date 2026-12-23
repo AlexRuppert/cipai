@@ -1,7 +1,6 @@
 import type { User } from 'better-auth'
 
-export const deriveUserHelper = (all: any & { user: User }) => {
-  return {
-    user: all.user as User,
-  }
-}
+/** Exposes the user resolved by `authMacro`, which each controller is mounted behind. */
+export const deriveUserHelper = (context: object) => ({
+  user: (context as { user: User }).user,
+})

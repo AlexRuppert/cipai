@@ -1,9 +1,4 @@
-import {
-  toToneMarks,
-  toToneNumbers,
-  stripTonesAndLowercase,
-  isNonPinyinWord,
-} from 'pinyin-tone-tool'
+import { toToneMarks, toToneNumbers, isNonPinyinWord } from 'pinyin-tone-tool'
 
 export function convertPinyinToToneNumbers(
   pinyin: string | null,

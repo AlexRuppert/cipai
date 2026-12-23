@@ -45,7 +45,6 @@
       (c) => c !== undefined,
     ) as Array<CharacterDto.Output.Get>
   }
-  //$inspect(charText)
 </script>
 
 <div class={['flex flex-wrap items-start', className]}>
@@ -56,8 +55,8 @@
         loadPopoverContent(char, pinyin ?? '')
       }}
     >
-      <Popover.Trigger class="inline-flex flex-col items-center"
-        >{#if characterBadge}
+      <Popover.Trigger class="inline-flex flex-col items-center">
+        {#if characterBadge}
           <div class="h-5 flex items-center justify-center pointer-events-none">
             {@render characterBadge(index)}
           </div>
@@ -65,8 +64,8 @@
           {char}
           {pinyin}
           viewOptions={characterViewOptions}
-        /></Popover.Trigger
-      >
+        />
+      </Popover.Trigger>
       <Portal>
         <Popover.Positioner>
           <Popover.Content

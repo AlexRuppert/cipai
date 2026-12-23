@@ -113,15 +113,19 @@
       class={[
         'w-[.8em]',
         left == '大' ? scaledown + ' translate-x-[-.2em]' : scaleup,
-      ]}>{left}</span
+      ]}
     >
+      {left}
+    </span>
     <span class="transform scale-x-80">›</span>
     <span
       class={[
         'w-[.8em] text-end',
         right == '大' ? scaledown + ' translate-x-[.1em]' : scaleup,
-      ]}>{right}</span
+      ]}
     >
+      {right}
+    </span>
   </div>
 {/snippet}
 

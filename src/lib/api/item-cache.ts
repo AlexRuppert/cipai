@@ -1,5 +1,4 @@
-// cache.ts
-const CACHE_NAME = 'api-cache-v1'
+const CACHE_NAME = 'api-cache-v2' // bump when the shape of cached values changes
 
 type Entry<T> = { v: T; exp: number }
 
@@ -24,51 +23,45 @@ async function write<T>(key: string, value: T, ttl: number) {
   await cache.put(toUrl(key), new Response(JSON.stringify(entry)))
 }
 
-/** Cache a single value. */
-export async function cached<T>(
-  key: string,
-  ttl: number,
-  fetcher: () => Promise<T>,
-): Promise<T> {
-  const hit = await read<T>(key)
-  if (hit !== undefined) return hit
-  const value = await fetcher()
-  await write(key, value, ttl)
-  return value
-}
-
 /**
- * Cache a bag of keyed values. Only fetches the missing keys.
- * `fetcher` receives the missing keys and returns a map of key -> value.
+ * Look up many keys at once and return all matching items as a flat list.
+ * Only keys missing from the cache are fetched.
+ *
+ * The server may answer in any order, omit unknown keys, or return several items
+ * for one key, so items are assigned with `matches`, never by position.
+ * Keys without a match are not cached: the entry may be created at any time.
  */
-// cache.ts
-export async function cachedBatch<K extends string, V>(
+export async function cachedBatch<V>(
   prefix: string,
   ttl: number,
-  keys: K[],
-  fetcher: (missing: K[]) => Promise<V[]>,
-): Promise<Record<K, V>> {
-  const unique = [...new Set(keys)]
-  const result = {} as Record<K, V>
-  const missing: K[] = []
+  keys: string[],
+  fetcher: (missing: string[]) => Promise<V[]>,
+  matches: (item: V, key: string) => boolean,
+): Promise<V[]> {
+  const uniqueKeys = [...new Set(keys)]
+  const itemsByKey = new Map<string, V[]>()
 
   await Promise.all(
-    unique.map(async (k) => {
-      const v = await read<V>(`${prefix}/${k}`)
-      if (v === undefined) missing.push(k)
-      else result[k] = v
+    uniqueKeys.map(async (key) => {
+      const items = await read<V[]>(`${prefix}/${key}`)
+      if (items !== undefined) itemsByKey.set(key, items)
     }),
   )
 
+  const missing = uniqueKeys.filter((key) => !itemsByKey.has(key))
   if (missing.length > 0) {
     const fetched = await fetcher(missing)
     await Promise.all(
-      fetched.map((v, i) => write(`${prefix}/${missing[i]}`, v, ttl)),
+      missing.map(async (key) => {
+        const items = fetched.filter((item) => matches(item, key))
+        if (items.length === 0) return
+        itemsByKey.set(key, items)
+        await write(`${prefix}/${key}`, items, ttl)
+      }),
     )
-    missing.forEach((k, i) => (result[k] = fetched[i]))
   }
 
-  return result
+  return uniqueKeys.flatMap((key) => itemsByKey.get(key) ?? [])
 }
 
 export async function clearCache() {

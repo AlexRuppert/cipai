@@ -16,8 +16,7 @@ const speechRecognitionInstance =
 // undefined = not yet created, null = unsupported
 let recognitionInstance: SpeechRecognition | null | undefined
 let currentOnResult:
-  | ((result: { transcript: string; confidence: number }) => void)
-  | null = null
+  ((result: { transcript: string; confidence: number }) => void) | null = null
 let currentOnEnd: (() => void) | null = null
 let currentOnExclusiveStop: ((id: string) => void) | null = null
 let currentOnAudioStart: (() => void) | null = null
@@ -37,7 +36,7 @@ export interface RecognitionAttemptResult {
   isFullMatch: boolean
   matches: PinyinMatch[]
 }
-//console.log(await LocalDictionaryApi.getCharactersPinyin(['与']))
+
 export async function recognitionAttempt(
   targetPinyin: string,
   result: { transcript: string; confidence: number },

@@ -400,6 +400,8 @@
   <span
     bind:this={overflowMeasureElement}
     class="chip preset-tonal invisible absolute whitespace-nowrap"
-    aria-hidden="true">+{displayedTags.length}</span
+    aria-hidden="true"
   >
+    +{displayedTags.length}
+  </span>
 </div>

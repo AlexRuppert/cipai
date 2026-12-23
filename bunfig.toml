@@ -1,0 +1,3 @@
+[test]
+# Forces an in-memory database for every test, whatever .env says.
+preload = ["./src/test/preload.ts"]

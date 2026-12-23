@@ -1,10 +1,5 @@
-import { getFileSink, getStreamFileSink } from '@logtape/file'
-import {
-  configure,
-  getJsonLinesFormatter,
-  getLogger,
-  getTextFormatter,
-} from '@logtape/logtape'
+import { getStreamFileSink } from '@logtape/file'
+import { configure, getLogger, getTextFormatter } from '@logtape/logtape'
 
 export async function configureLogging(): Promise<void> {
   await configure({

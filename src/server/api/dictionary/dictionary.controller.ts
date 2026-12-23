@@ -63,7 +63,7 @@ export const dictionaryController = new Elysia({ prefix: '/dictionary' })
   )
   .post(
     '/phrases',
-    async ({ body, user }) => {
+    async ({ body }) => {
       const result = await PhrasesService.addPhrases(body.phrases)
 
       return stripToSchema(
@@ -79,10 +79,10 @@ export const dictionaryController = new Elysia({ prefix: '/dictionary' })
   )
   .get(
     '/search',
-    async ({ query }) =>
+    async ({ query, user }) =>
       stripToSchema(
         t.Array(PhraseDto.output.get),
-        await PhrasesService.searchPhrases(query.q),
+        await PhrasesService.searchPhrases(query.q, user.id),
       ),
     {
       query: t.Object({

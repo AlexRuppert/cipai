@@ -1,6 +1,6 @@
-import type { App } from '@/server'
+import type { App } from '@/server/app'
 import { treaty } from '@elysia/eden'
-import { cached, cachedBatch } from './item-cache'
+import { cachedBatch } from './item-cache'
 const client = treaty<App>(window.location.origin)
 
 const TTL = {
@@ -15,22 +15,22 @@ import { errorHandler } from './error-handler'
 import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
 
 export class LocalDictionaryApi {
-  static async getCharacters(query: string[]) {
-    const map = await cachedBatch(
+  static async getCharacters(chars: string[]) {
+    return cachedBatch(
       'dict/characters',
       TTL.characters,
-      query,
+      chars,
       async (missing) => {
         const { data, error } = await client.api.dictionary.characters.get({
           query: { q: missing },
         })
         return errorHandler([], data, error) ?? []
       },
+      (item, key) => item.char === key,
     )
-    return query.map((k) => map[k])
   }
   static async getCharactersPinyin(chars: string[]) {
-    const map = await cachedBatch(
+    return cachedBatch(
       'dict/charactersPinyin',
       TTL.charactersPinyin,
       chars,
@@ -41,8 +41,8 @@ export class LocalDictionaryApi {
           })
         return errorHandler([], data, error) ?? []
       },
+      (item, key) => item.char === key,
     )
-    return chars.map((k) => map[k])
   }
   static async search(query: string) {
     const { data, error } = await client.api.dictionary.search.get({
@@ -53,7 +53,7 @@ export class LocalDictionaryApi {
     return errorHandler<PhraseDto.Output.Get[]>([], data, error)
   }
   static async getPhrases(keys: string[]) {
-    const map = await cachedBatch(
+    return cachedBatch(
       'dict/phrases',
       TTL.phrases,
       keys,
@@ -63,8 +63,8 @@ export class LocalDictionaryApi {
         })
         return errorHandler([], data, error) ?? []
       },
+      (item, key) => item.key === key,
     )
-    return keys.map((k) => map[k])
   }
   static async addPhrases(phrases: PhraseDto.Input.Post[]) {
     const { data, error } = await client.api.dictionary.phrases.post({
@@ -73,7 +73,7 @@ export class LocalDictionaryApi {
     return errorHandler<{ id: number; key: string }[]>([], data, error)
   }
   static async phrasesIdsByKeys(keys: string[]) {
-    const map = await cachedBatch(
+    return cachedBatch(
       'dict/phrases/ids',
       TTL.phrasesIds,
       keys,
@@ -83,7 +83,7 @@ export class LocalDictionaryApi {
         })
         return errorHandler([], data, error) ?? []
       },
+      (item, key) => item.key === key,
     )
-    return keys.map((k) => map[k])
   }
 }

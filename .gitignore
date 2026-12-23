@@ -25,6 +25,7 @@ dist-ssr
 *.temp.*
 /data
 .env*
+!.env.example
 sql
 sqlite/*.sqlite*
 generated

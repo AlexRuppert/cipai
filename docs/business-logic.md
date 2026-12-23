@@ -27,7 +27,9 @@ automatically downloaded at search time.
 
 AI search is a separate mode, not a fallback for dictionary search. It sends
 the query from the browser to DeepSeek and maps the generated response into
-dictionary-shaped entries. AI output can be inaccurate. An AI entry is saved
+dictionary-shaped entries. Entries without usable Hanzi, pinyin or definitions
+are dropped, and an unusable response shows an error. AI output can be
+inaccurate. An AI entry is saved
 to the shared dictionary when it is added to a library if its key does not
 already exist. Saved AI entries keep the source `LLM`, but the interface does
 not mark them.
@@ -43,8 +45,9 @@ associations. Flashcards cannot be removed through the app.
 Each library card shows its directions and due dates grouped by skill: Read
 (from Hanzi), Speak (from meaning) and Listen (from pinyin).
 
-Search results do not show whether a phrase is already in the library; adding
-it again reuses the existing flashcard.
+Dictionary search highlights phrases that are already in the user's library and
+hides their Add button. AI results do not show this; adding such a phrase again
+reuses the existing flashcard.
 
 The library offers a text search and an upcoming/scheduled view. The
 scheduled view requests cards with an active direction due within seven days.
@@ -70,9 +73,9 @@ to the backend, recorded in the review-log table, or used to update FSRS
 state. Thus the interface does not yet deliver persistent spaced repetition.
 Review sessions are held in memory.
 
-The scheduled query limits due direction rows before deduplicating cards and
-filtering them by user, so it can return fewer cards than requested,
-especially with multiple users or directions per card. The review screen
+The scheduled query limits the user's due direction rows before deduplicating
+cards, so it can return fewer cards than requested when several directions of a
+card are due. The review screen
 selects the first active direction rather than necessarily the due direction.
 
 ## Settings and speech

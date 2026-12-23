@@ -24,7 +24,7 @@
 
   type ViewMode = keyof typeof routes
   let activeView = $state<ViewMode>('/search')
-  function onRouteLoaded(detail: any) {
+  function onRouteLoaded(detail: { route: string | RegExp }) {
     activeView = detail.route as ViewMode
   }
 </script>

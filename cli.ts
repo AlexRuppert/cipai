@@ -2,13 +2,14 @@
 
 import { Command } from 'commander'
 
-import { auth } from './src/auth'
 import { CharactersService } from './src/server/api/dictionary/characters/characters.service'
 import { PhrasesService } from './src/server/api/dictionary/phrases/phrases.service'
 import { FlashcardsService } from './src/server/api/flashcards/flashcards.service'
-import { setupAccount } from './src/server/admin/management'
+import { removeAccount, setupAccount } from './src/server/admin/management'
 import { runMigrations } from './src/server/db/migration'
 import db from '@/server/db/connection'
+import { flashcardsTable } from '@/server/db/schema'
+import { findOrphans } from '@/server/db/orphans'
 
 const program = new Command()
 
@@ -38,7 +39,13 @@ async function seedPhrases(update = false) {
   console.log(`Seeded dictionary: ${phrases.length} phrases.`)
 }
 
-async function clearDictionary() {
+async function clearDictionary(force = false) {
+  const flashcards = await db.$count(flashcardsTable)
+  if (flashcards > 0 && !force) {
+    throw new Error(
+      `This would also delete all ${flashcards} flashcards of every user. Use --force to do it anyway.`,
+    )
+  }
   console.log('Clearing dictionary...')
 
   await Promise.all([
@@ -64,11 +71,19 @@ async function addUser(username: string, password: string) {
 }
 
 async function removeUser(id: string) {
-  const usersApi = auth.api as any
-  const deleteUserFn = usersApi?.deleteUser
-
-  await deleteUserFn({ userId: id })
+  if (!(await removeAccount(id))) throw new Error(`No user with id ${id}.`)
   console.log(`User removed: ${id}`)
+}
+
+/** Read-only: reports rows whose parent row no longer exists. */
+function checkDatabase() {
+  const violations = findOrphans()
+  if (violations.length === 0) {
+    console.log('No orphaned rows found.')
+    return
+  }
+  console.table(violations)
+  process.exitCode = 1
 }
 
 async function fixFlashcards() {
@@ -109,8 +124,9 @@ const clearCommand = program.command('clear')
 clearCommand
   .command('dictionary')
   .description('Clear the character and phrase dictionary')
-  .action(async () => {
-    await clearDictionary()
+  .option('-f, --force', 'Also delete all flashcards of all users')
+  .action(async (options) => {
+    await clearDictionary(options.force)
   })
 
 const usersCommand = program.command('users')
@@ -133,7 +149,7 @@ usersAddCommand.action(async (options) => {
 
 const usersRemoveCommand = usersCommand
   .command('remove')
-  .description('Remove a user by id')
+  .description('Remove a user by id, with their flashcards and tags')
   .requiredOption('-i, --id <id>', 'Id of the user to remove')
 
 usersRemoveCommand.action(async (options) => {
@@ -147,6 +163,12 @@ flashcardsCommand
   .action(async () => {
     await fixFlashcards()
   })
+
+program
+  .command('db')
+  .command('check')
+  .description('Report orphaned rows (read-only)')
+  .action(checkDatabase)
 
 program
   .command('migrate')

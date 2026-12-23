@@ -117,23 +117,6 @@
     {/if}
   </div>
 
-  <!--
-  {#if currentItem}
-    <div
-      class="grid grid-cols-3 gap-2 p-2 py-4 border-t border-surface-300-700"
-    >
-      {#each ratingOptions as option (option.rating)}
-        <button
-          type="button"
-          class={['btn flex flex-col gap-1 py-3 ring-1', option.class]}
-          onclick={() => handleRate(option.rating)}
-        >
-          <option.icon class="size-5" />
-          <span class="text-sm">{option.label}</span>
-        </button>
-      {/each}
-    </div>
-  {/if}-->
   {#if currentItem}
     <ReviewControl
       class=" "

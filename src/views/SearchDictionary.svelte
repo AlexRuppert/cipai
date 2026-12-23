@@ -1,5 +1,6 @@
 <script lang="ts">
   import Spinner from '@/components/Spinner.svelte'
+  import { toaster } from '@/components/Toaster.svelte'
 
   import { decodeQueryParams, pushWithQueryParams } from '@/lib/query-params'
   import type { CustomElement } from '@/lib/svelte.svelte'
@@ -30,8 +31,16 @@
     isSearching = true
     clearSearchResults()
     pushWithQueryParams('/search', { q: query })
-    searchResults = await search(query, searchMode)
-    isSearching = false
+    try {
+      searchResults = await search(query, searchMode)
+    } catch (error) {
+      toaster.error({
+        title: 'Search failed',
+        description: error instanceof Error ? error.message : 'Unknown error',
+      })
+    } finally {
+      isSearching = false
+    }
   }
   const throttledSearch = throttle(
     { interval: 300, trailing: true },
@@ -67,8 +76,6 @@
       performSearch(searchQuery)
     }
   })
-  //searchQuery = '没'
-  //performSearch()
 </script>
 
 <div
@@ -85,8 +92,7 @@
     <div class="flex flex-col sm:flex-row gap-2">
       <SegmentedControl
         defaultValue={SearchModeArray[0]}
-        onValueChange={({ value }) =>
-          (searchMode = value as unknown as SearchMode)}
+        onValueChange={({ value }) => (searchMode = value as SearchMode)}
         class={['w-50 place-self-center sm:w-auto']}
       >
         <SegmentedControl.Control class="p-1">
@@ -143,7 +149,5 @@
         </div>
       {/snippet}
     </SvelteVirtualList>
-
-    <!-- Display search results here -->
   </div>
 </div>

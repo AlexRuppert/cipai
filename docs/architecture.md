@@ -7,8 +7,10 @@ Cipai is a client-rendered Svelte 5 / TypeScript SPA built with Vite,
 The [route table](../src/routes.ts) maps search, library, review, tags,
 settings and login views. The Vite configuration also enables PWA support.
 
-The Bun server ([entry point](../src/server.ts)) serves the built UI and
-mounts Better Auth and Elysia API controllers under `/api`. During development,
+The Bun server ([entry point](../src/server.ts)) checks the configuration, runs
+migrations and opens the port. The HTTP app itself, defined in
+[app.ts](../src/server/app.ts), serves the built UI and mounts Better Auth and
+Elysia API controllers under `/api`; tests use it without opening a port. During development,
 Vite proxies `/api` to the backend port. Frontend API clients use Elysia Eden
 types derived from the server and call the current origin; some dictionary
 lookups use browser Cache Storage with a time-to-live.

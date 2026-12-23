@@ -14,7 +14,7 @@ update [business logic](business-logic.md) in the same change.
 | A session has due prompts, then optionally the next one to two days. | It loads everything due within seven days, with no separate continue step. | [Review.svelte](../src/views/Review.svelte) |
 | The due prompt is the one reviewed. | The first active direction is used, whether or not it is due. Each card appears once, even if several skills are due. | [Review.svelte](../src/views/Review.svelte) |
 | A session can be limited to chosen tags. | There is no such option. | [Review.svelte](../src/views/Review.svelte) |
-| A user gets all of their own due prompts. | The query limits rows across all users before filtering by user, so other users' cards can crowd out one's own. | [flashcards.service.ts](../src/server/api/flashcards/flashcards.service.ts) (`getScheduled`) |
+| A session includes every due prompt. | The query limits due directions, not cards, and the review screen uses the default limit of 20. A card has up to five due directions, so as few as four cards may load. | [flashcards.service.ts](../src/server/api/flashcards/flashcards.service.ts) (`getScheduled`) |
 
 ## Library and dictionary
 
@@ -31,51 +31,27 @@ update [business logic](business-logic.md) in the same change.
 
 ## Known defects
 
-### Library status is missing from search
+### Deleting a phrase removes it from every library
 
-Search results are meant to highlight phrases already in the library and hide
-their Add button. This never happens: `mapDbToDtoPhrase` returns before setting
-`hasFlashcards` when segments are loaded, and search always loads them. A fix
-must also limit the flashcards loaded by `searchPhrases` to the current user;
-otherwise one user's card would hide the Add button for everyone. See
-[phrases.service.ts](../src/server/api/dictionary/phrases/phrases.service.ts).
+Foreign keys are enforced, so deletions leave no orphans. However, deleting a
+phrase also deletes every user's flashcard for it and leaves longer phrases with
+a missing part. Phrases in use must be retired instead. The app offers no phrase
+deletion yet; `clear dictionary` is affected and requires `--force` when
+flashcards exist.
 
-### Deletion leaves orphaned data
+### Correcting a phrase cannot remove a definition
 
-The schema declares cascading deletes, but SQLite only applies them when
-foreign keys are enabled, and [connection.ts](../src/server/db/connection.ts)
-does not enable them. In a test on an empty in-memory database, deleting a
-phrase left its flashcard, schedule, review log, tag assignment and segment
-link behind. Deleting a user left their flashcards and tags. The phrase search
-index was cleaned up correctly, because it uses triggers.
-
-This affects `clear dictionary` and any future card, entry or user deletion.
-A fix needs to:
-
-- enable foreign keys on every connection, but only after migrations have run,
-  because a migration that rebuilds a table could otherwise trigger cascades;
-- find and clean up orphans already in existing databases, after a backup
-  (`PRAGMA foreign_key_check` lists them);
-- retire phrases that are in use instead of deleting them: with foreign keys
-  enabled, deleting one would remove every user's flashcard for it and leave
-  longer phrases with a missing part;
-- make `clear dictionary` follow the same rule;
-- test each kind of deletion for leftovers.
-
-### Updating a phrase loses its segments
-
-`PhrasesService.updatePhrase` deletes the segment links, but never executes the
-insert that should replace them. It also merges definitions, so a wrong one
+`PhrasesService.updatePhrase` merges old and new definitions, so a wrong one
 cannot be removed. Nothing calls this method today, but correcting entries
 would. See
-[phrases.service.ts](../src/server/api/dictionary/phrases/phrases.service.ts)
-and [phrasesConflict.ts](../src/server/api/dictionary/phrases/phrasesConflict.ts).
+[phrasesConflict.ts](../src/server/api/dictionary/phrases/phrasesConflict.ts).
 
 ## Next session
 
 Status on 2026-12-23: the concepts for audience, reviews, library control and
-shared entries are agreed and recorded in [concepts](concepts.md). No code has
-been changed yet.
+shared entries are agreed and recorded in [concepts](concepts.md). The checks and
+API tests needed to implement them safely exist (`bun run verify`), and foreign
+keys are enforced.
 
 ### 1. Choose where to continue
 
@@ -86,15 +62,13 @@ topics.
 
 Card removal, entry deletion and corrections all depend on this:
 
-1. Enable foreign keys after migrations, and clean up existing orphans after a
-   backup.
-2. Store whether an entry is retired and whether it was corrected. Make search,
+1. Store whether an entry is retired and whether it was corrected. Make search,
    adding and seeding respect both.
-3. Fix `updatePhrase` so it keeps segments and can remove a definition.
-4. Add tests for deleting entries (in use and not in use), flashcards, tags and
-   users, checking for leftovers each time.
+2. Let `updatePhrase` remove a definition.
+3. Add tests for deleting entries (in use and not in use), flashcards and tags,
+   checking for leftovers each time.
 
-Until step 2 is done, avoid `seed phrases --update`: it overwrites AI entries.
+Until step 1 is done, avoid `seed phrases --update`: it overwrites AI entries.
 The proposed step after this is saving review ratings.
 
 ### 3. Concept topics still to discuss

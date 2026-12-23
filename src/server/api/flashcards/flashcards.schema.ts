@@ -1,10 +1,4 @@
-import { paginationQuery } from '@/server/api/schema'
-import {
-  flashcardsTable,
-  flashcardsToTagsTable,
-  phrasesTable,
-  tagsTable,
-} from '@/server/db/schema'
+import { flashcardsTable, flashcardsToTagsTable } from '@/server/db/schema'
 import {
   createInsertSchema,
   createSelectSchema,
@@ -14,7 +8,6 @@ import { t, type Static } from 'elysia'
 import { PhraseDto } from '../dictionary/phrases/phrases.schema'
 import { TagDto } from '../tags/tags.schema'
 import { FlashcardDirectionsDto } from '../fsrs/fsrs.schema'
-import type { Debug } from '@/server/db/query-types'
 
 const flashcardRow = {
   create: createInsertSchema(flashcardsTable),

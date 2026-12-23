@@ -15,10 +15,7 @@
     User,
   } from '@lucide/svelte'
   import type { Snippet } from 'svelte'
-  import CopyButton, {
-    type CopyMenuOption,
-    type CopyMenuSelectionContext,
-  } from './CopyButton.svelte'
+  import CopyButton from './CopyButton.svelte'
   import ReadButton from './ReadButton.svelte'
   import TextDisplay from './TextDisplay.svelte'
 
@@ -132,13 +129,16 @@
 )}
   <p class={['px-2 py-4 flex flex-wrap gap-1 grow leading-4', className]}>
     {#each definitions as definition, index}
-      <span class="max-w-[calc(100%-2em)]">{definition}</span
-      >{#if index < definitions.length - 1}<span
+      <span class="max-w-[calc(100%-2em)]">
+        {definition}
+      </span>{#if index < definitions.length - 1}<span
           class={[
             'text-orange-300 font-thin mx-1 pt-px',
             index == definitions.length - 1 && 'hidden',
-          ]}>/</span
-        >{/if}
+          ]}
+        >
+          /
+        </span>{/if}
     {/each}
   </p>
 {/snippet}
@@ -190,17 +190,11 @@
   </div>
 {/snippet}
 
-{#snippet exampleElement(
-  example: {
-    charText: string
-    pinyinText: string
-    translation: string
-  },
-  copyMenuOptions: CopyMenuOption[] = [],
-  onCopyMenuSelect?: (
-    context: CopyMenuSelectionContext,
-  ) => void | Promise<void>,
-)}
+{#snippet exampleElement(example: {
+  charText: string
+  pinyinText: string
+  translation: string
+})}
   <details class="disclosure">
     <summary
       class="rounded-none! flex text-xl! cursor-pointer disclosure-summary"
@@ -224,8 +218,6 @@
           <CopyButton
             charText={example.charText}
             pinyinText={example.pinyinText}
-            options={copyMenuOptions}
-            onOptionSelect={onCopyMenuSelect}
           ></CopyButton>
           <ReadButton
             charText={example.charText}

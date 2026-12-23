@@ -18,7 +18,6 @@ export async function search(searchQuery: string, searchMode: SearchMode) {
       )
     }
 
-    //console.log(lookupResults)
     searchResults = lookupResults as PhraseDto.Output.Get[]
   } else if (searchMode === 'dict') {
     // Dictionary search mode

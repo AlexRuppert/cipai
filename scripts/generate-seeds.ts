@@ -5,7 +5,6 @@ import { unique } from 'radashi'
 import {
   createCharacter,
   createPhrase,
-  mergeCharacterEntries,
   mergePhraseEntries,
 } from '../src/seeding/seed-transform'
 
@@ -114,13 +113,19 @@ function buildComponentSeed(
 }
 
 function insertAllSubComponents(components: CharacterComponentSeed[]) {
+  const positionByChar = new Map(
+    components.map((component, index) => [component.char, index]),
+  )
+
   function getSubComponents(chars: string[]): string[] {
     if (chars.length === 0) return []
 
     const subComponents = unique(
-      components
-        .filter((component) => chars.includes(component.char))
-        .flatMap((component) => component.decomposition)
+      chars
+        .map((char) => positionByChar.get(char))
+        .filter((position) => position !== undefined)
+        .sort((a, b) => a - b)
+        .flatMap((position) => components[position].decomposition)
         .filter((component) => !chars.includes(component)),
     )
 

@@ -6,6 +6,8 @@ import { relations } from './relations'
 
 const sqlite = new Database(config.dbCredentials.url, { create: true })
 sqlite.run('PRAGMA journal_mode = WAL;')
+// Off by default in SQLite, and needed for the schema's cascading deletes.
+sqlite.run('PRAGMA foreign_keys = ON;')
 sqlite.fileControl(constants.SQLITE_FCNTL_PERSIST_WAL, 0)
 
 export const db = drizzle({ client: sqlite, logger, relations })

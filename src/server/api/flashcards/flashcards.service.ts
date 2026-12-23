@@ -11,7 +11,6 @@ import { TagsService } from '../tags/tags.service'
 import { normalizeQueryStringArray } from '../collection'
 import type { FlashcardDto } from './flashcards.schema'
 import { eq, isNull } from 'drizzle-orm/sqlite-core/expressions'
-import { omit } from 'radashi'
 
 type FlashcardQueryResult = DbQueryResultRelations<
   FlashcardDto.Row.Select,
@@ -54,7 +53,7 @@ export abstract class FlashcardsService {
     }
 
     if (hasPhraseQuery) {
-      let phrases = await PhrasesService.searchPhrases(phraseQuery!)
+      let phrases = await PhrasesService.searchPhrases(phraseQuery!, userId)
       let phraseIds = phrases.map((phrase) => phrase.id)
       whereClause.phraseId = { in: phraseIds }
     }
@@ -63,8 +62,6 @@ export abstract class FlashcardsService {
       let tags = await TagsService.getByNames(tagQuery, userId)
       tagIds = tags.map((tag) => tag.id)
     }
-
-    //TODO
 
     const flashcardRows = await db.query.flashcardsTable.findMany({
       where: whereClause,
@@ -235,6 +232,8 @@ export abstract class FlashcardsService {
         due: {
           lte: maxDueAt,
         },
+        // must be filtered here: `limit` applies to the rows of this query
+        flashcardsTable: { userId },
       },
       columns: {
         flashcardId: true,
@@ -289,49 +288,4 @@ export abstract class FlashcardsService {
 
     return FlashcardsService.mapDbToDtoFlashcard(sortedFlashcards)
   }
-
-  /*
-  static async update(
-    id: number,
-    payload: FlashcardPutInput,
-    userId: string,
-  ): _FlashcardGet {
-    const flashcard = await db.query.flashcards.findFirst({
-      where: {
-        id,
-        userId,
-      },
-    })
-    if (!flashcard) return undefined
-
-    await db
-      .delete(flashcardsToTags)
-      .where(eq(flashcardsToTags.flashcardId, id))
-    await FlashcardsService.attachTags(id, payload.tagNames)
-
-    await db
-      .update(flashcards)
-      .set({
-        updatedAt: new Date(),
-      })
-      .where(and(eq(flashcards.id, id), eq(flashcards.userId, userId)))
-
-    return FlashcardsService.get(id, userId)
-  }
-
-  static async delete(id: number, userId: string): Promise<boolean> {
-    const flashcard = await db.query.flashcards.findFirst({
-      where: {
-        id,
-        userId,
-      },
-    })
-    if (!flashcard) return false
-
-    await db
-      .delete(flashcards)
-      .where(and(eq(flashcards.id, id), eq(flashcards.userId, userId)))
-
-    return true
-  }*/
 }

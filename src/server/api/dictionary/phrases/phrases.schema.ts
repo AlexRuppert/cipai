@@ -8,7 +8,7 @@ import {
   createSelectSchema,
   createUpdateSchema,
 } from 'drizzle-typebox'
-import { t, type Static, type TSchema } from 'elysia'
+import { t, type Static } from 'elysia'
 
 const phraseRemovedProperties = [
   'definitions',
@@ -28,20 +28,6 @@ const phraseRedefinedProperties = t.Object({
   ),
 })
 
-function redefinePropsOptional<
-  Base extends TSchema,
-  RemovedProperties extends readonly (keyof Base)[],
-  RedefinedProperties extends TSchema,
->(
-  base: Base,
-  removedProperties: RemovedProperties,
-  redefinedProperties: RedefinedProperties,
-) {
-  return t.Intersect([
-    t.Omit(base, removedProperties),
-    t.Partial(redefinedProperties),
-  ])
-}
 const phraseRowCreate = createInsertSchema(phrasesTable)
 const phraseRowUpdate = createUpdateSchema(phrasesTable)
 

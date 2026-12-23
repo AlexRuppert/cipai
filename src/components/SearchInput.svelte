@@ -46,8 +46,10 @@
     class="btn btn-icon size-10 preset-tonal shrink-0"
     onclick={() => {
       onSubmit(searchQuery)
-    }}><Search></Search></button
+    }}
   >
+    <Search></Search>
+  </button>
 </div>
 
 <style>

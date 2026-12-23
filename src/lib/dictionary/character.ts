@@ -1,10 +1,3 @@
-interface CharacterComponent {
-  type: 'meaning' | 'sound' | 'iconic' | 'simplified' | 'deleted' | 'unknown' // likely only these six
-  char: string
-  notes: string
-  definition: string
-  pinyin: string
-}
 export interface CharacterViewOptions {
   showPinyin?: boolean
   showToneMarks?: boolean

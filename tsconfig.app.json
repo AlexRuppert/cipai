@@ -5,7 +5,7 @@
     "target": "es2025",
     "module": "esnext",
     "lib": ["dom", "es2025"],
-    "types": ["svelte", "vite/client"],
+    "types": ["svelte", "vite/client", "dom-speech-recognition"],
     "allowArbitraryExtensions": true,
     "emitDeclarationOnly": true,
     /**
@@ -27,7 +27,6 @@
     "src/**/*.ts",
     "src/**/*.js",
     "src/**/*.svelte",
-    "helper.ts",
     "*.ts",
     "scripts/*.ts",
     "llm/**/*.ts"

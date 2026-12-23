@@ -7,7 +7,6 @@ import { TagDto } from './tags.schema'
 import { omit, unique } from 'radashi'
 import { mapProp } from '../collection'
 import type { FindManyWhere } from '@/server/db/query-types'
-import type { Static } from 'elysia'
 
 export abstract class TagsService {
   static mapDbToDtoTag(tagRow: TagDto.Row.Select): TagDto.Output.Get {

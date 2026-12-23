@@ -34,7 +34,6 @@
         })
       : undefined,
   )
-  //$inspect(character)
   //console.log(await componentTree)
 </script>
 

@@ -1,4 +1,4 @@
-import type { App } from '@/server'
+import type { App } from '@/server/app'
 import type { TagDto } from '@/server/api/tags/tags.schema'
 import { treaty } from '@elysia/eden'
 import { errorHandler } from './error-handler'

@@ -18,9 +18,8 @@ the [local setup guide](docs/development.md) to configure the database, create
 an account, seed the dictionary, and run the frontend and backend.
 
 ```sh
-bun run check:ui    # Svelte and TypeScript checks
-bun run test:server # Bun tests
-bun run build       # UI, server, dictionary seed files, and CLI
+bun run verify # types, lint, formatting, migrations and tests
+bun run build  # UI, server, dictionary seed files, and CLI
 ```
 
 ## Documentation

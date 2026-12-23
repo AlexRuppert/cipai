@@ -1,4 +1,4 @@
-import type { App } from '@/server'
+import type { App } from '@/server/app'
 import { treaty } from '@elysia/eden'
 
 const client = treaty<App>(window.location.origin)

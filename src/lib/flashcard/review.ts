@@ -1,5 +1,5 @@
 import type { CardDirection, FsrsRating } from '@/server/db/schema'
-import { match, P } from 'ts-pattern'
+import { match } from 'ts-pattern'
 
 export interface SubmittedRating {
   direction: CardDirection
@@ -30,21 +30,6 @@ export function advanceReviewIndex(
 export function getCompatibleDirections(
   direction: CardDirection,
 ): CardDirection[] {
-  /*switch (direction) {
-    case 'hanzi_to_meaning':
-      return ['hanzi_to_pinyin', 'hanzi_to_meaning']
-    case 'hanzi_to_pinyin':
-      return ['hanzi_to_pinyin', 'hanzi_to_meaning']
-    case 'meaning_to_hanzi':
-      return ['meaning_to_pinyin', 'meaning_to_hanzi']
-    case 'meaning_to_pinyin':
-      return ['meaning_to_pinyin', 'meaning_to_hanzi']
-    case 'pinyin_to_meaning':
-      return ['pinyin_to_meaning']
-    default:
-      break
-  }*/
-
   const compatibles: CardDirection[] = match<CardDirection, CardDirection[]>(
     direction,
   )

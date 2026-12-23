@@ -16,13 +16,6 @@
     }) => void | Promise<void>
   }
 
-  export interface CopyMenuSelectionContext {
-    value: string
-    option: CopyMenuOption
-    charText: string
-    pinyinText: string
-  }
-
   interface Props extends CustomElement {
     charText: string
     pinyinText: string
@@ -78,9 +71,9 @@
 </script>
 
 <Menu onSelect={({ value }) => handleSelect(value)}>
-  <Menu.Trigger class={['btn p-2', className]}
-    ><Copy class="size-4" /></Menu.Trigger
-  >
+  <Menu.Trigger class={['btn p-2', className]}>
+    <Copy class="size-4" />
+  </Menu.Trigger>
   <Portal>
     <Menu.Positioner>
       <Menu.Content>

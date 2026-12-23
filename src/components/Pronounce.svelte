@@ -26,7 +26,6 @@
     confidence: number
   }) {
     const attempt = await recognitionAttempt(pinyinText, result)
-    console.log(attempt)
     if (!attempt.isFullMatch) {
       isShaking = true
     } else {

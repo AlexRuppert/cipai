@@ -1,0 +1,6 @@
+# LF everywhere, so formatting checks and diffs agree on Windows and Linux.
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.ogg binary
+*.woff2 binary

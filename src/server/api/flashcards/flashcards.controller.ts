@@ -1,9 +1,6 @@
-import { auth } from '@/auth'
 import { deriveUserHelper } from '@/server/api/context'
 import { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
 import { idColumn } from '@/server/api/schema'
-import { getDbErrorCode } from '@/server/db/errors'
-import type { User } from 'better-auth'
 import Elysia, { NotFoundError, t } from 'elysia'
 import { FlashcardsService } from './flashcards.service'
 import { stripToSchema } from '../response'
@@ -12,7 +9,7 @@ export const flashcardsController = new Elysia({ prefix: '/flashcards' })
   .derive(deriveUserHelper)
   .get(
     '',
-    async ({ query, user, status }) => {
+    async ({ query, user }) => {
       const flashcards = await FlashcardsService.all(query, user.id)
       return stripToSchema(t.Array(FlashcardDto.output.get), flashcards)
     },
@@ -50,7 +47,7 @@ export const flashcardsController = new Elysia({ prefix: '/flashcards' })
   )
   .post(
     '',
-    async ({ body, user, status }) => {
+    async ({ body, user }) => {
       const flashcard = await FlashcardsService.create(body, user.id)
       if (!flashcard) throw new NotFoundError()
       return stripToSchema(FlashcardDto.output.get, flashcard)
@@ -91,26 +88,3 @@ export const flashcardsController = new Elysia({ prefix: '/flashcards' })
       body: FlashcardDto.input.tags,
     },
   )
-/* .put(
-    ':id',
-    async ({ params, body, user, status }) => {
-      const flashcard = await FlashcardsService.update(params.id, body, user.id)
-      if (!flashcard) throw new NotFoundError()
-      return flashcard
-    },
-    {
-      params: idColumn,
-      body: FlashcardDto.input.put,
-    },
-  )
-  .delete(
-    ':id',
-    async ({ params, user, status }) => {
-      const deleted = await FlashcardsService.delete(params.id, user.id)
-      if (!deleted) throw new NotFoundError()
-      return status(204)
-    },
-    {
-      params: idColumn,
-    },
-  )*/

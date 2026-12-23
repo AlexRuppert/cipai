@@ -218,7 +218,6 @@ export abstract class CharactersService {
         pinyin: true,
       },
     })
-    console.log('getCharactersPinyin results:', results)
     return results
   }
   static async clearCharacters() {

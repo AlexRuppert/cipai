@@ -1,167 +1,61 @@
 ---
 applyTo:
-  - 'src/components/**/*.svelte'
-description: Component authoring conventions for Svelte 5 runes mode, type safety, and Skeleton UI integration. Ensures all components follow Props interface patterns, avoid `any` types, and use Skeleton framework components.
+  - 'src/**/*.svelte'
+description: Svelte 5 and Skeleton UI conventions for components and views.
 ---
 
-# Svelte Component Instructions
+# Svelte instructions
 
-## Props Interface (Required)
+`bun run verify` already rejects `any`, `on:` directives, `<slot>`, misspelled
+props, `onMount`/`onDestroy`, `createEventDispatcher`, and runtime imports of
+server code. The rules below need judgment.
 
-All components **must** have an explicit `Props` interface with full type coverage:
+## Props
 
-```ts
-interface Props extends CustomElement {
-  value: string
-  onSubmit?: (value: string) => void | Promise<void>
-  disabled?: boolean
-}
-
-let {
-  value,
-  onSubmit,
-  disabled = false,
-  class: className,
-  ...rest
-}: Props = $props()
-```
-
-**Never do:**
-
-- ❌ `let value: any`
-- ❌ `let { ...rest }: any`
-- ❌ Props interface with `any` for optional fields
-
-## Skeleton UI Components
-
-If building UI elements, **always check if Skeleton provides it first**:
-
-- Menu, Popover, Portal, AppBar, Navigation, Toast, Drawer, Modal, etc.
-- Never rebuild buttons, modals, menus, or dropdowns.
-- Follow existing Skeleton integration patterns from [src/components/CopyButton.svelte](../src/components/CopyButton.svelte) and [src/components/TagsPicker.svelte](../src/components/TagsPicker.svelte).
-
-**Example: Menu with Portal pattern**
+Components that forward HTML attributes extend `CustomElement`; others declare a
+plain `Props` interface.
 
 ```svelte
 <script lang="ts">
-  import { Menu, Portal } from '@skeletonlabs/skeleton-svelte'
+  import type { CustomElement } from '@/lib/svelte.svelte'
 
   interface Props extends CustomElement {
-    items: { id: string; label: string }[]
-    onSelect?: (id: string) => void
+    value: string
+    onSave?: (value: string) => void | Promise<void>
   }
 
-  let { items, onSelect, class: className, ...rest }: Props = $props()
+  let { value, onSave, class: className, ...rest }: Props = $props()
 </script>
 
-<Menu onSelect={({ value }) => onSelect?.(value)}>
-  <Menu.Trigger class={['btn', className]} {...rest}>
-    Open Menu
-  </Menu.Trigger>
-  <Portal>
-    <Menu.Positioner>
-      <Menu.Content>
-        {#each items as item}
-          <Menu.Item value={item.id}>
-            <Menu.ItemText>{item.label}</Menu.ItemText>
-          </Menu.Item>
-        {/each}
-      </Menu.Content>
-    </Menu.Positioner>
-  </Portal>
-</Menu>
+<div class={['card', className]} {...rest}></div>
 ```
 
-## State & Reactivity
+- Pass results up through typed callback props. Do not mutate props.
+- Use snippets for composition.
+- Import only types from `@/server`.
 
-- **$state**: Local mutable state with explicit types:
-  ```ts
-  let selectedValue = $state<string>('')
-  let elementRef = $state<HTMLDivElement>()
-  ```
-- **$derived**: Computed/filtered values:
-  ```ts
-  let visibleItems = $derived(items.filter((i) => i.visible))
-  ```
-- **$effect**: Side effects only (listeners, subscriptions):
-  ```ts
-  $effect(() => {
-    if (value) {
-      onValueChange?.(value)
-    }
-  })
-  ```
+## State
 
-## Event Handling
+- `$state` for mutable local state, `$derived` for anything computable from it.
+- `$effect` is a last resort for side effects. Its body should only call
+  functions, and never maintain a value that could be `$derived`.
+- Shared state uses `writable` and `.value` from
+  [svelte.svelte.ts](../../src/lib/svelte.svelte.ts); see
+  [src/stores](../../src/stores).
 
-- ✅ Use `onclick`, `onchange`, `onsubmit` (attributes)
-- ✅ Use callback props: `onSave?: (value: Value) => void | Promise<void>`
-- ❌ Never use `on:click`, `on:submit` directives
-- ❌ Never use `createEventDispatcher()`
+## Skeleton UI
 
-## Type Safety Rules
+Check the [component index](../skeleton/README.md) before building a control, and
+open only the page you need. Existing examples:
 
-1. **No `any` types** – Use specific types, generics, or `unknown` with guards:
+| Component | Example |
+| --- | --- |
+| Menu | [CopyButton.svelte](../../src/components/CopyButton.svelte) |
+| Popover | [AddToLibraryButton.svelte](../../src/components/AddToLibraryButton.svelte) |
+| Segmented control | [ReviewControl.svelte](../../src/components/ReviewControl.svelte) |
+| Toast | `toaster` from [Toaster.svelte](../../src/components/Toaster.svelte) |
 
-   ```ts
-   // ❌ Bad
-   let data: any = await fetch(url).then((r) => r.json())
+## Size
 
-   // ✅ Good
-   interface ApiResponse {
-     items: Item[]
-   }
-   let data = $state<ApiResponse | null>(null)
-   ```
-
-2. **Callback functions must be typed**:
-
-   ```ts
-   // ❌ Bad
-   onHandle?: (data: any) => any
-
-   // ✅ Good
-   onHandle?: (data: Item) => Promise<void>
-   ```
-
-3. **Generics for reusable components**:
-   ```ts
-   interface Props<T> extends CustomElement {
-     items: T[]
-     onSelect?: (item: T) => void
-   }
-   ```
-
-## What NOT to Do
-
-- ❌ Use legacy `on:` directives (`on:click`, `on:submit`)
-- ❌ Declare reactive variables with bare `let` (`let x = value`)
-- ❌ Import or use `onMount`, `onDestroy`, `tick`
-- ❌ Use `createEventDispatcher()` or event forwarding
-- ❌ Use `<slot />` without named slots/snippets
-- ❌ Import legacy lifecycle imports or tweens
-- ❌ Use `any` type annotations
-- ❌ Mutate props directly
-- ❌ Access `window` or `localStorage` outside `$effect.pre()` guards
-
-## Composition & Slots
-
-Use snippets for composition instead of legacy slots:
-
-```ts
-interface Props {
-  children?: Snippet
-}
-
-let { children }: Props = $props()
-```
-
-```svelte
-{@render children?.()}
-```
-
-## Component Size & Organization
-
-- Keep components focused: one primary responsibility
-- Extract sub-logic into separate files (hooks, utils) if component exceeds ~150 lines
-- Use `src/lib/` for shared utilities, not component-internal files
+Keep one responsibility per component. Above roughly 150 lines, move logic that
+does not need the DOM into `src/lib`, where it can be tested.
