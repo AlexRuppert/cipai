@@ -81,8 +81,24 @@ in the order of their next review, under a heading for each day; what is already
 new words included, comes first as "Due now".
 Both load 500 cards at a time, more while scrolling, and show the total. A review
 session loads all due cards.
-Cards cannot be filtered by tag: the API's `tagNames` parameter only limits
-which tags are returned on each card.
+
+Both views can be filtered, together with the text search. A row of chips below the search
+has all tags; a tap adds or removes one, and with several, a switch chooses between words
+with any and with all of them. "Filter" opens a panel with everything else. All conditions
+that are set must be met:
+
+- **How well known:** the levels of the bars on the card. A word counts as its weakest
+  answer that was reviewed; it is New if none was.
+- **Skill:** words in which Read, Speak or Listen is turned on and no longer locked. The
+  other conditions and the order then look at this skill only. In the scheduled view, the
+  skill itself must be due within the seven days, and the words are grouped by its date.
+- **Often forgotten:** one answer was forgotten at least twice, as counted on the card.
+- **AI entries** and **untagged** words.
+
+All cards can be ordered by date added (the default), next review, least known, most
+forgotten or pinyin. The server filters and sorts the whole library, so totals and pages are
+those of the filtered words. A card that no longer fits after a change stays until the next
+load. View, text and filter are kept until the app is closed, the order also after that.
 
 ## Review
 

@@ -4,6 +4,7 @@
   import {
     dueLabel,
     knowledgeLevel,
+    LEVEL_COLORS,
     LEVEL_NAMES,
   } from '@/lib/flashcard/knowledge'
   import { SKILL_ICONS } from '@/lib/flashcard/skill-icons'
@@ -16,14 +17,6 @@
     class?: string
   }
   let { flashcard, class: className }: Props = $props()
-
-  const LEVEL_COLORS = [
-    '',
-    'bg-rose-400',
-    'bg-amber-400',
-    'bg-lime-400',
-    'bg-emerald-400',
-  ]
 
   const skills = $derived(
     SKILLS.map(({ name, directions }) => ({

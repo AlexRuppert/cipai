@@ -31,7 +31,7 @@ export const SKILLS: {
   { name: 'Listen', directions: ['pinyin_to_meaning'] },
 ]
 
-interface Progress {
+export interface Progress {
   direction: CardDirection
   isActive: boolean
   reps: number
@@ -52,5 +52,16 @@ export function isLocked(direction: Progress, all: Progress[]): boolean {
       READ.has(d.direction) &&
       d.isActive &&
       (d.state === 'new' || d.state === 'learning'),
+  )
+}
+
+/** The directions of a card that come up in reviews, of one skill or of all. */
+export function inPractice<T extends Progress>(all: T[], skill?: Skill): T[] {
+  const wanted = SKILLS.find(({ name }) => name === skill)?.directions
+  return all.filter(
+    (d) =>
+      d.isActive &&
+      (!wanted || wanted.includes(d.direction)) &&
+      !isLocked(d, all),
   )
 }

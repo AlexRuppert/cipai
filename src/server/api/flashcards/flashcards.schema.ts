@@ -1,3 +1,5 @@
+import { SORTS } from '@/lib/flashcard/filter'
+import { LEVEL_NAMES } from '@/lib/flashcard/knowledge'
 import { flashcardsTable } from '@/server/db/schema'
 import {
   createInsertSchema,
@@ -8,10 +10,25 @@ import { t, type Static } from 'elysia'
 import { PhraseDto } from '../dictionary/phrases/phrases.schema'
 import { TagDto } from '../tags/tags.schema'
 import { FlashcardDirectionsDto } from '../fsrs/fsrs.schema'
+import { oneOf } from '../schema'
 
 const pageQuery = {
   offset: t.Optional(t.Integer({ minimum: 0 })),
   limit: t.Optional(t.Integer({ minimum: 1 })),
+}
+
+/** The text search and `CardFilter`, for every request that chooses cards. */
+const cardsQuery = {
+  phraseQuery: t.Optional(t.String()),
+  tagIds: t.Optional(t.Array(t.Integer())),
+  allTags: t.Optional(t.Boolean()),
+  untagged: t.Optional(t.Boolean()),
+  skill: t.Optional(oneOf(['Read', 'Speak', 'Listen'])),
+  levels: t.Optional(
+    t.Array(t.Integer({ minimum: 0, maximum: LEVEL_NAMES.length - 1 })),
+  ),
+  oftenForgotten: t.Optional(t.Boolean()),
+  ai: t.Optional(t.Boolean()),
 }
 
 const flashcardRow = {
@@ -41,7 +58,7 @@ export const FlashcardDto = {
       answers: t.Array(FlashcardDirectionsDto.input.undo, { minItems: 1 }),
     }),
     scheduledQuery: t.Object({
-      phraseQuery: t.Optional(t.String()),
+      ...cardsQuery,
       dueInDays: t.Optional(t.Number({ minimum: 0 })),
       /** Only a review shows them, and they take long to calculate. */
       intervals: t.Optional(t.Boolean()),
@@ -49,8 +66,8 @@ export const FlashcardDto = {
     }),
     query: t.Object({
       ...pageQuery,
-      phraseQuery: t.Optional(t.String()),
-      tagNames: t.Optional(t.Array(t.String())),
+      ...cardsQuery,
+      sort: t.Optional(oneOf(SORTS)),
     }),
   },
   output: {

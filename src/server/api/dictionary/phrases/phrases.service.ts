@@ -292,15 +292,12 @@ export abstract class PhrasesService {
 
     return primaryMatches.concat(secondaryMatches, tertiaryMatches)
   }
-  /**
-   * Searches the dictionary, which hides retired phrases, or only the user's
-   * library, which includes them.
-   */
-  static async searchPhrases(
+  /** All matches of the text, which are not ranked by how well they fit it. */
+  private static async findMatches(
     query: string,
     userId: string,
-    scope: 'dictionary' | 'library' = 'dictionary',
-  ): Promise<PhraseDto.Output.Get[]> {
+    scope: 'dictionary' | 'library',
+  ) {
     query = query.trim()
     if (query.length === 0) return []
     const { pinyin, hasTones } = toSearchPinyin(query)
@@ -349,12 +346,12 @@ export abstract class PhrasesService {
         rank: 'asc',
         hsk: 'asc',
       },
-      limit: 500,
+      limit: scope === 'library' ? undefined : 500,
     })
 
     // The definition index ignores tone marks, so typed ones are checked here.
     const terms = comparable(query).split(/\s+/)
-    const matching = hasToneMarks(query)
+    return hasToneMarks(query)
       ? candidates.filter(({ pinyinText, definitions }) => {
           const text = comparable((definitions ?? []).join(' '))
           return (
@@ -363,9 +360,26 @@ export abstract class PhrasesService {
           )
         })
       : candidates
+  }
 
-    const rankedKeys = PhrasesService._rerankPhrases(matching, query)
-      .slice(0, scope === 'library' ? undefined : MAX_RESULTS)
+  /** The phrases in the user's library that match, also retired ones. */
+  static async searchLibrary(query: string, userId: string): Promise<number[]> {
+    const matching = await PhrasesService.findMatches(query, userId, 'library')
+    return matching.map(({ id }) => id)
+  }
+
+  /** Searches the dictionary, which hides retired phrases. */
+  static async searchPhrases(
+    query: string,
+    userId: string,
+  ): Promise<PhraseDto.Output.Get[]> {
+    const matching = await PhrasesService.findMatches(
+      query,
+      userId,
+      'dictionary',
+    )
+    const rankedKeys = PhrasesService._rerankPhrases(matching, query.trim())
+      .slice(0, MAX_RESULTS)
       .map((c) => c.key)
     if (rankedKeys.length === 0) return []
 

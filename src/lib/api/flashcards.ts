@@ -4,6 +4,7 @@ import { LocalDictionaryApi } from './dictionary'
 import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
 import type { FlashcardDirectionsDto } from '@/server/api/fsrs/fsrs.schema'
 import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
+import type { CardFilter } from '../flashcard/filter'
 import { getKey } from '../dictionary/dictionary'
 import { assign } from 'radashi'
 
@@ -46,17 +47,9 @@ export class FlashcardsApi {
     return data
   }
 
-  /** A page of the library, newest first. Null if it could not be loaded. */
-  static async getFlashcards(
-    phraseQuery: string,
-    page?: { offset?: number; limit?: number },
-  ) {
-    let { data, error } = await client.api.flashcards.get({
-      query: {
-        phraseQuery,
-        ...page,
-      },
-    })
+  /** A page of the library, newest first by default. Null if it could not be loaded. */
+  static async getFlashcards(query: FlashcardDto.Input.Query = {}) {
+    let { data, error } = await client.api.flashcards.get({ query })
     data = errorHandler(null, data, error)
     return data
   }
@@ -64,7 +57,7 @@ export class FlashcardsApi {
   /** Without a limit all of them, as a review session needs. Null if it failed. */
   static async getScheduledFlashcards(
     dueInDays = 2,
-    options?: {
+    options?: CardFilter & {
       phraseQuery?: string
       offset?: number
       limit?: number

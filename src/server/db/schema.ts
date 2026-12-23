@@ -96,6 +96,8 @@ export type SegmentsType = (typeof SegmentsTypeEnum)[number]
 
 /** Marks entries that were seeded from the source dictionary. */
 export const ORIGINAL_SOURCE = 'CC-CEDICT'
+/** Marks entries that came from AI search. */
+export const AI_SOURCE = 'LLM'
 
 export const phrasesTable = snakeCase.table(
   'phrases',

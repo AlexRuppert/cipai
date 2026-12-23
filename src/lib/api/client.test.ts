@@ -1,6 +1,7 @@
 // Runs the browser API clients against the real server app, in-process.
 import { app, createUser, phraseInput, type TestUser } from '@/test/api'
 import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
+import type { CardFilter } from '@/lib/flashcard/filter'
 import { afterAll, beforeAll, beforeEach, expect, mock, test } from 'bun:test'
 
 const toastError = mock((_options: { description: string }) => {})
@@ -242,9 +243,33 @@ test('a flashcard can be removed, also when it is already gone', async () => {
   expect(toastError).toHaveBeenCalledTimes(1)
 
   expect(await FlashcardsApi.remove(card!.id)).toBe(true)
-  expect((await FlashcardsApi.getFlashcards('删除'))?.items).toEqual([])
+  expect(
+    (await FlashcardsApi.getFlashcards({ phraseQuery: '删除' }))?.items,
+  ).toEqual([])
   expect(await FlashcardsApi.remove(card!.id)).toBe(true)
   expect(toastError).toHaveBeenCalledTimes(1)
+})
+
+test('a filter arrives at the server as chosen', async () => {
+  const { FlashcardsApi } = await import('./flashcards')
+  const { TagsApi } = await import('./tags')
+  const tags = ['one', 'two'].map((name) => TagsApi.create({ name }))
+  const [one, two] = (await Promise.all(tags)).map((tag) => tag!.id)
+  const card = await FlashcardsApi.createFlashcard(
+    {
+      ...phraseInput('筛选', 'shai1 xuan3', 'to filter'),
+      segments: [],
+    } as unknown as PhraseDto.Output.Get,
+    ['one'],
+  )
+  const total = async (filter: CardFilter) =>
+    (await FlashcardsApi.getFlashcards(filter))?.total
+  const tagIds = [one!, two!]
+  expect(await total({ tagIds: [one!] })).toBe(1)
+  expect(await total({ tagIds, levels: [0, 1], skill: 'Read' })).toBe(1)
+  expect(await total({ tagIds, allTags: true })).toBe(0)
+  expect(await total({ tagIds, ai: false, untagged: undefined })).toBe(1)
+  await FlashcardsApi.remove(card!.id)
 })
 
 test('settings are saved, and test tools are off by default', async () => {

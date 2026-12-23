@@ -36,6 +36,7 @@ and validation instructions.
 | Search and dictionary | [searchDictionary.ts](../src/views/searchDictionary.ts), [dictionary service](../src/server/api/dictionary/phrases/phrases.service.ts), [dictionary helpers](../src/lib/dictionary) |
 | AI lookup | [DeepSeek request](../src/lib/llm/deepseek.ts), [lookup mapping](../src/lib/llm/dictionaryLookup.ts), [prompt](../llm/system-prompts/lookup-dictionary.md) |
 | Library and review | [flashcard service](../src/server/api/flashcards/flashcards.service.ts), [FSRS service](../src/server/api/fsrs/fsrs.service.ts), [review view](../src/views/Review.svelte) |
+| Library filters and order | [filter rules](../src/lib/flashcard/filter.ts), used by `FlashcardsService.find`; [library view](../src/views/Library.svelte), [its state](../src/stores/library.ts) |
 | Tags | [tags controller](../src/server/api/tags/tags.controller.ts), [tags service](../src/server/api/tags/tags.service.ts) |
 | Authentication | [src/auth.ts](../src/auth.ts), [login view](../src/views/Login.svelte) |
 | Data and relations | [schema.ts](../src/server/db/schema.ts), [relations.ts](../src/server/db/relations.ts) |

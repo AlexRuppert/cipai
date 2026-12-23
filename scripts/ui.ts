@@ -233,6 +233,9 @@ async function tryInBrowser() {
       [...document.querySelectorAll('button, input, select')]
         .filter((e) => {
           const { left, right, width } = e.getBoundingClientRect()
+          // what can be scrolled into view, such as a row of chips, is fine
+          const row = e.closest('.overflow-x-auto')
+          if (row && row.getBoundingClientRect().right <= innerWidth) return false
           return width > 1 && (left < 0 || right > innerWidth)
         })
         .map((e) => e.ariaLabel || e.innerText || e.placeholder || e.className)`)

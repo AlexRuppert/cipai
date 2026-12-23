@@ -21,6 +21,18 @@ export function appendPage<T extends { id: number }>(
   return { items, total: added.length ? next.total : items.length }
 }
 
+/**
+ * Where the next page starts. A changed card stays in the list even if it no longer
+ * belongs there, so the server may count one less for each; `appendPage` drops the repeats.
+ */
+export function nextOffset<T extends { id: number }>(
+  list: Page<T>,
+  changes: ReadonlyMap<number, T | null>,
+): number {
+  const kept = list.items.filter((item) => changes.get(item.id)).length
+  return list.items.length - kept
+}
+
 export function replaceItem<T extends { id: number }>(
   list: Page<T>,
   updated: T,

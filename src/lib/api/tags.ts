@@ -4,12 +4,17 @@ import { errorHandler } from './error-handler'
 
 export class TagsApi {
   static async list(name?: string): Promise<TagDto.Output.Get[]> {
+    return (await TagsApi.load(name)) ?? []
+  }
+
+  /** Null if it failed, which `list` does not tell apart from having no tags. */
+  static async load(name?: string): Promise<TagDto.Output.Get[] | null> {
     const { data, error } = await client.api.tags.get({
       query: {
         name,
       },
     })
-    return errorHandler<TagDto.Output.Get[]>([], data, error)
+    return errorHandler<TagDto.Output.Get[] | null>(null, data, error)
   }
 
   static async create(

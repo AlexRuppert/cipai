@@ -4,6 +4,7 @@ import {
   applyChanges,
   FIRST_SIZE,
   loadFirstAndPage,
+  nextOffset,
   removeItem,
 } from './pages'
 
@@ -14,6 +15,16 @@ const page = (total: number, ...ids: number[]) => ({
 
 test('the next page is added without repeating cards', () => {
   expect(appendPage(page(4, 1, 2), page(4, 2, 3))).toEqual(page(4, 1, 2, 3))
+})
+
+test('no card is skipped after shown ones left the filter', () => {
+  const changes = new Map([
+    [1, { id: 1 }],
+    [7, { id: 7 }],
+    [8, null],
+  ])
+  expect(nextOffset(page(4, 1, 2, 3), changes)).toBe(2)
+  expect(nextOffset(page(4, 1, 2, 3), new Map())).toBe(3)
 })
 
 test('a page without new cards ends the list', () => {

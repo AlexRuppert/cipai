@@ -7,6 +7,43 @@ decisions yet: add those worth keeping.
 
 ## Features
 
+### Filter and sort the library
+
+**What and why.** The library and the scheduled view can show just the words you care about:
+by tag, by how well they are known, by skill (for example "Listen is shaky", or "Speak is
+due this week"), often forgotten ones, AI entries and words without tags. The library can
+also be sorted by next review, least known, most forgotten or pinyin. Until now there was
+only the text search.
+
+**Where.** Library, the row below the search. One tap on a tag filters. "Filter" opens a
+panel with everything else. The number of words follows the filter, and "Clear filters" is
+next to it.
+
+**Main files.** Rules: `src/lib/flashcard/filter.ts`. Server: `find` in
+`flashcards.service.ts`. Screen: `Library.svelte`, `LibraryFilterBar.svelte`,
+`LibraryFilterPanel.svelte`, `FilterChip.svelte` and `src/stores/library.ts`.
+
+**Dependencies, migrations.** None. The unused `tagNames` parameter of the library request
+is gone.
+
+**Decisions.**
+
+- Several tags show words with any of them. A switch next to the number changes this to all.
+- A word is as well known as its weakest answer reviewed so far. New means never reviewed.
+- Often forgotten means that one answer was forgotten at least twice.
+- The scheduled view keeps its order by day and has no other.
+- One filter for both views. View, text and filter stay while the app is open, but not after a
+  restart, because an old filter would look like missing words. The order is remembered on
+  the device.
+- A card that no longer fits, for example after removing its tag, stays until the next load.
+
+**Limits.** The filter needs the server, like the rest of the library. With 3,000 cards it
+took about 55 ms on this computer; the unfiltered library skips that work. A text search
+in the library no longer stops at 500 matches.
+
+**Remove.** Revert the commit. Features that limit reviews to tags or practice difficult
+words use `find` too, so remove those first.
+
 ## Fixes
 
 ### Review of the "ux" commit

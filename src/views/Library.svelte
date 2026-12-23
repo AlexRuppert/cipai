@@ -1,69 +1,130 @@
 <script lang="ts">
   import Flashcard from '@/components/Flashcard.svelte'
+  import LibraryFilterBar from '@/components/LibraryFilterBar.svelte'
+  import LibraryFilterPanel from '@/components/LibraryFilterPanel.svelte'
   import LoadingBar from '@/components/LoadingBar.svelte'
   import SearchInput from '@/components/SearchInput.svelte'
   import SearchModeSwitch from '@/components/SearchModeSwitch.svelte'
   import { FlashcardsApi } from '@/lib/api/flashcards'
+  import { TagsApi } from '@/lib/api/tags'
   import { CardList } from '@/lib/flashcard/card-list.svelte'
+  import {
+    changeFilter,
+    describeConditions,
+    isFiltered,
+    keepKnownTags,
+    SORT_LABELS,
+    type CardFilter,
+    type Sort,
+  } from '@/lib/flashcard/filter'
   import { groupByDay } from '@/lib/flashcard/knowledge'
   import { PAGE_SIZE } from '@/lib/flashcard/pages'
   import { pushWithQueryParams } from '@/lib/query-params'
   import type { CustomElement } from '@/lib/svelte.svelte'
+  import { arrangeTags, mergeTags } from '@/lib/tags/arrange-tags'
   import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
+  import type { TagDto } from '@/server/api/tags/tags.schema'
+  import { library, saveSort } from '@/stores/library'
   import SvelteVirtualList from '@humanspeak/svelte-virtual-list'
-  import { CalendarClock, LibraryBig } from '@lucide/svelte'
+  import { CalendarClock, LibraryBig, X } from '@lucide/svelte'
 
   interface Props extends CustomElement {}
-  type LibraryMode = 'all' | 'scheduled'
+  type LibraryMode = typeof library.value.mode
 
   let { class: className, ...rest }: Props = $props()
 
   const SCHEDULED_DAYS = 7
 
   const lists: Record<LibraryMode, CardList> = {
-    all: new CardList((query, page) =>
-      FlashcardsApi.getFlashcards(query, page),
-    ),
-    scheduled: new CardList((phraseQuery, page) =>
+    all: new CardList((query) => FlashcardsApi.getFlashcards(query)),
+    scheduled: new CardList((query) =>
       FlashcardsApi.getScheduledFlashcards(SCHEDULED_DAYS, {
-        phraseQuery,
         offset: 0,
         limit: PAGE_SIZE,
         intervals: false,
-        ...page,
+        ...query,
       }),
     ),
   }
 
-  let mode = $state<LibraryMode>('all')
-  let searchQuery = $state<string>('')
+  let isPanelOpen = $state<boolean>(false)
+  /** In the order of the chips, which changes only while nobody looks at them. */
+  let tags = $state.raw<TagDto.Output.Get[]>([])
 
+  const mode = $derived(library.value.mode)
+  const filter = $derived(library.value.filter)
+  const hasFilter = $derived(isFiltered(filter))
+  const filterNames = $derived([
+    ...describeConditions(filter).map(({ label }) => label),
+    ...tags.filter((t) => filter.tagIds?.includes(t.id)).map((t) => t.name),
+  ])
   const list = $derived(lists[mode])
   const total = $derived(list.page?.total ?? 0)
   const rows = $derived.by(() => {
     const cards = list.page?.items ?? []
     return mode === 'scheduled'
-      ? groupByDay(cards)
+      ? groupByDay(cards, new Date(), list.shown.skill)
       : cards.map((card) => ({ card, heading: null }))
   })
+  const isEmptyLibrary = $derived(
+    mode === 'all' &&
+      !!list.page &&
+      !total &&
+      !list.shown.phraseQuery &&
+      !isFiltered(filter),
+  )
 
-  function performSearch(query: string) {
-    list.load(query.trim())
-  }
-
-  function changeMode(next: LibraryMode) {
-    if (next === mode) return
-    mode = next
-    const query = searchQuery.trim()
-    // what is due changes with time
-    if (next === 'scheduled' || !list.page || list.query !== query) {
-      list.load(query)
+  function currentQuery() {
+    const { mode, text, filter, sort } = library.value
+    return {
+      ...(text.trim() && { phraseQuery: text.trim() }),
+      ...filter,
+      ...(mode === 'all' && { sort }),
     }
   }
 
+  const load = () => list.load(currentQuery())
+
+  function changeMode(next: LibraryMode) {
+    if (next === mode) return
+    library.value.mode = next
+    // what is due changes with time
+    if (next === 'scheduled' || !list.has(currentQuery())) load()
+  }
+
+  function applyFilter(next: CardFilter) {
+    library.value.filter = next
+    load()
+  }
+
+  function changeSort(next: Sort) {
+    saveSort(next)
+    load()
+  }
+
+  const sortTags = () => {
+    tags = arrangeTags(tags, filter.tagIds ?? [])
+  }
+
+  async function loadTags() {
+    const loaded = await TagsApi.load()
+    if (!loaded) return
+    tags = loaded
+    const known = keepKnownTags(filter, loaded)
+    if (known !== filter) applyFilter(known)
+    sortTags()
+  }
+
+  function closePanel() {
+    isPanelOpen = false
+    sortTags()
+  }
+
+  /** The card stays, even if it no longer fits the filter, until the next load. */
   function replaceFlashcard(updated: FlashcardDto.Output.Get) {
     lists.all.replace(updated)
     lists.scheduled.replace(updated)
+    tags = mergeTags(tags, updated.tags)
   }
 
   function dropFlashcard(id: number) {
@@ -71,7 +132,8 @@
     lists.scheduled.remove(id)
   }
 
-  performSearch('')
+  load()
+  loadTags()
 </script>
 
 {#snippet modeSwitch()}
@@ -107,31 +169,80 @@
   ]}
   {...rest}
 >
-  <div class="p-2">
+  <div class="p-2 pb-1">
     <SearchInput
       placeholder={mode === 'all' ? 'Search library' : 'Search scheduled'}
-      bind:searchQuery
-      onSubmit={performSearch}
+      bind:searchQuery={library.value.text}
+      onSubmit={(text) => {
+        library.value.text = text
+        load()
+      }}
       leading={modeSwitch}
     />
   </div>
+  {#if !isEmptyLibrary}
+    <div class="w-full max-w-5xl mx-auto">
+      <LibraryFilterBar
+        {filter}
+        {tags}
+        onChange={applyFilter}
+        onOpenPanel={() => (isPanelOpen = true)}
+      />
+    </div>
+  {/if}
   <div
-    class="flex flex-col gap-2 px-2 relative flex-1 min-h-0 w-full max-w-5xl mx-auto"
+    class="flex flex-col gap-1 px-2 relative flex-1 min-h-0 w-full max-w-5xl mx-auto"
   >
     {#if list.isLoading}
       <LoadingBar />
     {/if}
     {#if list.hasFailed}
       {@render notice('Your words could not be loaded.', 'Try again', () =>
-        list.load(list.query),
+        list.reload(),
       )}
-    {:else if rows.length > 0}
-      <p class="text-center text-sm opacity-50">
-        {total} result{total > 1 ? 's' : ''} found
-      </p>
-      <!-- only the cards on screen exist; each mode starts at the top -->
-      {#key mode}
-        <div class="flex-1 min-h-0">
+    {:else if list.page && (total > 0 || hasFilter)}
+      <div class="flex h-8 shrink-0 items-center justify-center gap-1 text-sm">
+        <p class="opacity-60" aria-live="polite">
+          {total}
+          {total === 1
+            ? 'word'
+            : 'words'}{#if list.shown.sort && list.shown.sort !== 'added'},
+            {SORT_LABELS[list.shown.sort].toLowerCase()}{/if}
+        </p>
+        {#if (filter.tagIds?.length ?? 0) > 1}
+          <button
+            type="button"
+            class="animate-rise-in h-11 px-2 text-primary-400"
+            aria-label={filter.allTags
+              ? 'Words with all chosen tags. Show those with any'
+              : 'Words with any chosen tag. Show only those with all'}
+            onclick={() =>
+              applyFilter(changeFilter(filter, { allTags: !filter.allTags }))}
+          >
+            {filter.allTags ? 'All' : 'Any'} of {filter.tagIds?.length} tags
+          </button>
+        {/if}
+        {#if hasFilter && total > 0}
+          <button
+            type="button"
+            class="animate-rise-in flex h-11 items-center gap-1 px-2 text-primary-400"
+            onclick={() => applyFilter({})}
+          >
+            <X class="size-3.5" />
+            Clear filters
+          </button>
+        {/if}
+      </div>
+    {/if}
+    {#if rows.length > 0}
+      <!-- only the cards on screen exist; each mode and filter starts at the top -->
+      {#key `${mode} ${list.shownKey}`}
+        <div
+          class={[
+            'flex-1 min-h-0 transition-opacity duration-150 motion-reduce:transition-none',
+            list.isOutdated && 'opacity-50',
+          ]}
+        >
           <SvelteVirtualList
             items={rows}
             itemKey={(row) => row.card.id}
@@ -156,15 +267,22 @@
           </SvelteVirtualList>
         </div>
       {/key}
-    {:else if list.page}
-      {#if list.query && mode === 'all'}
+    {:else if list.page && !list.isOutdated}
+      {const text = $derived(list.shown.phraseQuery)}
+      {#if hasFilter}
         {@render notice(
-          `Nothing found for “${list.query}”.`,
-          'Search the dictionary',
-          () => pushWithQueryParams('/search', { q: list.query }),
+          `No ${mode === 'all' ? 'word' : 'scheduled word'} ${text ? `matches “${text}” and` : 'fits'} these filters: ${filterNames.join(', ')}.`,
+          'Clear filters',
+          () => applyFilter({}),
         )}
-      {:else if list.query}
-        {@render notice(`Nothing scheduled matches “${list.query}”.`)}
+      {:else if text && mode === 'all'}
+        {@render notice(
+          `Nothing found for “${text}”.`,
+          'Search the dictionary',
+          () => pushWithQueryParams('/search', { q: text }),
+        )}
+      {:else if text}
+        {@render notice(`Nothing scheduled matches “${text}”.`)}
       {:else if mode === 'all'}
         {@render notice('Your library is empty.', 'Find words to add', () =>
           pushWithQueryParams('/search'),
@@ -175,3 +293,15 @@
     {/if}
   </div>
 </div>
+
+{#if isPanelOpen}
+  <LibraryFilterPanel
+    {filter}
+    {tags}
+    sort={mode === 'all' ? library.value.sort : undefined}
+    total={list.isLoading || !list.page ? null : total}
+    onChange={applyFilter}
+    onSort={changeSort}
+    onClose={closePanel}
+  />
+{/if}
