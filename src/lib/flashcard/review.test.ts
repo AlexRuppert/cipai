@@ -29,8 +29,8 @@ function card(
   } as FlashcardDto.Output.Get
 }
 
-const summary = (cards: FlashcardDto.Output.Get[], until = NOW) =>
-  buildSession(cards, until).items.map(
+const summary = (cards: FlashcardDto.Output.Get[], dueInDays = 0, now = NOW) =>
+  buildSession(cards, now, dueInDays).items.map(
     (item) => `${item.flashcard.id} ${item.skill}`,
   )
 
@@ -50,7 +50,27 @@ describe('buildSession', () => {
       card(2, { pinyin_to_meaning: -1 }, ['pinyin_to_meaning']),
     ]
     expect(summary(cards)).toEqual([])
-    expect(summary(cards, inDays(2))).toEqual(['1 Read'])
+    expect(summary(cards, 2)).toEqual(['1 Read'])
+  })
+
+  test('continuing does not bring up Speak and Listen on the day Read was learned', () => {
+    const learned = card(1, {
+      hanzi_to_meaning: 1.5,
+      hanzi_to_pinyin: 1.5,
+      meaning_to_hanzi: 1,
+      meaning_to_pinyin: 1,
+      pinyin_to_meaning: 1,
+    })
+    for (const direction of learned.directions) {
+      if (!direction.direction.startsWith('hanzi')) direction.reps = 0
+    }
+    expect(summary([learned], 2)).toEqual(['1 Read'])
+    // the next day, although 24 hours have not passed yet
+    expect(summary([learned], 2, inDays(0.9))).toEqual([
+      '1 Speak',
+      '1 Listen',
+      '1 Read',
+    ])
   })
 
   test('does not ask or wait for an answer that is turned off', () => {
@@ -91,7 +111,7 @@ describe('a limited session', () => {
     return result
   }
   const session = (cards: FlashcardDto.Output.Get[], limit: number) => {
-    const { items, waiting } = buildSession(cards, NOW, limit)
+    const { items, waiting } = buildSession(cards, NOW, 0, limit)
     return {
       items: items.map((item) => `${item.flashcard.id} ${item.skill}`),
       waiting,

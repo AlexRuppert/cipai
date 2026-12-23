@@ -1,6 +1,7 @@
 import type { FlashcardDirectionsDto } from '@/server/api/fsrs/fsrs.schema'
 import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
 import type { CardDirection } from '@/server/db/schema'
+import { addDays, addHours, startOfDay } from 'date-fns'
 import { isLocked, SKILLS, type Skill } from './directions'
 
 type Direction = FlashcardDirectionsDto.Output.Get
@@ -33,34 +34,41 @@ interface DuePrompt {
 
 function findDuePrompts(
   flashcards: FlashcardDto.Output.Get[],
-  dueUntil: Date,
+  now: Date,
+  dueInDays: number,
 ): DuePrompt[] {
-  return flashcards
-    .flatMap((flashcard) =>
-      SKILLS.map((skill) => {
-        const directions = skill.directions.flatMap(
-          (name) =>
-            flashcard.directions.find(
-              (d) =>
-                d.direction === name &&
-                d.isActive &&
-                !isLocked(d, flashcard.directions),
-            ) ?? [],
-        )
-        return {
-          due: Math.min(...directions.map((d) => d.due.getTime())),
-          isNew: directions.every((d) => d.reps === 0),
-          item: {
-            flashcard,
-            skill: skill.name,
-            directions,
-            isNewWord: flashcard.directions.every((d) => d.reps === 0),
-          },
-        }
-      }),
-    )
-    .filter(({ due }) => due <= dueUntil.getTime())
-    .toSorted((a, b) => a.due - b.due)
+  const dueUntil = addHours(now, dueInDays * 24)
+  const tomorrow = startOfDay(addDays(now, 1))
+  return (
+    flashcards
+      .flatMap((flashcard) =>
+        SKILLS.map((skill) => {
+          const directions = skill.directions.flatMap(
+            (name) =>
+              flashcard.directions.find(
+                (d) =>
+                  d.direction === name &&
+                  d.isActive &&
+                  !isLocked(d, flashcard.directions),
+              ) ?? [],
+          )
+          return {
+            due: Math.min(...directions.map((d) => d.due.getTime())),
+            isNew: directions.every((d) => d.reps === 0),
+            item: {
+              flashcard,
+              skill: skill.name,
+              directions,
+              isNewWord: flashcard.directions.every((d) => d.reps === 0),
+            },
+          }
+        }),
+      )
+      .filter(({ due }) => due <= dueUntil.getTime())
+      // Speak and Listen of a word whose Read was learned today, which gave them away
+      .filter(({ due, isNew }) => !isNew || due < tomorrow.getTime())
+      .toSorted((a, b) => a.due - b.due)
+  )
 }
 
 /**
@@ -81,16 +89,18 @@ function spreadCards(prompts: DuePrompt[]): DuePrompt[] {
 }
 
 /**
- * Chooses the prompts for a session from those with an answer due until the given time.
+ * Chooses the prompts for a session from those with an answer due within the given days.
+ * `now` is the server's time, because the clock of the device may differ.
  * Reviews come before new prompts, so a backlog keeps new words back. A new word
  * takes the room of several prompts, so a session starts few of them.
  */
 export function buildSession(
   flashcards: FlashcardDto.Output.Get[],
-  dueUntil: Date,
+  now: Date,
+  dueInDays = 0,
   limit = Infinity,
 ): { items: ReviewItem[]; waiting: number } {
-  const due = findDuePrompts(flashcards, dueUntil)
+  const due = findDuePrompts(flashcards, now, dueInDays)
   const byPriority = due.toSorted((a, b) => Number(a.isNew) - Number(b.isNew))
   const chosen = new Set<DuePrompt>()
   let room = limit

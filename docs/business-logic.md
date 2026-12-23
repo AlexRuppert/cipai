@@ -97,7 +97,8 @@ seconds each: 30 prompts. Reviews come before new prompts, each longest due firs
 A new word counts as three prompts, so a session starts at most ten. Every card gets its first prompt before any card gets its second, because
 the answers of one prompt give away the next. The end screen shows how many words were
 reviewed, lists those forgotten at least once, tells how many prompts are still due and
-offers another session or, if there are none, the next two days. If loading fails, it
+offers another session or, if there are none, the next two days. What is due
+follows the server's clock, not that of the device. If loading fails, it
 says so and offers to try again.
 
 A word never reviewed in any direction is introduced first: the user sees the Hanzi and
@@ -108,7 +109,8 @@ first rating. Every answer rated Again, of a new or older word, comes back in th
 same way, without the answers that were right.
 
 Speak and Listen of a new word are locked until every
-active Read answer has left the learning state. They then become due one day later. A
+active Read answer has left the learning state. They then become due one day later, and
+continuing with the next two days does not bring them up on the same day. A
 Read answer leaves that state with its first Good or Easy or, after an Again, usually
 with the second Good.
 

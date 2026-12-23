@@ -22,7 +22,6 @@
   import { loadUserSettings, userSettings } from '@/stores/user-settings'
   import { Undo2, X } from '@lucide/svelte'
   import { Progress } from '@skeletonlabs/skeleton-svelte'
-  import { addDays } from 'date-fns'
 
   interface Props extends CustomElement {}
   let { class: className, ...rest }: Props = $props()
@@ -90,8 +89,8 @@
       retry = onRetry
       return null
     }
-    const dueUntil = addDays(new Date(), days)
-    const next = buildSession(flashcards.items, dueUntil, getLimit())
+    const { items, now } = flashcards
+    const next = buildSession(items, now, days, getLimit())
     waiting = next.waiting
     loadedDays = days
     return next

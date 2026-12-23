@@ -71,6 +71,13 @@ const flashcardPage = t.Object({
   total: t.Number(),
 })
 export const FlashcardPageDto = flashcardPage
+export const ScheduledPageDto = t.Composite([
+  flashcardPage,
+  t.Object({
+    /** The server's time, to tell what is due if the clock of the device differs. */
+    now: t.Date(),
+  }),
+])
 export namespace FlashcardDto {
   export namespace Row {
     export type Create = Static<typeof FlashcardDto.row.create>
@@ -90,5 +97,6 @@ export namespace FlashcardDto {
   export namespace Output {
     export type Get = Static<typeof FlashcardDto.output.get>
     export type Page = Static<typeof FlashcardPageDto>
+    export type ScheduledPage = Static<typeof ScheduledPageDto>
   }
 }

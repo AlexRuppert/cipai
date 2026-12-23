@@ -514,6 +514,18 @@ test('a card is not scheduled for skills that are still locked', async () => {
   expect(due.body.items).toEqual([])
 })
 
+test('the server says what time it is, because the clock of a phone may differ', async () => {
+  const owner = await createUser()
+  const card = await addCard(owner, phraseIds[0])
+  const { body } = await owner.request<{ now: string }>(
+    'GET',
+    '/flashcards/scheduled?dueInDays=0',
+  )
+  const now = new Date(body.now).getTime()
+  expect(Math.abs(now - Date.now())).toBeLessThan(5000)
+  expect(new Date(card.directions[0]!.due).getTime()).toBeLessThanOrEqual(now)
+})
+
 test('every due card is scheduled, however many there are', async () => {
   const owner = await createUser()
   const { body } = await owner.request<{ id: number }[]>(

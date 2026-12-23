@@ -148,13 +148,12 @@ test('a review is saved once, and a failure can be told from a conflict', async 
     { direction: 'hanzi_to_meaning', rating: 'good', reps: 0 } as const,
   ]
   const { buildSession } = await import('@/lib/flashcard/review')
-  const dueSkills = async () =>
-    buildSession(
-      (await FlashcardsApi.getScheduledFlashcards(0))!.items,
-      new Date(),
-    )
+  const dueSkills = async () => {
+    const { items, now } = (await FlashcardsApi.getScheduledFlashcards(0))!
+    return buildSession(items, now)
       .items.filter((item) => item.flashcard.id === card!.id)
       .map((item) => item.skill)
+  }
 
   expect(await dueSkills()).toEqual(['Read'])
 

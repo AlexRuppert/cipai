@@ -390,7 +390,7 @@ export abstract class FlashcardsService {
       intervals = true,
       phraseQuery,
     }: Omit<FlashcardDto.Input.ScheduledQuery, 'dueInDays'> = {},
-  ): Promise<FlashcardDto.Output.Page> {
+  ): Promise<FlashcardDto.Output.ScheduledPage> {
     const now = new Date()
     const dueUntil = addDays(now, dueInDays)
     const flashcardRows = await db.query.flashcardsTable.findMany({
@@ -425,6 +425,7 @@ export abstract class FlashcardsService {
           )
         : flashcards,
       total: scheduled.length,
+      now,
     }
   }
 }

@@ -2,6 +2,7 @@ import { deriveUserHelper } from '@/server/api/context'
 import {
   FlashcardDto,
   FlashcardPageDto,
+  ScheduledPageDto,
 } from '@/server/api/flashcards/flashcards.schema'
 import { idColumn } from '@/server/api/schema'
 import Elysia, { NotFoundError } from 'elysia'
@@ -28,7 +29,7 @@ export const flashcardsController = new Elysia({ prefix: '/flashcards' })
         query.dueInDays ?? 2,
         query,
       )
-      return stripToSchema(FlashcardPageDto, page)
+      return stripToSchema(ScheduledPageDto, page)
     },
     {
       query: FlashcardDto.input.scheduledQuery,

@@ -147,6 +147,65 @@ describe('schedule', () => {
     expect(lapse.scheduledDays).toBeLessThan(before.scheduledDays / 10)
   })
 
+  test('works if the clock of the server was set back since the last review', () => {
+    const [first] = simulate(['good'])
+    const row = { ...newRow, ...first }
+    const earlier = new Date(START.getTime() - 5000)
+    const { schedule, log } = FsrsService.schedule(
+      row,
+      'good',
+      earlier,
+      'relaxed',
+    )
+    expect(log).toMatchObject({ elapsedDays: 0, reviewedAt: START })
+    expect(schedule.due.getTime()).toBeGreaterThan(START.getTime())
+    expect(FsrsService.intervals(row, earlier, 'relaxed').good).toBe(
+      schedule.scheduledDays,
+    )
+  })
+
+  test('keeps the rules for any ratings, delays and changes of retention', () => {
+    let seed = 1
+    const random = () =>
+      (seed = (seed * 1_103_515_245 + 12_345) & 0x7fffffff) / 0x80000000
+    const pick = <T>(values: readonly T[]) =>
+      values[Math.floor(random() * values.length)]!
+
+    for (let word = 0; word < 150; word++) {
+      let row = newRow
+      let now = START.getTime()
+      for (let review = 0; review < 12; review++) {
+        const retention = pick(RetentionLevels)
+        const rating = pick(['again', 'good', 'good', 'easy'] as const)
+        const at = new Date(now)
+        const shown = FsrsService.intervals(row, at, retention)
+        const { schedule } = FsrsService.schedule(row, rating, at, retention)
+
+        expect(shown[rating]).toBe(schedule.scheduledDays)
+        expect(shown.again).toBeGreaterThan(0)
+        expect(shown.again).toBeLessThanOrEqual(1)
+        expect(shown.good).toBeGreaterThanOrEqual(shown.again)
+        expect(shown.easy).toBeGreaterThanOrEqual(shown.good)
+        expect(shown.easy).toBeLessThanOrEqual(review === 0 ? 14 : 360)
+        expect(schedule.due).toEqual(
+          new Date(now + schedule.scheduledDays * DAY),
+        )
+        if (rating !== 'again') {
+          expect(schedule.stability).toBeGreaterThanOrEqual(row.stability)
+        }
+        // forgetting must not lock Speak and Listen again
+        if (row.state === 'reviewing' || row.state === 'relearning') {
+          expect(['reviewing', 'relearning']).toContain(schedule.state)
+        }
+        row = { ...row, ...schedule }
+        // at once, early, on time, late or after years
+        const delay = pick([0, random(), 1, 1 + 3 * random()])
+        const days = pick([schedule.scheduledDays * delay, 3000 * delay])
+        now = Math.round(now + days * DAY)
+      }
+    }
+  })
+
   test('accepts early and late reviews and records the real time between', () => {
     for (const delay of [0.1, 3]) {
       const [first, second] = simulate(['good', 'good'], { delay })

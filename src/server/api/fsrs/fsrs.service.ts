@@ -116,9 +116,11 @@ export abstract class FsrsService {
   static schedule(
     row: Omit<Direction, 'flashcardId'>,
     rating: FsrsRating,
-    now: Date,
+    at: Date,
     retention: RetentionLevel,
   ) {
+    // FSRS fails for a time before the last review, as after a correction of the clock
+    const now = row.lastReview && row.lastReview > at ? row.lastReview : at
     const scheduler = schedulers[retention]
     const review = (grade: FsrsRating) =>
       toColumns(
