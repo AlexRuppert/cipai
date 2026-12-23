@@ -41,6 +41,7 @@ export const FlashcardDto = {
       answers: t.Array(FlashcardDirectionsDto.input.undo, { minItems: 1 }),
     }),
     scheduledQuery: t.Object({
+      phraseQuery: t.Optional(t.String()),
       dueInDays: t.Optional(t.Number({ minimum: 0 })),
       /** Only a review shows them, and they take long to calculate. */
       intervals: t.Optional(t.Boolean()),
@@ -80,6 +81,9 @@ export namespace FlashcardDto {
     export type Post = Static<typeof FlashcardDto.input.post>
     export type Put = Static<typeof FlashcardDto.input.put>
     export type Tags = Static<typeof FlashcardDto.input.tags>
+    export type ScheduledQuery = Static<
+      typeof FlashcardDto.input.scheduledQuery
+    >
     export type Query = Static<typeof FlashcardDto.input.query>
   }
 

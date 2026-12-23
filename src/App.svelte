@@ -1,21 +1,19 @@
 <script lang="ts">
   import {
+    Ellipsis,
     LibraryBig,
-    LogIn,
     Search,
     Settings2,
     SquareLibrary,
     Tags,
+    UserRound,
   } from '@lucide/svelte'
-
-  import { AppBar } from '@skeletonlabs/skeleton-svelte'
 
   import DebugMenu from '@/components/DebugMenu.svelte'
   import { toaster } from '@/components/Toaster.svelte'
-  import { Toast } from '@skeletonlabs/skeleton-svelte'
-  import { title } from 'radashi'
+  import { Popover, Portal, Toast } from '@skeletonlabs/skeleton-svelte'
   import type { Component, Snippet } from 'svelte'
-  import Router, { push, router } from 'svelte-spa-router'
+  import Router, { router } from 'svelte-spa-router'
   import { goRoute, routes } from './routes'
   interface Props {
     children?: Snippet
@@ -24,84 +22,113 @@
   const props: Props = $props()
 
   type ViewMode = keyof typeof routes
+  /** Reached through the More tab. */
+  const MORE_ROUTES = [
+    { route: '/tags', label: 'Tags', icon: Tags },
+    { route: '/settings', label: 'Settings', icon: Settings2 },
+    { route: '/login', label: 'Account', icon: UserRound },
+  ] as const
+
   let activeView = $state<ViewMode>('/search')
+  let isMoreOpen = $state<boolean>(false)
+  const isMoreActive = $derived(
+    MORE_ROUTES.some(({ route }) => route === activeView),
+  )
   /** Changing it reloads the current view. */
   let viewVersion = $state<number>(0)
   function onRouteLoaded(detail: { route: string | RegExp }) {
-    activeView = detail.route as ViewMode
+    const route = detail.route as ViewMode
+    activeView = route === '/' ? '/search' : route
+  }
+
+  function openFromMore(route: ViewMode) {
+    isMoreOpen = false
+    goRoute(route)
+  }
+
+  const TAB_CLASS =
+    'btn relative flex w-full flex-1 flex-col items-center justify-center gap-0.5 p-2 rounded-none text-xs transition-colors'
+  function tabColor(isActive: boolean) {
+    return isActive
+      ? 'text-primary-600-400 font-medium'
+      : 'text-surface-500 hover:text-primary-600-400'
   }
 </script>
 
-{#snippet headerButton(route: ViewMode, Icon: Component)}
-  <button
-    type="button"
+{#snippet tabContent(isActive: boolean, label: string, Icon: Component)}
+  {#if isActive}
+    <span class="absolute top-0 h-0.5 w-8 rounded-full bg-primary-500"></span>
+  {/if}
+  <span
     class={[
-      'btn-icon hover:preset-tonal size-10',
-      activeView === route && 'preset-tonal-primary',
+      'flex size-8 items-center justify-center rounded-full transition-colors',
+      isActive ? 'preset-filled-primary-500 shadow-sm' : 'bg-transparent',
     ]}
-    onclick={() => push(route)}
   >
-    <Icon class="size-6" />
-  </button>
+    <Icon class="size-4.5" />
+  </span>
+  <span>{label}</span>
 {/snippet}
 
 {#snippet footerButton(route: ViewMode, label: string, Icon: Component)}
   <button
     type="button"
-    class={[
-      'btn relative flex w-full flex-1 flex-col items-center justify-center gap-0.5 p-2 rounded-none text-xs transition-colors',
-      activeView === route
-        ? 'text-primary-600-400 font-medium'
-        : 'text-surface-500 hover:text-primary-600-400',
-    ]}
+    class={[TAB_CLASS, tabColor(activeView === route)]}
+    aria-current={activeView === route ? 'page' : undefined}
     onclick={() => goRoute(route)}
   >
-    {#if activeView === route}
-      <span class="absolute top-0 h-0.5 w-8 rounded-full bg-primary-500"></span>
-    {/if}
-    <span
-      class={[
-        'flex size-8 items-center justify-center rounded-full transition-colors',
-        activeView === route
-          ? 'preset-filled-primary-500 shadow-sm'
-          : 'bg-transparent',
-      ]}
-    >
-      <Icon class="size-4.5" />
-    </span>
-    <span>{label}</span>
+    {@render tabContent(activeView === route, label, Icon)}
   </button>
 {/snippet}
 
-<div
-  class="h-svh grid grid-rows-[auto_1fr_auto] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]"
->
-  <!-- Header -->
-  <header>
-    <AppBar
-      class="px-3 pb-1 pt-[calc(--spacing(1)+env(safe-area-inset-top))] bg-gray-950 bg-linear-150 from-0% from-secondary-800/30  to-secondary-800/20"
-    >
-      <AppBar.Toolbar class="grid-cols-[auto_auto]">
-        <AppBar.Headline>
-          <p
-            class="text-lg tracking-tight font-light text-center uppercase text-secondary-200"
-          >
-            {title(activeView.substring(1) || 'Search Dictionary')}
-          </p>
-        </AppBar.Headline>
-        <AppBar.Trail>
+{#snippet moreMenu()}
+  <Popover
+    open={isMoreOpen}
+    onOpenChange={({ open }) => (isMoreOpen = open)}
+    positioning={{ placement: 'top-end' }}
+  >
+    <Popover.Trigger class={[TAB_CLASS, tabColor(isMoreActive)]}>
+      {@render tabContent(isMoreActive, 'More', Ellipsis)}
+    </Popover.Trigger>
+    <Portal>
+      <Popover.Positioner>
+        <Popover.Content
+          class="animate-rise-in z-50 flex max-h-[70svh] w-72 flex-col gap-1 overflow-auto rounded-xl border border-surface-300-700 bg-surface-50-950 p-2 shadow-lg"
+        >
+          <nav class="flex flex-col gap-1">
+            {#each MORE_ROUTES as { route, label, icon: Icon } (route)}
+              <button
+                type="button"
+                class={[
+                  'btn h-11 justify-start gap-3',
+                  activeView === route
+                    ? 'preset-tonal-primary'
+                    : 'hover:preset-tonal',
+                ]}
+                aria-current={activeView === route ? 'page' : undefined}
+                onclick={() => openFromMore(route)}
+              >
+                <Icon class="size-5" />
+                {label}
+              </button>
+            {/each}
+          </nav>
           <!-- signing in or out can change whether it is available -->
           {#key activeView === '/login'}
-            <DebugMenu onChanged={() => (viewVersion += 1)} />
+            <DebugMenu
+              isShown={isMoreOpen}
+              onChanged={() => (viewVersion += 1)}
+            />
           {/key}
-          {@render headerButton('/tags', Tags)}
-          {@render headerButton('/settings', Settings2)}
-          {@render headerButton('/login', LogIn)}
-        </AppBar.Trail>
-      </AppBar.Toolbar>
-    </AppBar>
-  </header>
-  <!-- Main -->
+        </Popover.Content>
+      </Popover.Positioner>
+    </Portal>
+  </Popover>
+{/snippet}
+
+<div
+  class="h-svh grid grid-rows-[1fr_auto] pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]"
+>
   <main class="overflow-auto">
     {#key viewVersion}
       <Router {routes} {onRouteLoaded} />
@@ -118,6 +145,7 @@
       {@render footerButton('/search', 'Search', Search)}
       {@render footerButton('/library', 'Library', LibraryBig)}
       {@render footerButton('/review', 'Review', SquareLibrary)}
+      {@render moreMenu()}
     </div>
   </footer>
 </div>

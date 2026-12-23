@@ -220,6 +220,25 @@ describe('flashcards', () => {
   )
 })
 
+test('scheduled cards can be searched, and only the own ones are found', async () => {
+  const owner = await createUser()
+  const other = await createUser()
+  for (const id of phraseIds) await addCard(owner, id)
+  await addCard(other, phraseIds[0])
+  const search = async (user: TestUser, text: string) =>
+    (
+      await user.request<Page>(
+        'GET',
+        `/flashcards/scheduled?dueInDays=7&phraseQuery=${encodeURIComponent(text)}`,
+      )
+    ).body
+
+  const found = await search(owner, '二')
+  expect(found.items.map((c) => c.phrase.charText)).toEqual(['二'])
+  expect(found.total).toBe(1)
+  expect((await search(other, '二')).items).toEqual([])
+})
+
 test('scheduled cards can be listed without the costly intervals', async () => {
   const owner = await createUser()
   await addCard(owner, phraseIds[0])

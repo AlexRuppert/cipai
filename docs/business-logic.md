@@ -40,31 +40,45 @@ dictionary-shaped entries. Entries without usable Hanzi, pinyin or definitions
 are dropped, and an unusable response shows an error. AI output can be
 inaccurate. An AI entry is saved
 to the shared dictionary when it is added to a library if its key does not
-already exist. Saved AI entries keep the source `LLM`, but the interface does
-not mark them.
+already exist. Saved AI entries keep the source `LLM`, and
+every card of an AI entry carries an "AI" badge.
+
+Switching between dictionary and AI repeats the search with the current text. A
+dictionary search without results offers to ask AI. The empty search screen lists the
+last 10 searches that found something, stored on the device only.
 
 ## Library and tags
 
 Adding a phrase to the library finds or creates its shared dictionary entry,
-then creates or reuses the user's flashcard. Existing user tags may be attached;
+then creates or reuses the user's flashcard. The Add button opens a popup with the tag
+selection; adding without tags needs no further choice. Existing user tags may be attached;
 the picker can also create tags. Tags have a name, color and optional emoji,
 and can be assigned to or removed from cards. Deleting a tag removes its card
 associations.
 
-Each library card shows its directions and due dates grouped by skill: Read
-(from Hanzi), Speak (from meaning) and Listen (from pinyin). A card that has been
-reviewed also has a Reset button. After a confirmation, all its directions become new
-and due now, and its review history is deleted. Every card has a Remove button, which
-after a confirmation deletes the card with its schedules, history and tag
+Each library card looks like a search result, with one line below it that shows how well
+the word is known: for Read, Speak and Listen, a small bar under each answer (M meaning, à
+pinyin, 大 Hanzi). The bar follows FSRS stability,
+the days until the chance to remember drops to 90%: Shaky below 7 days, Familiar below 30,
+Solid below 120, then Strong. Each Good given on time therefore adds about one level, and a
+forgotten answer falls back. A tap on the line shows each direction's due date and
+statistics, and when the word was added.
+
+The card's "More actions" menu has Reset, which is disabled for a word never reviewed, and Remove. After a confirmation, Reset makes all directions new
+and due now and deletes the review history. Remove, also
+after a confirmation, deletes the card with its schedules, history and tag
 assignments. The phrase stays in the dictionary, unless it was retired and nothing
 else uses it, and can be added again.
 
-Dictionary search highlights phrases that are already in the user's library and
-hides their Add button. AI results do not show this; adding such a phrase again
+Dictionary search highlights phrases that are already in the user's library and shows a
+check mark instead of their Add button, also right after adding. AI results and the
+parts of a phrase show this only for words added since the search; adding one again
 reuses the existing flashcard.
 
-The library offers a text search of the user's own cards and an upcoming/scheduled view. The
-scheduled view requests cards with an active direction due within seven days.
+The library switches between all cards and a scheduled view, and a text search covers the
+chosen one. The scheduled view has the cards with an active direction due within seven days,
+in the order of their next review, under a heading for each day; what is already due,
+new words included, comes first as "Due now".
 Both load 500 cards at a time, more while scrolling, and show the total. A review
 session loads all due cards.
 Cards cannot be filtered by tag: the API's `tagNames` parameter only limits
@@ -81,8 +95,10 @@ A prompt (Read, Speak or Listen) is due when at least one of its answers is. A s
 takes as many as fit in the chosen length, five minutes by default, assuming ten
 seconds each: 30 prompts. Reviews come before new prompts, each longest due first.
 A new word counts as three prompts, so a session starts at most ten. Every card gets its first prompt before any card gets its second, because
-the answers of one prompt give away the next. The end screen tells how many prompts
-are still due and offers another session or, if there are none, the next two days.
+the answers of one prompt give away the next. The end screen shows how many words were
+reviewed, lists those forgotten at least once, tells how many prompts are still due and
+offers another session or, if there are none, the next two days. If loading fails, it
+says so and offers to try again.
 
 A word never reviewed in any direction is introduced first: the user sees the Hanzi and
 chooses "Show me", which reveals the answer, or "I know this". Known words are asked at
@@ -91,23 +107,28 @@ about the first look is saved, so it appears again if the session is left before
 first rating. Every answer rated Again, of a new or older word, comes back in the
 same way, without the answers that were right.
 
-Speak and Listen of a new word are locked, and shown as "–" in the library, until every
+Speak and Listen of a new word are locked until every
 active Read answer has left the learning state. They then become due one day later. A
 Read answer leaves that state with its first Good or Easy or, after an Again, usually
 with the second Good.
 
-Read shows Hanzi and Speak shows the definitions. Listen has a button that plays the
-word; it shows pinyin instead if that is chosen in settings or the device has no
-Chinese voice. The user rates (Again, Good or Easy) every active answer that shares
-the prompt, including those not due yet, and then moves on. Revealing the answer
-first is not required.
+Read shows Hanzi and Speak shows the definitions. Listen plays the word at once
+and has a button to repeat it; it shows pinyin instead if that is chosen in settings or
+the device has no Chinese voice. The browser may block the sound until the first tap.
+
+"Show answer" or a tap on the card reveals the answer, and only then the ratings appear.
+The user rates (Again, Good or Easy) every active answer that shares the prompt,
+including those not due yet; one button rates all that are left as Good. The last rating
+moves on by itself. With a keyboard, Space shows the answer and then rates the rest Good,
+1 to 3 rate the next answer and Z undoes.
 
 The server reschedules each rated direction and adds the rating to its history, all
-or nothing. If saving fails, the card stays with its ratings so that they can be
-sent again. An answer counts once: the server refuses it if the direction was
+or nothing. The next card is shown while the answer is saved. If saving fails, the card
+comes back after the current one and is rated again. An answer that has to be repeated
+cannot be rated before it is saved. An answer counts once: the server refuses it if the direction was
 reviewed since the card was loaded, and the app moves on.
 
-"Undo last answer", on the next card and on the end screen, returns to the previous step.
+"Undo last answer", an icon at the top that is also on the end screen, returns to the previous step.
 The server removes the last rating of each answer from the history and calculates the
 schedule again from the earlier ones. Only one step can be undone, and only until the
 review screen is left or another session starts. The server refuses it if the

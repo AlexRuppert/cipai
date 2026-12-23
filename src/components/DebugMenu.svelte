@@ -1,14 +1,17 @@
 <script lang="ts">
   import { DebugApi, type DebugSchedule } from '@/lib/api/debug'
   import ConfirmButton from './ConfirmButton.svelte'
-  import { Bug, History } from '@lucide/svelte'
-  import { Popover, Portal } from '@skeletonlabs/skeleton-svelte'
+  import { Bug, ChevronDown, History } from '@lucide/svelte'
+  import { prefersReducedMotion } from 'svelte/motion'
+  import { slide } from 'svelte/transition'
 
   interface Props {
+    /** The status is read again each time the menu around it is shown. */
+    isShown: boolean
     /** Called after the user's cards have changed. */
     onChanged: () => void
   }
-  let { onChanged }: Props = $props()
+  let { isShown, onChanged }: Props = $props()
 
   const STEPS = [
     { label: 'Next due', days: 'next-due' },
@@ -18,13 +21,22 @@
 
   let schedule = $state<DebugSchedule | null>(null)
   let canRestore = $state<boolean>(false)
+  let isExpanded = $state<boolean>(false)
   let isAdvancing = $state<boolean>(false)
 
   async function refresh() {
     ;({ schedule, canRestore } = await DebugApi.status())
   }
 
+  // before the menu is first shown, so that the entry does not pop in later
   refresh()
+
+  function handleShownChange(isShown: boolean) {
+    if (isShown) refresh()
+    else isExpanded = false
+  }
+
+  $effect(() => handleShownChange(isShown))
 
   async function advance(days: number | 'next-due') {
     isAdvancing = true
@@ -43,24 +55,33 @@
 </script>
 
 {#if schedule}
-  <Popover onOpenChange={({ open }) => open && refresh()}>
-    <Popover.Trigger
-      class="btn-icon hover:preset-tonal size-10 text-warning-500"
-      aria-label="Debug tools"
+  <div class="flex flex-col">
+    <button
+      type="button"
+      class="btn h-11 justify-start gap-3 text-warning-500 hover:preset-tonal"
+      aria-expanded={isExpanded}
+      onclick={() => (isExpanded = !isExpanded)}
     >
-      <Bug class="size-6" />
-    </Popover.Trigger>
-    <Portal>
-      <Popover.Positioner>
-        <Popover.Content
-          class="z-50 rounded-xl border border-dashed border-warning-500 bg-surface-50-950 p-4 text-sm shadow-lg flex flex-col gap-3"
-        >
-          <p class="font-medium">Debug: let time pass</p>
+      <Bug class="size-5" />
+      Debug tools
+      <ChevronDown
+        class={[
+          'ml-auto size-4 transition-transform duration-150 motion-reduce:transition-none',
+          isExpanded && 'rotate-180',
+        ]}
+      />
+    </button>
+    {#if isExpanded}
+      <div
+        transition:slide={{ duration: prefersReducedMotion.current ? 0 : 150 }}
+      >
+        <div class="flex flex-col gap-3 px-3 pt-1 pb-2 text-sm">
+          <p class="font-medium">Let time pass</p>
           <p class="opacity-70">
             {schedule.dueNow} answers due now{#if schedule.nextDueInDays !== null},
               next in {schedule.nextDueInDays.toFixed(2)} days{/if}
           </p>
-          <div class="flex gap-2">
+          <div class="flex flex-wrap gap-2">
             {#each STEPS as { label, days } (label)}
               <button
                 type="button"
@@ -84,8 +105,8 @@
               onDone={onChanged}
             />
           {/if}
-        </Popover.Content>
-      </Popover.Positioner>
-    </Portal>
-  </Popover>
+        </div>
+      </div>
+    {/if}
+  </div>
 {/if}

@@ -1,16 +1,9 @@
+<!-- Shows the answer, then rates it. The last rating saves and moves on. -->
 <script lang="ts">
-  import type { CustomElement } from '@/lib/svelte.svelte'
   import type { CardDirection } from '@/server/db/schema'
   import type { Component } from 'svelte'
   import { DIRECTIONS } from '@/lib/flashcard/directions'
-  import {
-    ArrowBigRight,
-    Check,
-    Eye,
-    EyeOff,
-    RotateCcw,
-    Sparkle,
-  } from '@lucide/svelte'
+  import { Check, RotateCcw, Sparkle } from '@lucide/svelte'
   import { SegmentedControl } from '@skeletonlabs/skeleton-svelte'
   import {
     buildRatings,
@@ -19,31 +12,43 @@
     type ReviewRating,
     type SelectedRatings,
   } from '@/lib/flashcard/review'
+  import { shortcutKey } from '@/lib/shortcuts'
 
   type Direction = ReviewItem['directions'][number]
 
-  interface Props extends CustomElement {
+  interface Props {
     directions: ReviewItem['directions']
-    onRevealedStateChanged: (isRevealed: boolean) => void
     isRevealed: boolean
-    isSaving?: boolean
+    /** Ratings can be chosen, but are only submitted once this is over. */
+    isDisabled?: boolean
+    onReveal: () => void
     onSubmitRating: (
       ratings: NonNullable<ReturnType<typeof buildRatings>>,
     ) => void
   }
   let {
     directions,
-    isSaving = false,
-    onRevealedStateChanged,
     isRevealed,
-    class: className,
+    isDisabled = false,
+    onReveal,
     onSubmitRating,
-    ...rest
   }: Props = $props()
 
-  // Kept until the parent shows the next prompt, so a failed save can be repeated.
+  /** Long enough to see what was chosen. */
+  const HIGHLIGHT_MS = 200
+  /** The second tap of a double tap on Show answer would land on Good. */
+  const DOUBLE_TAP_MS = 300
+
   let selected = $state<SelectedRatings>({})
+  let revealedAt = 0
   const ratings = $derived(buildRatings(directions, selected))
+
+  $effect(() => {
+    if (!ratings || isDisabled) return
+    const chosen = ratings
+    const timer = setTimeout(() => onSubmitRating(chosen), HIGHLIGHT_MS)
+    return () => clearTimeout(timer)
+  })
 
   /** Good is the normal answer and the easiest to hit; Easy is meant to be rare. */
   const OPTIONS: {
@@ -57,36 +62,63 @@
       rating: 'again',
       label: 'Again',
       icon: RotateCcw,
-      width: 'w-12',
+      width: 'w-14',
       iconClass: 'size-6 text-error-50',
     },
     {
       rating: 'good',
       label: 'Good',
       icon: Check,
-      width: 'w-18',
+      width: 'w-22',
       iconClass: 'size-8 text-success-400',
     },
     {
       rating: 'easy',
       label: 'Easy',
       icon: Sparkle,
-      width: 'w-10',
+      width: 'w-12',
       iconClass: 'size-4 text-primary-50 opacity-60',
     },
   ]
 
-  function handleRatingChange(direction: CardDirection, value: string) {
-    selected[direction] = value as ReviewRating
+  function rateRestGood() {
+    for (const { direction } of directions) selected[direction] ??= 'good'
+  }
+
+  function handleMainButton() {
+    if (!isRevealed) {
+      revealedAt = performance.now()
+      onReveal()
+    } else if (performance.now() - revealedAt > DOUBLE_TAP_MS) {
+      rateRestGood()
+    }
+  }
+
+  function handleKey(event: KeyboardEvent) {
+    const key = shortcutKey(event)
+    if (key === ' ') {
+      event.preventDefault()
+      handleMainButton()
+      return
+    }
+    const option = isRevealed && OPTIONS[Number(key) - 1]
+    const next = directions.find((d) => !selected[d.direction])
+    if (option && next) selected[next.direction] = option.rating
+  }
+
+  function handleRatingChange(direction: CardDirection, value: string | null) {
+    if (value) selected[direction] = value as ReviewRating
   }
 </script>
+
+<svelte:window onkeydown={handleKey} />
 
 {#snippet reviewRating({ direction, intervals }: Direction)}
   {const current = $derived(selected[direction] ?? null)}
   <SegmentedControl
     defaultValue={null}
     onValueChange={({ value }: { value: string | null }) =>
-      handleRatingChange(direction, value ?? '')}
+      handleRatingChange(direction, value)}
     value={current}
   >
     <SegmentedControl.Control class="p-1">
@@ -126,47 +158,34 @@
 {/snippet}
 
 <div
-  class="absolute bottom-0 left-0 right-0 flex place-content-center pb-[calc(--spacing(5)+env(safe-area-inset-bottom))] gap-3"
-  {...rest}
+  class={[
+    'grid w-full gap-3 transition-opacity duration-150',
+    !isRevealed && 'invisible opacity-0',
+  ]}
 >
-  <div class="flex flex-col gap-4 relative">
-    {#each directions as item (item.direction)}
-      <div class="relative">
-        <div
-          class="absolute p-1 mr-2 mt-3 text-surface-200 right-full tracking-tight uppercase"
-        >
-          {DIRECTIONS[item.direction].answer.name}
-        </div>
-        {@render reviewRating(item)}
-      </div>
-    {/each}
-    <div class="absolute left-full ml-4">
-      <button
-        type="button"
-        onclick={() => ratings && onSubmitRating(ratings)}
-        aria-label="Save and continue"
-        class="btn size-18 btn-icon-2xl preset-filled-primary-500 hover:preset-tonal rounded-full"
-        disabled={!ratings || isSaving}
-      >
-        <ArrowBigRight class="size-8"></ArrowBigRight>
-      </button>
+  {#each directions as item (item.direction)}
+    <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+      <span class="text-right text-sm opacity-70">
+        {DIRECTIONS[item.direction].answer.name}
+      </span>
+      {@render reviewRating(item)}
     </div>
-    <div class="flex place-content-center">
-      <button
-        type="button"
-        class={[
-          'btn size-18 btn-icon-2xl preset-filled-secondary-400-600 hover:preset-tonal rounded-full',
-          isRevealed ? 'bg-secondary-800' : '',
-        ]}
-        aria-label={isRevealed ? 'Hide answer' : 'Show answer'}
-        onclick={() => onRevealedStateChanged(!isRevealed)}
-      >
-        {#if isRevealed}
-          <EyeOff class="size-8" />
-        {:else}
-          <Eye class="size-8" />
-        {/if}
-      </button>
-    </div>
-  </div>
+  {/each}
 </div>
+<!-- one answer alone is rated with one tap above -->
+<button
+  type="button"
+  class={[
+    'btn h-14 w-full rounded-full text-base',
+    isRevealed ? 'preset-tonal-success' : 'preset-filled-primary-500',
+    isRevealed && directions.length === 1 && 'invisible',
+  ]}
+  onclick={handleMainButton}
+>
+  {#if isRevealed}
+    <Check class="size-5" />
+    {ratings || !Object.keys(selected).length ? 'Good for all' : 'Rest good'}
+  {:else}
+    Show answer
+  {/if}
+</button>

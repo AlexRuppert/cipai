@@ -1,24 +1,26 @@
 <script lang="ts">
-  import Spinner from '@/components/Spinner.svelte'
+  import LoadingBar from '@/components/LoadingBar.svelte'
+  import PhraseCard from '@/components/PhraseCard.svelte'
+  import SearchInput from '@/components/SearchInput.svelte'
+  import SearchModeSwitch from '@/components/SearchModeSwitch.svelte'
   import { toaster } from '@/components/Toaster.svelte'
 
   import { decodeQueryParams, pushWithQueryParams } from '@/lib/query-params'
   import { createLatest, createRouteQuery } from '@/lib/search/search-state'
   import type { CustomElement } from '@/lib/svelte.svelte'
   import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
+  import { recentSearches, rememberSearch } from '@/stores/recent-searches'
   import {
     search,
     SearchModeArray,
     type SearchMode,
   } from '@/views/searchDictionary'
-  import SvelteVirtualList from '@humanspeak/svelte-virtual-list'
 
-  import PhraseCard from '@/components/PhraseCard.svelte'
-  import SearchInput from '@/components/SearchInput.svelte'
-  import { BookSearch, Bot } from '@lucide/svelte'
-  import { SegmentedControl } from '@skeletonlabs/skeleton-svelte'
-  import { isEmpty } from 'radashi'
+  import SvelteVirtualList from '@humanspeak/svelte-virtual-list'
+  import { BookSearch, Bot, History } from '@lucide/svelte'
+  import { untrack } from 'svelte'
   import { router } from 'svelte-spa-router'
+  import { SvelteSet } from 'svelte/reactivity'
 
   interface Props extends CustomElement {}
   let { class: className, ...rest }: Props = $props()
@@ -26,21 +28,32 @@
   const latestSearch = createLatest()
   const routeQuery = createRouteQuery()
 
-  async function performSearch(query: string) {
-    query = query.trim()
+  let searchResults = $state<PhraseDto.Output.Get[]>([])
+  let searchQuery = $state<string>('')
+  let searchMode = $state<SearchMode>(SearchModeArray[0])
+  let isSearching = $state<boolean>(false)
+  /** The query that found nothing, or empty. */
+  let fruitlessQuery = $state<string>('')
+  /** Entries added since the search; its results do not know about them. */
+  const addedKeys = new SvelteSet<string>()
+
+  async function performSearch(input: string) {
+    const query = input.trim()
     const isCurrent = latestSearch.start()
-    if (isEmpty(query)) {
-      searchResults = []
-      isSearching = false
-      return
-    }
-    isSearching = true
-    clearSearchResults()
+    searchResults = []
+    fruitlessQuery = ''
+    addedKeys.clear()
+    isSearching = !!query
     routeQuery.record(query)
     pushWithQueryParams('/search', { q: query })
+    if (!query) return
+
     try {
       const results = await search(query, searchMode)
-      if (isCurrent()) searchResults = results
+      if (!isCurrent() || !results) return
+      searchResults = results
+      if (results.length) rememberSearch(query)
+      else fruitlessQuery = query
     } catch (error) {
       if (!isCurrent()) return
       toaster.error({
@@ -52,105 +65,123 @@
     }
   }
 
-  let searchResults = $state<PhraseDto.Output.Get[]>([])
-  let searchQuery = $state<string>('')
+  function searchFor(query: string) {
+    searchQuery = query
+    performSearch(query)
+  }
 
-  let searchMode = $state<SearchMode>(SearchModeArray[0])
-  let isSearching = $state<boolean>(false)
-  function clearSearchResults() {
-    searchResults = []
+  function changeMode(mode: SearchMode) {
+    if (mode === searchMode) return
+    searchMode = mode
+    if (searchQuery.trim()) performSearch(searchQuery)
   }
 
   let routeParameters = $derived.by(() => {
     return decodeQueryParams(router.querystring)
   })
 
-  $effect(() => {
-    const mode = routeParameters.mode
-    const query = routeParameters.q
-
-    if (mode && mode !== searchMode) {
+  function followRoute({ mode, q }: typeof routeParameters) {
+    if (SearchModeArray.includes(mode as SearchMode)) {
       searchMode = mode as SearchMode
     }
+    if (routeQuery.isNew(q)) searchFor(q)
+  }
 
-    if (routeQuery.isNew(query)) {
-      searchQuery = query
-      performSearch(searchQuery)
-    }
+  $effect(() => {
+    const parameters = routeParameters
+    untrack(() => followRoute(parameters))
   })
 </script>
 
+{#snippet modeSwitch()}
+  <SearchModeSwitch
+    value={searchMode}
+    options={[
+      { value: 'dict', label: 'Dictionary', icon: BookSearch },
+      { value: 'ai', label: 'AI', icon: Bot },
+    ]}
+    onChange={changeMode}
+  />
+{/snippet}
+
 <div
   class={[
-    'card preset-filled-surface-50-950 rounded-lg grow h-[calc(100%-1px)] overflow-hidden',
+    'card preset-filled-surface-50-950 rounded-lg h-full overflow-hidden flex flex-col',
     className,
   ]}
   {...rest}
 >
-  <div
-    class={['flex  p-2  w-full justify-center items-center', className]}
-    {...rest}
-  >
-    <div
-      class="flex flex-col sm:flex-row gap-2 w-full sm:max-w-lg md:max-w-2xl"
-    >
-      <SegmentedControl
-        defaultValue={SearchModeArray[0]}
-        onValueChange={({ value }) => (searchMode = value as SearchMode)}
-        class={['w-50 place-self-center sm:w-auto']}
-      >
-        <SegmentedControl.Control class="p-1">
-          <SegmentedControl.Indicator />
-          <SegmentedControl.Item
-            value={SearchModeArray[0]}
-            title="Dictionary"
-            aria-label="Dictionary"
-          >
-            <SegmentedControl.ItemText>
-              <BookSearch class="size-4" />
-            </SegmentedControl.ItemText>
-            <SegmentedControl.ItemHiddenInput />
-          </SegmentedControl.Item>
-          <SegmentedControl.Item
-            value={SearchModeArray[1]}
-            title="AI"
-            aria-label="AI"
-          >
-            <SegmentedControl.ItemText>
-              <Bot class="size-4" />
-            </SegmentedControl.ItemText>
-            <SegmentedControl.ItemHiddenInput />
-          </SegmentedControl.Item>
-        </SegmentedControl.Control>
-      </SegmentedControl>
-
-      <SearchInput
-        placeholder={`Search ${searchMode === 'dict' ? 'dictionary' : 'AI'}...`}
-        bind:searchQuery
-        coloredBorder={searchMode === 'ai'}
-        onSubmit={performSearch}
-      />
-    </div>
+  <div class="p-2">
+    <SearchInput
+      placeholder={searchMode === 'dict' ? 'Search dictionary' : 'Ask AI'}
+      bind:searchQuery
+      coloredBorder={searchMode === 'ai'}
+      onSubmit={performSearch}
+      leading={modeSwitch}
+    />
   </div>
 
   <div
-    class="flex flex-col gap-2 relative h-full lg:max-w-5xl lg:mx-auto overflow-hidden"
+    class="flex flex-col gap-2 px-2 relative flex-1 min-h-0 w-full max-w-5xl mx-auto"
   >
     {#if isSearching}
-      <Spinner class="place-self-center absolute" sizeClass="size-24"></Spinner>
-    {/if}
-    {#if searchResults.length > 0 && !isSearching}
+      <LoadingBar />
+    {:else if searchResults.length > 0}
       <p class="text-center text-sm opacity-50">
         {searchResults.length} result{searchResults.length > 1 ? 's' : ''} found
       </p>
+      <div class="flex-1 min-h-0">
+        <SvelteVirtualList
+          items={searchResults}
+          defaultEstimatedItemHeight={380}
+          bufferSize={3}
+        >
+          {#snippet renderItem(result)}
+            <div class="card preset-tonal rounded-lg overflow-hidden mb-2">
+              <PhraseCard
+                phrase={result}
+                {addedKeys}
+                onAdded={(key) => addedKeys.add(key)}
+              />
+            </div>
+          {/snippet}
+        </SvelteVirtualList>
+      </div>
+    {:else if fruitlessQuery}
+      <div class="animate-rise-in flex flex-col items-center gap-4 pt-8">
+        <p class="text-center opacity-70 wrap-anywhere">
+          Nothing found for “{fruitlessQuery}”.
+        </p>
+        {#if searchMode === 'dict'}
+          <button
+            type="button"
+            class="btn preset-tonal rounded-full px-6"
+            onclick={() => {
+              searchQuery = fruitlessQuery
+              changeMode('ai')
+            }}
+          >
+            <Bot class="size-4" />
+            Ask AI
+          </button>
+        {/if}
+      </div>
+    {:else if !searchQuery && recentSearches.value.length > 0}
+      <div
+        class="animate-rise-in w-full max-w-2xl mx-auto min-h-0 overflow-y-auto"
+      >
+        <h2 class="px-3 py-1 text-sm opacity-50">Recent searches</h2>
+        {#each recentSearches.value as query (query)}
+          <button
+            type="button"
+            class="flex h-11 w-full items-center gap-3 rounded-lg px-3 text-left hover:preset-tonal active:preset-tonal"
+            onclick={() => searchFor(query)}
+          >
+            <History class="size-4 shrink-0 opacity-50" />
+            <span class="truncate">{query}</span>
+          </button>
+        {/each}
+      </div>
     {/if}
-
-    <SvelteVirtualList items={searchResults}>
-      {#snippet renderItem(result)}
-        <div class="card preset-tonal rounded-lg overflow-hidden mb-2 ml-2">
-          <PhraseCard phrase={result} />
-        </div>
-      {/snippet}
-    </SvelteVirtualList>
   </div>
 </div>

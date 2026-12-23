@@ -1,11 +1,11 @@
 <script lang="ts">
   import { convertPinyinToToneMarks } from '@/lib/dictionary/pinyin'
   import type { ReviewItem } from '@/lib/flashcard/review'
+  import { SKILL_ICONS } from '@/lib/flashcard/skill-icons'
   import { hasChineseVoice, readAloud } from '@/lib/speech/tts'
   import type { CustomElement } from '@/lib/svelte.svelte'
   import { userSettings } from '@/stores/user-settings'
   import { AudioLines } from '@lucide/svelte'
-  import type { Snippet } from 'svelte'
   import Card from './Card.svelte'
   import { definitionsElement } from './InfoCard.svelte'
   import ReadButton from './ReadButton.svelte'
@@ -13,37 +13,62 @@
 
   interface Props extends CustomElement {
     item: ReviewItem
-    /** Shown at the bottom of the card. */
-    footer?: Snippet
     isRevealed?: boolean
+    /** A first look, before the word is ever asked. */
+    isIntroduction?: boolean
+    onReveal?: () => void
   }
 
   let {
     item,
     isRevealed = false,
-    footer,
+    isIntroduction = false,
+    onReveal,
     class: className,
     ...rest
   }: Props = $props()
 
   let phrase = $derived(item.flashcard.phrase)
   let hasVoice = $state<boolean>(true)
-  hasChineseVoice().then((result) => (hasVoice = result))
+  const SkillIcon = $derived(SKILL_ICONS[item.skill])
+
+  let isShown = true
+  $effect(() => () => {
+    isShown = false
+  })
+
+  /** Each step has its own card, so this runs once per prompt. */
+  async function prepareAudio() {
+    hasVoice = await hasChineseVoice()
+    const isAudioPrompt =
+      item.skill === 'Listen' && !userSettings.value.listenWithPinyin
+    // Safari may ignore this until the first tap; the button always works
+    if (isShown && isAudioPrompt && hasVoice && !isRevealed) play()
+  }
+  prepareAudio()
+
+  function play() {
+    readAloud(phrase.charText, phrase.pinyinText)
+  }
 </script>
 
 {#snippet hanzi()}
-  <TextDisplay
-    class={[
-      'text-4xl cursor-pointer grow',
-      phrase.charText.length <= 5 && 'flex place-content-center',
-    ]}
-    charText={phrase.charText}
-    pinyinText={phrase.pinyinText}
-    characterViewOptions={{
-      showColor: isRevealed,
-      showPinyin: isRevealed,
-    }}
-  />
+  <!-- a tap on a character opens its details, which must not give the answer away -->
+  <div inert={!isRevealed}>
+    <TextDisplay
+      class={[
+        'cursor-pointer grow',
+        phrase.charText.length <= 4 ? 'text-5xl' : 'text-4xl',
+        phrase.charText.length <= 5 && 'place-content-center',
+      ]}
+      charText={phrase.charText}
+      pinyinText={phrase.pinyinText}
+      characterViewOptions={{
+        showColor: isRevealed,
+        showPinyin: isRevealed,
+      }}
+    />
+  </div>
 {/snippet}
 
 {#snippet pinyin()}
@@ -57,7 +82,10 @@
     type="button"
     class="btn preset-tonal-secondary rounded-full size-24 mx-auto flex"
     aria-label="Play audio"
-    onclick={() => readAloud(phrase.charText, phrase.pinyinText)}
+    onclick={(event) => {
+      event.stopPropagation() // must not show the answer
+      play()
+    }}
   >
     <AudioLines class="size-12" />
   </button>
@@ -65,13 +93,19 @@
 
 <Card
   class={[
-    'rounded-lg overflow-hidden max-w-sm place-self-center w-full',
+    'animate-rise-in rounded-lg overflow-hidden max-w-sm place-self-center w-full shrink-0',
+    !isRevealed && 'cursor-pointer',
     className,
   ]}
   border
+  onclick={isRevealed ? undefined : onReveal}
   {...rest}
 >
-  <div class="p-4 relative">
+  <p class="flex h-10 items-center gap-1.5 px-4 text-sm opacity-60">
+    <SkillIcon class="size-4" />
+    {isIntroduction ? 'New word' : item.skill}
+  </p>
+  <div class="px-4 pb-4">
     {#if item.skill === 'Speak'}
       {@render definitionsElement(
         phrase.definitions,
@@ -93,14 +127,13 @@
       />
 
       <hr class="hr py-2 mt-4 -mx-4 w-[calc(100%+2rem)]" />
-      {#if item.skill === 'Speak'}
-        {@render hanzi()}
-      {:else}
-        {@render definitionsElement(phrase.definitions, 'py-2!')}
-      {/if}
+      <div class="animate-rise-in">
+        {#if item.skill === 'Speak'}
+          {@render hanzi()}
+        {:else}
+          {@render definitionsElement(phrase.definitions, 'py-2!')}
+        {/if}
+      </div>
     {/if}
-  </div>
-  <div class="flex justify-center pb-2 empty:hidden">
-    {@render footer?.()}
   </div>
 </Card>

@@ -1,150 +1,170 @@
 <script lang="ts">
+  import LoadingBar from '@/components/LoadingBar.svelte'
+  import NewWordControl from '@/components/NewWordControl.svelte'
   import ReviewCard from '@/components/ReviewCard.svelte'
   import ReviewControl from '@/components/ReviewControl.svelte'
-  import Spinner from '@/components/Spinner.svelte'
+  import SessionSummary from '@/components/SessionSummary.svelte'
   import { FlashcardsApi } from '@/lib/api/flashcards'
   import { buildSession, promptsPerSession } from '@/lib/flashcard/review'
-  import type { CustomElement } from '@/lib/svelte.svelte'
-  import { goRoute } from '@/routes'
-  import { Undo2 } from '@lucide/svelte'
-  import { Progress } from '@skeletonlabs/skeleton-svelte'
-  import { addDays } from 'date-fns'
-  import NewWordControl from '@/components/NewWordControl.svelte'
   import {
+    afterFailedSave,
     afterLook,
     afterRating,
+    afterSave,
     countSteps,
-    createSteps,
+    createSession,
+    type Session,
     type SessionStep,
   } from '@/lib/flashcard/session'
+  import { shortcutKey } from '@/lib/shortcuts'
+  import type { CustomElement } from '@/lib/svelte.svelte'
+  import { goRoute } from '@/routes'
   import { loadUserSettings, userSettings } from '@/stores/user-settings'
+  import { Undo2, X } from '@lucide/svelte'
+  import { Progress } from '@skeletonlabs/skeleton-svelte'
+  import { addDays } from 'date-fns'
 
   interface Props extends CustomElement {}
   let { class: className, ...rest }: Props = $props()
+
+  type Ratings = Parameters<typeof FlashcardsApi.review>[1]
 
   /** How far ahead the user may continue once everything due is done. */
   const CONTINUE_DAYS = 2
 
   let isRevealed = $state<boolean>(false)
   let isLoading = $state<boolean>(false)
-  let isSaving = $state<boolean>(false)
-  let doneCount = $state<number>(0)
-  /** The current step and those after it. */
-  let steps = $state.raw<SessionStep[]>([])
+  let isUndoing = $state<boolean>(false)
+  /** Repeats what could not be loaded. */
+  let retry = $state.raw<(() => void) | null>(null)
+  let session = $state.raw<Session>(createSession([]))
   let loadedDays = $state<number>(0)
   let waiting = $state<number>(0)
   /** The session before the last step, to return to. */
   let previous = $state.raw<{
-    steps: SessionStep[]
-    doneCount: number
+    session: Session
     /** What to take back on the server; empty after a first look. */
     answers: Parameters<typeof FlashcardsApi.undoReview>[1]
   } | null>(null)
+  /** Answers are saved one after the other while the user goes on. */
+  let saving: Promise<void> = Promise.resolve()
 
-  const total = $derived(doneCount + countSteps(steps))
-  const currentStep = $derived(steps.at(0))
-  const progressValue = $derived(total > 0 ? (doneCount / total) * 100 : 0)
+  const currentStep = $derived(session.steps.at(0))
+  const doneCount = $derived(session.done.length)
+  const total = $derived(doneCount + countSteps(session.steps))
+  const canUndo = $derived(!!previous && !isLoading && !isUndoing)
 
   /** Prompts due within the given days that do not fit in a session wait for the next. */
   async function startSession(days: number) {
     previous = null
-    await load(days, () => promptsPerSession(userSettings.value.sessionMinutes))
+    session = createSession([])
+    const limit = () => promptsPerSession(userSettings.value.sessionMinutes)
+    const next = await load(days, limit, () => startSession(days))
+    if (next) session = createSession(next.items)
   }
 
-  /** Counts what is due without starting another session. */
+  /** Counts what is still due, without starting another session. */
   async function finishSession() {
-    await load(0, () => 0)
+    isLoading = true
+    await saving
+    // a card that could not be saved has come back
+    if (currentStep) isLoading = false
+    else await load(0, () => 0, finishSession)
   }
 
-  async function load(days: number, getLimit: () => number) {
+  async function load(
+    days: number,
+    getLimit: () => number,
+    onRetry: () => void,
+  ) {
     isLoading = true
+    retry = null
     const [flashcards] = await Promise.all([
       FlashcardsApi.getScheduledFlashcards(days),
       loadUserSettings(),
     ])
-    const dueUntil = addDays(new Date(), days)
-    const session = buildSession(flashcards?.items ?? [], dueUntil, getLimit())
-    steps = createSteps(session.items)
-    waiting = session.waiting
-    doneCount = 0
-    isRevealed = false
-    loadedDays = days
     isLoading = false
+    if (!flashcards) {
+      retry = onRetry
+      return null
+    }
+    const dueUntil = addDays(new Date(), days)
+    const next = buildSession(flashcards.items, dueUntil, getLimit())
+    waiting = next.waiting
+    loadedDays = days
+    isRevealed = false
+    return next
   }
 
   startSession(0)
 
-  async function handleSubmitRating(
-    ratings: Parameters<typeof FlashcardsApi.review>[1],
+  function showNext(
+    next: Session,
+    answers: NonNullable<typeof previous>['answers'] = [],
   ) {
-    if (!currentStep || isSaving) return
+    previous = { session, answers }
+    session = next
+    isRevealed = false
+  }
 
-    isSaving = true
-    const { status, flashcard } = await FlashcardsApi.review(
-      currentStep.item.flashcard.id,
-      ratings,
+  function handleSubmitRating(ratings: Ratings) {
+    const step = currentStep
+    if (!step || isUndoing) return
+    const selected = Object.fromEntries(
+      ratings.map(({ direction, rating }) => [direction, rating]),
     )
-    isSaving = false
-    // Stay on the card, so that the same ratings can be sent again.
-    if (status === 'failed') return
-
     showNext(
-      afterRating(steps, ratings, flashcard),
+      afterRating(session, selected),
       ratings.map(({ direction, reps }) => ({ direction, reps: reps + 1 })),
     )
-    // Saved earlier or on another device, so there is nothing certain to return to.
-    if (status === 'conflict') previous = null
-    if (!currentStep) await finishSession()
+    saving = saving.then(() => save(step, ratings))
+    if (!currentStep) finishSession()
+  }
+
+  async function save(step: SessionStep, ratings: Ratings) {
+    const { status, flashcard } = await FlashcardsApi.review(
+      step.item.flashcard.id,
+      ratings,
+    ).catch(() => ({ status: 'failed' as const, flashcard: null }))
+    const update = (old: Session) =>
+      status === 'failed'
+        ? afterFailedSave(old, step)
+        : afterSave(old, step.id, flashcard)
+
+    session = update(session)
+    if (!previous) return
+    const isLastAnswer = previous.session.steps[0].id === step.id
+    // Saved earlier, on another device or not at all: nothing certain to return to.
+    if (isLastAnswer && status !== 'saved') previous = null
+    else previous = { ...previous, session: update(previous.session) }
   }
 
   async function handleUndo() {
-    const target = previous
-    const flashcard = target?.steps.at(0)?.item.flashcard
-    if (!target || !flashcard || isSaving) return
-
-    if (target.answers.length) {
-      isSaving = true
-      const status = await FlashcardsApi.undoReview(
-        flashcard.id,
-        target.answers,
-      )
-      isSaving = false
-      if (status === 'failed') return
-      if (status === 'conflict') {
-        previous = null
-        return
-      }
+    if (!canUndo) return
+    isUndoing = true
+    await saving
+    const status = previous?.answers.length
+      ? await FlashcardsApi.undoReview(
+          previous.session.steps[0].item.flashcard.id,
+          previous.answers,
+        )
+      : 'undone'
+    isUndoing = false
+    if (status === 'failed' || !previous) return
+    if (status === 'undone') {
+      session = previous.session
+      isRevealed = false
+      retry = null
     }
     previous = null
-    steps = target.steps
-    doneCount = target.doneCount
-    isRevealed = false
   }
 
-  function showNext(
-    nextSteps: SessionStep[],
-    answers: NonNullable<typeof previous>['answers'] = [],
-  ) {
-    previous = { steps, doneCount, answers }
-    isRevealed = false
-    doneCount += 1
-    steps = nextSteps
+  function handleKey(event: KeyboardEvent) {
+    if (shortcutKey(event)?.toLowerCase() === 'z') handleUndo()
   }
 </script>
 
-{#snippet undoButton()}
-  {#if previous}
-    <button
-      type="button"
-      class="btn btn-sm hover:preset-tonal rounded-full opacity-70"
-      disabled={isSaving}
-      onclick={handleUndo}
-    >
-      <Undo2 class="size-4" />
-      Undo last answer
-    </button>
-  {/if}
-{/snippet}
+<svelte:window onkeydown={handleKey} />
 
 <div
   class={[
@@ -153,89 +173,124 @@
   ]}
   {...rest}
 >
-  {#if currentStep}
-    <div class="grid grid-cols-[auto_1fr_auto] items-center gap-4 p-3">
+  {#if currentStep || doneCount > 0}
+    <div class="flex items-center gap-2 p-2">
       <button
         type="button"
-        class="btn btn-sm preset-filled-surface-200-800 rounded-full"
+        class="btn-icon size-10 shrink-0 hover:preset-tonal rounded-full"
+        aria-label="Leave the session"
         onclick={() => goRoute('/library')}
       >
-        Abort
+        <X class="size-5" />
       </button>
-      <Progress value={progressValue} max={100}>
+      <Progress value={total > 0 ? (doneCount / total) * 100 : 0} max={100}>
         <Progress.Track class="bg-secondary-50-950">
           <Progress.Range class="bg-secondary-500" />
         </Progress.Track>
       </Progress>
-      <p class="text-sm opacity-70 whitespace-nowrap">
+      <p class="text-sm opacity-70 whitespace-nowrap tabular-nums">
         {doneCount}/{total}
       </p>
+      <button
+        type="button"
+        class="btn-icon size-10 shrink-0 hover:preset-tonal rounded-full"
+        aria-label="Undo last answer"
+        title="Undo last answer"
+        disabled={!canUndo}
+        onclick={handleUndo}
+      >
+        <Undo2 class="size-5" />
+      </button>
     </div>
   {/if}
-  <div class="flex flex-col gap-2 p-2 relative min-h-20 grow! h-full">
-    {#if isLoading}
-      <Spinner class="place-self-center absolute" sizeClass="size-24"></Spinner>
-    {:else if currentStep}
-      {#key currentStep}
-        <ReviewCard item={currentStep.item} {isRevealed} footer={undoButton} />
-      {/key}
-    {:else}
-      <div class="flex flex-col items-center justify-center gap-4 h-full">
-        <p class="text-center text-sm opacity-50">
-          {#if waiting > 0}
-            Session finished. Still due: {waiting}
-          {:else if loadedDays === 0}
-            Nothing is due now.
-          {:else}
-            Nothing is due in the next {loadedDays} days.
-          {/if}
-        </p>
-        {#if waiting > 0}
-          <button
-            type="button"
-            class="btn preset-tonal rounded-full px-6"
-            onclick={() => startSession(0)}
-          >
-            Start another session
-          </button>
-        {:else if loadedDays === 0}
-          <button
-            type="button"
-            class="btn preset-tonal rounded-full px-6"
-            onclick={() => startSession(CONTINUE_DAYS)}
-          >
-            Continue with the next {CONTINUE_DAYS} days
-          </button>
-        {/if}
-        <button
-          type="button"
-          class="btn preset-filled-primary-500 hover:preset-tonal rounded-full px-6"
-          onclick={() => goRoute('/library')}
-        >
-          Back to Library
-        </button>
-        {@render undoButton()}
-      </div>
-    {/if}
-  </div>
 
   {#if currentStep && !isLoading}
-    {#key currentStep}
-      {#if currentStep.kind === 'look'}
-        <NewWordControl
-          {isRevealed}
-          onReveal={() => (isRevealed = true)}
-          onDone={(isKnown) => showNext(afterLook(steps, isKnown))}
-        />
-      {:else}
-        <ReviewControl
-          directions={currentStep.item.directions}
-          {isRevealed}
-          {isSaving}
-          onRevealedStateChanged={(revealed) => (isRevealed = revealed)}
-          onSubmitRating={handleSubmitRating}
-        />
+    <!-- on large screens the buttons stay near the card -->
+    <div class="flex min-h-0 grow flex-col sm:max-h-160">
+      {#key currentStep.id}
+        <div class="flex min-h-0 grow flex-col overflow-y-auto p-2">
+          <ReviewCard
+            item={currentStep.item}
+            isIntroduction={currentStep.kind === 'look'}
+            {isRevealed}
+            onReveal={() => (isRevealed = true)}
+          />
+        </div>
+        <!-- as high as two ratings, so that the main button never moves -->
+        <div
+          class="mx-auto flex min-h-54 w-full max-w-sm shrink-0 flex-col items-center justify-end gap-3 px-2 pt-2 pb-[calc(--spacing(5)+env(safe-area-inset-bottom))]"
+        >
+          {#if currentStep.kind === 'look'}
+            <NewWordControl
+              {isRevealed}
+              isDisabled={isUndoing}
+              onReveal={() => (isRevealed = true)}
+              onDone={(isKnown) => showNext(afterLook(session, isKnown))}
+            />
+          {:else}
+            <ReviewControl
+              directions={currentStep.item.directions}
+              {isRevealed}
+              isDisabled={isUndoing || currentStep.waitsFor !== undefined}
+              onReveal={() => (isRevealed = true)}
+              onSubmitRating={handleSubmitRating}
+            />
+          {/if}
+        </div>
+      {/key}
+    </div>
+  {:else}
+    <div class="relative flex min-h-0 grow flex-col overflow-y-auto p-4">
+      {#if isLoading}
+        <LoadingBar />
       {/if}
-    {/key}
+      <div class="m-auto flex w-full flex-col items-center gap-4">
+        {#if doneCount > 0}
+          <SessionSummary {session} />
+        {/if}
+        {#if !isLoading}
+          {@render nextSteps()}
+        {/if}
+      </div>
+    </div>
   {/if}
 </div>
+
+{#snippet action(label: string, isMain: boolean, onclick: () => void)}
+  <button
+    type="button"
+    class={[
+      'btn h-11 rounded-full px-6',
+      isMain ? 'preset-filled-primary-500' : 'preset-tonal',
+    ]}
+    {onclick}
+  >
+    {label}
+  </button>
+{/snippet}
+
+{#snippet nextSteps()}
+  <p class="text-center text-sm opacity-70">
+    {#if retry}
+      What is due could not be loaded.
+    {:else if waiting > 0}
+      Still due: {waiting}
+    {:else if loadedDays === 0}
+      Nothing is due now.
+    {:else}
+      Nothing is due in the next {loadedDays} days.
+    {/if}
+  </p>
+  {#if retry}
+    {@render action('Try again', true, retry)}
+  {:else if waiting > 0}
+    {@render action('Start another session', true, () => startSession(0))}
+  {:else if loadedDays === 0}
+    {@render action(`Continue with the next ${CONTINUE_DAYS} days`, false, () =>
+      startSession(CONTINUE_DAYS),
+    )}
+  {/if}
+  {@render action('Back to Library', !retry && waiting === 0, () =>
+    goRoute('/library'),
+  )}
+{/snippet}

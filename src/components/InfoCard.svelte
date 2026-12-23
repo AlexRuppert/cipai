@@ -3,7 +3,9 @@
   import type { SegmentsType } from '@/server/db/schema'
   import {
     BookOpen,
+    Bot,
     Calculator,
+    ChevronDown,
     CircleEllipsis,
     Hand,
     Link,
@@ -19,6 +21,7 @@
   import TextDisplay from './TextDisplay.svelte'
 
   export {
+    aiBadge,
     definitionsElement,
     exampleElement,
     posElement,
@@ -136,32 +139,49 @@
   </span>
 {/snippet}
 
+{#snippet aiBadge()}
+  <span
+    class="inline-flex items-center gap-1 rounded-full bg-violet-500/15 px-2 py-0.5 text-xs font-medium text-violet-200 ring-1 ring-violet-400/30"
+    title="Written by AI, so it may be wrong"
+  >
+    <Bot class="size-3" />
+    AI
+  </span>
+{/snippet}
+
 {#snippet wordFooterElement(
-  word: Partial<Pick<PhraseDto.Output.Get, 'hsk' | 'rank' | 'measureWord'>>,
+  word: Partial<
+    Pick<PhraseDto.Output.Get, 'hsk' | 'rank' | 'measureWord' | 'source'>
+  >,
 )}
-  <div class="flex bg-secondary-50-950/50 justify-between text-sm px-2 py-1">
+  {const isAi = $derived(word.source === 'LLM')}
+  {const hasHsk = $derived(!hideUnknownValues(word.hsk))}
+  {const hasRank = $derived(!hideUnknownValues(word.rank))}
+  {#if isAi || hasHsk || hasRank || word.measureWord}
     <div
-      class={[
-        'flex gap-1 place-items-baseline',
-        hideUnknownValues(word.hsk) && 'hidden',
-      ]}
+      class="flex h-7 items-center bg-secondary-50-950/50 justify-between text-sm px-2"
     >
-      <span class="w-[1ch]">{word.hsk}</span>
-      <span class="text-xs opacity-50 mr-1 tracking-tighter">HSK</span>
+      {#if isAi}{@render aiBadge()}{/if}
+      <div class={['flex gap-1 place-items-baseline', !hasHsk && 'hidden']}>
+        <span class="w-[1ch]">{word.hsk}</span>
+        <span class="text-xs opacity-50 mr-1 tracking-tighter">HSK</span>
+      </div>
+      <div class={['flex gap-2 place-items-center w-full justify-center']}>
+        <span class={[!word.measureWord && 'hidden']}>
+          <TextDisplay
+            class="text-xs!"
+            charText={word.measureWord ?? ''}
+            pinyinText={''}
+          ></TextDisplay>
+        </span>
+      </div>
+      {#if hasRank}
+        <div>
+          <span class="opacity-50 mr-0.5">#</span>{word.rank}
+        </div>
+      {/if}
     </div>
-    <div class={['flex gap-2 place-items-center w-full justify-center']}>
-      <span class={[word.measureWord === undefined && 'hidden']}>
-        <TextDisplay
-          class="text-xs!"
-          charText={word.measureWord ?? ''}
-          pinyinText={''}
-        ></TextDisplay>
-      </span>
-    </div>
-    <div class={[hideUnknownValues(word.rank) && 'opacity-0']}>
-      <span class="opacity-50 mr-0.5">#</span>{word.rank}
-    </div>
-  </div>
+  {/if}
 {/snippet}
 
 {#snippet exampleElement(example: {
@@ -169,11 +189,14 @@
   pinyinText: string
   translation: string
 })}
-  <details class="disclosure">
+  <details class="disclosure group">
     <summary
       class="rounded-none! flex text-xl! cursor-pointer disclosure-summary"
     >
       {example.charText}
+      <ChevronDown
+        class="ml-auto size-5 shrink-0 self-center opacity-60 transition-transform duration-150 group-open:rotate-180 motion-reduce:transition-none"
+      />
     </summary>
 
     <div class="flex flex-col gap-1 pl-3 pr-0 disclosure-content">

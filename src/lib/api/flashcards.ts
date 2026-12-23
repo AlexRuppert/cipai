@@ -56,10 +56,15 @@ export class FlashcardsApi {
     return data
   }
 
-  /** Without a limit all of them, as a review session needs. */
+  /** Without a limit all of them, as a review session needs. Null if it failed. */
   static async getScheduledFlashcards(
     dueInDays = 2,
-    options?: { offset?: number; limit?: number; intervals?: boolean },
+    options?: {
+      phraseQuery?: string
+      offset?: number
+      limit?: number
+      intervals?: boolean
+    },
   ) {
     let { data, error } = await client.api.flashcards.scheduled.get({
       query: {
@@ -67,7 +72,7 @@ export class FlashcardsApi {
         ...options,
       },
     })
-    data = errorHandler({ items: [], total: 0 }, data, error)
+    data = errorHandler(null, data, error)
     return data
   }
 

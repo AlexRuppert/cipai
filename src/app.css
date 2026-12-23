@@ -64,3 +64,39 @@
 .preset-filled-primary {
   @apply preset-filled-primary-100-900;
 }
+
+/* For popups and content that appears. With reduced motion they only fade. */
+@utility animate-rise-in {
+  --rise: 0.5rem;
+  animation: rise-in 0.15s ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    --rise: 0;
+  }
+}
+
+/* Confirms something that was just done. */
+@utility animate-pop-in {
+  animation: pop-in 0.25s ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  60% {
+    transform: scale(1.25);
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise));
+  }
+}

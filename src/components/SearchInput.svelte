@@ -1,11 +1,15 @@
 <script lang="ts">
   import type { CustomElement } from '@/lib/svelte.svelte'
-  import { Search } from '@lucide/svelte'
+  import { Search, X } from '@lucide/svelte'
+  import type { Snippet } from 'svelte'
   interface Props extends CustomElement {
     placeholder: string
     searchQuery: string
     coloredBorder?: boolean
+    /** Also called with an empty query as soon as the field is emptied. */
     onSubmit: (query: string) => void
+    /** Controls inside the box: above the text on phones, else before it. */
+    leading?: Snippet
   }
   let {
     placeholder,
@@ -13,47 +17,84 @@
     class: className,
     coloredBorder = false,
     onSubmit,
+    leading,
     ...rest
   }: Props = $props()
+
+  const roundedClass = $derived(
+    leading ? 'rounded-3xl sm:rounded-full' : 'rounded-full',
+  )
+
+  let input = $state<HTMLInputElement>()
+
+  function submit(event: SubmitEvent) {
+    event.preventDefault()
+    // closes the on-screen keyboard
+    input?.blur()
+    onSubmit(searchQuery)
+  }
+
+  function clear() {
+    searchQuery = ''
+    onSubmit('')
+    input?.focus()
+  }
 </script>
 
-<div
-  class={[
-    'grid grid-cols-[1fr_auto] items-center gap-2 w-full max-w-sm md:max-w-xl mx-auto',
-    className,
-  ]}
-  {...rest}
->
-  <div class="relative w-full grow">
-    <Search
-      class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 opacity-60"
-    />
-    <div
-      class={[
-        'w-full justify-center grow',
-        coloredBorder &&
-          'p-0.5 bg-linear-120  from-violet-600 via-violet-600 to-pink-500 rounded-full',
-      ]}
-    >
+<div class={['relative w-full max-w-2xl mx-auto p-0.5', className]} {...rest}>
+  <span
+    class={[
+      roundedClass,
+      'absolute inset-0 bg-linear-120 from-violet-600 via-violet-600 to-pink-500 transition-opacity duration-200 motion-reduce:transition-none',
+      !coloredBorder && 'opacity-0',
+    ]}
+    aria-hidden="true"
+  ></span>
+  <form
+    role="search"
+    onsubmit={submit}
+    class={[
+      roundedClass,
+      'relative flex flex-col sm:flex-row sm:items-center bg-surface-50-950 ring-inset transition-shadow duration-150 focus-within:ring-2 focus-within:ring-primary-500 motion-reduce:transition-none',
+      leading ? 'px-1 pt-1 sm:pt-0' : 'pr-1',
+      !coloredBorder && 'ring-1 ring-surface-300-700',
+    ]}
+  >
+    {@render leading?.()}
+    <div class="flex h-11 min-w-0 items-center sm:grow">
+      <button
+        type="submit"
+        class="flex h-full w-10 shrink-0 items-center justify-center opacity-60"
+        aria-label="Search"
+      >
+        <Search class="size-4" />
+      </button>
       <input
-        class={['pl-10 input h-10 ', coloredBorder && 'ring-0  h-9!']}
+        bind:this={input}
+        class="h-full min-w-0 grow border-0 bg-transparent p-0 text-base focus:ring-0 [&::-webkit-search-cancel-button]:hidden"
         type="search"
+        enterkeyhint="search"
+        autocapitalize="off"
+        autocomplete="off"
+        autocorrect="off"
+        spellcheck="false"
+        aria-label={placeholder}
         {placeholder}
         bind:value={searchQuery}
-        onkeypress={(e) => {
-          if (e.key === 'Enter') {
-            onSubmit(searchQuery)
-          }
+        oninput={(event) => {
+          if (!event.currentTarget.value) onSubmit('')
         }}
       />
+      {#if searchQuery}
+        <button
+          type="button"
+          class="flex h-full w-9 shrink-0 items-center justify-center opacity-60"
+          aria-label="Clear search"
+          onclick={clear}
+        >
+          <X class="size-4" />
+        </button>
+      {/if}
     </div>
-  </div>
-  <button
-    class="btn btn-icon size-10 preset-tonal shrink-0"
-    onclick={() => {
-      onSubmit(searchQuery)
-    }}
-  >
-    <Search></Search>
-  </button>
+  </form>
 </div>

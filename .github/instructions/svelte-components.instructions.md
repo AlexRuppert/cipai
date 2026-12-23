@@ -69,8 +69,10 @@ Popups in lists must build their content only when open: wrap the `Portal` in
 [CopyButton.svelte](../../src/components/CopyButton.svelte). Skeleton otherwise
 renders every closed popup, which made the library take seconds to show.
 
-A virtual list destroys rows that are scrolled away, so keep changes in the
-parent's data, not only in the row's state.
+Lists of cards use a virtual list for speed. Fix or configure it; do not replace it
+with an `{#each}`. Test it also with one or two cards that fit the screen and then
+grow. The list destroys rows that are scrolled away, so keep changes in the parent's
+data, not only in the row's state.
 
 ## Size
 

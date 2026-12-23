@@ -101,8 +101,8 @@ Nothing here waits for real time to pass.
   the API over simulated months, using the command below.
 - **To compare intervals:** `bun run intervals good good again` prints when an answer would
   come back after each rating, at every retention level, including our overrides of FSRS.
-- **By hand in the app:** with `DEBUG_TOOLS=1`, every signed-in user has a debug menu (the
-  bug icon at the top) with buttons to skip time. Production has this on in
+- **By hand in the app:** with `DEBUG_TOOLS=1`, every signed-in user has "Debug tools"
+  under More, with buttons to skip time. Production has this on in
   [fly.toml](../fly.toml); remove it there and deploy to turn it off.
 - **By hand in the terminal:** the command below works without that setting, and while
   the server runs. It prints every direction with its state and when it is due;
@@ -126,7 +126,7 @@ again, are due now or soon, long overdue, well known, locked, half learned or ne
 
 To put everything back after trying something, use either:
 
-- the debug menu (bug icon) in the app, "Restore test library", with `DEBUG_TOOLS=1`;
+- More, Debug tools, "Restore test library", with `DEBUG_TOOLS=1`;
 - `bun run cli test-library restore`, which also prints which word is in which state.
 
 Restoring **deletes all cards, tags and settings of the test account**, including ones you
@@ -181,7 +181,11 @@ up for `localhost`, not for access from a phone.
 3. Run `bun run search:snapshot save` before installing and `compare` afterwards.
    Changed order counts as a change.
 4. Run `bun run verify`, the three builds and `bun run smoke`.
-5. Bun's version is in the [Dockerfile](../Dockerfile), both workflows and
+5. A new version of `@humanspeak/svelte-virtual-list` no longer gets our patch in
+   `patches/`. It keeps lists whose cards fit the screen at the top when a card grows,
+   instead of scrolling to the end. Check if that is fixed (search for a word with one
+   result and open its parts); if not, apply it again with `bun patch`.
+6. Bun's version is in the [Dockerfile](../Dockerfile), both workflows and
    `@types/bun`. A test fails if they differ.
 
 ## Changing the schema

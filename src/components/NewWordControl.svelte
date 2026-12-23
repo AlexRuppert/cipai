@@ -1,52 +1,41 @@
+<!-- A first look at a word: nothing is rated. -->
 <script lang="ts">
-  import type { CustomElement } from '@/lib/svelte.svelte'
+  import { shortcutKey } from '@/lib/shortcuts'
 
-  interface Props extends CustomElement {
+  interface Props {
     isRevealed: boolean
+    isDisabled?: boolean
     onReveal: () => void
     onDone: (isKnown: boolean) => void
   }
-  let {
-    isRevealed,
-    onReveal,
-    onDone,
-    class: className,
-    ...rest
-  }: Props = $props()
+  let { isRevealed, isDisabled = false, onReveal, onDone }: Props = $props()
+
+  function handleKey(event: KeyboardEvent) {
+    if (isDisabled || shortcutKey(event) !== ' ') return
+    event.preventDefault()
+    if (isRevealed) onDone(false)
+    else onReveal()
+  }
 </script>
 
-<div
+<svelte:window onkeydown={handleKey} />
+
+<button
+  type="button"
   class={[
-    'absolute bottom-0 left-0 right-0 flex flex-col items-center gap-3 pb-[calc(--spacing(5)+env(safe-area-inset-bottom))]',
-    className,
+    'btn h-14 w-full rounded-full preset-tonal text-base',
+    isRevealed && 'invisible',
   ]}
-  {...rest}
+  disabled={isDisabled}
+  onclick={() => onDone(true)}
 >
-  <p class="text-sm opacity-70">New word</p>
-  <div class="flex gap-3">
-    {#if isRevealed}
-      <button
-        type="button"
-        class="btn btn-lg preset-filled-primary-500 rounded-full"
-        onclick={() => onDone(false)}
-      >
-        Ask me later
-      </button>
-    {:else}
-      <button
-        type="button"
-        class="btn btn-lg preset-tonal rounded-full"
-        onclick={() => onDone(true)}
-      >
-        I know this
-      </button>
-      <button
-        type="button"
-        class="btn btn-lg preset-filled-primary-500 rounded-full"
-        onclick={onReveal}
-      >
-        Show me
-      </button>
-    {/if}
-  </div>
-</div>
+  I know this
+</button>
+<button
+  type="button"
+  class="btn h-14 w-full rounded-full preset-filled-primary-500 text-base"
+  disabled={isDisabled}
+  onclick={() => (isRevealed ? onDone(false) : onReveal())}
+>
+  {isRevealed ? 'Ask me later' : 'Show me'}
+</button>

@@ -40,6 +40,10 @@ export default defineConfig({
     outDir: 'dist/ui',
   },
   server: {
+    watch: {
+      // otherwise a file read while it is being saved is served empty
+      awaitWriteFinish: { stabilityThreshold: 100, pollInterval: 20 },
+    },
     proxy: {
       '/api': {
         target: `http://localhost:${env.PORT}`,

@@ -66,10 +66,11 @@ direction is scheduled independently.
 ### Reviewing
 
 1. A review shows one prompt from one flashcard, with the answers hidden.
-2. The user recalls the answers, then reveals them.
+2. The user recalls the answers, then reveals them. Rating without looking is not possible.
 3. The user rates every answer that shares the prompt. Each rating updates
    its own direction, even if that direction was not due yet: the user did
-   recall it, so the early review counts.
+   recall it, so the early review counts. One tap rates all of them Good, and the last
+   rating moves on by itself, so a known card takes two taps.
 
 There are three ratings. The scheduling library's fourth rating, Hard, is deliberately
 not offered.
@@ -232,6 +233,14 @@ entries as AI-generated.
 | 2026-12-23 | The app is always dark; there is no light mode. |
 | 2026-12-23 | Users can reset a word, after a confirmation. |
 
+| 2026-12-23 | Adding a word opens the tag selection directly; tags stay optional. |
+| 2026-12-23 | The empty search screen shows the last 10 searches, kept on the device. |
+| 2026-12-23 | Library cards show at a glance how well each direction is known, without opening anything. Reset and Remove are in a menu. |
+| 2026-12-23 | The scheduled view is grouped by day and can be searched like the whole library. |
+| 2026-12-23 | Ratings appear only with the answer. One button rates everything Good, and the last rating moves on without a further tap. |
+| 2026-12-23 | Listen prompts play by themselves. |
+| 2026-12-23 | The next card does not wait for saving; a card that could not be saved comes back. |
+| 2026-12-23 | A finished session lists the forgotten words. |
 | 2026-12-23 | Search normalizes pinyin like stored entries; `u` does not match ü. |
 
 Add a row when a product decision is made or reversed, and update the rules

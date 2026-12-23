@@ -6,6 +6,7 @@
   import AddToLibraryButton from './AddToLibraryButton.svelte'
   import Card from './Card.svelte'
   import {
+    aiBadge,
     definitionsElement,
     exampleElement,
     posElement,
@@ -16,19 +17,27 @@
   import ReadButton from './ReadButton.svelte'
   import { assign } from 'radashi'
   import Pronounce from './Pronounce.svelte'
-  import { Check } from '@lucide/svelte'
+  import { Check, ChevronDown } from '@lucide/svelte'
   import { convertPinyinToToneMarks } from '@/lib/dictionary/pinyin'
   import { characterDisplayOptions } from '@/stores/app'
   interface Props extends CustomElement {
     phrase: PhraseDto.Output.Get
     enableAddToLibrary?: boolean
+    /** Entries added to the library since the phrase was loaded. */
+    addedKeys?: ReadonlySet<string>
+    onAdded?: (key: string) => void
   }
   let {
     phrase,
     class: className,
     enableAddToLibrary = true,
+    addedKeys,
+    onAdded,
     ...rest
   }: Props = $props()
+
+  const isJustAdded = $derived(!!addedKeys?.has(phrase.key))
+  const isInLibrary = $derived(!!phrase.hasFlashcards || isJustAdded)
 
   let pronunciationAttempt = $state<RecognitionAttemptResult | null>(null)
 
@@ -42,12 +51,9 @@
 </script>
 
 {#snippet segmentChip(segment: PhraseDto.Output.GetSegment)}
-  <button
-    type="button"
-    class="chip preset-tonal-brand hover:preset-tonal text-lg py-0 pointer-events-none"
-  >
+  <span class="chip preset-tonal-brand text-lg py-0">
     {segment.charText}
-  </button>
+  </span>
 {/snippet}
 
 {#snippet segmentCard(segment: PhraseDto.Output.GetSegment)}
@@ -68,7 +74,14 @@
         class="btn-icon-xl"
       />
       {#if enableAddToLibrary}
-        <AddToLibraryButton phrase={addAbleSegment} class="btn-icon-xl" />
+        {const isAdded = $derived(!!addedKeys?.has(segment.key))}
+        <AddToLibraryButton
+          phrase={addAbleSegment}
+          isInLibrary={isAdded}
+          isJustAdded={isAdded}
+          onAdded={() => onAdded?.(segment.key)}
+          class="btn-icon-xl"
+        />
       {/if}
     {/snippet}
     {@render wordDisplay(
@@ -82,6 +95,9 @@
       'py-2! max-h-32 overflow-auto',
     )}
     {@render posElement(segment.pos)}
+    {#if segment.source === 'LLM' && phrase.source !== 'LLM'}
+      <div class="px-2 pb-1">{@render aiBadge()}</div>
+    {/if}
   </div>
 {/snippet}
 
@@ -96,7 +112,7 @@
 <Card
   class={[
     'preset-tonal  rounded-lg overflow-hidden',
-    phrase.hasFlashcards && 'bg-linear-120 from-pink-900/40!',
+    isInLibrary && 'bg-linear-120 from-pink-900/40!',
     className,
   ]}
   border
@@ -123,8 +139,14 @@
           pinyinText={phrase.pinyinText}
           class="btn-icon-xl"
         />
-        {#if enableAddToLibrary && !phrase.hasFlashcards}
-          <AddToLibraryButton {phrase} class="btn-icon-xl" />
+        {#if enableAddToLibrary}
+          <AddToLibraryButton
+            {phrase}
+            {isInLibrary}
+            {isJustAdded}
+            onAdded={() => onAdded?.(phrase.key)}
+            class="btn-icon-xl"
+          />
         {/if}
       </div>
     {/snippet}
@@ -182,6 +204,9 @@
           {#each phrase.segments as segment}
             {@render segmentChip(segment)}
           {/each}
+          <ChevronDown
+            class="ml-auto size-5 shrink-0 self-center opacity-60 transition-transform duration-150 group-open:rotate-180 motion-reduce:transition-none"
+          />
         </summary>
 
         {#if hasShownSegments}

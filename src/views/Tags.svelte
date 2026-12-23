@@ -123,6 +123,7 @@
 </script>
 
 <section class="mx-auto w-full max-w-4xl p-4 sm:p-6 lg:p-8">
+  <h1 class="mb-3 text-2xl font-semibold tracking-tight">Tags</h1>
   <Card border class="">
     <div class="mt-2 grid gap-4 md:grid-cols-[1fr_auto] p-4">
       <div class="relative">

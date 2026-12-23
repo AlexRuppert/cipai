@@ -13,8 +13,8 @@ const HELP = `Usage: bun run ui [route] [actions...] [--width 375] [--height 720
   click=Text      click the first visible control with this exact text or label
   click=Text#2    the second one, and so on
   type=Text       type into the focused field
-  press=Enter     press a key
-  wait=Text       wait until this text is visible
+  press=Enter     press a key and wait for the result
+  wait=Text       wait until the screen shows this text, also as part of a longer one
   eval=code       print the result of a JavaScript expression
   shot            save a screenshot (also done at the end)
   goto=/library   change the route
@@ -101,8 +101,13 @@ async function startApp() {
       phrases: [
         phraseInput('猫', 'mao1', 'cat'),
         phraseInput('学习', 'xue2 xi2', 'to study; to learn'),
-        phraseInput('图书馆', 'tu2 shu1 guan3', 'library'),
-        phraseInput('漂亮', 'piao4 liang5', 'pretty; beautiful'),
+        // one with a measure word, one without
+        {
+          ...phraseInput('图书馆', 'tu2 shu1 guan3', 'library'),
+          measureWord: '座',
+          hsk: 1,
+        },
+        { ...phraseInput('漂亮', 'piao4 liang5', 'pretty; beautiful'), hsk: 1 },
         phraseInput('苹果', 'ping2 guo3', 'apple'), // not in the library
       ],
     },
@@ -174,13 +179,15 @@ async function tryInBrowser() {
   const find = (text: string, isControl: boolean) => {
     const [, name, index = '1'] = text.match(/^(.*?)(?:#(\d+))?$/)!
     return view.evaluate<{ x: number; y: number } | null>(`(() => {
-      const controls = 'button, a, label, input, select, [role=button]'
+      const controls = 'button, a, label, input, select, [role=button], [role=menuitem]'
       const all = [...document.querySelectorAll(${isControl} ? controls : 'body *')]
       const found = all.filter((e) => {
         const box = e.getBoundingClientRect()
         const names = [e.innerText?.trim(), e.ariaLabel, e.title, e.placeholder,
           ...(e.innerText ?? '').split('\\n').map((line) => line.trim())]
-        return box.width > 0 && box.height > 0 && names.includes(${JSON.stringify(name)})
+        return box.width > 0 && box.height > 0 && (${isControl}
+          ? names.includes(${JSON.stringify(name)})
+          : e.innerText?.includes(${JSON.stringify(name)}))
       })[${Number(index) - 1}]
       if (!found) return null
       found.scrollIntoView({ block: 'nearest' })
@@ -272,6 +279,7 @@ async function tryInBrowser() {
       else if (name === 'type') await view.type(value)
       else if (name === 'press') {
         await view.press(value as Bun.WebView.VirtualKey)
+        await settle()
       } else if (name === 'eval') console.log(await view.evaluate(value))
       else if (name === 'click') {
         const { x, y } = await waitFor(value, true)

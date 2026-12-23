@@ -1,0 +1,17 @@
+diff --git a/dist/SvelteVirtualList.svelte b/dist/SvelteVirtualList.svelte
+index 0bc117f5754b1f354d98bc50ff5735c9f8a5f9f2..f3d1d6052dfac90f3fd72bd851a659c5260098ff 100644
+--- a/dist/SvelteVirtualList.svelte
++++ b/dist/SvelteVirtualList.svelte
+@@ -604,7 +604,11 @@
+         Math.abs(readScrollOffset() - pendingAnchorCorrection.applied) <= 1
+ 
+     // Within a few px of the bottom — where a scroll-to-bottom lands.
+-    const isPinnedToEnd = () => Math.abs(readScrollOffset() - currentMaxScrollTop()) <= 2
++    // Content that fits has no end to be pinned to: it stays at the start as it grows.
++    const isPinnedToEnd = () => {
++        const maxScrollTop = currentMaxScrollTop()
++        return maxScrollTop > 0 && Math.abs(readScrollOffset() - maxScrollTop) <= 2
++    }
+ 
+     /** Index of the first rendered item at or below the viewport's top edge. */
+     const findViewportAnchorIndex = (): number | null => {

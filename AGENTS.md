@@ -57,6 +57,10 @@ change. Tests use an in-memory database and never touch real data.
 - Take the user from the session, never from client input, and scope every query
   on user-owned data to that user.
 - Never run destructive commands against a real database.
+- Minimize taps: keep common actions visible instead of behind menus, and open a dialog
+  ready to use.
+- Answer user interactions in the UI with subtle, short transitions and animations,
+  never annoying or distracting ones, and respect the user's reduced-motion setting.
 - Prefer the platform, Svelte or an existing dependency over a new one.
 - When a change needs a manual step in production, add it to the
   [production to-do](docs/production-todo.md).

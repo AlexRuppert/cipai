@@ -30,7 +30,6 @@ Not started before milestone 1 is reached. The order implies no priority.
 | Filter the library by tag. | The library has no tag filter. The API accepts `tagNames`, but that only limits which tags are returned on each card; it does not filter cards. | [flashcards.service.ts](../src/server/api/flashcards/flashcards.service.ts) (`all`) |
 | Any user can correct an AI entry. | `correctPhrase` does it, but there is no endpoint or screen. The endpoint must refuse original entries. | [phraseMaintenance.ts](../src/server/api/dictionary/phrases/phraseMaintenance.ts) |
 | The owner can correct any entry, and delete AI or custom entries, through the CLI. | `correctPhrase` and `deletePhrase` do it, but the CLI has no commands for them. | [cli.ts](../cli.ts) |
-| AI entries are marked as AI. | They are saved with source `LLM`, but the interface does not show it. | [dictionaryLookup.ts](../src/lib/llm/dictionaryLookup.ts), [PhraseCard.svelte](../src/components/PhraseCard.svelte) |
 
 ### iPhone app
 
@@ -60,11 +59,12 @@ Measured but not built. Take them up only if the problem shows on the iPhone.
   open, but every closed popup still creates its Skeleton component and state
   machine: one popover per character
   ([TextDisplay.svelte](../src/components/TextDisplay.svelte)), a menu per copy button
-  ([CopyButton.svelte](../src/components/CopyButton.svelte)), up to five due-date
-  popovers ([Flashcard.svelte](../src/components/Flashcard.svelte)), the tag popovers
-  ([TagsPicker.svelte](../src/components/TagsPicker.svelte)) and the reset and remove
-  dialogs ([ConfirmButton.svelte](../src/components/ConfirmButton.svelte)).
-  - *Measured* (December 2026, desktop, `bun run ui library --test-library`):
+  ([CopyButton.svelte](../src/components/CopyButton.svelte)), the popover with
+  review details ([KnowledgeStrip.svelte](../src/components/KnowledgeStrip.svelte)), the tag popovers
+  ([TagsPicker.svelte](../src/components/TagsPicker.svelte)) and the actions menu
+  ([FlashcardMenu.svelte](../src/components/FlashcardMenu.svelte)).
+  - *Measured* (December 2026, desktop, when cards still had five
+    due-date popovers and two dialogs, `bun run ui library --test-library`):
     scrolling 30,000px in 600px steps took about 3.7 s, and 2.5 s with all of these
     replaced by plain buttons. So a third is the most to gain. The share of each
     kind of popup was not measured; do that first. To repeat: set `scrollTop` of

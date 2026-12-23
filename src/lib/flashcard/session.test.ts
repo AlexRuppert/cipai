@@ -1,75 +1,111 @@
 import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
 import { describe, expect, test } from 'bun:test'
 import type { ReviewItem } from './review'
-import { afterLook, afterRating, countSteps, createSteps } from './session'
+import {
+  afterFailedSave,
+  afterLook,
+  afterRating,
+  afterSave,
+  countSteps,
+  createSession,
+  summarize,
+  type Session,
+} from './session'
 
+const DIRECTIONS = [
+  { direction: 'hanzi_to_meaning', reps: 0, intervals: {} },
+  { direction: 'hanzi_to_pinyin', reps: 0, intervals: {} },
+]
 const item = (id: number, isNewWord = false, skill = 'Read') =>
   ({
     flashcard: { id },
     skill,
-    directions: [],
+    directions: DIRECTIONS,
     isNewWord,
   }) as unknown as ReviewItem
-const show = (steps: ReturnType<typeof createSteps>) =>
+const show = ({ steps }: Session) =>
   steps.map((step) => `${step.kind} ${step.item.flashcard.id}`)
 
 const NEW_WORDS = [1, 2, 3, 4, 5, 6, 7].map((id) => item(id, true))
+const GOOD = { hanzi_to_meaning: 'good', hanzi_to_pinyin: 'good' } as const
+const MISSED = { hanzi_to_meaning: 'good', hanzi_to_pinyin: 'again' } as const
+const UPDATED = {
+  id: 1,
+  directions: DIRECTIONS.map((d) => ({ ...d, reps: 1 })),
+} as unknown as FlashcardDto.Output.Get
 
 describe('a session', () => {
   test('introduces each new word once, and only new words', () => {
-    const steps = createSteps([item(1, true), item(2), item(1, true, 'Speak')])
-    expect(show(steps)).toEqual(['look 1', 'recall 2', 'recall 1'])
-    expect(countSteps(steps)).toBe(4)
+    const session = createSession([
+      item(1, true),
+      item(2),
+      item(1, true, 'Speak'),
+    ])
+    expect(show(session)).toEqual(['look 1', 'recall 2', 'recall 1'])
+    expect(countSteps(session.steps)).toBe(4)
   })
 
   test('asks a new word after five others', () => {
-    const steps = afterLook(createSteps(NEW_WORDS), false)
-    expect(show(steps).slice(4, 7)).toEqual(['look 6', 'recall 1', 'look 7'])
+    const session = afterLook(createSession(NEW_WORDS), false)
+    expect(show(session).slice(4, 7)).toEqual(['look 6', 'recall 1', 'look 7'])
   })
 
   test('asks a new word at the end if little else is left', () => {
-    const steps = afterLook(createSteps([item(1, true), item(2)]), false)
-    expect(show(steps)).toEqual(['recall 2', 'recall 1'])
+    const session = afterLook(createSession([item(1, true), item(2)]), false)
+    expect(show(session)).toEqual(['recall 2', 'recall 1'])
   })
 
   test('asks a word at once if the user already knows it', () => {
-    const steps = afterLook(createSteps(NEW_WORDS), true)
-    expect(show(steps).slice(0, 2)).toEqual(['recall 1', 'look 2'])
+    const session = afterLook(createSession(NEW_WORDS), true)
+    expect(show(session).slice(0, 2)).toEqual(['recall 1', 'look 2'])
   })
 
-  test('repeats only the missed answers', () => {
-    const updated = {
-      id: 1,
-      directions: [
-        { direction: 'hanzi_to_meaning', state: 'reviewing', reps: 1 },
-        { direction: 'hanzi_to_pinyin', state: 'learning', reps: 1 },
-      ],
-    } as FlashcardDto.Output.Get
-    const steps = createSteps([item(1), item(2)])
-    const good = { direction: 'hanzi_to_meaning', rating: 'good' }
-    const missed = { direction: 'hanzi_to_pinyin', rating: 'again' }
+  test('repeats only the missed answers, once they are saved', () => {
+    const start = createSession([item(1), item(2)])
+    const { id } = start.steps[0]
+    expect(show(afterRating(start, GOOD))).toEqual(['recall 2'])
 
-    const next = afterRating(steps, [good, missed], updated)
-    expect(show(next)).toEqual(['recall 2', 'recall 1'])
-    expect(next[1].item.directions).toEqual([updated.directions[1]])
+    const rated = afterRating(start, MISSED)
+    expect(show(rated)).toEqual(['recall 2', 'recall 1'])
+    expect(rated.steps[1].waitsFor).toBe(id)
+    expect(rated.steps[1].item.directions[0].intervals).toBeUndefined()
 
-    const remembered = { ...missed, rating: 'good' }
-    expect(show(afterRating(steps, [remembered], updated))).toEqual([
-      'recall 2',
-    ])
-    expect(show(afterRating(steps, [missed], null))).toEqual(['recall 2'])
+    const repeat = afterSave(rated, id, UPDATED).steps[1]
+    expect(repeat.waitsFor).toBeUndefined()
+    expect(repeat.id).toBe(rated.steps[1].id)
+    expect(repeat.item.directions).toEqual([UPDATED.directions[1]])
   })
 
-  test('repeats a forgotten older word too', () => {
-    const updated = {
-      id: 1,
-      directions: [{ direction: 'hanzi_to_meaning', state: 'relearning' }],
-    } as FlashcardDto.Output.Get
-    const ratings = [{ direction: 'hanzi_to_meaning', rating: 'again' }]
-    const steps = createSteps([item(1), item(2)])
-    expect(show(afterRating(steps, ratings, updated))).toEqual([
+  test('does not repeat an answer that was already saved elsewhere', () => {
+    const start = createSession([item(1), item(2)])
+    const rated = afterRating(start, MISSED)
+    expect(show(afterSave(rated, start.steps[0].id, null))).toEqual([
       'recall 2',
-      'recall 1',
     ])
+  })
+
+  test('brings a card back after the current one if saving failed', () => {
+    const start = createSession([item(1), item(2), item(3)])
+    const failed = afterFailedSave(afterRating(start, MISSED), start.steps[0])
+    expect(show(failed)).toEqual(['recall 2', 'recall 1', 'recall 3'])
+    expect(failed.steps[1]).toBe(start.steps[0])
+    expect(failed.done).toEqual([])
+  })
+
+  test('brings back the last card, even if its repetition is shown', () => {
+    const start = createSession([item(1)])
+    const failed = afterFailedSave(afterRating(start, MISSED), start.steps[0])
+    expect(failed).toEqual(start)
+  })
+
+  test('sums up each word once, without first looks', () => {
+    let session = createSession([item(1), item(2), item(3, true)])
+    session = afterRating(session, MISSED)
+    session = afterRating(session, GOOD)
+    session = afterLook(session, false)
+    session = afterRating(session, { hanzi_to_pinyin: 'good' })
+    const { reviewed, forgotten } = summarize(session)
+    expect(reviewed).toBe(2)
+    expect(forgotten.map((card) => card.id)).toEqual([1])
   })
 })

@@ -1,223 +1,154 @@
 <script lang="ts">
   import Flashcard from '@/components/Flashcard.svelte'
+  import LoadingBar from '@/components/LoadingBar.svelte'
   import SearchInput from '@/components/SearchInput.svelte'
-  import Spinner from '@/components/Spinner.svelte'
+  import SearchModeSwitch from '@/components/SearchModeSwitch.svelte'
   import { FlashcardsApi } from '@/lib/api/flashcards'
-  import {
-    appendPage,
-    emptyPage,
-    loadFirstAndPage,
-    PAGE_SIZE,
-    removeItem,
-    replaceItem,
-  } from '@/lib/flashcard/pages'
-  import { createLatest } from '@/lib/search/search-state'
+  import { CardList } from '@/lib/flashcard/card-list.svelte'
+  import { groupByDay } from '@/lib/flashcard/knowledge'
+  import { PAGE_SIZE } from '@/lib/flashcard/pages'
+  import { pushWithQueryParams } from '@/lib/query-params'
   import type { CustomElement } from '@/lib/svelte.svelte'
   import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
-  import { CalendarClock } from '@lucide/svelte'
-  import { SegmentedControl } from '@skeletonlabs/skeleton-svelte'
   import SvelteVirtualList from '@humanspeak/svelte-virtual-list'
-  import { throttle } from 'radashi'
+  import { CalendarClock, LibraryBig } from '@lucide/svelte'
+
   interface Props extends CustomElement {}
   type LibraryMode = 'all' | 'scheduled'
 
   let { class: className, ...rest }: Props = $props()
 
-  const latestSearch = createLatest()
-  const latestScheduled = createLatest()
+  const SCHEDULED_DAYS = 7
 
-  function setList(mode: LibraryMode, list: FlashcardDto.Output.Page) {
-    results = { ...results, [mode]: list }
+  const lists: Record<LibraryMode, CardList> = {
+    all: new CardList((query, page) =>
+      FlashcardsApi.getFlashcards(query, page),
+    ),
+    scheduled: new CardList((phraseQuery, page) =>
+      FlashcardsApi.getScheduledFlashcards(SCHEDULED_DAYS, {
+        phraseQuery,
+        offset: 0,
+        limit: PAGE_SIZE,
+        intervals: false,
+        ...page,
+      }),
+    ),
   }
 
-  async function performSearch(query: string) {
-    loadedQuery = query
-    // a text search costs the server too much to run it twice
-    await reload('all', latestSearch, !query)
+  let mode = $state<LibraryMode>('all')
+  let searchQuery = $state<string>('')
+
+  const list = $derived(lists[mode])
+  const total = $derived(list.page?.total ?? 0)
+  const rows = $derived.by(() => {
+    const cards = list.page?.items ?? []
+    return mode === 'scheduled'
+      ? groupByDay(cards)
+      : cards.map((card) => ({ card, heading: null }))
+  })
+
+  function performSearch(query: string) {
+    list.load(query.trim())
   }
 
-  async function loadScheduledFlashcards() {
-    await reload('scheduled', latestScheduled, true)
-  }
-
-  function fetchCards(
-    mode: LibraryMode,
-    page: { offset?: number; limit?: number },
-  ) {
-    return mode === 'all'
-      ? FlashcardsApi.getFlashcards(loadedQuery, page)
-      : FlashcardsApi.getScheduledFlashcards(7, {
-          offset: 0,
-          limit: PAGE_SIZE,
-          intervals: false,
-          ...page,
-        })
-  }
-
-  async function reload(
-    mode: LibraryMode,
-    latest: ReturnType<typeof createLatest>,
-    showsFirstCards: boolean,
-  ) {
-    const isCurrent = latest.start()
-    isLoading[mode] = true
-    isCompleting[mode] = true
-    setList(mode, emptyPage)
-
-    function show(page: FlashcardDto.Output.Page) {
-      if (!isCurrent()) return
-      setList(mode, page)
-      isLoading[mode] = false
+  function changeMode(next: LibraryMode) {
+    if (next === mode) return
+    mode = next
+    const query = searchQuery.trim()
+    // what is due changes with time
+    if (next === 'scheduled' || !list.page || list.query !== query) {
+      list.load(query)
     }
-    if (showsFirstCards) {
-      await loadFirstAndPage((limit) => fetchCards(mode, { limit }), show)
-    } else {
-      const page = await fetchCards(mode, {})
-      if (page) show(page)
-    }
-    if (!isCurrent()) return
-    isLoading[mode] = false
-    isCompleting[mode] = false
-  }
-
-  async function loadMore() {
-    const mode = libraryMode
-    const list = results[mode]
-    const page = await fetchCards(mode, { offset: list.items.length })
-    // dropped if the list was reloaded or a card changed meanwhile
-    if (page && results[mode] === list) setList(mode, appendPage(list, page))
   }
 
   function replaceFlashcard(updated: FlashcardDto.Output.Get) {
-    setList('all', replaceItem(results.all, updated))
-    setList('scheduled', replaceItem(results.scheduled, updated))
+    lists.all.replace(updated)
+    lists.scheduled.replace(updated)
   }
 
   function dropFlashcard(id: number) {
-    setList('all', removeItem(results.all, id))
-    setList('scheduled', removeItem(results.scheduled, id))
+    lists.all.remove(id)
+    lists.scheduled.remove(id)
   }
-
-  const throttledSearch = throttle(
-    { interval: 300, trailing: true },
-    performSearch,
-  )
-
-  let libraryMode = $state<LibraryMode>('all')
-  // raw: replaced as a whole, so that loadMore can tell whether it changed
-  let results = $state.raw<Record<LibraryMode, FlashcardDto.Output.Page>>({
-    all: emptyPage,
-    scheduled: emptyPage,
-  })
-  let loadedQuery = ''
-  let searchQuery = $state<string>('')
-
-  let isLoading = $state<Record<LibraryMode, boolean>>({
-    all: false,
-    scheduled: false,
-  })
-  /** Until then, loading more would ask for what is already on its way. */
-  let isCompleting = $state<Record<LibraryMode, boolean>>({
-    all: false,
-    scheduled: false,
-  })
-  let isSearching = $derived(isLoading[libraryMode])
-
-  let displayResults = $derived(results[libraryMode].items)
-  let total = $derived(results[libraryMode].total)
 
   performSearch('')
 </script>
 
+{#snippet modeSwitch()}
+  <SearchModeSwitch
+    value={mode}
+    options={[
+      { value: 'all', label: 'All', icon: LibraryBig },
+      { value: 'scheduled', label: 'Scheduled', icon: CalendarClock },
+    ]}
+    onChange={changeMode}
+  />
+{/snippet}
+
+{#snippet notice(text: string, action?: string, onAction?: () => void)}
+  <div class="animate-rise-in flex flex-col items-center gap-4 pt-8">
+    <p class="text-center opacity-70 wrap-anywhere">{text}</p>
+    {#if action}
+      <button
+        type="button"
+        class="btn preset-tonal rounded-full px-6"
+        onclick={onAction}
+      >
+        {action}
+      </button>
+    {/if}
+  </div>
+{/snippet}
+
 <div
   class={[
-    'card preset-filled-surface-50-950 rounded-lg overflow-hidden',
-    'flex flex-col h-[calc(100%-1px)]',
+    'card preset-filled-surface-50-950 rounded-lg h-full overflow-hidden flex flex-col',
     className,
   ]}
   {...rest}
 >
-  <div class="flex flex-col gap-2 p-2">
-    <SegmentedControl
-      defaultValue="all"
-      class="max-w-sm w-full mx-auto"
-      value={libraryMode}
-      onValueChange={({ value }) => {
-        libraryMode = value as LibraryMode
-        if (libraryMode === 'scheduled') {
-          loadScheduledFlashcards()
-        }
-      }}
-    >
-      <SegmentedControl.Control class="p-1">
-        <SegmentedControl.Indicator />
-        <SegmentedControl.Item
-          value="all"
-          title="All flashcards"
-          aria-label="All flashcards"
-        >
-          <SegmentedControl.ItemText>
-            <span class="flex items-center gap-2">All</span>
-          </SegmentedControl.ItemText>
-          <SegmentedControl.ItemHiddenInput />
-        </SegmentedControl.Item>
-        <SegmentedControl.Item
-          value="scheduled"
-          title="Scheduled review"
-          aria-label="Scheduled review"
-        >
-          <SegmentedControl.ItemText>
-            <span class="flex items-center gap-2">
-              <CalendarClock class="size-4" />
-              Scheduled
-            </span>
-          </SegmentedControl.ItemText>
-          <SegmentedControl.ItemHiddenInput />
-        </SegmentedControl.Item>
-      </SegmentedControl.Control>
-    </SegmentedControl>
-
-    {#if libraryMode === 'all'}
-      <SearchInput
-        placeholder="Search library..."
-        bind:searchQuery
-        onSubmit={throttledSearch}
-      />
-    {/if}
+  <div class="p-2">
+    <SearchInput
+      placeholder={mode === 'all' ? 'Search library' : 'Search scheduled'}
+      bind:searchQuery
+      onSubmit={performSearch}
+      leading={modeSwitch}
+    />
   </div>
-  <div class="flex flex-col gap-2 px-2 pb-2 relative flex-1 min-h-0">
-    {#if isSearching}
-      <Spinner class="place-self-center absolute" sizeClass="size-24"></Spinner>
+  <div
+    class="flex flex-col gap-2 px-2 relative flex-1 min-h-0 w-full max-w-5xl mx-auto"
+  >
+    {#if list.isLoading}
+      <LoadingBar />
     {/if}
-    {#if displayResults.length > 0 && !isSearching}
+    {#if list.hasFailed}
+      {@render notice('Your words could not be loaded.', 'Try again', () =>
+        list.load(list.query),
+      )}
+    {:else if rows.length > 0}
       <p class="text-center text-sm opacity-50">
         {total} result{total > 1 ? 's' : ''} found
       </p>
-    {/if}
-    {#if !isSearching && displayResults.length === 0}
-      <p class="text-center text-sm opacity-50">
-        {libraryMode === 'scheduled'
-          ? 'No flashcards are scheduled for review in the next 7 days.'
-          : 'No flashcards found.'}
-      </p>
-    {/if}
-    {#if !isSearching && displayResults.length > 0}
       <!-- only the cards on screen exist; each mode starts at the top -->
-      {#key libraryMode}
+      {#key mode}
         <div class="flex-1 min-h-0">
           <SvelteVirtualList
-            items={displayResults}
-            itemKey={(card) => card.id}
-            defaultEstimatedItemHeight={380}
+            items={rows}
+            itemKey={(row) => row.card.id}
+            defaultEstimatedItemHeight={280}
             bufferSize={3}
-            onLoadMore={loadMore}
-            hasMore={!isCompleting[libraryMode] &&
-              displayResults.length < total}
+            onLoadMore={() => list.loadMore()}
+            hasMore={list.hasMore}
           >
-            {#snippet renderItem(result)}
+            {#snippet renderItem({ card, heading })}
+              {#if heading}
+                <h2 class="px-1 pt-2 pb-1 text-sm font-medium opacity-70">
+                  {heading}
+                </h2>
+              {/if}
               <Flashcard
                 class="mb-2"
-                flashcard={result}
+                flashcard={card}
                 onChanged={replaceFlashcard}
                 onRemoved={dropFlashcard}
               />
@@ -225,6 +156,22 @@
           </SvelteVirtualList>
         </div>
       {/key}
+    {:else if list.page}
+      {#if list.query && mode === 'all'}
+        {@render notice(
+          `Nothing found for “${list.query}”.`,
+          'Search the dictionary',
+          () => pushWithQueryParams('/search', { q: list.query }),
+        )}
+      {:else if list.query}
+        {@render notice(`Nothing scheduled matches “${list.query}”.`)}
+      {:else if mode === 'all'}
+        {@render notice('Your library is empty.', 'Find words to add', () =>
+          pushWithQueryParams('/search'),
+        )}
+      {:else}
+        {@render notice(`Nothing is due in the next ${SCHEDULED_DAYS} days.`)}
+      {/if}
     {/if}
   </div>
 </div>

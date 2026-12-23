@@ -1,0 +1,38 @@
+<!-- For the `leading` part of a SearchInput: with labels on phones, else icons only. -->
+<script lang="ts" generics="T extends string">
+  import type { LucideIcon } from '@lucide/svelte'
+  import { SegmentedControl } from '@skeletonlabs/skeleton-svelte'
+
+  interface Props {
+    value: T
+    options: { value: T; label: string; icon: LucideIcon }[]
+    onChange: (value: T) => void
+  }
+  let { value, options, onChange }: Props = $props()
+</script>
+
+<SegmentedControl
+  {value}
+  onValueChange={(details) => onChange(details.value as T)}
+  class="w-full shrink-0 sm:w-auto"
+>
+  <SegmentedControl.Control class="rounded-full border-0 p-0.5">
+    <SegmentedControl.Indicator class="rounded-full" />
+    {#each options as { value, label, icon: Icon } (value)}
+      <SegmentedControl.Item
+        {value}
+        title={label}
+        aria-label={label}
+        class="h-8 flex-1 px-2.5"
+      >
+        <SegmentedControl.ItemText>
+          <span class="flex items-center justify-center gap-2">
+            <Icon class="size-4" />
+            <span class="text-sm sm:hidden">{label}</span>
+          </span>
+        </SegmentedControl.ItemText>
+        <SegmentedControl.ItemHiddenInput />
+      </SegmentedControl.Item>
+    {/each}
+  </SegmentedControl.Control>
+</SegmentedControl>

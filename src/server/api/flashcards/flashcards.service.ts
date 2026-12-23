@@ -70,21 +70,11 @@ export abstract class FlashcardsService {
     const { phraseQuery, tagNames, offset = 0, limit = PAGE_SIZE } = query
 
     let tagQuery = normalizeQueryStringArray(tagNames)
-    let hasPhraseQuery = (phraseQuery?.trim()?.length ?? 0) > 0
     let hasTagQuery = tagQuery.length > 0
 
     const whereClause: FindManyWhere<typeof db.query.flashcardsTable> = {
       userId,
-    }
-
-    if (hasPhraseQuery) {
-      let phrases = await PhrasesService.searchPhrases(
-        phraseQuery!,
-        userId,
-        'library',
-      )
-      let phraseIds = phrases.map((phrase) => phrase.id)
-      whereClause.phraseId = { in: phraseIds }
+      ...(await FlashcardsService.matchesPhrase(phraseQuery, userId)),
     }
     let tagIds: number[] = []
     if (hasTagQuery) {
@@ -115,6 +105,20 @@ export abstract class FlashcardsService {
       items: await FlashcardsService.mapDbToDtoFlashcard(flashcardRows),
       total: matching.length,
     }
+  }
+
+  /** The condition for a text search in the user's own cards; empty without a text. */
+  private static async matchesPhrase(
+    phraseQuery: string | undefined,
+    userId: string,
+  ) {
+    if (!phraseQuery?.trim()) return {}
+    const phrases = await PhrasesService.searchPhrases(
+      phraseQuery,
+      userId,
+      'library',
+    )
+    return { phraseId: { in: phrases.map((phrase) => phrase.id) } }
   }
 
   static async queryFlashcard(id: number, userId: string) {
@@ -380,13 +384,19 @@ export abstract class FlashcardsService {
     userId: string,
     dueInDays = 2,
     /** Without a limit all of them, which a review session needs. */
-    { offset = 0, limit = Infinity, intervals = true } = {},
+    {
+      offset = 0,
+      limit = Infinity,
+      intervals = true,
+      phraseQuery,
+    }: Omit<FlashcardDto.Input.ScheduledQuery, 'dueInDays'> = {},
   ): Promise<FlashcardDto.Output.Page> {
     const now = new Date()
     const dueUntil = addDays(now, dueInDays)
     const flashcardRows = await db.query.flashcardsTable.findMany({
       where: {
         userId,
+        ...(await FlashcardsService.matchesPhrase(phraseQuery, userId)),
         flashcardDirectionsTable: { isActive: true, due: { lte: dueUntil } },
       },
       with: withDetails,

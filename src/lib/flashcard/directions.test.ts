@@ -4,7 +4,7 @@ import {
   type FsrsState,
 } from '@/server/db/schema'
 import { describe, expect, test } from 'bun:test'
-import { DIRECTIONS, dueInDays, isLocked, SKILLS } from './directions'
+import { DIRECTIONS, isLocked, SKILLS } from './directions'
 
 test('every direction belongs to the one skill that shares its prompt', () => {
   const listed = SKILLS.flatMap((skill) => skill.directions)
@@ -50,18 +50,5 @@ describe('isLocked', () => {
     expect(locked(card('new', 'new', { speakReps: 1 }))).toEqual([
       'pinyin_to_meaning',
     ])
-  })
-})
-
-describe('dueInDays', () => {
-  const now = new Date('2026-12-23T12:00:00Z')
-
-  test('counts full days', () => {
-    expect(dueInDays(new Date('2026-12-26T11:00:00Z'), now)).toBe(2)
-    expect(dueInDays(new Date('2026-12-26T12:00:00Z'), now)).toBe(3)
-  })
-
-  test('is negative when overdue', () => {
-    expect(dueInDays(new Date('2026-12-21T12:00:00Z'), now)).toBe(-2)
   })
 })

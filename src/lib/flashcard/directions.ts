@@ -1,5 +1,4 @@
 import type { CardDirection, FsrsState } from '@/server/db/schema'
-import { differenceInDays } from 'date-fns'
 
 interface Side {
   name: string
@@ -54,9 +53,4 @@ export function isLocked(direction: Progress, all: Progress[]): boolean {
       d.isActive &&
       (d.state === 'new' || d.state === 'learning'),
   )
-}
-
-/** Full days until a date; negative when it has passed. */
-export function dueInDays(due: Date, now = new Date()): number {
-  return differenceInDays(due, now)
 }

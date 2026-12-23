@@ -40,13 +40,14 @@ export class LocalDictionaryApi {
       (item, key) => item.char === key,
     )
   }
+  /** Null if the search failed, unlike one that finds nothing. */
   static async search(query: string) {
     const { data, error } = await client.api.dictionary.search.get({
       query: {
         q: query,
       },
     })
-    return errorHandler<PhraseDto.Output.Get[]>([], data, error)
+    return errorHandler<PhraseDto.Output.Get[] | null>(null, data, error)
   }
   static async getPhrases(keys: string[]) {
     return cachedBatch(
