@@ -3,7 +3,7 @@
 ## Stack
 
 - Use Svelte 5 with TypeScript and runes mode.
-- Use Svelte syntax and SvelteKit conventions already present in this repository.
+- This is a Vite single-page app using `svelte-spa-router`, not SvelteKit. Follow the Svelte conventions already present in this repository.
 - Before adding a dependency, prefer the platform, Svelte primitives, or an existing dependency.
 - **Use Skeleton UI components** (`@skeletonlabs/skeleton`) for UI elements—Menu, Popover, Portal, AppBar, Navigation, Toast. Do NOT rebuild UI elements that Skeleton provides.
 

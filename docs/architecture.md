@@ -19,8 +19,9 @@ Browser: Svelte views -> src/lib/api -> /api -> Elysia controllers/services
                                                        Drizzle -> SQLite
 ```
 
-See [business logic](business-logic.md) for user-facing flows and current
-limitations, and the [technical guide](technical-guide.md) for implementation
+See [concepts](concepts.md) for terms and product intent,
+[business logic](business-logic.md) for user-facing flows and current
+limitations, the [roadmap](roadmap.md) for known gaps, and the [technical guide](technical-guide.md) for implementation
 and validation instructions.
 
 ## Where to start
@@ -51,7 +52,8 @@ Better Auth owns users, sessions and accounts. Application tables include:
 - **Flashcards:** a user-to-phrase association, unique per user and phrase.
   Each card has direction rows containing FSRS state and due dates.
 - **Review logs:** a schema for per-direction ratings and state transitions;
-  the current review UI does not write these.
+  the current review UI does not write these. The rating enum includes `hard`,
+  which is deliberately not offered to users.
 - **Tags:** user-owned records joined many-to-many with flashcards.
 
 The server runs Drizzle migrations on startup and then initializes a separate

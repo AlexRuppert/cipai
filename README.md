@@ -1,6 +1,7 @@
 # Cipai
 
-Cipai is a Chinese dictionary and flashcard application. Search a local
+Cipai is a Chinese dictionary and flashcard application for its owner and a few
+friends. Search a local
 dictionary by Hanzi, pinyin, or meaning; optionally look up entries with AI;
 save words and phrases to a personal library; and organize them with tags.
 The review interface is in progress: ratings are not yet saved or used to
@@ -24,11 +25,13 @@ bun run build       # UI, server, dictionary seed files, and CLI
 
 ## Documentation
 
-- [Business concepts and workflows](docs/business-logic.md)
+- [Concepts and product intent](docs/concepts.md)
+- [Current behavior and workflows](docs/business-logic.md)
+- [Roadmap: known gaps, open topics and next steps](docs/roadmap.md)
 - [Architecture and data model](docs/architecture.md)
 - [Technical stack and coding guide for agents](docs/technical-guide.md)
 - [Development, configuration, and operations](docs/development.md)
 - [Guidance for coding agents](AGENTS.md)
 
-The documentation describes the current implementation rather than promising
-unfinished functionality. Consult the linked source files when changing it.
+Concepts describes how Cipai is meant to work, and the roadmap lists what is
+missing. The other documents describe the current implementation. Consult the linked source files when changing it.

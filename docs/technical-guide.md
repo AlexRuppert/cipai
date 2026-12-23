@@ -4,7 +4,8 @@ Use this guide as a starting point, not a substitute for reading the code
 being changed. Existing code includes unfinished features and legacy shortcuts:
 do not treat every example as a recommended pattern. Follow
 [agent guidance](../AGENTS.md) and the project instructions linked there.
-Update this guide when the stack, integration boundaries or workflows change.
+See [concepts](concepts.md) for intended product behavior and the
+[roadmap](roadmap.md) for known gaps. Update this guide when the stack, integration boundaries or workflows change.
 
 ## Stack and runtime
 
@@ -97,7 +98,9 @@ The application API is mounted with the Better Auth session resolver; see
 the authenticated session, never from a client-supplied user ID. Scope reads,
 updates, deletes, joins and associated IDs to that user, and test cross-user
 access. Do not assume a query is correctly scoped merely because it uses the
-shared auth helper; inspect the service. Dictionary data is shared.
+shared auth helper; inspect the service. Dictionary data is shared, but
+per-user facts attached to it are not: see the `hasFlashcards` defect in the
+[roadmap](roadmap.md#known-defects).
 Preserve the explicitly disabled public sign-up unless requirements change.
 
 ## Database, search and seeds
@@ -113,6 +116,9 @@ Preserve the explicitly disabled public sign-up unless requirements change.
   schema and use the project's drizzle-kit commands when migration generation
   is appropriate. Never run destructive database commands or use a real user
   database for tests without explicit authorization.
+- Do not rely on `onDelete: 'cascade'`: foreign keys are currently not enabled,
+  so deletes leave orphans. See the [roadmap](roadmap.md#known-defects) before
+  adding or changing any deletion.
 - Phrase definition search has a separate FTS5 virtual table, triggers and
   one-time rebuild in [fts.ts](../src/server/db/fts.ts), initialized by the
   server after migrations. A schema or definition-storage change must consider
@@ -146,7 +152,8 @@ change depends on it. PWA/service-worker caching is separate, configured in
   [review screen](../src/views/Review.svelte) currently logs ratings locally
   rather than submitting them. Do not describe the review loop as persistent
   or add scheduling assumptions without implementing and testing persistence,
-  state transitions, user ownership and concurrency.
+  state transitions, user ownership and concurrency. The `hard` rating exists
+  in the schema but is deliberately not offered in the UI.
 - **AI:** [systemPrompts.ts](../src/lib/llm/systemPrompts.ts) imports both
   [prompt text](../llm/system-prompts/lookup-dictionary.md) and
   [response types](../llm/system-prompts/lookup-dictionary.ts) as raw text.

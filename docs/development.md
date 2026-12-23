@@ -54,10 +54,14 @@ configure the browser.
 | `bun run migration:generate` | Generate migrations from the Drizzle schema. |
 | `bun run migration:migrate` | Apply generated migrations using drizzle-kit. |
 
+`seed phrases --update` replaces the definitions of existing phrases with the
+same Hanzi and pinyin, including AI entries.
+
 The CLI also provides user listing, per-dictionary seeding, flashcard repair,
-and an explicit migration command. `clear dictionary` is destructive: phrase
-deletion can cascade to flashcards and their associated data. Back up the
-database and understand the impact before using it. See [cli.ts](../cli.ts)
+and an explicit migration command. `clear dictionary` is destructive: it
+deletes every phrase but currently leaves the flashcards that refer to them
+behind as orphans, because foreign keys are not enabled (see the
+[roadmap](roadmap.md#known-defects)). Back up the database before using it. See [cli.ts](../cli.ts)
 for the current options.
 
 Change the Drizzle schema rather than writing migration files by hand; use
