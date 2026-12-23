@@ -7,7 +7,7 @@
     "dev:ui": "vite",
     "build:ui": "vite build",
     "preview:ui": "vite preview",
-    "check:ui": "svelte-check --tsconfig ./tsconfig.app.json && tsc -p tsconfig.node.json",
+    "check:ui": "svelte-check --config ./svelte.config.js --tsconfig ./tsconfig.app.json && tsc --noEmit -p tsconfig.node.json",
     "dev:server": "bun --watch src/server.ts",
     "build:server": "bun build  --minify-whitespace --minify-syntax src/server.ts --target bun --production --outfile ./dist/server",
     "build:cli": "bun build  --minify-whitespace --minify-syntax ./cli.ts --target bun --production --outfile ./dist/cli",

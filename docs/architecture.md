@@ -1,0 +1,73 @@
+# Architecture
+
+## Runtime shape
+
+Cipai is a client-rendered Svelte 5 / TypeScript SPA built with Vite,
+`svelte-spa-router`, Tailwind CSS and Skeleton UI. It is not a SvelteKit app.
+The [route table](../src/routes.ts) maps search, library, review, tags,
+settings and login views. The Vite configuration also enables PWA support.
+
+The Bun server ([entry point](../src/server.ts)) serves the built UI and
+mounts Better Auth and Elysia API controllers under `/api`. During development,
+Vite proxies `/api` to the backend port. Frontend API clients use Elysia Eden
+types derived from the server and call the current origin; some dictionary
+lookups use browser Cache Storage with a time-to-live.
+
+```text
+Browser: Svelte views -> src/lib/api -> /api -> Elysia controllers/services
+                     -> DeepSeek API (AI search only)          |
+                                                       Drizzle -> SQLite
+```
+
+See [business logic](business-logic.md) for user-facing flows and current
+limitations, and the [technical guide](technical-guide.md) for implementation
+and validation instructions.
+
+## Where to start
+
+| Area | Source |
+| --- | --- |
+| UI routes and views | [src/routes.ts](../src/routes.ts), [src/views](../src/views) |
+| Reusable UI | [src/components](../src/components) |
+| API clients and browser state | [src/lib/api](../src/lib/api), [src/stores](../src/stores) |
+| Search and dictionary | [searchDictionary.ts](../src/views/searchDictionary.ts), [dictionary service](../src/server/api/dictionary/phrases/phrases.service.ts), [dictionary helpers](../src/lib/dictionary) |
+| AI lookup | [AI client](../src/lib/llm/ai.ts), [lookup mapping](../src/lib/llm/dictionaryLookup.ts), [prompt](../llm/system-prompts/lookup-dictionary.md) |
+| Library and review | [flashcard service](../src/server/api/flashcards/flashcards.service.ts), [FSRS service](../src/server/api/fsrs/fsrs.service.ts), [review view](../src/views/Review.svelte) |
+| Tags | [tags controller](../src/server/api/tags/tags.controller.ts), [tags service](../src/server/api/tags/tags.service.ts) |
+| Authentication | [src/auth.ts](../src/auth.ts), [login view](../src/views/Login.svelte) |
+| Data and relations | [schema.ts](../src/server/db/schema.ts), [relations.ts](../src/server/db/relations.ts) |
+| Seeds and administration | [cli.ts](../cli.ts), [src/seeding](../src/seeding), [seed generator](../scripts/generate-seeds.ts) |
+
+## Data model
+
+SQLite is accessed through Bun SQLite and Drizzle; the connection enables WAL.
+Better Auth owns users, sessions and accounts. Application tables include:
+
+- **Characters and components:** dictionary readings/definitions and character
+  decompositions.
+- **Phrases:** shared word/phrase records, keyed by normalized Hanzi and
+  pinyin. A self-referencing junction stores ordered segments and their parts
+  of speech.
+- **Flashcards:** a user-to-phrase association, unique per user and phrase.
+  Each card has direction rows containing FSRS state and due dates.
+- **Review logs:** a schema for per-direction ratings and state transitions;
+  the current review UI does not write these.
+- **Tags:** user-owned records joined many-to-many with flashcards.
+
+The server runs Drizzle migrations on startup and then initializes a separate
+SQLite FTS5 index and triggers for phrase definitions
+([fts.ts](../src/server/db/fts.ts)). Phrase search combines that index with
+Hanzi/pinyin matching and ranking. Do not assume a freshly migrated database
+contains seed data: generation and insertion are separate operations.
+
+## API and trust boundaries
+
+Controllers and DTOs live under [src/server/api](../src/server/api); services
+perform database operations. Main API groups are `/api/dictionary`,
+`/api/flashcards`, and `/api/tags`, alongside `/api/auth`. The backend resolves
+the Better Auth session for application API calls; user-owned operations use
+the resolved user. Public sign-up is explicitly disabled by the server.
+
+AI search is different: the browser calls DeepSeek directly with a key stored
+in local storage. Browser preferences and in-memory review state are not server
+data. See [development](development.md) for setup and operational details.

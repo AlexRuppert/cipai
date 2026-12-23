@@ -1,47 +1,34 @@
-# Svelte + TS + Vite
+# Cipai
 
-This template should help get you started developing with Svelte and TypeScript in Vite.
+Cipai is a Chinese dictionary and flashcard application. Search a local
+dictionary by Hanzi, pinyin, or meaning; optionally look up entries with AI;
+save words and phrases to a personal library; and organize them with tags.
+The review interface is in progress: ratings are not yet saved or used to
+reschedule cards.
 
-## Recommended IDE Setup
+The app is a Svelte 5 single-page frontend served by an Elysia/Bun backend,
+with SQLite, Drizzle ORM, and Better Auth. This is a Vite application, not
+SvelteKit.
 
-[VS Code](https://code.visualstudio.com/) + [Svelte](https://marketplace.visualstudio.com/items?itemName=svelte.svelte-vscode).
+## Get started
 
-## Need an official Svelte framework?
+Install [Bun](https://bun.sh/) and dependencies with `bun install`, then follow
+the [local setup guide](docs/development.md) to configure the database, create
+an account, seed the dictionary, and run the frontend and backend.
 
-Check out [SvelteKit](https://github.com/sveltejs/kit#readme), which is also powered by Vite. Deploy anywhere with its serverless-first approach and adapt to various platforms, with out of the box support for TypeScript, SCSS, and Less, and easily-added support for mdsvex, GraphQL, PostCSS, Tailwind CSS, and more.
-
-## Technical considerations
-
-**Why use this over SvelteKit?**
-
-- It brings its own routing solution which might not be preferable for some users.
-- It is first and foremost a framework that just happens to use Vite under the hood, not a Vite app.
-
-This template contains as little as possible to get started with Vite + TypeScript + Svelte, while taking into account the developer experience with regards to HMR and intellisense. It demonstrates capabilities on par with the other `create-vite` templates and is a good starting point for beginners dipping their toes into a Vite + Svelte project.
-
-Should you later need the extended capabilities and extensibility provided by SvelteKit, the template has been structured similarly to SvelteKit so that it is easy to migrate.
-
-**Why `global.d.ts` instead of `compilerOptions.types` inside `jsconfig.json` or `tsconfig.json`?**
-
-Setting `compilerOptions.types` shuts out all other types not explicitly listed in the configuration. Using triple-slash references keeps the default TypeScript setting of accepting type information from the entire workspace, while also adding `svelte` and `vite/client` type information.
-
-**Why include `.vscode/extensions.json`?**
-
-Other templates indirectly recommend extensions via the README, but this file allows VS Code to prompt the user to install the recommended extension upon opening the project.
-
-**Why enable `allowJs` in the TS template?**
-
-While `allowJs: false` would indeed prevent the use of `.js` files in the project, it does not prevent the use of JavaScript syntax in `.svelte` files. In addition, it would force `checkJs: false`, bringing the worst of both worlds: not being able to guarantee the entire codebase is TypeScript, and also having worse typechecking for the existing JavaScript. In addition, there are valid use cases in which a mixed codebase may be relevant.
-
-**Why is HMR not preserving my local component state?**
-
-HMR state preservation comes with a number of gotchas! It has been disabled by default in both `svelte-hmr` and `@sveltejs/vite-plugin-svelte` due to its often surprising behavior. You can read the details [here](https://github.com/rixo/svelte-hmr#svelte-hmr).
-
-If you have state that's important to retain within a component, consider creating an external store which would not be replaced by HMR.
-
-```ts
-// store.ts
-// An extremely simple external store
-import { writable } from 'svelte/store'
-export default writable(0)
+```sh
+bun run check:ui    # Svelte and TypeScript checks
+bun run test:server # Bun tests
+bun run build       # UI, server, dictionary seed files, and CLI
 ```
+
+## Documentation
+
+- [Business concepts and workflows](docs/business-logic.md)
+- [Architecture and data model](docs/architecture.md)
+- [Technical stack and coding guide for agents](docs/technical-guide.md)
+- [Development, configuration, and operations](docs/development.md)
+- [Guidance for coding agents](AGENTS.md)
+
+The documentation describes the current implementation rather than promising
+unfinished functionality. Consult the linked source files when changing it.

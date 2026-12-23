@@ -7,13 +7,12 @@ const client = treaty<App>(window.location.origin)
 
 export class TagsApi {
   static async list(name?: string): Promise<TagDto.Output.Get[]> {
-    let { data, error } = await client.api.tags.get({
+    const { data, error } = await client.api.tags.get({
       query: {
         name,
       },
     })
-    data = errorHandler([], data, error)
-    return data
+    return errorHandler<TagDto.Output.Get[]>([], data, error)
   }
 
   static async create(

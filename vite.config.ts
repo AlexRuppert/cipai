@@ -1,8 +1,6 @@
 import { defineConfig, loadEnv } from 'vite'
 import { svelte } from '@sveltejs/vite-plugin-svelte'
-import { analyzer } from 'vite-bundle-analyzer'
 import tailwindcss from '@tailwindcss/vite'
-import importGraph from 'vite-plugin-import-graph'
 import mkcert from 'vite-plugin-mkcert'
 import { VitePWA } from 'vite-plugin-pwa'
 
@@ -22,12 +20,6 @@ export default defineConfig({
         enabled: true,
       },
     }),
-    /*analyzer(),
-    importGraph({
-      filename: 'import-graph.json',
-      absoluteModuleIds: false,
-      usePrefix: false,
-    }),*/
   ],
   resolve: {
     tsconfigPaths: true,

@@ -45,13 +45,12 @@ export class LocalDictionaryApi {
     return chars.map((k) => map[k])
   }
   static async search(query: string) {
-    let { data, error } = await client.api.dictionary.search.get({
+    const { data, error } = await client.api.dictionary.search.get({
       query: {
         q: query,
       },
     })
-    data = errorHandler([], data, error)
-    return data
+    return errorHandler<PhraseDto.Output.Get[]>([], data, error)
   }
   static async getPhrases(keys: string[]) {
     const map = await cachedBatch(
@@ -68,11 +67,10 @@ export class LocalDictionaryApi {
     return keys.map((k) => map[k])
   }
   static async addPhrases(phrases: PhraseDto.Input.Post[]) {
-    let { data, error } = await client.api.dictionary.phrases.post({
+    const { data, error } = await client.api.dictionary.phrases.post({
       phrases: phrases,
     })
-    data = errorHandler([], data, error)
-    return data
+    return errorHandler<{ id: number; key: string }[]>([], data, error)
   }
   static async phrasesIdsByKeys(keys: string[]) {
     const map = await cachedBatch(

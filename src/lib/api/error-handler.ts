@@ -2,7 +2,7 @@ import { toaster } from '@/components/Toaster.svelte'
 
 export function errorHandler<T>(
   defaultValue: T,
-  data: T,
+  data: T | null | undefined,
   error?: { status: number; value?: unknown } | null,
 ): T {
   if (error) {
@@ -17,5 +17,5 @@ export function errorHandler<T>(
   if (data === undefined || data === null) {
     return defaultValue
   }
-  return data as T
+  return data
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test'
 
-import { stripPunctuation } from './speech-recognition'
+import { stripPunctuation } from '@/lib/dictionary/dictionary'
 
 describe('stripPunctuation', () => {
   it('removes ASCII and Unicode punctuation from speech transcripts', () => {
