@@ -1,6 +1,7 @@
 import db from '@/server/db/connection'
 import { flashcardsTable, phrasesTable } from '@/server/db/schema'
 import { findSimilar } from '@/lib/flashcard/similar-words'
+import { inPractice } from '@/lib/flashcard/directions'
 import { nextDue } from '@/lib/flashcard/knowledge'
 import { eq } from 'drizzle-orm/sqlite-core/expressions'
 import type { FlashcardDto } from './flashcards.schema'
@@ -25,7 +26,9 @@ export abstract class PracticeService {
       await FlashcardsService.find(userId, filter, 'forgotten')
     ).filter(({ directions }) => {
       const due = nextDue(directions)
-      return due && due > now && directions.some(({ reps }) => reps > 0)
+      return (
+        due && due > now && inPractice(directions).some(({ reps }) => reps > 0)
+      )
     })
     const items = await FlashcardsService.load(
       cards.slice(offset, offset + limit),

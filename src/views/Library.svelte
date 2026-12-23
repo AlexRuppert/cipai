@@ -5,6 +5,7 @@
   import LoadingBar from '@/components/LoadingBar.svelte'
   import SearchInput from '@/components/SearchInput.svelte'
   import SearchModeSwitch from '@/components/SearchModeSwitch.svelte'
+  import SkillsDialog from '@/components/SkillsDialog.svelte'
   import { FlashcardsApi } from '@/lib/api/flashcards'
   import { TagsApi } from '@/lib/api/tags'
   import { CardList } from '@/lib/flashcard/card-list.svelte'
@@ -17,6 +18,7 @@
     type CardFilter,
     type Sort,
   } from '@/lib/flashcard/filter'
+  import type { Skill } from '@/lib/flashcard/directions'
   import { groupByDay } from '@/lib/flashcard/knowledge'
   import { PAGE_SIZE } from '@/lib/flashcard/pages'
   import { planPath } from '@/lib/flashcard/session-plan'
@@ -56,6 +58,7 @@
   }
 
   let isPanelOpen = $state<boolean>(false)
+  let isChoosingSkills = $state<boolean>(false)
   /** In the order of the chips, which changes only while nobody looks at them. */
   let tags = $state.raw<TagDto.Output.Get[]>([])
 
@@ -100,12 +103,18 @@
 
   const load = () => list.load(currentQuery())
 
+  /** Which words are shown, in any order. */
+  function shownWords() {
+    const { sort: _, ...conditions } = list.shown
+    return conditions
+  }
+
   /** Asks only the words that are shown. */
   function startSession(isPractice: boolean) {
-    const { sort: _, phraseQuery, ...conditions } = list.shown
+    const { phraseQuery } = list.shown
     push(
       planPath({
-        only: { ...conditions, ...(phraseQuery && { phraseQuery }) },
+        only: shownWords(),
         names: [...filterNames, ...(phraseQuery ? [`“${phraseQuery}”`] : [])],
         ...(isPractice && { isPractice }),
       }),
@@ -145,6 +154,12 @@
   function closePanel() {
     isPanelOpen = false
     sortTags()
+  }
+
+  async function applySkills(skills: Skill[]) {
+    const count = await FlashcardsApi.setSkillsOfMany(shownWords(), skills)
+    if (count !== null) list.reload()
+    return count !== null
   }
 
   /** The card stays, even if it no longer fits the filter, until the next load. */
@@ -351,6 +366,20 @@
     total={list.isLoading || !list.page ? null : total}
     onChange={applyFilter}
     onSort={changeSort}
+    onChooseSkills={mode === 'all'
+      ? () => {
+          closePanel()
+          isChoosingSkills = true
+        }
+      : undefined}
     onClose={closePanel}
+  />
+{/if}
+
+{#if isChoosingSkills}
+  <SkillsDialog
+    {total}
+    onApply={applySkills}
+    onClose={() => (isChoosingSkills = false)}
   />
 {/if}

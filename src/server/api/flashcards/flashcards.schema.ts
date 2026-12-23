@@ -1,3 +1,4 @@
+import { SKILL_NAMES } from '@/lib/flashcard/directions'
 import { SORTS } from '@/lib/flashcard/filter'
 import { LEVEL_NAMES } from '@/lib/flashcard/knowledge'
 import { flashcardsTable } from '@/server/db/schema'
@@ -10,7 +11,7 @@ import { t, type Static } from 'elysia'
 import { PhraseDto } from '../dictionary/phrases/phrases.schema'
 import { TagDto } from '../tags/tags.schema'
 import { FlashcardDirectionsDto } from '../fsrs/fsrs.schema'
-import { oneOf } from '../schema'
+import { oneOf, skillsOn } from '../schema'
 
 const pageQuery = {
   offset: t.Optional(t.Integer({ minimum: 0 })),
@@ -23,7 +24,7 @@ const cardsQuery = {
   tagIds: t.Optional(t.Array(t.Integer())),
   allTags: t.Optional(t.Boolean()),
   untagged: t.Optional(t.Boolean()),
-  skill: t.Optional(oneOf(['Read', 'Speak', 'Listen'])),
+  skill: t.Optional(oneOf(SKILL_NAMES)),
   levels: t.Optional(
     t.Array(t.Integer({ minimum: 0, maximum: LEVEL_NAMES.length - 1 })),
   ),
@@ -57,6 +58,8 @@ export const FlashcardDto = {
     undo: t.Object({
       answers: t.Array(FlashcardDirectionsDto.input.undo, { minItems: 1 }),
     }),
+    skills: t.Object({ skills: skillsOn }),
+    skillsOfMany: t.Object({ skills: skillsOn, cards: t.Object(cardsQuery) }),
     scheduledQuery: t.Object({
       ...cardsQuery,
       dueInDays: t.Optional(t.Number({ minimum: 0 })),

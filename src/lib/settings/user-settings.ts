@@ -1,3 +1,5 @@
+import { SKILL_NAMES, type Skill } from '../flashcard/directions'
+
 /**
  * How likely a word should still be known when it comes up again. Small differences
  * matter: Good three times in a row waits 5, 26 and 92 days at 90%, and 2, 9 and 28 at 93%.
@@ -18,10 +20,13 @@ export interface UserSettings {
   sessionMinutes: number
   /** Listen reviews show pinyin instead of playing audio. */
   listenWithPinyin: boolean
+  /** What a word practices when it is added; can be changed on each card. */
+  newWordSkills: Skill[]
 }
 
 export const DEFAULT_USER_SETTINGS: Readonly<UserSettings> = {
   retention: 'normal',
   sessionMinutes: 5,
   listenWithPinyin: false,
+  newWordSkills: [...SKILL_NAMES],
 }

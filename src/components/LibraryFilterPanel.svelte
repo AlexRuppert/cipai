@@ -16,6 +16,7 @@
   import { LEVEL_COLORS, LEVEL_NAMES } from '@/lib/flashcard/knowledge'
   import { SKILL_ICONS } from '@/lib/flashcard/skill-icons'
   import type { TagDto } from '@/server/api/tags/tags.schema'
+  import { SlidersHorizontal } from '@lucide/svelte'
   import { Dialog, Portal } from '@skeletonlabs/skeleton-svelte'
   import type { Snippet } from 'svelte'
   import FilterChip from './FilterChip.svelte'
@@ -29,9 +30,20 @@
     total: number | null
     onChange: (filter: CardFilter) => void
     onSort: (sort: Sort) => void
+    /** Offers to change the skills of all words that are shown. */
+    onChooseSkills?: () => void
     onClose: () => void
   }
-  let { filter, tags, sort, total, onChange, onSort, onClose }: Props = $props()
+  let {
+    filter,
+    tags,
+    sort,
+    total,
+    onChange,
+    onSort,
+    onChooseSkills,
+    onClose,
+  }: Props = $props()
 
   const set = (patch: CardFilter) => onChange(changeFilter(filter, patch))
 </script>
@@ -164,6 +176,20 @@
               {/each}
             {/snippet}
             {@render section('Tags', '', tagChips)}
+          {/if}
+
+          {#if onChooseSkills}
+            <button
+              type="button"
+              class="btn preset-tonal mb-3 h-11 justify-self-start text-sm"
+              disabled={!total}
+              onclick={onChooseSkills}
+            >
+              <SlidersHorizontal class="size-4" />
+              Turn skills on or off for {total === 1
+                ? 'this word'
+                : `these ${total ?? ''} words`}
+            </button>
           {/if}
         </div>
         <footer class="flex gap-2 border-t border-surface-300-700 p-3">

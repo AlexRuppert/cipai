@@ -1,6 +1,7 @@
 <script lang="ts">
   import Card from '@/components/Card.svelte'
   import CharacterDisplay from '@/components/CharacterDisplay.svelte'
+  import SkillChips from '@/components/SkillChips.svelte'
   import {
     characterDisplayOptions,
     llmApiKey,
@@ -234,6 +235,18 @@
               })}
           />
         </label>
+        <div class="mt-3 rounded-lg border border-surface-300-700 p-3">
+          <p class="text-sm">Skills for new words (at least one)</p>
+          <SkillChips
+            skills={userSettings.value.newWordSkills}
+            label="Skills for new words"
+            onChange={(newWordSkills) => updateUserSettings({ newWordSkills })}
+          />
+          <p class="text-xs opacity-70">
+            For words you add from now on. To change words you already have, tap
+            the bars on a library card, or “Filter” for many at once.
+          </p>
+        </div>
       </article>
 
       <article class="card preset-filled-surface-100-900 rounded-xl p-4">

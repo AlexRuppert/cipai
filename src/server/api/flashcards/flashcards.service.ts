@@ -32,11 +32,9 @@ import {
   type CardOutline,
   type Sort,
 } from '@/lib/flashcard/filter'
+import { changeSkills, NEXT_SKILL_AFTER_DAYS } from '@/lib/flashcard/skills'
 import { nextDue } from '@/lib/flashcard/knowledge'
 import { addDays } from 'date-fns'
-
-/** So that the answers just seen do not give Speak and Listen away. */
-const UNLOCK_AFTER_DAYS = 1
 
 /** Everything `mapDbToDtoFlashcard` needs for a complete flashcard. */
 const withDetails = {
@@ -333,7 +331,8 @@ export abstract class FlashcardsService {
       if (!flashcard) throw new Error('The flashcard was not saved.')
 
       TagsService.linkTags(flashcard.id, tagIds, tx)
-      FsrsService.create(flashcard.id, tx)
+      const { newWordSkills } = SettingsService.get(userId, tx)
+      FsrsService.create(flashcard.id, tx, newWordSkills)
       PhraseMaintenance.restorePhrases(eq(phrasesTable.id, phrase.id), tx)
       return flashcard.id
     })
@@ -375,7 +374,7 @@ export abstract class FlashcardsService {
       )
       FsrsService.unlock(
         unlocked.map((row) => row.id),
-        addDays(now, UNLOCK_AFTER_DAYS),
+        addDays(now, NEXT_SKILL_AFTER_DAYS),
         tx,
       )
       return 'saved'
@@ -419,6 +418,41 @@ export abstract class FlashcardsService {
         tx,
       )
       return true
+    })
+  }
+
+  /**
+   * Turns on exactly these skills. Schedules and history of the others are kept for when
+   * they are turned on again. Returns how many of the cards are the user's.
+   */
+  static setSkills(
+    ids: number[],
+    skills: Skill[],
+    userId: string,
+    now = new Date(),
+  ): number {
+    return db.transaction((tx) => {
+      const chosen = new Set(ids)
+      const own = tx
+        .select(getColumns(flashcardDirectionsTable))
+        .from(flashcardDirectionsTable)
+        .innerJoin(
+          flashcardsTable,
+          eq(flashcardDirectionsTable.flashcardId, flashcardsTable.id),
+        )
+        .where(
+          and(
+            eq(flashcardsTable.userId, userId),
+            ids.length === 1 ? eq(flashcardsTable.id, ids[0]!) : undefined,
+          ),
+        )
+        .all()
+        .filter(({ flashcardId }) => chosen.has(flashcardId))
+      const cards = Map.groupBy(own, ({ flashcardId }) => flashcardId)
+      for (const rows of cards.values()) {
+        FsrsService.saveSkills(changeSkills(rows, skills, now), tx)
+      }
+      return cards.size
     })
   }
 

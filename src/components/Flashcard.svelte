@@ -78,7 +78,7 @@
   <PhraseCard phrase={flashcard.phrase} enableAddToLibrary={false} />
   <!-- the tags have their own line on phones -->
   <div class="flex flex-wrap items-center sm:flex-nowrap sm:gap-2">
-    <KnowledgeStrip {flashcard} class="shrink-0" />
+    <KnowledgeStrip {flashcard} {onChanged} class="shrink-0" />
     <div
       class="order-last min-w-0 basis-full px-2 pb-1.5 sm:order-none sm:grow sm:basis-0 sm:p-0"
     >

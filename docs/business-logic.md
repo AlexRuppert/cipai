@@ -62,7 +62,29 @@ pinyin, 大 Hanzi). The bar follows FSRS stability,
 the days until the chance to remember drops to 90%: Shaky below 7 days, Familiar below 30,
 Solid below 120, then Strong. Each Good given on time therefore adds about one level, and a
 forgotten answer falls back. A tap on the line shows each direction's due date and
-statistics, and when the word was added.
+statistics, when the word was added, and a switch for each skill.
+
+### Skills that are turned off
+
+Read, Speak and Listen can be turned off for each word; one always stays on. The line on the
+card then shows only the crossed-out icon of that skill. A skill that is off is left out of
+reviews, practice, due counts, the scheduled view and the skill filter. Its schedule and history
+are kept and continue when it is turned on again; by then it is often due. The server refuses an
+answer for a skill that was turned off on another device, and the session moves on. An answer
+given before can still be undone, which leaves the skill off.
+
+- **Without Read,** Speak and Listen are not locked. A word never reviewed starts with
+  them at once.
+- **A skill never reviewed** that comes up because of a change starts one day after the last
+  review of the word, because that review has just shown its answers. This also applies to
+  Speak and Listen when Read is turned off before it is learned.
+- **Turning Read on again** before it was learned locks Speak and Listen, unless they were
+  reviewed before.
+- **Reset** and adding the word again keep the choice.
+
+"Skills for new words" in the settings decides what a word starts with when it is added; it
+does not change existing words. To change many at once, "Filter" in the library has a button that
+sets the same skills for all words shown there, not only those already loaded.
 
 The card's "More actions" menu has Reset, which is disabled for a word never reviewed, and Remove. After a confirmation, Reset makes all directions new
 and due now and deletes the review history. Remove, also
@@ -102,10 +124,10 @@ load. View, text and filter are kept until the app is closed, the order also aft
 
 ## Review
 
-Each flashcard starts with five active FSRS-7 directions: Hanzi to meaning,
+Each flashcard has five FSRS-7 directions: Hanzi to meaning,
 Hanzi to pinyin, meaning to Hanzi, meaning to pinyin, and pinyin to meaning. Each
-has its own schedule, which aims for the retention the user chose (93% by default). All stay active because
-nothing in the app changes that flag.
+has its own schedule, which aims for the retention the user chose (93% by default). They are active
+unless their skill is [turned off](#skills-that-are-turned-off).
 
 A prompt (Read, Speak or Listen) is due when at least one of its answers is. A session
 takes as many as fit in the chosen length, five minutes by default, assuming ten
@@ -192,7 +214,7 @@ something due is left out, because its review comes first.
 
 ## Settings and speech
 
-Session length, retention (Relaxed, Normal or Thorough) and pinyin for Listen are stored with the account and apply on all
+Session length, retention (Relaxed, Normal or Thorough), pinyin for Listen and the skills for new words are stored with the account and apply on all
 devices. Character display preferences and the optional DeepSeek API key are stored in
 browser local storage on that device, not in the user's server account. The
 key is accessible to scripts running in that browser origin and is sent

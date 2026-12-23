@@ -103,6 +103,42 @@ and it does not see that characters such as 己 and 已 look alike. Practice is 
 
 **Remove.** Revert the commit.
 
+### Turn Read, Speak or Listen on or off
+
+**What and why.** Someone who only wants to read a word no longer has to speak and hear it too.
+Each skill can be turned off for one word, for many at once, or for all words added from now on.
+
+**Where.**
+
+- One word: tap the bars on its library card and use the checkboxes. A skill that is off is crossed out
+  on the card.
+- New words: Settings, "Skills for new words".
+- Many words: Library, "Filter", then "Turn skills on or off for these words" at the bottom. It changes
+  the words that fit the filter and text search, or the whole library without them.
+
+**Main files.** Rules: `src/lib/flashcard/skills.ts`. Server: `setSkills` in
+`flashcards.service.ts` (`PUT /api/flashcards/:id/skills` and `PUT /api/flashcards/skills`). Screen:
+`KnowledgeStrip.svelte`, `SkillDetails.svelte`, `SkillChips.svelte`, `SkillsDialog.svelte`.
+
+**Dependencies, migrations.** None. The new setting is part of the stored JSON.
+
+**Decisions.**
+
+- One skill always stays on. A word without any would never come up.
+- What you learned is kept while a skill is off. It continues when you turn it on again.
+- Turning off Read before it is learned starts Speak and Listen the day after the last review,
+  because Read has just shown their answers. A word never reviewed starts with them at once.
+- A reset keeps the choice, because it is not learning progress.
+- Changing many words sets the same skills for all of them. This replaces choices on single cards.
+- Undo takes back the answer, not the choice of skills.
+
+**Limits.** Changing many words cannot be undone in one step. If two devices change the same card,
+the last change wins for all three skills. There is no filter for words with a skill turned off. The
+number on "Review these" is updated with the next load of the library.
+
+**Remove.** Revert the commit. Skills that are off by then stay off, so first turn all of them on for
+the whole library.
+
 ## Fixes
 
 ### Review of the "ux" commit

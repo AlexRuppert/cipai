@@ -14,6 +14,7 @@ import {
   State,
   type DefaultSchedulerCard,
 } from 'ts-fsrs'
+import { SKILL_NAMES, skillOf, type Skill } from '@/lib/flashcard/directions'
 import { RETENTION, type RetentionLevel } from '@/lib/settings/user-settings'
 import type { FlashcardDirectionsDto } from './fsrs.schema'
 
@@ -110,7 +111,11 @@ function toCard(row: Omit<Direction, 'flashcardId'>): DefaultSchedulerCard {
 
 export abstract class FsrsService {
   /** Synchronous, so it can run inside a transaction. */
-  static create(flashcardId: number, executor: DbExecutor = db) {
+  static create(
+    flashcardId: number,
+    executor: DbExecutor = db,
+    skills: readonly Skill[] = SKILL_NAMES,
+  ) {
     const schedule = newSchedule()
     executor
       .insert(flashcardDirectionsTable)
@@ -118,7 +123,7 @@ export abstract class FsrsService {
         CardDirectionEnum.map((direction) => ({
           flashcardId,
           direction,
-          isActive: true,
+          isActive: skills.includes(skillOf(direction)),
           ...schedule,
         })),
       )
@@ -227,6 +232,20 @@ export abstract class FsrsService {
       .set({ due })
       .where(inArray(flashcardDirectionsTable.id, ids))
       .run()
+  }
+
+  /** Saves what `changeSkills` decided; the schedules and the history stay. */
+  static saveSkills(
+    changed: Pick<Direction, 'id' | 'isActive' | 'due'>[],
+    executor: DbExecutor,
+  ) {
+    for (const { id, isActive, due } of changed) {
+      executor
+        .update(flashcardDirectionsTable)
+        .set({ isActive, due })
+        .where(eq(flashcardDirectionsTable.id, id))
+        .run()
+    }
   }
 
   /** Reschedules a direction and adds the rating to its history. */

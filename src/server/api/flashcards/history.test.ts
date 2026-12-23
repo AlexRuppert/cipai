@@ -1,9 +1,9 @@
-// Random reviews, undos, resets and removals of a few cards, always in the same order.
+// Random reviews, undos, resets, removals and changes of skills of a few cards, always in the same order.
 import { createUser, phraseInput } from '@/test/api'
 import { expect, test } from 'bun:test'
 import { rawDb } from '@/server/db/connection'
 import { findOrphans } from '@/server/db/orphans'
-import { isLocked, SKILLS } from '@/lib/flashcard/directions'
+import { inPractice, SKILL_NAMES, SKILLS } from '@/lib/flashcard/directions'
 import { RetentionLevels } from '@/lib/settings/user-settings'
 import type { CardDirection } from '@/server/db/schema'
 import { SettingsService } from '../settings/settings.service'
@@ -21,9 +21,16 @@ interface Log {
 
 const DAY = 86_400_000
 
-/** Locked directions get a new date when they are unlocked, so theirs has no meaning. */
-const comparable = (directions: Directions) =>
-  directions.map((d) => (isLocked(d, directions) ? { ...d, due: null } : d))
+/**
+ * Undo leaves the choice of skills alone. What was never reviewed gets a new date when it
+ * is unlocked or turned on, so only that of the `undone` directions must be exact.
+ */
+const comparable = (directions: Directions, undone: CardDirection[] = []) =>
+  directions.map((d) => ({
+    ...d,
+    isActive: null,
+    due: d.reps > 0 || undone.includes(d.direction) ? d.due : null,
+  }))
 
 const logsOf = rawDb.query<Log, [number]>(
   'SELECT * FROM flashcard_review_logs WHERE flashcard_direction_id = ? ORDER BY id',
@@ -79,7 +86,7 @@ test('undo restores the exact schedule, which always matches the history', async
   const cards = await Promise.all(phrases.map(({ id }) => add(id)))
   const load = async (id: number) =>
     (await FlashcardsService.get(id, user.id))!.directions
-  const counts = { rate: 0, undo: 0, reset: 0, remove: 0 }
+  const counts = { rate: 0, undo: 0, skills: 0, reset: 0, remove: 0 }
   let now = Date.now()
 
   for (let step = 0; step < 400; step++) {
@@ -89,6 +96,8 @@ test('undo restores the exact schedule, which always matches the history', async
     const action = pick([
       ...Array<'rate'>(12).fill('rate'),
       ...Array<'undo'>(6).fill('undo'),
+      'skills',
+      'skills',
       'reset',
       'remove',
     ] as const)
@@ -98,10 +107,8 @@ test('undo restores the exact schedule, which always matches the history', async
       if (random() < 0.3) {
         SettingsService.update(user.id, { retention: pick(RetentionLevels) })
       }
-      const rated = directions.filter(
-        (d) =>
-          pick(SKILLS).directions.includes(d.direction) &&
-          !isLocked(d, directions),
+      const rated = inPractice(directions).filter((d) =>
+        pick(SKILLS).directions.includes(d.direction),
       )
       if (!rated.length) continue
       now += Math.round(random() * pick([0.01, 1, 40]) * DAY)
@@ -127,6 +134,17 @@ test('undo restores the exact schedule, which always matches the history', async
       expect(undo()).toBe('undone')
       expect(comparable(await load(card.id))).toEqual(comparable(answer.before))
       expect(undo()).toBe('conflict')
+    } else if (action === 'skills') {
+      const skills = SKILL_NAMES.filter(() => random() < 0.6)
+      if (!skills.length) skills.push(pick(SKILL_NAMES))
+      const change = () =>
+        FlashcardsService.setSkills([card.id], skills, user.id, new Date(now))
+      expect(change()).toBe(1)
+      const after = await load(card.id)
+      expect(inPractice(after).length).toBeGreaterThan(0)
+      expect(comparable(after)).toEqual(comparable(directions))
+      change()
+      expect(await load(card.id)).toEqual(after)
     } else if (action === 'reset') {
       expect(FlashcardsService.reset(card.id, user.id)).toBe(true)
       card.answers = []

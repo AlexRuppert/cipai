@@ -197,6 +197,21 @@ test('an answer can be undone once, and a word can be reset', async () => {
   expect(reset?.directions.every((d) => d.reps === 0)).toBe(true)
 })
 
+test('skills can be turned off for one card and for many', async () => {
+  const { FlashcardsApi } = await import('./flashcards')
+  const { skillsTurnedOn } = await import('@/lib/flashcard/skills')
+  const card = await FlashcardsApi.createFlashcard({
+    ...phraseInput('技能', 'ji4 neng2', 'skill'),
+    segments: [],
+  } as unknown as PhraseDto.Output.Get)
+  const updated = await FlashcardsApi.setSkills(card!.id, ['Read'])
+  expect(skillsTurnedOn(updated!.directions)).toEqual(['Read'])
+  const only = { phraseQuery: '技能' }
+  expect(await FlashcardsApi.setSkillsOfMany(only, ['Listen'])).toBe(1)
+  const page = await FlashcardsApi.getFlashcards(only)
+  expect(skillsTurnedOn(page!.items[0]!.directions)).toEqual(['Listen'])
+})
+
 test('a session can go on after its card was removed on another device', async () => {
   const { FlashcardsApi } = await import('./flashcards')
   const { buildRatings, buildUndo } = await import('@/lib/flashcard/review')

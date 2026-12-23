@@ -4,6 +4,7 @@ import { LocalDictionaryApi } from './dictionary'
 import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
 import type { FlashcardDirectionsDto } from '@/server/api/fsrs/fsrs.schema'
 import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
+import type { Skill } from '../flashcard/directions'
 import type { CardFilter } from '../flashcard/filter'
 import { getKey } from '../dictionary/dictionary'
 import { assign } from 'radashi'
@@ -123,6 +124,26 @@ export class FlashcardsApi {
       .reset.post()
     data = errorHandler(null, data, error)
     return data
+  }
+
+  /** Turns on exactly these skills. Null if it failed. */
+  static async setSkills(flashcardId: number, skills: Skill[]) {
+    const { data, error } = await client.api
+      .flashcards({ id: flashcardId })
+      .skills.put({ skills })
+    return errorHandler<FlashcardDto.Output.Get | null>(null, data, error)
+  }
+
+  /** The same for all words that fit. Returns how many, or null if it failed. */
+  static async setSkillsOfMany(
+    cards: CardFilter & { phraseQuery?: string },
+    skills: Skill[],
+  ) {
+    const { data, error } = await client.api.flashcards.skills.put({
+      cards,
+      skills,
+    })
+    return errorHandler<number | null>(null, data?.count, error)
   }
 
   /** Deletes the card with its history. True if it is gone, even if it was before. */

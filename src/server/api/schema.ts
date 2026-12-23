@@ -1,3 +1,4 @@
+import { SKILL_NAMES } from '@/lib/flashcard/directions'
 import { t } from 'elysia'
 
 export const idColumn = t.Object({
@@ -15,3 +16,9 @@ export const oneOf = <
 ) =>
   // oxlint-disable-next-line no-restricted-properties
   t.UnionEnum(values, { default: undefined })
+
+/** The skills that are turned on; at least one always is. */
+export const skillsOn = t.Array(oneOf(SKILL_NAMES), {
+  minItems: 1,
+  uniqueItems: true,
+})

@@ -19,7 +19,8 @@ export const DIRECTIONS: Record<CardDirection, { prompt: Side; answer: Side }> =
     pinyin_to_meaning: { prompt: PINYIN, answer: MEANING },
   }
 
-export type Skill = 'Read' | 'Speak' | 'Listen'
+export const SKILL_NAMES = ['Read', 'Speak', 'Listen'] as const
+export type Skill = (typeof SKILL_NAMES)[number]
 
 /** Skills in display order, with the directions that share their prompt. */
 export const SKILLS: {
@@ -30,6 +31,9 @@ export const SKILLS: {
   { name: 'Speak', directions: ['meaning_to_hanzi', 'meaning_to_pinyin'] },
   { name: 'Listen', directions: ['pinyin_to_meaning'] },
 ]
+
+export const skillOf = (direction: CardDirection): Skill =>
+  SKILLS.find(({ directions }) => directions.includes(direction))!.name
 
 export interface Progress {
   direction: CardDirection

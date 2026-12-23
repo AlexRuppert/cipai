@@ -9,6 +9,7 @@ import { idColumn } from '@/server/api/schema'
 import Elysia, { NotFoundError } from 'elysia'
 import { FlashcardsService } from './flashcards.service'
 import { PracticeService } from './practice.service'
+import { mapProp } from '../collection'
 import { stripToSchema } from '../response'
 
 export const flashcardsController = new Elysia({ prefix: '/flashcards' })
@@ -125,6 +126,32 @@ export const flashcardsController = new Elysia({ prefix: '/flashcards' })
     },
     {
       params: idColumn,
+    },
+  )
+  .put(
+    ':id/skills',
+    async ({ params, body, user, status }) => {
+      const ids = [params.id]
+      if (!FlashcardsService.setSkills(ids, body.skills, user.id))
+        return status(404)
+      const flashcard = await FlashcardsService.get(params.id, user.id)
+      if (!flashcard) return status(404)
+      return stripToSchema(FlashcardDto.output.get, flashcard)
+    },
+    {
+      params: idColumn,
+      body: FlashcardDto.input.skills,
+    },
+  )
+  .put(
+    'skills',
+    async ({ body, user }) => {
+      const cards = await FlashcardsService.find(user.id, body.cards)
+      const ids = mapProp(cards, 'id')
+      return { count: FlashcardsService.setSkills(ids, body.skills, user.id) }
+    },
+    {
+      body: FlashcardDto.input.skillsOfMany,
     },
   )
   .post(
