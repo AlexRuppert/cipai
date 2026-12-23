@@ -32,6 +32,12 @@ export const SORT_LABELS: Record<Sort, string> = {
 /** From this many times on, an answer counts as often forgotten. */
 export const OFTEN_FORGOTTEN = 2
 
+/**
+ * What extra practice helps with: often forgotten and still not known well, so that a
+ * word leaves this group once it is learned.
+ */
+export const DIFFICULT: CardFilter = { oftenForgotten: true, levels: [1, 2] }
+
 /** What filtering and sorting need to know about a card. */
 export interface CardOutline {
   id: number

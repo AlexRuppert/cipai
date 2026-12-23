@@ -74,6 +74,16 @@ export class FlashcardsApi {
     return data
   }
 
+  /** Words for extra practice, most forgotten first. Null if it failed. */
+  static async getPractice(query: FlashcardDto.Input.PracticeQuery) {
+    const { data, error } = await client.api.flashcards.practice.get({ query })
+    return errorHandler<FlashcardDto.Output.PracticePage | null>(
+      null,
+      data,
+      error,
+    )
+  }
+
   /**
    * `conflict` means that the answer was already saved, for example when only the
    * response got lost, or that the card was changed or removed on another device.

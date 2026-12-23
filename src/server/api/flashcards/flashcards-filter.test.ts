@@ -162,3 +162,11 @@ test('unknown choices are refused', async () => {
     expect(status, query).toBe(422)
   }
 })
+
+test('a filtered page says how many words are due now', async () => {
+  const due = async (path: string) =>
+    (await alice.request<FlashcardDto.Output.Page>('GET', path)).body.due
+  expect(await due(`/flashcards?tagIds=${food}&limit=1`)).toBe(1)
+  expect(await due('/flashcards?skill=Speak')).toBe(0)
+  expect(await due(`/flashcards/scheduled?dueInDays=7&tagIds=${food}`)).toBe(1)
+})

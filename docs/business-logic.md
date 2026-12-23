@@ -161,6 +161,35 @@ Thorough, where only the second Good ends learning). A first Easy is an override
 is calculated as Good but waits up to 14 days. No interval is longer than 360 days. Each
 rating button shows its interval, calculated by the server when the card was loaded.
 
+### Limited sessions
+
+A session covers all words unless the user limits it. The tag icon at the top of a review
+lists the tags that have due words, with their number, and starts a session with words that
+have any of the chosen ones. It is only there if a due word has a tag. In the library, "Review
+these" starts a session with the words that fit the filter and text search, if one of them is due; with the
+filter "Skill", only that skill is asked.
+
+A limited session names its tags or conditions at the top, next to "All words", which starts a
+normal session with one tap. Its end screen counts what is still due in the chosen words
+and in all words. The limit is part of the address and ends when the session is left: the Review
+tab always starts with all words.
+
+### Practice
+
+Words that are often forgotten and still Shaky or Familiar can be practiced on their own. The end
+of a session and the screen shown when nothing is due offer this only if there are such words. In the library, the filter
+"Often forgotten" has a "Practice" button for the words it shows.
+
+Practice takes as many words as fit in the session length, ten in five minutes, most forgotten first. It asks the
+one skill of each word that was forgotten most often. The word is shown with
+its answer first, then asked until it was right twice, with five other steps in between. The
+user only says "I knew it" or "Not yet". Up to two words of the library that are easy to mix up
+with it are shown with the answer: those that sound the same apart from the tone, or have
+one other character.
+
+Practice changes neither the schedule nor the history, and the screen says so. A word with
+something due is left out, because its review comes first.
+
 ## Settings and speech
 
 Session length, retention (Relaxed, Normal or Thorough) and pinyin for Listen are stored with the account and apply on all

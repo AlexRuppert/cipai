@@ -15,6 +15,8 @@ export interface ReviewItem {
   directions: Direction[]
   /** The user has never reviewed this word in any direction. */
   isNewWord: boolean
+  /** Words to tell it apart from; only in practice. */
+  similar?: FlashcardDto.Output.PracticePage['items'][number]['similar']
 }
 
 /** Estimated time to answer one prompt; determines how many fit in a session. */
@@ -36,13 +38,14 @@ function findDuePrompts(
   flashcards: FlashcardDto.Output.Get[],
   now: Date,
   dueInDays: number,
+  only?: Skill,
 ): DuePrompt[] {
   const dueUntil = addHours(now, dueInDays * 24)
   const tomorrow = startOfDay(addDays(now, 1))
   return (
     flashcards
       .flatMap((flashcard) =>
-        SKILLS.map((skill) => {
+        SKILLS.filter(({ name }) => !only || name === only).map((skill) => {
           const directions = skill.directions.flatMap(
             (name) =>
               flashcard.directions.find(
@@ -99,8 +102,10 @@ export function buildSession(
   now: Date,
   dueInDays = 0,
   limit = Infinity,
+  /** Asks nothing but this skill. */
+  only?: Skill,
 ): { items: ReviewItem[]; waiting: number } {
-  const due = findDuePrompts(flashcards, now, dueInDays)
+  const due = findDuePrompts(flashcards, now, dueInDays, only)
   const byPriority = due.toSorted((a, b) => Number(a.isNew) - Number(b.isNew))
   const chosen = new Set<DuePrompt>()
   const introduced = new Set<number>()

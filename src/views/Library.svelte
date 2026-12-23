@@ -19,6 +19,7 @@
   } from '@/lib/flashcard/filter'
   import { groupByDay } from '@/lib/flashcard/knowledge'
   import { PAGE_SIZE } from '@/lib/flashcard/pages'
+  import { planPath } from '@/lib/flashcard/session-plan'
   import { pushWithQueryParams } from '@/lib/query-params'
   import type { CustomElement } from '@/lib/svelte.svelte'
   import { arrangeTags, mergeTags } from '@/lib/tags/arrange-tags'
@@ -26,7 +27,14 @@
   import type { TagDto } from '@/server/api/tags/tags.schema'
   import { library, saveSort } from '@/stores/library'
   import SvelteVirtualList from '@humanspeak/svelte-virtual-list'
-  import { CalendarClock, LibraryBig, X } from '@lucide/svelte'
+  import { push } from 'svelte-spa-router'
+  import {
+    CalendarClock,
+    Dumbbell,
+    LibraryBig,
+    SquareLibrary,
+    X,
+  } from '@lucide/svelte'
 
   interface Props extends CustomElement {}
   type LibraryMode = typeof library.value.mode
@@ -66,6 +74,13 @@
       ? groupByDay(cards, new Date(), list.shown.skill)
       : cards.map((card) => ({ card, heading: null }))
   })
+  const dueCount = $derived(list.isOutdated ? 0 : (list.page?.due ?? 0))
+  const canPractice = $derived(
+    mode === 'all' &&
+      !!filter.oftenForgotten &&
+      !list.isOutdated &&
+      total > dueCount,
+  )
   const isEmptyLibrary = $derived(
     mode === 'all' &&
       !!list.page &&
@@ -84,6 +99,18 @@
   }
 
   const load = () => list.load(currentQuery())
+
+  /** Asks only the words that are shown. */
+  function startSession(isPractice: boolean) {
+    const { sort: _, phraseQuery, ...conditions } = list.shown
+    push(
+      planPath({
+        only: { ...conditions, ...(phraseQuery && { phraseQuery }) },
+        names: [...filterNames, ...(phraseQuery ? [`“${phraseQuery}”`] : [])],
+        ...(isPractice && { isPractice }),
+      }),
+    )
+  }
 
   function changeMode(next: LibraryMode) {
     if (next === mode) return
@@ -145,6 +172,18 @@
     ]}
     onChange={changeMode}
   />
+{/snippet}
+
+{#snippet sessionButton(label: string, isPractice: boolean)}
+  {const Icon = $derived(isPractice ? Dumbbell : SquareLibrary)}
+  <button
+    type="button"
+    class="btn preset-tonal-primary h-11 rounded-full px-4 text-sm"
+    onclick={() => startSession(isPractice)}
+  >
+    <Icon class="size-4" />
+    {label}
+  </button>
 {/snippet}
 
 {#snippet notice(text: string, action?: string, onAction?: () => void)}
@@ -231,6 +270,16 @@
             <X class="size-3.5" />
             Clear filters
           </button>
+        {/if}
+      </div>
+    {/if}
+    {#if (dueCount > 0 && (hasFilter || list.shown.phraseQuery)) || canPractice}
+      <div class="animate-rise-in flex shrink-0 justify-center gap-2 pb-1">
+        {#if dueCount > 0}
+          {@render sessionButton(`Review these: ${dueCount} due`, false)}
+        {/if}
+        {#if canPractice}
+          {@render sessionButton('Practice', true)}
         {/if}
       </div>
     {/if}

@@ -85,11 +85,12 @@ describe('deleting a phrase', () => {
 
     expect(await found('cardword')).toEqual([])
     expect(await found('乙乙')).toEqual([])
-    const library = await alice.request<{ items: Flashcard[]; total: number }>(
-      'GET',
-      '/flashcards?phraseQuery=cardword',
-    )
-    expect(library.body).toEqual({ items: [card], total: 1 })
+    const library = await alice.request<{
+      items: Flashcard[]
+      total: number
+      due: number
+    }>('GET', '/flashcards?phraseQuery=cardword')
+    expect(library.body).toEqual({ items: [card], total: 1, due: 1 })
   })
 
   test('is refused for original entries', async () => {

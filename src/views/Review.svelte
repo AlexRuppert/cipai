@@ -1,15 +1,18 @@
 <script lang="ts">
   import LoadingBar from '@/components/LoadingBar.svelte'
-  import NewWordControl from '@/components/NewWordControl.svelte'
   import ReviewCard from '@/components/ReviewCard.svelte'
   import ReviewControl from '@/components/ReviewControl.svelte'
+  import ReviewTagsDialog from '@/components/ReviewTagsDialog.svelte'
   import SessionSummary from '@/components/SessionSummary.svelte'
+  import StepButtons from '@/components/StepButtons.svelte'
   import { FlashcardsApi } from '@/lib/api/flashcards'
   import {
-    buildSession,
-    buildUndo,
-    promptsPerSession,
-  } from '@/lib/flashcard/review'
+    CONTINUE_DAYS,
+    nextSteps,
+    type NextStep,
+  } from '@/lib/flashcard/next-steps'
+  import { afterPractice, countPracticeSteps } from '@/lib/flashcard/practice'
+  import { buildUndo } from '@/lib/flashcard/review'
   import {
     afterFailedSave,
     afterLook,
@@ -20,21 +23,32 @@
     type Session,
     type SessionStep,
   } from '@/lib/flashcard/session'
+  import {
+    loadDue,
+    loadPractice,
+    type LoadedSession,
+  } from '@/lib/flashcard/load-session'
+  import {
+    parsePlan,
+    planPath,
+    type SessionPlan,
+  } from '@/lib/flashcard/session-plan'
+  import { createLatest } from '@/lib/search/search-state'
   import { shortcutKey } from '@/lib/shortcuts'
   import type { CustomElement } from '@/lib/svelte.svelte'
   import { goRoute } from '@/routes'
-  import { loadUserSettings, userSettings } from '@/stores/user-settings'
-  import { Undo2, X } from '@lucide/svelte'
+  import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
+  import { Tags, Undo2, X } from '@lucide/svelte'
   import { Progress } from '@skeletonlabs/skeleton-svelte'
+  import { replace, router } from 'svelte-spa-router'
 
   interface Props extends CustomElement {}
   let { class: className, ...rest }: Props = $props()
 
   type Ratings = Parameters<typeof FlashcardsApi.review>[1]
 
-  /** How far ahead the user may continue once everything due is done. */
-  const CONTINUE_DAYS = 2
-
+  /** Which words to ask, and whether it counts. */
+  let plan = $state.raw<SessionPlan>(parsePlan(router.querystring))
   /** Tied to a step, because a failed save can put another one in its place. */
   let revealedStepId = $state<number | null>(null)
   let isLoading = $state<boolean>(false)
@@ -43,7 +57,16 @@
   let retry = $state.raw<(() => void) | null>(null)
   let session = $state.raw<Session>(createSession([]))
   let loadedDays = $state<number>(0)
-  let waiting = $state<number>(0)
+  let left = $state.raw<Omit<LoadedSession, 'session'>>({
+    waiting: 0,
+    dueOverall: 0,
+    toPractice: 0,
+  })
+  /** Words of earlier rounds of this practice, for the next round to skip. */
+  let practicedCount = 0
+  /** Everything due, as last loaded, to choose tags from. */
+  let dueCards = $state.raw<FlashcardDto.Output.Get[]>([])
+  let isChoosingTags = $state<boolean>(false)
   /** The session before the last step, to return to. */
   let previous = $state.raw<{
     session: Session
@@ -52,55 +75,135 @@
   } | null>(null)
   /** Answers are saved one after the other while the user goes on. */
   let saving: Promise<void> = Promise.resolve()
+  /** The user can change the plan while a session is loading. */
+  const latest = createLatest()
 
   const currentStep = $derived(session.steps.at(0))
   const isRevealed = $derived(revealedStepId === currentStep?.id)
   const doneCount = $derived(session.done.length)
-  const total = $derived(doneCount + countSteps(session.steps))
+  const total = $derived(
+    doneCount +
+      (plan.isPractice ? countPracticeSteps : countSteps)(session.steps),
+  )
   const canUndo = $derived(!!previous && !isLoading && !isUndoing)
+  const end = $derived(
+    nextSteps({
+      ...left,
+      hasFailed: !!retry,
+      isPractice: !!plan.isPractice,
+      isLimited: !!plan.only,
+      isEmpty: doneCount === 0,
+      days: loadedDays,
+    }),
+  )
+
+  const isPracticeLook = $derived(
+    !!plan.isPractice && currentStep?.kind === 'look',
+  )
+  /** For steps that are not rated. */
+  const buttons = $derived.by(() => {
+    if (!currentStep || (!plan.isPractice && currentStep.kind !== 'look'))
+      return null
+    const askLater = {
+      main: 'Ask me later',
+      onMain: () => showNext(afterLook(session, false)),
+    }
+    if (isPracticeLook) return askLater
+    const { id } = currentStep
+    const reveal = () => (revealedStepId = id)
+    if (plan.isPractice) {
+      return isRevealed
+        ? {
+            main: 'I knew it',
+            onMain: () => showNext(afterPractice(session, true)),
+            second: 'Not yet',
+            onSecond: () => showNext(afterPractice(session, false)),
+          }
+        : { main: 'Show answer', onMain: reveal }
+    }
+    return isRevealed
+      ? askLater
+      : {
+          main: 'Show me',
+          onMain: reveal,
+          second: 'I know this',
+          onSecond: () => showNext(afterLook(session, true)),
+        }
+  })
 
   /** Prompts due within the given days that do not fit in a session wait for the next. */
-  async function startSession(days: number) {
+  async function startSession(days = 0) {
+    const isCurrent = latest.start()
+    isLoading = true
+    retry = null
     previous = null
     session = createSession([])
-    const limit = () => promptsPerSession(userSettings.value.sessionMinutes)
-    const next = await load(days, limit, () => startSession(days))
-    if (next) session = createSession(next.items)
+    await saving // what was just answered is no longer due
+    const next = plan.isPractice
+      ? await loadPractice(plan, practicedCount)
+      : await loadDue(plan, days)
+    if (!isCurrent()) return
+    isLoading = false
+    if (!next) {
+      retry = () => startSession(days)
+      return
+    }
+    session = next.session
+    left = next
+    dueCards = next.dueCards ?? dueCards
+    loadedDays = days
+    if (plan.isPractice) practicedCount += next.session.steps.length
   }
 
   /** Counts what is still due, without starting another session. */
   async function finishSession() {
-    isLoading = true
-    await saving
-    // a card that could not be saved has come back
-    if (currentStep) isLoading = false
-    else await load(0, () => 0, finishSession)
-  }
-
-  async function load(
-    days: number,
-    getLimit: () => number,
-    onRetry: () => void,
-  ) {
+    if (plan.isPractice) return
+    const isCurrent = latest.start()
     isLoading = true
     retry = null
-    const [flashcards] = await Promise.all([
-      FlashcardsApi.getScheduledFlashcards(days),
-      loadUserSettings(),
-    ])
+    await saving
+    // a card that could not be saved has come back
+    const next = currentStep ? null : await loadDue(plan, 0, true)
+    if (!isCurrent()) return
     isLoading = false
-    if (!flashcards) {
-      retry = onRetry
-      return null
+    if (currentStep) return
+    if (!next) {
+      retry = finishSession
+      return
     }
-    const { items, now } = flashcards
-    const next = buildSession(items, now, days, getLimit())
-    waiting = next.waiting
-    loadedDays = days
-    return next
+    left = next
+    dueCards = next.dueCards ?? dueCards
+    loadedDays = 0
   }
 
-  startSession(0)
+  function changePlan(next: SessionPlan) {
+    plan = next
+    practicedCount = 0
+    isChoosingTags = false
+    replace(planPath(next))
+    startSession()
+  }
+
+  async function chooseTags() {
+    isChoosingTags = true
+    await saving
+    const due = await FlashcardsApi.getScheduledFlashcards(0, {
+      intervals: false,
+    })
+    if (due) dueCards = due.items
+  }
+
+  const NEXT_STEPS: Record<NextStep['kind'], () => void> = {
+    retry: () => retry?.(),
+    session: () => startSession(),
+    ahead: () => startSession(CONTINUE_DAYS),
+    all: () => changePlan({}),
+    practice: () =>
+      plan.isPractice ? startSession() : changePlan({ isPractice: true }),
+    library: () => goRoute('/library'),
+  }
+
+  startSession()
 
   function showNext(next: Session) {
     previous = { session, answers: [] }
@@ -186,7 +289,7 @@
     <div class="flex items-center gap-2 p-2">
       <button
         type="button"
-        class="btn-icon size-10 shrink-0 hover:preset-tonal rounded-full"
+        class="btn-icon size-11 shrink-0 hover:preset-tonal rounded-full"
         aria-label="Leave the session"
         onclick={() => goRoute('/library')}
       >
@@ -200,15 +303,45 @@
       <p class="text-sm opacity-70 whitespace-nowrap tabular-nums">
         {doneCount}/{total}
       </p>
+      {#if !plan.isPractice && !plan.only && dueCards.some(({ tags }) => tags.length)}
+        <button
+          type="button"
+          class="btn-icon size-11 shrink-0 hover:preset-tonal rounded-full"
+          aria-label="Review only some tags"
+          title="Review only some tags"
+          onclick={chooseTags}
+        >
+          <Tags class="size-5" />
+        </button>
+      {/if}
       <button
         type="button"
-        class="btn-icon size-10 shrink-0 hover:preset-tonal rounded-full"
+        class="btn-icon size-11 shrink-0 hover:preset-tonal rounded-full"
         aria-label="Undo last answer"
         title="Undo last answer"
         disabled={!canUndo}
         onclick={handleUndo}
       >
         <Undo2 class="size-5" />
+      </button>
+    </div>
+  {/if}
+
+  {#if plan.isPractice}
+    <p class="px-4 text-center text-sm opacity-70">
+      Practice only: your schedule stays the same
+    </p>
+  {:else if plan.only}
+    <div class="flex items-center justify-center gap-1 px-4 text-sm">
+      <p class="min-w-0 truncate opacity-70">
+        Only: {plan.names?.join(', ') || 'chosen words'}
+      </p>
+      <button
+        type="button"
+        class="h-11 shrink-0 px-2 text-primary-400"
+        onclick={() => changePlan({})}
+      >
+        All words
       </button>
     </div>
   {/if}
@@ -220,8 +353,12 @@
         <div class="flex min-h-0 grow flex-col overflow-y-auto p-2">
           <ReviewCard
             item={currentStep.item}
-            isIntroduction={currentStep.kind === 'look'}
-            {isRevealed}
+            label={currentStep.kind === 'recall'
+              ? undefined
+              : plan.isPractice
+                ? 'Look again'
+                : 'New word'}
+            isRevealed={isRevealed || isPracticeLook}
             onReveal={() => (revealedStepId = currentStep.id)}
           />
         </div>
@@ -229,13 +366,8 @@
         <div
           class="mx-auto flex min-h-54 w-full max-w-sm shrink-0 flex-col items-center justify-end gap-3 px-2 pt-2 pb-[calc(--spacing(5)+env(safe-area-inset-bottom))]"
         >
-          {#if currentStep.kind === 'look'}
-            <NewWordControl
-              {isRevealed}
-              isDisabled={isUndoing}
-              onReveal={() => (revealedStepId = currentStep.id)}
-              onDone={(isKnown) => showNext(afterLook(session, isKnown))}
-            />
+          {#if buttons}
+            <StepButtons {...buttons} isDisabled={isUndoing} />
           {:else}
             <ReviewControl
               directions={currentStep.item.directions}
@@ -255,51 +387,38 @@
       {/if}
       <div class="m-auto flex w-full flex-col items-center gap-4">
         {#if doneCount > 0}
-          <SessionSummary {session} />
+          <SessionSummary {session} isPractice={plan.isPractice} />
         {/if}
         {#if !isLoading}
-          {@render nextSteps()}
+          <p class="text-center text-sm opacity-70">{end.text}</p>
+          {#each end.steps as { kind, label } (kind)}
+            <button
+              type="button"
+              class={[
+                'btn h-11 rounded-full px-6',
+                kind === end.main
+                  ? 'preset-filled-primary-500'
+                  : 'preset-tonal',
+              ]}
+              onclick={NEXT_STEPS[kind]}
+            >
+              {label}
+            </button>
+          {/each}
         {/if}
       </div>
     </div>
   {/if}
 </div>
 
-{#snippet action(label: string, isMain: boolean, onclick: () => void)}
-  <button
-    type="button"
-    class={[
-      'btn h-11 rounded-full px-6',
-      isMain ? 'preset-filled-primary-500' : 'preset-tonal',
-    ]}
-    {onclick}
-  >
-    {label}
-  </button>
-{/snippet}
-
-{#snippet nextSteps()}
-  <p class="text-center text-sm opacity-70">
-    {#if retry}
-      What is due could not be loaded.
-    {:else if waiting > 0}
-      Still due: {waiting}
-    {:else if loadedDays === 0}
-      Nothing is due now.
-    {:else}
-      Nothing is due in the next {loadedDays} days.
-    {/if}
-  </p>
-  {#if retry}
-    {@render action('Try again', true, retry)}
-  {:else if waiting > 0}
-    {@render action('Start another session', true, () => startSession(0))}
-  {:else if loadedDays === 0}
-    {@render action(`Continue with the next ${CONTINUE_DAYS} days`, false, () =>
-      startSession(CONTINUE_DAYS),
-    )}
-  {/if}
-  {@render action('Back to Library', !retry && waiting === 0, () =>
-    goRoute('/library'),
-  )}
-{/snippet}
+{#if isChoosingTags}
+  <ReviewTagsDialog
+    cards={dueCards}
+    onChoose={(tags) =>
+      changePlan({
+        only: { tagIds: tags.map(({ id }) => id) },
+        names: tags.map(({ name }) => name),
+      })}
+    onClose={() => (isChoosingTags = false)}
+  />
+{/if}

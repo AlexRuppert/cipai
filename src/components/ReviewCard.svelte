@@ -14,15 +14,15 @@
   interface Props extends CustomElement {
     item: ReviewItem
     isRevealed?: boolean
-    /** A first look, before the word is ever asked. */
-    isIntroduction?: boolean
+    /** Shown at the top instead of the skill. */
+    label?: string
     onReveal?: () => void
   }
 
   let {
     item,
     isRevealed = false,
-    isIntroduction = false,
+    label,
     onReveal,
     class: className,
     ...rest
@@ -103,7 +103,7 @@
 >
   <p class="flex h-10 items-center gap-1.5 px-4 text-sm opacity-60">
     <SkillIcon class="size-4" />
-    {isIntroduction ? 'New word' : item.skill}
+    {label ?? item.skill}
   </p>
   <div class="px-4 pb-4">
     {#if item.skill === 'Speak'}
@@ -132,6 +132,24 @@
           {@render hanzi()}
         {:else}
           {@render definitionsElement(phrase.definitions, 'py-2!')}
+        {/if}
+        {#if item.similar?.length}
+          <div class="mt-3 border-t border-surface-500/20 pt-3 text-sm">
+            <p class="opacity-60">Easy to mix up with</p>
+            <ul>
+              {#each item.similar as word (word.id)}
+                <li class="truncate">
+                  <span class="text-lg">{word.charText}</span>
+                  <span class="ml-1 opacity-70">
+                    {convertPinyinToToneMarks(word.pinyinText)}
+                  </span>
+                  <span class="ml-1 opacity-60">
+                    {word.definitions.join(' / ')}
+                  </span>
+                </li>
+              {/each}
+            </ul>
+          </div>
         {/if}
       </div>
     {/if}

@@ -18,7 +18,7 @@ export function appendPage<T extends { id: number }>(
   const known = new Set(list.items.map((item) => item.id))
   const added = next.items.filter((item) => !known.has(item.id))
   const items = [...list.items, ...added]
-  return { items, total: added.length ? next.total : items.length }
+  return { ...list, items, total: added.length ? next.total : items.length }
 }
 
 /**
@@ -49,7 +49,11 @@ export function removeItem<T extends { id: number }>(
   id: number,
 ): Page<T> {
   const items = list.items.filter((item) => item.id !== id)
-  return { items, total: list.total - (list.items.length - items.length) }
+  return {
+    ...list,
+    items,
+    total: list.total - (list.items.length - items.length),
+  }
 }
 
 /** Repeats changes, null for a removal, that a page requested before them lacks. */

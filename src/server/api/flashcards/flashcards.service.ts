@@ -23,7 +23,7 @@ import { PAGE_SIZE } from '@/lib/flashcard/pages'
 import type { FlashcardDto } from './flashcards.schema'
 import { and, desc, eq, isNull } from 'drizzle-orm/sqlite-core/expressions'
 import { getColumns } from 'drizzle-orm'
-import { isLocked } from '@/lib/flashcard/directions'
+import { isLocked, type Skill } from '@/lib/flashcard/directions'
 import {
   isFiltered,
   matchesFilter,
@@ -92,15 +92,22 @@ export abstract class FlashcardsService {
   ): Promise<FlashcardDto.Output.Page> {
     const isWholeLibrary =
       sort === 'added' && !phraseQuery?.trim() && !isFiltered(filter)
-    const cards = isWholeLibrary
-      ? FlashcardsService.newestFirst(userId)
-      : await FlashcardsService.find(userId, { phraseQuery, ...filter }, sort)
-    return {
+    const page = async (cards: { id: number }[]) => ({
       items: await FlashcardsService.load(
         cards.slice(offset, offset + limit),
         userId,
       ),
       total: cards.length,
+    })
+    if (isWholeLibrary) return page(FlashcardsService.newestFirst(userId))
+    const found = await FlashcardsService.find(
+      userId,
+      { phraseQuery, ...filter },
+      sort,
+    )
+    return {
+      ...(await page(found)),
+      due: FlashcardsService.dueBy(found, new Date(), filter.skill).length,
     }
   }
 
@@ -132,6 +139,13 @@ export abstract class FlashcardsService {
         (!phraseIds || phraseIds.has(phraseId)) && matchesFilter(card, filter),
     )
     return sortCards(cards, sort, filter.skill)
+  }
+
+  private static dueBy(cards: CardOutline[], until: Date, skill?: Skill) {
+    return cards.filter(({ directions }) => {
+      const due = nextDue(directions, skill)
+      return due && due <= until
+    })
   }
 
   private static outlines(userId: string) {
@@ -197,7 +211,7 @@ export abstract class FlashcardsService {
   }
 
   /** The complete cards, in the same order. */
-  private static async load(
+  static async load(
     cards: { id: number }[],
     userId: string,
   ): Promise<FlashcardDto.Output.Get[]> {
@@ -489,12 +503,12 @@ export abstract class FlashcardsService {
     }: Omit<FlashcardDto.Input.ScheduledQuery, 'dueInDays'> = {},
   ): Promise<FlashcardDto.Output.ScheduledPage> {
     const now = new Date()
-    const dueUntil = addDays(now, dueInDays)
     const cards = await FlashcardsService.find(userId, filter, 'due')
-    const scheduled = cards.filter(({ directions }) => {
-      const due = nextDue(directions, filter.skill)
-      return due && due <= dueUntil
-    })
+    const scheduled = FlashcardsService.dueBy(
+      cards,
+      addDays(now, dueInDays),
+      filter.skill,
+    )
     const flashcards = await FlashcardsService.load(
       scheduled.slice(offset, offset + limit),
       userId,
@@ -507,6 +521,7 @@ export abstract class FlashcardsService {
           )
         : flashcards,
       total: scheduled.length,
+      due: FlashcardsService.dueBy(scheduled, now, filter.skill).length,
       now,
     }
   }

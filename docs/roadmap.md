@@ -25,7 +25,6 @@ Not started before milestone 1 is reached. The order implies no priority.
 
 | Intended | Today | Source |
 | --- | --- | --- |
-| A session can be limited to chosen tags. | There is no such option. | [Review.svelte](../src/views/Review.svelte) |
 | Turn skills on or off per card. | Directions have an `isActive` flag, but nothing changes it. | [schema.ts](../src/server/db/schema.ts) |
 | Any user can correct an AI entry. | `correctPhrase` does it, but there is no endpoint or screen. The endpoint must refuse original entries. | [phraseMaintenance.ts](../src/server/api/dictionary/phrases/phraseMaintenance.ts) |
 | The owner can correct any entry, and delete AI or custom entries, through the CLI. | `correctPhrase` and `deletePhrase` do it, but the CLI has no commands for them. | [cli.ts](../cli.ts) |

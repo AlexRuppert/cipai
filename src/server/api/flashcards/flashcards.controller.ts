@@ -2,11 +2,13 @@ import { deriveUserHelper } from '@/server/api/context'
 import {
   FlashcardDto,
   FlashcardPageDto,
+  PracticePageDto,
   ScheduledPageDto,
 } from '@/server/api/flashcards/flashcards.schema'
 import { idColumn } from '@/server/api/schema'
 import Elysia, { NotFoundError } from 'elysia'
 import { FlashcardsService } from './flashcards.service'
+import { PracticeService } from './practice.service'
 import { stripToSchema } from '../response'
 
 export const flashcardsController = new Elysia({ prefix: '/flashcards' })
@@ -33,6 +35,17 @@ export const flashcardsController = new Elysia({ prefix: '/flashcards' })
     },
     {
       query: FlashcardDto.input.scheduledQuery,
+    },
+  )
+  .get(
+    'practice',
+    async ({ query, user }) =>
+      stripToSchema(
+        PracticePageDto,
+        await PracticeService.list(query, user.id),
+      ),
+    {
+      query: FlashcardDto.input.practiceQuery,
     },
   )
   .get(

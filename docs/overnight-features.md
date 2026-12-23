@@ -44,6 +44,65 @@ in the library no longer stops at 500 matches.
 **Remove.** Revert the commit. Features that limit reviews to tags or practice difficult
 words use `find` too, so remove those first.
 
+### Review only some words
+
+**What and why.** A review can be limited to tags or to what the library filter shows,
+for example the words for the next trip. Reviewing everything stays the default and takes no extra
+tap.
+
+**Where.** The tag icon at the top of a review, if a due word has a tag. Or filter or search the
+library and tap "Review these". The top of the review shows what it is limited to;
+"All words" next to it goes back.
+
+**Main files.** `session-plan.ts`, `load-session.ts` and `next-steps.ts` in `src/lib/flashcard`,
+`Review.svelte`, `ReviewTagsDialog.svelte`, `Library.svelte`.
+
+**Dependencies, migrations.** None.
+
+**Decisions.**
+
+- Several tags mean words with any of them, as in the library.
+- The limit lasts for this visit only. A forgotten limit would hide due words.
+- The end screen counts the chosen words and all words separately.
+- With the library filter "Skill", only that skill is asked.
+
+**Limits.** A session limited by "How well known" can lose words while reviewing, because
+their level changes. Choosing tags starts a new session; answers already given stay saved.
+
+**Remove.** Revert the commit, which also has the practice below.
+
+### Practice words you often forget
+
+**What and why.** Some words do not stick. This shows them again with their answer, then asks
+each until it was right twice. It also shows words from your library that are easy to mix up
+with them, such as 买 and 卖.
+
+**Where.** At the end of a review, or when nothing is due: "Practice words you often forget".
+Or in the library with the filter "Often forgotten": "Practice". Both appear only if there are
+such words.
+
+**Main files.** `practice.ts` and `similar-words.ts` in `src/lib/flashcard`,
+`practice.service.ts` on the server (`GET /api/flashcards/practice`), `StepButtons.svelte`.
+The review screen is the same one.
+
+**Dependencies, migrations.** None.
+
+**Decisions.**
+
+- Practice does not change the schedule or the history. Being right minutes after seeing the answer
+  says little about next week, but the schedule would take it as a success and wait longer. This
+  differs from an early review, which concepts lets count: there, the answer was not just shown.
+- Words that are due are left out: practicing first would make their review too easy.
+- Difficult means forgotten at least twice and still Shaky or Familiar. A word that is
+  learned leaves the group by itself.
+- Only the skill that was forgotten most often is practiced, to keep it short.
+- "I knew it" and "Not yet" replace the ratings, because there is nothing to schedule.
+
+**Limits.** "Easy to mix up" compares sound and characters only. The app does not know which words you really confused,
+and it does not see that characters such as 己 and 已 look alike. Practice is not saved, so leaving it starts over.
+
+**Remove.** Revert the commit.
+
 ## Fixes
 
 ### Review of the "ux" commit

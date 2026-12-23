@@ -1,0 +1,68 @@
+import { expect, test } from 'bun:test'
+import { nextSteps, type SessionEnd } from './next-steps'
+
+const end = (state: Partial<SessionEnd>) => {
+  const { text, steps, main } = nextSteps({
+    hasFailed: false,
+    isPractice: false,
+    isLimited: false,
+    isEmpty: false,
+    waiting: 0,
+    days: 0,
+    dueOverall: 0,
+    toPractice: 0,
+    ...state,
+  })
+  return [text, ...steps.map(({ kind }) => (kind === main ? `*${kind}` : kind))]
+}
+
+test('a session with all words', () => {
+  expect(end({ waiting: 4 })).toEqual(['Still due: 4', '*session', 'library'])
+  expect(end({})).toEqual(['Nothing is due now.', 'ahead', '*library'])
+  expect(end({ days: 2 })).toEqual([
+    'Nothing is due in the next 2 days.',
+    '*library',
+  ])
+  expect(end({ hasFailed: true, waiting: 4 })).toEqual([
+    'What is due could not be loaded.',
+    '*retry',
+    'library',
+  ])
+})
+
+test('a limited session tells the chosen words from all', () => {
+  expect(end({ isLimited: true, waiting: 3, dueOverall: 12 })).toEqual([
+    'Still due: 3 in these words, 12 in all words',
+    '*session',
+    'all',
+    'library',
+  ])
+  expect(end({ isLimited: true, dueOverall: 9 })).toEqual([
+    'Nothing is due now in these words. Due in all words: 9',
+    '*all',
+    'ahead',
+    'library',
+  ])
+  expect(end({ isLimited: true, waiting: 3, dueOverall: 3 })).toEqual([
+    'Still due: 3 in these words, 3 in all words',
+    '*session',
+    'library',
+  ])
+  expect(end({ isLimited: true })[0]).toBe('Nothing is due now in these words.')
+})
+
+test('practice is offered only if there are words for it', () => {
+  expect(end({ toPractice: 2 })).toContain('practice')
+  expect(end({ isPractice: true, toPractice: 2 })).toEqual([
+    'Left to practice: 2 words',
+    '*practice',
+    'library',
+  ])
+  expect(end({ isPractice: true })).toEqual([
+    'That was all there is to practice.',
+    '*library',
+  ])
+  expect(end({ isPractice: true, isEmpty: true })[0]).toStartWith(
+    'Nothing to practice now.',
+  )
+})

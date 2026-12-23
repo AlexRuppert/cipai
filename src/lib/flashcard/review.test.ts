@@ -197,3 +197,10 @@ test('undo names only the rated answers, as they were saved', () => {
     { direction: ratings[0]!.direction, reps: 3, lastReview: LAST_REVIEW },
   ])
 })
+
+test('a session limited to one skill asks nothing else', () => {
+  const both = card(1, { hanzi_to_meaning: -1, pinyin_to_meaning: -1 })
+  const { items, waiting } = buildSession([both], NOW, 0, Infinity, 'Listen')
+  expect(items.map(({ skill }) => skill)).toEqual(['Listen'])
+  expect(waiting).toBe(0)
+})

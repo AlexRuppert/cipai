@@ -64,6 +64,7 @@ export const FlashcardDto = {
       intervals: t.Optional(t.Boolean()),
       ...pageQuery,
     }),
+    practiceQuery: t.Object({ ...cardsQuery, ...pageQuery }),
     query: t.Object({
       ...pageQuery,
       ...cardsQuery,
@@ -86,6 +87,8 @@ const flashcardPage = t.Object({
   items: t.Array(FlashcardDto.output.get),
   /** All matching cards, not only those in `items`. */
   total: t.Number(),
+  /** How many of them have something due now; only counted with a text or filter. */
+  due: t.Optional(t.Number()),
 })
 export const FlashcardPageDto = flashcardPage
 export const ScheduledPageDto = t.Composite([
@@ -95,6 +98,25 @@ export const ScheduledPageDto = t.Composite([
     now: t.Date(),
   }),
 ])
+export const PracticePageDto = t.Object({
+  items: t.Array(
+    t.Composite([
+      FlashcardDto.output.get,
+      t.Object({
+        /** Words of the user that are easily mixed up with this one. */
+        similar: t.Array(
+          t.Object({
+            id: t.Number(),
+            charText: t.String(),
+            pinyinText: t.String(),
+            definitions: t.Array(t.String()),
+          }),
+        ),
+      }),
+    ]),
+  ),
+  total: t.Number(),
+})
 export namespace FlashcardDto {
   export namespace Row {
     export type Create = Static<typeof FlashcardDto.row.create>
@@ -108,12 +130,14 @@ export namespace FlashcardDto {
     export type ScheduledQuery = Static<
       typeof FlashcardDto.input.scheduledQuery
     >
+    export type PracticeQuery = Static<typeof FlashcardDto.input.practiceQuery>
     export type Query = Static<typeof FlashcardDto.input.query>
   }
 
   export namespace Output {
     export type Get = Static<typeof FlashcardDto.output.get>
     export type Page = Static<typeof FlashcardPageDto>
+    export type PracticePage = Static<typeof PracticePageDto>
     export type ScheduledPage = Static<typeof ScheduledPageDto>
   }
 }

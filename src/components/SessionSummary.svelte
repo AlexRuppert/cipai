@@ -5,15 +5,17 @@
 
   interface Props {
     session: Session
+    isPractice?: boolean
   }
-  let { session }: Props = $props()
+  let { session, isPractice = false }: Props = $props()
 
   const { reviewed, forgotten } = $derived(summarize(session))
 </script>
 
 <div class="animate-rise-in grid w-full max-w-sm gap-4">
   <p class="text-center text-xl">
-    {reviewed} word{reviewed === 1 ? '' : 's'} reviewed
+    {reviewed} word{reviewed === 1 ? '' : 's'}
+    {isPractice ? 'practiced' : 'reviewed'}
   </p>
   {#if forgotten.length > 0}
     <div class="grid gap-2">
