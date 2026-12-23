@@ -1,45 +1,27 @@
-import { TagsService } from '@/server/api/tags/tags.service'
 import type { TagPostInput } from '@/server/api/tags/tags.schema'
 import { TAGS_COLORS } from '@/views/tags'
-// Placeholder seed source. Replace this list when you provide the starting tags.
-const DEFAULT_COLOR = TAGS_COLORS[0] ?? '#2563eb'
-export const seedTags: TagPostInput[] = [
-  {
-    name: 'food',
-    color: TAGS_COLORS[0 % TAGS_COLORS.length] ?? DEFAULT_COLOR,
-    emoji: '🍜',
-  },
-  {
-    name: 'colloquial',
-    color: TAGS_COLORS[1 % TAGS_COLORS.length] ?? DEFAULT_COLOR,
-    emoji: '💬',
-  },
-  {
-    name: 'work&study',
-    color: TAGS_COLORS[2 % TAGS_COLORS.length] ?? DEFAULT_COLOR,
-    emoji: '📘',
-  },
-  {
-    name: 'travel',
-    color: TAGS_COLORS[3 % TAGS_COLORS.length] ?? DEFAULT_COLOR,
-    emoji: '✈️',
-  },
-  {
-    name: 'hobbies',
-    color: TAGS_COLORS[4 % TAGS_COLORS.length] ?? DEFAULT_COLOR,
-    emoji: '🎯',
-  },
-  {
-    name: 'literature',
-    color: TAGS_COLORS[5 % TAGS_COLORS.length] ?? DEFAULT_COLOR,
-    emoji: '📚',
-  },
+
+/** Tags of the test library; some have no words on purpose. */
+const TAGS: [name: string, emoji: string | null][] = [
+  ['food', '🍜'],
+  ['colloquial', '💬'],
+  ['work&study', '📘'],
+  ['travel', '✈️'],
+  ['hobbies', '🎯'],
+  ['literature', '📚'],
+  ['people', '👪'],
+  ['time', '⏰'],
+  ['places', '📍'],
+  ['verbs', '🏃'],
+  ['descriptions', '🎨'],
+  ['difficult', '🔥'],
+  ['HSK 1', null],
+  ['HSK 2', null],
+  ['words for the next trip', '🧳'],
 ]
 
-export async function createSeedTags(
-  userId: string,
-  list: TagPostInput[] = seedTags,
-) {
-  await TagsService.createMultiple(list, userId)
-  return list.length
-}
+export const seedTags: TagPostInput[] = TAGS.map(([name, emoji], index) => ({
+  name,
+  emoji,
+  color: TAGS_COLORS[index % TAGS_COLORS.length],
+}))

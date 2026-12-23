@@ -1,0 +1,288 @@
+// Opens the real UI on test data and tries it in a browser, without a build, a login or a
+// database: `bun run ui /review "click=I know this" shot`. See docs/development.md.
+import '@/test/preload' // must stay first: selects the in-memory database
+import { mkdirSync } from 'node:fs'
+import { join } from 'node:path'
+import { parseArgs } from 'node:util'
+import { svelte } from '@sveltejs/vite-plugin-svelte'
+import tailwindcss from '@tailwindcss/vite'
+import { createServer } from 'vite'
+
+const HELP = `Usage: bun run ui [route] [actions...] [--width 375] [--height 720] [--serve] [--test-library]
+
+  click=Text      click the first visible control with this exact text or label
+  click=Text#2    the second one, and so on
+  type=Text       type into the focused field
+  press=Enter     press a key
+  wait=Text       wait until this text is visible
+  eval=code       print the result of a JavaScript expression
+  shot            save a screenshot (also done at the end)
+  goto=/library   change the route
+
+--serve keeps the app open for your own browser, already signed in.
+--test-library uses its 150 words instead of four.`
+
+const { values, positionals } = parseArgs({
+  args: Bun.argv.slice(2),
+  allowPositionals: true,
+  options: {
+    width: { type: 'string', default: '375' },
+    height: { type: 'string', default: '720' },
+    serve: { type: 'boolean', default: false },
+    'test-library': { type: 'boolean', default: false },
+    help: { type: 'boolean', default: false },
+  },
+})
+if (values.help) {
+  console.log(HELP)
+  process.exit()
+}
+// Git Bash turns a leading / into the path of its own folder.
+const toRoute = (text: string) =>
+  `/${text.replace(/^[A-Z]:\/.*\//i, '').replace(/^\//, '')}`
+const isAction = (text: string) => text === 'shot' || /^[a-z]+=/.test(text)
+const route = toRoute(
+  positionals[0] && !isAction(positionals[0]) ? positionals.shift()! : 'review',
+)
+
+const OUTPUT = join('node_modules', '.cache', 'ui')
+const TIMEOUT_MS = 5000
+const start = performance.now()
+// Everything starts at the same time; requests wait until the app is ready.
+const app = startApp()
+const api = Bun.serve({
+  port: 0,
+  hostname: '127.0.0.1',
+  fetch: async (request) => (await app)(request),
+})
+const web = startWeb()
+
+if (values.serve) {
+  console.log(
+    `${(await web).origin}/#${route} (test data in memory; Ctrl+C to stop)`,
+  )
+} else {
+  const isOk = await tryInBrowser().catch((error: unknown) => {
+    console.error(`FAIL  ${error instanceof Error ? error.message : error}`)
+    return false
+  })
+  Bun.WebView.closeAll()
+  const { server } = await web
+  await Promise.all([server.close(), api.stop(true)])
+  console.log(`${((performance.now() - start) / 1000).toFixed(1)}s`)
+  process.exit(isOk ? 0 : 1)
+}
+
+async function startApp() {
+  process.env.DEBUG_TOOLS = '1'
+  process.env.BETTER_AUTH_SECRET = crypto.randomUUID() // avoids a warning
+  const { app, createUser, phraseInput } = await import('@/test/api')
+  const { advanceSchedules } = await import('@/server/admin/management')
+  const user = await createUser()
+  // Adds the session itself, so nobody has to sign in.
+  const handle = (request: Request) => {
+    request.headers.set('cookie', user.cookie)
+    return app.handle(request)
+  }
+
+  if (values['test-library']) {
+    const { addTestWords, restoreTestLibrary } =
+      await import('@/seeding/test-library')
+    process.env.TEST_USERNAME = user.name
+    await addTestWords()
+    await restoreTestLibrary(user.id)
+    return handle
+  }
+
+  const { body: phrases } = await user.request<{ id: number }[]>(
+    'POST',
+    '/dictionary/phrases',
+    {
+      phrases: [
+        phraseInput('猫', 'mao1', 'cat'),
+        phraseInput('学习', 'xue2 xi2', 'to study; to learn'),
+        phraseInput('图书馆', 'tu2 shu1 guan3', 'library'),
+        phraseInput('漂亮', 'piao4 liang5', 'pretty; beautiful'),
+        phraseInput('苹果', 'ping2 guo3', 'apple'), // not in the library
+      ],
+    },
+  )
+  const addCard = (phraseId: number) =>
+    user.request<{ id: number }>('POST', '/flashcards', { phraseId })
+  // Two words reviewed before and due again, then two new ones.
+  for (const { id } of phrases.slice(0, 2)) {
+    const card = (await addCard(id)).body
+    await user.request('POST', `/flashcards/${card.id}/reviews`, {
+      ratings: ['hanzi_to_meaning', 'hanzi_to_pinyin'].map((direction) => ({
+        direction,
+        rating: 'good',
+        reps: 0,
+      })),
+    })
+  }
+  advanceSchedules(user.id, 7)
+  for (const { id } of phrases.slice(2, 4)) await addCard(id)
+
+  return handle
+}
+
+async function startWeb() {
+  const free = Bun.serve({ port: 0, fetch: () => new Response() })
+  const { port } = free
+  await free.stop(true)
+  const server = await createServer({
+    configFile: false, // without the certificate and the service worker
+    cacheDir: 'node_modules/.vite-ui',
+    logLevel: 'error',
+    plugins: [tailwindcss(), svelte()],
+    resolve: { tsconfigPaths: true },
+    assetsInclude: ['**/*.ogg'],
+    server: {
+      port,
+      strictPort: true,
+      proxy: { '/api': `http://127.0.0.1:${api.port}` },
+      hmr: values.serve,
+      watch: values.serve ? {} : null,
+      // compiled while the browser starts
+      warmup: { clientFiles: ['src/main.ts', 'src/**/*.svelte'] },
+    },
+  })
+  await server.listen()
+  return { server, origin: `http://localhost:${port}` }
+}
+
+async function tryInBrowser() {
+  const problems: string[] = []
+  const edge = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'
+  await using view = new Bun.WebView({
+    width: Number(values.width),
+    height: Number(values.height),
+    backend: {
+      type: 'chrome',
+      url: false, // never a browser that is already open
+      ...((await Bun.file(edge).exists()) && { path: edge }),
+    },
+    console: (type, ...args) => {
+      const text = args.map(String).join(' ')
+      // Skeleton causes this one in development only.
+      if (text.includes('flush_sync_ignored')) return
+      if (type === 'error' || type.startsWith('warn')) {
+        problems.push(`console: ${text}`)
+      }
+    },
+  })
+  const find = (text: string, isControl: boolean) => {
+    const [, name, index = '1'] = text.match(/^(.*?)(?:#(\d+))?$/)!
+    return view.evaluate<{ x: number; y: number } | null>(`(() => {
+      const controls = 'button, a, label, input, select, [role=button]'
+      const all = [...document.querySelectorAll(${isControl} ? controls : 'body *')]
+      const found = all.filter((e) => {
+        const box = e.getBoundingClientRect()
+        const names = [e.innerText?.trim(), e.ariaLabel, e.title, e.placeholder,
+          ...(e.innerText ?? '').split('\\n').map((line) => line.trim())]
+        return box.width > 0 && box.height > 0 && names.includes(${JSON.stringify(name)})
+      })[${Number(index) - 1}]
+      if (!found) return null
+      found.scrollIntoView({ block: 'nearest' })
+      const box = found.getBoundingClientRect()
+      return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+    })()`)
+  }
+  const waitFor = async (text: string, isControl: boolean) => {
+    const end = Date.now() + TIMEOUT_MS
+    while (Date.now() < end) {
+      const position = await find(text, isControl)
+      if (position) return position
+      await Bun.sleep(30)
+    }
+    const visible = await view.evaluate<string>(`
+      [document.body.innerText, ...[...document.querySelectorAll('button, input')]
+        .filter((e) => e.checkVisibility())
+        .map((e) => e.ariaLabel || e.title || e.placeholder)]
+        .join(' | ').replace(/\\s+/g, ' ')`)
+    throw new Error(
+      `"${text}" did not appear. On the screen: ${visible.slice(0, 600)}`,
+    )
+  }
+  /** Until requests and rendering are done, as far as can be seen from outside. */
+  const settle = async () => {
+    let before = ''
+    for (let same = 0; same < 3; await Bun.sleep(50)) {
+      const now = await view.evaluate<string>('document.body.innerHTML')
+      same = now === before ? same + 1 : 0
+      before = now
+    }
+  }
+  let shots = 0
+  const shoot = async () => {
+    await settle()
+    const path = join(OUTPUT, `${++shots}.png`)
+    await Bun.write(path, await view.screenshot())
+    console.log(`shot  ${path}`)
+    const outside = await view.evaluate<string[]>(`
+      [...document.querySelectorAll('button, input, select')]
+        .filter((e) => {
+          const { left, right, width } = e.getBoundingClientRect()
+          return width > 1 && (left < 0 || right > innerWidth)
+        })
+        .map((e) => e.ariaLabel || e.innerText || e.placeholder || e.className)`)
+    for (const name of outside) problems.push(`outside the screen: ${name}`)
+  }
+  const goto = async (path: string) => {
+    await view.evaluate(`void (location.hash = ${JSON.stringify(path)})`)
+    await settle()
+  }
+
+  mkdirSync(OUTPUT, { recursive: true })
+  await view.navigate('about:blank')
+  // Browser windows cannot be as narrow as a phone; this can.
+  await view.cdp('Emulation.setDeviceMetricsOverride', {
+    width: Number(values.width),
+    height: Number(values.height),
+    deviceScaleFactor: 1,
+    mobile: true,
+  })
+  // The app must be dark even on a device that prefers light.
+  await view.cdp('Emulation.setEmulatedMedia', {
+    features: [{ name: 'prefers-color-scheme', value: 'light' }],
+  })
+  view.addEventListener('Runtime.exceptionThrown', (event) => {
+    const { exceptionDetails: details } = (event as MessageEvent).data
+    problems.push(`error: ${details.exception?.description ?? details.text}`)
+  })
+  await view.cdp('Runtime.enable')
+  const { origin } = await web
+  await app
+  await view.navigate(`${origin}/#${route}`)
+  // Vite sends the scripts after the page has loaded.
+  const end = Date.now() + 20_000
+  while (!(await view.evaluate('!!document.querySelector("main *")'))) {
+    if (Date.now() > end) throw new Error('The app did not start.')
+    await Bun.sleep(30)
+  }
+  await settle()
+
+  try {
+    for (const action of positionals) {
+      const [name, ...rest] = action.split('=')
+      const value = rest.join('=')
+      if (name === 'shot') await shoot()
+      else if (name === 'goto') await goto(toRoute(value))
+      else if (name === 'wait') await waitFor(value, false)
+      else if (name === 'type') await view.type(value)
+      else if (name === 'press') {
+        await view.press(value as Bun.WebView.VirtualKey)
+      } else if (name === 'eval') console.log(await view.evaluate(value))
+      else if (name === 'click') {
+        const { x, y } = await waitFor(value, true)
+        await view.click(x, y)
+        await settle()
+      } else throw new Error(`Unknown action ${action}.\n\n${HELP}`)
+      console.log(`ok    ${action}`)
+    }
+  } finally {
+    await shoot()
+  }
+  for (const problem of new Set(problems)) console.log(`WARN  ${problem}`)
+  return problems.length === 0
+}

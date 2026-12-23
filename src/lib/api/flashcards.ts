@@ -1,11 +1,9 @@
-import type { App } from '@/server/app'
-import { treaty } from '@elysia/eden'
-
-const client = treaty<App>(window.location.origin)
-
+import { client } from './client'
 import { errorHandler } from './error-handler'
 import { LocalDictionaryApi } from './dictionary'
 import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
+import type { FlashcardDirectionsDto } from '@/server/api/fsrs/fsrs.schema'
+import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
 import { getKey } from '../dictionary/dictionary'
 import { assign } from 'radashi'
 export class FlashcardsApi {
@@ -43,26 +41,84 @@ export class FlashcardsApi {
     return data
   }
 
-  static async getFlashcards(phraseQuery: string, tagNames?: string[]) {
+  /** A page of the library, newest first. Null if it could not be loaded. */
+  static async getFlashcards(
+    phraseQuery: string,
+    page?: { offset?: number; limit?: number },
+  ) {
     let { data, error } = await client.api.flashcards.get({
       query: {
         phraseQuery,
-        tagNames,
+        ...page,
       },
     })
     data = errorHandler(null, data, error)
     return data
   }
 
-  static async getScheduledFlashcards(dueInDays = 2, limit = 20) {
+  /** Without a limit all of them, as a review session needs. */
+  static async getScheduledFlashcards(
+    dueInDays = 2,
+    options?: { offset?: number; limit?: number; intervals?: boolean },
+  ) {
     let { data, error } = await client.api.flashcards.scheduled.get({
       query: {
         dueInDays,
-        limit,
+        ...options,
       },
     })
-    data = errorHandler([], data, error)
+    data = errorHandler({ items: [], total: 0 }, data, error)
     return data
+  }
+
+  /**
+   * `conflict` means that the answer was already saved, for example when only the
+   * response got lost, or that the card changed on another device.
+   */
+  static async review(
+    flashcardId: number,
+    ratings: FlashcardDirectionsDto.Input.Review[],
+  ): Promise<{
+    status: 'saved' | 'conflict' | 'failed'
+    flashcard: FlashcardDto.Output.Get | null
+  }> {
+    const { data, error } = await client.api
+      .flashcards({ id: flashcardId })
+      .reviews.post({ ratings })
+    if (!error) return { status: 'saved', flashcard: data }
+    errorHandler(null, null, error)
+    const status = error.status === 409 ? 'conflict' : 'failed'
+    return { status, flashcard: null }
+  }
+
+  /** `conflict` means that the answer can no longer be undone. */
+  static async undoReview(
+    flashcardId: number,
+    answers: FlashcardDirectionsDto.Input.Undo[],
+  ): Promise<'undone' | 'conflict' | 'failed'> {
+    const { error } = await client.api
+      .flashcards({ id: flashcardId })
+      .reviews.undo.post({ answers })
+    if (!error) return 'undone'
+    errorHandler(null, null, error)
+    return error.status === 409 ? 'conflict' : 'failed'
+  }
+
+  /** Makes the word new again and deletes its review history. */
+  static async reset(flashcardId: number) {
+    let { data, error } = await client.api
+      .flashcards({ id: flashcardId })
+      .reset.post()
+    data = errorHandler(null, data, error)
+    return data
+  }
+
+  /** Deletes the card with its history. True if it is gone, even if it was before. */
+  static async remove(flashcardId: number): Promise<boolean> {
+    const { error } = await client.api.flashcards({ id: flashcardId }).delete()
+    if (!error || error.status === 404) return true
+    errorHandler(null, null, error)
+    return false
   }
 
   static async assignTags(flashcardId: number, tagIds: number[]) {

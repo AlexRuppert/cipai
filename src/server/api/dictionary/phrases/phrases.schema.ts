@@ -1,13 +1,10 @@
+import { oneOf } from '@/server/api/schema'
 import {
   phrasesTable,
   phrasesToSegmentsTable,
   SegmentsTypeEnum,
 } from '@/server/db/schema'
-import {
-  createInsertSchema,
-  createSelectSchema,
-  createUpdateSchema,
-} from 'drizzle-typebox'
+import { createInsertSchema, createSelectSchema } from 'drizzle-typebox'
 import { t, type Static } from 'elysia'
 
 const phraseRemovedProperties = [
@@ -16,24 +13,24 @@ const phraseRemovedProperties = [
   'examplePinyinText',
   'exampleTranslation',
   'pinyinTextNoTones',
+  // maintained by the server only
+  'isRetired',
+  'isCorrected',
 ] as const
+const phraseExample = t.Object({
+  charText: t.String(),
+  pinyinText: t.String(),
+  translation: t.String(),
+})
 const phraseRedefinedProperties = t.Object({
   definitions: t.Array(t.String()),
-  example: t.Optional(
-    t.Object({
-      charText: t.String(),
-      pinyinText: t.String(),
-      translation: t.String(),
-    }),
-  ),
+  example: t.Optional(phraseExample),
 })
 
 const phraseRowCreate = createInsertSchema(phrasesTable)
-const phraseRowUpdate = createUpdateSchema(phrasesTable)
 
 const phraseRow = {
   create: t.Omit(phraseRowCreate, ['id']),
-  update: t.Omit(phraseRowUpdate, ['id']),
   select: createSelectSchema(phrasesTable),
 } as const
 
@@ -42,12 +39,7 @@ const phraseInputPostNoSegments = t.Intersect([
   phraseRedefinedProperties,
 ])
 
-const phraseInputPutNoSegments = t.Intersect([
-  t.Omit(phraseRow.update, [...phraseRemovedProperties, 'type', 'key']),
-  t.Partial(phraseRedefinedProperties),
-])
-
-const phraseOutputGetNoSegments = t.Intersect([
+const phraseOutputGetNoSegments = t.Composite([
   t.Omit(phraseRow.select, [...phraseRemovedProperties]),
   t.Partial(phraseRedefinedProperties),
 ])
@@ -56,15 +48,15 @@ const segmentInputPost = t.Intersect([
   phraseInputPostNoSegments,
   t.Object({
     order: t.Number(),
-    pos: t.UnionEnum(SegmentsTypeEnum),
+    pos: oneOf(SegmentsTypeEnum),
   }),
 ])
 
-const segmentOutputGet = t.Intersect([
+const segmentOutputGet = t.Composite([
   phraseOutputGetNoSegments,
   t.Object({
     order: t.Number(),
-    pos: t.UnionEnum(SegmentsTypeEnum),
+    pos: oneOf(SegmentsTypeEnum),
   }),
 ])
 
@@ -77,12 +69,12 @@ export const PhraseDto = {
         segments: t.Optional(t.Array(segmentInputPost)),
       }),
     ]),
-    put: t.Intersect([
-      phraseInputPutNoSegments,
-      t.Object({
-        segments: t.Optional(t.Array(segmentInputPost)),
-      }),
-    ]),
+    /** Given fields replace the old ones; `null` removes them. */
+    correction: t.Object({
+      definitions: t.Optional(t.Array(t.String(), { minItems: 1 })),
+      example: t.Optional(t.Union([phraseExample, t.Null()])),
+      measureWord: t.Optional(t.Union([t.String(), t.Null()])),
+    }),
     query: t.Object({
       charText: t.Optional(t.String()),
       pinyinText: t.Optional(t.String()),
@@ -90,7 +82,7 @@ export const PhraseDto = {
   },
 
   output: {
-    get: t.Intersect([
+    get: t.Composite([
       phraseOutputGetNoSegments,
       t.Object({
         segments: t.Array(segmentOutputGet),
@@ -103,12 +95,11 @@ export const PhraseDto = {
 export namespace PhraseDto {
   export namespace Row {
     export type Create = Static<typeof PhraseDto.row.create>
-    export type Update = Static<typeof PhraseDto.row.update>
     export type Select = Static<typeof PhraseDto.row.select>
   }
   export namespace Input {
     export type Post = Static<typeof PhraseDto.input.post>
-    export type Put = Static<typeof PhraseDto.input.put>
+    export type Correction = Static<typeof PhraseDto.input.correction>
     export type Query = Static<typeof PhraseDto.input.query>
   }
 
@@ -127,10 +118,10 @@ export const PhraseToSegmentsDto = {
     create: PhraseToSegmentsRow.create,
   },
   output: {
-    get: t.Intersect([
+    get: t.Composite([
       PhraseToSegmentsRow.create,
       t.Object({
-        pos: t.UnionEnum(SegmentsTypeEnum),
+        pos: oneOf(SegmentsTypeEnum),
       }),
     ]),
   },

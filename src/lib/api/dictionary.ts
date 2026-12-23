@@ -1,18 +1,14 @@
-import type { App } from '@/server/app'
-import { treaty } from '@elysia/eden'
+import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
+import { client } from './client'
+import { errorHandler } from './error-handler'
 import { cachedBatch } from './item-cache'
-const client = treaty<App>(window.location.origin)
 
 const TTL = {
   characters: 5 * 60 * 1000,
   charactersPinyin: 5 * 60 * 1000,
   search: 5 * 60 * 1000,
   phrases: 5 * 60 * 1000,
-  phrasesIds: 5 * 60 * 1000,
 }
-
-import { errorHandler } from './error-handler'
-import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
 
 export class LocalDictionaryApi {
   static async getCharacters(chars: string[]) {
@@ -72,18 +68,11 @@ export class LocalDictionaryApi {
     })
     return errorHandler<{ id: number; key: string }[]>([], data, error)
   }
+  /** Not cached: a removed phrase that is added again gets a new id. */
   static async phrasesIdsByKeys(keys: string[]) {
-    return cachedBatch(
-      'dict/phrases/ids',
-      TTL.phrasesIds,
-      keys,
-      async (missing) => {
-        const { data, error } = await client.api.dictionary.phrases.ids.get({
-          query: { keys: missing },
-        })
-        return errorHandler([], data, error) ?? []
-      },
-      (item, key) => item.key === key,
-    )
+    const { data, error } = await client.api.dictionary.phrases.ids.get({
+      query: { keys },
+    })
+    return errorHandler<{ id: number; key: string }[]>([], data, error)
   }
 }

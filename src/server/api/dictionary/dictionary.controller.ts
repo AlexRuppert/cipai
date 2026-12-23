@@ -1,18 +1,23 @@
 import { Elysia, t } from 'elysia'
 import { CharactersService } from './characters/characters.service'
-import { flashcardsController } from '../flashcards/flashcards.controller'
 import { PhrasesService } from './phrases/phrases.service'
 import { stripToSchema } from '../response'
 import { CharacterDto } from './characters/characters.schema'
 import { PhraseDto } from './phrases/phrases.schema'
 import { deriveUserHelper } from '../context'
+// constants, because stripToSchema compiles each schema object once
+const characterList = t.Array(CharacterDto.output.get)
+const pinyinList = t.Array(t.Object({ char: t.String(), pinyin: t.String() }))
+const phraseIdList = t.Array(t.Object({ id: t.Number(), key: t.String() }))
+const phraseList = t.Array(PhraseDto.output.get)
+
 export const dictionaryController = new Elysia({ prefix: '/dictionary' })
   .derive(deriveUserHelper)
   .get(
     '/characters',
     async ({ query }) =>
       stripToSchema(
-        t.Array(CharacterDto.output.get),
+        characterList,
         await CharactersService.getCharacters(query.q),
       ),
     {
@@ -25,7 +30,7 @@ export const dictionaryController = new Elysia({ prefix: '/dictionary' })
     '/charactersPinyin',
     async ({ query }) =>
       stripToSchema(
-        t.Array(t.Object({ char: t.String(), pinyin: t.String() })),
+        pinyinList,
         await CharactersService.getCharactersPinyin(query.chars),
       ),
     {
@@ -38,7 +43,7 @@ export const dictionaryController = new Elysia({ prefix: '/dictionary' })
     '/phrases/ids',
     async ({ query }) => {
       return stripToSchema(
-        t.Array(t.Object({ id: t.Number(), key: t.String() })),
+        phraseIdList,
         await PhrasesService.getPhraseIdsFromKeys(query.keys),
       )
     },
@@ -51,10 +56,7 @@ export const dictionaryController = new Elysia({ prefix: '/dictionary' })
   .get(
     '/phrases',
     async ({ query }) =>
-      stripToSchema(
-        t.Array(PhraseDto.output.get),
-        await PhrasesService.getPhrases(query.q),
-      ),
+      stripToSchema(phraseList, await PhrasesService.getPhrases(query.q)),
     {
       query: t.Object({
         q: t.Array(t.String()),
@@ -66,10 +68,7 @@ export const dictionaryController = new Elysia({ prefix: '/dictionary' })
     async ({ body }) => {
       const result = await PhrasesService.addPhrases(body.phrases)
 
-      return stripToSchema(
-        t.Array(t.Object({ id: t.Number(), key: t.String() })),
-        result,
-      )
+      return stripToSchema(phraseIdList, result)
     },
     {
       body: t.Object({
@@ -81,7 +80,7 @@ export const dictionaryController = new Elysia({ prefix: '/dictionary' })
     '/search',
     async ({ query, user }) =>
       stripToSchema(
-        t.Array(PhraseDto.output.get),
+        phraseList,
         await PhrasesService.searchPhrases(query.q, user.id),
       ),
     {
@@ -90,4 +89,3 @@ export const dictionaryController = new Elysia({ prefix: '/dictionary' })
       }),
     },
   )
-  .use(flashcardsController)

@@ -10,6 +10,7 @@
 
   import { AppBar } from '@skeletonlabs/skeleton-svelte'
 
+  import DebugMenu from '@/components/DebugMenu.svelte'
   import { toaster } from '@/components/Toaster.svelte'
   import { Toast } from '@skeletonlabs/skeleton-svelte'
   import { title } from 'radashi'
@@ -24,6 +25,8 @@
 
   type ViewMode = keyof typeof routes
   let activeView = $state<ViewMode>('/search')
+  /** Changing it reloads the current view. */
+  let viewVersion = $state<number>(0)
   function onRouteLoaded(detail: { route: string | RegExp }) {
     activeView = detail.route as ViewMode
   }
@@ -70,11 +73,13 @@
   </button>
 {/snippet}
 
-<div class="h-svh grid grid-rows-[auto_1fr_auto]">
+<div
+  class="h-svh grid grid-rows-[auto_1fr_auto] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]"
+>
   <!-- Header -->
   <header>
     <AppBar
-      class="px-3 py-1 bg-gray-950 bg-linear-150 from-0% from-secondary-800/30  to-secondary-800/20"
+      class="px-3 pb-1 pt-[calc(--spacing(1)+env(safe-area-inset-top))] bg-gray-950 bg-linear-150 from-0% from-secondary-800/30  to-secondary-800/20"
     >
       <AppBar.Toolbar class="grid-cols-[auto_auto]">
         <AppBar.Headline>
@@ -85,6 +90,10 @@
           </p>
         </AppBar.Headline>
         <AppBar.Trail>
+          <!-- signing in or out can change whether it is available -->
+          {#key activeView === '/login'}
+            <DebugMenu onChanged={() => (viewVersion += 1)} />
+          {/key}
           {@render headerButton('/tags', Tags)}
           {@render headerButton('/settings', Settings2)}
           {@render headerButton('/login', LogIn)}
@@ -94,7 +103,9 @@
   </header>
   <!-- Main -->
   <main class="overflow-auto">
-    <Router {routes} {onRouteLoaded} />
+    {#key viewVersion}
+      <Router {routes} {onRouteLoaded} />
+    {/key}
   </main>
 
   <footer

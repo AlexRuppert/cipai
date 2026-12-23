@@ -41,6 +41,7 @@ export async function createUser() {
 
   return {
     id: response.user.id,
+    name,
     cookie,
     /** Sends a request to `/api<path>`; T is the body shape the test expects. */
     async request<T = unknown>(

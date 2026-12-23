@@ -1,3 +1,4 @@
+import { CharactersService } from './characters/characters.service'
 import {
   createUser,
   phraseInput,
@@ -6,7 +7,6 @@ import {
 } from '@/test/api'
 import { beforeAll, describe, expect, test } from 'bun:test'
 import type { PhraseDto } from './phrases/phrases.schema'
-import { PhrasesService } from './phrases/phrases.service'
 
 type Phrase = PhraseDto.Output.Get
 type PhraseId = { id: number; key: string }
@@ -92,15 +92,42 @@ describe('phrases', () => {
       ['好', 'adjective'],
     ])
   })
+})
 
-  test('keep and reorder segments when updated', async () => {
-    const key = PhrasesService.getKey('你好', 'ni3 hao3')
-    const updated = await PhrasesService.updatePhrase(key, {
-      segments: [
-        segmentInput('好', 'hao3', 'good', 0, 'adjective'),
-        segmentInput('你', 'ni3', 'you', 1, 'pronoun'),
-      ],
-    })
-    expect(updated?.segments.map((s) => s.charText)).toEqual(['好', '你'])
-  })
+test.each([[['   ']], [[]]])(
+  'looking up blank characters %j returns nothing',
+  async (items) => {
+    await CharactersService.addCharacters([
+      { char: '空', trad: '空', pinyin: 'kong1', definitions: ['empty'] },
+    ])
+    expect(await CharactersService.getCharacters(items)).toEqual([])
+  },
+)
+
+test('characters are found by key, Hanzi and pinyin together', async () => {
+  await CharactersService.addCharacters([
+    { char: '山', trad: '山', pinyin: 'shan1', definitions: ['mountain'] },
+    { char: '火', trad: '火', pinyin: 'huo3', definitions: ['fire'] },
+    { char: '林', trad: '林', pinyin: 'lin2', definitions: ['forest'] },
+    { char: '石', trad: '石', pinyin: 'shi2', definitions: ['stone'] },
+  ])
+  const found = await CharactersService.getCharacters([
+    '山-shan1',
+    '火',
+    'lin2',
+    'shi',
+  ])
+  expect(found.map(({ char }) => char).sort()).toEqual(
+    ['山', '火', '林', '石'].sort(),
+  )
+})
+
+test('adding characters reports how many were processed', async () => {
+  const characters = Array.from({ length: 150 }, (_, index) => ({
+    char: String.fromCodePoint(0x5000 + index),
+    trad: '',
+    pinyin: 'ce4',
+    definitions: ['test'],
+  }))
+  expect(await CharactersService.addCharacters(characters)).toBe(150)
 })

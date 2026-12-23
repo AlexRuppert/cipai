@@ -68,17 +68,23 @@ export async function persistAppSettings(): Promise<boolean> {
   }
 
   try {
-    await navigator.storage.persist()
     const snapshot = getAppSettingsSnapshot()
     window.localStorage.setItem(
       APP_SETTINGS_STORAGE_KEY,
       JSON.stringify(snapshot),
     )
-    return true
   } catch (error) {
     console.error('Failed to persist app settings', error)
     return false
   }
+
+  try {
+    // Only asks the browser not to evict the data; the settings are saved already.
+    await navigator.storage.persist()
+  } catch (error) {
+    console.warn('Persistent storage is not available', error)
+  }
+  return true
 }
 
 export function hydrateAppSettings(): void {

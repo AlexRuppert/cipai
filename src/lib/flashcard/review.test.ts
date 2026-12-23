@@ -1,36 +1,143 @@
+import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
+import { CardDirectionEnum, type CardDirection } from '@/server/db/schema'
 import { describe, expect, test } from 'bun:test'
-import { advanceReviewIndex, buildSubmittedRatings } from './review'
-import type { CardDirection, FsrsRating } from '@/server/db/schema'
+import {
+  buildRatings,
+  buildSession,
+  formatInterval,
+  promptsPerSession,
+} from './review'
 
-describe('buildSubmittedRatings', () => {
-  test('filters out unanswered directions and keeps valid selections', () => {
-    const currentRating: Record<CardDirection, FsrsRating | null> = {
-      hanzi_to_meaning: 'good',
-      hanzi_to_pinyin: null,
-      meaning_to_hanzi: 'easy',
-      meaning_to_pinyin: null,
-      pinyin_to_meaning: 'again',
-    }
+const NOW = new Date('2026-12-23T12:00:00Z')
+const inDays = (days: number) => new Date(NOW.getTime() + days * 86_400_000)
 
-    expect(
-      buildSubmittedRatings(currentRating, [
-        'hanzi_to_meaning',
-        'hanzi_to_pinyin',
-        'meaning_to_hanzi',
-        'pinyin_to_meaning',
-      ]),
-    ).toEqual([
-      { direction: 'hanzi_to_meaning', rating: 'good' },
-      { direction: 'meaning_to_hanzi', rating: 'easy' },
-      { direction: 'pinyin_to_meaning', rating: 'again' },
+/** A card whose directions are due in 30 days unless stated otherwise. */
+function card(
+  id: number,
+  dueInDays: Partial<Record<CardDirection, number>>,
+  inactive: CardDirection[] = [],
+) {
+  return {
+    id,
+    directions: CardDirectionEnum.map((direction) => ({
+      direction,
+      due: inDays(dueInDays[direction] ?? 30),
+      isActive: !inactive.includes(direction),
+      reps: 2,
+      state: 'reviewing',
+    })),
+  } as FlashcardDto.Output.Get
+}
+
+const summary = (cards: FlashcardDto.Output.Get[], until = NOW) =>
+  buildSession(cards, until).items.map(
+    (item) => `${item.flashcard.id} ${item.skill}`,
+  )
+
+describe('buildSession', () => {
+  test('asks the prompt that is due, with all answers that share it', () => {
+    const { items } = buildSession([card(1, { meaning_to_pinyin: -1 })], NOW)
+    expect(items.map((item) => item.skill)).toEqual(['Speak'])
+    expect(items[0].directions.map((d) => d.direction)).toEqual([
+      'meaning_to_hanzi',
+      'meaning_to_pinyin',
     ])
+  })
+
+  test('leaves out what is due later or turned off', () => {
+    const cards = [
+      card(1, { hanzi_to_meaning: 1, pinyin_to_meaning: 3 }),
+      card(2, { pinyin_to_meaning: -1 }, ['pinyin_to_meaning']),
+    ]
+    expect(summary(cards)).toEqual([])
+    expect(summary(cards, inDays(2))).toEqual(['1 Read'])
+  })
+
+  test('does not ask or wait for an answer that is turned off', () => {
+    const {
+      items: [item],
+    } = buildSession(
+      [card(1, { hanzi_to_meaning: -1 }, ['hanzi_to_pinyin'])],
+      NOW,
+    )
+    expect(item.directions.map((d) => d.direction)).toEqual([
+      'hanzi_to_meaning',
+    ])
+  })
+
+  test('puts the longest due first and spreads the prompts of one card', () => {
+    const cards = [
+      card(1, { hanzi_to_meaning: -1, pinyin_to_meaning: -5 }),
+      card(2, { meaning_to_hanzi: -3, hanzi_to_pinyin: -2 }),
+    ]
+    expect(summary(cards)).toEqual(['1 Listen', '2 Speak', '2 Read', '1 Read'])
   })
 })
 
-describe('advanceReviewIndex', () => {
-  test('moves to the next index while remaining within session bounds', () => {
-    expect(advanceReviewIndex(0, 3)).toBe(1)
-    expect(advanceReviewIndex(2, 3)).toBe(3)
-    expect(advanceReviewIndex(3, 3)).toBe(3)
+describe('a limited session', () => {
+  const ALL = {
+    hanzi_to_meaning: -2,
+    hanzi_to_pinyin: -2,
+    meaning_to_hanzi: -2,
+    meaning_to_pinyin: -2,
+    pinyin_to_meaning: -2,
+  }
+  const newCard = (id: number) => {
+    const result = card(id, ALL)
+    for (const direction of result.directions) {
+      direction.reps = 0
+      direction.state = 'new'
+    }
+    return result
+  }
+  const session = (cards: FlashcardDto.Output.Get[], limit: number) => {
+    const { items, waiting } = buildSession(cards, NOW, limit)
+    return {
+      items: items.map((item) => `${item.flashcard.id} ${item.skill}`),
+      waiting,
+    }
+  }
+
+  test('starts new words with Read, and each takes the room of three prompts', () => {
+    expect(session([1, 2, 3, 4].map(newCard), 8)).toEqual({
+      items: ['1 Read', '2 Read'],
+      waiting: 2,
+    })
   })
+
+  test('takes reviews before new words, even if those wait longer', () => {
+    const cards = [newCard(1), card(2, { hanzi_to_meaning: -1 })]
+    const { items, waiting } = session(cards, 4)
+    expect(items.toSorted()).toEqual(['1 Read', '2 Read'])
+    expect(waiting).toBe(0)
+    expect(session(cards, 1).items).toEqual(['2 Read'])
+  })
+
+  test('of five minutes has about 30 prompts', () => {
+    expect(promptsPerSession(5)).toBe(30)
+  })
+})
+
+test('intervals are shown in the largest fitting unit', () => {
+  const minute = 1 / 24 / 60
+  expect(
+    [0, minute, 27 * minute, 0.0506, 0.98, 1, 4.78, 360].map(formatInterval),
+  ).toEqual(['1m', '1m', '27m', '1h', '24h', '1d', '5d', '360d'])
+})
+
+test('ratings are complete only when every answer has one', () => {
+  const {
+    items: [{ directions }],
+  } = buildSession([card(1, { hanzi_to_meaning: -1 })], NOW)
+  expect(buildRatings(directions, { hanzi_to_meaning: 'good' })).toBeNull()
+  expect(
+    buildRatings(directions, {
+      hanzi_to_meaning: 'good',
+      hanzi_to_pinyin: 'again',
+      pinyin_to_meaning: 'easy', // belongs to another prompt
+    }),
+  ).toEqual([
+    { direction: 'hanzi_to_meaning', rating: 'good', reps: 2 },
+    { direction: 'hanzi_to_pinyin', rating: 'again', reps: 2 },
+  ])
 })

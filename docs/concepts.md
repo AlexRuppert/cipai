@@ -14,6 +14,12 @@ The group is small and trusted. Accounts are therefore created by hand through
 the CLI, and everyone shares one dictionary that any user can add to. Learning
 data stays personal.
 
+Cipai is used mostly on iPhones, as a web app opened from the home screen.
+Safari on iOS therefore decides whether a feature works; desktop browsers come
+second. Only the latest iOS version matters: everyone keeps their phone updated.
+
+The app is always dark, whatever the device prefers.
+
 ## Core concepts
 
 | Term | Meaning |
@@ -65,16 +71,64 @@ direction is scheduled independently.
    its own direction, even if that direction was not due yet: the user did
    recall it, so the early review counts.
 
-There are three ratings: **Again**, **Good** and **Easy**. The scheduling
-library's fourth rating, Hard, is deliberately not offered.
+There are three ratings. The scheduling library's fourth rating, Hard, is deliberately
+not offered.
+
+- **Again:** wrong or not recalled.
+- **Good:** recalled. This is the normal answer.
+- **Easy:** recalled without any effort. This is meant to be rare, and its smaller
+  button shows that.
+
+Each rating shows when the answer would come back. The last answer can be undone, also
+at the end of a session.
+
+Schedules use the FSRS-7 model. Each user chooses how likely a word should still be known
+when it comes up again; more certainty means shorter gaps and more reviews:
+
+| Level | Chance | Days after Good, five times in a row |
+| --- | --- | --- |
+| Relaxed | 90% | 5, 26, 92, 293, 360 |
+| Normal (default) | 93% | 2, 9, 28, 72, 179 |
+| Thorough | 95% | 0.3, 3, 9, 22, 47 |
+
+A change applies to each word from its next review; dates already set stay.
+
+**Overrides of FSRS**, so that a single tap cannot hide a word for too long:
+
+| Rule | FSRS alone |
+| --- | --- |
+| A first Easy counts as Good, but waits up to 14 days. The Good after it then waits about 18 days at the default level (37 at Relaxed, 10 at Thorough). | At 90%, about 54 days, and 144 or more after the next review. |
+| No interval is longer than 360 days. | Several years after a few reviews. |
+
+### Forgotten words
+
+An answer rated Again is asked once more in the same session, until it is remembered.
+This applies to new and older words alike; answers that were right are not repeated.
+
+### New words
+
+A rating means "I remembered it", which cannot be true for a word never seen before.
+A new word therefore starts differently:
+
+1. **First look:** the word is shown, and its answer on request, without a rating.
+   Added word lists often contain known words, so the user can say "I know this"
+   and is then asked at once.
+2. **First recall:** the word is asked later in the same session.
+3. **After that**, the schedule alone decides.
+
+A new word starts with Read. Speak and Listen follow once every Read answer has been
+learned, the next day at the earliest, because Read has just shown their answers.
+Forgetting Read later does not hold them back again.
 
 The Listen prompt is audio only. Pinyin is shown instead when the user
 chooses that in settings or when no Chinese voice is available.
 
 ### Sessions
 
-A session starts with what is due. Once that is done, the user may continue
-with prompts due in the next one to two days. The library's seven-day
+A session should be reasonably completable in about five minutes; users can choose
+another length. It takes what is due, reviews before new words, so a backlog keeps
+new words back. The rest waits for another session. Once nothing is due, the user
+may continue with prompts due in the next one to two days. The library's seven-day
 scheduled view is a forecast, not the contents of a session.
 
 A session covers all of the user's cards by default. The user may limit it to
@@ -84,9 +138,19 @@ chosen tags.
 
 Users can:
 
+- reset a word, after a confirmation: it becomes new again and its review history is
+  deleted, while the flashcard and its tags stay;
 - remove a flashcard together with its learning history;
 - turn Read, Speak or Listen on or off for each flashcard;
 - filter the library by tag.
+
+## Pinyin
+
+Pinyin is stored in one form: lowercase, tone numbers, no spaces, and ü written as `v`.
+Search brings what the user types into the same form, so tone marks, numbers, spaces and
+`ü`, `u:` or `v` all work. Spaces are ignored only if every part can be pinyin, so
+English words are not joined. `u` does not match ü: they are different sounds. Without
+tones, every tone matches.
 
 ## Maintaining shared entries
 
@@ -110,7 +174,7 @@ serves no purpose, since seeding restores them.
 
 A retired entry can still be found by its key, the exact Hanzi and pinyin.
 Adding that combination again restores the entry instead of creating a
-duplicate. Once nothing uses a retired entry, it is removed completely.
+duplicate. Adding a longer phrase that contains it does not. Once nothing uses a retired entry, it is removed completely.
 
 ### No leftovers
 
@@ -151,6 +215,24 @@ entries as AI-generated.
 | 2026-12-23 | Deleting an entry in use retires it, so flashcards and segments keep working. Its Hanzi and pinyin can be used to find and restore it. |
 | 2026-12-23 | Corrections can change definitions, example and measure word, not Hanzi or pinyin. |
 | 2026-12-23 | Seeding never overwrites AI, custom or corrected entries. |
+| 2026-12-23 | The main platform is the installed web app on iOS, so features must work in Safari. |
+| 2026-12-23 | Only the latest iOS version is supported. |
+| 2026-12-23 | Reviews are scheduled with the FSRS-7 model. |
+| 2026-12-23 | A session takes about five minutes by default; the length is a user setting. |
+| 2026-12-23 | Account settings are stored as JSON with defaults, so a new one needs no migration. |
+| 2026-12-23 | Tools that skip time may run in production, for every account, while it serves as extended testing. |
+| 2026-12-23 | New words get a first look without a rating, unless the user already knows them, and are asked again in the same session. |
+| 2026-12-23 | A new word starts with Read; Speak and Listen follow once Read is learned. |
+| 2026-12-23 | Every answer rated Again comes back in the same session, also for older words. |
+| 2026-12-23 | A first Easy waits 14 days and otherwise counts as Good, overriding FSRS. To be reviewed after real use. |
+| 2026-12-23 | No interval is longer than 360 days. |
+| 2026-12-23 | Ratings show their interval, and Easy is visibly the rare choice. |
+| 2026-12-23 | The last answer of a session can be undone. |
+| 2026-12-23 | Users choose a retention of 90%, 93% or 95%. 93% is the default and replaces the fixed 90%, whose gaps felt too long. |
+| 2026-12-23 | The app is always dark; there is no light mode. |
+| 2026-12-23 | Users can reset a word, after a confirmation. |
+
+| 2026-12-23 | Search normalizes pinyin like stored entries; `u` does not match ü. |
 
 Add a row when a product decision is made or reversed, and update the rules
 above to match.

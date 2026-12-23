@@ -1,4 +1,9 @@
 <script lang="ts">
+  import { toaster } from '@/components/Toaster.svelte'
+  import {
+    describeRecognitionError,
+    type RecognitionError,
+  } from '@/lib/speech/recognition-errors'
   import {
     recognitionAttempt,
     startRecognition,
@@ -49,6 +54,14 @@
     isListening = true
   }
 
+  function onError(error: RecognitionError) {
+    const isInstalled = window.matchMedia('(display-mode: standalone)').matches
+    const description = describeRecognitionError(error, isInstalled)
+    if (description) {
+      toaster.error({ title: 'Cannot check pronunciation', description })
+    }
+  }
+
   function stop() {
     stopRecognition()
     isRecognizing = false
@@ -74,6 +87,7 @@
         onRecognitionEnd,
         onExclusiveStop,
         onAudioStart,
+        onError,
       )
     } else {
       stop()
@@ -90,6 +104,7 @@
     isRecognizing && '  text-orange-400',
     className,
   ]}
+  {...rest}
   onclick={toggleRecognition}
   onanimationend={() => {
     isShaking = false

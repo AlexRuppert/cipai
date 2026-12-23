@@ -1,4 +1,4 @@
-import { flashcardsTable, flashcardsToTagsTable } from '@/server/db/schema'
+import { flashcardsTable } from '@/server/db/schema'
 import {
   createInsertSchema,
   createSelectSchema,
@@ -8,6 +8,11 @@ import { t, type Static } from 'elysia'
 import { PhraseDto } from '../dictionary/phrases/phrases.schema'
 import { TagDto } from '../tags/tags.schema'
 import { FlashcardDirectionsDto } from '../fsrs/fsrs.schema'
+
+const pageQuery = {
+  offset: t.Optional(t.Integer({ minimum: 0 })),
+  limit: t.Optional(t.Integer({ minimum: 1 })),
+}
 
 const flashcardRow = {
   create: createInsertSchema(flashcardsTable),
@@ -29,13 +34,26 @@ export const FlashcardDto = {
     tags: t.Object({
       tagIds: t.Array(t.Number()),
     }),
+    review: t.Object({
+      ratings: t.Array(FlashcardDirectionsDto.input.review, { minItems: 1 }),
+    }),
+    undo: t.Object({
+      answers: t.Array(FlashcardDirectionsDto.input.undo, { minItems: 1 }),
+    }),
+    scheduledQuery: t.Object({
+      dueInDays: t.Optional(t.Number({ minimum: 0 })),
+      /** Only a review shows them, and they take long to calculate. */
+      intervals: t.Optional(t.Boolean()),
+      ...pageQuery,
+    }),
     query: t.Object({
+      ...pageQuery,
       phraseQuery: t.Optional(t.String()),
       tagNames: t.Optional(t.Array(t.String())),
     }),
   },
   output: {
-    get: t.Intersect([
+    get: t.Composite([
       t.Omit(flashcardRow.select, ['userId', 'phraseId']),
       t.Object({
         phrase: PhraseDto.output.get,
@@ -45,6 +63,13 @@ export const FlashcardDto = {
     ]),
   },
 } as const
+
+const flashcardPage = t.Object({
+  items: t.Array(FlashcardDto.output.get),
+  /** All matching cards, not only those in `items`. */
+  total: t.Number(),
+})
+export const FlashcardPageDto = flashcardPage
 export namespace FlashcardDto {
   export namespace Row {
     export type Create = Static<typeof FlashcardDto.row.create>
@@ -60,17 +85,6 @@ export namespace FlashcardDto {
 
   export namespace Output {
     export type Get = Static<typeof FlashcardDto.output.get>
-  }
-}
-
-export const FlashcardToTagDto = {
-  row: {
-    create: createInsertSchema(flashcardsToTagsTable),
-  },
-}
-
-export namespace FlashcardToTagDto {
-  export namespace Row {
-    export type Create = Static<typeof FlashcardToTagDto.row.create>
+    export type Page = Static<typeof FlashcardPageDto>
   }
 }

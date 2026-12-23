@@ -74,6 +74,26 @@ test('adding an AI result the server does not know creates phrase and card', asy
   expect(again?.id).toBe(card!.id)
 })
 
+test('a phrase that was removed completely can be added again at once', async () => {
+  const { FlashcardsApi } = await import('./flashcards')
+  const { PhraseMaintenance } =
+    await import('@/server/api/dictionary/phrases/phraseMaintenance')
+  const phrase = {
+    ...phraseInput('回词', 'hui2 ci2', 'returning word'),
+    source: 'LLM',
+    segments: [],
+  } as unknown as PhraseDto.Output.Get
+
+  const card = await FlashcardsApi.createFlashcard(phrase)
+  PhraseMaintenance.deletePhrase(card!.phrase.key)
+  await user.request('DELETE', `/flashcards/${card!.id}`)
+
+  // once more, so that an id could have been cached
+  const again = await FlashcardsApi.createFlashcard(phrase)
+  expect(toastError).not.toHaveBeenCalled()
+  expect(again?.phrase.charText).toBe('回词')
+})
+
 test('batch lookups match items by key and omit unknown keys', async () => {
   const { LocalDictionaryApi } = await import('./dictionary')
   await LocalDictionaryApi.addPhrases([
@@ -106,4 +126,104 @@ test('all readings of a character are returned', async () => {
   )
   const readings = await LocalDictionaryApi.getCharactersPinyin(['行'])
   expect(readings.map((r) => r.pinyin).sort()).toEqual(['hang2', 'xing2'])
+})
+
+test('an error with details is shown as text', async () => {
+  const { TagsApi } = await import('./tags')
+  await TagsApi.create({ name: 'one' })
+  const two = await TagsApi.create({ name: 'two' })
+  await TagsApi.update(two!.id, { name: 'one' })
+  expect(toastError.mock.calls[0]?.[0].description).toBe(
+    'Error 409: Name one already exists',
+  )
+})
+
+test('a review is saved once, and a failure can be told from a conflict', async () => {
+  const { FlashcardsApi } = await import('./flashcards')
+  const card = await FlashcardsApi.createFlashcard({
+    ...phraseInput('复习', 'fu4 xi2', 'to review'),
+    segments: [],
+  } as unknown as PhraseDto.Output.Get)
+  const ratings = [
+    { direction: 'hanzi_to_meaning', rating: 'good', reps: 0 } as const,
+  ]
+  const { buildSession } = await import('@/lib/flashcard/review')
+  const dueSkills = async () =>
+    buildSession(
+      (await FlashcardsApi.getScheduledFlashcards(0))!.items,
+      new Date(),
+    )
+      .items.filter((item) => item.flashcard.id === card!.id)
+      .map((item) => item.skill)
+
+  expect(await dueSkills()).toEqual(['Read'])
+
+  const online = globalThis.fetch
+  globalThis.fetch = (async () => {
+    throw new Error('offline')
+  }) as unknown as typeof fetch
+  expect(await FlashcardsApi.review(card!.id, ratings)).toMatchObject({
+    status: 'failed',
+  })
+  globalThis.fetch = online
+  expect(toastError).toHaveBeenCalledTimes(1)
+
+  expect(await FlashcardsApi.review(card!.id, ratings)).toMatchObject({
+    status: 'saved',
+    flashcard: { id: card!.id },
+  })
+  expect(await FlashcardsApi.review(card!.id, ratings)).toMatchObject({
+    status: 'conflict',
+  })
+})
+
+test('an answer can be undone once, and a word can be reset', async () => {
+  const { FlashcardsApi } = await import('./flashcards')
+  const card = await FlashcardsApi.createFlashcard({
+    ...phraseInput('撤销', 'che4 xiao1', 'to undo'),
+    segments: [],
+  } as unknown as PhraseDto.Output.Get)
+  const direction = 'hanzi_to_meaning' as const
+  const rate = () =>
+    FlashcardsApi.review(card!.id, [{ direction, rating: 'easy', reps: 0 }])
+  const answers = [{ direction, reps: 1 }]
+
+  await rate()
+  expect(await FlashcardsApi.undoReview(card!.id, answers)).toBe('undone')
+  expect(await FlashcardsApi.undoReview(card!.id, answers)).toBe('conflict')
+  expect((await rate()).status).toBe('saved')
+
+  const reset = await FlashcardsApi.reset(card!.id)
+  expect(reset?.directions.every((d) => d.reps === 0)).toBe(true)
+})
+
+test('a flashcard can be removed, also when it is already gone', async () => {
+  const { FlashcardsApi } = await import('./flashcards')
+  const card = await FlashcardsApi.createFlashcard({
+    ...phraseInput('删除', 'shan1 chu2', 'to remove'),
+    segments: [],
+  } as unknown as PhraseDto.Output.Get)
+
+  const online = globalThis.fetch
+  globalThis.fetch = (async () => {
+    throw new Error('offline')
+  }) as unknown as typeof fetch
+  expect(await FlashcardsApi.remove(card!.id)).toBe(false)
+  globalThis.fetch = online
+  expect(toastError).toHaveBeenCalledTimes(1)
+
+  expect(await FlashcardsApi.remove(card!.id)).toBe(true)
+  expect((await FlashcardsApi.getFlashcards('删除'))?.items).toEqual([])
+  expect(await FlashcardsApi.remove(card!.id)).toBe(true)
+  expect(toastError).toHaveBeenCalledTimes(1)
+})
+
+test('settings are saved, and test tools are off by default', async () => {
+  const { SettingsApi } = await import('./settings')
+  const { DebugApi } = await import('./debug')
+  expect((await SettingsApi.get())?.sessionMinutes).toBe(5)
+  await SettingsApi.update({ sessionMinutes: 10 })
+  expect((await SettingsApi.get())?.sessionMinutes).toBe(10)
+  expect(await DebugApi.status()).toEqual({ schedule: null, canRestore: false })
+  expect(toastError).not.toHaveBeenCalled()
 })

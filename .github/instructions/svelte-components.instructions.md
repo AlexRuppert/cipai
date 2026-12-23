@@ -43,6 +43,15 @@ plain `Props` interface.
   [svelte.svelte.ts](../../src/lib/svelte.svelte.ts); see
   [src/stores](../../src/stores).
 
+## Mobile Safari
+
+The app is mostly used on iPhones, installed on the home screen.
+
+- Design for a narrow touch screen first. Nothing may depend on hover.
+- Keep the font size of inputs at 16px or more; Safari zooms the page otherwise.
+- Before using a newer CSS feature or browser API, read
+  [Safari on iOS](../../docs/technical-guide.md#safari-on-ios).
+
 ## Skeleton UI
 
 Check the [component index](../skeleton/README.md) before building a control, and
@@ -54,6 +63,14 @@ open only the page you need. Existing examples:
 | Popover | [AddToLibraryButton.svelte](../../src/components/AddToLibraryButton.svelte) |
 | Segmented control | [ReviewControl.svelte](../../src/components/ReviewControl.svelte) |
 | Toast | `toaster` from [Toaster.svelte](../../src/components/Toaster.svelte) |
+
+Popups in lists must build their content only when open: wrap the `Portal` in
+`<Popover.Context>` (or `Menu.Context`) and `{#if api().open}`, as in
+[CopyButton.svelte](../../src/components/CopyButton.svelte). Skeleton otherwise
+renders every closed popup, which made the library take seconds to show.
+
+A virtual list destroys rows that are scrolled away, so keep changes in the
+parent's data, not only in the row's state.
 
 ## Size
 

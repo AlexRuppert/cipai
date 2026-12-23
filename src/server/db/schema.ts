@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm'
 import {
   customType,
   index,
@@ -93,13 +94,20 @@ export const SegmentsTypeEnum = [
 ] as const
 export type SegmentsType = (typeof SegmentsTypeEnum)[number]
 
+/** Marks entries that were seeded from the source dictionary. */
+export const ORIGINAL_SOURCE = 'CC-CEDICT'
+
 export const phrasesTable = snakeCase.table(
   'phrases',
   {
     id: integer().primaryKey({ autoIncrement: true }),
     type: text({ enum: PhrasesTypeEnum }).notNull().default('word'),
     key: text().notNull(),
-    source: text().notNull().default('CC-CEDICT'),
+    source: text().notNull().default(ORIGINAL_SOURCE),
+    /** Deleted while in use: hidden from search, kept for whatever uses it. */
+    isRetired: integer({ mode: 'boolean' }).notNull().default(false),
+    /** Changed by hand, so seeding must not overwrite it. */
+    isCorrected: integer({ mode: 'boolean' }).notNull().default(false),
     charText: text().notNull(),
     pinyinText: text().notNull(),
     pinyinTextNoTones: text().notNull(),
@@ -116,6 +124,9 @@ export const phrasesTable = snakeCase.table(
     index('phrases_char_text_idx').on(table.charText),
     index('phrases_pinyin_text_idx').on(table.pinyinText),
     index('phrases_pinyin_text_no_tones_idx').on(table.pinyinTextNoTones),
+    index('phrases_retired_idx')
+      .on(table.id)
+      .where(sql`${table.isRetired} = 1`),
   ],
 )
 
@@ -137,6 +148,7 @@ export const phrasesToSegmentsTable = snakeCase.table(
       name: 'phrases_to_segments_pk',
       columns: [table.phraseId, table.segmentId, table.order],
     }),
+    index('phrases_to_segments_segment_id_idx').on(table.segmentId),
   ],
 )
 
@@ -154,7 +166,10 @@ export const flashcardsTable = snakeCase.table(
     createdAt: timestamp().notNull(),
     updatedAt: timestamp().notNull(),
   },
-  (t) => [unique().on(t.userId, t.phraseId)],
+  (t) => [
+    unique().on(t.userId, t.phraseId),
+    index('flashcards_phrase_id_idx').on(t.phraseId),
+  ],
 )
 export const CardDirectionEnum = [
   'hanzi_to_meaning',
@@ -183,9 +198,12 @@ export const flashcardDirectionsTable = snakeCase.table(
     isActive: integer({ mode: 'boolean' }).notNull().default(true),
     due: timestamp().notNull(),
     stability: real().notNull(),
+    /** Second memory value of the FSRS-7 model; 0 until the first review. */
+    stabilityFast: real().notNull().default(0),
     difficulty: real().notNull(),
 
-    scheduledDays: integer().notNull(),
+    // FSRS-7 schedules in fractions of a day
+    scheduledDays: real().notNull(),
     learningSteps: integer().notNull(),
     reps: integer().notNull(),
     lapses: integer().notNull(),
@@ -213,12 +231,23 @@ export const flashcardReviewLogsTable = snakeCase.table(
     }).notNull(),
 
     reviewedAt: timestamp().notNull(),
-    elapsedDays: integer().notNull(),
-    scheduledDays: integer().notNull(),
+    elapsedDays: real().notNull(),
+    scheduledDays: real().notNull(),
     state: text({ enum: FsrsStateEnum }).notNull(),
     stateAfter: text({ enum: FsrsStateEnum }).notNull(),
   },
+  (t) => [
+    index('flashcard_review_logs_direction_id_idx').on(t.flashcardDirectionId),
+  ],
 )
+
+/** What a user changed; everything else uses DEFAULT_USER_SETTINGS. */
+export const userSettingsTable = snakeCase.table('user_settings', {
+  userId: text()
+    .primaryKey()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  settings: text({ mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+})
 
 export const flashcardsToTagsTable = snakeCase.table(
   'flashcards_to_tags',

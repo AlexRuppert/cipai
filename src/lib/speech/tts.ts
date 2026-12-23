@@ -35,6 +35,14 @@ setTimeout(() => {
   pickVoice(LANG)
 }, 1000) // Delay to allow voices to load
 
+/** Browsers may load their voices late, so a missing one is looked for twice. */
+export async function hasChineseVoice(): Promise<boolean> {
+  if (!('speechSynthesis' in window)) return false
+  if (pickVoice(LANG)) return true
+  await new Promise((resolve) => setTimeout(resolve, 1000))
+  return pickVoice(LANG) !== null
+}
+
 export function readAloud(text: string, pinyin?: string | null) {
   if (!('speechSynthesis' in window)) {
     console.warn('Text-to-speech is not supported in this browser.')

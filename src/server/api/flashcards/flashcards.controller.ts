@@ -1,7 +1,10 @@
 import { deriveUserHelper } from '@/server/api/context'
-import { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
+import {
+  FlashcardDto,
+  FlashcardPageDto,
+} from '@/server/api/flashcards/flashcards.schema'
 import { idColumn } from '@/server/api/schema'
-import Elysia, { NotFoundError, t } from 'elysia'
+import Elysia, { NotFoundError } from 'elysia'
 import { FlashcardsService } from './flashcards.service'
 import { stripToSchema } from '../response'
 
@@ -10,8 +13,8 @@ export const flashcardsController = new Elysia({ prefix: '/flashcards' })
   .get(
     '',
     async ({ query, user }) => {
-      const flashcards = await FlashcardsService.all(query, user.id)
-      return stripToSchema(t.Array(FlashcardDto.output.get), flashcards)
+      const page = await FlashcardsService.all(query, user.id)
+      return stripToSchema(FlashcardPageDto, page)
     },
     {
       query: FlashcardDto.input.query,
@@ -20,18 +23,15 @@ export const flashcardsController = new Elysia({ prefix: '/flashcards' })
   .get(
     'scheduled',
     async ({ query, user }) => {
-      const flashcards = await FlashcardsService.getScheduled(
+      const page = await FlashcardsService.getScheduled(
         user.id,
         query.dueInDays ?? 2,
-        query.limit ?? 20,
+        query,
       )
-      return stripToSchema(t.Array(FlashcardDto.output.get), flashcards)
+      return stripToSchema(FlashcardPageDto, page)
     },
     {
-      query: t.Object({
-        dueInDays: t.Optional(t.Number({ minimum: 0 })),
-        limit: t.Optional(t.Number({ minimum: 1 })),
-      }),
+      query: FlashcardDto.input.scheduledQuery,
     },
   )
   .get(
@@ -54,6 +54,63 @@ export const flashcardsController = new Elysia({ prefix: '/flashcards' })
     },
     {
       body: FlashcardDto.input.post,
+    },
+  )
+  .delete(
+    ':id',
+    ({ params, user, status }) => {
+      if (!FlashcardsService.delete(params.id, user.id)) return status(404)
+    },
+    {
+      params: idColumn,
+    },
+  )
+  .post(
+    ':id/reviews',
+    async ({ params, body, user, status }) => {
+      const result = FlashcardsService.review(params.id, body.ratings, user.id)
+      if (result === 'not-found') return status(404)
+      if (result === 'conflict') {
+        return status(409, 'This card was already reviewed or changed.')
+      }
+      const flashcard = await FlashcardsService.getForReview(params.id, user.id)
+      if (!flashcard) return status(404)
+      return stripToSchema(FlashcardDto.output.get, flashcard)
+    },
+    {
+      params: idColumn,
+      body: FlashcardDto.input.review,
+    },
+  )
+  .post(
+    ':id/reviews/undo',
+    ({ params, body, user, status }) => {
+      const result = FlashcardsService.undoReview(
+        params.id,
+        body.answers,
+        user.id,
+      )
+      if (result === 'not-found') return status(404)
+      if (result === 'conflict') {
+        return status(409, 'This answer can no longer be undone.')
+      }
+      return { undone: true }
+    },
+    {
+      params: idColumn,
+      body: FlashcardDto.input.undo,
+    },
+  )
+  .post(
+    ':id/reset',
+    async ({ params, user, status }) => {
+      if (!FlashcardsService.reset(params.id, user.id)) return status(404)
+      const flashcard = await FlashcardsService.get(params.id, user.id)
+      if (!flashcard) return status(404)
+      return stripToSchema(FlashcardDto.output.get, flashcard)
+    },
+    {
+      params: idColumn,
     },
   )
   .post(

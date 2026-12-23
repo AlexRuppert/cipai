@@ -2,3 +2,5 @@
 process.env.DB = ':memory:'
 process.env.BETTER_AUTH_SECRET = 'test-only-secret-test-only-secret'
 process.env.BETTER_AUTH_URL = 'http://localhost'
+// Bun loads .env, whose settings must not change test results.
+delete process.env.DEBUG_TOOLS

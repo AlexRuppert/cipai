@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { type CustomElement } from '@/lib/svelte.svelte'
   import {
     BlossomColorPicker,
     type BlossomColorPickerValue,
@@ -7,13 +6,19 @@
   } from '@dayflow/blossom-color-picker-svelte'
   import { hexToHsl } from '@dayflow/blossom-color-picker-svelte'
 
-  interface Props extends CustomElement {
+  interface Props {
+    class?: string
     value: string
     colors?: string[]
     coreSize?: number
   }
 
-  let { value = $bindable(), colors, coreSize = 32, ...rest }: Props = $props()
+  let {
+    value = $bindable(),
+    colors,
+    coreSize = 32,
+    class: className,
+  }: Props = $props()
 
   let _color = $state<BlossomColorPickerValue>({
     hue: 330,
@@ -46,10 +51,10 @@
   {colors}
   onchange={handleChange}
   animationDuration={200}
-  showAlphaSlider={false}
+  showShadeSlider={false}
   {coreSize}
   petalSize={coreSize * 1.25}
-  {...rest}
+  class={className}
 />
 
 <style>

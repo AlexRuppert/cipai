@@ -3,6 +3,7 @@
   import { toaster } from '@/components/Toaster.svelte'
 
   import { decodeQueryParams, pushWithQueryParams } from '@/lib/query-params'
+  import { createLatest, createRouteQuery } from '@/lib/search/search-state'
   import type { CustomElement } from '@/lib/svelte.svelte'
   import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
   import {
@@ -16,36 +17,40 @@
   import SearchInput from '@/components/SearchInput.svelte'
   import { BookSearch, Bot } from '@lucide/svelte'
   import { SegmentedControl } from '@skeletonlabs/skeleton-svelte'
-  import { isEmpty, throttle } from 'radashi'
+  import { isEmpty } from 'radashi'
   import { router } from 'svelte-spa-router'
 
   interface Props extends CustomElement {}
   let { class: className, ...rest }: Props = $props()
 
+  const latestSearch = createLatest()
+  const routeQuery = createRouteQuery()
+
   async function performSearch(query: string) {
     query = query.trim()
+    const isCurrent = latestSearch.start()
     if (isEmpty(query)) {
       searchResults = []
+      isSearching = false
       return
     }
     isSearching = true
     clearSearchResults()
+    routeQuery.record(query)
     pushWithQueryParams('/search', { q: query })
     try {
-      searchResults = await search(query, searchMode)
+      const results = await search(query, searchMode)
+      if (isCurrent()) searchResults = results
     } catch (error) {
+      if (!isCurrent()) return
       toaster.error({
         title: 'Search failed',
         description: error instanceof Error ? error.message : 'Unknown error',
       })
     } finally {
-      isSearching = false
+      if (isCurrent()) isSearching = false
     }
   }
-  const throttledSearch = throttle(
-    { interval: 300, trailing: true },
-    performSearch,
-  )
 
   let searchResults = $state<PhraseDto.Output.Get[]>([])
   let searchQuery = $state<string>('')
@@ -60,8 +65,6 @@
     return decodeQueryParams(router.querystring)
   })
 
-  let lastSyncedRouteQuery = ''
-
   $effect(() => {
     const mode = routeParameters.mode
     const query = routeParameters.q
@@ -70,8 +73,7 @@
       searchMode = mode as SearchMode
     }
 
-    if (typeof query === 'string' && query !== lastSyncedRouteQuery) {
-      lastSyncedRouteQuery = query
+    if (routeQuery.isNew(query)) {
       searchQuery = query
       performSearch(searchQuery)
     }
@@ -89,7 +91,9 @@
     class={['flex  p-2  w-full justify-center items-center', className]}
     {...rest}
   >
-    <div class="flex flex-col sm:flex-row gap-2">
+    <div
+      class="flex flex-col sm:flex-row gap-2 w-full sm:max-w-lg md:max-w-2xl"
+    >
       <SegmentedControl
         defaultValue={SearchModeArray[0]}
         onValueChange={({ value }) => (searchMode = value as SearchMode)}
@@ -125,7 +129,6 @@
         bind:searchQuery
         coloredBorder={searchMode === 'ai'}
         onSubmit={performSearch}
-        class="w-sm md:w-xl"
       />
     </div>
   </div>

@@ -19,6 +19,3 @@
 >
   <Speech class="size-4" />
 </button>
-
-<style>
-</style>

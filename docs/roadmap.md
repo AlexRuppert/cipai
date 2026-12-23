@@ -1,78 +1,88 @@
 # Roadmap: gaps between intent and implementation
 
-This lists where the code does not yet match the [concepts](concepts.md). The
-order implies no priority or schedule. When a gap is closed, remove it here and
-update [business logic](business-logic.md) in the same change.
+This lists where the code does not yet match the [concepts](concepts.md). When a
+gap is closed, remove it here and update [business logic](business-logic.md) in the
+same change.
 
-## Reviews
+## Milestone 1: working flashcards and reviews
+
+Add words to the library, review them and keep them under control, reliably enough
+for daily use. Everything else waits.
+
+Until this milestone is reached, do not add features or ideas to this roadmap. Only
+bugs and gaps that stop flashcards or reviews from working are added, here.
+
+Already built: adding words, sessions, ratings and rescheduling, undo, and resetting
+or removing a word. See [testing spaced repetition](development.md#testing-spaced-repetition).
+
+No known gaps are left. What remains is to use it for real and fix what does not work.
+
+## Later
+
+Not started before milestone 1 is reached. The order implies no priority.
+
+### Reviews, library and dictionary
 
 | Intended | Today | Source |
 | --- | --- | --- |
-| Ratings update each direction's schedule and are kept as history. | Ratings are only logged to the browser console. | [Review.svelte](../src/views/Review.svelte) |
-| The prompt matches the skill being reviewed. | The card always shows Hanzi first, even for Speak and Listen. | [ReviewCard.svelte](../src/components/ReviewCard.svelte) |
-| Listen plays audio, with pinyin as a setting or fallback. | No review prompt plays audio, and there is no such setting. | [ReviewCard.svelte](../src/components/ReviewCard.svelte), [tts.ts](../src/lib/speech/tts.ts) |
-| A session has due prompts, then optionally the next one to two days. | It loads everything due within seven days, with no separate continue step. | [Review.svelte](../src/views/Review.svelte) |
-| The due prompt is the one reviewed. | The first active direction is used, whether or not it is due. Each card appears once, even if several skills are due. | [Review.svelte](../src/views/Review.svelte) |
 | A session can be limited to chosen tags. | There is no such option. | [Review.svelte](../src/views/Review.svelte) |
-| A session includes every due prompt. | The query limits due directions, not cards, and the review screen uses the default limit of 20. A card has up to five due directions, so as few as four cards may load. | [flashcards.service.ts](../src/server/api/flashcards/flashcards.service.ts) (`getScheduled`) |
-
-## Library and dictionary
-
-| Intended | Today | Source |
-| --- | --- | --- |
-| Remove a flashcard and its history. | There is no endpoint or button. | [flashcards.controller.ts](../src/server/api/flashcards/flashcards.controller.ts) |
 | Turn skills on or off per card. | Directions have an `isActive` flag, but nothing changes it. | [schema.ts](../src/server/db/schema.ts) |
 | Filter the library by tag. | The library has no tag filter. The API accepts `tagNames`, but that only limits which tags are returned on each card; it does not filter cards. | [flashcards.service.ts](../src/server/api/flashcards/flashcards.service.ts) (`all`) |
-| Any user can correct an AI entry. | There is no endpoint or screen for this. | [dictionary.controller.ts](../src/server/api/dictionary/dictionary.controller.ts) |
-| The owner can correct any entry, and delete AI or custom entries, through the CLI. | The CLI can only seed or clear whole dictionaries. | [cli.ts](../cli.ts) |
-| Deleting an entry in use retires it. | There is no retired state. It needs a schema change; search must skip retired entries, and adding the same key must restore them. | [schema.ts](../src/server/db/schema.ts), [phrases.service.ts](../src/server/api/dictionary/phrases/phrases.service.ts) |
-| Seeding never overwrites AI, custom or corrected entries. | `seed phrases --update` replaces the definitions of any phrase with a matching key. Nothing records that an entry was corrected. | [phrases.service.ts](../src/server/api/dictionary/phrases/phrases.service.ts) (`addPhrases`) |
+| Any user can correct an AI entry. | `correctPhrase` does it, but there is no endpoint or screen. The endpoint must refuse original entries. | [phraseMaintenance.ts](../src/server/api/dictionary/phrases/phraseMaintenance.ts) |
+| The owner can correct any entry, and delete AI or custom entries, through the CLI. | `correctPhrase` and `deletePhrase` do it, but the CLI has no commands for them. | [cli.ts](../cli.ts) |
 | AI entries are marked as AI. | They are saved with source `LLM`, but the interface does not show it. | [dictionaryLookup.ts](../src/lib/llm/dictionaryLookup.ts), [PhraseCard.svelte](../src/components/PhraseCard.svelte) |
 
-## Known defects
+### iPhone app
 
-### Deleting a phrase removes it from every library
+| Intended | Today | Source |
+| --- | --- | --- |
+| Pronunciation practice works in the installed app. | iOS may refuse speech recognition in home-screen apps. The app then says so and suggests the browser. | [recognition-errors.ts](../src/lib/speech/recognition-errors.ts) |
 
-Foreign keys are enforced, so deletions leave no orphans. However, deleting a
-phrase also deletes every user's flashcard for it and leaves longer phrases with
-a missing part. Phrases in use must be retired instead. The app offers no phrase
-deletion yet; `clear dictionary` is affected and requires `--force` when
-flashcards exist.
+### Technical improvements
 
-### Correcting a phrase cannot remove a definition
+None of these blocks the product work.
 
-`PhrasesService.updatePhrase` merges old and new definitions, so a wrong one
-cannot be removed. Nothing calls this method today, but correcting entries
-would. See
-[phrasesConflict.ts](../src/server/api/dictionary/phrases/phrasesConflict.ts).
+- **Pre-releases:** Drizzle is pinned to `1.0.0-rc.6` until 1.0 is final. Elysia 2 is
+  a release candidate; move to it once it is final.
+- **Clearing the dictionary** (`clear dictionary --force`) still deletes every
+  flashcard and all AI, custom and corrected entries. It is meant for a full reset.
+- **Login rate limiting:** Better Auth warns when it cannot determine the client's
+  address, and then counts all users together. Check the Fly logs for this
+  warning; if it appears, configure the header that Fly sends.
+- **Tapping a phrase** was coded to read it aloud, but never did; tapping opens the
+  character card instead. The unused code is removed. Decide if it is wanted.
 
-## Next session
+### Possible optimizations
 
-Status on 2026-12-23: the concepts for audience, reviews, library control and
-shared entries are agreed and recorded in [concepts](concepts.md). The checks and
-API tests needed to implement them safely exist (`bun run verify`), and foreign
-keys are enforced.
+Measured but not built. Take them up only if the problem shows on the iPhone.
 
-### 1. Choose where to continue
+- **Lighter library cards, if scrolling stutters.** Popup contents are built only when
+  open, but every closed popup still creates its Skeleton component and state
+  machine: one popover per character
+  ([TextDisplay.svelte](../src/components/TextDisplay.svelte)), a menu per copy button
+  ([CopyButton.svelte](../src/components/CopyButton.svelte)), up to five due-date
+  popovers ([Flashcard.svelte](../src/components/Flashcard.svelte)), the tag popovers
+  ([TagsPicker.svelte](../src/components/TagsPicker.svelte)) and the reset and remove
+  dialogs ([ConfirmButton.svelte](../src/components/ConfirmButton.svelte)).
+  - *Measured* (December 2026, desktop, `bun run ui library --test-library`):
+    scrolling 30,000px in 600px steps took about 3.7 s, and 2.5 s with all of these
+    replaced by plain buttons. So a third is the most to gain. The share of each
+    kind of popup was not measured; do that first. To repeat: set `scrollTop` of
+    `#virtual-list-viewport` in an `eval=` action, wait two frames per step and add
+    up the time.
+  - *Option A:* create a popup on its first tap. The tapped button is replaced at that
+    moment, which can upset focus and screen readers; menus, popovers and dialogs each
+    need their own handling. Character popovers load their data in `onOpenChange`,
+    which a popup that starts open does not call. Start with these.
+  - *Option B:* one shared popup for the list. Positioning, focus and keyboard
+    handling would be ours to write instead of Skeleton's.
+  - Only build it if it stays easy to maintain; discuss the drawbacks first.
 
-Either plan the data foundation below, or first finish the remaining concept
-topics.
+### Concept topics still to discuss
 
-### 2. Data foundation (proposed first implementation step)
-
-Card removal, entry deletion and corrections all depend on this:
-
-1. Store whether an entry is retired and whether it was corrected. Make search,
-   adding and seeding respect both.
-2. Let `updatePhrase` remove a definition.
-3. Add tests for deleting entries (in use and not in use), flashcards and tags,
-   checking for leftovers each time.
-
-Until step 1 is done, avoid `seed phrases --update`: it overwrites AI entries.
-The proposed step after this is saving review ratings.
-
-### 3. Concept topics still to discuss
-
+- **Well-known words at the end of a session:** one or two that are not due yet, as a
+  safeguard. Doubtful, because a higher retention does this for every word.
+- **Session length:** ten seconds per prompt is a guess; compare it with real use.
 - **Custom entries:** should users be able to write their own entries? The app
   has no screen for this today. If so, who may correct them?
 - **Dictionary quality and seeding:** which sources to use, and how good the

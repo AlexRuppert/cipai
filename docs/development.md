@@ -12,6 +12,8 @@ parent directory before starting the server.
 | `PORT` | Backend port; required, the server exits without it (for example `3000`). Vite proxies `/api` to this port. |
 | `DB` | SQLite file path; defaults to `./db/sqlite/db.sqlite`, relative to the working directory. |
 | `BETTER_AUTH_URL` | Backend's public base URL; configure it for the environment. The auth configuration otherwise uses `https://cipai.fly.dev/` as a trusted-origin fallback. |
+| `DEBUG_TOOLS` | `1` shows the debug menu, which lets users skip time; see [testing spaced repetition](#testing-spaced-repetition). |
+| `TEST_USERNAME`, `TEST_PASSWORD` | Local account for the [test library](#test-library), which may be overwritten at any time. Never set them in production. |
 | `BETTER_AUTH_SECRET` | Better Auth signing secret. Set a strong, persistent secret; do not commit it. |
 
 For local development, copy [.env.example](../.env.example) to `.env`, choose a
@@ -26,17 +28,20 @@ version control.
 1. Create and fill the database with `bun run db:init`. It applies the
    migrations, generates the dictionary files in `dist/seeds` if they are
    missing, and inserts them. It takes about a minute and is safe to run again:
-   it never deletes data and seeds only an empty dictionary.
-2. Create a user with
+   it never deletes data and seeds only an empty dictionary. If `TEST_USERNAME` and
+   `TEST_PASSWORD` are set, it also creates that account and fills it with the
+   [test library](#test-library), unless it has cards or tags already.
+2. Sign in later with the test account, or create another user with
    `bun run cli users add --username <username> --password <password>`.
    The password argument can be exposed in shell history and process listings;
    use a suitable private environment and avoid recording the command.
 3. Start the backend with `bun run dev:server` and leave it running.
 4. In another terminal, start `bun run dev:ui` and open the URL Vite prints.
-   Sign in with the provisioned account.
+   Sign in with the test account or the one you created.
 
 To reset the database, stop the server, move the database file and its `-wal`
-and `-shm` files away, and repeat steps 1 and 2.
+and `-shm` files away, and repeat step 1. To get only the test words and their history
+back, [restore the test library](#test-library) instead.
 
 AI search is optional. Configure a DeepSeek API key in Settings; it is stored
 in browser local storage and sent directly from the browser to DeepSeek. The
@@ -50,12 +55,19 @@ configure the browser.
 | --- | --- |
 | `bun run check:ui` | Svelte checks and the Vite-config TypeScript check, without emitting declarations or installing a development certificate. The app check also covers the CLI and scripts. |
 | `bun run verify` | Run types, lint, formatting, tests and the check that the schema has no missing migration in parallel; prints details only for failures. |
+| `bun run ui` | Try a screen in a real browser with test data; see [browser tests](#browser-tests). |
+| `bun run smoke` | Try the built server, UI and CLI as the Docker image runs them, on an empty temporary database. Build first. |
+| `bun run search:snapshot save`, then `compare` | Show whether a change alters dictionary results or their speed. Reads a copy of the local database. |
+| `bun run api:timing [path]` | Time API requests on the test library, in memory. |
 | `bun run test:server` | Run Bun tests on an in-memory database. |
 | `bun run lint`, `bun run format` | Run oxlint; format with Prettier. |
 | `bun run cli db check` | Report rows whose parent row is missing. Changes nothing. |
 | `bun run build` | Build the Vite UI and Bun server, generate seed files, and build the CLI. |
 | `bun run cli --help` | List administrative commands; subcommands also support `--help`. |
-| `bun run db:init` | Apply migrations and seed an empty dictionary. |
+| `bun run cli flashcards advance` | Let days pass for one user; see [testing spaced repetition](#testing-spaced-repetition). |
+| `bun run cli test-library restore` | Put the test account back to its original state; see [test library](#test-library). |
+| `bun run cli repair pinyin` | Once, for a database seeded before ü was fixed: corrects stored pinyin and keeps flashcards. |
+| `bun run db:init` | Apply migrations, seed an empty dictionary and create the test account. |
 | `bun run migration:generate` | Generate migrations from the Drizzle schema. |
 | `bun run migration:migrate` | Apply generated migrations using drizzle-kit. |
 
@@ -68,6 +80,109 @@ are destructive, so back up the database first: `users remove` also deletes the
 user's flashcards and tags, and `clear dictionary` deletes every phrase together
 with all flashcards of all users. The latter refuses to run without `--force`
 when flashcards exist. See [cli.ts](../cli.ts) for the current options.
+
+## Tests
+
+`bun test` is the base: it takes seconds, uses an in-memory database, and needs no
+`.env`, seeding, browser or running server. Keep it that way. Logic that
+matters should be testable here, outside the component.
+
+`bun run verify` adds the static checks. The type check is the slowest part; it
+keeps a cache in `.svelte-check`, so the first run takes longer. The folder can be
+deleted at any time.
+
+### Testing spaced repetition
+
+Nothing here waits for real time to pass.
+
+- **Automatically:** [fsrs.service.test.ts](../src/server/api/fsrs/fsrs.service.test.ts)
+  passes dates to the scheduling function.
+  [management.test.ts](../src/server/admin/management.test.ts) reviews a card through
+  the API over simulated months, using the command below.
+- **To compare intervals:** `bun run intervals good good again` prints when an answer would
+  come back after each rating, at every retention level, including our overrides of FSRS.
+- **By hand in the app:** with `DEBUG_TOOLS=1`, every signed-in user has a debug menu (the
+  bug icon at the top) with buttons to skip time. Production has this on in
+  [fly.toml](../fly.toml); remove it there and deploy to turn it off.
+- **By hand in the terminal:** the command below works without that setting, and while
+  the server runs. It prints every direction with its state and when it is due;
+  `--days 0` only shows them, and parts of days such as `--days 0.01` are possible.
+
+```sh
+bun run cli flashcards advance --username <username> --days 5
+```
+
+Both move the schedules and review history of that one user into the past, which has the
+same effect as waiting; no other account changes. Moving only the due dates would not
+work: FSRS calculates with the time since the last review. **There is no undo**, so the
+simulated days stay in that user's history. On the deployed server, run
+`bun ./cli flashcards advance ...` in `/app` through `fly ssh console`.
+
+### Test library
+
+The account named by `TEST_USERNAME` has about 150 HSK 1 and HSK 2 words, a few AI
+phrases, tags, and a simulated review history. There are words that were missed again and
+again, are due now or soon, long overdue, well known, locked, half learned or new.
+
+To put everything back after trying something, use either:
+
+- the debug menu (bug icon) in the app, "Restore test library", with `DEBUG_TOOLS=1`;
+- `bun run cli test-library restore`, which also prints which word is in which state.
+
+Restoring **deletes all cards, tags and settings of the test account**, including ones you
+added. Dates are relative to the moment of restoring, so the state is always the same.
+Other accounts and the dictionary stay, and without `TEST_USERNAME` nothing can be
+restored. Words, histories and tags are in
+[test-library-data.ts](../src/seeding/test-library-data.ts) and
+[tags.ts](../src/seeding/tags.ts).
+
+### Browser tests
+
+For a quick look at a change, use `bun run ui`. It needs no build, login, `.env` or
+database and takes about five seconds (the first run is slower): it compiles the
+current code, signs in a user with a few words in an in-memory database, and
+controls an installed Edge or Chrome through Bun's built-in `Bun.WebView`.
+
+```sh
+bun run ui review "click=Show answer" "click=Good" "click=Good#2" shot
+bun run ui library --width 1000
+bun run ui library --test-library   # the 150 words of the test library
+bun run ui --serve   # stay open, for your own browser
+```
+
+It saves screenshots in `node_modules/.cache/ui` and fails on page errors, warnings and
+controls that reach outside the screen. `bun run ui --help` lists all actions. Two reviewed
+words are due and two are new; the test data is in [ui.ts](../scripts/ui.ts).
+
+There are no browser tests that run by themselves. When some are added:
+
+- Run them only on demand, through their own command. Keep them out of
+  `bun test`, `verify` and the CI run on each push. They cost too much time, CPU and
+  agent effort to repeat after small changes.
+- Do not name them `*.test.ts` or `*.spec.ts`: `bun test` would run them.
+- Use them for a few important flows, not for logic a unit test can cover.
+- Use a WebKit engine rather than only Chromium. Desktop WebKit is still not
+  Safari on iOS: it does not cover the home-screen app, speech or the on-screen
+  keyboard.
+
+### Checking on an iPhone
+
+For changes to layout, speech, storage or the PWA setup, open the deployed app
+from the home screen and try the affected flow. The development server is only set
+up for `localhost`, not for access from a phone.
+
+## Upgrading dependencies
+
+1. Run `bun outdated`. It misses pre-releases: check Drizzle and Elysia with
+   `npm view <package> dist-tags`. Move to a pre-release only if the package is
+   already on one.
+2. Read the release notes of each new major version and search the code for what
+   they change.
+3. Run `bun run search:snapshot save` before installing and `compare` afterwards.
+   Changed order counts as a change.
+4. Run `bun run verify`, the three builds and `bun run smoke`.
+5. Bun's version is in the [Dockerfile](../Dockerfile), both workflows and
+   `@types/bun`. A test fails if they differ.
 
 ## Changing the schema
 
@@ -94,6 +209,8 @@ and the server refuses to start on such a database. The FTS setup is separate fr
 the generated migrations.
 
 ## Deployment
+
+First read the [production to-do](production-todo.md) for one-off steps.
 
 Run `bun run build`, then `fly deploy`, from the repository root. `dist` is not in
 version control and the image is made from it, so an outdated build deploys old

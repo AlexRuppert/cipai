@@ -1,13 +1,14 @@
-import { normalizePinyin } from '@/lib/dictionary/pinyin'
+import { normalizePinyin, toSearchPinyin } from '@/lib/dictionary/pinyin'
 import db from '@/server/db/connection'
-import { map, unique } from 'radashi'
+import { map } from 'radashi'
 import type { CharacterComponentDto, CharacterDto } from './characters.schema'
 
 import { normalizeHanzi } from '@/lib/dictionary/dictionary'
 import { characterComponentsTable, charactersTable } from '@/server/db/schema'
 import { conflictUpdateAllColumns } from '@/server/db/updates'
 import { sql } from 'drizzle-orm'
-import { cluster, parallel } from 'radashi'
+import { EmptyFilter } from 'drizzle-orm/relations'
+import { doInChunks, normalizeQueryStringArray } from '../../collection'
 
 export abstract class CharactersService {
   static getKey(char: string, pinyin: string) {
@@ -17,11 +18,10 @@ export abstract class CharactersService {
     characterList: CharacterDto.Input.Post[],
     update = false,
   ) {
-    const chunkedCharacterList = cluster(characterList, 100)
-
-    const chunkedResult = await parallel(
+    const chunkedResult = await doInChunks(
+      characterList,
+      100,
       1,
-      chunkedCharacterList,
       async (chunk) => {
         const characterItems: CharacterDto.Row.Create[] = []
 
@@ -58,9 +58,7 @@ export abstract class CharactersService {
             .onConflictDoNothing()
         }
 
-        // Insert logic for linking characters to components
-
-        return await db.$count(charactersTable)
+        return chunk.length
       },
     )
     return chunkedResult.reduce((acc, count) => acc + count, 0)
@@ -71,14 +69,11 @@ export abstract class CharactersService {
   ) {
     if (componentList.length === 0) return 0
 
-    const chunkedComponentList = cluster(componentList, 100)
-
-    const chunkedResult = await parallel(
+    const chunkedResult = await doInChunks(
+      componentList,
+      100,
       1,
-      chunkedComponentList,
       async (chunk) => {
-        if (chunk.length === 0) return 0
-
         await db
           .insert(characterComponentsTable)
           .values(chunk)
@@ -90,7 +85,7 @@ export abstract class CharactersService {
             ]),
           })
 
-        return await db.$count(characterComponentsTable)
+        return chunk.length
       },
     )
     return chunkedResult.reduce((acc, count) => acc + count, 0)
@@ -98,13 +93,10 @@ export abstract class CharactersService {
   static async getCharacters(
     queryItems: string[],
   ): Promise<CharacterDto.Output.Get[]> {
+    queryItems = normalizeQueryStringArray(queryItems)
+    // without this, a query without any conditions would return every character
     if (queryItems.length === 0) return []
 
-    queryItems = unique(queryItems)
-      .map((item) => item.trim())
-      .filter((item) => item.length > 0)
-
-    let dbResults = []
     function isKey(item: string) {
       return item.includes('-')
     }
@@ -115,26 +107,24 @@ export abstract class CharactersService {
       return !isKey(item) && !isHanzi(item)
     }
 
-    function isTonelessPinyin(item: string) {
-      return isPinyin(item) && !/\d/.test(item)
-    }
     let keys = queryItems.filter(isKey)
     let justHanzi = queryItems.filter(isHanzi)
-    let justPinyin = queryItems.filter(isPinyin)
-    let tonelessPinyin = queryItems.filter(isTonelessPinyin)
+    const readings = queryItems.filter(isPinyin).map(toSearchPinyin)
+    const justPinyin = readings.filter((r) => r.hasTones).map((r) => r.pinyin)
+    const tonelessPinyin = readings
+      .filter((r) => !r.hasTones && r.pinyin)
+      .map((r) => r.pinyin)
 
-    dbResults = await db.query.charactersTable.findMany({
+    const dbResults = await db.query.charactersTable.findMany({
       where: {
         OR: [
-          { key: keys.length > 0 ? { in: keys } : undefined },
-          { char: justHanzi.length > 0 ? { in: justHanzi } : undefined },
-          { pinyin: justPinyin.length > 0 ? { in: justPinyin } : undefined },
-          {
-            OR: tonelessPinyin.map((term) => ({
-              RAW: (table) =>
-                sql`${table.pinyin} LIKE ${term + '%'}  || '_' AND length(${table.pinyin}) = ${term.length + 1}`,
-            })),
-          },
+          { key: keys.length > 0 ? { in: keys } : EmptyFilter },
+          { char: justHanzi.length > 0 ? { in: justHanzi } : EmptyFilter },
+          { pinyin: justPinyin.length > 0 ? { in: justPinyin } : EmptyFilter },
+          ...tonelessPinyin.map((term) => ({
+            RAW: (table: typeof charactersTable) =>
+              sql`${table.pinyin} LIKE ${term + '%'}  || '_' AND length(${table.pinyin}) = ${term.length + 1}`,
+          })),
         ],
       },
       with: {

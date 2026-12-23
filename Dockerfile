@@ -1,5 +1,5 @@
 
-FROM oven/bun as runtime
+FROM oven/bun:1.5.0 AS runtime
 
 WORKDIR /app
 

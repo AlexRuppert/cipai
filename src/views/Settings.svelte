@@ -7,7 +7,18 @@
     persistAppSettings,
   } from '@/stores/app'
   import {
+    RETENTION,
+    RetentionLevels,
+    type RetentionLevel,
+  } from '@/lib/settings/user-settings'
+  import {
+    loadUserSettings,
+    updateUserSettings,
+    userSettings,
+  } from '@/stores/user-settings'
+  import {
     Database,
+    AudioLines,
     Eye,
     EyeOff,
     KeyRound,
@@ -31,9 +42,18 @@
       ...characterDisplayOptions.value,
       [key]: value,
     }
-    console
     await persistAppSettings()
   }
+
+  const RETENTION_LABELS: Record<RetentionLevel, string> = {
+    relaxed: 'Relaxed',
+    normal: 'Normal',
+    thorough: 'Thorough',
+  }
+
+  const SESSION_MINUTES = [3, 5, 10, 15, 30]
+
+  loadUserSettings()
 
   async function saveApiKey() {
     llmApiKey.value = apiKeyInput.trim()
@@ -151,6 +171,69 @@
             }}
           />
         </div>
+      </article>
+
+      <article class="card preset-filled-surface-100-900 rounded-xl p-4">
+        <header class="mb-3 flex items-center gap-2">
+          <AudioLines class="size-5 text-primary-500" />
+          <h3 class="font-medium">Review</h3>
+        </header>
+        <label
+          class="mb-3 grid grid-cols-[1fr_auto] items-center gap-2 rounded-lg border border-surface-300-700 p-3"
+        >
+          <span class="text-sm">How well to remember</span>
+          <select
+            class="select w-auto text-base"
+            value={userSettings.value.retention}
+            onchange={(event) =>
+              updateUserSettings({
+                retention: event.currentTarget.value as RetentionLevel,
+              })}
+          >
+            {#each RetentionLevels as level (level)}
+              <option value={level}>
+                {RETENTION_LABELS[level]} ({Math.round(
+                  RETENTION[level] * 100,
+                )}%)
+              </option>
+            {/each}
+          </select>
+          <span class="col-span-2 text-xs opacity-70">
+            Higher means shorter gaps and more reviews. Applies to each word
+            from its next review.
+          </span>
+        </label>
+        <label
+          class="mb-3 flex items-center justify-between gap-2 rounded-lg border border-surface-300-700 p-3"
+        >
+          <span class="text-sm">Session length</span>
+          <select
+            class="select w-auto text-base"
+            value={userSettings.value.sessionMinutes}
+            onchange={(event) =>
+              updateUserSettings({
+                sessionMinutes: Number(event.currentTarget.value),
+              })}
+          >
+            {#each SESSION_MINUTES as minutes (minutes)}
+              <option value={minutes}>{minutes} minutes</option>
+            {/each}
+          </select>
+        </label>
+        <label
+          class="flex items-center justify-between gap-2 rounded-lg border border-surface-300-700 p-3"
+        >
+          <span class="text-sm">Listen: show pinyin instead of audio</span>
+          <input
+            class="checkbox"
+            type="checkbox"
+            checked={userSettings.value.listenWithPinyin}
+            onchange={(event) =>
+              updateUserSettings({
+                listenWithPinyin: event.currentTarget.checked,
+              })}
+          />
+        </label>
       </article>
 
       <article class="card preset-filled-surface-100-900 rounded-xl p-4">

@@ -1,7 +1,12 @@
+import { join } from 'node:path'
 import '@/server/api/formats'
 import { auth, authMacro } from '@/auth'
+import { compression } from '@/server/api/compression'
 import { dictionaryController } from '@/server/api/dictionary/dictionary.controller'
 import { flashcardsController } from '@/server/api/flashcards/flashcards.controller'
+import { errorHandling } from '@/server/api/errors'
+import { debugController } from '@/server/api/debug/debug.controller'
+import { settingsController } from '@/server/api/settings/settings.controller'
 import { tagsController } from '@/server/api/tags/tags.controller'
 import { staticPlugin } from '@elysia/static'
 import { Elysia } from 'elysia'
@@ -12,16 +17,38 @@ import { elysiaHelmet, permission } from 'elysiajs-helmet'
  * can call `createApp().handle(request)`. Startup work belongs in src/server.ts.
  */
 export function createApp(options: { staticAssets?: string } = {}) {
-  const root = new Elysia()
+  const root = new Elysia().use(errorHandling)
   if (options.staticAssets) {
-    root.use(staticPlugin({ prefix: '/', assets: options.staticAssets }))
+    // Names in /assets contain a hash of the content; other files keep their name
+    // between deployments, so browsers must check them each time.
+    root
+      .use(
+        staticPlugin({
+          prefix: '/assets',
+          assets: join(options.staticAssets, 'assets'),
+          directive: 'immutable',
+          maxAge: 365 * 24 * 60 * 60,
+        }),
+      )
+      .use(
+        staticPlugin({
+          prefix: '/',
+          assets: options.staticAssets,
+          ignorePatterns: [/\.(DS_Store|git|env)/, /^[\\/]assets[\\/]/],
+          directive: 'no-cache',
+          maxAge: null,
+        }),
+      )
   }
 
   const api = new Elysia({ prefix: '/api' })
+    .use(compression)
     .use(authMacro)
     .use(dictionaryController)
     .use(flashcardsController)
     .use(tagsController)
+    .use(settingsController)
+    .use(debugController)
 
   return root
     .post('/api/auth/sign-up/email', ({ status }) => status(501)) //disallow sign up for now by overriding the default sign up route

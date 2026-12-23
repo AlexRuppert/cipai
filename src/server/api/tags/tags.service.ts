@@ -1,6 +1,6 @@
 import { and, eq, inArray } from 'drizzle-orm/sqlite-core/expressions'
 
-import db from '../../db/connection'
+import db, { type DbExecutor } from '../../db/connection'
 import { flashcardsToTagsTable, tagsTable } from '../../db/schema'
 import { stripToSchema } from '../response'
 import { TagDto } from './tags.schema'
@@ -101,40 +101,18 @@ export abstract class TagsService {
       .where(and(eq(tagsTable.id, id), eq(tagsTable.userId, userId)))
   }
 
-  private static async attachTagsById(
+  /** Tags must belong to the user already. Synchronous, for use in transactions. */
+  static linkTags(
     flashcardId: number,
-    tagIds: number[] = [],
+    tagIds: number[],
+    executor: DbExecutor = db,
   ) {
     if (!tagIds.length) return
-    await db
+    executor
       .insert(flashcardsToTagsTable)
-      .values(
-        tagIds.map((tagId) => ({
-          flashcardId,
-          tagId,
-        })),
-      )
+      .values(tagIds.map((tagId) => ({ flashcardId, tagId })))
       .onConflictDoNothing()
-  }
-  static async attachTags(
-    flashcardId: number,
-    tagNames: string[] = [],
-    userId: string,
-  ) {
-    if (!tagNames.length) return
-
-    const existingTags = await db.query.tagsTable.findMany({
-      where: {
-        userId,
-        name: {
-          in: unique(tagNames),
-        },
-      },
-    })
-
-    if (!existingTags.length) return
-
-    await this.attachTagsById(flashcardId, mapProp(existingTags, 'id'))
+      .run()
   }
 
   static async attachTagsByIds(
@@ -150,7 +128,7 @@ export abstract class TagsService {
 
     if (!existingTags.length) return
 
-    await this.attachTagsById(flashcardId, mapProp(existingTags, 'id'))
+    TagsService.linkTags(flashcardId, mapProp(existingTags, 'id'))
   }
 
   static async detachTagsByIds(

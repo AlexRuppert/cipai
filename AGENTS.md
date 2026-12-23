@@ -1,7 +1,8 @@
 # Agent guidance
 
 Chinese dictionary and flashcard app: Svelte 5 SPA (Vite, not SvelteKit), Elysia
-on Bun, Drizzle with SQLite. The code is authoritative when it and the
+on Bun, Drizzle with SQLite. Used mostly as an installed web app (PWA) on iPhones,
+so Safari on iOS is the browser that must work. The code is authoritative when it and the
 documentation differ.
 
 ## Check your work
@@ -21,7 +22,17 @@ change. Tests use an in-memory database and never touch real data.
   helpers in [src/test/api.ts](src/test/api.ts). Test access by a second user.
 - Browser API clients: see [client.test.ts](src/lib/api/client.test.ts), which
   runs them against the real server app.
-- Nothing tests rendered UI. Say so when a change affects it.
+- Test logic without a browser: move it out of the component into `src/lib` and use
+  `bun test`. Keep these tests fast, with no setup, network or running server.
+- After changing a screen, run it once with `bun run ui <route> [actions]` (about five
+  seconds, no setup). Check its output and, if needed, the HTML with `eval=`. Do not open
+  the screenshots: they cost too many tokens, and the user does the visual checks; see
+  [browser tests](docs/development.md#browser-tests). Add automatic browser tests only
+  when the user asks, never to `verify`.
+- After changing search or its database queries, compare results with
+  `bun run search:snapshot`. Do not write throwaway scripts against the database in
+  `.env`: it holds real data.
+- The user checks the iPhone without being reminded, so do not ask for it.
 
 ## Read only what the task needs
 
@@ -29,11 +40,13 @@ change. Tests use an in-memory database and never touch real data.
 | --- | --- |
 | Find code | [Architecture](docs/architecture.md), "Where to start" |
 | Change product behavior | [Concepts](docs/concepts.md) (intent and decisions), [business logic](docs/business-logic.md) (today), [roadmap](docs/roadmap.md) (the difference) |
-| Resume earlier work | [Roadmap](docs/roadmap.md), "Next session"; keep it current |
+| Resume earlier work | [Roadmap](docs/roadmap.md), "Milestone 1"; keep it current |
 | Change API, database, search, seeds, AI or speech | The matching section of the [technical guide](docs/technical-guide.md) |
 | Edit a `.svelte` file | [Svelte instructions](.github/instructions/svelte-components.instructions.md) |
+| Change CSS, browser APIs, speech, storage or PWA setup | [Safari on iOS](docs/technical-guide.md#safari-on-ios) |
 | Use a Skeleton component | Its page in the [Skeleton index](.github/skeleton/README.md), never the whole folder |
 | Setup, CLI, deployment | [Development](docs/development.md) |
+| Upgrade dependencies | [Upgrading dependencies](docs/development.md#upgrading-dependencies) |
 
 ## Rules the checks cannot enforce
 
@@ -45,6 +58,11 @@ change. Tests use an in-memory database and never touch real data.
   on user-owned data to that user.
 - Never run destructive commands against a real database.
 - Prefer the platform, Svelte or an existing dependency over a new one.
+- When a change needs a manual step in production, add it to the
+  [production to-do](docs/production-todo.md).
 - When a change closes a gap, update business logic and remove the gap from the
-  roadmap in the same change. Add newly found gaps to the roadmap. Keep the other
-  documents and the [README](README.md) current when they are affected.
+  roadmap in the same change. Until milestone 1 is reached,
+  add only gaps that block it to the roadmap. Keep the other documents and the [README](README.md) current when they are affected.
+- After a long or complex task, follow the
+  [retrospective skill](.claude/skills/retrospective/SKILL.md) before the final answer.
+- The user commits. Do not commit, offer to, or mention commit status.

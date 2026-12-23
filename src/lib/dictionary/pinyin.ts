@@ -62,11 +62,48 @@ export function isNonPinyin(text: string): boolean {
   return isNonPinyinWord(text)
 }
 
+// CC-CEDICT writes ü as "u:", which the conversion would read as u with a neutral tone
+const writeUmlautAsV = (pinyin: string) => pinyin.replaceAll(/u:/gi, 'v')
+
+/** One or more syllables as written without tones; loose, to tell pinyin from English. */
+const SYLLABLES =
+  /^(?:(?:zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])?(?:iang|iong|uang|ang|eng|ing|ong|uai|uan|ian|iao|ai|ei|ao|ou|an|en|in|un|vn|ia|ie|iu|ua|uo|ui|ve|ue|er|a|o|e|i|u|v)r?)+$/
+
+/** Whether spaces in a query only separate syllables, unlike in "a b" or "to eat". */
+const isSpacedPinyin = (query: string) =>
+  query
+    .trim()
+    .split(/\s+/)
+    .every((part) => SYLLABLES.test(removePinyinToneMarks(part) ?? ''))
+
+/** The two dots of ü are not a tone mark. */
+export const hasToneMarks = (text: string) =>
+  /\u0300|\u0301|\u0304|\u030c/.test(text.normalize('NFD'))
+
+/**
+ * A search query in the form pinyin is stored in, so every spelling of a syllable finds
+ * the same. Without tones, it matches `pinyinTextNoTones`. Empty if the query has
+ * spaces and cannot be pinyin, so that English words are not joined.
+ */
+export function toSearchPinyin(query: string) {
+  // a number after a letter, unlike in "1912", or a tone mark
+  const hasTones = /[a-zü:][1-5]/i.test(query) || hasToneMarks(query)
+  const isJoinable = !/\s/.test(query.trim()) || isSpacedPinyin(query)
+  const pinyin = !isJoinable
+    ? ''
+    : hasTones
+      ? normalizePinyin(query)
+      : (removePinyinToneMarks(query) ?? '')
+  return { pinyin, hasTones }
+}
+
 export function normalizePinyin(pinyin: string | undefined): string {
-  pinyin = convertPinyinToToneNumbers(pinyin ?? 'xx') ?? 'xx'
+  // some keyboards and texts send a tone mark as a character of its own
+  const withV = writeUmlautAsV((pinyin ?? 'xx').normalize('NFC'))
+  pinyin = convertPinyinToToneNumbers(withV) ?? 'xx'
   return pinyin
     .toLowerCase()
-    .replaceAll(/(u:)|(ü)/g, 'v')
+    .replaceAll(/ü/g, 'v')
     .replaceAll(/([a-züv])[\s.!?]/g, '$15')
     .replaceAll(/([a-züv])$/g, '$15')
     .replaceAll(/[^a-z0-9v1-5]/g, '')

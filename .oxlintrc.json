@@ -26,6 +26,14 @@
         ]
       }
     ],
+    "no-restricted-properties": [
+      "error",
+      {
+        "object": "t",
+        "property": "UnionEnum",
+        "message": "It invents a value when one is missing. Use oneOf from src/server/api/schema.ts."
+      }
+    ],
     "import/namespace": "off",
     "no-useless-escape": "off",
     "unicorn/no-new-array": "off"

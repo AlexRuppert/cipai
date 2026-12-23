@@ -4,13 +4,14 @@ export const idColumn = t.Object({
   id: t.Number(),
 })
 
-const DEFAULT_PAGE = 1
-const DEFAULT_LIMIT = 1000
-const MAX_LIMIT = 1000
-
-export const paginationQuery = t.Object({
-  page: t.Optional(t.Numeric({ minimum: 1, default: DEFAULT_PAGE })),
-  limit: t.Optional(
-    t.Numeric({ minimum: 1, maximum: MAX_LIMIT, default: DEFAULT_LIMIT }),
-  ),
-})
+/**
+ * One of the given texts. `t.UnionEnum` alone fills in the first one when a request
+ * omits the value, so a missing choice would be saved as if the user had made it.
+ */
+export const oneOf = <
+  const T extends [string, ...string[]] | readonly [string, ...string[]],
+>(
+  values: T,
+) =>
+  // oxlint-disable-next-line no-restricted-properties
+  t.UnionEnum(values, { default: undefined })

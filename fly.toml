@@ -7,6 +7,11 @@ app = 'cipai'
 primary_region = 'ams'
 
 [build]
+
+[env]
+  # Lets every user skip time on their own cards; see docs/development.md. Remove to turn it off.
+  DEBUG_TOOLS = '1'
+
 [[mounts]]
   source = 'cipai_db'
   destination = '/app/db'

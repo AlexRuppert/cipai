@@ -1,29 +1,67 @@
 <script lang="ts">
+  import { convertPinyinToToneMarks } from '@/lib/dictionary/pinyin'
+  import type { ReviewItem } from '@/lib/flashcard/review'
+  import { hasChineseVoice, readAloud } from '@/lib/speech/tts'
   import type { CustomElement } from '@/lib/svelte.svelte'
-  import type { ReviewItem } from '@/stores/review'
+  import { userSettings } from '@/stores/user-settings'
+  import { AudioLines } from '@lucide/svelte'
+  import type { Snippet } from 'svelte'
   import Card from './Card.svelte'
-  import TextDisplay from './TextDisplay.svelte'
-  import { Eye, RotateCcw, Check, Sparkle } from '@lucide/svelte'
   import { definitionsElement } from './InfoCard.svelte'
-  import { SegmentedControl } from '@skeletonlabs/skeleton-svelte'
-  import { type FsrsRating } from '@/server/db/schema'
   import ReadButton from './ReadButton.svelte'
+  import TextDisplay from './TextDisplay.svelte'
 
   interface Props extends CustomElement {
     item: ReviewItem
+    /** Shown at the bottom of the card. */
+    footer?: Snippet
     isRevealed?: boolean
   }
 
-  let { item, isRevealed = false, class: className, ...rest }: Props = $props()
+  let {
+    item,
+    isRevealed = false,
+    footer,
+    class: className,
+    ...rest
+  }: Props = $props()
 
   let phrase = $derived(item.flashcard.phrase)
-
-  let currentRating = $state<FsrsRating | null>(null)
-
-  function handleRatingChange(value: string) {
-    currentRating = value as FsrsRating
-  }
+  let hasVoice = $state<boolean>(true)
+  hasChineseVoice().then((result) => (hasVoice = result))
 </script>
+
+{#snippet hanzi()}
+  <TextDisplay
+    class={[
+      'text-4xl cursor-pointer grow',
+      phrase.charText.length <= 5 && 'flex place-content-center',
+    ]}
+    charText={phrase.charText}
+    pinyinText={phrase.pinyinText}
+    characterViewOptions={{
+      showColor: isRevealed,
+      showPinyin: isRevealed,
+    }}
+  />
+{/snippet}
+
+{#snippet pinyin()}
+  <p class="text-3xl text-center font-light">
+    {convertPinyinToToneMarks(phrase.pinyinText)}
+  </p>
+{/snippet}
+
+{#snippet audio()}
+  <button
+    type="button"
+    class="btn preset-tonal-secondary rounded-full size-24 mx-auto flex"
+    aria-label="Play audio"
+    onclick={() => readAloud(phrase.charText, phrase.pinyinText)}
+  >
+    <AudioLines class="size-12" />
+  </button>
+{/snippet}
 
 <Card
   class={[
@@ -31,23 +69,22 @@
     className,
   ]}
   border
+  {...rest}
 >
   <div class="p-4 relative">
-    <TextDisplay
-      class={[
-        `text-4xl cursor-pointer grow`,
-        phrase.charText.length <= 5 && `flex place-content-center`,
-      ]}
-      charText={phrase.charText}
-      pinyinText={phrase.pinyinText}
-      characterViewOptions={{
-        showColor: isRevealed,
-        showPinyin: isRevealed,
-      }}
-      onclick={() => {
-        //readAloud(phrase.charText, phrase.pinyinText)
-      }}
-    />
+    {#if item.skill === 'Speak'}
+      {@render definitionsElement(
+        phrase.definitions,
+        'py-2! text-xl leading-6',
+      )}
+    {:else if item.skill === 'Read' || isRevealed}
+      {@render hanzi()}
+    {:else if userSettings.value.listenWithPinyin || !hasVoice}
+      {@render pinyin()}
+    {:else}
+      {@render audio()}
+    {/if}
+
     {#if isRevealed}
       <ReadButton
         class="absolute right-0 top-0 size-10 text-secondary-200"
@@ -56,14 +93,14 @@
       />
 
       <hr class="hr py-2 mt-4 -mx-4 w-[calc(100%+2rem)]" />
-      {@render definitionsElement(phrase.definitions, 'py-2!')}
+      {#if item.skill === 'Speak'}
+        {@render hanzi()}
+      {:else}
+        {@render definitionsElement(phrase.definitions, 'py-2!')}
+      {/if}
     {/if}
   </div>
+  <div class="flex justify-center pb-2 empty:hidden">
+    {@render footer?.()}
+  </div>
 </Card>
-<div
-  class={[
-    'card preset-filled-surface-50-950 rounded-lg p-6 flex flex-col gap-2 min-h-64 place-items-center place-content-center',
-    className,
-  ]}
-  {...rest}
-></div>

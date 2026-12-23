@@ -1,0 +1,27 @@
+/**
+ * How likely a word should still be known when it comes up again. Small differences
+ * matter: Good three times in a row waits 5, 26 and 92 days at 90%, and 2, 9 and 28 at 93%.
+ */
+export const RETENTION = { relaxed: 0.9, normal: 0.93, thorough: 0.95 } as const
+export type RetentionLevel = keyof typeof RETENTION
+export const RetentionLevels = ['relaxed', 'normal', 'thorough'] as const
+
+/**
+ * Settings that belong to the account and apply on every device. To add one, extend this
+ * type, its default and `UserSettingsDto`; the database needs no migration.
+ * Settings of a single device, such as the AI key, are in `src/stores/app.ts`.
+ */
+export interface UserSettings {
+  /** How safely words should be remembered; see `RETENTION`. */
+  retention: RetentionLevel
+  /** How long a review session should take. */
+  sessionMinutes: number
+  /** Listen reviews show pinyin instead of playing audio. */
+  listenWithPinyin: boolean
+}
+
+export const DEFAULT_USER_SETTINGS: Readonly<UserSettings> = {
+  retention: 'normal',
+  sessionMinutes: 5,
+  listenWithPinyin: false,
+}

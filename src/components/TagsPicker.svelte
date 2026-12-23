@@ -5,6 +5,7 @@
   import { Popover, Portal } from '@skeletonlabs/skeleton-svelte'
   import ColorPickerBlossom from './ColorPickerBlossom.svelte'
   import { TagsApi } from '@/lib/api/tags'
+  import { countVisibleTags } from '@/lib/tags/visible-tags'
 
   type Tag = Pick<TagDto.Output.Get, 'id' | 'name' | 'color' | 'emoji'>
   export type TagCreateInput = Pick<Tag, 'name' | 'color' | 'emoji'>
@@ -69,7 +70,9 @@
 
   async function searchTags(query: string) {
     const results = await TagsApi.list(query)
-    if (trimmedSearchQuery === query) searchResults = results
+    if (trimmedSearchQuery !== query) return
+    searchResults = results
+    isSearching = false
   }
 
   async function assignTag(tag: Tag) {
@@ -134,53 +137,29 @@
     }
   }
 
-  $effect(() => {
-    searchOnChange(trimmedSearchQuery)
-  })
-
-  async function searchOnChange(query: string) {
+  function scheduleSearch(query: string) {
     if (!editable || !isPickerOpen) return
 
     isSearching = true
-    await searchTags(query)
-    isSearching = false
+    // wait for a pause in typing, but show all tags at once
+    const timer = setTimeout(() => void searchTags(query), query ? 250 : 0)
+    return () => clearTimeout(timer)
   }
+
+  $effect(() => scheduleSearch(trimmedSearchQuery))
 
   function recalculateVisibleTags() {
     if (!containerElement || !overflowMeasureElement) return
 
-    const availableWidth = containerElement.clientWidth
-    const overflowWidth = overflowMeasureElement.offsetWidth
-    const gap = 6
-    const createControlWidth = editable ? 32 : 0
-    const widthFor = (tagCount: number, includeOverflow: boolean) => {
-      const tagWidth = chipElements
-        .slice(0, tagCount)
-        .reduce((width, chip) => width + (chip?.offsetWidth ?? 0), 0)
-      const controlCount = Number(editable) + Number(includeOverflow)
-      const elementCount = tagCount + controlCount
-
-      return (
-        tagWidth +
-        createControlWidth +
-        (includeOverflow ? overflowWidth : 0) +
-        Math.max(0, elementCount - 1) * gap
-      )
-    }
-
-    if (widthFor(displayedTags.length, false) <= availableWidth) {
-      visibleTagCount = displayedTags.length
-      return
-    }
-
-    for (let index = 0; index < displayedTags.length; index += 1) {
-      if (widthFor(index + 1, true) > availableWidth) {
-        visibleTagCount = index
-        return
-      }
-    }
-
-    visibleTagCount = displayedTags.length
+    visibleTagCount = countVisibleTags({
+      chipWidths: displayedTags.map(
+        (_, index) => chipElements[index]?.offsetWidth ?? 0,
+      ),
+      availableWidth: containerElement.clientWidth,
+      overflowWidth: overflowMeasureElement.offsetWidth,
+      controlWidth: editable ? 32 : 0,
+      gap: 6,
+    })
   }
 
   $effect(() => {
@@ -204,10 +183,9 @@
     class={[
       'chip preset-tonal shrink-0 max-w-full gap-1.5 ring-1 ring-inset p-1',
       className,
+      hidden && 'invisible absolute',
     ]}
     style={`--tw-ring-color: ${tag.color ?? '#64748b'}`}
-    class:invisible={hidden}
-    class:absolute={hidden}
     aria-hidden={hidden}
   >
     <span class="truncate leading-5 pr-1">
@@ -229,8 +207,7 @@
     {#each displayedTags as tag, index (tag.id)}
       <span
         bind:this={chipElements[index]}
-        class:invisible={index >= visibleTagCount}
-        class:absolute={index >= visibleTagCount}
+        class={[index >= visibleTagCount && 'invisible absolute']}
         aria-hidden={index >= visibleTagCount}
       >
         {@render tagChip(tag)}
@@ -245,19 +222,25 @@
         >
           +{hiddenTagCount}
         </Popover.Trigger>
-        <Portal>
-          <Popover.Positioner>
-            <Popover.Content
-              class="z-50 max-h-64 w-[min(20rem,calc(100vw-2rem))] overflow-y-auto rounded-md border border-surface-300-700 bg-surface-50-950 p-2 shadow-lg"
-            >
-              <div class="flex flex-wrap gap-1.5">
-                {#each displayedTags as tag (tag.id)}
-                  {@render tagChip(tag)}
-                {/each}
-              </div>
-            </Popover.Content>
-          </Popover.Positioner>
-        </Portal>
+        <Popover.Context>
+          {#snippet children(api)}
+            {#if api().open}
+              <Portal>
+                <Popover.Positioner>
+                  <Popover.Content
+                    class="z-50 max-h-64 w-[min(20rem,calc(100vw-2rem))] overflow-y-auto rounded-md border border-surface-300-700 bg-surface-50-950 p-2 shadow-lg"
+                  >
+                    <div class="flex flex-wrap gap-1.5">
+                      {#each displayedTags as tag (tag.id)}
+                        {@render tagChip(tag)}
+                      {/each}
+                    </div>
+                  </Popover.Content>
+                </Popover.Positioner>
+              </Portal>
+            {/if}
+          {/snippet}
+        </Popover.Context>
       </Popover>
     {/if}
     {#if editable}
@@ -272,127 +255,135 @@
         >
           <Pencil class="size-4" />
         </Popover.Trigger>
-        <Portal>
-          <Popover.Positioner>
-            <Popover.Content
-              class="z-50 w-[min(20rem,calc(100vw-2rem))] rounded-md border border-surface-300-700 bg-surface-50-950 p-3 shadow-lg"
-            >
-              <form
-                class="grid gap-2"
-                onsubmit={(event) => {
-                  event.preventDefault()
-                  void createTag()
-                }}
-              >
-                {#if displayedTags.length}
-                  <div class="max-h-36 overflow-y-auto">
-                    <p class="px-2 py-1 text-xs font-medium opacity-60">
-                      Assigned tags
-                    </p>
-                    {#each displayedTags as tag (tag.id)}
-                      <div class="flex items-center gap-2 px-2 py-1.5">
-                        <span
-                          class="size-3 mt-1 shrink-0 rounded-full"
-                          style={`background-color: ${tag.color ?? '#64748b'}`}
-                          aria-hidden="true"
-                        ></span>
-                        <span class="min-w-0 flex-1 truncate">
-                          {tag.emoji ? `${tag.emoji} ` : ''}{tag.name}
-                        </span>
-                        <button
-                          class="btn-icon preset-tonal-error size-7 shrink-0"
-                          type="button"
-                          onclick={() => void removeTag(tag)}
-                          disabled={isSaving}
-                          aria-label={`Remove ${tag.name}`}
-                          title={`Remove ${tag.name}`}
-                        >
-                          <Trash2 class="size-3.5" />
-                        </button>
-                      </div>
-                    {/each}
-                  </div>
-                  <hr class="hr py-1" />
-                {/if}
-                <div class="flex min-w-0 items-center gap-2">
-                  <Search class="size-4 shrink-0 opacity-60" />
-                  <input
-                    class="input h-8 min-w-0 flex-1"
-                    bind:value={searchQuery}
-                    placeholder="Search or create a tag"
-                    aria-label="Search tags"
-                  />
-                </div>
-                <div>
-                  {#if !trimmedSearchQuery}
-                    <p class="px-2 py-1 text-xs font-medium opacity-60">
-                      All tags
-                    </p>
-                  {/if}
-                  {#if isSearching}
-                    <p class="px-2 py-1.5 text-sm opacity-60">
-                      {trimmedSearchQuery
-                        ? 'Searching tags...'
-                        : 'Loading tags...'}
-                    </p>
-                  {:else if !assignableSearchResults.length}
-                    <p class="px-2 py-1.5 text-sm opacity-60">
-                      {trimmedSearchQuery
-                        ? 'No tags found'
-                        : 'No tags available'}
-                    </p>
-                  {:else}
-                    <div class="max-h-40 overflow-y-auto">
-                      {#each assignableSearchResults as tag (tag.id)}
-                        <button
-                          class="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left hover:preset-tonal"
-                          type="button"
-                          onclick={() => void assignTag(tag)}
-                          disabled={isSaving}
-                        >
-                          <span
-                            class="size-3 shrink-0 rounded-full border border-surface-300-700"
-                            style={`background-color: ${tag.color ?? '#64748b'}`}
-                          ></span>
-                          <span class="truncate">
-                            {tag.emoji ? `${tag.emoji} ` : ''}{tag.name}
-                          </span>
-                        </button>
-                      {/each}
-                    </div>
-                  {/if}
-                  {#if trimmedSearchQuery && !exactMatch}
-                    <div
-                      class="mt-2 grid gap-2 border-t border-surface-300-700 pt-2"
+        <Popover.Context>
+          {#snippet children(api)}
+            {#if api().open}
+              <Portal>
+                <Popover.Positioner>
+                  <Popover.Content
+                    class="z-50 w-[min(20rem,calc(100vw-2rem))] rounded-md border border-surface-300-700 bg-surface-50-950 p-3 shadow-lg"
+                  >
+                    <form
+                      class="grid gap-2"
+                      onsubmit={(event) => {
+                        event.preventDefault()
+                        void createTag()
+                      }}
                     >
-                      <div class="flex items-center gap-2">
-                        <ColorPickerBlossom
-                          bind:value={createColor}
-                          class=""
-                          coreSize={32}
-                        />
+                      {#if displayedTags.length}
+                        <div class="max-h-36 overflow-y-auto">
+                          <p class="px-2 py-1 text-xs font-medium opacity-60">
+                            Assigned tags
+                          </p>
+                          {#each displayedTags as tag (tag.id)}
+                            <div class="flex items-center gap-2 px-2 py-1.5">
+                              <span
+                                class="size-3 mt-1 shrink-0 rounded-full"
+                                style={`background-color: ${tag.color ?? '#64748b'}`}
+                                aria-hidden="true"
+                              ></span>
+                              <span class="min-w-0 flex-1 truncate">
+                                {tag.emoji ? `${tag.emoji} ` : ''}{tag.name}
+                              </span>
+                              <button
+                                class="btn-icon preset-tonal-error size-7 shrink-0"
+                                type="button"
+                                onclick={() => void removeTag(tag)}
+                                disabled={isSaving}
+                                aria-label={`Remove ${tag.name}`}
+                                title={`Remove ${tag.name}`}
+                              >
+                                <Trash2 class="size-3.5" />
+                              </button>
+                            </div>
+                          {/each}
+                        </div>
+                        <hr class="hr py-1" />
+                      {/if}
+                      <div class="flex min-w-0 items-center gap-2">
+                        <Search class="size-4 shrink-0 opacity-60" />
                         <input
-                          class="input h-8 w-20"
-                          bind:value={createEmoji}
-                          placeholder="Emoji"
-                          maxlength="8"
-                          aria-label="Emoji"
+                          class="input h-8 min-w-0 flex-1"
+                          bind:value={searchQuery}
+                          placeholder="Search or create a tag"
+                          aria-label="Search tags"
                         />
-                        <button
-                          class="btn preset-outlined-success-500 min-w-0 flex-1"
-                          type="submit"
-                          disabled={isSearching || isSaving || !onCreateTags}
-                        >
-                          <Check class="size-4" /> Create “{trimmedSearchQuery}”
-                        </button>
                       </div>
-                    </div>
-                  {/if}
-                </div>
-              </form>
-            </Popover.Content>
-          </Popover.Positioner>
-        </Portal>
+                      <div>
+                        {#if !trimmedSearchQuery}
+                          <p class="px-2 py-1 text-xs font-medium opacity-60">
+                            All tags
+                          </p>
+                        {/if}
+                        {#if isSearching}
+                          <p class="px-2 py-1.5 text-sm opacity-60">
+                            {trimmedSearchQuery
+                              ? 'Searching tags...'
+                              : 'Loading tags...'}
+                          </p>
+                        {:else if !assignableSearchResults.length}
+                          <p class="px-2 py-1.5 text-sm opacity-60">
+                            {trimmedSearchQuery
+                              ? 'No tags found'
+                              : 'No tags available'}
+                          </p>
+                        {:else}
+                          <div class="max-h-40 overflow-y-auto">
+                            {#each assignableSearchResults as tag (tag.id)}
+                              <button
+                                class="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left hover:preset-tonal"
+                                type="button"
+                                onclick={() => void assignTag(tag)}
+                                disabled={isSaving}
+                              >
+                                <span
+                                  class="size-3 shrink-0 rounded-full border border-surface-300-700"
+                                  style={`background-color: ${tag.color ?? '#64748b'}`}
+                                ></span>
+                                <span class="truncate">
+                                  {tag.emoji ? `${tag.emoji} ` : ''}{tag.name}
+                                </span>
+                              </button>
+                            {/each}
+                          </div>
+                        {/if}
+                        {#if trimmedSearchQuery && !exactMatch}
+                          <div
+                            class="mt-2 grid gap-2 border-t border-surface-300-700 pt-2"
+                          >
+                            <div class="flex items-center gap-2">
+                              <ColorPickerBlossom
+                                bind:value={createColor}
+                                class=""
+                                coreSize={32}
+                              />
+                              <input
+                                class="input h-8 w-20"
+                                bind:value={createEmoji}
+                                placeholder="Emoji"
+                                maxlength="8"
+                                aria-label="Emoji"
+                              />
+                              <button
+                                class="btn preset-outlined-success-500 min-w-0 flex-1"
+                                type="submit"
+                                disabled={isSearching ||
+                                  isSaving ||
+                                  !onCreateTags}
+                              >
+                                <Check class="size-4" /> Create “{trimmedSearchQuery}”
+                              </button>
+                            </div>
+                          </div>
+                        {/if}
+                      </div>
+                    </form>
+                  </Popover.Content>
+                </Popover.Positioner>
+              </Portal>
+            {/if}
+          {/snippet}
+        </Popover.Context>
       </Popover>
     {/if}
   </div>

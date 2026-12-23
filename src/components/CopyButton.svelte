@@ -71,18 +71,24 @@
 </script>
 
 <Menu onSelect={({ value }) => handleSelect(value)}>
-  <Menu.Trigger class={['btn p-2', className]}>
+  <Menu.Trigger class={['btn p-2', className]} {...rest}>
     <Copy class="size-4" />
   </Menu.Trigger>
-  <Portal>
-    <Menu.Positioner>
-      <Menu.Content>
-        {#each menuOptions as option}
-          <Menu.Item value={option.value}>
-            <Menu.ItemText>{option.label}</Menu.ItemText>
-          </Menu.Item>
-        {/each}
-      </Menu.Content>
-    </Menu.Positioner>
-  </Portal>
+  <Menu.Context>
+    {#snippet children(api)}
+      {#if api().open}
+        <Portal>
+          <Menu.Positioner>
+            <Menu.Content>
+              {#each menuOptions as option}
+                <Menu.Item value={option.value}>
+                  <Menu.ItemText>{option.label}</Menu.ItemText>
+                </Menu.Item>
+              {/each}
+            </Menu.Content>
+          </Menu.Positioner>
+        </Portal>
+      {/if}
+    {/snippet}
+  </Menu.Context>
 </Menu>

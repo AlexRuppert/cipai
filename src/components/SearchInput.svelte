@@ -17,7 +17,13 @@
   }: Props = $props()
 </script>
 
-<div class={['grid grid-cols-[1fr_auto] items-center gap-2 w-full', className]}>
+<div
+  class={[
+    'grid grid-cols-[1fr_auto] items-center gap-2 w-full max-w-sm md:max-w-xl mx-auto',
+    className,
+  ]}
+  {...rest}
+>
   <div class="relative w-full grow">
     <Search
       class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 opacity-60"
@@ -51,6 +57,3 @@
     <Search></Search>
   </button>
 </div>
-
-<style>
-</style>

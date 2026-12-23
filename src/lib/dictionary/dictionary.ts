@@ -31,27 +31,4 @@ export class MeasureWordParser {
     if (!matches) return []
     return matches.map((m) => m.replace(/\|/, '').replace(/\[$/, ''))
   }
-
-  static extractFirstSimplified(str: string): string | null {
-    const results = this.extractSimplified(str)
-    return results.length > 0 ? results[0] : null
-  }
-
-  static extractAllWithPinyin(
-    str: string,
-  ): Array<{ simplified: string; traditional: string; pinyin: string }> {
-    // More complex: extracts both traditional and simplified
-    const results = []
-    const pattern = /([^\|,]*?)\|([^\[\]]*?)\[([^\]]*)\]/g
-    let match
-
-    while ((match = pattern.exec(str)) !== null) {
-      results.push({
-        traditional: match[1].trim(),
-        simplified: match[2],
-        pinyin: match[3],
-      })
-    }
-    return results
-  }
 }

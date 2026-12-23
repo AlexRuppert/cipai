@@ -16,8 +16,6 @@
   }
   let { character, class: className, ...rest }: Props = $props()
 
-  type CharacterComponent = CharacterDto.Output.DecompositionNode
-
   type CharacterComponentNode = {
     char: string
     pinyin: string
@@ -34,13 +32,12 @@
         })
       : undefined,
   )
-  //console.log(await componentTree)
 </script>
 
 {#snippet treeItem(node: CharacterComponentNode, indexPath: number[])}
-  {@const definition = node.definition.includes('radical')
-    ? 'radical'
-    : node.definition}
+  {const definition = $derived(
+    node.definition.includes('radical') ? 'radical' : node.definition,
+  )}
   <CharacterDisplay
     char={node.char}
     pinyin={node.pinyin}
@@ -136,6 +133,3 @@
   </div>
   {@render wordFooterElement(character)}
 </div>
-
-<style>
-</style>

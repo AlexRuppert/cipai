@@ -1,4 +1,5 @@
-import { createUser, type TestUser } from '@/test/api'
+import { findOrphans } from '@/server/db/orphans'
+import { createUser, phraseInput, type TestUser } from '@/test/api'
 import { beforeAll, expect, test } from 'bun:test'
 import type { TagDto } from './tags.schema'
 
@@ -42,4 +43,43 @@ test('names are unique per user', async () => {
   expect((await bob.request('POST', '/tags', { name: 'food' })).status).toBe(
     200,
   )
+})
+
+test('deleting a tag keeps the cards that had it', async () => {
+  const { body: phrases } = await alice.request<{ id: number }[]>(
+    'POST',
+    '/dictionary/phrases',
+    { phrases: [phraseInput('茶', 'cha2', 'tea')] },
+  )
+  const { body: tag } = await alice.request<Tag>('POST', '/tags', {
+    name: 'gone',
+  })
+  const { body: card } = await alice.request<{ id: number; tags: Tag[] }>(
+    'POST',
+    '/flashcards',
+    { phraseId: phrases[0].id, tagNames: ['gone'] },
+  )
+  expect(card.tags).toHaveLength(1)
+
+  await alice.request('DELETE', `/tags/${tag.id}`)
+  const after = await alice.request<{ tags: Tag[] }>(
+    'GET',
+    `/flashcards/${card.id}`,
+  )
+  expect(after.status).toBe(200)
+  expect(after.body.tags).toEqual([])
+  expect(findOrphans()).toEqual([])
+})
+
+test('an emoji can be removed again', async () => {
+  const { body } = await alice.request<Tag>('POST', '/tags', {
+    name: 'animals',
+    emoji: '🐼',
+  })
+  const updated = await alice.request<Tag>('PUT', `/tags/${body.id}`, {
+    name: 'animals',
+    emoji: null,
+  })
+  expect(updated.status).toBe(200)
+  expect(updated.body.emoji).toBeNull()
 })

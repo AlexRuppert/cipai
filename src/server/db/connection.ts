@@ -11,6 +11,11 @@ sqlite.run('PRAGMA foreign_keys = ON;')
 sqlite.fileControl(constants.SQLITE_FCNTL_PERSIST_WAL, 0)
 
 export const db = drizzle({ client: sqlite, logger, relations })
+/** The database itself or a running transaction. */
+export type DbExecutor = Pick<
+  typeof db,
+  'insert' | 'select' | 'update' | 'delete'
+>
 export const closeDb = () => sqlite.close()
 export const rawDb = sqlite
 

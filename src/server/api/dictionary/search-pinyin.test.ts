@@ -1,0 +1,75 @@
+import { createUser, phraseInput } from '@/test/api'
+import { expect, test } from 'bun:test'
+
+test('every spelling of ü finds the same words and characters', async () => {
+  const user = await createUser()
+  await user.request('POST', '/dictionary/phrases', {
+    phrases: [phraseInput('铝箔', 'lv3bo2', 'aluminium foil')],
+  })
+  const search = async (query: string) => {
+    const { body } = await user.request<{ charText: string }[]>(
+      'GET',
+      `/dictionary/search?q=${encodeURIComponent(query)}`,
+    )
+    return body.map((phrase) => phrase.charText)
+  }
+
+  for (const query of ['lvbo', 'lübo', 'lu:bo', 'lv bo', 'lv3bo2', 'lǚ bó']) {
+    expect([query, await search(query)]).toEqual([
+      query,
+      expect.arrayContaining(['铝箔']),
+    ])
+  }
+  for (const query of ['lubo', 'lv4bo2', '%']) {
+    expect([query, await search(query)]).not.toEqual([
+      query,
+      expect.arrayContaining(['铝箔']),
+    ])
+  }
+})
+
+test('typed tones also count in definitions, which are indexed without them', async () => {
+  const user = await createUser()
+  // zero-width spaces between the syllables, as the source dictionary has them
+  await user.request('POST', '/dictionary/phrases', {
+    phrases: [
+      phraseInput('钛号', 'tai4hao4', 'see [Tài\u200bní\u200bHào]'),
+      phraseInput('拟好', 'ni3hao3', 'hello'),
+    ],
+  })
+  const search = async (query: string) => {
+    const { body } = await user.request<{ charText: string }[]>(
+      'GET',
+      `/dictionary/search?q=${encodeURIComponent(query)}`,
+    )
+    return body.map((phrase) => phrase.charText)
+  }
+
+  for (const query of ['nǐ hào', 'nǐ hào'.normalize('NFD'), 'ni3 hao4']) {
+    expect(await search(query)).not.toContain('钛号')
+  }
+  expect(await search('ní hào')).toContain('钛号')
+  expect(await search('ni hao')).toContain('钛号')
+  expect(await search('nǐ hǎo'.normalize('NFD'))).toContain('拟好')
+})
+
+test('spaces count unless every part is pinyin', async () => {
+  const user = await createUser()
+  await user.request('POST', '/dictionary/phrases', {
+    phrases: [phraseInput('阿波', 'a1bo1', 'test entry')],
+  })
+  const search = async (query: string) => {
+    const { body } = await user.request<{ charText: string }[]>(
+      'GET',
+      `/dictionary/search?q=${encodeURIComponent(query)}`,
+    )
+    return body.map((phrase) => phrase.charText)
+  }
+
+  for (const query of ['abo', 'a bo', 'ā bō', 'a1 bo1']) {
+    expect(await search(query)).toContain('阿波')
+  }
+  for (const query of ['a b', 'á b']) {
+    expect(await search(query)).not.toContain('阿波')
+  }
+})

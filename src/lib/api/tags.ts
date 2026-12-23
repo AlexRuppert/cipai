@@ -1,9 +1,6 @@
-import type { App } from '@/server/app'
 import type { TagDto } from '@/server/api/tags/tags.schema'
-import { treaty } from '@elysia/eden'
+import { client } from './client'
 import { errorHandler } from './error-handler'
-
-const client = treaty<App>(window.location.origin)
 
 export class TagsApi {
   static async list(name?: string): Promise<TagDto.Output.Get[]> {

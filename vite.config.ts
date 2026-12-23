@@ -4,8 +4,6 @@ import tailwindcss from '@tailwindcss/vite'
 import mkcert from 'vite-plugin-mkcert'
 import { VitePWA } from 'vite-plugin-pwa'
 
-//import tsconfigPaths from 'vite-tsconfig-paths'
-
 const env = loadEnv(process.env.NODE_ENV!, process.cwd(), '')
 
 // https://vite.dev/config/
@@ -16,6 +14,20 @@ export default defineConfig({
     mkcert(),
     VitePWA({
       registerType: 'autoUpdate',
+      manifest: {
+        name: 'Cipai',
+        short_name: 'Cipai',
+        description: 'Chinese dictionary and flashcards',
+        // Matches the header (gray-950).
+        theme_color: '#030712',
+        background_color: '#030712',
+        icons: [192, 512].map((size) => ({
+          src: `/web-app-manifest-${size}x${size}.png`,
+          sizes: `${size}x${size}`,
+          type: 'image/png',
+          purpose: 'maskable' as const,
+        })),
+      },
       devOptions: {
         enabled: true,
       },

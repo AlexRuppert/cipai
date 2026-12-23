@@ -1,10 +1,11 @@
 <script lang="ts">
   import type { CustomElement } from '@/lib/svelte.svelte'
-  import type { CardDirection, FsrsRating } from '@/server/db/schema'
+  import type { CardDirection } from '@/server/db/schema'
+  import type { Component } from 'svelte'
+  import { DIRECTIONS } from '@/lib/flashcard/directions'
   import {
     ArrowBigRight,
     Check,
-    ChevronRight,
     Eye,
     EyeOff,
     RotateCcw,
@@ -12,21 +13,27 @@
   } from '@lucide/svelte'
   import { SegmentedControl } from '@skeletonlabs/skeleton-svelte'
   import {
-    buildSubmittedRatings,
-    getCompatibleDirections,
-    getLabelForDirectionRating,
+    buildRatings,
+    formatInterval,
+    type ReviewItem,
+    type ReviewRating,
+    type SelectedRatings,
   } from '@/lib/flashcard/review'
-  import { pick } from 'radashi'
+
+  type Direction = ReviewItem['directions'][number]
+
   interface Props extends CustomElement {
-    flashcardDirectionDirection: CardDirection
+    directions: ReviewItem['directions']
     onRevealedStateChanged: (isRevealed: boolean) => void
     isRevealed: boolean
+    isSaving?: boolean
     onSubmitRating: (
-      ratings: { direction: CardDirection; rating: FsrsRating }[],
+      ratings: NonNullable<ReturnType<typeof buildRatings>>,
     ) => void
   }
   let {
-    flashcardDirectionDirection,
+    directions,
+    isSaving = false,
     onRevealedStateChanged,
     isRevealed,
     class: className,
@@ -34,130 +41,112 @@
     ...rest
   }: Props = $props()
 
-  let toBeRated = $derived(getCompatibleDirections(flashcardDirectionDirection))
-  const RESET_RATING_OBJ = {
-    hanzi_to_meaning: null,
-    hanzi_to_pinyin: null,
-    meaning_to_hanzi: null,
-    meaning_to_pinyin: null,
-    pinyin_to_meaning: null,
-  }
-  let currentRating = $state<Record<CardDirection, FsrsRating | null>>({
-    ...RESET_RATING_OBJ,
-  })
+  // Kept until the parent shows the next prompt, so a failed save can be repeated.
+  let selected = $state<SelectedRatings>({})
+  const ratings = $derived(buildRatings(directions, selected))
 
-  $effect(() => {
-    if (flashcardDirectionDirection) {
-      currentRating = { ...RESET_RATING_OBJ }
-    }
-  })
+  /** Good is the normal answer and the easiest to hit; Easy is meant to be rare. */
+  const OPTIONS: {
+    rating: ReviewRating
+    label: string
+    icon: Component<{ class?: string }>
+    width: string
+    iconClass: string
+  }[] = [
+    {
+      rating: 'again',
+      label: 'Again',
+      icon: RotateCcw,
+      width: 'w-12',
+      iconClass: 'size-6 text-error-50',
+    },
+    {
+      rating: 'good',
+      label: 'Good',
+      icon: Check,
+      width: 'w-18',
+      iconClass: 'size-8 text-success-400',
+    },
+    {
+      rating: 'easy',
+      label: 'Easy',
+      icon: Sparkle,
+      width: 'w-10',
+      iconClass: 'size-4 text-primary-50 opacity-60',
+    },
+  ]
 
-  function handleRatingChange(ratingElement: CardDirection, value: string) {
-    currentRating[ratingElement] = value as FsrsRating
-  }
-
-  function handleReveal() {
-    isRevealed = !isRevealed
-
-    onRevealedStateChanged(isRevealed)
-  }
-
-  function handleSubmitRating() {
-    const ratings = buildSubmittedRatings(currentRating, toBeRated)
-
-    if (ratings.length === 0) {
-      return
-    }
-
-    currentRating = { ...RESET_RATING_OBJ }
-    onSubmitRating(ratings)
+  function handleRatingChange(direction: CardDirection, value: string) {
+    selected[direction] = value as ReviewRating
   }
 </script>
 
-{#snippet reviewRating(
-  currentvalue: FsrsRating | null,
-  onValueChange: (value: string) => void,
-  iconClass = 'size-4',
-)}
+{#snippet reviewRating({ direction, intervals }: Direction)}
+  {const current = $derived(selected[direction] ?? null)}
   <SegmentedControl
     defaultValue={null}
     onValueChange={({ value }: { value: string | null }) =>
-      onValueChange(value ?? '')}
-    value={currentvalue}
+      handleRatingChange(direction, value ?? '')}
+    value={current}
   >
     <SegmentedControl.Control class="p-1">
       <SegmentedControl.Indicator
         class={[
           'bg-transparent',
           'ring-1',
-          currentvalue === 'again' &&
-            'bg-error-500/10  ring-error-500 text-error-50',
-          currentvalue === 'good' &&
-            'bg-success-500/10 ring-success-500 text-success-50',
-          currentvalue === 'easy' &&
-            'bg-primary-500/10 ring-primary-500 text-primary-50',
+          current === 'again' && 'bg-error-500/10  ring-error-500',
+          current === 'good' && 'bg-success-500/10 ring-success-500',
+          current === 'easy' && 'bg-primary-500/10 ring-primary-500',
         ]}
       />
-      <SegmentedControl.Item
-        value={'again' as const}
-        title="Again"
-        aria-label="Again"
-      >
-        <SegmentedControl.ItemText>
-          <RotateCcw class={['text-error-50', iconClass]} />
-        </SegmentedControl.ItemText>
-        <SegmentedControl.ItemHiddenInput />
-      </SegmentedControl.Item>
-      <SegmentedControl.Item
-        value={'good' as const}
-        title="Good"
-        aria-label="Good"
-      >
-        <SegmentedControl.ItemText>
-          <Check class={['text-success-400', iconClass]} />
-        </SegmentedControl.ItemText>
-        <SegmentedControl.ItemHiddenInput />
-      </SegmentedControl.Item>
-      <SegmentedControl.Item
-        value={'easy' as const}
-        title="Easy"
-        aria-label="Easy"
-      >
-        <SegmentedControl.ItemText>
-          <Sparkle class={['text-primary-50', iconClass]} />
-        </SegmentedControl.ItemText>
-        <SegmentedControl.ItemHiddenInput />
-      </SegmentedControl.Item>
+      {#each OPTIONS as { rating, label, icon: Icon, width, iconClass } (rating)}
+        <SegmentedControl.Item
+          value={rating}
+          title={label}
+          class={['flex-none h-14 px-0', width]}
+        >
+          <SegmentedControl.ItemText>
+            <span class="flex flex-col items-center justify-center">
+              <span class="h-8 flex items-center">
+                <Icon class={iconClass} />
+              </span>
+              <span class="sr-only">{label}</span>
+              {#if intervals}
+                <span class="text-xs leading-4 text-surface-950-50 opacity-70">
+                  {formatInterval(intervals[rating])}
+                </span>
+              {/if}
+            </span>
+          </SegmentedControl.ItemText>
+          <SegmentedControl.ItemHiddenInput />
+        </SegmentedControl.Item>
+      {/each}
     </SegmentedControl.Control>
   </SegmentedControl>
 {/snippet}
 
 <div
-  class="absolute bottom-0 left-0 right-0 flex place-content-center pb-5 gap-3"
+  class="absolute bottom-0 left-0 right-0 flex place-content-center pb-[calc(--spacing(5)+env(safe-area-inset-bottom))] gap-3"
+  {...rest}
 >
   <div class="flex flex-col gap-4 relative">
-    {#each toBeRated as ratingElement}
+    {#each directions as item (item.direction)}
       <div class="relative">
         <div
           class="absolute p-1 mr-2 mt-3 text-surface-200 right-full tracking-tight uppercase"
         >
-          {getLabelForDirectionRating(ratingElement)}
+          {DIRECTIONS[item.direction].answer.name}
         </div>
-        {@render reviewRating(
-          currentRating[ratingElement],
-          (value: string) => handleRatingChange(ratingElement, value),
-          'size-8',
-        )}
+        {@render reviewRating(item)}
       </div>
     {/each}
     <div class="absolute left-full ml-4">
       <button
         type="button"
-        onclick={handleSubmitRating}
+        onclick={() => ratings && onSubmitRating(ratings)}
+        aria-label="Save and continue"
         class="btn size-18 btn-icon-2xl preset-filled-primary-500 hover:preset-tonal rounded-full"
-        disabled={Object.values(pick(currentRating, toBeRated)).some(
-          (value) => value == null,
-        )}
+        disabled={!ratings || isSaving}
       >
         <ArrowBigRight class="size-8"></ArrowBigRight>
       </button>
@@ -169,7 +158,8 @@
           'btn size-18 btn-icon-2xl preset-filled-secondary-400-600 hover:preset-tonal rounded-full',
           isRevealed ? 'bg-secondary-800' : '',
         ]}
-        onclick={handleReveal}
+        aria-label={isRevealed ? 'Hide answer' : 'Show answer'}
+        onclick={() => onRevealedStateChanged(!isRevealed)}
       >
         {#if isRevealed}
           <EyeOff class="size-8" />

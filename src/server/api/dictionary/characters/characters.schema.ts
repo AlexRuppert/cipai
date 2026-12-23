@@ -54,7 +54,7 @@ export const CharacterDto = {
     }),
   },
   output: {
-    get: t.Intersect([
+    get: t.Composite([
       characterRow.select,
       t.Object({
         decompositionTree: t.Optional(characterDecompositionNode),

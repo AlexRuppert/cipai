@@ -1,12 +1,10 @@
 <script lang="ts">
   import Card from '@/components/Card.svelte'
   import ColorPickerBlossom from '@/components/ColorPickerBlossom.svelte'
-  import Spinner from '@/components/Spinner.svelte'
   import { TagsApi } from '@/lib/api/tags'
   import type { TagDto } from '@/server/api/tags/tags.schema'
   import { Check, Pencil, Plus, Search, Trash2, X } from '@lucide/svelte'
   import { debounce, isEmpty } from 'radashi'
-  import { fade } from 'svelte/transition'
   import { TAGS_COLORS } from './tags'
 
   let tags = $state<TagDto.Output.Get[]>([])
@@ -77,7 +75,7 @@
     const payload: TagDto.Input.Put = {
       name: editName.trim(),
       color: editColor,
-      emoji: editEmoji.trim() || undefined,
+      emoji: editEmoji.trim() || null,
     }
     const updated = await TagsApi.update(tag.id, payload)
     isSavingEdit = false

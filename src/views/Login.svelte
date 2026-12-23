@@ -2,7 +2,6 @@
   import Card from '@/components/Card.svelte'
   import { toaster } from '@/components/Toaster.svelte'
   import { AuthClient } from '@/lib/auth/auth-client'
-  import type { CustomElement } from '@/lib/svelte.svelte'
   import {
     Eye,
     EyeOff,
@@ -62,10 +61,10 @@
     isLoggedIn = false
     await AuthClient.signOut()
   }
-  interface Props extends CustomElement {
+  interface Props {
     onSuccess?: () => void
   }
-  let { onSuccess, class: className, ...rest }: Props = $props()
+  let { onSuccess }: Props = $props()
 
   $effect(() => {
     ;(async function () {
@@ -77,7 +76,7 @@
 <section class="mx-auto w-full max-w-sm p-4 sm:p-6 lg:p-8">
   <Card border class="p-5">
     {#if isLoggedIn}
-      {@const userName = await AuthClient.getUserName()}
+      {const userName = $derived(await AuthClient.getUserName())}
       <div class="flex flex-col gap-6 w-full">
         <p>
           You are already logged in as <span

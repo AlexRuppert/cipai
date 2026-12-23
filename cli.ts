@@ -5,7 +5,13 @@ import { Command } from 'commander'
 import { CharactersService } from './src/server/api/dictionary/characters/characters.service'
 import { PhrasesService } from './src/server/api/dictionary/phrases/phrases.service'
 import { FlashcardsService } from './src/server/api/flashcards/flashcards.service'
-import { removeAccount, setupAccount } from './src/server/admin/management'
+import {
+  advanceSchedules,
+  findUserId,
+  removeAccount,
+  setupAccount,
+} from './src/server/admin/management'
+import { repairUmlautPinyin } from './src/server/admin/repair-pinyin'
 import { runMigrations } from './src/server/db/migration'
 import db from '@/server/db/connection'
 import { flashcardsTable } from '@/server/db/schema'
@@ -56,6 +62,17 @@ async function clearDictionary(force = false) {
   console.log('Dictionary cleared.')
 }
 
+/** Changes entries in place, so flashcards keep their word. */
+function repairPinyin() {
+  const { repaired, skipped } = repairUmlautPinyin()
+  console.log(`Corrected ü in ${repaired} dictionary rows.`)
+  if (skipped.length) {
+    console.log(
+      `Unchanged, because the correct entry exists too: ${skipped.join(', ')}`,
+    )
+  }
+}
+
 async function listUsers() {
   const users = await db.query.user.findMany({
     columns: { id: true, username: true, createdAt: true },
@@ -71,7 +88,7 @@ async function addUser(username: string, password: string) {
 }
 
 async function removeUser(id: string) {
-  if (!(await removeAccount(id))) throw new Error(`No user with id ${id}.`)
+  if (!removeAccount(id)) throw new Error(`No user with id ${id}.`)
   console.log(`User removed: ${id}`)
 }
 
@@ -90,6 +107,36 @@ async function fixFlashcards() {
   console.log('Fixing flashcards...')
   await FlashcardsService.fixFlashcards()
   console.log('Flashcard repair complete.')
+}
+
+function advanceFlashcards(username: string, days: number) {
+  const now = Date.now()
+  const schedule = advanceSchedules(findUserId(username), days).map(
+    ({ due, ...row }) => ({
+      ...row,
+      'due in days': Number(((due.getTime() - now) / 86_400_000).toFixed(3)),
+    }),
+  )
+  console.table(schedule)
+  const dueCount = schedule.filter(
+    (row) => row.isActive && !row.isLocked && row['due in days'] <= 0,
+  ).length
+  console.log(`${dueCount} of ${schedule.length} directions are due now.`)
+}
+
+async function restoreLibrary() {
+  const { ensureTestAccount, restoreTestLibrary } =
+    await import('./src/seeding/test-library')
+  const { HISTORIES } = await import('./src/seeding/test-library-data')
+  const { flashcards, tags } = await restoreTestLibrary(
+    await ensureTestAccount(),
+  )
+  for (const [name, { description, words }] of Object.entries(HISTORIES)) {
+    console.log(`${name}: ${description}\n  ${words}`)
+  }
+  console.log(
+    `Restored ${flashcards} cards and ${tags} tags of ${process.env.TEST_USERNAME}. Words not listed are new.`,
+  )
 }
 
 async function runDatabaseMigrations(migrationsPath: string) {
@@ -129,6 +176,15 @@ clearCommand
     await clearDictionary(options.force)
   })
 
+program
+  .command('repair')
+  .description('One-off corrections of stored data')
+  .command('pinyin')
+  .description(
+    'Correct words with ü that were stored as "u5"; safe to run again',
+  )
+  .action(repairPinyin)
+
 const usersCommand = program.command('users')
 usersCommand
   .command('list')
@@ -163,6 +219,28 @@ flashcardsCommand
   .action(async () => {
     await fixFlashcards()
   })
+
+flashcardsCommand
+  .command('advance')
+  .description(
+    'For testing: let days pass for one user. Gives their review history wrong dates for good',
+  )
+  .requiredOption('-u, --username <username>', 'User whose schedule moves')
+  .requiredOption(
+    '-d, --days <days>',
+    'Days to pass, such as 5 or 0.5; 0 only shows the schedule',
+    Number,
+  )
+  .action((options) => advanceFlashcards(options.username, options.days))
+
+program
+  .command('test-library')
+  .description('The test account named by TEST_USERNAME, for trying things out')
+  .command('restore')
+  .description(
+    'Replace all cards, tags and settings of the test account by the test library',
+  )
+  .action(restoreLibrary)
 
 program
   .command('db')

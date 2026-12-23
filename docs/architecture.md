@@ -34,12 +34,12 @@ and validation instructions.
 | Reusable UI | [src/components](../src/components) |
 | API clients and browser state | [src/lib/api](../src/lib/api), [src/stores](../src/stores) |
 | Search and dictionary | [searchDictionary.ts](../src/views/searchDictionary.ts), [dictionary service](../src/server/api/dictionary/phrases/phrases.service.ts), [dictionary helpers](../src/lib/dictionary) |
-| AI lookup | [AI client](../src/lib/llm/ai.ts), [lookup mapping](../src/lib/llm/dictionaryLookup.ts), [prompt](../llm/system-prompts/lookup-dictionary.md) |
+| AI lookup | [DeepSeek request](../src/lib/llm/deepseek.ts), [lookup mapping](../src/lib/llm/dictionaryLookup.ts), [prompt](../llm/system-prompts/lookup-dictionary.md) |
 | Library and review | [flashcard service](../src/server/api/flashcards/flashcards.service.ts), [FSRS service](../src/server/api/fsrs/fsrs.service.ts), [review view](../src/views/Review.svelte) |
 | Tags | [tags controller](../src/server/api/tags/tags.controller.ts), [tags service](../src/server/api/tags/tags.service.ts) |
 | Authentication | [src/auth.ts](../src/auth.ts), [login view](../src/views/Login.svelte) |
 | Data and relations | [schema.ts](../src/server/db/schema.ts), [relations.ts](../src/server/db/relations.ts) |
-| Seeds and administration | [cli.ts](../cli.ts), [src/seeding](../src/seeding), [seed generator](../scripts/generate-seeds.ts) |
+| Seeds and administration | [cli.ts](../cli.ts), [src/seeding](../src/seeding), [test library](../src/seeding/test-library.ts), [seed generator](../scripts/generate-seeds.ts) |
 
 ## Data model
 
@@ -53,9 +53,11 @@ Better Auth owns users, sessions and accounts. Application tables include:
   of speech.
 - **Flashcards:** a user-to-phrase association, unique per user and phrase.
   Each card has direction rows containing FSRS state and due dates.
-- **Review logs:** a schema for per-direction ratings and state transitions;
-  the current review UI does not write these. The rating enum includes `hard`,
+- **Review logs:** per-direction ratings and state transitions, written with every review.
+  The rating enum includes `hard`,
   which is deliberately not offered to users.
+- **User settings:** one JSON value per user with only what the user changed; see
+  [user-settings.ts](../src/lib/settings/user-settings.ts) for the defaults.
 - **Tags:** user-owned records joined many-to-many with flashcards.
 
 The server runs Drizzle migrations on startup and then initializes a separate
@@ -68,10 +70,10 @@ contains seed data: generation and insertion are separate operations.
 
 Controllers and DTOs live under [src/server/api](../src/server/api); services
 perform database operations. Main API groups are `/api/dictionary`,
-`/api/flashcards`, and `/api/tags`, alongside `/api/auth`. The backend resolves
+`/api/flashcards`, `/api/tags`, `/api/settings` and `/api/debug`, alongside `/api/auth`. The backend resolves
 the Better Auth session for application API calls; user-owned operations use
 the resolved user. Public sign-up is explicitly disabled by the server.
 
 AI search is different: the browser calls DeepSeek directly with a key stored
-in local storage. Browser preferences and in-memory review state are not server
+in local storage. Browser preferences and the current review session are not server
 data. See [development](development.md) for setup and operational details.

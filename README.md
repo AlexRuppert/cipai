@@ -4,8 +4,8 @@ Cipai is a Chinese dictionary and flashcard application for its owner and a few
 friends. Search a local
 dictionary by Hanzi, pinyin, or meaning; optionally look up entries with AI;
 save words and phrases to a personal library; and organize them with tags.
-The review interface is in progress: ratings are not yet saved or used to
-reschedule cards.
+Review them with spaced repetition (FSRS), separately for reading, speaking and
+listening.
 
 The app is a Svelte 5 single-page frontend served by an Elysia/Bun backend,
 with SQLite, Drizzle ORM, and Better Auth. This is a Vite application, not

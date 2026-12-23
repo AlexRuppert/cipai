@@ -32,6 +32,9 @@
 
   let pronunciationAttempt = $state<RecognitionAttemptResult | null>(null)
 
+  /** The parts are built on first opening, and stay for the next one. */
+  let hasShownSegments = $state(false)
+
   function handlePronounciationAttempt(result: RecognitionAttemptResult) {
     // hide feedback pills entirely once the phrase is pronounced correctly
     pronunciationAttempt = result.isFullMatch ? null : result
@@ -52,7 +55,7 @@
     class="flex flex-col gap-1 rounded-lg border border-secondary-200/10 bg-secondary-900/20 grow basis-[min(16rem,100%)]"
   >
     {#snippet wordDisplayButtons()}
-      {@const addAbleSegment = assign(segment, { segments: [] })}
+      {const addAbleSegment = $derived(assign(segment, { segments: [] }))}
 
       <CopyButton
         charText={segment.charText}
@@ -97,6 +100,7 @@
     className,
   ]}
   border
+  {...rest}
 >
   <div class="flex flex-col">
     {#snippet wordDisplayButtons()}
@@ -125,14 +129,17 @@
       </div>
     {/snippet}
     {#snippet pronunciationBadge(index: number)}
-      {@const match = pronunciationAttempt?.matches[index]}
+      {const match = $derived(pronunciationAttempt?.matches[index])}
       {#if match}
-        {@const toneNumber = (+(match.matched.actualMatch.slice(-1) || 5) ||
-          5) as 1 | 2 | 3 | 4 | 5}
-        {@const toneMarks =
+        {const toneNumber = $derived(
+          (+(match.matched.actualMatch.slice(-1) || 5) || 5) as
+            1 | 2 | 3 | 4 | 5,
+        )}
+        {const toneMarks = $derived(
           convertPinyinToToneMarks(match.matched.actualMatch) ||
-          match.matched.actualMatch ||
-          '?'}
+            match.matched.actualMatch ||
+            '?',
+        )}
         <span
           class={[
             'chip h-5 min-w-5 inline-flex items-center justify-center rounded-full px-2 ring-1',
@@ -165,7 +172,10 @@
     )}
     <hr class="hr" />
     {#if phrase.segments.length > 0}
-      <details class="disclosure group">
+      <details
+        class="disclosure group"
+        ontoggle={() => (hasShownSegments = true)}
+      >
         <summary
           class="group-open:bg-primary-700/20 rounded-none! px-2! text-xl! cursor-pointer disclosure-summary flex flex-wrap gap-2"
         >
@@ -174,7 +184,9 @@
           {/each}
         </summary>
 
-        {@render segmentList(phrase.segments)}
+        {#if hasShownSegments}
+          {@render segmentList(phrase.segments)}
+        {/if}
       </details>
     {/if}
     <hr class="hr" />

@@ -1,6 +1,7 @@
 // Runs every static check and all tests in parallel. Prints one line per passing
 // check and trimmed output for failures, to keep results short and readable.
 const MAX_LINES = 60
+const MAX_LINE_LENGTH = 400
 
 const checks: Record<string, string[]> = {
   types: [
@@ -12,6 +13,7 @@ const checks: Record<string, string[]> = {
     '--output',
     'machine',
     '--fail-on-warnings',
+    '--incremental', // caches in .svelte-check, which is safe to delete
   ],
   'types (vite config)': ['tsc', '--noEmit', '-p', 'tsconfig.node.json'],
   lint: ['oxlint', '--format', 'unix', '--deny-warnings'],
@@ -51,6 +53,11 @@ async function run(name: string, command: string[]) {
   const lines = `${stdout}\n${stderr}`
     .split('\n')
     .map((line) => line.replace(/^\d{13} /, '').trimEnd())
+    .map((line) =>
+      line.length > MAX_LINE_LENGTH
+        ? `${line.slice(0, MAX_LINE_LENGTH)}...`
+        : line,
+    )
     .filter((line) => line.length > 0)
   console.log(
     [

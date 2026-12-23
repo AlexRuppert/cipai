@@ -1,5 +1,4 @@
 <script lang="ts" module>
-  import { readAloud } from '@/lib/speech/tts'
   import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
   import type { SegmentsType } from '@/server/db/schema'
   import {
@@ -32,7 +31,7 @@
     className: string
   }
 
-  const POS_VISUALS: Record<SegmentsType | 'phrase', PosVisual> = {
+  const POS_VISUALS: Record<SegmentsType, PosVisual> = {
     noun: {
       icon: BookOpen,
       className: 'text-sky-200 bg-sky-500/15 ring-sky-400/30',
@@ -91,32 +90,11 @@
     },
   }
 
-  function normalizePos(pos: string): SegmentsType | 'phrase' | undefined {
-    const normalized = pos.trim().toLowerCase()
-    return normalized in POS_VISUALS
-      ? (normalized as SegmentsType | 'phrase')
-      : undefined
-  }
-
-  function getPosVisual(pos: string | undefined): PosVisual {
-    if (!pos) {
-      return {
-        icon: CircleEllipsis,
-        className:
-          'text-secondary-200 bg-secondary-500/15 ring-secondary-400/30',
-      }
-    }
-
-    const normalizedPos = normalizePos(pos)
-    if (!normalizedPos) {
-      return {
-        icon: CircleEllipsis,
-        className:
-          'text-secondary-200 bg-secondary-500/15 ring-secondary-400/30',
-      }
-    }
-
-    return POS_VISUALS[normalizedPos]
+  function getPosVisual(pos = 'unknown'): PosVisual {
+    const key = pos.trim().toLowerCase()
+    return Object.hasOwn(POS_VISUALS, key)
+      ? POS_VISUALS[key as SegmentsType]
+      : POS_VISUALS.unknown
   }
   function hideUnknownValues(elemnt: number | string | undefined): boolean {
     return elemnt === undefined || +elemnt < 1 || +elemnt >= 999999
@@ -144,12 +122,11 @@
 {/snippet}
 
 {#snippet posElement(pos: string | undefined = undefined)}
-  {@const posVisual = getPosVisual(pos)}
-  {@const PosIcon = posVisual.icon}
+  {const posVisual = $derived(getPosVisual(pos))}
+  {const PosIcon = $derived(posVisual.icon)}
   <span
     class={[
       'inline-flex items-center place-content-center gap-1 rounded-full px-2 py-0.5 ring-1 text-xs font-medium capitalize tracking-wide',
-      ,
       !pos && 'hidden!',
       posVisual.className,
     ]}
@@ -161,10 +138,7 @@
 
 {#snippet wordFooterElement(
   word: Partial<Pick<PhraseDto.Output.Get, 'hsk' | 'rank' | 'measureWord'>>,
-  pos: string | undefined = undefined,
 )}
-  {@const posVisual = getPosVisual(pos)}
-  {@const PosIcon = posVisual.icon}
   <div class="flex bg-secondary-50-950/50 justify-between text-sm px-2 py-1">
     <div
       class={[
@@ -248,9 +222,6 @@
         showPinyin: true,
       }}
       {characterBadge}
-      onclick={() => {
-        readAloud(charText, pinyinText)
-      }}
     />
 
     {@render buttonsSnippet?.()}

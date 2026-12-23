@@ -1,0 +1,54 @@
+import { afterEach, expect, mock, test } from 'bun:test'
+
+import { requestJson } from './deepseek'
+
+const originalFetch = globalThis.fetch
+afterEach(() => {
+  globalThis.fetch = originalFetch
+})
+
+function answerWith(respond: () => Promise<Response>) {
+  const fake = mock((_url: string, _init: RequestInit) => respond())
+  globalThis.fetch = fake as unknown as typeof fetch
+  return fake
+}
+
+const completion = (content: string) =>
+  Response.json({ choices: [{ message: { content } }] })
+
+test('sends the prompts with the key and returns the parsed answer', async () => {
+  const fake = answerWith(async () => completion('[{"input":"a"}]'))
+  expect(await requestJson('key', 'system', 'user')).toEqual([{ input: 'a' }])
+
+  const [url, init] = fake.mock.calls[0]
+  expect(url).toBe('https://api.deepseek.com/chat/completions')
+  expect(new Headers(init.headers).get('authorization')).toBe('Bearer key')
+  expect(JSON.parse(init.body as string)).toMatchObject({
+    messages: [
+      { role: 'system', content: 'system' },
+      { role: 'user', content: 'user' },
+    ],
+    response_format: { type: 'json_object' },
+  })
+})
+
+test.each([
+  [401, 'API key'],
+  [402, 'credit'],
+  [429, 'busy'],
+  [500, '500'],
+])('explains status %i', async (status, text) => {
+  answerWith(async () => new Response('{}', { status }))
+  expect(requestJson('key', '', '')).rejects.toThrow(text)
+})
+
+test('explains a missing connection, a timeout and an unreadable answer', async () => {
+  answerWith(() => Promise.reject(new TypeError('Load failed')))
+  expect(requestJson('key', '', '')).rejects.toThrow('could not be reached')
+
+  answerWith(() => Promise.reject(new DOMException('', 'TimeoutError')))
+  expect(requestJson('key', '', '')).rejects.toThrow('too long')
+
+  answerWith(async () => completion('{"cut": of'))
+  expect(requestJson('key', '', '')).rejects.toThrow('unexpected format')
+})

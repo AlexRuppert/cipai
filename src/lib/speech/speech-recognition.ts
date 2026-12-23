@@ -7,6 +7,7 @@ import {
   tokenizePinyin,
 } from '@/lib/dictionary/pinyin'
 import { unique } from 'radashi'
+import type { RecognitionError } from './recognition-errors'
 
 const speechRecognitionInstance =
   typeof window !== 'undefined'
@@ -20,6 +21,7 @@ let currentOnResult:
 let currentOnEnd: (() => void) | null = null
 let currentOnExclusiveStop: ((id: string) => void) | null = null
 let currentOnAudioStart: (() => void) | null = null
+let currentOnError: ((error: RecognitionError) => void) | null = null
 
 export interface PinyinMatch {
   transcribedChar: string
@@ -75,30 +77,6 @@ export async function recognitionAttempt(
   }
 }
 
-export async function getBestRecognitionsCapabilities() {
-  const capabilities = [
-    {
-      langs: ['zh-CN'],
-      processLocally: true,
-    },
-    {
-      langs: ['zh-CN'],
-      processLocally: false,
-    },
-  ]
-
-  const results = await Promise.all(
-    capabilities.map(async (capability) => ({
-      capability: capability,
-      lang: capability.langs[0],
-      processLocally: capability.processLocally,
-      res: await speechRecognitionInstance?.available(capability),
-    })),
-  )
-
-  return results.filter((result) => result.res == 'available')?.[0]?.capability
-}
-
 export function startRecognition(
   selfId: string,
   onRecognitionResult: (result: {
@@ -108,15 +86,20 @@ export function startRecognition(
   onRecognitionEnd: () => void,
   onExclusiveStop: (id: string) => void,
   onAudioStart?: () => void,
+  onError?: (error: RecognitionError) => void,
 ): boolean {
   const recognition = getRecognition()
-  if (!recognition) return false
+  if (!recognition) {
+    onError?.('unsupported')
+    return false
+  }
   recognition?.stop()
   currentOnExclusiveStop?.(selfId)
   currentOnResult = onRecognitionResult
   currentOnEnd = onRecognitionEnd
   currentOnExclusiveStop = onExclusiveStop
   currentOnAudioStart = onAudioStart ?? null
+  currentOnError = onError ?? null
 
   recognition.start()
   return true
@@ -153,7 +136,8 @@ function getRecognition() {
     currentOnAudioStart?.()
   }
 
-  recognition.onerror = () => {
+  recognition.onerror = (event) => {
+    currentOnError?.(event.error)
     currentOnEnd?.()
   }
   recognition.addEventListener('end', () => {

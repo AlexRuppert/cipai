@@ -20,13 +20,16 @@ actual installed versions before using version-specific APIs.
 | Server and API | Elysia on Bun, Elysia Eden typed client, TypeBox-based DTOs, Better Auth. | [app.ts](../src/server/app.ts), [src/server/api](../src/server/api), [src/lib/api](../src/lib/api) |
 | Database | Bun SQLite, Drizzle ORM and drizzle-kit; schema and relations are defined separately. | [connection.ts](../src/server/db/connection.ts), [schema.ts](../src/server/db/schema.ts), [relations.ts](../src/server/db/relations.ts) |
 | Learning and language | `ts-fsrs`, `pinyin-tone-tool`, `chinese-lexicon`, character decomposition seeds, browser speech APIs. | [src/lib/dictionary](../src/lib/dictionary), [src/lib/speech](../src/lib/speech), [src/seeding](../src/seeding) |
-| AI | OpenAI-compatible client calls DeepSeek directly from the browser. | [ai.ts](../src/lib/llm/ai.ts), [dictionaryLookup.ts](../src/lib/llm/dictionaryLookup.ts) |
+| AI | A plain `fetch` calls DeepSeek directly from the browser. | [deepseek.ts](../src/lib/llm/deepseek.ts), [dictionaryLookup.ts](../src/lib/llm/dictionaryLookup.ts) |
 
 `@/*` resolves to `src/*` via TypeScript paths and Vite's
 `resolve.tsconfigPaths`; see [tsconfig.app.json](../tsconfig.app.json) and
 [vite.config.ts](../vite.config.ts). Bun is required for server code using
 `bun:sqlite`; do not assume a Node-only runtime. Svelte's experimental async
 compiler option is enabled in [svelte.config.js](../svelte.config.js).
+TypeScript 7 reads `.svelte` files through `contentMappers` in
+[tsconfig.app.json](../tsconfig.app.json); svelte-check calls this support
+experimental.
 The `dev:ui` and `dev:server` processes are separate; Vite proxies `/api` to
 the configured backend port. The production server serves the built UI.
 
@@ -54,8 +57,8 @@ the configured backend port. The production server serves the built UI.
    styles or dependencies.
 5. Shared reactive values use the local rune-backed `writable` helper and
    `.value` in [svelte.svelte.ts](../src/lib/svelte.svelte.ts). Settings are
-   explicitly persisted/hydrated in [app.ts](../src/stores/app.ts); review
-   session state in [review.ts](../src/stores/review.ts) is in memory. Choose
+   explicitly persisted/hydrated in [app.ts](../src/stores/app.ts); the
+   review session lives in its view and is loaded again each time. Choose
    the appropriate owner and persistence deliberately.
 
 `CustomElement` accepts only real HTML attributes, so an undeclared prop fails
@@ -64,6 +67,9 @@ the [component-specific instructions](../.github/instructions/svelte-components.
 when editing components.
 
 ## API changes: trace the whole contract
+
+JSON responses of 1 KB and more are sent with gzip, in development too; see
+[compression.ts](../src/server/api/compression.ts).
 
 The normal flow is view/component -> `src/lib/api` Eden client -> Elysia
 controller -> service -> Drizzle -> DTO response. When adding or changing an
@@ -81,14 +87,20 @@ endpoint:
 3. Use [stripToSchema](../src/server/api/response.ts) where a response DTO is
    required: it clones and cleans the value and throws if the result does not
    validate. Keep nested mappings and DTO requirements aligned.
-4. Update the typed client and all affected consumers. Existing clients use
-   `treaty<App>(window.location.origin)` with a **type-only** import of
+4. Update the typed client and all affected consumers. Clients share
+   [client.ts](../src/lib/api/client.ts), which has a **type-only** import of
    `App` from the server; do not turn that into a runtime server import in
    browser code. Eden returns `data` and `error`; surface errors to the user.
    The existing [error handler](../src/lib/api/error-handler.ts) shows a toast
    but also returns fallback values; don't mistake those fallbacks for proof
    that a request succeeded.
-5. Verify the resulting request and response shape end to end, including
+5. Throw unexpected errors instead of catching them:
+   [errors.ts](../src/server/api/errors.ts) logs them and sends the client a
+   generic message. Return expected failures with `status(...)`.
+6. Put writes that belong together in one `db.transaction`, as in
+   `FlashcardsService.create`. Transactions are synchronous here: use `.run()`
+   and `.get()`, and no `await` inside.
+7. Verify the resulting request and response shape end to end, including
    empty results, invalid input and failures. Type inference alone does not
    test runtime validation.
 
@@ -109,6 +121,9 @@ Preserve the explicitly disabled public sign-up unless requirements change.
   [relations.ts](../src/server/db/relations.ts). Better Auth's tables are in
   [auth-schema.ts](../src/server/db/auth-schema.ts). Check both schema and
   relations when changing a relationship.
+- Relational `where` filters throw on `undefined`, so a missing user ID cannot
+  return everyone's rows. Use `EmptyFilter` from `drizzle-orm/relations` only for
+  a condition that is optional on purpose.
 - Runtime and drizzle-kit use [drizzle.config.ts](../drizzle.config.ts) and
   `DB`. The connection enables SQLite WAL. The server applies existing
   migrations at startup; do not manually write migration files. Change the
@@ -116,9 +131,11 @@ Preserve the explicitly disabled public sign-up unless requirements change.
   is appropriate. Never run destructive database commands or use a real user
   database for tests without explicit authorization.
 - Foreign keys are enforced on every connection, except while migrations run, so
-  `onDelete: 'cascade'` works. Deleting a phrase therefore deletes every user's
-  flashcard for it: see the [roadmap](roadmap.md#known-defects) before adding any
-  phrase deletion. Test deletions with `findOrphans`, as in
+  `onDelete: 'cascade'` works. Deleting a phrase row therefore deletes every user's
+  flashcard for it. Correct, delete and restore phrases only through
+  [phraseMaintenance.ts](../src/server/api/dictionary/phrases/phraseMaintenance.ts),
+  and call its `removeUnusedRetired` after deleting anything that uses phrases.
+  Test deletions with `findOrphans`, as in
   [management.test.ts](../src/server/admin/management.test.ts).
 - Phrase definition search has a separate FTS5 virtual table, triggers and
   one-time rebuild in [fts.ts](../src/server/db/fts.ts), initialized by the
@@ -129,7 +146,7 @@ Preserve the explicitly disabled public sign-up unless requirements change.
 - Preserve phrase identity: [getKey](../src/lib/dictionary/dictionary.ts)
   normalizes Hanzi and pinyin. Use the existing
   [pinyin helpers](../src/lib/dictionary/pinyin.ts) rather than inventing
-  another normalization. A phrase's ordered segments are themselves phrase
+  another normalization; search queries go through `toSearchPinyin`. A phrase's ordered segments are themselves phrase
   records linked through a junction table.
 - [generate-seeds.ts](../scripts/generate-seeds.ts) transforms installed
   dictionary data into `dist/seeds`; CLI seed commands load those files into
@@ -144,16 +161,33 @@ invalidation after writes. The batch helper assigns returned items to keys with 
 `matches` function, so results may arrive in any order, and one key may have
 several. Unknown keys are omitted and not cached. Bump the cache name when the
 shape of cached values changes. PWA/service-worker caching is separate, configured in
-[vite.config.ts](../vite.config.ts).
+[vite.config.ts](../vite.config.ts). HTTP cache headers for the built UI are set in
+[app.ts](../src/server/app.ts): files in `/assets` are cached for good because their
+names contain a hash; everything else is checked on each request.
+
+## User settings
+
+Settings of the account are one JSON value, checked on every read: a missing or invalid
+value becomes its default. To add one, extend
+[user-settings.ts](../src/lib/settings/user-settings.ts) and
+[settings.schema.ts](../src/server/api/settings/settings.schema.ts); no migration is
+needed. Renaming a setting resets it to its default. Keep secrets and settings
+of a single device in [app.ts](../src/stores/app.ts).
 
 ## Domain-specific integrations
 
 - **FSRS:** [FsrsService](../src/server/api/fsrs/fsrs.service.ts) initializes
-  one state row for each direction using `ts-fsrs`. The
-  [review screen](../src/views/Review.svelte) currently logs ratings locally
-  rather than submitting them. Do not describe the review loop as persistent
-  or add scheduling assumptions without implementing and testing persistence,
-  state transitions, user ownership and concurrency. The `hard` rating exists
+  one state row for each direction using the FSRS-7 model of `ts-fsrs`. It needs
+  `stabilityFast` besides stability, and its intervals are fractions of days. A rating
+  carries the direction's `reps` as the user saw it; a mismatch returns 409, so that a
+  repeated request does not count twice. Undo replays the review history instead of
+  storing earlier schedules, so `FsrsService.schedule` must stay free of side effects and
+  the history complete: one log for each of `reps`. What a session contains is decided in
+  [review.ts](../src/lib/flashcard/review.ts), and how it proceeds in
+  [session.ts](../src/lib/flashcard/session.ts). Whether Speak and Listen are still locked
+  is not stored: use `isLocked` in
+  [directions.ts](../src/lib/flashcard/directions.ts) wherever due dates are read. To test schedules without waiting, see
+  [development](development.md#testing-spaced-repetition). The `hard` rating exists
   in the schema but is deliberately not offered in the UI.
 - **AI:** [systemPrompts.ts](../src/lib/llm/systemPrompts.ts) imports both
   [prompt text](../llm/system-prompts/lookup-dictionary.md) and
@@ -171,6 +205,34 @@ shape of cached values changes. PWA/service-worker caching is separate, configur
   local versus remote recognition vary. Test unsupported and failure paths;
   do not assume microphone input is always processed locally.
 
+## Safari on iOS
+
+The app is mostly used from the iPhone home screen, and every iOS check so far
+has to be done by hand. Working in desktop Chrome proves little.
+
+- **Support only the latest iOS.** Use whatever its Safari supports, and add no
+  fallbacks or polyfills for older versions.
+- **Check support first.** Look up Safari on iOS on MDN or caniuse before using a
+  newer CSS feature or browser API. If the latest version lacks it, provide a
+  fallback or do without it.
+- **The checks do not catch this.** Vite's default target rewrites newer JavaScript
+  syntax for Safari 16.4, but does not add missing APIs. TypeScript accepts
+  everything in `es2025` and the DOM types, whether or not Safari has it.
+- **Installed is not the same as a Safari tab.** Speech recognition can be missing or
+  fail with `service-not-allowed` in home-screen apps even where the constructor
+  exists ([WebKit bug 225298](https://bugs.webkit.org/show_bug.cgi?id=225298)).
+  Handle the error event; feature detection alone is not enough. Messages are in
+  [recognition-errors.ts](../src/lib/speech/recognition-errors.ts).
+- **Start from a tap.** Call speech, audio, clipboard writes and microphone access
+  directly in the event handler, before any `await`.
+- **Layout.** Use `svh` or `dvh`, not `vh`. Keep controls clear of the notch and home
+  indicator with `env(safe-area-inset-*)`. The page covers the whole screen
+  (`viewport-fit=cover`), so anything at an edge needs this.
+- **Manifest.** It is generated from [vite.config.ts](../vite.config.ts); do not add
+  another file or link.
+- **Storage can be cleared by the system.** Treat Cache Storage and local storage as
+  replaceable; learning data belongs on the server.
+
 ## Validation
 
 [AGENTS.md](../AGENTS.md) lists the commands and the test patterns to copy.
@@ -183,7 +245,10 @@ shape of cached values changes. PWA/service-worker caching is separate, configur
   Importing [src/test/api.ts](../src/test/api.ts) applies the real migrations and
   FTS setup. Test files share a process, so create your own users and phrases.
 - Set `DB_LOG=1` to print every SQL query.
-- Checks and tests do not cover rendering, browser speech, service-worker caching
+- Browser tests run only on request; see
+  [development](development.md#browser-tests).
+- Checks and tests do not cover Safari, rendering, browser speech, service-worker caching
   or DeepSeek. For those, verify the actual flow and report what was not checked.
 - Run the affected build (`build:ui`, `build:server` or `build:cli`) after changing
-  dependencies or build configuration. CI runs `verify` and all three on each push.
+  dependencies or build configuration, then `bun run smoke`. CI runs `verify`, all three
+  builds and the smoke test on each push.
