@@ -793,3 +793,23 @@ endpoints that are not protected.
 
 Paging was tried with 1,456 words: all of them appear, each once. All 114,758 dictionary entries
 can be added without creating duplicates.
+
+### Answers that count exactly once, and deleting without leftovers
+
+- An answer was saved, but its confirmation got lost. If it was then undone, or the word was
+  reset, on another phone, the first phone sent it again and it counted after all. The server now
+  refuses answers given before the last undo or reset (migration `overconfident_magneto`, one
+  new empty column).
+- Answers that could not be sent were thrown away if another user signed in on the same phone. They
+  now wait up to 30 days for their own user.
+- Deleting an account through the login service, which the app has no button for, left retired
+  dictionary entries behind that only this user had. The CLI command was right.
+
+Two new tests repeat random steps: two phones with a bad connection, and deletions in any order. To
+remove the first fix, revert the commit and generate a migration that drops the column.
+
+The update of an existing database was tried with a copy of the app from before the night: 3 users, 483 cards
+and 5,492 answers. All rows were unchanged after the migrations. Statistics, reviews and
+undo of new answers work with them; answers from before the update cannot be undone. `seed phrases --update`
+then changed only the ranks and added one missing word. AI entries, corrections, retired entries and
+cards stayed as they were. It took up to 50 seconds.

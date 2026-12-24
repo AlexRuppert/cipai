@@ -492,18 +492,17 @@ test('an answer that could not be saved is sent later, as of when it was given',
   expect((await read()).reps).toBe(1)
 })
 
+/** The server gets the request, but its answer never arrives. */
+const lost = async (send: typeof fetch, ...args: Parameters<typeof fetch>) => {
+  await send(...args)
+  return offline()
+}
+
 test('an answer whose confirmation got lost is not counted twice', async () => {
   const { FlashcardsApi, id, ratings, read } = await newWord(
     '重复',
     'chong2 fu4',
   )
-  const lost = async (
-    send: typeof fetch,
-    ...args: Parameters<typeof fetch>
-  ) => {
-    await send(...args)
-    return offline()
-  }
   await withFetch(lost, async () => {
     expect((await FlashcardsApi.review(id, ratings)).status).toBe('failed')
   })
@@ -511,6 +510,49 @@ test('an answer whose confirmation got lost is not counted twice', async () => {
   await FlashcardsApi.sendUnsent()
   expect((await read()).reps).toBe(1)
   expect(JSON.parse([...saved.values()][0]!)).toEqual([])
+})
+
+test.each(['undo', 'reset'])(
+  'an answer whose confirmation got lost does not come back after %s on another device',
+  async (action) => {
+    const { FlashcardsApi, id, ratings, read } = await newWord(
+      '反悔',
+      'fan3 hui3',
+    )
+    await withFetch(lost, () => FlashcardsApi.review(id, ratings))
+    const { reps, lastReview } = await read()
+    expect(reps).toBe(1)
+    await Bun.sleep(5) // nobody is faster
+
+    // not through this device, which forgets its own answers after a reset
+    const { status } =
+      action === 'undo'
+        ? await user.request('POST', `/flashcards/${id}/reviews/undo`, {
+            answers: [{ direction: 'hanzi_to_meaning', reps, lastReview }],
+          })
+        : await user.request('POST', `/flashcards/${id}/reset`)
+    expect(status).toBe(200)
+    await FlashcardsApi.sendUnsent()
+    expect((await read()).reps).toBe(0)
+
+    expect((await FlashcardsApi.review(id, ratings)).status).toBe('saved')
+    await FlashcardsApi.reset(id)
+    await FlashcardsApi.remove(id)
+  },
+)
+
+test('unsent answers wait until their user signs in again', async () => {
+  const { FlashcardsApi, id, ratings, read } = await newWord(
+    '换人',
+    'huan4 ren2',
+  )
+  await withFetch(offline, () => FlashcardsApi.review(id, ratings))
+  const { cookie } = user
+  user.cookie = (await createUser()).cookie
+  await FlashcardsApi.sendUnsent()
+  user.cookie = cookie
+  await FlashcardsApi.sendUnsent()
+  expect((await read()).reps).toBe(1)
 })
 
 test('answers given while signed out are sent after signing in', async () => {

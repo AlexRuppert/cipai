@@ -43,7 +43,7 @@ const schedulers = {
 } satisfies Record<RetentionLevel, unknown>
 
 /** What a new or reset direction looks like; the same at every retention. */
-const newSchedule = () => toColumns(schedulers.normal.newCard())
+export const newSchedule = () => toColumns(schedulers.normal.newCard())
 
 const GRADES = {
   again: Rating.Again,
@@ -60,6 +60,7 @@ const SCHEDULE_STATUS = {
 } as const
 
 type Direction = FlashcardDirectionsDto.Row.Select
+type Scheduled = Omit<Direction, 'flashcardId' | 'revokedAt'>
 
 /** The columns of a direction that describe its schedule. */
 function toColumns(card: DefaultSchedulerCard): Schedule {
@@ -91,7 +92,7 @@ const pickSchedule = (row: Schedule): Schedule => ({
   lastReview: row.lastReview,
 })
 
-function toCard(row: Omit<Direction, 'flashcardId'>): DefaultSchedulerCard {
+function toCard(row: Scheduled): DefaultSchedulerCard {
   const state = FsrsStateEnum.indexOf(row.state) as State
   return {
     cardId: String(row.id),
@@ -133,7 +134,7 @@ export abstract class FsrsService {
 
   /** Calculates the effect of a rating without saving it. */
   static schedule(
-    row: Omit<Direction, 'flashcardId'>,
+    row: Scheduled,
     rating: FsrsRating,
     at: Date,
     retention: RetentionLevel,
@@ -174,25 +175,21 @@ export abstract class FsrsService {
   }
 
   /** Days until the next review after each rating the user can choose. */
-  static intervals(
-    row: Omit<Direction, 'flashcardId'>,
-    now: Date,
-    retention: RetentionLevel,
-  ) {
+  static intervals(row: Scheduled, now: Date, retention: RetentionLevel) {
     const days = (rating: FsrsRating) =>
       FsrsService.schedule(row, rating, now, retention).schedule.scheduledDays
     return { again: days('again'), good: days('good'), easy: days('easy') }
   }
 
   /** Starts over: as if the directions had never been reviewed. */
-  static reset(ids: number[], executor: DbExecutor) {
+  static reset(ids: number[], now: Date, executor: DbExecutor) {
     executor
       .delete(flashcardReviewLogsTable)
       .where(inArray(flashcardReviewLogsTable.flashcardDirectionId, ids))
       .run()
     executor
       .update(flashcardDirectionsTable)
-      .set(newSchedule())
+      .set({ ...newSchedule(), revokedAt: now })
       .where(inArray(flashcardDirectionsTable.id, ids))
       .run()
   }
@@ -202,7 +199,7 @@ export abstract class FsrsService {
    * Calculating it again would not be exact: the retention or the rules may have changed.
    * Returns false if there is no copy.
    */
-  static undo(row: Direction, executor: DbExecutor): boolean {
+  static undo(row: Direction, now: Date, executor: DbExecutor): boolean {
     const last = executor
       .select()
       .from(flashcardReviewLogsTable)
@@ -214,7 +211,7 @@ export abstract class FsrsService {
 
     executor
       .update(flashcardDirectionsTable)
-      .set(last.scheduleBefore)
+      .set({ ...last.scheduleBefore, revokedAt: now })
       .where(eq(flashcardDirectionsTable.id, row.id))
       .run()
     executor

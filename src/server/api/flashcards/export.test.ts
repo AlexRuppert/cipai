@@ -165,7 +165,7 @@ describe('backup', () => {
     const direction = camel!.directions.find((d) => d.history.length)!
     expect(Object.keys(direction).toSorted()).toEqual(
       [...columns('flashcard_directions'), 'history']
-        .filter((name) => !['id', 'flashcardId'].includes(name))
+        .filter((name) => !['id', 'flashcardId', 'revokedAt'].includes(name))
         .toSorted(),
     )
     // what undo needs is left out

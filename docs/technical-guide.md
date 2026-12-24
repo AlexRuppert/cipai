@@ -145,8 +145,8 @@ Preserve the explicitly disabled public sign-up unless requirements change.
   was loaded before. Correct, delete and restore phrases only through
   [phraseMaintenance.ts](../src/server/api/dictionary/phrases/phraseMaintenance.ts),
   and call its `removeUnusedRetired` after deleting anything that uses phrases.
-  Test deletions with `findOrphans`, as in
-  [management.test.ts](../src/server/admin/management.test.ts).
+  Deletions in random order are tested in
+  [leftovers.test.ts](../src/server/admin/leftovers.test.ts); add new kinds of data there.
 - Phrase definition search has a separate FTS5 virtual table, triggers and
   one-time rebuild in [fts.ts](../src/server/db/fts.ts), initialized by the
   server after migrations. A schema or definition-storage change must consider
@@ -198,7 +198,9 @@ of a single device in [app.ts](../src/stores/app.ts).
   carries the direction's `reps` and `lastReview` as the user saw them; a mismatch returns
   409, so that a repeated request does not count twice. This also lets
   [unsent-answers.ts](../src/lib/flashcard/unsent-answers.ts) send answers again that were never
-  confirmed; they are in local storage until then. Each log keeps the schedule before
+  confirmed; they are in local storage until then. After an undo or reset, `reps` and
+  `lastReview` fit an answer that was saved before, so `revokedAt` refuses what was given
+  earlier. Each log keeps the schedule before
   the review (`scheduleBefore`), which undo restores. Calculating it again would not be
   exact, because the retention or the rules may have changed. Code that moves dates must
   clear or move it too. What a session contains is decided in

@@ -1,4 +1,5 @@
 import { db } from '@/server/db/connection' // your drizzle instance
+import { PhraseMaintenance } from '@/server/api/dictionary/phrases/phraseMaintenance'
 import * as schema from '@/server/db/schema'
 import { betterAuth, type User } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
@@ -21,6 +22,7 @@ export const auth = betterAuth({
   user: {
     deleteUser: {
       enabled: true,
+      afterDelete: async () => PhraseMaintenance.removeUnusedRetired(),
     },
   },
 })

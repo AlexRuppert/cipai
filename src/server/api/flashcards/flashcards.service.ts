@@ -64,6 +64,15 @@ const isUnchanged = (
   (lastReview === undefined ||
     row.lastReview?.getTime() === lastReview?.getTime())
 
+/**
+ * Whether the answer was given before the user took one back or reset the word, perhaps on
+ * another device. It then arrived late, or again because its confirmation got lost.
+ */
+const isRevoked = (
+  { revokedAt }: FlashcardDirectionsDto.Row.Select,
+  givenAt: Date,
+) => !!revokedAt && givenAt < revokedAt
+
 export abstract class FlashcardsService {
   private static async mapDbToDtoFlashcard(
     flashcardRows: FlashcardQueryResult[],
@@ -422,7 +431,10 @@ export abstract class FlashcardsService {
         const row = rows.find((r) => r.direction === answer.direction)
         // locked again if the word was reset on another device
         const canReview =
-          row?.isActive && !isLocked(row, rows) && isUnchanged(row, answer)
+          row?.isActive &&
+          !isLocked(row, rows) &&
+          isUnchanged(row, answer) &&
+          !isRevoked(row, now)
         return canReview ? [{ row, rating: answer.rating }] : []
       })
       const directions = new Set(reviews.map(({ row }) => row.id))
@@ -454,6 +466,7 @@ export abstract class FlashcardsService {
     id: number,
     answers: FlashcardDirectionsDto.Input.Undo[],
     userId: string,
+    now = new Date(),
   ): 'undone' | 'not-found' | 'conflict' {
     const conflict = new Error('conflict')
     try {
@@ -465,8 +478,8 @@ export abstract class FlashcardsService {
         for (const answer of answers) {
           const row = rows.find((r) => r.direction === answer.direction)
           // thrown, so that directions already undone are rolled back
-          if (!row || !isUnchanged(row, answer) || !FsrsService.undo(row, tx))
-            throw conflict
+          if (!row || !isUnchanged(row, answer)) throw conflict
+          if (!FsrsService.undo(row, now, tx)) throw conflict
         }
         return 'undone'
       })
@@ -514,12 +527,13 @@ export abstract class FlashcardsService {
   }
 
   /** Makes the word new again and deletes its review history. Tags and the note stay. */
-  static reset(id: number, userId: string): boolean {
+  static reset(id: number, userId: string, now = new Date()): boolean {
     return db.transaction((tx) => {
       const rows = FlashcardsService.ownDirections(id, userId, tx)
       if (!rows.length) return false
       FsrsService.reset(
         rows.map((row) => row.id),
+        now,
         tx,
       )
       return true

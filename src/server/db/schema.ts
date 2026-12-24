@@ -223,6 +223,11 @@ export const flashcardDirectionsTable = snakeCase.table(
     lapses: integer().notNull(),
     state: text({ enum: FsrsStateEnum }).notNull().default('new'),
     lastReview: timestamp(),
+    /**
+     * When an answer was last taken back or the word was reset. An answer that was given
+     * earlier but arrives later must not count.
+     */
+    revokedAt: timestamp(),
   },
   (t) => [
     unique().on(t.flashcardId, t.direction),
@@ -233,7 +238,7 @@ export const flashcardDirectionsTable = snakeCase.table(
 type Direction = typeof flashcardDirectionsTable.$inferSelect
 export type Schedule = Omit<
   Direction,
-  'id' | 'flashcardId' | 'direction' | 'isActive'
+  'id' | 'flashcardId' | 'direction' | 'isActive' | 'revokedAt'
 >
 
 const schedule = customType<{ data: Schedule; driverData: string }>({

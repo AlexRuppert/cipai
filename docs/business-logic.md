@@ -260,7 +260,10 @@ sent when the app, the next session or a new login starts, and counts from the t
 right after the last rating saves it too. An answer that has to be repeated
 cannot be rated before it is saved. An answer counts once: the server refuses it if the direction was
 reviewed, reset or removed since the card was loaded, for example on another device, and
-the app moves on. It also refuses answers for Speak and Listen while they are locked. The
+the app moves on. It also refuses an answer that was given before the last undo or reset of the
+direction but arrives later. The word then simply comes up again. The device keeps an unsent
+answer to a word that is not found for 30 days, in case it belongs to another user who signs in
+again. The server also refuses answers for Speak and Listen while they are locked. The
 second tap of a double tap neither rates nor skips a word nor shows the next answer.
 
 "Undo last answer", an icon at the top that is also on the end screen, returns to the previous step.

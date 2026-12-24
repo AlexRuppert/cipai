@@ -1,3 +1,4 @@
+import { MAX_AGE_SECONDS } from '@/lib/flashcard/unsent-answers'
 import { SKILL_NAMES } from '@/lib/flashcard/directions'
 import { SORTS } from '@/lib/flashcard/filter'
 import { MAX_NOTE_LENGTH } from '@/lib/flashcard/notes'
@@ -64,7 +65,9 @@ export const FlashcardDto = {
     review: t.Object({
       ratings: t.Array(FlashcardDirectionsDto.input.review, { minItems: 1 }),
       /** For an answer that could not be sent at once. */
-      secondsAgo: t.Optional(t.Integer({ minimum: 0, maximum: 30 * 86_400 })),
+      secondsAgo: t.Optional(
+        t.Number({ minimum: 0, maximum: MAX_AGE_SECONDS }),
+      ),
     }),
     undo: t.Object({
       answers: t.Array(FlashcardDirectionsDto.input.undo, { minItems: 1 }),

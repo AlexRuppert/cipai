@@ -29,6 +29,7 @@ const comparable = (directions: Directions, undone: CardDirection[] = []) =>
   directions.map((d) => ({
     ...d,
     isActive: null,
+    revokedAt: null,
     due: d.reps > 0 || undone.includes(d.direction) ? d.due : null,
   }))
 

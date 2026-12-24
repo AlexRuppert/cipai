@@ -124,7 +124,7 @@ export abstract class ExportService {
               addedAt: card.createdAt,
               tags: mapProp(card.tagsTable, 'name'),
               directions: (directions.get(card.id) ?? []).map((direction) => ({
-                ...omit(direction, ['id', 'flashcardId']),
+                ...omit(direction, ['id', 'flashcardId', 'revokedAt']),
                 history: (answers.get(direction.id) ?? []).map((answer) =>
                   omit(answer, ['id', 'flashcardDirectionId']),
                 ),

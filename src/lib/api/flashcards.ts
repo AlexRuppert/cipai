@@ -34,7 +34,8 @@ async function sendAnswer(answer: UnsentAnswer) {
     .flashcards({ id: flashcardId })
     .reviews.post({ ratings, secondsAgo: ageInSeconds(answer, Date.now()) })
   const status = error ? failureStatus(error.status) : 'saved'
-  if (status !== 'failed') unsent.forget(answer)
+  const isUndecided = error?.status === 404 && unsent.mayBelongToOther(answer)
+  if (status !== 'failed' && !isUndecided) unsent.forget(answer)
   return { status, data, error } as const
 }
 
@@ -233,7 +234,10 @@ export class FlashcardsApi {
   static async remove(flashcardId: number): Promise<boolean> {
     const { error } = await client.api.flashcards({ id: flashcardId }).delete()
     LocalDictionaryApi.forgetSearches()
-    if (!error || error.status === 404) return true
+    if (!error || error.status === 404) {
+      unsent.forgetCard(flashcardId)
+      return true
+    }
     errorHandler(null, null, error)
     return false
   }

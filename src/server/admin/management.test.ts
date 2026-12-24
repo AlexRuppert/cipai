@@ -1,4 +1,5 @@
 import { createUser, phraseInput, type TestUser } from '@/test/api'
+import { PhraseMaintenance } from '@/server/api/dictionary/phrases/phraseMaintenance'
 import { findOrphans } from '@/server/db/orphans'
 import { rawDb } from '@/server/db/connection'
 import { describe, expect, test } from 'bun:test'
@@ -45,6 +46,26 @@ test('removing a user leaves nothing of theirs behind and nothing else changed',
   expect([...PERSONAL_TABLES, 'phrases'].map(count)).toEqual(before)
   expect(findOrphans()).toEqual([])
   expect(removeAccount(leaving.id)).toBe(false)
+})
+
+test('a user who deletes their own account leaves no retired phrase behind', async () => {
+  const user = await createUser()
+  const { body: phrases } = await user.request<{ id: number; key: string }[]>(
+    'POST',
+    '/dictionary/phrases',
+    { phrases: [phraseInput('自删', 'zi4 shan1', 'to delete oneself')] },
+  )
+  await user.request('POST', '/flashcards', { phraseId: phrases[0].id })
+  expect(PhraseMaintenance.deletePhrase(phrases[0].key)).toBe('retired')
+
+  const before = count('phrases')
+  const password = 'password123'
+  const { status } = await user.request('POST', '/auth/delete-user', {
+    password,
+  })
+  expect(status).toBe(200)
+  expect(count('phrases')).toBe(before - 1)
+  expect(findOrphans()).toEqual([])
 })
 
 describe('advancing schedules', () => {

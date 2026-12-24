@@ -2,6 +2,7 @@ import { expect, spyOn, test } from 'bun:test'
 import {
   ageInSeconds,
   createUnsentAnswers,
+  MAX_AGE_SECONDS,
   type UnsentAnswer,
 } from './unsent-answers'
 
@@ -50,5 +51,5 @@ test('broken or full storage does not stop a review', () => {
 test('the age is never negative or more than the server accepts', () => {
   expect(ageInSeconds(answer(1, 0), 90_000)).toBe(90)
   expect(ageInSeconds(answer(1, 90_000), 0)).toBe(0)
-  expect(ageInSeconds(answer(1, 0), 1e13)).toBe(30 * 86_400)
+  expect(ageInSeconds(answer(1, 0), 1e13)).toBe(MAX_AGE_SECONDS)
 })

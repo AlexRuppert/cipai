@@ -39,7 +39,7 @@ const dto = {
   },
   output: {
     get: t.Composite([
-      t.Omit(row.select, ['flashcardId']),
+      t.Omit(row.select, ['flashcardId', 'revokedAt']),
       t.Object({
         /** Days until the next review after each rating; only sent for reviews. */
         intervals: t.Optional(
