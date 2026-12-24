@@ -90,7 +90,7 @@
   <div class="flex flex-wrap items-center sm:flex-nowrap sm:gap-2">
     <KnowledgeStrip {flashcard} {onChanged} class="shrink-0" />
     <div
-      class="order-last min-w-0 basis-full px-2 pb-1.5 sm:order-none sm:grow sm:basis-0 sm:p-0"
+      class="order-last min-w-0 basis-full px-2 sm:order-none sm:grow sm:basis-0 sm:p-0"
     >
       <TagsPicker
         tags={flashcard.tags}

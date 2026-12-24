@@ -2,6 +2,7 @@
 <script lang="ts">
   import { convertPinyinToToneMarks } from '@/lib/dictionary/pinyin'
   import { createDoubleTapGuard } from '@/lib/double-tap'
+  import { takeFocus } from '@/lib/focus'
   import { readAloud } from '@/lib/speech/tts'
   import {
     explainChange,
@@ -77,7 +78,13 @@
   </button>
 {/snippet}
 
-<div class="animate-rise-in grid grid-cols-[minmax(0,1fr)] gap-4">
+<div
+  class="animate-rise-in grid grid-cols-[minmax(0,1fr)] gap-4 outline-none"
+  role="group"
+  aria-label="Which tones do you hear?"
+  tabindex="-1"
+  {@attach takeFocus}
+>
   <div class="flex items-center justify-center gap-4">
     <!-- keeps the large button in the middle -->
     <span class="size-12"></span>
@@ -99,12 +106,12 @@
     />
   {/each}
 
-  <div class="grid gap-4" aria-live="polite">
+  <div class="grid gap-4">
     {#if isAnswered}
       <section
         class="animate-rise-in grid gap-2 rounded-lg bg-surface-500/10 p-4"
       >
-        <h2 class="font-medium">
+        <h2 class="font-medium outline-none" tabindex="-1" {@attach takeFocus}>
           {#if isRight}
             Right: {nameOf(right)}
           {:else}

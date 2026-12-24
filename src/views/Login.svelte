@@ -2,6 +2,7 @@
   import Card from '@/components/Card.svelte'
   import { toaster } from '@/components/Toaster.svelte'
   import { AuthClient } from '@/lib/auth/auth-client'
+  import { rememberUser } from '@/lib/auth/user-change'
   import { LocalDictionaryApi } from '@/lib/api/dictionary'
   import { FlashcardsApi } from '@/lib/api/flashcards'
   import {
@@ -9,10 +10,14 @@
     EyeOff,
     LoaderCircle,
     LogIn,
+    LogOut,
     ShieldCheck,
     UserRound,
   } from '@lucide/svelte'
   import { push } from 'svelte-spa-router'
+  // screens that load later; what they keep on the device must be known to `rememberUser`
+  import '@/stores/reader'
+  import '@/stores/tones'
 
   let username = $state('')
   let password = $state('')
@@ -46,6 +51,8 @@
       })
       password = ''
       isLoggedIn = true
+      LocalDictionaryApi.forgetSearches()
+      rememberUser(username)
       FlashcardsApi.sendUnsent()
       onSuccess?.()
       push('/search')
@@ -62,6 +69,9 @@
 
   async function signOut() {
     await FlashcardsApi.sendUnsent()
+    // whoever signed in before the app remembered it
+    const name = await AuthClient.getUserName().catch(() => null)
+    if (name) rememberUser(name)
     const result = await AuthClient.signOut().catch(() => null)
     if (!result || result.error) {
       toaster.error({
@@ -98,23 +108,23 @@
           </span>
         </p>
         <button
-          class="btn btn-xl preset-filled-primary-50-950"
+          class="btn btn-xl preset-filled-primary-50-950 h-11"
           type="button"
           onclick={() => signOut()}
         >
-          <LogIn class="mr-1 size-4" />
+          <LogOut class="mr-1 size-4" />
           Sign out
         </button>
       </div>
     {:else}
       <div>
         <p
-          class="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.2em] text-primary-500"
+          class="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.2em] text-primary-400"
         >
           <ShieldCheck class="size-4" />
           Authentication
         </p>
-        <h2 class="mt-2 text-2xl font-semibold tracking-tight">Login</h2>
+        <h1 class="mt-2 text-2xl font-semibold tracking-tight">Login</h1>
       </div>
 
       <form
@@ -130,8 +140,9 @@
               <UserRound class="size-4" /> Username
             </span>
             <input
-              class="input"
+              class="input h-11 text-base"
               type="text"
+              autocapitalize="off"
               autocomplete="username"
               placeholder="Enter username"
               bind:value={username}
@@ -144,14 +155,14 @@
             </span>
             <div class="flex gap-2">
               <input
-                class="input"
+                class="input h-11 text-base"
                 type={revealPassword ? 'text' : 'password'}
                 autocomplete="current-password"
                 placeholder="Enter password"
                 bind:value={password}
               />
               <button
-                class="btn-icon hover:preset-tonal"
+                class="btn-icon size-11 shrink-0 hover:preset-tonal"
                 type="button"
                 title={revealPassword ? 'Hide password' : 'Reveal password'}
                 aria-label={revealPassword
@@ -169,7 +180,7 @@
           </label>
         </div>
         <button
-          class="btn btn-xl preset-filled-primary-50-950"
+          class="btn btn-xl preset-filled-primary-50-950 h-11"
           type="submit"
           disabled={isSubmitting}
         >

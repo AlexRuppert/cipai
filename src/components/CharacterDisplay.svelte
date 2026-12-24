@@ -59,7 +59,10 @@
 >
   <div class="flex relative flex-col">
     {#if viewOptions.showToneMarks}
-      <div class={['font-extralight absolute top-[-.5em] text-center w-full']}>
+      <div
+        class={['font-extralight absolute top-[-.5em] text-center w-full']}
+        aria-hidden="true"
+      >
         {#if toneMark}
           {toneMark}
         {:else}
@@ -67,7 +70,7 @@
         {/if}
       </div>
     {/if}
-    <div class={['[text-shadow:0px_0px_2px_#000000] mb-[.1em]']}>
+    <div lang="zh" class={['[text-shadow:0px_0px_2px_#000000] mb-[.1em]']}>
       {char}
     </div>
   </div>

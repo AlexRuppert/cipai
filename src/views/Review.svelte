@@ -39,6 +39,7 @@
   } from '@/lib/flashcard/session-plan'
   import { userSettings } from '@/stores/user-settings'
   import { createLatest } from '@/lib/search/search-state'
+  import { takeFocus } from '@/lib/focus'
   import { shortcutKey } from '@/lib/shortcuts'
   import type { CustomElement } from '@/lib/svelte.svelte'
   import { goRoute } from '@/routes'
@@ -350,7 +351,11 @@
       >
         <X class="size-5" />
       </button>
-      <Progress value={total > 0 ? (doneCount / total) * 100 : 0} max={100}>
+      <Progress
+        value={total > 0 ? (doneCount / total) * 100 : 0}
+        max={100}
+        aria-hidden="true"
+      >
         <Progress.Track class="bg-secondary-50-950">
           <Progress.Range class="bg-secondary-500" />
         </Progress.Track>
@@ -412,7 +417,13 @@
     <!-- on large screens the buttons stay near the card -->
     <div class="flex min-h-0 grow flex-col sm:max-h-160">
       {#key currentStep.id}
-        <div class="flex min-h-0 grow flex-col overflow-y-auto p-2">
+        <div
+          class="flex min-h-0 grow flex-col overflow-y-auto p-2 outline-none"
+          role="group"
+          aria-label={`Card ${doneCount + 1} of ${total}`}
+          tabindex="-1"
+          {@attach takeFocus}
+        >
           <ReviewCard
             item={currentStep.item}
             label={currentStep.kind === 'recall'
@@ -443,7 +454,15 @@
       {/key}
     </div>
   {:else}
-    <div class="relative flex min-h-0 grow flex-col overflow-y-auto p-4">
+    <div
+      class="relative flex min-h-0 grow flex-col overflow-y-auto p-4 outline-none"
+      role="group"
+      aria-label="End of the session"
+      tabindex="-1"
+      {@attach (element) => {
+        if (doneCount > 0) takeFocus(element)
+      }}
+    >
       {#if isLoading}
         <LoadingBar />
       {/if}
@@ -458,7 +477,9 @@
           />
         {/if}
         {#if !isLoading}
-          <p class="text-center text-sm opacity-70">{end.text}</p>
+          <p class="text-center text-sm opacity-70" role="status">
+            {end.text}
+          </p>
           {#each end.steps as { kind, label } (kind)}
             <button
               type="button"

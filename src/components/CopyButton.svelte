@@ -74,7 +74,7 @@
 <LazyPopup
   kind="menu"
   onSelect={handleSelect}
-  class={['btn p-2', className]}
+  class={['btn min-h-11 min-w-11 p-2', className]}
   aria-label={`Copy or search ${charText}`}
   {...rest}
 >

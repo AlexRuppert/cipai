@@ -198,7 +198,7 @@
                 <SegmentedControl.Control class="rounded-full border-0 p-0.5">
                   <SegmentedControl.Indicator class="rounded-full" />
                   {#each [['month', '30 days'], ['year', '12 months']] as [value, label] (value)}
-                    <SegmentedControl.Item value={value!} class="h-10 flex-1">
+                    <SegmentedControl.Item value={value!} class="h-11 flex-1">
                       <SegmentedControl.ItemText class="text-sm">
                         {label}
                       </SegmentedControl.ItemText>

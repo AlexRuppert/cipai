@@ -26,12 +26,11 @@
   }: Props = $props()
   let textTokens = $derived.by(() => tokenizeChinese(charText, pinyinText))
 
-  const loadedCharacters = $state<
-    Record<string, Array<CharacterDto.Output.Get | undefined>>
-  >({})
+  const loadedCharacters = $state<Record<string, CharacterDto.Output.Get[]>>({})
   async function loadPopoverContent(char: string, pinyin: string) {
     const key = getKey(char, pinyin)
-    if (loadedCharacters[key]) {
+    // after a failure the next tap tries again
+    if (loadedCharacters[key]?.length) {
       return
     }
 
@@ -41,9 +40,7 @@
     if (!matches[0] && characters.length > 0) {
       matches = characters
     }
-    loadedCharacters[key] = matches.filter(
-      (c) => c !== undefined,
-    ) as Array<CharacterDto.Output.Get>
+    loadedCharacters[key] = matches.filter((c) => c !== undefined)
   }
 </script>
 
@@ -80,11 +77,12 @@
           <div
             class="max-h-[min(75dvh,var(--available-height,75dvh))] overflow-y-auto rounded-md"
           >
-            {#each characters?.filter((c) => c?.char == char) as character}
-              <CharacterCard
-                class="w-[min(90vw,400px)]"
-                character={character!}
-              />
+            {#each characters as character}
+              <CharacterCard class="w-[min(90vw,400px)]" {character} />
+            {:else}
+              <p class="p-3 text-sm" role="status">
+                {characters ? `There are no details for ${char}.` : 'Loading…'}
+              </p>
             {/each}
           </div>
           {#snippet pending()}{/snippet}

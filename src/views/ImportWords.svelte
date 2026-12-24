@@ -1,4 +1,5 @@
 <script lang="ts" module>
+  import { onOtherUser } from '@/lib/auth/user-change'
   import type { ReaderDto } from '@/server/api/reader/reader.schema'
 
   /** Kept while the user looks up a word that was not found. */
@@ -8,6 +9,7 @@
     readings: Record<string, number>
     chosenIds: SvelteSet<number>
   } | null = null
+  onOtherUser(() => (last = null))
 </script>
 
 <script lang="ts">
@@ -134,6 +136,11 @@
 
   function change(ids: number[], changes: Partial<ReaderDto.Word>) {
     if (!result) return
+    if (isLoading) {
+      // what is still being loaded does not know about this change
+      latestLoad.start()
+      isLoading = false
+    }
     const changed = new Set(ids)
     const words = result.words.map((word) =>
       changed.has(word.id) ? { ...word, ...changes } : word,

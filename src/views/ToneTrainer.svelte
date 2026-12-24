@@ -7,6 +7,7 @@
   import VoiceHelp from '@/components/VoiceHelp.svelte'
   import WordLines from '@/components/WordLines.svelte'
   import { TonesApi } from '@/lib/api/tones'
+  import { takeFocus } from '@/lib/focus'
   import { hasChineseVoice, readAloud, stopReading } from '@/lib/speech/tts'
   import { chooseRound, soundOf } from '@/lib/tones/training'
   import type { TonesDto } from '@/server/api/tones/tones.schema'
@@ -111,7 +112,12 @@
   {:else if words?.length}
     <div class="animate-rise-in grid grid-cols-[minmax(0,1fr)] gap-6">
       {#if isFinished}
-        <section class="grid grid-cols-[minmax(0,1fr)] gap-2">
+        <section
+          class="grid grid-cols-[minmax(0,1fr)] gap-2 outline-none"
+          aria-label="Result"
+          tabindex="-1"
+          {@attach takeFocus}
+        >
           {#if missed.length === 0}
             <p>You heard every tone right.</p>
           {:else}

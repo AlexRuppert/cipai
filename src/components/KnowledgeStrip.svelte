@@ -79,7 +79,7 @@
     if (!open) report()
   }}
   class={[
-    'flex h-10 items-center gap-x-1 rounded-lg px-2 text-xs hover:bg-surface-500/10',
+    'flex h-11 items-center gap-x-1 rounded-lg px-2 text-xs hover:bg-surface-500/10',
     className,
   ]}
   aria-label={`How well you know it, and skills. ${summary}`}

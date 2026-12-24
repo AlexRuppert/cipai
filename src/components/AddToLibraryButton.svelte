@@ -82,7 +82,7 @@
     onOpenChange={(open) => {
       if (!open) resetStagedTags()
     }}
-    class={['btn-icon-xl', className]}
+    class={['btn-icon-xl min-h-11 min-w-11', className]}
     aria-label="Add to Library"
     title="Add to Library"
     {...rest}

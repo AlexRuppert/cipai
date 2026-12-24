@@ -24,10 +24,10 @@
 </script>
 
 <div class="animate-rise-in grid w-full max-w-sm gap-4">
-  <p class="text-center text-xl">
+  <h1 class="text-center text-xl">
     {reviewed} word{reviewed === 1 ? '' : 's'}
     {isPractice ? 'practiced' : 'reviewed'}
-  </p>
+  </h1>
   {#if highlights?.moved.length}
     {const { moved } = $derived(highlights)}
     <ul

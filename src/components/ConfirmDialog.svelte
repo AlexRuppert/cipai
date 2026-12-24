@@ -54,12 +54,12 @@
         <Dialog.Title class="text-lg font-bold">{title}</Dialog.Title>
         <Dialog.Description>{description}</Dialog.Description>
         <footer class="flex justify-end gap-2">
-          <Dialog.CloseTrigger class="btn preset-tonal">
+          <Dialog.CloseTrigger class="btn preset-tonal h-11">
             Cancel
           </Dialog.CloseTrigger>
           <button
             type="button"
-            class="btn preset-filled-error-500"
+            class="btn preset-filled-error-500 h-11"
             disabled={isSaving}
             onclick={confirm}
           >

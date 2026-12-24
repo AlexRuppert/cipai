@@ -76,7 +76,7 @@
     <div class="flex h-11 min-w-0 items-center sm:grow">
       <button
         type="submit"
-        class="flex h-full w-10 shrink-0 items-center justify-center opacity-60"
+        class="flex h-full w-11 shrink-0 items-center justify-center opacity-60"
         aria-label="Search"
       >
         <Search class="size-4" />
@@ -106,7 +106,7 @@
       {#if searchQuery}
         <button
           type="button"
-          class="flex h-full w-9 shrink-0 items-center justify-center opacity-60"
+          class="flex h-full w-11 shrink-0 items-center justify-center opacity-60"
           aria-label="Clear search"
           onclick={clear}
         >

@@ -146,7 +146,7 @@
   </Dialog.Description>
   <div class="contents" role="alert">
     {#if problem}
-      <p class="animate-rise-in text-sm text-error-400">{problem}</p>
+      <p class="animate-rise-in text-sm text-error-100">{problem}</p>
     {/if}
     {#if conflicts.length}
       <div

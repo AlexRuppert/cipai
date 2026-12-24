@@ -696,8 +696,7 @@ night. Adding a note takes one more than it did in the first version of that fea
 
 **Dependencies, migrations.** None.
 
-**Limits.** Judged by text, sizes and HTML in Edge, not by sight or on an iPhone. "Edit tags" on a card is still small (28 px),
-as before the night.
+**Limits.** Judged by text, sizes and HTML in Edge, not by sight or on an iPhone.
 
 **Remove.** Revert the commit before those of the features above.
 
@@ -813,3 +812,27 @@ and 5,492 answers. All rows were unchanged after the migrations. Statistics, rev
 undo of new answers work with them; answers from before the update cannot be undone. `seed phrases --update`
 then changed only the ranks and added one missing word. AI entries, corrections, retired entries and
 cards stayed as they were. It took up to 50 seconds.
+
+### Empty and failed screens, screen readers and small buttons
+
+Tried in Edge, not with VoiceOver on an iPhone.
+
+- **Another user on the same phone** saw the first user's search results, reader text, tone results, recent
+  searches and library filter. They are now deleted when a different user signs in. The same user keeps
+  them. The first sign-in after this update deletes nothing, because the app does not know who used the phone
+  before. The AI key stays for everyone who uses the phone.
+- AI answers did not show that a word is already in the library.
+- "I know it" in the reader, or adding words there or in an import, was shown as undone if the app was still
+  loading the text again.
+- After a tap on a character without a connection, its card stayed empty until the app was restarted.
+- Tags, the search, an AI search without a key and "nothing scheduled" now say what is wrong and offer the
+  next step. After deleting tags found by a search, the list looked empty; it now offers all tags.
+- Buttons have at least 44 px, such as "Edit tags" (28 px before), sound, copy, and those in dialogs. Cards in the
+  library are about 10 px higher because of it.
+- The focus follows to the next card, the end of a session, the next tone question and its answer, and goes back to
+  the word when the details in the reader close. The answer of a card is announced.
+- Edit and delete buttons say which tag they belong to. Main screens have a heading.
+- Red text and the labels of the bottom bar were too dark. The microphone no longer shakes with reduced motion.
+
+Main files: `src/lib/auth/user-change.ts`, `src/lib/focus.ts`. New data on the device that belongs to a user must be
+registered with `onOtherUser`.

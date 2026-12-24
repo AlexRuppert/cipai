@@ -232,6 +232,7 @@
   ]}
   {...rest}
 >
+  <h1 class="sr-only">Library</h1>
   <div class="p-2 pb-1">
     <SearchInput
       placeholder={mode === 'all' ? 'Search library' : 'Search scheduled'}
@@ -357,7 +358,11 @@
           onAction={() => pushWithQueryParams('/search', { q: text })}
         />
       {:else if text}
-        <Notice text={`Nothing scheduled matches “${text}”.`} />
+        <Notice
+          text={`Nothing scheduled matches “${text}”.`}
+          action="Search all words"
+          onAction={() => changeMode('all')}
+        />
       {:else if mode === 'all'}
         <Notice
           text="Your library is empty."
@@ -365,7 +370,11 @@
           onAction={() => pushWithQueryParams('/search')}
         />
       {:else}
-        <Notice text={`Nothing is due in the next ${SCHEDULED_DAYS} days.`} />
+        <Notice
+          text={`Nothing is due in the next ${SCHEDULED_DAYS} days.`}
+          action="Show all words"
+          onAction={() => changeMode('all')}
+        />
       {/if}
     {/if}
   </div>

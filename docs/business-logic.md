@@ -10,6 +10,9 @@ intended behavior, the [roadmap](roadmap.md) for known gaps, and
 - Users sign in with a username and password. Public email sign-up is disabled;
   accounts are provisioned through the CLI. A login ends after seven days without using the
   app. Requests then show "Signed out" with a button to sign in.
+- When a different user signs in on the same device, the search results, reader text, tone
+  results, recent searches and library filter of the one before are deleted from it. Answers that were
+  not sent yet and the AI key stay.
 - Dictionary entries are shared. Flashcards and tags belong to a user. A user
   can have only one flashcard for a given phrase, and tag names are unique per
   user.
@@ -179,8 +182,8 @@ after a confirmation, deletes the card with its schedules, history, note and tag
 assignments. The phrase stays in the dictionary, unless it was retired and nothing
 else uses it, and can be added again.
 
-Dictionary search highlights phrases that are already in the user's library and shows a
-check mark instead of their Add button, also right after adding. AI results and the
+Dictionary and AI search highlight phrases that are already in the user's library and shows a
+check mark instead of their Add button, also right after adding. The
 parts of a phrase show this only for words added since the search; adding one again
 reuses the existing flashcard.
 

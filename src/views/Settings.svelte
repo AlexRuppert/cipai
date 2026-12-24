@@ -94,7 +94,7 @@
       >
         <span class="text-sm">How well to remember</span>
         <select
-          class="select w-auto text-base"
+          class="select h-11 w-auto text-base"
           value={userSettings.value.retention}
           onchange={(event) =>
             updateUserSettings({
@@ -116,7 +116,7 @@
       >
         <span class="text-sm">Session length</span>
         <select
-          class="select w-auto text-base"
+          class="select h-11 w-auto text-base"
           value={userSettings.value.sessionMinutes}
           onchange={(event) =>
             updateUserSettings({
@@ -183,7 +183,7 @@
         >
           <span class="text-sm">My weekly rhythm</span>
           <select
-            class="select w-auto text-base"
+            class="select h-11 w-auto text-base"
             value={userSettings.value.weeklyDays}
             onchange={(event) =>
               updateUserSettings({
@@ -267,7 +267,7 @@
       <div
         class="mt-4 rounded-lg border border-dashed border-surface-400-600 p-3"
       >
-        <p class="mb-2 text-xs uppercase tracking-[0.15em] text-surface-500">
+        <p class="mb-2 text-xs uppercase tracking-[0.15em] opacity-70">
           Preview
         </p>
         <CharacterDisplay
@@ -333,7 +333,8 @@
 
       <div class="flex gap-2">
         <input
-          class="input"
+          class="input h-11 text-base"
+          aria-label="AI key"
           type={revealApiKey ? 'text' : 'password'}
           placeholder="Paste DeepSeek-compatible API key"
           value={apiKeyInput}
@@ -342,7 +343,7 @@
           onblur={saveApiKey}
         />
         <button
-          class="btn-icon hover:preset-tonal"
+          class="btn-icon size-11 shrink-0 hover:preset-tonal"
           type="button"
           title={revealApiKey ? 'Hide API key' : 'Reveal API key'}
           aria-label={revealApiKey ? 'Hide API key' : 'Reveal API key'}
@@ -358,13 +359,17 @@
 
       <div class="mt-3 flex flex-wrap gap-2">
         <button
-          class="btn preset-filled-primary-100-900"
+          class="btn preset-filled-primary-100-900 h-11"
           type="button"
           onclick={saveApiKey}
         >
           <Save class="mr-1 size-4" /> Save key
         </button>
-        <button class="btn preset-tonal" type="button" onclick={clearApiKey}>
+        <button
+          class="btn preset-tonal h-11"
+          type="button"
+          onclick={clearApiKey}
+        >
           <Trash2 class="mr-1 size-4" /> Clear key
         </button>
       </div>

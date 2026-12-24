@@ -3,10 +3,13 @@
   import ConfirmDialog, {
     type Confirmation,
   } from '@/components/ConfirmDialog.svelte'
+  import LoadingBar from '@/components/LoadingBar.svelte'
+  import Notice from '@/components/Notice.svelte'
   import ColorPickerBlossom from '@/components/ColorPickerBlossom.svelte'
   import { TagsApi } from '@/lib/api/tags'
   import type { TagDto } from '@/server/api/tags/tags.schema'
   import { Check, Pencil, Plus, Search, Trash2, X } from '@lucide/svelte'
+  import { takeFocus } from '@/lib/focus'
   import { createLatest } from '@/lib/search/search-state'
   import { toaster } from '@/components/Toaster.svelte'
   import { debounce, isEmpty } from 'radashi'
@@ -14,6 +17,8 @@
 
   let tags = $state<TagDto.Output.Get[]>([])
   let isLoading = $state(false)
+  let hasLoaded = $state(false)
+  let hasFailed = $state(false)
   let query = $state('')
   /** What the tags shown were searched for. */
   let shownQuery = $state('')
@@ -38,10 +43,12 @@
     isLoading = true
     const loaded = await TagsApi.load(name)
     if (!isCurrent()) return
+    hasFailed = !loaded
     // after a failure the tags before stay, instead of looking deleted
     if (loaded) {
       tags = loaded
       shownQuery = name ?? ''
+      hasLoaded = true
     }
     isLoading = false
   }
@@ -134,7 +141,10 @@
   })
 </script>
 
-<section class="mx-auto w-full max-w-4xl p-4 sm:p-6 lg:p-8">
+<section class="relative mx-auto w-full max-w-4xl p-4 sm:p-6 lg:p-8">
+  {#if isLoading}
+    <LoadingBar />
+  {/if}
   <h1 class="mb-3 text-2xl font-semibold tracking-tight">Tags</h1>
   <Card border class="">
     <div class="mt-2 grid gap-4 md:grid-cols-[1fr_auto] p-4">
@@ -143,8 +153,9 @@
           class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 opacity-60"
         />
         <input
-          class="input pl-9"
+          class="input h-11 pl-9 text-base"
           type="search"
+          aria-label="Search tags by name"
           placeholder="Search tags by name"
           bind:value={query}
         />
@@ -163,13 +174,33 @@
     </div>
     <hr class="hr" />
     <div class=" space-y-2 p-4">
+      {#if hasFailed}
+        <Notice
+          text="Your tags could not be loaded."
+          action="Try again"
+          onAction={() => loadTags(query.trim() || undefined)}
+        />
+      {:else if hasLoaded && !tags.length && shownQuery}
+        <Notice
+          text={`No tag matches “${shownQuery}”.`}
+          action="Show all tags"
+          onAction={() => (query = '')}
+        />
+      {:else if hasLoaded && !tags.length}
+        <Notice
+          text="You have no tags yet. Add one below, or on any card in the library."
+        />
+      {/if}
       {#each tags as tag (tag.id)}
         <article
           class="flex rounded-lg border border-surface-300-700 p-2 gap-4"
         >
           {#if editingTagId === tag.id}
             <form
-              class="flex grow flex-wrap items-center gap-2"
+              class="flex grow flex-wrap items-center gap-2 outline-none"
+              tabindex="-1"
+              aria-label={`Edit ${tag.name}`}
+              {@attach takeFocus}
               onsubmit={(event) => {
                 event.preventDefault()
                 saveEdit(tag)
@@ -182,7 +213,11 @@
                 aria-label="Edit name"
                 enterkeyhint="done"
               />
-              <ColorPickerBlossom bind:value={editColor} colors={TAGS_COLORS} />
+              <ColorPickerBlossom
+                bind:value={editColor}
+                colors={TAGS_COLORS}
+                coreSize={44}
+              />
               <input
                 class="input h-11 w-24"
                 bind:value={editEmoji}
@@ -192,7 +227,7 @@
                 enterkeyhint="done"
               />
               <button
-                class="btn preset-filled-success ml-auto h-11"
+                class="btn preset-filled-success ml-auto size-11 p-0"
                 type="submit"
                 disabled={isSavingEdit}
                 aria-label="Save tag"
@@ -200,7 +235,7 @@
                 <Check class="size-4" />
               </button>
               <button
-                class="btn preset-tonal h-11"
+                class="btn preset-tonal size-11 p-0"
                 type="button"
                 onclick={cancelEdit}
                 aria-label="Cancel"
@@ -222,20 +257,20 @@
             </div>
             <div class="flex justify-end gap-2">
               <button
-                class="btn preset-tonal h-11"
+                class="btn preset-tonal size-11 p-0"
                 type="button"
                 onclick={() => startEdit(tag)}
                 title="Edit tag"
-                aria-label="Edit tag"
+                aria-label={`Edit ${tag.name}`}
               >
                 <Pencil class="size-4" />
               </button>
               <button
-                class="btn preset-tonal-error h-11"
+                class="btn preset-tonal-error size-11 p-0"
                 type="button"
                 onclick={() => confirmDelete([tag])}
                 title="Delete tag"
-                aria-label="Delete tag"
+                aria-label={`Delete ${tag.name}`}
               >
                 <Trash2 class="size-4" />
               </button>
@@ -246,19 +281,20 @@
     </div>
 
     <div class={['m-4 p-4 mt-6 rounded-xl border border-surface-300-700']}>
-      <h3
+      <h2
         class="mb-3 text-sm font-medium uppercase tracking-[0.12em] opacity-70"
       >
         Add Tag
-      </h3>
+      </h2>
       <div
         class="flex flex-col gap-8
       "
       >
         <div class="flex gap-2">
           <input
-            class="input"
+            class="input h-11 min-w-0 text-base"
             type="text"
+            aria-label="Tag name"
             placeholder="Tag name"
             maxlength="100"
             bind:value={createName}
@@ -269,7 +305,7 @@
             }}
           />
           <input
-            class="input w-24"
+            class="input h-11 w-24 text-base"
             type="text"
             placeholder="Emoji"
             bind:value={createEmoji}
@@ -277,10 +313,14 @@
             aria-label="Emoji"
           />
 
-          <ColorPickerBlossom bind:value={createColor} colors={TAGS_COLORS} />
+          <ColorPickerBlossom
+            bind:value={createColor}
+            colors={TAGS_COLORS}
+            coreSize={44}
+          />
         </div>
         <button
-          class="btn preset-filled-primary-50-950"
+          class="btn preset-filled-primary-50-950 h-11"
           type="button"
           onclick={createTag}
           disabled={isCreating}

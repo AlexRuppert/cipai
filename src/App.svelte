@@ -70,7 +70,7 @@
   function tabColor(isActive: boolean) {
     return isActive
       ? 'text-primary-600-400 font-medium'
-      : 'text-surface-500 hover:text-primary-600-400'
+      : 'text-surface-400 hover:text-primary-600-400'
   }
 </script>
 
@@ -114,7 +114,7 @@
         <Popover.Content
           class="animate-rise-in z-50 flex max-h-[70svh] w-72 flex-col gap-1 overflow-auto rounded-xl border border-surface-300-700 bg-surface-50-950 p-2 shadow-lg"
         >
-          <nav class="flex flex-col gap-1">
+          <nav class="flex flex-col gap-1" aria-label="More">
             {#each MORE_GROUPS as group, index}
               {#if index > 0}<hr class="hr opacity-60" />{/if}
               {#each group as { route, label, icon: Icon } (route)}
@@ -163,12 +163,15 @@
       router.location === '/review' ? 'hidden' : '',
     ]}
   >
-    <div class="flex w-full max-w-md justify-self-center justify-center">
+    <nav
+      aria-label="Main"
+      class="flex w-full max-w-md justify-self-center justify-center"
+    >
       {@render footerButton('/search', 'Search', Search)}
       {@render footerButton('/library', 'Library', LibraryBig)}
       {@render footerButton('/review', 'Review', SquareLibrary)}
       {@render moreMenu()}
-    </div>
+    </nav>
   </footer>
 </div>
 {@render props.children?.()}
@@ -199,7 +202,7 @@
           {toast.action.label}
         </Toast.ActionTrigger>
       {/if}
-      <Toast.CloseTrigger />
+      <Toast.CloseTrigger class="size-11" />
     </Toast>
   {/snippet}
 </Toast.Group>

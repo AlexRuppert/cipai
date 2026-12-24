@@ -13,7 +13,7 @@
 
 <button
   type="button"
-  class={['btn p-2', className]}
+  class={['btn min-h-11 min-w-11 p-2', className]}
   aria-label={`Read ${charText} aloud`}
   onclick={() => {
     readAloud(charText, pinyinText)

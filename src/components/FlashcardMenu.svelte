@@ -77,7 +77,7 @@
       <RotateCcw class="size-4" />
       <Menu.ItemText>Reset…</Menu.ItemText>
     </Menu.Item>
-    <Menu.Item value="remove" class="h-11 text-error-400">
+    <Menu.Item value="remove" class="h-11 text-error-100">
       <Trash2 class="size-4" />
       <Menu.ItemText>Remove…</Menu.ItemText>
     </Menu.Item>

@@ -1,4 +1,5 @@
 import { SORTS, type CardFilter, type Sort } from '@/lib/flashcard/filter'
+import { onOtherUser } from '@/lib/auth/user-change'
 import { writable } from '@/lib/svelte.svelte'
 
 const SORT_STORAGE_KEY = 'cipai.library.sort'
@@ -27,6 +28,11 @@ export let library = writable<LibraryState>({
   text: '',
   filter: {},
   sort: savedSort(),
+})
+
+// the tags in a filter belong to one user
+onOtherUser(() => {
+  library.value = { ...library.value, mode: 'all', text: '', filter: {} }
 })
 
 export function saveSort(sort: Sort) {

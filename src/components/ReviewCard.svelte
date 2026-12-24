@@ -130,48 +130,50 @@
       {@render audio()}
     {/if}
 
-    {#if isRevealed}
-      <ReadButton
-        class="absolute right-0 top-0 size-10 text-secondary-200"
-        charText={phrase.charText}
-        pinyinText={phrase.pinyinText}
-      />
+    <div aria-live="polite">
+      {#if isRevealed}
+        <ReadButton
+          class="absolute right-0 top-0 size-11 text-secondary-200"
+          charText={phrase.charText}
+          pinyinText={phrase.pinyinText}
+        />
 
-      <hr class="hr py-2 mt-4 -mx-4 w-[calc(100%+2rem)]" />
-      <div class="animate-rise-in">
-        {#if item.skill === 'Speak'}
-          {@render hanzi()}
-        {:else}
-          {@render definitionsElement(phrase.definitions, 'py-2!')}
-        {/if}
-        {#if note || isNoteOffered}
-          <CardNote flashcard={item.flashcard} {note} />
-        {/if}
-        {#if phrase.source === 'LLM'}
-          <div class="-mr-2 -mb-2 flex items-center justify-between">
-            {@render aiBadge()}
-            <CorrectButton entry={phrase} />
-          </div>
-        {/if}
-        {#if item.similar?.length}
-          <div class="mt-3 border-t border-surface-500/20 pt-3 text-sm">
-            <p class="opacity-60">Easy to mix up with</p>
-            <ul>
-              {#each item.similar as word (word.id)}
-                <li class="truncate">
-                  <span class="text-lg">{word.charText}</span>
-                  <span class="ml-1 opacity-70">
-                    {convertPinyinToToneMarks(word.pinyinText)}
-                  </span>
-                  <span class="ml-1 opacity-60">
-                    {word.definitions.join(' / ')}
-                  </span>
-                </li>
-              {/each}
-            </ul>
-          </div>
-        {/if}
-      </div>
-    {/if}
+        <hr class="hr py-2 mt-4 -mx-4 w-[calc(100%+2rem)]" />
+        <div class="animate-rise-in">
+          {#if item.skill === 'Speak'}
+            {@render hanzi()}
+          {:else}
+            {@render definitionsElement(phrase.definitions, 'py-2!')}
+          {/if}
+          {#if note || isNoteOffered}
+            <CardNote flashcard={item.flashcard} {note} />
+          {/if}
+          {#if phrase.source === 'LLM'}
+            <div class="-mr-2 -mb-2 flex items-center justify-between">
+              {@render aiBadge()}
+              <CorrectButton entry={phrase} />
+            </div>
+          {/if}
+          {#if item.similar?.length}
+            <div class="mt-3 border-t border-surface-500/20 pt-3 text-sm">
+              <p class="opacity-60">Easy to mix up with</p>
+              <ul>
+                {#each item.similar as word (word.id)}
+                  <li class="truncate">
+                    <span class="text-lg">{word.charText}</span>
+                    <span class="ml-1 opacity-70">
+                      {convertPinyinToToneMarks(word.pinyinText)}
+                    </span>
+                    <span class="ml-1 opacity-60">
+                      {word.definitions.join(' / ')}
+                    </span>
+                  </li>
+                {/each}
+              </ul>
+            </div>
+          {/if}
+        </div>
+      {/if}
+    </div>
   </div>
 </Card>

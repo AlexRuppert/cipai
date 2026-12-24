@@ -142,7 +142,7 @@
       chipWidths: tags.map((_, index) => chipElements[index]?.offsetWidth ?? 0),
       availableWidth: containerElement.clientWidth,
       overflowWidth: overflowMeasureElement.offsetWidth,
-      controlWidth: editable ? 32 : 0,
+      controlWidth: editable ? 44 : 0,
       gap: 6,
     })
   }
@@ -308,6 +308,7 @@
   >
     <div
       class="flex min-w-0 items-center gap-1 overflow-hidden"
+      role="group"
       aria-label="Tags"
     >
       {#each tags as tag, index (tag.id)}
@@ -323,11 +324,11 @@
       {#if hiddenTagCount > 0}
         <LazyPopup
           kind="popover"
-          class="chip preset-tonal shrink-0 max-w-full cursor-pointer border-0"
+          class="flex h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center"
           aria-label={`Show ${hiddenTagCount} more tags`}
         >
           {#snippet trigger()}
-            +{hiddenTagCount}
+            <span class="chip preset-tonal">+{hiddenTagCount}</span>
           {/snippet}
 
           <Popover.Content
@@ -345,12 +346,16 @@
         <LazyPopup
           kind="popover"
           bind:open={isPickerOpen}
-          class="btn-icon size-7 p-0 preset-tonal shrink-0 "
+          class="group flex size-11 shrink-0 items-center justify-center"
           aria-label="Edit tags"
           title="Edit tags"
         >
           {#snippet trigger()}
-            <Pencil class="size-4" />
+            <span
+              class="flex size-7 items-center justify-center rounded preset-tonal group-hover:brightness-125"
+            >
+              <Pencil class="size-4" />
+            </span>
           {/snippet}
 
           <Popover.Content
@@ -364,7 +369,7 @@
 
     <span
       bind:this={overflowMeasureElement}
-      class="chip preset-tonal invisible absolute whitespace-nowrap"
+      class="chip preset-tonal invisible absolute min-w-11 whitespace-nowrap"
       aria-hidden="true"
     >
       +{tags.length}

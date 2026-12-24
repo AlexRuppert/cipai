@@ -88,7 +88,7 @@
       Only you see it, in the library and with the answer in a review.
     </Dialog.Description>
     {#if left < 100}
-      <p class={left < 0 ? 'text-error-400' : 'opacity-70'} aria-live="polite">
+      <p class={left < 0 ? 'text-error-100' : 'opacity-70'} aria-live="polite">
         {left < 0 ? `${-left} too long` : `${left} left`}
       </p>
     {/if}

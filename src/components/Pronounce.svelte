@@ -98,13 +98,14 @@
 <button
   type="button"
   class={[
-    'btn btn-icon relative transition-transform',
+    'btn btn-icon relative min-h-11 min-w-11 transition-transform',
     isSuccess && 'text-green-400 ping scale-125',
     isShaking && 'shake',
     isRecognizing && '  text-orange-400',
     className,
   ]}
   aria-label="Check my pronunciation"
+  aria-pressed={isRecognizing}
   {...rest}
   onclick={toggleRecognition}
   onanimationend={() => {
@@ -118,7 +119,7 @@
       'transition-opacity opacity-0',
       !isRecognizing && 'hidden',
       isListening && 'opacity-100',
-      'size-4 border-t border-l rounded-full animate-spin p-3 absolute',
+      'size-4 border-t border-l rounded-full animate-spin motion-reduce:animate-none motion-reduce:border p-3 absolute',
     ]}
   ></div>
 </button>
@@ -133,6 +134,20 @@
 
   .ping {
     animation: ping 0.2s cubic-bezier(0, 0, 0.2, 1) backwards;
+  }
+  /* Nothing moves, but the end of the animation still resets the button. */
+  @media (prefers-reduced-motion: reduce) {
+    .shake,
+    .ping {
+      animation-name: still;
+      transform: none;
+      scale: none;
+    }
+  }
+  @keyframes still {
+    to {
+      opacity: 1;
+    }
   }
   @keyframes shake {
     10%,

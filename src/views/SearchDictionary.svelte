@@ -1,5 +1,6 @@
 <script lang="ts">
   import LoadingBar from '@/components/LoadingBar.svelte'
+  import Notice from '@/components/Notice.svelte'
   import PhraseCard from '@/components/PhraseCard.svelte'
   import SearchInput from '@/components/SearchInput.svelte'
   import SearchModeSwitch from '@/components/SearchModeSwitch.svelte'
@@ -12,6 +13,7 @@
   import { createTypedSearch } from '@/lib/search/typed-search'
   import type { CustomElement } from '@/lib/svelte.svelte'
   import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
+  import { llmApiKey } from '@/stores/app'
   import { openText } from '@/stores/reader'
   import { recentSearches, rememberSearch } from '@/stores/recent-searches'
   import {
@@ -43,7 +45,8 @@
   let startedQuery = ''
   let shownQuery = ''
   /** After an error only the search button tries again, not each typed letter. */
-  let hasFailed = false
+  let hasFailed = $state<boolean>(false)
+  const needsKey = $derived(searchMode === 'ai' && !llmApiKey.value)
   const typedSearch = createTypedSearch((query) => {
     if (searchMode === 'dict' && !hasFailed) performSearch(query, true)
   })
@@ -82,6 +85,7 @@
       clearResults()
       startedQuery = ''
       hasFailed = true
+      if (needsKey) return // the screen says so
       toaster.error({
         title: 'Search failed',
         description: error instanceof Error ? error.message : 'Unknown error',
@@ -181,6 +185,7 @@
   ]}
   {...rest}
 >
+  <h1 class="sr-only">Search</h1>
   <div
     class="p-2"
     onpaste={(event) =>
@@ -207,7 +212,7 @@
       {@render readButton()}
     {/if}
     {#if searchResults.length > 0}
-      <p class="text-center text-sm opacity-50">
+      <p class="text-center text-sm opacity-60" role="status">
         {searchResults.length} result{searchResults.length > 1 ? 's' : ''} found
       </p>
       <div class="flex-1 min-h-0">
@@ -232,13 +237,13 @@
       </div>
     {:else if fruitlessQuery}
       <div class="animate-rise-in flex flex-col items-center gap-4 pt-8">
-        <p class="text-center opacity-70 wrap-anywhere">
+        <p role="status" class="text-center opacity-70 wrap-anywhere">
           Nothing found for “{fruitlessQuery}”.
         </p>
         {#if searchMode === 'dict'}
           <button
             type="button"
-            class="btn preset-tonal rounded-full px-6"
+            class="btn preset-tonal h-11 rounded-full px-6"
             onclick={() => {
               searchQuery = fruitlessQuery
               changeMode('ai')
@@ -252,12 +257,24 @@
           {@render readButton()}
         {/if}
       </div>
+    {:else if hasFailed && needsKey}
+      <Notice
+        text="Asking AI needs a key from you."
+        action="Open settings"
+        onAction={() => push('/settings')}
+      />
+    {:else if hasFailed && searchQuery}
+      <Notice
+        text="The search did not work."
+        action="Try again"
+        onAction={() => performSearch(searchQuery)}
+      />
     {:else if !searchQuery}
       <div
         class="animate-rise-in w-full max-w-2xl mx-auto min-h-0 overflow-y-auto"
       >
         {#if recentSearches.value.length > 0}
-          <h2 class="px-3 py-1 text-sm opacity-50">Recent searches</h2>
+          <h2 class="px-3 py-1 text-sm opacity-60">Recent searches</h2>
         {/if}
         {#each recentSearches.value as query (query)}
           <button

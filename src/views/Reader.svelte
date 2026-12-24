@@ -1,8 +1,10 @@
 <script lang="ts" module>
+  import { onOtherUser } from '@/lib/auth/user-change'
   import type { ReaderDto } from '@/server/api/reader/reader.schema'
 
   /** Shown at once when the user returns, while what they know is loaded again. */
   let last: { text: string; result: ReaderDto.Output } | null = null
+  onOtherUser(() => (last = null))
 </script>
 
 <script lang="ts">
@@ -117,11 +119,25 @@
       ?.scrollIntoView({ block: 'nearest' })
   }
 
+  /** The focus goes back to the word, which opened the details. */
+  function closeWord() {
+    const word = scroller?.querySelector<HTMLElement>(
+      `[data-token="${selected}"]`,
+    )
+    selected = null
+    word?.focus({ preventScroll: true })
+  }
+
   function change(
     isChanged: (word: ReaderDto.Word) => boolean,
     changes: Partial<ReaderDto.Word>,
   ) {
     if (!result) return
+    if (isLoading) {
+      // what is still being loaded does not know about this change
+      latestLoad.start()
+      isLoading = false
+    }
     const words = result.words.map((word) =>
       isChanged(word) ? { ...word, ...changes } : word,
     )
@@ -168,7 +184,8 @@
 
 <svelte:window
   onkeydown={(event) => {
-    if (event.key === 'Escape' && !event.defaultPrevented) selected = null
+    if (event.key === 'Escape' && !event.defaultPrevented && selected !== null)
+      closeWord()
   }}
 />
 
@@ -284,7 +301,7 @@
             onAdded={markAdded}
             onReading={chooseReading}
             onKnown={(word, isKnown) => setKnown([word], isKnown)}
-            onClose={() => (selected = null)}
+            onClose={closeWord}
           />
         {/if}
       {/if}
