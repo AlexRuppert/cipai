@@ -411,6 +411,40 @@ Server: `src/server/api/reader` (`POST /api/reader`, `PUT /api/reader/known`) an
 
 **Remove.** Revert the commit and generate a migration that drops the table.
 
+### Correct dictionary entries
+
+**What and why.** AI entries can be wrong. Everyone can now correct their meanings, measure word and
+example. The dictionary is shared, so all friends see the correction, and the form says so. You as
+the owner can also correct any other entry and delete AI or custom ones, in the terminal.
+
+**Where.** "Correct" at the bottom of every AI entry, in the library, search and reader, and under
+the answer in a review. Terminal: `bun run cli entries show`, `correct` and `delete`; see
+[development](development.md#correcting-and-deleting-entries).
+
+**Main files.** `entry-content.ts` and `corrections.ts` in `src/lib/dictionary`,
+`CorrectionDialog.svelte`, `CorrectButton.svelte`, `phraseMaintenance.ts` (request
+`PUT /api/dictionary/phrases/correction`), `src/server/admin/entries.ts`, `cli.ts`.
+
+**Dependencies, migrations.** None.
+
+**Decisions.**
+
+- The button is on the card instead of in its menu, so it works the same everywhere and takes
+  one tap. Only AI entries have it.
+- Two people can correct different fields at the same time. If both change the same one, the
+  second sees the other version and keeps one of them.
+- The correction appears at once on all screens of this device. Others see it when their list
+  loads again.
+- Custom entries are refused in the app, because the concepts leave open who may correct them.
+- Pinyin of the example can be typed with marks or numbers.
+- The commands change nothing without `--force`; they show what would happen.
+
+**Limits.** There is no history of corrections and no way back except correcting again. It is not
+recorded who made one. A new AI answer can be corrected only after adding it. The list
+"Easy to mix up with" shows a correction from the next session on.
+
+**Remove.** Revert the commit. Corrections already made stay.
+
 ## Fixes
 
 ### Review of the "ux" commit

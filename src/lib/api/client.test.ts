@@ -519,3 +519,32 @@ test('a reset also drops an answer that was not sent yet', async () => {
   await FlashcardsApi.sendUnsent()
   expect((await read()).reps).toBe(0)
 })
+
+test('a correction returns the entry, also when somebody else was faster', async () => {
+  const { LocalDictionaryApi } = await import('./dictionary')
+  const { contentOf } = await import('@/lib/dictionary/entry-content')
+  await LocalDictionaryApi.addPhrases([
+    phraseInput('纠正', 'jiu1zheng4', 'old'),
+  ])
+  const [before] = (await LocalDictionaryApi.search('纠正'))!
+  const correct = (definition: string) =>
+    LocalDictionaryApi.correctPhrase(before.key, contentOf(before), {
+      definitions: [definition],
+    })
+
+  expect(await correct('first')).toMatchObject({
+    status: 'saved',
+    phrase: { definitions: ['first'] },
+  })
+  const [after] = (await LocalDictionaryApi.search('纠正'))!
+  expect(after.definitions).toEqual(['first'])
+  expect(await correct('second')).toMatchObject({
+    status: 'conflict',
+    phrase: { definitions: ['first'] },
+  })
+  expect(toastError).not.toHaveBeenCalled()
+  expect(await withFetch(offline, () => correct('x'))).toEqual({
+    status: 'failed',
+  })
+  expect(toastError).toHaveBeenCalledTimes(1)
+})

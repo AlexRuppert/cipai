@@ -1,3 +1,4 @@
+import type { Correction, EntryContent } from '@/lib/dictionary/entry-content'
 import { createResultCache } from '@/lib/search/result-cache'
 import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
 import { client } from './client'
@@ -78,6 +79,29 @@ export class LocalDictionaryApi {
       phrases: phrases,
     })
     return errorHandler<{ id: number; key: string }[]>([], data, error)
+  }
+  /**
+   * Corrects an AI entry for everyone. `conflict` means that somebody else changed the
+   * same; the phrase is then the entry as it is now.
+   */
+  static async correctPhrase(
+    key: string,
+    from: EntryContent,
+    changes: Correction,
+  ): Promise<
+    | { status: 'saved' | 'conflict'; phrase: PhraseDto.Output.Get }
+    | { status: 'failed' }
+  > {
+    const { data, error } = await client.api.dictionary.phrases.correction.put({
+      key,
+      from,
+      changes,
+    })
+    LocalDictionaryApi.forgetSearches()
+    if (error?.status === 409)
+      return { status: 'conflict', phrase: error.value }
+    const phrase = errorHandler<PhraseDto.Output.Get | null>(null, data, error)
+    return phrase ? { status: 'saved', phrase } : { status: 'failed' }
   }
   /** Not cached: a removed phrase that is added again gets a new id. */
   static async phrasesIdsByKeys(keys: string[]) {

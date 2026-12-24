@@ -140,7 +140,9 @@ Preserve the explicitly disabled public sign-up unless requirements change.
   database for tests without explicit authorization.
 - Foreign keys are enforced on every connection, except while migrations run, so
   `onDelete: 'cascade'` works. Deleting a phrase row therefore deletes every user's
-  flashcard for it. Correct, delete and restore phrases only through
+  flashcard for it. Show the contents of a phrase through
+  [corrections.ts](../src/stores/corrections.ts), so that a correction appears at once in what
+  was loaded before. Correct, delete and restore phrases only through
   [phraseMaintenance.ts](../src/server/api/dictionary/phrases/phraseMaintenance.ts),
   and call its `removeUnusedRetired` after deleting anything that uses phrases.
   Test deletions with `findOrphans`, as in

@@ -5,6 +5,7 @@
   import type { WordCount } from '@/lib/reader/reading'
   import type { ReaderDto } from '@/server/api/reader/reader.schema'
   import type { TagDto } from '@/server/api/tags/tags.schema'
+  import { withCorrection } from '@/stores/corrections'
   import { Check, Plus, Tag as TagIcon } from '@lucide/svelte'
   import { Popover } from '@skeletonlabs/skeleton-svelte'
   import { SvelteSet } from 'svelte/reactivity'
@@ -96,7 +97,7 @@
               </span>
             </span>
             <span class="block truncate text-sm opacity-70">
-              {word.definitions?.join(' / ')}
+              {withCorrection(word).definitions?.join(' / ')}
             </span>
           </span>
           {#if count > 1}

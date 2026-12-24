@@ -21,13 +21,6 @@ No known gaps are left. What remains is to use it for real and fix what does not
 
 Not started before milestone 1 is reached. The order implies no priority.
 
-### Reviews, library and dictionary
-
-| Intended | Today | Source |
-| --- | --- | --- |
-| Any user can correct an AI entry. | `correctPhrase` does it, but there is no endpoint or screen. The endpoint must refuse original entries. | [phraseMaintenance.ts](../src/server/api/dictionary/phrases/phraseMaintenance.ts) |
-| The owner can correct any entry, and delete AI or custom entries, through the CLI. | `correctPhrase` and `deletePhrase` do it, but the CLI has no commands for them. | [cli.ts](../cli.ts) |
-
 ### iPhone app
 
 | Intended | Today | Source |

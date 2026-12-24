@@ -34,6 +34,7 @@ and validation instructions.
 | Reusable UI | [src/components](../src/components) |
 | API clients and browser state | [src/lib/api](../src/lib/api), [src/stores](../src/stores) |
 | Search and dictionary | [searchDictionary.ts](../src/views/searchDictionary.ts), [dictionary service](../src/server/api/dictionary/phrases/phrases.service.ts), [dictionary helpers](../src/lib/dictionary) |
+| Correcting entries | [what may change](../src/lib/dictionary/entry-content.ts), [form](../src/components/CorrectionDialog.svelte), [showing it everywhere](../src/lib/dictionary/corrections.ts), [server](../src/server/api/dictionary/phrases/phraseMaintenance.ts), [CLI](../src/server/admin/entries.ts) |
 | AI lookup | [DeepSeek request](../src/lib/llm/deepseek.ts), [lookup mapping](../src/lib/llm/dictionaryLookup.ts), [prompt](../llm/system-prompts/lookup-dictionary.md) |
 | Library and review | [flashcard service](../src/server/api/flashcards/flashcards.service.ts), [FSRS service](../src/server/api/fsrs/fsrs.service.ts), [review view](../src/views/Review.svelte) |
 | Answers not saved yet | [unsent answers](../src/lib/flashcard/unsent-answers.ts), [flashcards client](../src/lib/api/flashcards.ts) |

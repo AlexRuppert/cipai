@@ -11,8 +11,21 @@ import {
   removeAccount,
   setupAccount,
 } from './src/server/admin/management'
+import {
+  correctEntry,
+  deleteEntry,
+  describeEntry,
+  Refusal,
+  type EntryDescription,
+} from './src/server/admin/entries'
 import { repairUmlautPinyin } from './src/server/admin/repair-pinyin'
 import { runMigrations } from './src/server/db/migration'
+import {
+  FIELDS,
+  isSameField,
+  type EntryContent,
+  type Field,
+} from '@/lib/dictionary/entry-content'
 import db from '@/server/db/connection'
 import { flashcardsTable } from '@/server/db/schema'
 import { findOrphans } from '@/server/db/orphans'
@@ -139,6 +152,102 @@ async function restoreLibrary() {
   )
 }
 
+function printEntry(entry: EntryDescription) {
+  const notes = [
+    `source ${entry.source}`,
+    entry.isCorrected && 'corrected',
+    entry.isRetired && 'retired',
+  ].filter(Boolean)
+  console.log(`${entry.charText} ${entry.pinyin}, ${notes.join(', ')}`)
+  console.log(
+    `Used by ${entry.flashcards} flashcards of all users and ${entry.longerPhrases} longer phrases.`,
+  )
+}
+
+function describeField(content: EntryContent, field: Field) {
+  const { definitions, measureWord, example } = content
+  if (field === 'definitions') return `Meanings: ${definitions.join(' / ')}`
+  if (field === 'measureWord') return `Measure word: ${measureWord ?? 'none'}`
+  return example
+    ? `Example: ${example.charText} | ${example.pinyinText} | ${example.translation}`
+    : 'Example: none'
+}
+
+async function showEntry(charText: string, { pinyin }: { pinyin?: string }) {
+  const entry = await describeEntry(charText, pinyin)
+  printEntry(entry)
+  for (const field of FIELDS) console.log(describeField(entry.content, field))
+}
+
+interface CorrectOptions {
+  pinyin?: string
+  meaning?: string[]
+  /** False with --no-measure-word; the example works the same. */
+  measureWord?: string | false
+  example?: string[] | false
+  force?: boolean
+}
+
+async function correctDictionaryEntry(
+  charText: string,
+  { pinyin, meaning, measureWord, example, force = false }: CorrectOptions,
+) {
+  if (example && example.length !== 3) {
+    throw new Refusal(
+      '--example needs three texts: the sentence, its pinyin and a translation.',
+    )
+  }
+  const { entry, after } = await correctEntry(
+    { charText, pinyin },
+    {
+      ...(meaning && { definitions: meaning }),
+      ...(measureWord !== undefined && { measureWord: measureWord || null }),
+      ...(example !== undefined && {
+        example: example
+          ? {
+              charText: example[0],
+              pinyinText: example[1],
+              translation: example[2],
+            }
+          : null,
+      }),
+    },
+    force,
+  )
+  printEntry(entry)
+  for (const field of FIELDS) {
+    if (isSameField(entry.content, after, field)) {
+      console.log(`  ${describeField(after, field)}`)
+    } else {
+      console.log(`- ${describeField(entry.content, field)}`)
+      console.log(`+ ${describeField(after, field)}`)
+    }
+  }
+  console.log(
+    force
+      ? 'Corrected for all users. Seeding will not overwrite it.'
+      : 'Nothing was changed. Use --force to save this for all users.',
+  )
+}
+
+async function deleteDictionaryEntry(
+  charText: string,
+  { pinyin, force = false }: { pinyin?: string; force?: boolean },
+) {
+  const { entry, result } = await deleteEntry({ charText, pinyin }, force)
+  printEntry(entry)
+  for (const field of FIELDS) console.log(describeField(entry.content, field))
+  const effect =
+    result === 'removed'
+      ? 'removed completely'
+      : 'retired: hidden from search, but kept for what uses it'
+  console.log(
+    force
+      ? `The entry was ${effect}.`
+      : `Nothing was changed. With --force the entry would be ${effect}.`,
+  )
+}
+
 async function runDatabaseMigrations(migrationsPath: string) {
   console.log(`Running database migrations from: ${migrationsPath}`)
   await runMigrations(migrationsPath)
@@ -184,6 +293,40 @@ program
     'Correct words with ü that were stored as "u5"; safe to run again',
   )
   .action(repairPinyin)
+
+const PINYIN_OPTION = [
+  '-p, --pinyin <pinyin>',
+  'Needed if there are several entries with these Hanzi, such as "hang2" or "háng"',
+] as const
+const entriesCommand = program
+  .command('entries')
+  .description('Look at, correct or delete a single dictionary entry')
+entriesCommand
+  .command('show <hanzi>')
+  .description('Show an entry and what uses it')
+  .option(...PINYIN_OPTION)
+  .action(showEntry)
+entriesCommand
+  .command('correct <hanzi>')
+  .description(
+    'Correct any entry for all users. Shows the result, and saves it only with --force',
+  )
+  .option(...PINYIN_OPTION)
+  .option('-m, --meaning <text...>', 'All meanings; they replace the old ones')
+  .option('-w, --measure-word <text>', 'The measure word')
+  .option('--no-measure-word', 'Remove the measure word')
+  .option('-e, --example <text...>', 'Sentence, pinyin and translation')
+  .option('--no-example', 'Remove the example')
+  .option('-f, --force', 'Save the correction')
+  .action(correctDictionaryEntry)
+entriesCommand
+  .command('delete <hanzi>')
+  .description(
+    'Delete an AI or custom entry. Says what would happen, and does it only with --force',
+  )
+  .option(...PINYIN_OPTION)
+  .option('-f, --force', 'Delete the entry')
+  .action(deleteDictionaryEntry)
 
 const usersCommand = program.command('users')
 usersCommand
@@ -260,6 +403,7 @@ program
   })
 
 program.parseAsync(process.argv).catch((error) => {
-  console.error('CLI error:', error)
+  if (error instanceof Refusal) console.error(error.message)
+  else console.error('CLI error:', error)
   process.exitCode = 1
 })

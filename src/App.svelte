@@ -11,12 +11,14 @@
     UserRound,
   } from '@lucide/svelte'
 
+  import CorrectionDialog from '@/components/CorrectionDialog.svelte'
   import DebugMenu from '@/components/DebugMenu.svelte'
   import { toaster } from '@/components/Toaster.svelte'
   import { Popover, Portal, Toast } from '@skeletonlabs/skeleton-svelte'
   import type { Component, Snippet } from 'svelte'
   import Router, { router } from 'svelte-spa-router'
   import { FlashcardsApi } from '@/lib/api/flashcards'
+  import { entryToCorrect } from '@/stores/corrections'
   import { goRoute, routes } from './routes'
   interface Props {
     children?: Snippet
@@ -157,6 +159,13 @@
   </footer>
 </div>
 {@render props.children?.()}
+
+{#if entryToCorrect.value}
+  <CorrectionDialog
+    entry={entryToCorrect.value}
+    onClose={() => (entryToCorrect.value = null)}
+  />
+{/if}
 
 <Toast.Group {toaster}>
   {#snippet children(toast)}

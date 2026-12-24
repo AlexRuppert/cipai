@@ -37,9 +37,13 @@ a word is added to or removed from the library.
 The number with # on an entry is the place of the word by how often films and books use it. The local dictionary is populated from generated seed files, not
 automatically downloaded at search time.
 
-Entries are only changed or deleted by server code that no screen or command
-uses yet. A correction replaces the definitions, example or measure word and
-protects the entry from seeding. Deleting an AI or custom entry removes it, or
+Every user can correct the meanings, example and measure word of an AI entry with "Correct" on
+its card, also when its answer is shown in a review. Everyone sees the correction, and the form says so. If two
+people change the same field, the second one sees the other version and chooses; changes of
+different fields are both kept. Original and custom entries are refused. The owner can
+correct any entry and delete AI or custom ones with the
+[`entries` commands](development.md#correcting-and-deleting-entries). A correction protects the
+entry from seeding. Deleting an AI or custom entry removes it, or
 retires it while a flashcard or longer phrase uses it: dictionary search hides
 it, and existing cards keep working. Adding it again, by its Hanzi and pinyin or
 to a library, restores it. It is removed when nothing uses it anymore. Original

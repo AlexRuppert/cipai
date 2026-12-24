@@ -4,6 +4,7 @@
   import { findHighlights } from '@/lib/flashcard/highlights'
   import { LEVEL_COLORS, LEVEL_NAMES } from '@/lib/flashcard/knowledge'
   import { summarize, type Session } from '@/lib/flashcard/session'
+  import { withCorrection } from '@/stores/corrections'
 
   interface Props {
     session: Session
@@ -68,7 +69,7 @@
               {convertPinyinToToneMarks(phrase.pinyinText)}
             </span>
             <span class="block truncate text-sm opacity-60">
-              {phrase.definitions?.join(' / ')}
+              {withCorrection(phrase).definitions?.join(' / ')}
             </span>
           </li>
         {/each}

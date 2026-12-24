@@ -4,10 +4,12 @@
   import { SKILL_ICONS } from '@/lib/flashcard/skill-icons'
   import { hasChineseVoice, readAloud } from '@/lib/speech/tts'
   import type { CustomElement } from '@/lib/svelte.svelte'
+  import { withCorrections } from '@/stores/corrections'
   import { userSettings } from '@/stores/user-settings'
   import { AudioLines } from '@lucide/svelte'
   import Card from './Card.svelte'
-  import { definitionsElement } from './InfoCard.svelte'
+  import CorrectButton from './CorrectButton.svelte'
+  import { aiBadge, definitionsElement } from './InfoCard.svelte'
   import ReadButton from './ReadButton.svelte'
   import TextDisplay from './TextDisplay.svelte'
 
@@ -28,7 +30,7 @@
     ...rest
   }: Props = $props()
 
-  let phrase = $derived(item.flashcard.phrase)
+  let phrase = $derived(withCorrections(item.flashcard.phrase))
   let hasVoice = $state<boolean>(true)
   const SkillIcon = $derived(SKILL_ICONS[item.skill])
 
@@ -132,6 +134,12 @@
           {@render hanzi()}
         {:else}
           {@render definitionsElement(phrase.definitions, 'py-2!')}
+        {/if}
+        {#if phrase.source === 'LLM'}
+          <div class="-mr-2 -mb-2 flex items-center justify-between">
+            {@render aiBadge()}
+            <CorrectButton entry={phrase} />
+          </div>
         {/if}
         {#if item.similar?.length}
           <div class="mt-3 border-t border-surface-500/20 pt-3 text-sm">

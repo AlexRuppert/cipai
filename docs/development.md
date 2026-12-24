@@ -65,6 +65,7 @@ configure the browser.
 | `bun run build` | Build the Vite UI and Bun server, generate seed files, and build the CLI. |
 | `bun run cli --help` | List administrative commands; subcommands also support `--help`. |
 | `bun run cli flashcards advance` | Let days pass for one user; see [testing spaced repetition](#testing-spaced-repetition). |
+| `bun run cli entries show <hanzi>` | Show a dictionary entry; see [correcting and deleting entries](#correcting-and-deleting-entries). |
 | `bun run cli test-library restore` | Put the test account back to its original state; see [test library](#test-library). |
 | `bun run cli repair pinyin` | Once, for a database seeded before ü was fixed: corrects stored pinyin and keeps flashcards. |
 | `bun run db:init` | Apply migrations, seed an empty dictionary and create the test account. |
@@ -80,6 +81,26 @@ are destructive, so back up the database first: `users remove` also deletes the
 user's flashcards and tags, and `clear dictionary` deletes every phrase together
 with all flashcards of all users. The latter refuses to run without `--force`
 when flashcards exist. See [cli.ts](../cli.ts) for the current options.
+
+### Correcting and deleting entries
+
+Users correct AI entries in the app. These commands are for the owner and work for all users.
+`correct` and `delete` only show what would happen, until `--force` is added:
+
+```sh
+bun run cli entries show 行 --pinyin háng
+bun run cli entries correct 猫 --meaning "cat" "(coll.) modem" --measure-word 只
+bun run cli entries correct 猫 --example "猫很小。" "mao1 hen3 xiao3" "The cat is small." --force
+bun run cli entries correct 猫 --no-example --force
+bun run cli entries delete 旁边的咖啡非常好喝 --force
+```
+
+- `--pinyin` is needed only if several entries have the same Hanzi. The command then lists them.
+- `--meaning` replaces all meanings, so give every one that should stay.
+- Hanzi and pinyin cannot be corrected, because they identify the entry.
+- Original entries cannot be deleted. An entry in use by a flashcard or a longer phrase is
+  retired: hidden from search, but kept for them.
+- On the deployed server, run `bun ./cli entries ...` in `/app` through `fly ssh console`.
 
 ## Tests
 
