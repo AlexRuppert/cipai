@@ -1,10 +1,18 @@
 # Overnight run, 24 December 2026
 
 What was built and fixed without supervision, so that each part can be kept or removed.
-Every section is one commit; `git revert <commit>` removes it. Later features may build on
-earlier ones, so revert the newest first. "One calm app" at the end of the features touches most
-screens, so it conflicts with reverting an earlier one: keep its shared parts, or revert it first. The [concepts](concepts.md) do not list these
-decisions yet: add those worth keeping.
+The [concepts](concepts.md) do not list these decisions yet: add those worth keeping.
+
+**Removing a feature.** Each has its own commit, but later work changed the same files. Tried at the end
+of the night: only the newest commit reverts without conflicts, and features before "One calm app" have
+many. So "Revert the commit" below names what to take out; it is not one command. The easy way:
+
+- To only hide a screen, delete its line in `MORE_GROUPS` in `src/App.svelte` (reader, tones, statistics).
+- To remove a feature, ask Claude to do it, with its section here as the description. Decide about all
+  features first, and start with the newest.
+- Never remove a folder in `drizzle/migrations` that a database has already applied, although `git revert` does so. Keep
+  the folders, change only the schema and run `bun run migration:generate`; it then writes a
+  migration that drops the table or column.
 
 ## Features
 
@@ -261,8 +269,10 @@ Frequencies: `rankByFrequency` in `src/seeding/seed-transform.ts`. Screen:
 makes the database about 7 MB larger.
 
 **After merging.** The better order needs new frequency numbers in the database. Run
-`bun run seed:generate` and then `bun run cli seed phrases --update`; for production see the
-[production to-do](production-todo.md). Without this step, about 89 of the 120 examples are right.
+`bun run seed:generate`, `bun run cli repair pinyin` and then `bun run cli seed phrases --update` (up to a
+minute), in this order; for production see the
+[production to-do](production-todo.md). Without this step, about 89 of the 120 examples are right, and
+"New words for you" starts with single characters such as 中 and 一.
 
 **Decisions.**
 
@@ -351,16 +361,15 @@ or after signing in.
 **Decisions.**
 
 - An answer sent late counts from the time it was given. It is sent as an age, so a wrong clock on
-  the phone does no harm. More than 30 days count as 30.
-- It cannot count twice: the server refuses it if the card has changed since.
+  the phone does no harm. More than a year counts as a year.
+- It cannot count twice: the server refuses it if the card has changed since, or if it was undone or reset since.
 - Rating the card again replaces the kept answer. Resetting the word on this phone drops it.
 
-**Limits.** If another account signs in on the same phone first, the kept answers are dropped. A review still
-needs a connection to load. If an answer was saved but its confirmation got lost, and you undo
-it on another phone, this phone would save it again.
+**Limits.** If another account signs in on the same phone first, the kept answers wait up to 30 days for
+yours. A review still needs a connection to load.
 
-**How to remove it.** Delete the file and its uses in `flashcards.ts`, `App.svelte`,
-`Login.svelte` and `Review.svelte`.
+**How to remove it.** Delete the file and its uses in `src/lib/api/flashcards.ts`, `flashcards.schema.ts`,
+`App.svelte`, `Login.svelte` and `Review.svelte`.
 
 ### Read a Chinese text
 
@@ -610,7 +619,7 @@ voice really says was not heard.
 - The voice decides how a word sounds. If one seems wrong, add it to the list `VARYING` in `tones.ts`.
 - Without a Chinese voice there is nothing to hear. The screen then explains how to add one.
 - The app cannot notice silent mode. "Nothing to hear?" below each word has tips.
-- Two accounts on one device share the progress.
+- When another account signs in on this device, the progress is deleted.
 
 **Remove.** Revert the commit. Nothing stays on the server.
 
@@ -824,6 +833,12 @@ cards stayed as they were. It took up to 50 seconds.
 - The statistics and milestones were calculated a second time in another way, for the test account with
   1,768 answers. All numbers were the same. The order of its suggested words follows the rules.
 - All tests run in about 6 instead of 14 seconds.
+- Words that end in r, such as 这儿, showed "zhèr5" instead of "zhèr". The import could not read this pinyin
+  from an export of the app.
+- The optimized app was played on its real server, also as an update of an installed old version, and before and after
+  the new frequency numbers: adding with a tag, reviews to the end, practice, filter, note, reset, removal, no
+  connection and a restart of the server. No answer was lost. Known and left as it was before the night: a message
+  such as "No connection" or "Added to Library" covers the main button of a review for about five seconds.
 
 ### Empty and failed screens, screen readers and small buttons
 

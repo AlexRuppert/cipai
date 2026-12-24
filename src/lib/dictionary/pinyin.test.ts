@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import {
+  convertPinyinToToneMarks,
   normalizePinyin,
   removePinyinToneMarks,
   toSearchPinyin,
@@ -21,6 +22,15 @@ describe('normalizePinyin', () => {
   test('keeps ü apart from u without tones', () => {
     expect(removePinyinToneMarks('lu:3you2')).toBe('lvyou')
   })
+})
+
+test.each([
+  ['zhe4r5', 'zhèr'],
+  ['wan2r5', 'wánr'],
+  ['r5', 'r'],
+  ['er2zi5', 'érzi'],
+])('%s is shown as %s', (pinyin, shown) => {
+  expect(convertPinyinToToneMarks(pinyin)).toBe(shown)
 })
 
 describe('toSearchPinyin', () => {

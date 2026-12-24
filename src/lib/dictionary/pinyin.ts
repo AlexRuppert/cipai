@@ -12,7 +12,8 @@ export function convertPinyinToToneMarks(
 ): string | null {
   if (!pinyinToneNumbers) return null
 
-  return toToneMarks(pinyinToneNumbers)
+  // an r at the end of a syllable, as in "zhe4r5", has no vowel and keeps its number
+  return toToneMarks(pinyinToneNumbers).replaceAll(/r5/gi, (r5) => r5[0]!)
 }
 
 export function removePinyinToneMarks(pinyin: string | null): string | null {
