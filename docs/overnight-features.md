@@ -1,5 +1,53 @@
 # Overnight run, 24 December 2026
 
+## Summary
+
+**New to use**
+
+| Feature | Where |
+| --- | --- |
+| Search while typing, everyday words first | Search |
+| New words made of characters you know | Empty search screen, end of a session |
+| Read a Chinese text and add its unknown words | More, "Read a text" |
+| Tone trainer | More, "Train tones" |
+| Statistics with charts, milestones and bamboo | More, "Statistics" |
+| Filter and sort words, change skills for many | Library, "Filter" |
+| Read, Speak and Listen on or off per word | Library, tap the bars on a card |
+| Own notes | Library card, "More actions"; review, for words often forgotten |
+| Sessions limited to tags | Review, tag icon |
+| Practice of words often forgotten | End of a session |
+| Weekly rhythm, off until chosen | Settings, "Motivation" |
+| Stroke order, tracing, own words with a character | Tap a character |
+| Correct AI entries | Bottom of the card, review answer; other entries with the CLI |
+| Import a word list, export for Anki, backup | Settings, "Your words" |
+
+**More reliable.** Answers survive a bad connection and count once. Undo is exact. The login no
+longer ends after seven days. Two devices with one account work together.
+
+**Taking it over.** Stop the development server and copy the folder `sqlite`, because the
+server applies six new migrations. Then, in `C:\github\cipai`:
+
+```sh
+git merge overnight
+bun install
+bun run seed:generate
+bun run cli repair pinyin
+bun run cli seed phrases --update
+```
+
+The steps for the server are in the [production to-do](production-todo.md).
+
+**Not checked.** Nothing was tried on an iPhone, in Safari, with a real voice or in Anki.
+
+**To decide**
+
+- Messages such as "Added to Library" cover the main button of a review for about five seconds.
+  At the top they would cover the search field and Undo instead.
+- The AI key stays on the device when another user signs in.
+- A backup cannot be restored in the app yet.
+
+## About this document
+
 What was built and fixed without supervision, so that each part can be kept or removed.
 The [concepts](concepts.md) do not list these decisions yet: add those worth keeping.
 
