@@ -173,7 +173,11 @@ export const flashcardsTable = snakeCase.table(
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
 
+    /** The user's own memory aid. */
+    note: text(),
+
     createdAt: timestamp().notNull(),
+    /** When the note was last changed. */
     updatedAt: timestamp().notNull(),
   },
   (t) => [

@@ -1,5 +1,6 @@
 import { SKILL_NAMES } from '@/lib/flashcard/directions'
 import { SORTS } from '@/lib/flashcard/filter'
+import { MAX_NOTE_LENGTH } from '@/lib/flashcard/notes'
 import { LEVEL_NAMES } from '@/lib/flashcard/knowledge'
 import { flashcardsTable } from '@/server/db/schema'
 import {
@@ -63,6 +64,11 @@ export const FlashcardDto = {
     }),
     undo: t.Object({
       answers: t.Array(FlashcardDirectionsDto.input.undo, { minItems: 1 }),
+    }),
+    note: t.Object({
+      note: t.Nullable(t.String({ maxLength: MAX_NOTE_LENGTH })),
+      /** The note that the user saw, which must still be the current one. */
+      before: t.Nullable(t.String()),
     }),
     skills: t.Object({ skills: skillsOn }),
     skillsOfMany: t.Object({ skills: skillsOn, cards: t.Object(cardsQuery) }),
@@ -139,6 +145,7 @@ export namespace FlashcardDto {
     export type PostMany = Static<typeof FlashcardDto.input.postMany>
     export type Put = Static<typeof FlashcardDto.input.put>
     export type Tags = Static<typeof FlashcardDto.input.tags>
+    export type Note = Static<typeof FlashcardDto.input.note>
     export type ScheduledQuery = Static<
       typeof FlashcardDto.input.scheduledQuery
     >

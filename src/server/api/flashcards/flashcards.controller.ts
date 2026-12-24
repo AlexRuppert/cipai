@@ -145,6 +145,15 @@ export const flashcardsController = new Elysia({ prefix: '/flashcards' })
     },
   )
   .put(
+    ':id/note',
+    ({ params, body, user, status }) =>
+      FlashcardsService.saveNote(params.id, body, user.id) ?? status(404),
+    {
+      params: idColumn,
+      body: FlashcardDto.input.note,
+    },
+  )
+  .put(
     ':id/skills',
     async ({ params, body, user, status }) => {
       const ids = [params.id]

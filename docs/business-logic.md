@@ -106,6 +106,17 @@ Solid below 120, then Strong. Each Good given on time therefore adds about one l
 forgotten answer falls back. A tap on the line shows each direction's due date and
 statistics, when the word was added, and a switch for each skill.
 
+### Notes
+
+Each card can have a note of the user's own, for example a memory aid: plain text with line breaks,
+up to 500 characters, visible to this user only. The library shows it on the card and a review
+shows it with the answer, never with the prompt. A tap on it opens the form to change it. A card
+without one has a button with a light bulb; in a review, a word forgotten at least twice has the text "Add a memory
+aid" instead. An empty text removes the note.
+
+If saving fails, the form keeps the text. The server refuses to replace a note that was changed
+on another device since it was loaded; the form then shows that version and lets the user choose.
+
 ### Skills that are turned off
 
 Read, Speak and Listen can be turned off for each word; one always stays on. The line on the
@@ -129,8 +140,8 @@ does not change existing words. To change many at once, "Filter" in the library 
 sets the same skills for all words shown there, not only those already loaded.
 
 The card's "More actions" menu has Reset, which is disabled for a word never reviewed, and Remove. After a confirmation, Reset makes all directions new
-and due now and deletes the review history. Remove, also
-after a confirmation, deletes the card with its schedules, history and tag
+and due now and deletes the review history; tags and the note stay. Remove, also
+after a confirmation, deletes the card with its schedules, history, note and tag
 assignments. The phrase stays in the dictionary, unless it was retired and nothing
 else uses it, and can be added again.
 
@@ -140,7 +151,7 @@ parts of a phrase show this only for words added since the search; adding one ag
 reuses the existing flashcard.
 
 The library switches between all cards and a scheduled view, and a text search covers the
-chosen one. The scheduled view has the cards with an active direction due within seven days,
+chosen one. It looks in the entries and in the user's notes. The scheduled view has the cards with an active direction due within seven days,
 in the order of their next review, under a heading for each day; what is already due,
 new words included, comes first as "Due now".
 Both load 500 cards at a time, more while scrolling, and show the total. A review

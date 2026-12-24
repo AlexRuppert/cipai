@@ -21,7 +21,13 @@ import { mapProp } from '../collection'
 import type { FlashcardDirectionsDto } from '../fsrs/fsrs.schema'
 import { PAGE_SIZE } from '@/lib/flashcard/pages'
 import type { FlashcardDto } from './flashcards.schema'
-import { and, desc, eq, isNull } from 'drizzle-orm/sqlite-core/expressions'
+import {
+  and,
+  desc,
+  eq,
+  isNotNull,
+  isNull,
+} from 'drizzle-orm/sqlite-core/expressions'
 import { getColumns, max } from 'drizzle-orm'
 import { isLocked, type Skill } from '@/lib/flashcard/directions'
 import {
@@ -34,6 +40,7 @@ import {
 } from '@/lib/flashcard/filter'
 import { changeSkills, NEXT_SKILL_AFTER_DAYS } from '@/lib/flashcard/skills'
 import { nextDue } from '@/lib/flashcard/knowledge'
+import { cleanNote, matchesNote, type SavedNote } from '@/lib/flashcard/notes'
 import { addDays } from 'date-fns'
 
 /** Everything `mapDbToDtoFlashcard` needs for a complete flashcard. */
@@ -130,13 +137,35 @@ export abstract class FlashcardsService {
     sort: Sort = 'added',
   ): Promise<CardOutline[]> {
     const phraseIds = phraseQuery?.trim()
-      ? new Set(PhrasesService.searchLibrary(phraseQuery, userId))
+      ? new Set([
+          ...PhrasesService.searchLibrary(phraseQuery, userId),
+          ...FlashcardsService.searchNotes(phraseQuery, userId),
+        ])
       : null
     const cards = FlashcardsService.outlines(userId).filter(
       ({ phraseId, ...card }) =>
         (!phraseIds || phraseIds.has(phraseId)) && matchesFilter(card, filter),
     )
     return sortCards(cards, sort, filter.skill)
+  }
+
+  /** The phrases whose note, written by this user, matches. */
+  private static searchNotes(query: string, userId: string): number[] {
+    return db
+      .select({
+        phraseId: flashcardsTable.phraseId,
+        note: flashcardsTable.note,
+      })
+      .from(flashcardsTable)
+      .where(
+        and(
+          eq(flashcardsTable.userId, userId),
+          isNotNull(flashcardsTable.note),
+        ),
+      )
+      .all()
+      .filter(({ note }) => matchesNote(note ?? '', query))
+      .map(({ phraseId }) => phraseId)
   }
 
   private static dueBy(cards: CardOutline[], until: Date, skill?: Skill) {
@@ -447,7 +476,44 @@ export abstract class FlashcardsService {
     }
   }
 
-  /** Makes the word new again and deletes its review history. Tags stay. */
+  /**
+   * Refuses to replace a note other than the one the user saw, and then returns that one.
+   * Undefined if the user has no such card.
+   */
+  static saveNote(
+    id: number,
+    payload: FlashcardDto.Input.Note,
+    userId: string,
+  ): (SavedNote & { isSaved: boolean }) | undefined {
+    const isOwn = and(
+      eq(flashcardsTable.id, id),
+      eq(flashcardsTable.userId, userId),
+    )
+    return db.transaction((tx) => {
+      const current = tx
+        .select({
+          note: flashcardsTable.note,
+          updatedAt: flashcardsTable.updatedAt,
+        })
+        .from(flashcardsTable)
+        .where(isOwn)
+        .get()
+      if (!current) return undefined
+      const note = cleanNote(payload.note)
+      // also when it is sent again because only the answer got lost
+      if (note === current.note) return { ...current, isSaved: true }
+      if (cleanNote(payload.before) !== current.note)
+        return { ...current, isSaved: false }
+      // always later than before, even if the clock was set back
+      const updatedAt = new Date(
+        Math.max(Date.now(), current.updatedAt.getTime() + 1),
+      )
+      tx.update(flashcardsTable).set({ note, updatedAt }).where(isOwn).run()
+      return { note, updatedAt, isSaved: true }
+    })
+  }
+
+  /** Makes the word new again and deletes its review history. Tags and the note stay. */
   static reset(id: number, userId: string): boolean {
     return db.transaction((tx) => {
       const rows = FlashcardsService.ownDirections(id, userId, tx)

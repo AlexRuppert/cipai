@@ -249,7 +249,8 @@ has to be done by hand. Working in desktop Chrome proves little.
   Handle the error event; feature detection alone is not enough. Messages are in
   [recognition-errors.ts](../src/lib/speech/recognition-errors.ts).
 - **Start from a tap.** Call speech, audio, clipboard writes and microphone access
-  directly in the event handler, before any `await`.
+  directly in the event handler, before any `await`. The keyboard also opens only if a field takes
+  the focus during the tap; see `editNote` in [notes.ts](../src/stores/notes.ts).
 - **Chinese keyboard.** While pinyin is typed, the field already contains it, and Safari empties the
   field before it inserts the Hanzi. React to typing through
   [typed-text.ts](../src/lib/search/typed-text.ts), which waits for the chosen text.

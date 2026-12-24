@@ -248,6 +248,25 @@ test('skills can be turned off for one card and for many', async () => {
   expect(skillsTurnedOn(page!.items[0]!.directions)).toEqual(['Listen'])
 })
 
+test('a note has real dates, and a failure can be told from a conflict', async () => {
+  const { FlashcardsApi } = await import('./flashcards')
+  const card = (await FlashcardsApi.createFlashcard({
+    ...phraseInput('瞅', 'chou3', 'to look at'),
+    segments: [],
+  } as never))!
+  const failed = await withFetch(offline, () =>
+    FlashcardsApi.saveNote(card.id, null, 'hand'),
+  )
+  expect(failed).toBeNull()
+  const saved = await FlashcardsApi.saveNote(card.id, null, 'hand')
+  expect(saved).toMatchObject({ isSaved: true, note: 'hand' })
+  expect(saved!.updatedAt > card.updatedAt).toBe(true)
+  expect(await FlashcardsApi.saveNote(card.id, null, 'eye')).toMatchObject({
+    isSaved: false,
+    note: 'hand',
+  })
+})
+
 test('a session can go on after its card was removed on another device', async () => {
   const { FlashcardsApi } = await import('./flashcards')
   const { buildRatings, buildUndo } = await import('@/lib/flashcard/review')

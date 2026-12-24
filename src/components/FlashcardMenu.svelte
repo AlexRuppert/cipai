@@ -1,6 +1,7 @@
 <script lang="ts">
   import { FlashcardsApi } from '@/lib/api/flashcards'
   import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
+  import { noteOf } from '@/stores/notes'
   import { EllipsisVertical, RotateCcw, Trash2 } from '@lucide/svelte'
   import { Menu } from '@skeletonlabs/skeleton-svelte'
   import ConfirmDialog, { type Confirmation } from './ConfirmDialog.svelte'
@@ -24,7 +25,7 @@
     confirmation = {
       title: `Reset ${flashcard.phrase.charText}?`,
       description:
-        'You will learn this word from the start. Its review history is deleted, and this cannot be undone. Tags stay.',
+        'You will learn this word from the start. Its review history is deleted, and this cannot be undone. Tags and your note stay.',
       confirmLabel: 'Reset word',
       onConfirm: async () => {
         updated = await FlashcardsApi.reset(flashcard.id)
@@ -37,8 +38,7 @@
   function confirmRemove() {
     confirmation = {
       title: `Remove ${flashcard.phrase.charText}?`,
-      description:
-        'This word leaves your library. Its review history is deleted, and this cannot be undone. It stays in the dictionary.',
+      description: `This word leaves your library. Its review history ${noteOf(flashcard) ? 'and your note are' : 'is'} deleted, and this cannot be undone. It stays in the dictionary.`,
       confirmLabel: 'Remove word',
       onConfirm: () => FlashcardsApi.remove(flashcard.id),
       onDone: onRemoved,

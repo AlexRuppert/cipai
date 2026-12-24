@@ -13,12 +13,14 @@
 
   import CorrectionDialog from '@/components/CorrectionDialog.svelte'
   import DebugMenu from '@/components/DebugMenu.svelte'
+  import NoteDialog from '@/components/NoteDialog.svelte'
   import { toaster } from '@/components/Toaster.svelte'
   import { Popover, Portal, Toast } from '@skeletonlabs/skeleton-svelte'
   import type { Component, Snippet } from 'svelte'
   import Router, { router } from 'svelte-spa-router'
   import { FlashcardsApi } from '@/lib/api/flashcards'
   import { entryToCorrect } from '@/stores/corrections'
+  import { cardOfOpenNote } from '@/stores/notes'
   import { goRoute, routes } from './routes'
   interface Props {
     children?: Snippet
@@ -164,6 +166,13 @@
   <CorrectionDialog
     entry={entryToCorrect.value}
     onClose={() => (entryToCorrect.value = null)}
+  />
+{/if}
+
+{#if cardOfOpenNote.value}
+  <NoteDialog
+    flashcard={cardOfOpenNote.value}
+    onClose={() => (cardOfOpenNote.value = null)}
   />
 {/if}
 

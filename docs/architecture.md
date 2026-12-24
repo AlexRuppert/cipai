@@ -40,6 +40,7 @@ and validation instructions.
 | Library and review | [flashcard service](../src/server/api/flashcards/flashcards.service.ts), [FSRS service](../src/server/api/fsrs/fsrs.service.ts), [review view](../src/views/Review.svelte) |
 | Answers not saved yet | [unsent answers](../src/lib/flashcard/unsent-answers.ts), [flashcards client](../src/lib/api/flashcards.ts) |
 | Limited sessions and practice | [session plan](../src/lib/flashcard/session-plan.ts), [practice](../src/lib/flashcard/practice.ts), [practice service](../src/server/api/flashcards/practice.service.ts), [end of a session](../src/lib/flashcard/next-steps.ts) |
+| Notes on cards | [rules](../src/lib/flashcard/notes.ts), [showing changes everywhere](../src/stores/notes.ts), [form](../src/components/NoteDialog.svelte), `FlashcardsService.saveNote` |
 | Library filters and order | [filter rules](../src/lib/flashcard/filter.ts), used by `FlashcardsService.find`; [library view](../src/views/Library.svelte), [its state](../src/stores/library.ts) |
 | Statistics | [calculation](../src/lib/statistics/statistics.ts), [days in a time zone](../src/lib/statistics/days.ts), [service](../src/server/api/statistics/statistics.service.ts), [charts](../src/lib/charts/options.ts), [view](../src/views/Statistics.svelte) |
 | Motivation | [end of a session](../src/lib/flashcard/highlights.ts), [milestones](../src/lib/statistics/progress.ts), [service](../src/server/api/statistics/progress.service.ts), [in the statistics](../src/components/Achievements.svelte) |
@@ -59,7 +60,7 @@ Better Auth owns users, sessions and accounts. Application tables include:
 - **Phrases:** shared word/phrase records, keyed by normalized Hanzi and
   pinyin. A self-referencing junction stores ordered segments and their parts
   of speech.
-- **Flashcards:** a user-to-phrase association, unique per user and phrase.
+- **Flashcards:** a user-to-phrase association, unique per user and phrase, with the user's note.
   Each card has direction rows containing FSRS state and due dates.
 - **Review logs:** per-direction ratings and state transitions, written with every review.
   The rating enum includes `hard`,

@@ -57,6 +57,7 @@ const BODIES: Record<string, unknown> = {
     answers: [{ direction: 'hanzi_to_meaning', reps: 1 }],
   },
   'POST /flashcards/:id/reset': undefined,
+  'PUT /flashcards/:id/note': { note: 'stolen', before: null },
   'PUT /flashcards/:id/skills': { skills: ['Read'] },
   'POST /flashcards/:id/tags': { tagIds: [] },
   'DELETE /flashcards/:id/tags': { tagIds: [] },

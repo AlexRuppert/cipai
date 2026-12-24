@@ -1,13 +1,18 @@
 <script lang="ts">
   import { convertPinyinToToneMarks } from '@/lib/dictionary/pinyin'
+  import { inPractice } from '@/lib/flashcard/directions'
+  import { OFTEN_FORGOTTEN, timesForgotten } from '@/lib/flashcard/filter'
   import type { ReviewItem } from '@/lib/flashcard/review'
   import { SKILL_ICONS } from '@/lib/flashcard/skill-icons'
   import { hasChineseVoice, readAloud } from '@/lib/speech/tts'
   import type { CustomElement } from '@/lib/svelte.svelte'
   import { withCorrections } from '@/stores/corrections'
+  import { noteOf } from '@/stores/notes'
   import { userSettings } from '@/stores/user-settings'
   import { AudioLines } from '@lucide/svelte'
+  import AddNoteButton from './AddNoteButton.svelte'
   import Card from './Card.svelte'
+  import CardNote from './CardNote.svelte'
   import CorrectButton from './CorrectButton.svelte'
   import { aiBadge, definitionsElement } from './InfoCard.svelte'
   import ReadButton from './ReadButton.svelte'
@@ -31,6 +36,11 @@
   }: Props = $props()
 
   let phrase = $derived(withCorrections(item.flashcard.phrase))
+  const note = $derived(noteOf(item.flashcard))
+  /** A memory aid helps most with a word that does not stick. */
+  const isNoteOffered = $derived(
+    timesForgotten(inPractice(item.flashcard.directions)) >= OFTEN_FORGOTTEN,
+  )
   let hasVoice = $state<boolean>(true)
   const SkillIcon = $derived(SKILL_ICONS[item.skill])
 
@@ -127,6 +137,12 @@
         charText={phrase.charText}
         pinyinText={phrase.pinyinText}
       />
+      {#if !note && !isNoteOffered}
+        <AddNoteButton
+          flashcard={item.flashcard}
+          class="absolute right-10 top-0"
+        />
+      {/if}
 
       <hr class="hr py-2 mt-4 -mx-4 w-[calc(100%+2rem)]" />
       <div class="animate-rise-in">
@@ -134,6 +150,9 @@
           {@render hanzi()}
         {:else}
           {@render definitionsElement(phrase.definitions, 'py-2!')}
+        {/if}
+        {#if note || isNoteOffered}
+          <CardNote flashcard={item.flashcard} {note} />
         {/if}
         {#if phrase.source === 'LLM'}
           <div class="-mr-2 -mb-2 flex items-center justify-between">

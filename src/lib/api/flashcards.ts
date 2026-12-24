@@ -182,6 +182,21 @@ export class FlashcardsApi {
     return data
   }
 
+  /**
+   * Saves the user's note, or removes it for null. Not saved if it is no longer `before`
+   * because of another device; the answer then has the other note. Null if it failed.
+   */
+  static async saveNote(
+    flashcardId: number,
+    before: string | null,
+    note: string | null,
+  ) {
+    const { data, error } = await client.api
+      .flashcards({ id: flashcardId })
+      .note.put({ before, note })
+    return errorHandler(null, data, error)
+  }
+
   /** Turns on exactly these skills. Null if it failed. */
   static async setSkills(flashcardId: number, skills: Skill[]) {
     const { data, error } = await client.api

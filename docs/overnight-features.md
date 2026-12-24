@@ -484,6 +484,44 @@ on an iPhone.
 
 **Remove.** Revert the commit and run `bun install`.
 
+### Your own notes and memory aids
+
+**What and why.** Each word in your library can have a note of your own, such as "看 = a hand over an
+eye" or where you met the word. A memory aid you made up yourself helps most with a word that
+does not stick.
+
+**Where.** The light bulb at the bottom of a library card, or at the top of the card in a review once
+the answer is shown. If there is a note, it is shown instead, and a tap on it changes it. If a word
+was forgotten twice or more, the answer says "Add a memory aid" in place of the light bulb.
+The text search of the library also looks in your notes.
+
+**Main files.** Rules: `src/lib/flashcard/notes.ts`. Server: `saveNote` and `searchNotes` in
+`flashcards.service.ts` (`PUT /api/flashcards/:id/note`). Screen: `NoteDialog.svelte`,
+`CardNote.svelte`, `AddNoteButton.svelte` and `src/stores/notes.ts`. The form shares its frame,
+`FormDialog.svelte`, with the correction of AI entries.
+
+**Dependencies, migrations.** No dependency. One migration (`mushy_frightful_four`) adds the column
+`note` to the flashcards; no data is changed.
+
+**Decisions.**
+
+- Only you see your notes. They never appear with the question, because they would give the answer away.
+- Plain text with line breaks, up to 500 characters. A longer text is not cut off: the form says how
+  much is too long.
+- A note stays when the word is reset. It is deleted when the word is removed, and the question
+  before removing says so.
+- If saving fails, the form stays open with your text. If the note was changed on another device
+  meanwhile, you see that version and choose.
+- The library shows the whole note, so that you can see why a search found the word.
+- A search for several words finds a note that has all of them, but not one word in the note
+  and another in the meaning.
+
+**Limits.** "Cancel" drops what you typed without asking. The word cards in the dictionary search and the
+reader do not show notes. The keyboard should open by itself on the iPhone, but this was only tried in
+Edge.
+
+**Remove.** Revert the commit and generate a migration that drops the column. This deletes the notes.
+
 ## Fixes
 
 ### Review of the "ux" commit
