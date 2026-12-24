@@ -67,6 +67,7 @@
     "date-fns": "^4.4.0",
     "drizzle-orm": "1.0.0-rc.6",
     "drizzle-typebox": "^0.3.3",
+    "echarts": "^6.1.0",
     "elysia": "^1.4.34",
     "elysiajs-helmet": "^1.0.5",
     "gradient-border-plugin": "^1.1.3",

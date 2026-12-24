@@ -65,13 +65,13 @@ function weakest(practiced: Directions) {
     )
 }
 
-/** A word is known as well as the weakest of its answers that were reviewed. */
-function levelOf(practiced: Directions): number {
+/** For the result of `inPractice`: a word is as well known as its weakest reviewed answer. */
+export function levelOf(practiced: Directions): number {
   const answer = weakest(practiced)
   return answer ? knowledgeLevel(answer) : 0
 }
 
-const timesForgotten = (practiced: Directions) =>
+export const timesForgotten = (practiced: Directions) =>
   Math.max(0, ...practiced.map(({ lapses }) => lapses))
 
 function matchesTags(tagIds: number[], filter: CardFilter): boolean {

@@ -139,6 +139,52 @@ number on "Review these" is updated with the next load of the library.
 **Remove.** Revert the commit. Skills that are off by then stay off, so first turn all of them on for
 the whole library.
 
+### Statistics
+
+**What and why.** Shows how the learning goes: three numbers first (known words, reviews in the last
+and next seven days), then
+
+- reviews per day for 30 days, or per week for 12 months;
+- reviews already scheduled for the next four weeks, so that a pile-up is visible early;
+- words at each level, from New to Strong; a tap shows them in the library;
+- how often you remembered learned words in each skill, next to the retention you chose;
+- how the library and the known words grew;
+- the five words you forget most, with a button to practice them.
+
+It only reports. It has no goals, grades or streaks.
+
+**Where.** More, "Statistics". Tap or drag along a chart for the values of a day. "Numbers" below a
+chart opens them as a table, which is also what screen readers get.
+
+**Main files.** Calculation: `src/lib/statistics`. Server: `src/server/api/statistics`
+(`GET /api/statistics?timeZone=...`). Charts: `src/lib/charts`, `Chart.svelte`,
+`ChartSection.svelte`, `LevelBars.svelte`, `RememberedBars.svelte`. Screen: `Statistics.svelte`.
+
+**Dependencies, migrations.** Apache ECharts (`echarts`), which brings `zrender` and `tslib`.
+`bun audit` reports nothing in them. No migration.
+
+**Decisions.**
+
+- A review is one prompt, however many answers it has. Past and coming reviews are counted alike.
+- Known means at least Familiar: the word lasts a week or longer. As in the library, the weakest
+  answer decides.
+- What you remember counts only learned answers that were due, from the last 90 days. First
+  answers, early ones and repeats in the same session would distort it. Below 20 answers it says that
+  this is too few, and a difference to your choice is only named if chance hardly explains it.
+- Days follow the time zone of the phone. What is overdue counts for today; new words are left out
+  of the forecast.
+- No calendar heatmap: the bars show the same, and empty squares would look like a reproach.
+- ECharts is loaded only on this screen: 520 KB, 177 KB compressed. The app also stores it on the
+  phone in the background, once and again only when ECharts changes. The start of the app grew by
+  3 KB (1.4 KB compressed) for the menu entry and the loading of the screen.
+
+**Limits.** Removed words, reset words and undone answers disappear from the past too. Changing the retention
+does not change old reviews, so the comparison needs some weeks to follow. For answers without a
+saved schedule (older ones, or after skipping time), growth of the known words is estimated from the
+intervals and may be too low. With 100,000 answers the server took about 0.3 seconds on this computer.
+
+**Remove.** Revert the commit, then run `bun install`.
+
 ## Fixes
 
 ### Review of the "ux" commit

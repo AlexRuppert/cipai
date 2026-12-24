@@ -5,7 +5,7 @@
 Cipai is a client-rendered Svelte 5 / TypeScript SPA built with Vite,
 `svelte-spa-router`, Tailwind CSS and Skeleton UI. It is not a SvelteKit app.
 The [route table](../src/routes.ts) maps search, library, review, tags,
-settings and login views. The Vite configuration also enables PWA support.
+statistics, settings and login views. The Vite configuration also enables PWA support.
 
 The Bun server ([entry point](../src/server.ts)) checks the configuration, runs
 migrations and opens the port. The HTTP app itself, defined in
@@ -38,6 +38,7 @@ and validation instructions.
 | Library and review | [flashcard service](../src/server/api/flashcards/flashcards.service.ts), [FSRS service](../src/server/api/fsrs/fsrs.service.ts), [review view](../src/views/Review.svelte) |
 | Limited sessions and practice | [session plan](../src/lib/flashcard/session-plan.ts), [practice](../src/lib/flashcard/practice.ts), [practice service](../src/server/api/flashcards/practice.service.ts), [end of a session](../src/lib/flashcard/next-steps.ts) |
 | Library filters and order | [filter rules](../src/lib/flashcard/filter.ts), used by `FlashcardsService.find`; [library view](../src/views/Library.svelte), [its state](../src/stores/library.ts) |
+| Statistics | [calculation](../src/lib/statistics/statistics.ts), [days in a time zone](../src/lib/statistics/days.ts), [service](../src/server/api/statistics/statistics.service.ts), [charts](../src/lib/charts/options.ts), [view](../src/views/Statistics.svelte) |
 | Tags | [tags controller](../src/server/api/tags/tags.controller.ts), [tags service](../src/server/api/tags/tags.service.ts) |
 | Authentication | [src/auth.ts](../src/auth.ts), [login view](../src/views/Login.svelte) |
 | Data and relations | [schema.ts](../src/server/db/schema.ts), [relations.ts](../src/server/db/relations.ts) |
@@ -72,7 +73,7 @@ contains seed data: generation and insertion are separate operations.
 
 Controllers and DTOs live under [src/server/api](../src/server/api); services
 perform database operations. Main API groups are `/api/dictionary`,
-`/api/flashcards`, `/api/tags`, `/api/settings` and `/api/debug`, alongside `/api/auth`. The backend resolves
+`/api/flashcards`, `/api/tags`, `/api/statistics`, `/api/settings` and `/api/debug`, alongside `/api/auth`. The backend resolves
 the Better Auth session for application API calls; user-owned operations use
 the resolved user. Public sign-up is explicitly disabled by the server.
 

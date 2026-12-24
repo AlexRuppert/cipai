@@ -20,6 +20,7 @@ actual installed versions before using version-specific APIs.
 | Server and API | Elysia on Bun, Elysia Eden typed client, TypeBox-based DTOs, Better Auth. | [app.ts](../src/server/app.ts), [src/server/api](../src/server/api), [src/lib/api](../src/lib/api) |
 | Database | Bun SQLite, Drizzle ORM and drizzle-kit; schema and relations are defined separately. | [connection.ts](../src/server/db/connection.ts), [schema.ts](../src/server/db/schema.ts), [relations.ts](../src/server/db/relations.ts) |
 | Learning and language | `ts-fsrs`, `pinyin-tone-tool`, `chinese-lexicon`, character decomposition seeds, browser speech APIs. | [src/lib/dictionary](../src/lib/dictionary), [src/lib/speech](../src/lib/speech), [src/seeding](../src/seeding) |
+| Charts | Apache ECharts with the SVG renderer, imported only through [echarts.ts](../src/lib/charts/echarts.ts) and only when a chart is shown. | [Chart.svelte](../src/components/Chart.svelte) |
 | AI | A plain `fetch` calls DeepSeek directly from the browser. | [deepseek.ts](../src/lib/llm/deepseek.ts), [dictionaryLookup.ts](../src/lib/llm/dictionaryLookup.ts) |
 
 `@/*` resolves to `src/*` via TypeScript paths and Vite's
@@ -67,6 +68,10 @@ the [component-specific instructions](../.github/instructions/svelte-components.
 when editing components.
 
 ## API changes: trace the whole contract
+
+Eden turns every text in a response that looks like a date, also `2026-12-24`, into a `Date`,
+while its type stays `string`. Convert it back in the API client, as in
+[statistics.ts](../src/lib/api/statistics.ts).
 
 JSON responses of 1 KB and more are sent with gzip, in development too; see
 [compression.ts](../src/server/api/compression.ts).

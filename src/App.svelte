@@ -1,5 +1,6 @@
 <script lang="ts">
   import {
+    ChartColumn,
     Ellipsis,
     LibraryBig,
     Search,
@@ -24,6 +25,7 @@
   type ViewMode = keyof typeof routes
   /** Reached through the More tab. */
   const MORE_ROUTES = [
+    { route: '/statistics', label: 'Statistics', icon: ChartColumn },
     { route: '/tags', label: 'Tags', icon: Tags },
     { route: '/settings', label: 'Settings', icon: Settings2 },
     { route: '/login', label: 'Account', icon: UserRound },

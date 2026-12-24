@@ -1,6 +1,7 @@
 import db from '@/server/db/connection'
 import { flashcardsTable, phrasesTable } from '@/server/db/schema'
 import { findSimilar } from '@/lib/flashcard/similar-words'
+import type { CardOutline } from '@/lib/flashcard/filter'
 import { inPractice } from '@/lib/flashcard/directions'
 import { nextDue } from '@/lib/flashcard/knowledge'
 import { eq } from 'drizzle-orm/sqlite-core/expressions'
@@ -21,15 +22,8 @@ export abstract class PracticeService {
     }: FlashcardDto.Input.PracticeQuery,
     userId: string,
   ): Promise<FlashcardDto.Output.PracticePage> {
-    const now = new Date()
-    const cards = (
-      await FlashcardsService.find(userId, filter, 'forgotten')
-    ).filter(({ directions }) => {
-      const due = nextDue(directions)
-      return (
-        due && due > now && inPractice(directions).some(({ reps }) => reps > 0)
-      )
-    })
+    const found = await FlashcardsService.find(userId, filter, 'forgotten')
+    const cards = PracticeService.notDue(found, new Date())
     const items = await FlashcardsService.load(
       cards.slice(offset, offset + limit),
       userId,
@@ -42,6 +36,16 @@ export abstract class PracticeService {
       })),
       total: cards.length,
     }
+  }
+
+  /** Which of the cards practice may take. */
+  static notDue(cards: CardOutline[], now: Date): CardOutline[] {
+    return cards.filter(({ directions }) => {
+      const due = nextDue(directions)
+      return (
+        due && due > now && inPractice(directions).some(({ reps }) => reps > 0)
+      )
+    })
   }
 
   private static words(userId: string) {

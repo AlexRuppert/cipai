@@ -7,6 +7,7 @@ import { flashcardsController } from '@/server/api/flashcards/flashcards.control
 import { errorHandling } from '@/server/api/errors'
 import { debugController } from '@/server/api/debug/debug.controller'
 import { settingsController } from '@/server/api/settings/settings.controller'
+import { statisticsController } from '@/server/api/statistics/statistics.controller'
 import { tagsController } from '@/server/api/tags/tags.controller'
 import { staticPlugin } from '@elysia/static'
 import { Elysia } from 'elysia'
@@ -47,6 +48,7 @@ export function createApp(options: { staticAssets?: string } = {}) {
     .use(dictionaryController)
     .use(flashcardsController)
     .use(tagsController)
+    .use(statisticsController)
     .use(settingsController)
     .use(debugController)
 

@@ -1,6 +1,8 @@
 import { push } from 'svelte-spa-router'
 import { wrap } from 'svelte-spa-router/wrap'
 
+import LoadFailed from '@/components/LoadFailed.svelte'
+import LoadingBar from '@/components/LoadingBar.svelte'
 import Library from '@/views/Library.svelte'
 import Login from '@/views/Login.svelte'
 import Review from '@/views/Review.svelte'
@@ -23,6 +25,15 @@ export const routes = {
     userData: { title: 'Review' },
   }),
   '/tags': wrap({ component: Tags, userData: { title: 'Tags' } }),
+  // not part of the start, because few visits need it
+  '/statistics': wrap({
+    asyncComponent: () =>
+      import('@/views/Statistics.svelte').catch(() => ({
+        default: LoadFailed,
+      })),
+    loadingComponent: LoadingBar,
+    userData: { title: 'Statistics' },
+  }),
   '/settings': wrap({ component: Settings, userData: { title: 'Settings' } }),
   '/login': wrap({ component: Login, userData: { title: 'Login' } }),
 }

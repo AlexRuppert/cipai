@@ -296,3 +296,16 @@ test('settings are saved, and test tools are off by default', async () => {
   expect(await DebugApi.status()).toEqual({ schedule: null, canRestore: false })
   expect(toastError).not.toHaveBeenCalled()
 })
+
+test('the days of the statistics stay texts', async () => {
+  const { StatisticsApi } = await import('./statistics')
+  const statistics = await StatisticsApi.get()
+  const days = [
+    ...statistics!.days,
+    ...statistics!.growth,
+    ...statistics!.forecast.days,
+  ].map(({ day }) => day)
+  expect(days.length).toBeGreaterThan(50)
+  for (const day of days) expect(day).toMatch(/^\d{4}-\d\d-\d\d$/)
+  expect(statistics!.days.at(-1)!.day).toBe(statistics!.forecast.days[0]!.day)
+})

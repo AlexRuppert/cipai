@@ -212,6 +212,27 @@ one other character.
 Practice changes neither the schedule nor the history, and the screen says so. A word with
 something due is left out, because its review comes first.
 
+## Statistics
+
+The screen is in the More menu. The server calculates everything from the cards and the review
+history of the user when it is opened. Days are those of the time zone that the device sends.
+Undoing an answer, resetting or removing a word therefore changes past days too.
+
+- **Reviews** are prompts: all answers of one prompt count once. The past shows 30 days or, once there
+  are older reviews, up to 52 weeks from Monday on.
+- **What is coming** has the prompts already scheduled for 28 days. Overdue ones count for today. Words
+  never reviewed, skills turned off and locked skills are left out.
+- **Levels** are those of the library filter. **Known** words are Familiar or better.
+- **What you remember** compares each skill with the chosen retention. It counts answers of the last 90
+  days that had been learned and were due; all but Again are remembered. It needs 20 answers, and calls
+  a difference only what exceeds two standard errors.
+- **Growth** shows how many of the current words were in the library, and known, at the end of each day,
+  with at most 120 points. The stability after each answer comes from the schedule saved with the next
+  one; where that is missing, the interval is used.
+- **Often forgotten** lists up to five words that practice is meant for.
+
+Without words or reviews, the screen says so and offers the next step instead of empty charts.
+
 ## Settings and speech
 
 Session length, retention (Relaxed, Normal or Thorough), pinyin for Listen and the skills for new words are stored with the account and apply on all
