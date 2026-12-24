@@ -2,6 +2,7 @@
   import {
     BookOpenText,
     ChartColumn,
+    Ear,
     Ellipsis,
     LibraryBig,
     Search,
@@ -34,6 +35,7 @@
   /** Reached through the More tab. */
   const MORE_ROUTES = [
     { route: '/reader', label: 'Read a text', icon: BookOpenText },
+    { route: '/tones', label: 'Train tones', icon: Ear },
     { route: '/statistics', label: 'Statistics', icon: ChartColumn },
     { route: '/tags', label: 'Tags', icon: Tags },
     { route: '/settings', label: 'Settings', icon: Settings2 },

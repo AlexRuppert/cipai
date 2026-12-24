@@ -335,6 +335,24 @@ change it too.
 - **In the statistics:** bamboo with a segment for every five words known at the best time, the milestones with
   their dates, the days learned, and a character that at least three words of the library share, another one each day.
 
+## Tone training
+
+More, "Train tones" plays words of one or two syllables, and the user taps the tones they heard. It changes neither
+the schedule nor the history. The last eight answers for each tone or pair and the last 80 words are stored on the device only.
+
+- **Heard, not written.** Answers are judged by the spoken tones, while pinyin in the dictionary has the unchanged ones. Of two
+  third tones, the first becomes a second. 不 before a fourth tone becomes bú. 一 at the start of a word becomes yí before a fourth
+  tone and yì before the others. The answer explains such a change.
+- **Words.** Up to 15 for each sound, those of the library first, then original entries up to rank 8,000. Left out are
+  words with several readings, words that speakers or dictionaries pronounce differently (weak endings as in 出来, optional
+  neutral tones, dates and numbers with 一, exclamations), and entries that did not come with the dictionary.
+- **A round** has ten words: up to two single tones that are not certain yet, then pairs. Uncertain
+  sounds come more often, none more than twice. Words heard lately are avoided.
+- **Certainty** follows the last five answers: certain with four right in a row or at most one mistake in five, if the latest was right;
+  "comes more often" with two mistakes or more.
+- **After a mistake** a real word with the chosen tones can be heard for comparison.
+- **Without a Chinese voice** the screen explains how to install one.
+
 ## Settings and speech
 
 Session length, retention (Relaxed, Normal or Thorough), pinyin for Listen, the skills for new words, motivation and the weekly rhythm are stored with the account and apply on all

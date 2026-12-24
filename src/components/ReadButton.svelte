@@ -5,7 +5,8 @@
 
   interface Props extends CustomElement {
     charText: string
-    pinyinText: string
+    /** Leave it out to have a single character read as it is. */
+    pinyinText?: string
   }
   let { charText, pinyinText, class: className }: Props = $props()
 </script>

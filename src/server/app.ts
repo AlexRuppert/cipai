@@ -11,6 +11,7 @@ import { settingsController } from '@/server/api/settings/settings.controller'
 import { statisticsController } from '@/server/api/statistics/statistics.controller'
 import { suggestionsController } from '@/server/api/suggestions/suggestions.controller'
 import { tagsController } from '@/server/api/tags/tags.controller'
+import { tonesController } from '@/server/api/tones/tones.controller'
 import { staticPlugin } from '@elysia/static'
 import { Elysia } from 'elysia'
 import { elysiaHelmet, permission } from 'elysiajs-helmet'
@@ -54,6 +55,7 @@ export function createApp(options: { staticAssets?: string } = {}) {
     .use(dictionaryController)
     .use(flashcardsController)
     .use(tagsController)
+    .use(tonesController)
     .use(readerController)
     .use(suggestionsController)
     .use(statisticsController)

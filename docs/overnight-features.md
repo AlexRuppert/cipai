@@ -569,6 +569,48 @@ now called `NewWordsPicker.svelte`.
 
 **Remove.** Revert the commit and generate a migration that drops the table.
 
+### Train your ear for tones
+
+**What and why.** You hear a word and tap the tones you heard. Most words have two syllables, because pairs of tones are
+harder to hear than single ones. A round has ten words and takes a few minutes. There is no timer and there are no points.
+
+After each answer you see the right tones, how the pitch moves, the word and its meaning. After a mistake you can also hear a
+real word with the tones you chose, to compare. Pairs you mix up come more often. A table shows which pairs you hear with certainty.
+
+**Where.** More, "Train tones".
+
+**Main files.** Rules: `src/lib/tones` (`tones.ts` for what is heard, `training.ts` for rounds and progress). Server:
+`src/server/api/tones` (`GET /api/tones/words`). Screen: `ToneTrainer.svelte`, `ToneQuestion.svelte`, `ToneChoice.svelte`,
+`ToneContour.svelte`, `ToneOverview.svelte`, `VoiceHelp.svelte`.
+
+**Dependencies, migrations.** None.
+
+**Decisions.**
+
+- Your answer is compared with what is spoken, not with what is written. 你好 is written nǐ hǎo but spoken ní hǎo, so 2 – 3 is
+  right. The same goes for 不 and 一. The app explains each such change.
+- That is why the pair 3 – 3 is missing: nobody says it.
+- Words that people pronounce differently are never asked, such as 知道, 出来 or 一个. Neither are words with
+  several readings, because the voice might choose the other one, nor AI entries, whose tones may be wrong.
+- Words come from your library first, then from the 8,000 most frequent ones. A word heard lately waits.
+- A pair is certain after four right answers in a row, or with one mistake in the last five. It then comes rarely.
+- A wrong answer is compared with a whole word. The voice cannot say just any syllable in any tone.
+- It changes neither your review schedule nor your history. The progress stays on this device only, and Safari may
+  delete it. That would only mean starting the table again.
+
+**Checked.** The most frequent words of each pair, about 600, were read through for tones that differ from speech. With the full
+dictionary, the request takes about 20 ms on this computer. The screen was tried in Edge with a replaced voice, so what the
+voice really says was not heard.
+
+**Limits.**
+
+- The voice decides how a word sounds. If one seems wrong, add it to the list `VARYING` in `tones.ts`.
+- Without a Chinese voice there is nothing to hear. The screen then explains how to add one.
+- The app cannot notice silent mode. "Nothing to hear?" below each word has tips.
+- Two accounts on one device share the progress.
+
+**Remove.** Revert the commit. Nothing stays on the server.
+
 ## Fixes
 
 ### Review of the "ux" commit

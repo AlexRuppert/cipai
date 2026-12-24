@@ -228,7 +228,9 @@ of a single device in [app.ts](../src/stores/app.ts).
   manages a shared browser recognition instance; [tts.ts](../src/lib/speech/tts.ts)
   uses browser speech synthesis. Browser support, permissions, voices and
   local versus remote recognition vary. Test unsupported and failure paths;
-  do not assume microphone input is always processed locally.
+  do not assume microphone input is always processed locally. Voices change tones as
+  speakers do (nǐ hǎo sounds like ní hǎo), so anything about what is heard must use `heardTones` in
+  [tones.ts](../src/lib/tones/tones.ts), not the stored pinyin.
 
 ## Safari on iOS
 

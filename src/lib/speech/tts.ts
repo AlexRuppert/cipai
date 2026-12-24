@@ -43,7 +43,8 @@ export async function hasChineseVoice(): Promise<boolean> {
   return pickVoice(LANG) !== null
 }
 
-export function readAloud(text: string, pinyin?: string | null) {
+/** Without pinyin, a single character is read as it is, not as another one that sounds alike. */
+export function readAloud(text: string, pinyin?: string | null, rate = 1) {
   if (!('speechSynthesis' in window)) {
     console.warn('Text-to-speech is not supported in this browser.')
     return
@@ -61,8 +62,12 @@ export function readAloud(text: string, pinyin?: string | null) {
     utterance.voice = voice
   }
 
-  utterance.rate = 1
+  utterance.rate = rate
   utterance.lang = LANG
   synth.cancel() // Cancel any ongoing speech
   synth.speak(utterance)
+}
+
+export function stopReading() {
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel()
 }
