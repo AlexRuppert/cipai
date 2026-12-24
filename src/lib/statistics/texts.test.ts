@@ -19,6 +19,9 @@ test('a share is only given, and compared, with enough answers', () => {
     'less often than you chose, from 1,000 answers',
   )
   expect(describe(1000, 990).text).toStartWith('more often')
+  // two standard errors of 100 answers are 5.1%, so from 87.9% to 98.1%
+  const texts = [87, 88, 98, 99].map((n) => describe(100, n).text.slice(0, 5))
+  expect(texts).toEqual(['less ', 'about', 'about', 'more '])
 })
 
 test('weeks start on Monday, the first may be shorter', () => {

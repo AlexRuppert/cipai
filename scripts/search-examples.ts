@@ -123,6 +123,11 @@ right = 右, 对, 右边
 year = 年
 restaurant = 饭店, 餐厅, 饭馆
 toilet = 厕所
+shoes = 鞋, 鞋子
+books = 书
+cities = 城市
+news = 新闻, 消息
+glasses = 眼镜
 `
 
 export const searchExamples = EXAMPLES.trim()

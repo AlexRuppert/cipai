@@ -13,6 +13,9 @@ export const LEVEL_NAMES = [
   'Strong',
 ] as const
 
+/** From this level on, "Familiar", a word counts as known: it lasts for a week or longer. */
+export const KNOWN_LEVEL = 2
+
 /** Background classes for the levels; "New" has none. */
 export const LEVEL_COLORS = [
   '',

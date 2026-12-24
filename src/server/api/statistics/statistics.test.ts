@@ -1,5 +1,5 @@
 import { LEVEL_NAMES } from '@/lib/flashcard/knowledge'
-import { shiftDay } from '@/lib/statistics/days'
+import { shiftDay, weekday } from '@/lib/statistics/days'
 import { rawDb } from '@/server/db/connection'
 import { createUser, phraseInput, type TestUser } from '@/test/api'
 import { beforeAll, expect, test } from 'bun:test'
@@ -125,6 +125,21 @@ test('older reviews, forgotten words and only those of the user', async () => {
   expect(hers.days.every(({ reviews }) => reviews === 0)).toBe(true)
   expect(hers.forgotten.words).toEqual([])
   expect(hers.levels).toEqual([1, 0, 0, 0, 0])
+})
+
+test('the past shows up to 52 weeks, from a Monday on', async () => {
+  const user = await createUser()
+  const id = await addCard(user)
+  await review(user, id, 'good')
+  rawDb.run(
+    `UPDATE flashcard_review_logs SET reviewed_at = ? WHERE flashcard_direction_id IN
+       (SELECT id FROM flashcard_directions WHERE flashcard_id = ?)`,
+    [new Date(Date.now() - 800 * DAY_MS).toISOString(), id],
+  )
+  const { days } = await statistics(user)
+  const today = days.at(-1)!.day
+  expect(weekday(days[0]!.day)).toBe(0)
+  expect(days).toHaveLength(51 * 7 + weekday(today) + 1)
 })
 
 test('refuse a missing or unknown time zone', async () => {

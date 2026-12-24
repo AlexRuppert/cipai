@@ -1,25 +1,31 @@
-import { mkdirSync, mkdtempSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { afterAll, beforeAll, expect, test } from 'bun:test'
+import { beforeAll, expect, test } from 'bun:test'
 import '@/test/api'
 import { createApp } from './app'
 
-const directory = mkdtempSync(join(tmpdir(), 'cipai-ui-'))
+// Kept for the next run: on Windows, Bun sometimes never finishes reading a new file, which
+// the static plugin does for each response.
+const directory = join('node_modules', '.cache', 'static-test')
 const SCRIPT = '/* code */'.repeat(200)
+const FILES = {
+  'index.html': '<p>app</p>',
+  'sw.js': '',
+  'assets/index-abc123.js': '1',
+  'assets/large-abc123.js': SCRIPT,
+  'icon.png': SCRIPT,
+}
 let app: ReturnType<typeof createApp>
 
 beforeAll(async () => {
-  mkdirSync(join(directory, 'assets'))
-  await Bun.write(join(directory, 'index.html'), '<p>app</p>')
-  await Bun.write(join(directory, 'sw.js'), '')
-  await Bun.write(join(directory, 'assets', 'index-abc123.js'), '1')
-  await Bun.write(join(directory, 'assets', 'large-abc123.js'), SCRIPT)
-  await Bun.write(join(directory, 'icon.png'), SCRIPT)
+  mkdirSync(join(directory, 'assets'), { recursive: true })
+  for (const [name, content] of Object.entries(FILES)) {
+    const file = join(directory, name)
+    if (!existsSync(file)) writeFileSync(file, content)
+  }
   app = createApp({ staticAssets: directory })
   await app.modules
 })
-afterAll(() => rmSync(directory, { recursive: true, force: true }))
 
 async function cacheControl(path: string) {
   const response = await app.handle(new Request(`http://localhost${path}`))

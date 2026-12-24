@@ -25,7 +25,10 @@ const CHARACTER_COUNTS = COUNTS.slice(1)
 
 export interface Milestone {
   kind: MilestoneKind
-  /** The most there ever were at the same time; forgetting does not lower it. */
+  /**
+   * The most words there ever were at the same time, or all characters that were ever in a
+   * known word; forgetting does not lower it.
+   */
   best: number
   reached: { count: number; at: Date } | null
   next: number | null

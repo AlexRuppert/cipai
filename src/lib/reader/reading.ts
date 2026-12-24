@@ -1,3 +1,4 @@
+import { KNOWN_LEVEL } from '../flashcard/knowledge'
 import type { TextToken } from './split-text'
 
 /** About three printed pages. */
@@ -5,9 +6,6 @@ export const MAX_TEXT_LENGTH = 5000
 
 /** That can be looked up, added or marked as known with one request. */
 export const MAX_WORDS_AT_ONCE = 2000
-
-/** From this level on a word counts as known, as in the statistics. */
-const KNOWN_LEVEL = 2 // Familiar
 
 export interface ReaderWord {
   id: number

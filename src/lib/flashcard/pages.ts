@@ -10,8 +10,6 @@ type Page<T> = {
   due?: number
 }
 
-export const emptyPage = { items: [], total: 0 }
-
 /**
  * Adds the next page. Cards added elsewhere move the later ones back, so the
  * page may repeat some. A page without anything new ends the list.

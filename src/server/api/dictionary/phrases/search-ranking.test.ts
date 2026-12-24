@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
 import { removePinyinToneMarks } from '@/lib/dictionary/pinyin'
-import { rankMatches } from './search-ranking'
+import { rankMatches, singularOf } from './search-ranking'
 
 // word, pinyin, rank and definitions as in the dictionary
 const WORDS = `
@@ -35,6 +35,10 @@ const WORDS = `
 美丽 mei3li4 1100 beautiful
 饮料 yin3liao4 3543 drink; beverage
 离 chi1 60000 mythical beast (archaic)
+鞋 xie2 1253 shoe
+单鞋 dan1xie2 999999 unpadded shoes
+新 xin1 300 new; newly
+新闻 xin1wen2 1900 news; CL:条[tiao2]
 囍 xi3 999999 variant of 喜[xi3]; double happiness
 喜 xi3 5000 to like; to enjoy; happy
 `
@@ -77,9 +81,29 @@ test.each([
   ['hello', '你好 ni3hao3'],
   ['beautiful', '美丽 mei3li4'],
   ['teacher', '老师 lao3shi1'],
+  // entries have the singular, unless the plural is a word of its own
+  ['shoes', '鞋 xie2'],
+  ['news', '新闻 xin1wen2'],
 ])('%s finds %s first', (query, expected) => {
   const [first] = rankMatches(WORDS, query)
   expect(`${first.charText} ${first.pinyinText}`).toBe(expected)
+})
+
+test.each([
+  ['shoes', 'shoe'],
+  ['Running shoes', 'running shoe'],
+  ['cities', 'city'],
+  ['boxes', 'box'],
+  ['glasses', 'glass'],
+  ['apples', 'apple'],
+  ['this', null],
+  ['his', null],
+  ['bus', null],
+  ['glass', null],
+  ['shoe', null],
+  ['鞋', null],
+])('the singular of %s is %p', (query, expected) => {
+  expect(singularOf(query)).toBe(expected)
 })
 
 test('a query that is pinyin and English finds both', () => {

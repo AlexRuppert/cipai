@@ -9,7 +9,7 @@ import { unique } from 'radashi'
 import { PhraseDto, PhraseToSegmentsDto } from './phrases.schema'
 
 import { containsHanzi, getKey } from '@/lib/dictionary/dictionary'
-import { rankMatches, type SearchCandidate } from './search-ranking'
+import { rankMatches, singularOf, type SearchCandidate } from './search-ranking'
 import {
   flashcardsTable,
   ORIGINAL_SOURCE,
@@ -48,7 +48,16 @@ type Candidate = SearchCandidate & { id: number }
 const comparable = (text: string) =>
   text.normalize('NFC').replaceAll('\u200b', '').toLowerCase()
 
+/** All words that were typed, or their singular. */
 function literalFtsQuery(input: string) {
+  const all = [input, singularOf(input) ?? '']
+    .map(allTerms)
+    .filter(Boolean)
+    .map((terms) => `(${terms})`)
+  return all.join(' OR ')
+}
+
+function allTerms(input: string) {
   return input
     .trim()
     .split(/\s+/)

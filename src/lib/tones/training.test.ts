@@ -10,7 +10,6 @@ import {
   ROUND_LENGTH,
   SINGLES,
   soundOf,
-  toTones,
   type Training,
   type TrainingWord,
 } from './training'
@@ -22,6 +21,8 @@ function seeded(seed = 1) {
     return seed / 2147483647
   }
 }
+
+const toTones = (sound: string) => sound.split('-')
 
 // 妈 and 马 stand for any character; words ending in 子 may be neutral
 const WORDS: TrainingWord[] = [...SINGLES, ...PAIRS].flatMap((sound, index) =>

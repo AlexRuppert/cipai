@@ -12,9 +12,9 @@ export function describeMilestone(kind: MilestoneKind, n: number): string {
 export function describeWeek(learned: number, planned: number): string {
   if (!planned) return `${count(learned, 'day')} this week`
   if (learned >= planned)
-    return learned === 1
+    return planned === 1
       ? 'Your day for this week is done'
-      : `Your ${planned === 1 ? 'day' : `${planned} days`} for this week ${planned === 1 ? 'is' : 'are'} done`
+      : `Your ${planned} days for this week are done`
   return learned === 0
     ? `A new week: ${count(planned, 'day')}, whenever they suit you`
     : `${learned} of ${count(planned, 'day')} this week`

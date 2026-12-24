@@ -14,6 +14,16 @@ initializePhraseDefinitionsFts()
 
 export const app = createApp()
 
+// Hashing is slow on purpose, so the same password is hashed only once.
+const { password } = await auth.$context
+const { hash } = password
+const hashes = new Map<string, Promise<string>>()
+password.hash = (text) => {
+  const hashed = hashes.get(text) ?? hash(text)
+  hashes.set(text, hashed)
+  return hashed
+}
+
 export interface TestResponse<T> {
   status: number
   body: T

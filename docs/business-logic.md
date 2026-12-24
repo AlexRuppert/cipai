@@ -42,7 +42,8 @@ definition text. Pinyin is searched in its [stored form](concepts.md#pinyin). It
 order weighs how well a word fits against how often it is used: an exact match
 comes before a word that starts with or contains the text, a first meaning before a later
 one, and a frequent word before a rare one. Hanzi typed exactly always come first. A text that is both
-pinyin and English, such as "he", finds both.
+pinyin and English, such as "he", finds both. An English plural also finds the singular, after
+the plural itself.
 
 The dictionary is searched while typing, after a pause of a quarter of a second, from two letters or
 one Hanzi on. AI is only asked on submitting. Results stay in memory for five minutes, or until
@@ -304,14 +305,14 @@ next two days, practice and a suggested word. Without any words in the library, 
 
 Words that are often forgotten and still Shaky or Familiar can be practiced on their own. The end
 of a session and the screen shown when nothing is due offer this only if there are such words and nothing is due. In the library, the filter
-"Often forgotten" has a "Practice" button for the words it shows.
+"Often forgotten" has a "Practice" button for the words it shows, but not in the scheduled view.
 
 Practice takes as many words as fit in the session length, ten in five minutes, most forgotten first. It asks the
 one skill of each word that was forgotten most often. The word is shown with
 its answer first, then asked until it was right twice, with five other steps in between. The
 user only says "I knew it" or "Not yet". Up to two words of the library that are easy to mix up
-with it are shown with the answer: those that sound the same apart from the tone, or have
-one other character.
+with it are shown with the answer: those with the same Hanzi and another reading, those that sound
+the same apart from the tone, or that have one other character.
 
 Practice changes neither the schedule nor the history, and the screen says so. A word with
 something due is left out, because its review comes first.
@@ -352,7 +353,8 @@ change it too.
   learned and due, and words not forgotten in the session. The app takes this from the
   answers it just saved. Practice shows none of it.
 - **Milestones** count words that are known (Familiar or better), different characters in them, and words at Strong.
-  The highest number so far counts, so forgetting takes nothing away. The most important one reached in the session
+  The highest number of words so far counts, and every character that was ever in a known word, so
+  forgetting takes nothing away. The most important one reached in the session
   appears below the buttons of the end screen, loaded after them.
 - **Weekly rhythm.** The user may choose 1 to 7 days a week; the default is no plan. A day counts with one review,
   weeks start on Monday, and past weeks are not shown.

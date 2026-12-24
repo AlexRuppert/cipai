@@ -274,8 +274,9 @@ makes the database about 7 MB larger.
 - After a failed search, typing does not try again until you submit, so there is one message only.
 
 **Limits.** Eight examples still miss, such as "study" (研究 first), "river" (水), "hot" (辣) and
-"language" (话), because the source lists that meaning early for a more frequent word. English
-plurals are not understood: "shoes" does not find 鞋 first. On a slow phone most of the remaining time
+"language" (话), because the source lists that meaning early for a more frequent word. Preferring words
+with few meanings was tried: it repairs four of these, but breaks as many others, such as "right" and
+"home". Of irregular plurals, such as "children", only the ones written in an entry are found. On a slow phone most of the remaining time
 is drawing the cards.
 
 **Left out, because it brings little.** Fewer results or fields per response (it is 3 kB), cancelling
@@ -812,6 +813,17 @@ and 5,492 answers. All rows were unchanged after the migrations. Statistics, rev
 undo of new answers work with them; answers from before the update cannot be undone. `seed phrases --update`
 then changed only the ranks and added one missing word. AI entries, corrections, retired entries and
 cards stayed as they were. It took up to 50 seconds.
+
+### Last check of the night
+
+- English plurals find the singular: "shoes" 鞋, "books" 书. "news" still finds 消息 and 新闻 first. This also
+  applies to the search in the library. "glasses" finds glass, not 眼镜, whose entry says "eyeglasses". With
+  five plurals added, 116 of 125 typical searches have the expected word first.
+- The import reads the pinyin and meaning of lists separated by slashes, such as `好/hao3/good`. Until
+  now it found the word, but asked which reading was meant.
+- The statistics and milestones were calculated a second time in another way, for the test account with
+  1,768 answers. All numbers were the same. The order of its suggested words follows the rules.
+- All tests run in about 6 instead of 14 seconds.
 
 ### Empty and failed screens, screen readers and small buttons
 

@@ -54,6 +54,9 @@ describe('reading a list', () => {
     ['你好（nǐ hǎo）hello', ['nǐ hǎo hello']],
     ['你好nǐhǎo', ['nǐhǎo']],
     ['你好 = hello', ['hello']],
+    ['你好/ni3 hao3/hello', ['ni3 hao3 hello']],
+    ['你好 / nǐ hǎo / hello', ['nǐ hǎo hello']],
+    ['hello/你好', ['hello']],
   ])('keeps what is written beside the word: %s', (line, hints) => {
     expect(parseWordList(line).words).toEqual([{ text: '你好', hints }])
   })

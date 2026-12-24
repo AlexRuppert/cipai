@@ -6,7 +6,12 @@ import {
   type Skill,
 } from '../flashcard/directions'
 import { levelOf, type CardOutline } from '../flashcard/filter'
-import { knowledgeLevel, LEVEL_NAMES, nextDue } from '../flashcard/knowledge'
+import {
+  KNOWN_LEVEL,
+  knowledgeLevel,
+  LEVEL_NAMES,
+  nextDue,
+} from '../flashcard/knowledge'
 import {
   indexOfDay,
   shiftDay,
@@ -32,13 +37,8 @@ export interface Answer {
   stabilityBefore: number | null
 }
 
-/** From this level on, a word counts as known: it lasts for a week or longer. */
-export const KNOWN_LEVEL = 2
-
-export const isKnownLevel = (level: number) => level >= KNOWN_LEVEL
-
 export const isKnown = (stability: number) =>
-  isKnownLevel(knowledgeLevel({ reps: 1, stability }))
+  knowledgeLevel({ reps: 1, stability }) >= KNOWN_LEVEL
 
 export interface DayCount {
   day: Day

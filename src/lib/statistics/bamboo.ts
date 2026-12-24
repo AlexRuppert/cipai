@@ -1,5 +1,5 @@
 export const WORDS_PER_SEGMENT = 5
-export const SEGMENTS_PER_STALK = 10
+const SEGMENTS_PER_STALK = 10
 
 /** More would not be told apart on a phone. */
 const MAX_STALKS = 60

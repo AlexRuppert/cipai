@@ -86,6 +86,9 @@ function readFields(fields: string[]): ListedWord[] {
   if (index < 0) return []
   // 你好nǐhǎo, but not T恤 or 卡拉OK
   const field = fields[index]!.replaceAll(/(\p{Script=Han})(?=\p{Ll})/gu, '$1 ')
+    // 好/hao3/good, but not 你好/您好
+    .replaceAll(/(\p{Script=Han})\/(?!\p{Script=Han})/gu, '$1 ')
+    .replaceAll(/(\P{Script=Han})\//gu, '$1 ')
   const parts = field.split(BETWEEN_WORDS)
   const word = parts.find((part) => HANZI.test(part)) ?? ''
   const beside = parts.filter((part) => !HANZI.test(part)).join(' ')

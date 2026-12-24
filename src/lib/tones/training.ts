@@ -13,7 +13,6 @@ export const SINGLES: Sound[] = ['1', '2', '3', '4']
 const SOUNDS = new Set([...SINGLES, ...PAIRS])
 
 export const toSound = (tones: Tone[]): Sound => tones.join('-')
-export const toTones = (sound: Sound) => sound.split('-').map(Number) as Tone[]
 
 export function soundOf(word: TonedWord): Sound | null {
   const tones = heardTones(word)

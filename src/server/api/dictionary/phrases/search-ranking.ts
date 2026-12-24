@@ -25,6 +25,7 @@ const SCATTERED = 32 // the typed words are not next to each other
 const LATER_MEANING = 1
 const MAX_LATER_MEANING = 8
 const VARIANT = 8
+const SINGULAR = 3 // "news" is more than several "new"
 
 const VARIANT_OF = /^\w*\s?variant of/i
 
@@ -39,6 +40,14 @@ const essence = (text: string) =>
     .replaceAll(/\s+/g, ' ')
     .trim()
     .replace(/^(?:to|a|an|the) (?=.)/, '')
+
+/** "shoe" for "shoes", because entries have the singular; null if it is not a plural. */
+export function singularOf(query: string): string | null {
+  const text = essence(query)
+  if (!/[a-z]{2}[a-hj-rtv-z]s$/.test(text)) return null
+  if (text.endsWith('ies')) return text.replace(/ies$/, 'y')
+  return text.replace(/(?<=ch|sh|ss|x)es$|s$/, '')
+}
 
 function meaningPenalty(definition: string, wanted: string, index: number) {
   const meaning = ` ${essence(definition)} `
@@ -68,6 +77,7 @@ export function rankMatches<T extends SearchCandidate>(
   const isHanzi = containsHanzi(query)
   const { pinyin, hasTones } = toSearchPinyin(query)
   const wanted = essence(query)
+  const singular = singularOf(query)
 
   function textPenalty(candidate: T) {
     if (isHanzi) {
@@ -93,9 +103,12 @@ export function rankMatches<T extends SearchCandidate>(
       textPenalty(candidate),
       ...(isHanzi || !wanted
         ? []
-        : definitions.map((definition, index) =>
+        : definitions.flatMap((definition, index) => [
             meaningPenalty(definition, wanted, index),
-          )),
+            singular
+              ? SINGULAR + meaningPenalty(definition, singular, index)
+              : Infinity,
+          ])),
       SCATTERED,
     )
     const isVariant = VARIANT_OF.test(definitions[0] ?? '')

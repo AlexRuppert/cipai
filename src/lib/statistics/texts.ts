@@ -1,6 +1,7 @@
 import type { StatisticsDto } from '@/server/api/statistics/statistics.schema'
 import { format, parseISO } from 'date-fns'
-import { KNOWN_LEVEL, type DayCount, type Remembered } from './statistics'
+import { KNOWN_LEVEL } from '../flashcard/knowledge'
+import type { DayCount, Remembered } from './statistics'
 import { weekday, type Day } from './days'
 
 /** Such as "24 Dec". */

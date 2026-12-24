@@ -135,6 +135,7 @@ test('the texts never name what is missing', () => {
     'Your 3 days for this week are done',
   ])
   expect(describeWeek(1, 1)).toBe('Your day for this week is done')
+  expect(describeWeek(4, 1)).toBe('Your day for this week is done')
   expect(describeWeek(1, 0)).toBe('1 day this week')
   expect(describeMilestone('strong', 1)).toBe('Your first word at Strong')
 })

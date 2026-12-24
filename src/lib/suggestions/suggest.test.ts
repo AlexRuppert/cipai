@@ -83,6 +83,17 @@ describe('why a word is suggested', () => {
   })
 })
 
+test('a word waits until others are so many times rarer', () => {
+  const at = (charText: string, pinyinText: string) => {
+    const candidate = word(charText, pinyinText, 100)
+    return order(candidate, explain(candidate, known)!)
+  }
+  expect(at('电话', 'dian4hua4')).toBe(100)
+  expect(at('电视', 'dian4shi4')).toBe(300)
+  expect(at('电', 'dian4')).toBe(400)
+  expect(at('朋友', 'peng2you5')).toBe(4000)
+})
+
 test('known characters come before a new one, and that before all new', () => {
   const at = (charText: string, pinyinText: string) => {
     const candidate = word(charText, pinyinText, 900)
