@@ -94,6 +94,18 @@ export class FlashcardsApi {
     return data
   }
 
+  /** The words that fit, for a file. Null if it failed. */
+  static async getExport(query: FlashcardDto.Input.ExportQuery = {}) {
+    const { data, error } = await client.api.flashcards.export.get({ query })
+    return errorHandler(null, data, error)
+  }
+
+  /** Everything the server has stored for this user. Null if it failed. */
+  static async getBackup() {
+    const { data, error } = await client.api.flashcards.backup.get()
+    return errorHandler(null, data, error)
+  }
+
   /** Without a limit all of them, as a review session needs. Null if it failed. */
   static async getScheduledFlashcards(
     dueInDays = 2,

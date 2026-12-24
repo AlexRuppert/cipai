@@ -1,6 +1,7 @@
 import { SKILL_NAMES } from '@/lib/flashcard/directions'
 import { SORTS } from '@/lib/flashcard/filter'
 import { MAX_NOTE_LENGTH } from '@/lib/flashcard/notes'
+import { MAX_WORDS_AT_ONCE } from '@/lib/reader/reading'
 import { LEVEL_NAMES } from '@/lib/flashcard/knowledge'
 import { flashcardsTable } from '@/server/db/schema'
 import {
@@ -48,7 +49,10 @@ export const FlashcardDto = {
       tagNames: t.Optional(t.Array(t.String())),
     }),
     postMany: t.Object({
-      phraseIds: t.Array(t.Integer(), { minItems: 1, maxItems: 2000 }),
+      phraseIds: t.Array(t.Integer(), {
+        minItems: 1,
+        maxItems: MAX_WORDS_AT_ONCE,
+      }),
       tagNames: t.Optional(t.Array(t.String())),
     }),
     put: t.Object({
@@ -79,6 +83,7 @@ export const FlashcardDto = {
       intervals: t.Optional(t.Boolean()),
       ...pageQuery,
     }),
+    exportQuery: t.Object({ ...cardsQuery, sort: t.Optional(oneOf(SORTS)) }),
     practiceQuery: t.Object({ ...cardsQuery, ...pageQuery }),
     query: t.Object({
       ...pageQuery,
@@ -150,6 +155,7 @@ export namespace FlashcardDto {
       typeof FlashcardDto.input.scheduledQuery
     >
     export type PracticeQuery = Static<typeof FlashcardDto.input.practiceQuery>
+    export type ExportQuery = Static<typeof FlashcardDto.input.exportQuery>
     export type Query = Static<typeof FlashcardDto.input.query>
   }
 

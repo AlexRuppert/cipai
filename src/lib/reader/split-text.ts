@@ -56,6 +56,11 @@ function spell(atoms: string[]): string[] {
   return spellings
 }
 
+/** How the dictionary may write a single word, which can be a traditional one. */
+export const spellingsOf = (word: string): string[] => [
+  ...new Set([word, ...spell(word.match(ATOMS) ?? [])]),
+]
+
 /** Cuts the text into its smallest parts and finds all places where a word may be. */
 export function findCandidates(text: string) {
   const atoms = text.match(ATOMS) ?? []

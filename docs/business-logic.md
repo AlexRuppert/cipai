@@ -128,6 +128,18 @@ Solid below 120, then Strong. Each Good given on time therefore adds about one l
 forgotten answer falls back. A tap on the line shows each direction's due date and
 statistics, when the word was added, and a switch for each skill.
 
+### Import and export
+
+Settings, "Your words", imports a list of words, pasted or from a text file, also from Anki. Each word is looked up in the
+dictionary, in simplified or traditional characters, and shown as new, already there (in the library or marked as known), not
+found, or with several readings to choose from. Pinyin or meaning in the list decides between readings where possible.
+New words are chosen in advance and are added like those from a text, with tags and the skills for new words. Nothing is
+created for words that are not in the dictionary. A list may have up to 2,000 words.
+
+The same place exports all words as a text file for Anki and saves a backup of everything stored for the user, as
+JSON. The library's filter panel exports only the words that are shown. A backup cannot be loaded again. On phones,
+files are handed to the share sheet; elsewhere they are downloaded.
+
 ### Notes
 
 Each card can have a note of the user's own, for example a memory aid: plain text with line breaks,

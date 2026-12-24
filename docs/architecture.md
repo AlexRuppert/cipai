@@ -46,6 +46,7 @@ and validation instructions.
 | Motivation | [end of a session](../src/lib/flashcard/highlights.ts), [milestones](../src/lib/statistics/progress.ts), [service](../src/server/api/statistics/progress.service.ts), [in the statistics](../src/components/Achievements.svelte) |
 | Reader for texts | [word splitting and counting](../src/lib/reader), [reader service](../src/server/api/reader/reader.service.ts), [reader view](../src/views/Reader.svelte) |
 | Suggested words, words with a character | [rules](../src/lib/suggestions), [service](../src/server/api/suggestions/suggestions.service.ts), [on the screens](../src/components/Suggestions.svelte), [in the character card](../src/components/CharacterWords.svelte) |
+| Import and export | [lists, Anki format, saving files](../src/lib/transfer), [export service](../src/server/api/flashcards/export.service.ts), [import view](../src/views/ImportWords.svelte) |
 | Tone training | [spoken tones](../src/lib/tones/tones.ts), [rounds and progress](../src/lib/tones/training.ts), [service](../src/server/api/tones/tones.service.ts), [view](../src/views/ToneTrainer.svelte) |
 | Tags | [tags controller](../src/server/api/tags/tags.controller.ts), [tags service](../src/server/api/tags/tags.service.ts) |
 | Authentication | [src/auth.ts](../src/auth.ts), [login view](../src/views/Login.svelte) |

@@ -9,6 +9,7 @@ import { idColumn } from '@/server/api/schema'
 import { subSeconds } from 'date-fns'
 import Elysia, { NotFoundError } from 'elysia'
 import { FlashcardsService } from './flashcards.service'
+import { ExportService } from './export.service'
 import { PracticeService } from './practice.service'
 import { mapProp } from '../collection'
 import { stripToSchema } from '../response'
@@ -50,6 +51,10 @@ export const flashcardsController = new Elysia({ prefix: '/flashcards' })
       query: FlashcardDto.input.practiceQuery,
     },
   )
+  .get('export', ({ query, user }) => ExportService.words(query, user.id), {
+    query: FlashcardDto.input.exportQuery,
+  })
+  .get('backup', ({ user }) => ExportService.backup(user.id))
   .get(
     ':id',
     async ({ params, user, status }) => {

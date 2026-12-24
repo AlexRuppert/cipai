@@ -2,6 +2,7 @@ import { inPractice } from '@/lib/flashcard/directions'
 import { levelOf } from '@/lib/flashcard/filter'
 import {
   findCandidates,
+  spellingsOf,
   splitText,
   type FoundWord,
 } from '@/lib/reader/split-text'
@@ -33,7 +34,32 @@ export abstract class ReaderService {
     return { tokens, words: await ReaderService.load([...ids], userId) }
   }
 
-  private static findWords(spellings: string[]): FoundWord[] {
+  /** Looks up single words, such as those of a list, with all their readings. */
+  static async findListed(
+    words: string[],
+    userId: string,
+  ): Promise<ReaderDto.Found> {
+    const spellings = words.map(spellingsOf)
+    const found = Map.groupBy(
+      ReaderService.findWords([...new Set(spellings.flat())], true),
+      ({ charText }) => charText,
+    )
+    const ids = spellings.map((forms) =>
+      mapProp(
+        forms
+          .flatMap((form) => found.get(form) ?? [])
+          .toSorted((a, b) => a.rank - b.rank),
+        'id',
+      ),
+    )
+    const all = [...new Set(ids.flat())]
+    return { ids, words: await ReaderService.load(all, userId) }
+  }
+
+  private static findWords(
+    spellings: string[],
+    withSentences = false,
+  ): FoundWord[] {
     return db
       .select({
         id: phrasesTable.id,
@@ -47,7 +73,9 @@ export abstract class ReaderService {
           sql`${phrasesTable.charText} IN ${listed(spellings)}`,
           eq(phrasesTable.isRetired, false),
           // a sentence that somebody added from AI search is not a word
-          sql`(${phrasesTable.type} = 'word' OR length(${phrasesTable.charText}) <= 4)`,
+          withSentences
+            ? undefined
+            : sql`(${phrasesTable.type} = 'word' OR length(${phrasesTable.charText}) <= 4)`,
         ),
       )
       .orderBy(phrasesTable.rank, phrasesTable.id)

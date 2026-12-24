@@ -16,6 +16,15 @@ export const readerController = new Elysia({ prefix: '/reader' })
       ),
     { body: ReaderDto.input.text },
   )
+  .post(
+    'words',
+    async ({ body, user }) =>
+      stripToSchema(
+        ReaderDto.found,
+        await ReaderService.findListed(body.words, user.id),
+      ),
+    { body: ReaderDto.input.words },
+  )
   .put(
     'known',
     ({ body, user }) => {

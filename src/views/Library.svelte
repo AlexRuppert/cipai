@@ -25,6 +25,7 @@
   import { planPath } from '@/lib/flashcard/session-plan'
   import { pushWithQueryParams } from '@/lib/query-params'
   import type { CustomElement } from '@/lib/svelte.svelte'
+  import { loadAnkiFile } from '@/lib/transfer/files'
   import { arrangeTags, mergeTags } from '@/lib/tags/arrange-tags'
   import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
   import type { TagDto } from '@/server/api/tags/tags.schema'
@@ -394,6 +395,7 @@
           isChoosingSkills = true
         }
       : undefined}
+    onLoadFile={mode === 'all' ? () => loadAnkiFile(list.shown) : undefined}
     onClose={closePanel}
   />
 {/if}

@@ -32,6 +32,7 @@ export const routes = {
     userData: { title: 'Review' },
   }),
   '/reader': later('Reader', () => import('@/views/Reader.svelte')),
+  '/import': later('Import', () => import('@/views/ImportWords.svelte')),
   '/tones': later('Tones', () => import('@/views/ToneTrainer.svelte')),
   '/tags': later('Tags', () => import('@/views/Tags.svelte')),
   '/statistics': later('Statistics', () => import('@/views/Statistics.svelte')),

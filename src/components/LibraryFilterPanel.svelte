@@ -20,6 +20,7 @@
   import { Dialog, Portal } from '@skeletonlabs/skeleton-svelte'
   import type { Snippet } from 'svelte'
   import FilterChip from './FilterChip.svelte'
+  import SaveFileButton from './SaveFileButton.svelte'
 
   interface Props {
     filter: CardFilter
@@ -32,6 +33,8 @@
     onSort: (sort: Sort) => void
     /** Offers to change the skills of all words that are shown. */
     onChooseSkills?: () => void
+    /** Offers all words that are shown as a file for Anki. */
+    onLoadFile?: () => Promise<File | null>
     onClose: () => void
   }
   let {
@@ -42,6 +45,7 @@
     onChange,
     onSort,
     onChooseSkills,
+    onLoadFile,
     onClose,
   }: Props = $props()
 
@@ -190,6 +194,16 @@
                 ? 'this word'
                 : `these ${total ?? ''} words`}
             </button>
+          {/if}
+          {#if onLoadFile}
+            {#key filter}
+              <SaveFileButton
+                class="mb-3 justify-self-start"
+                label={`Export ${total === 1 ? 'this word' : `these ${total ?? ''} words`} for Anki`}
+                disabled={!total}
+                load={onLoadFile}
+              />
+            {/key}
           {/if}
         </div>
         <footer class="flex gap-2 border-t border-surface-300-700 p-3">

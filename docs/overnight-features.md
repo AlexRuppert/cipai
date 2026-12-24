@@ -611,6 +611,55 @@ voice really says was not heard.
 
 **Remove.** Revert the commit. Nothing stays on the server.
 
+### Import a list, export your words
+
+**What and why.** Words from a teacher, a textbook or Anki get into the library in one go, and your own words can leave
+the app: for Anki, or as a backup for your own safety.
+
+- **Import.** Paste a list or open a text file. One word per line, with pinyin and meaning if there are any. The app shows
+  what is new, what you already have, what is not in the dictionary, and words with several readings, such as 长. Then add
+  the chosen ones, with a tag if you like.
+- **Export for Anki.** A text file with Hanzi, pinyin with tone marks, meaning, example, note and tags.
+- **Backup.** One JSON file with your words, notes, tags, schedules, all answers, known words and settings.
+
+**Where.** Settings, "Your words". To export only some words, open "Filter" in the library; the button at the end of the panel
+exports the words that are shown. On the iPhone, the share sheet opens; choose "Save to Files" or send the file.
+
+**Into Anki.** Choose File, Import, and check which column belongs to which field. The simple note type "Basic" has only two
+fields, so first create one with a field for each column you want. Tags are set by themselves.
+
+**Main files.** `src/lib/transfer`: `word-list.ts` (reading a list, finding the reading), `anki.ts`, `save-file.ts` (share sheet or
+download). Server: `export.service.ts` (`GET /api/flashcards/export` and `/backup`) and `ReaderService.findListed`
+(`POST /api/reader/words`). Screen: `ImportWords.svelte`, `ImportInput.svelte`, `SaveFileButton.svelte`.
+
+**Dependencies, migrations.** None.
+
+**Decisions.**
+
+- **A backup cannot be loaded into the app yet.** That would have to write schedules and history and recreate AI entries that are
+  missing. I left it out rather than build it half. The file has a version number, so it can be added later.
+- All new words of a list are chosen in advance, unlike in the reader, because you picked them yourself by making the list.
+- Pinyin or meaning in the list decides between readings. If that is not enough, you choose. If you already have one of
+  the readings, the app takes that one.
+- Pinyin and meaning always come from the dictionary, not from your list. Unknown words are only listed; tap one to search for it.
+- The meaning, notes and tags of an imported file are not taken over.
+- No CSV export, because nobody asked for it. An import may use commas.
+- The backup leaves out what only "Undo" needs, and the AI key, which is stored on the device only.
+
+**Speed.** A list of 2,000 words is sorted after about 0.2 s on this computer.
+
+**Limits.**
+
+- At most 2,000 words and 200,000 characters at once. The app says so if there are more.
+- If a line without pinyin or English has several words, each is added. In other lines only the first Chinese word counts.
+- A proverb with a comma is found only in files with tabs, such as the export of this app.
+- If the pinyin in your list differs from the only reading in the dictionary, the app does not point it out.
+- If loading the file takes long, the iPhone may want a second tap. The button then says "Ready. Tap to save".
+- The share sheet was only tried with a replaced one in Edge, and the file was not opened in Anki itself. Its format follows the
+  [documentation of Anki](https://docs.ankiweb.net/importing/text-files.html).
+
+**Remove.** Revert the commit. Nothing stays on the server.
+
 ## Fixes
 
 ### Review of the "ux" commit

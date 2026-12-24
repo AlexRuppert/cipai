@@ -259,6 +259,9 @@ has to be done by hand. Working in desktop Chrome proves little.
 - **Layout.** Use `svh` or `dvh`, not `vh`. Keep controls clear of the notch and home
   indicator with `env(safe-area-inset-*)`. The page covers the whole screen
   (`viewport-fit=cover`), so anything at an edge needs this.
+- **Saving files.** Download links are unreliable in the installed app. Use
+  [SaveFileButton.svelte](../src/components/SaveFileButton.svelte), which opens the share sheet and asks for a second tap if
+  the first one is too long ago for Safari.
 - **Manifest.** It is generated from [vite.config.ts](../vite.config.ts); do not add
   another file or link.
 - **Storage can be cleared by the system.** Treat Cache Storage and local storage as

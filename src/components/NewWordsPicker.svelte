@@ -17,16 +17,26 @@
   interface Props {
     /** With the number of times each is in the text. */
     newWords: { word: T; count: number }[]
+    order?: string
+    emptyText?: string
+    /** Give a set to choose words in advance, or to keep the choice. */
+    chosenIds?: SvelteSet<number>
     // Each says whether that worked.
     onAdd: (words: T[], tagNames: string[]) => Promise<boolean>
     onKnown: (words: T[]) => Promise<boolean>
   }
-  let { newWords, onAdd, onKnown }: Props = $props()
+  let {
+    newWords,
+    order = 'Most useful first',
+    emptyText = 'No new words. Every word here is in your library or known to you.',
+    chosenIds = new SvelteSet<number>(),
+    onAdd,
+    onKnown,
+  }: Props = $props()
 
   /** From here on it is worth saying that learning them takes a while. */
   const MANY = 10
 
-  const chosenIds = new SvelteSet<number>()
   let tags = $state.raw<Tag[]>([])
   let isSaving = $state<boolean>(false)
   /** What was just done; a toast would cover the buttons. */
@@ -68,11 +78,11 @@
 
 {#if newWords.length === 0}
   <p class="animate-rise-in p-8 text-center opacity-70">
-    No new words. Every word here is in your library or known to you.
+    {emptyText}
   </p>
 {:else}
   <div class="flex items-center justify-between gap-2 px-3 text-sm">
-    <p class="opacity-60">Most useful first</p>
+    <p class="opacity-60">{order}</p>
     <FilterChip onclick={toggleAll}>
       {isAllChosen ? 'Choose none' : 'Choose all'}
     </FilterChip>

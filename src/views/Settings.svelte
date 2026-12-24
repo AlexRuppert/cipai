@@ -1,6 +1,7 @@
 <script lang="ts">
   import Card from '@/components/Card.svelte'
   import CharacterDisplay from '@/components/CharacterDisplay.svelte'
+  import SaveFileButton from '@/components/SaveFileButton.svelte'
   import SkillChips from '@/components/SkillChips.svelte'
   import {
     characterDisplayOptions,
@@ -13,6 +14,8 @@
     type RetentionLevel,
   } from '@/lib/settings/user-settings'
   import { count } from '@/lib/statistics/texts'
+  import { goRoute } from '@/routes'
+  import { loadAnkiFile, loadBackup } from '@/lib/transfer/files'
   import {
     loadUserSettings,
     updateUserSettings,
@@ -25,6 +28,8 @@
     EyeOff,
     KeyRound,
     Languages,
+    LibraryBig,
+    ListPlus,
     Palette,
     Save,
     ShieldCheck,
@@ -298,6 +303,50 @@
             </span>
           </label>
         {/if}
+      </article>
+
+      <article class="card preset-filled-surface-100-900 rounded-xl p-4">
+        <header class="mb-3 flex items-center gap-2">
+          <LibraryBig class="size-5 text-primary-500" />
+          <h3 class="font-medium">Your words</h3>
+        </header>
+        <div class="flex flex-col gap-3 text-xs">
+          <div>
+            <button
+              type="button"
+              class="btn preset-tonal h-11 w-full text-sm"
+              onclick={() => goRoute('/import')}
+            >
+              <ListPlus class="size-4" /> Import a list of words
+            </button>
+            <p class="mt-1 opacity-70">
+              From a teacher, a textbook or Anki. You see what was found before
+              anything is added.
+            </p>
+          </div>
+          <div>
+            <SaveFileButton
+              class="w-full"
+              label="Export for Anki"
+              load={() => loadAnkiFile()}
+            />
+            <p class="mt-1 opacity-70">
+              All words with pinyin, meaning, example, note and tags. For only
+              some of them, use “Filter” in the library.
+            </p>
+          </div>
+          <div>
+            <SaveFileButton
+              class="w-full"
+              label="Save a backup"
+              load={loadBackup}
+            />
+            <p class="mt-1 opacity-70">
+              Your words, schedules, all answers, tags and settings, to keep for
+              yourself. The app cannot load it again yet.
+            </p>
+          </div>
+        </div>
       </article>
 
       <article class="card preset-filled-surface-100-900 rounded-xl p-4">
