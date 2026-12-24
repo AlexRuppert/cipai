@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { createTypedText } from '@/lib/search/typed-text'
   import type { CustomElement } from '@/lib/svelte.svelte'
   import { Search, X } from '@lucide/svelte'
   import type { Snippet } from 'svelte'
@@ -32,6 +33,11 @@
   )
 
   let input = $state<HTMLInputElement>()
+
+  const typedText = createTypedText((text) => {
+    if (text) onType?.(text)
+    else onSubmit('')
+  })
 
   function submit(event: SubmitEvent) {
     event.preventDefault()
@@ -87,14 +93,15 @@
         aria-label={placeholder}
         {placeholder}
         bind:value={searchQuery}
-        oninput={(event) => {
-          const { value } = event.currentTarget
-          const isComposing = event instanceof InputEvent && event.isComposing
-          if (!value) onSubmit('')
-          else if (!isComposing) onType?.(value)
+        oninput={(event) => typedText.input(event.currentTarget.value)}
+        oncompositionstart={(event) =>
+          typedText.compositionStart(event.currentTarget.value)}
+        oncompositionend={(event) =>
+          typedText.compositionEnd(event.currentTarget.value)}
+        onblur={(event) => {
+          typedText.compositionEnd(event.currentTarget.value)
+          onLeave?.()
         }}
-        oncompositionend={(event) => onType?.(event.currentTarget.value)}
-        onblur={onLeave}
       />
       {#if searchQuery}
         <button

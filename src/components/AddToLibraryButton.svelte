@@ -101,11 +101,13 @@
         tags={stagedTags}
         onAssignTags={(tags) => {
           stagedTags = [...stagedTags, ...tags]
+          return true
         }}
         onRemoveTags={(tags) => {
           stagedTags = stagedTags.filter(
             (tag) => !tags.some((removed) => removed.id === tag.id),
           )
+          return true
         }}
         onCreateTags={async (inputs: TagCreateInput[]) => {
           const created = await Promise.all(
@@ -113,7 +115,7 @@
           )
           const added = created.filter((tag): tag is Tag => tag !== null)
           stagedTags = [...stagedTags, ...added]
-          return added
+          return added.length > 0
         }}
       />
       <button

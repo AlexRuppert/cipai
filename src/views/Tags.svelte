@@ -4,6 +4,8 @@
   import { TagsApi } from '@/lib/api/tags'
   import type { TagDto } from '@/server/api/tags/tags.schema'
   import { Check, Pencil, Plus, Search, Trash2, X } from '@lucide/svelte'
+  import { createLatest } from '@/lib/search/search-state'
+  import { toaster } from '@/components/Toaster.svelte'
   import { debounce, isEmpty } from 'radashi'
   import { TAGS_COLORS } from './tags'
 
@@ -24,9 +26,15 @@
   let isSavingEdit = $state(false)
   let isDeletingFiltered = $state(false)
 
+  const latestLoad = createLatest()
+
   async function loadTags(name?: string) {
+    const isCurrent = latestLoad.start()
     isLoading = true
-    tags = await TagsApi.list(name)
+    const loaded = await TagsApi.load(name)
+    if (!isCurrent()) return
+    // after a failure the tags before stay, instead of looking deleted
+    if (loaded) tags = loaded
     isLoading = false
   }
 
@@ -48,6 +56,12 @@
     isCreating = false
 
     if (!created) return
+    if (tags.some((tag) => tag.id === created.id)) {
+      toaster.info({
+        title: 'Tag exists',
+        description: `“${created.name}” is already in the list. You can edit it there.`,
+      })
+    }
     createName = ''
     createEmoji = ''
     createColor = '#2563eb'
@@ -105,12 +119,10 @@
     if (!confirmed) return
 
     isDeletingFiltered = true
-    const results = await Promise.all(tags.map((tag) => TagsApi.remove(tag.id)))
+    await Promise.all(tags.map((tag) => TagsApi.remove(tag.id)))
     isDeletingFiltered = false
-
-    if (results.every(Boolean)) {
-      await loadTags(query.trim() || undefined)
-    }
+    // also if some failed, because the others are gone
+    await loadTags(query.trim() || undefined)
   }
 
   $effect.pre(() => {
@@ -150,52 +162,64 @@
     <div class=" space-y-2 p-4">
       {#each tags as tag (tag.id)}
         <article
-          class="flex rounded-lg border border-surface-300-700 p-2 sm:grid-cols-[1fr_auto] gap-4"
+          class="flex rounded-lg border border-surface-300-700 p-2 gap-4"
         >
           {#if editingTagId === tag.id}
-            <div class="flex place-items-center gap-4 grow">
-              <ColorPickerBlossom bind:value={editColor} colors={TAGS_COLORS} />
-              <input class="input h-8" bind:value={editName} maxlength="100" />
+            <form
+              class="flex grow flex-wrap items-center gap-2"
+              onsubmit={(event) => {
+                event.preventDefault()
+                saveEdit(tag)
+              }}
+            >
               <input
-                class="input h-8 w-24"
+                class="input h-11 basis-full sm:min-w-0 sm:flex-1 sm:basis-0"
+                bind:value={editName}
+                maxlength="100"
+                aria-label="Edit name"
+                enterkeyhint="done"
+              />
+              <ColorPickerBlossom bind:value={editColor} colors={TAGS_COLORS} />
+              <input
+                class="input h-11 w-24"
                 bind:value={editEmoji}
                 placeholder="Emoji"
                 maxlength="8"
                 aria-label="Edit emoji"
+                enterkeyhint="done"
               />
-            </div>
-            <div class="flex justify-end gap-2">
               <button
-                class="btn preset-filled-success"
-                type="button"
-                onclick={() => saveEdit(tag)}
+                class="btn preset-filled-success ml-auto h-11"
+                type="submit"
                 disabled={isSavingEdit}
+                aria-label="Save tag"
               >
                 <Check class="size-4" />
               </button>
               <button
-                class="btn preset-tonal"
+                class="btn preset-tonal h-11"
                 type="button"
                 onclick={cancelEdit}
+                aria-label="Cancel"
               >
                 <X class="size-4" />
               </button>
-            </div>
+            </form>
           {:else}
-            <div class="flex items-center gap-4 grow">
+            <div class="flex min-w-0 items-center gap-4 grow">
               <span
-                class="h-8 w-8 rounded-lg border border-surface-300-700"
+                class="h-8 w-8 shrink-0 rounded-lg border border-surface-300-700"
                 style={`background-color: ${tag.color}`}
               ></span>
-              <div>
-                <p class="font-medium">
+              <div class="min-w-0">
+                <p class="font-medium wrap-anywhere">
                   {tag.emoji ? `${tag.emoji} ` : ''}{tag.name}
                 </p>
               </div>
             </div>
             <div class="flex justify-end gap-2">
               <button
-                class="btn preset-tonal"
+                class="btn preset-tonal h-11"
                 type="button"
                 onclick={() => startEdit(tag)}
                 title="Edit tag"
@@ -204,7 +228,7 @@
                 <Pencil class="size-4" />
               </button>
               <button
-                class="btn preset-tonal-error"
+                class="btn preset-tonal-error h-11"
                 type="button"
                 onclick={() => deleteTag(tag)}
                 title="Delete tag"

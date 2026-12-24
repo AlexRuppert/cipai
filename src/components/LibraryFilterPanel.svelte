@@ -76,7 +76,7 @@
       >
         <Dialog.Title class="sr-only">Filter and sort</Dialog.Title>
         <div
-          class="grid min-h-0 flex-1 gap-2 overflow-y-auto overscroll-contain px-4 pt-4"
+          class="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] gap-2 overflow-y-auto overscroll-contain px-4 pt-4"
         >
           {#snippet levels()}
             {#each LEVEL_NAMES as name, level (name)}

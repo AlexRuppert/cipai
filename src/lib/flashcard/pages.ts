@@ -3,7 +3,12 @@ export const PAGE_SIZE = 500
 /** More than fit on a screen. */
 export const FIRST_SIZE = 10
 
-type Page<T> = { items: T[]; total: number }
+type Page<T> = {
+  items: T[]
+  total: number
+  /** How many of all cards are due, if the server counted them. */
+  due?: number
+}
 
 export const emptyPage = { items: [], total: 0 }
 
@@ -33,37 +38,41 @@ export function nextOffset<T extends { id: number }>(
   return list.items.length - kept
 }
 
-export function replaceItem<T extends { id: number }>(
-  list: Page<T>,
-  updated: T,
-): Page<T> {
-  const items = list.items.map((item) =>
-    item.id === updated.id ? updated : item,
-  )
-  return { ...list, items }
-}
-
-/** Also lowers the total, so that the next offset still fits the server. */
-export function removeItem<T extends { id: number }>(
+/**
+ * Replaces a card, or removes it for null, and corrects the numbers. The total must fit the
+ * server for the next offset.
+ */
+export function applyChange<T extends { id: number }>(
   list: Page<T>,
   id: number,
+  updated: T | null,
+  isDue: (card: T) => boolean,
 ): Page<T> {
-  const items = list.items.filter((item) => item.id !== id)
-  return {
+  const old = list.items.find((item) => item.id === id)
+  if (!old) return list
+  const result: Page<T> = {
     ...list,
-    items,
-    total: list.total - (list.items.length - items.length),
+    items: updated
+      ? list.items.map((item) => (item === old ? updated : item))
+      : list.items.filter((item) => item !== old),
+    total: list.total - (updated ? 0 : 1),
   }
+  if (list.due !== undefined) {
+    const change = Number(!!updated && isDue(updated)) - Number(isDue(old))
+    result.due = Math.max(0, list.due + change)
+  }
+  return result
 }
 
-/** Repeats changes, null for a removal, that a page requested before them lacks. */
+/** Repeats changes that a page requested before them lacks. */
 export function applyChanges<T extends { id: number }>(
   list: Page<T>,
   changes: ReadonlyMap<number, T | null>,
+  isDue: (card: T) => boolean,
 ): Page<T> {
   let result = list
   for (const [id, updated] of changes) {
-    result = updated ? replaceItem(result, updated) : removeItem(result, id)
+    result = applyChange(result, id, updated, isDue)
   }
   return result
 }

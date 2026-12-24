@@ -237,7 +237,7 @@
 )}
   <div class="flex gap-2 w-full">
     <TextDisplay
-      class={`p-2 cursor-pointer grow content-center ${textDisplayClass}`}
+      class={`p-2 cursor-pointer min-w-0 grow basis-0 content-center ${textDisplayClass}`}
       {charText}
       {pinyinText}
       characterViewOptions={{

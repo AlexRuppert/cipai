@@ -13,6 +13,7 @@
     nextSteps,
     type NextStep,
   } from '@/lib/flashcard/next-steps'
+  import { isOutdated } from '@/lib/flashcard/outdated'
   import { afterPractice, countPracticeSteps } from '@/lib/flashcard/practice'
   import { buildUndo } from '@/lib/flashcard/review'
   import {
@@ -51,9 +52,6 @@
 
   type Ratings = Parameters<typeof FlashcardsApi.review>[1]
 
-  /** After this time, a session that was not started yet is loaded again. */
-  const OUTDATED_MS = 30 * 60_000
-
   /** Which words to ask, and whether it counts. */
   let plan = $state.raw<SessionPlan>(parsePlan(router.querystring))
   /** Tied to a step, because a failed save can put another one in its place. */
@@ -64,7 +62,7 @@
   let retry = $state.raw<(() => void) | null>(null)
   let session = $state.raw<Session>(createSession([]))
   let loadedDays = $state<number>(0)
-  let loadedAt = 0
+  let loadedAt = new Date()
   let left = $state.raw<Omit<LoadedSession, 'session'>>({
     waiting: 0,
     dueOverall: 0,
@@ -163,7 +161,7 @@
       : await loadDue(plan, days)
     if (!isCurrent()) return
     isLoading = false
-    loadedAt = Date.now()
+    loadedAt = new Date()
     if (!next) {
       retry = () => startSession(days)
       return
@@ -310,7 +308,7 @@
       !plan.isPractice &&
       !isChoosingTags &&
       (!currentStep || doneCount === 0) &&
-      Date.now() - loadedAt > OUTDATED_MS
+      isOutdated(loadedAt)
     )
       startSession()
   }

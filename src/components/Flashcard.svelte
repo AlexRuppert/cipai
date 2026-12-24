@@ -41,6 +41,7 @@
       tags.map((tag) => tag.id),
     )
     if (updated) onChanged?.(updated)
+    return !!updated
   }
 
   async function handleRemoveTags(
@@ -52,6 +53,7 @@
       tags.map((tag) => tag.id),
     )
     if (updated) onChanged?.(updated)
+    return !!updated
   }
 
   async function handleCreateTags(tagInputs: TagCreateInput[]) {
@@ -61,8 +63,9 @@
     const validTags = createdTags.filter(
       (tag): tag is TagDto.Output.Get => tag !== null,
     )
-    await handleAssignTags(flashcard.id, validTags)
-    return validTags
+    return (
+      validTags.length > 0 && (await handleAssignTags(flashcard.id, validTags))
+    )
   }
 </script>
 

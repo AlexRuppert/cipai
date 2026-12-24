@@ -20,6 +20,7 @@
   } from '@/lib/flashcard/filter'
   import type { Skill } from '@/lib/flashcard/directions'
   import { groupByDay } from '@/lib/flashcard/knowledge'
+  import { isOutdated } from '@/lib/flashcard/outdated'
   import { PAGE_SIZE } from '@/lib/flashcard/pages'
   import { planPath } from '@/lib/flashcard/session-plan'
   import { pushWithQueryParams } from '@/lib/query-params'
@@ -62,6 +63,15 @@
   /** In the order of the chips, which changes only while nobody looks at them. */
   let tags = $state.raw<TagDto.Output.Get[]>([])
 
+  /** Set anew when the user returns, because the day headings depend on the time. */
+  let returnedAt = $state.raw<Date>(new Date())
+  let isGone = false
+  $effect(() => () => {
+    isGone = true
+    lists.all.stop()
+    lists.scheduled.stop()
+  })
+
   const mode = $derived(library.value.mode)
   const filter = $derived(library.value.filter)
   const hasFilter = $derived(isFiltered(filter))
@@ -73,6 +83,7 @@
   const total = $derived(list.page?.total ?? 0)
   const rows = $derived.by(() => {
     const cards = list.page?.items ?? []
+    void returnedAt
     return mode === 'scheduled'
       ? groupByDay(cards, new Date(), list.shown.skill)
       : cards.map((card) => ({ card, heading: null }))
@@ -144,7 +155,7 @@
 
   async function loadTags() {
     const loaded = await TagsApi.load()
-    if (!loaded) return
+    if (!loaded || isGone) return
     tags = loaded
     const known = keepKnownTags(filter, loaded)
     if (known !== filter) applyFilter(known)
@@ -158,7 +169,7 @@
 
   async function applySkills(skills: Skill[]) {
     const count = await FlashcardsApi.setSkillsOfMany(shownWords(), skills)
-    if (count !== null) list.reload()
+    if (count !== null && !isGone) list.reload()
     return count !== null
   }
 
@@ -174,9 +185,20 @@
     lists.scheduled.remove(id)
   }
 
+  /** The app can stay open for days; what is due and the names of days change. */
+  function handleReturn() {
+    if (document.visibilityState !== 'visible') return
+    returnedAt = new Date()
+    if (list.hasFailed || (!list.isLoading && isOutdated(list.loadedAt)))
+      list.reload()
+  }
+
   load()
   loadTags()
 </script>
+
+<svelte:window onfocus={handleReturn} ononline={handleReturn} />
+<svelte:document onvisibilitychange={handleReturn} />
 
 {#snippet modeSwitch()}
   <SearchModeSwitch

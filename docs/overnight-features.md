@@ -133,8 +133,7 @@ Each skill can be turned off for one word, for many at once, or for all words ad
 - Undo takes back the answer, not the choice of skills.
 
 **Limits.** Changing many words cannot be undone in one step. If two devices change the same card,
-the last change wins for all three skills. There is no filter for words with a skill turned off. The
-number on "Review these" is updated with the next load of the library.
+the last change wins for all three skills. There is no filter for words with a skill turned off.
 
 **Remove.** Revert the commit. Skills that are off by then stay off, so first turn all of them on for
 the whole library.
@@ -432,3 +431,23 @@ No way was found to read or change data of another user. Names with HTML are sho
 
 A test tries every endpoint without a login and as another user. It also fails for new
 endpoints that are not protected.
+
+### Words, tags, the library and Safari
+
+- With a Chinese keyboard in Safari, choosing the Hanzi emptied the search field for a moment. This
+  cleared the results, added a step for going back and loaded the whole library each time.
+- A tag was shown as added or removed although saving it had failed.
+- Enter in the tag field did nothing while tags were being searched. It now takes the tag with
+  that name, or creates it.
+- On a narrow phone, the field for renaming a tag was only 31 px wide. It now has its own line.
+- Long tag names pushed buttons off the Tags screen and stretched the filter panel. A long AI sentence
+  pushed the buttons off its card.
+- If "Delete filtered" failed for one tag, the deleted ones stayed in the list. When tags could not be
+  loaded, the list looked empty. Adding a tag that is already in the list now says so.
+- The library kept yesterday's day headings when the app stayed open. It loads again after
+  midnight or half an hour away.
+- The number on "Review these" did not change after a reset, a removal or a change of skills.
+- Leaving the library while it was loading could cause a warning and further requests.
+
+Paging was tried with 1,456 words: all of them appear, each once. All 114,758 dictionary entries
+can be added without creating duplicates.

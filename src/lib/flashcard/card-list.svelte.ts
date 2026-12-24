@@ -1,12 +1,12 @@
 import { createLatest } from '@/lib/search/search-state'
 import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
+import { nextDue } from './knowledge'
 import {
   appendPage,
+  applyChange,
   applyChanges,
   loadFirstAndPage,
   nextOffset,
-  removeItem,
-  replaceItem,
 } from './pages'
 
 type Page = FlashcardDto.Output.Page
@@ -16,6 +16,9 @@ type Query = Omit<FlashcardDto.Input.Query, 'offset' | 'limit'>
 type Fetch = (
   query: Query & { offset?: number; limit?: number },
 ) => Promise<Page | null>
+
+/** What was just reset is due by the clock of the server, which may be a little ahead. */
+const CLOCK_TOLERANCE_MS = 60_000
 
 /** Cards that are loaded in pages. A load keeps the old ones until it is done. */
 export class CardList {
@@ -38,6 +41,8 @@ export class CardList {
   )
   hasFailed = $derived(!this.isLoading && !this.page)
 
+  /** When the cards were last loaded. */
+  loadedAt = new Date()
   #query = $state.raw<Query>({})
   /** Since the last load began; its answer may not have them yet. */
   #changes = new Map<number, Card | null>()
@@ -62,10 +67,12 @@ export class CardList {
     this.#isCompleting = true
     this.#changes.clear()
 
+    const isDue = this.#isDueFor(query)
     const show = (page: Page) => {
       if (!isCurrent()) return
-      this.page = applyChanges(page, this.#changes)
+      this.page = applyChanges(page, this.#changes, isDue)
       this.shown = query
+      this.loadedAt = new Date()
       this.isLoading = false
     }
     // the first cards alone would shorten a list that is already shown, and a text
@@ -100,12 +107,28 @@ export class CardList {
   }
 
   replace(card: Card) {
-    this.#changes.set(card.id, card)
-    if (this.page) this.page = replaceItem(this.page, card)
+    this.#change(card.id, card)
   }
 
   remove(id: number) {
-    this.#changes.set(id, null)
-    if (this.page) this.page = removeItem(this.page, id)
+    this.#change(id, null)
+  }
+
+  /** Call when the screen is left: the answers to running requests are ignored. */
+  stop() {
+    this.#latest.start()
+  }
+
+  #change(id: number, card: Card | null) {
+    this.#changes.set(id, card)
+    if (!this.page) return
+    this.page = applyChange(this.page, id, card, this.#isDueFor(this.shown))
+  }
+
+  #isDueFor({ skill }: Query) {
+    return ({ directions }: Card) => {
+      const due = nextDue(directions, skill)
+      return !!due && due.getTime() <= Date.now() + CLOCK_TOLERANCE_MS
+    }
   }
 }

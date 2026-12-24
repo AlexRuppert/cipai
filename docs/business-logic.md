@@ -152,8 +152,8 @@ reviewed, lists those forgotten at least once, tells how many prompts are still 
 offers another session or, if there are none, the next two days. What is due
 follows the server's clock, not that of the device. If loading fails, it
 says so, offers to try again, and tries by itself when the connection or the user returns. When
-the app is opened again after half an hour or more, a session not started yet and the end
-screen are loaded again; a session in progress stays as it is.
+the app is opened again after midnight or half an hour or more, a session not started yet and the end
+screen are loaded again, and so is the library; a session in progress stays as it is.
 
 A word never reviewed in any direction is introduced first: the user sees the Hanzi and
 chooses "Show me", which reveals the answer, or "I know this". Known words are asked at

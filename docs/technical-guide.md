@@ -242,6 +242,9 @@ has to be done by hand. Working in desktop Chrome proves little.
   [recognition-errors.ts](../src/lib/speech/recognition-errors.ts).
 - **Start from a tap.** Call speech, audio, clipboard writes and microphone access
   directly in the event handler, before any `await`.
+- **Chinese keyboard.** While pinyin is typed, the field already contains it, and Safari empties the
+  field before it inserts the Hanzi. React to typing through
+  [typed-text.ts](../src/lib/search/typed-text.ts), which waits for the chosen text.
 - **Layout.** Use `svh` or `dvh`, not `vh`. Keep controls clear of the notch and home
   indicator with `env(safe-area-inset-*)`. The page covers the whole screen
   (`viewport-fit=cover`), so anything at an edge needs this.
