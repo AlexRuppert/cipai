@@ -1,10 +1,11 @@
 import { and, eq, inArray } from 'drizzle-orm/sqlite-core/expressions'
 
 import db, { type DbExecutor } from '../../db/connection'
+import { contains } from '../../db/contains'
 import { flashcardsToTagsTable, tagsTable } from '../../db/schema'
 import { stripToSchema } from '../response'
 import { TagDto } from './tags.schema'
-import { omit, unique } from 'radashi'
+import { pick, unique } from 'radashi'
 import { mapProp } from '../collection'
 import type { FindManyWhere } from '@/server/db/query-types'
 
@@ -22,7 +23,7 @@ export abstract class TagsService {
     const { name } = query
     let whereClause: FindManyWhere<typeof db.query.tagsTable> = { userId }
     if (name?.length) {
-      whereClause.name = { like: `%${name}%` }
+      whereClause.RAW = (table) => contains(table.name, name)
     }
 
     const tags = await db.query.tagsTable.findMany({
@@ -81,11 +82,12 @@ export abstract class TagsService {
     tag: TagDto.Input.Put,
     userId: string,
   ): Promise<TagDto.Output.Get | undefined> {
-    tag = omit(tag, ['id'])
+    const changes = pick(tag, ['name', 'color', 'emoji'])
+    if (!Object.keys(changes).length) return TagsService.get(id, userId)
 
     await db
       .update(tagsTable)
-      .set({ ...tag })
+      .set(changes)
       .where(and(eq(tagsTable.id, id), eq(tagsTable.userId, userId)))
     return TagsService.get(id, userId)
   }

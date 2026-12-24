@@ -10,6 +10,8 @@ import { TagsService } from '@/server/api/tags/tags.service'
 import db from '@/server/db/connection'
 import {
   flashcardsTable,
+  knownPhrasesTable,
+  skippedPhrasesTable,
   tagsTable,
   user,
   userSettingsTable,
@@ -181,6 +183,12 @@ export async function restoreTestLibrary(userId: string) {
   return db.transaction((tx) => {
     tx.delete(flashcardsTable).where(eq(flashcardsTable.userId, userId)).run()
     tx.delete(tagsTable).where(eq(tagsTable.userId, userId)).run()
+    tx.delete(knownPhrasesTable)
+      .where(eq(knownPhrasesTable.userId, userId))
+      .run()
+    tx.delete(skippedPhrasesTable)
+      .where(eq(skippedPhrasesTable.userId, userId))
+      .run()
     tx.delete(userSettingsTable)
       .where(eq(userSettingsTable.userId, userId))
       .run()

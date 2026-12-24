@@ -96,6 +96,8 @@ export type SegmentsType = (typeof SegmentsTypeEnum)[number]
 
 /** Marks entries that were seeded from the source dictionary. */
 export const ORIGINAL_SOURCE = 'CC-CEDICT'
+/** Marks entries that came from AI search. */
+export const AI_SOURCE = 'LLM'
 
 export const phrasesTable = snakeCase.table(
   'phrases',
@@ -124,6 +126,14 @@ export const phrasesTable = snakeCase.table(
     index('phrases_char_text_idx').on(table.charText),
     index('phrases_pinyin_text_idx').on(table.pinyinText),
     index('phrases_pinyin_text_no_tones_idx').on(table.pinyinTextNoTones),
+    /** Everything a search for text reads, so that it never opens the rows. */
+    index('phrases_search_idx').on(
+      table.rank,
+      table.charText,
+      table.pinyinText,
+      table.pinyinTextNoTones,
+      table.isRetired,
+    ),
     index('phrases_retired_idx')
       .on(table.id)
       .where(sql`${table.isRetired} = 1`),
@@ -163,7 +173,11 @@ export const flashcardsTable = snakeCase.table(
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
 
+    /** The user's own memory aid. */
+    note: text(),
+
     createdAt: timestamp().notNull(),
+    /** When the note was last changed. */
     updatedAt: timestamp().notNull(),
   },
   (t) => [
@@ -209,12 +223,36 @@ export const flashcardDirectionsTable = snakeCase.table(
     lapses: integer().notNull(),
     state: text({ enum: FsrsStateEnum }).notNull().default('new'),
     lastReview: timestamp(),
+    /**
+     * When an answer was last taken back or the word was reset. An answer that was given
+     * earlier but arrives later must not count.
+     */
+    revokedAt: timestamp(),
   },
   (t) => [
     unique().on(t.flashcardId, t.direction),
     index('fsrs_state_due_idx').on(t.due),
   ],
 )
+
+type Direction = typeof flashcardDirectionsTable.$inferSelect
+export type Schedule = Omit<
+  Direction,
+  'id' | 'flashcardId' | 'direction' | 'isActive' | 'revokedAt'
+>
+
+const schedule = customType<{ data: Schedule; driverData: string }>({
+  dataType: () => 'text',
+  toDriver: (value) => JSON.stringify(value),
+  fromDriver(value) {
+    const { due, lastReview, ...rest } = JSON.parse(value)
+    return {
+      ...rest,
+      due: new Date(due),
+      lastReview: lastReview && new Date(lastReview),
+    }
+  },
+})
 
 export const FsrsRatingEnum = ['again', 'hard', 'good', 'easy'] as const
 export type FsrsRating = (typeof FsrsRatingEnum)[number]
@@ -235,6 +273,8 @@ export const flashcardReviewLogsTable = snakeCase.table(
     scheduledDays: real().notNull(),
     state: text({ enum: FsrsStateEnum }).notNull(),
     stateAfter: text({ enum: FsrsStateEnum }).notNull(),
+    /** What undo restores. Missing in older rows, which cannot be undone. */
+    scheduleBefore: schedule(),
   },
   (t) => [
     index('flashcard_review_logs_direction_id_idx').on(t.flashcardDirectionId),
@@ -248,6 +288,47 @@ export const userSettingsTable = snakeCase.table('user_settings', {
     .references(() => user.id, { onDelete: 'cascade' }),
   settings: text({ mode: 'json' }).$type<Record<string, unknown>>().notNull(),
 })
+
+/** Words a user knows without a flashcard, so that the app does not offer them. */
+export const knownPhrasesTable = snakeCase.table(
+  'known_phrases',
+  {
+    userId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    phraseId: integer()
+      .notNull()
+      .references(() => phrasesTable.id, { onDelete: 'cascade' }),
+  },
+  (table) => [
+    primaryKey({
+      name: 'known_phrases_pk',
+      columns: [table.userId, table.phraseId],
+    }),
+    index('known_phrases_phrase_id_idx').on(table.phraseId),
+  ],
+)
+
+/** Suggested words that a user does not want now; suggested again after `until`. */
+export const skippedPhrasesTable = snakeCase.table(
+  'skipped_phrases',
+  {
+    userId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    phraseId: integer()
+      .notNull()
+      .references(() => phrasesTable.id, { onDelete: 'cascade' }),
+    until: timestamp().notNull(),
+  },
+  (table) => [
+    primaryKey({
+      name: 'skipped_phrases_pk',
+      columns: [table.userId, table.phraseId],
+    }),
+    index('skipped_phrases_phrase_id_idx').on(table.phraseId),
+  ],
+)
 
 export const flashcardsToTagsTable = snakeCase.table(
   'flashcards_to_tags',

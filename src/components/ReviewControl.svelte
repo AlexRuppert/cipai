@@ -12,6 +12,7 @@
     type ReviewRating,
     type SelectedRatings,
   } from '@/lib/flashcard/review'
+  import { createDoubleTapGuard } from '@/lib/double-tap'
   import { shortcutKey } from '@/lib/shortcuts'
 
   type Direction = ReviewItem['directions'][number]
@@ -22,8 +23,10 @@
     /** Ratings can be chosen, but are only submitted once this is over. */
     isDisabled?: boolean
     onReveal: () => void
+    /** `isLeaving`: the prompt disappeared right after the last rating. */
     onSubmitRating: (
       ratings: NonNullable<ReturnType<typeof buildRatings>>,
+      isLeaving?: boolean,
     ) => void
   }
   let {
@@ -36,19 +39,29 @@
 
   /** Long enough to see what was chosen. */
   const HIGHLIGHT_MS = 200
-  /** The second tap of a double tap on Show answer would land on Good. */
-  const DOUBLE_TAP_MS = 300
 
   let selected = $state<SelectedRatings>({})
-  let revealedAt = 0
+  const isSecondTap = createDoubleTapGuard()
   const ratings = $derived(buildRatings(directions, selected))
 
+  /** While the highlight is shown, saves the ratings without moving on. */
+  let submitNow: (() => void) | null = null
+
   $effect(() => {
+    submitNow = null
     if (!ratings || isDisabled) return
     const chosen = ratings
-    const timer = setTimeout(() => onSubmitRating(chosen), HIGHLIGHT_MS)
+    const submit = onSubmitRating
+    submitNow = () => submit(chosen, true)
+    const timer = setTimeout(() => {
+      submitNow = null
+      submit(chosen)
+    }, HIGHLIGHT_MS)
     return () => clearTimeout(timer)
   })
+
+  // leaving the screen before the time is up must not lose the answer
+  $effect(() => () => submitNow?.())
 
   /** Good is the normal answer and the easiest to hit; Easy is meant to be rare. */
   const OPTIONS: {
@@ -86,12 +99,9 @@
   }
 
   function handleMainButton() {
-    if (!isRevealed) {
-      revealedAt = performance.now()
-      onReveal()
-    } else if (performance.now() - revealedAt > DOUBLE_TAP_MS) {
-      rateRestGood()
-    }
+    if (isSecondTap()) return
+    if (isRevealed) rateRestGood()
+    else onReveal()
   }
 
   function handleKey(event: KeyboardEvent) {

@@ -1,9 +1,10 @@
 // Runs the browser API clients against the real server app, in-process.
 import { app, createUser, phraseInput, type TestUser } from '@/test/api'
 import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
+import type { CardFilter } from '@/lib/flashcard/filter'
 import { afterAll, beforeAll, beforeEach, expect, mock, test } from 'bun:test'
 
-const toastError = mock((_options: { description: string }) => {})
+const toastError = mock((_options: { id?: string; description: string }) => {})
 mock.module('@/components/Toaster.svelte', () => ({
   toaster: { error: toastError },
 }))
@@ -21,12 +22,37 @@ const fakeCache = {
 const originalFetch = globalThis.fetch
 let user: TestUser
 
+const saved = new Map<string, string>()
+const fakeStorage = {
+  getItem: (key: string) => saved.get(key) ?? null,
+  setItem: (key: string, value: string) => saved.set(key, value),
+}
+
+/** Answers every request with this instead of asking the server. */
+async function withFetch<T>(
+  answer: (send: typeof fetch, ...args: Parameters<typeof fetch>) => unknown,
+  run: () => Promise<T>,
+): Promise<T> {
+  const online = globalThis.fetch
+  globalThis.fetch = (async (...args: Parameters<typeof fetch>) =>
+    answer(online, ...args)) as typeof fetch
+  try {
+    return await run()
+  } finally {
+    globalThis.fetch = online
+  }
+}
+const offline = () => {
+  throw new TypeError('Load failed')
+}
+
 beforeAll(async () => {
   user = await createUser()
   const location = { origin: 'http://localhost' }
   Object.assign(globalThis, {
     window: { location },
     location,
+    localStorage: fakeStorage,
     caches: { open: async () => fakeCache },
     fetch: async (input: string | URL | Request, init?: RequestInit) => {
       const request = new Request(input, init)
@@ -38,13 +64,14 @@ beforeAll(async () => {
 
 afterAll(() => {
   globalThis.fetch = originalFetch
-  for (const name of ['window', 'location', 'caches']) {
+  for (const name of ['window', 'location', 'localStorage', 'caches']) {
     Reflect.deleteProperty(globalThis, name)
   }
 })
 
 beforeEach(() => {
   store.clear()
+  saved.clear()
   toastError.mockClear()
 })
 
@@ -128,6 +155,16 @@ test('all readings of a character are returned', async () => {
   expect(readings.map((r) => r.pinyin).sort()).toEqual(['hang2', 'xing2'])
 })
 
+test('strokes are kept on the device, and missing ones differ from a failure', async () => {
+  const { LocalDictionaryApi } = await import('./dictionary')
+  expect((await LocalDictionaryApi.getStrokes('大'))?.strokes).toHaveLength(3)
+  expect(await LocalDictionaryApi.getStrokes('㐄')).toBeNull()
+  await withFetch(offline, async () => {
+    expect((await LocalDictionaryApi.getStrokes('大'))?.strokes).toHaveLength(3)
+    expect(await LocalDictionaryApi.getStrokes('小')).toBeUndefined()
+  })
+})
+
 test('an error with details is shown as text', async () => {
   const { TagsApi } = await import('./tags')
   await TagsApi.create({ name: 'one' })
@@ -196,6 +233,70 @@ test('an answer can be undone once, and a word can be reset', async () => {
   expect(reset?.directions.every((d) => d.reps === 0)).toBe(true)
 })
 
+test('skills can be turned off for one card and for many', async () => {
+  const { FlashcardsApi } = await import('./flashcards')
+  const { skillsTurnedOn } = await import('@/lib/flashcard/skills')
+  const card = await FlashcardsApi.createFlashcard({
+    ...phraseInput('技能', 'ji4 neng2', 'skill'),
+    segments: [],
+  } as unknown as PhraseDto.Output.Get)
+  const updated = await FlashcardsApi.setSkills(card!.id, ['Read'])
+  expect(skillsTurnedOn(updated!.directions)).toEqual(['Read'])
+  const only = { phraseQuery: '技能' }
+  expect(await FlashcardsApi.setSkillsOfMany(only, ['Listen'])).toBe(1)
+  const page = await FlashcardsApi.getFlashcards(only)
+  expect(skillsTurnedOn(page!.items[0]!.directions)).toEqual(['Listen'])
+})
+
+test('a note has real dates, and a failure can be told from a conflict', async () => {
+  const { FlashcardsApi } = await import('./flashcards')
+  const card = (await FlashcardsApi.createFlashcard({
+    ...phraseInput('瞅', 'chou3', 'to look at'),
+    segments: [],
+  } as never))!
+  const failed = await withFetch(offline, () =>
+    FlashcardsApi.saveNote(card.id, null, 'hand'),
+  )
+  expect(failed).toBeNull()
+  const saved = await FlashcardsApi.saveNote(card.id, null, 'hand')
+  expect(saved).toMatchObject({ isSaved: true, note: 'hand' })
+  expect(saved!.updatedAt > card.updatedAt).toBe(true)
+  expect(await FlashcardsApi.saveNote(card.id, null, 'eye')).toMatchObject({
+    isSaved: false,
+    note: 'hand',
+  })
+})
+
+test('a session can go on after its card was removed on another device', async () => {
+  const { FlashcardsApi } = await import('./flashcards')
+  const { buildRatings, buildUndo } = await import('@/lib/flashcard/review')
+  const card = await FlashcardsApi.createFlashcard({
+    ...phraseInput('消失', 'xiao1 shi1', 'to vanish'),
+    segments: [],
+  } as unknown as PhraseDto.Output.Get)
+  const rate = async () => {
+    const { directions } = (await FlashcardsApi.getScheduledFlashcards(
+      0,
+    ))!.items.find(({ id }) => id === card!.id)!
+    const read = directions.filter((d) => d.direction === 'hanzi_to_meaning')
+    return buildRatings(read, { hanzi_to_meaning: 'again' })!
+  }
+  const ratings = await rate()
+  const { flashcard } = await FlashcardsApi.review(card!.id, ratings)
+  const answers = buildUndo(ratings, flashcard!)
+  expect(await FlashcardsApi.undoReview(card!.id, answers)).toBe('undone')
+  expect((await FlashcardsApi.review(card!.id, await rate())).status).toBe(
+    'saved',
+  )
+
+  await FlashcardsApi.remove(card!.id)
+  // `failed` would ask the word again and again
+  expect((await FlashcardsApi.review(card!.id, ratings)).status).toBe(
+    'conflict',
+  )
+  expect(await FlashcardsApi.undoReview(card!.id, answers)).toBe('conflict')
+})
+
 test('a flashcard can be removed, also when it is already gone', async () => {
   const { FlashcardsApi } = await import('./flashcards')
   const card = await FlashcardsApi.createFlashcard({
@@ -212,9 +313,33 @@ test('a flashcard can be removed, also when it is already gone', async () => {
   expect(toastError).toHaveBeenCalledTimes(1)
 
   expect(await FlashcardsApi.remove(card!.id)).toBe(true)
-  expect((await FlashcardsApi.getFlashcards('删除'))?.items).toEqual([])
+  expect(
+    (await FlashcardsApi.getFlashcards({ phraseQuery: '删除' }))?.items,
+  ).toEqual([])
   expect(await FlashcardsApi.remove(card!.id)).toBe(true)
   expect(toastError).toHaveBeenCalledTimes(1)
+})
+
+test('a filter arrives at the server as chosen', async () => {
+  const { FlashcardsApi } = await import('./flashcards')
+  const { TagsApi } = await import('./tags')
+  const tags = ['one', 'two'].map((name) => TagsApi.create({ name }))
+  const [one, two] = (await Promise.all(tags)).map((tag) => tag!.id)
+  const card = await FlashcardsApi.createFlashcard(
+    {
+      ...phraseInput('筛选', 'shai1 xuan3', 'to filter'),
+      segments: [],
+    } as unknown as PhraseDto.Output.Get,
+    ['one'],
+  )
+  const total = async (filter: CardFilter) =>
+    (await FlashcardsApi.getFlashcards(filter))?.total
+  const tagIds = [one!, two!]
+  expect(await total({ tagIds: [one!] })).toBe(1)
+  expect(await total({ tagIds, levels: [0, 1], skill: 'Read' })).toBe(1)
+  expect(await total({ tagIds, allTags: true })).toBe(0)
+  expect(await total({ tagIds, ai: false, untagged: undefined })).toBe(1)
+  await FlashcardsApi.remove(card!.id)
 })
 
 test('settings are saved, and test tools are off by default', async () => {
@@ -225,4 +350,272 @@ test('settings are saved, and test tools are off by default', async () => {
   expect((await SettingsApi.get())?.sessionMinutes).toBe(10)
   expect(await DebugApi.status()).toEqual({ schedule: null, canRestore: false })
   expect(toastError).not.toHaveBeenCalled()
+})
+
+test('progress has real dates and fails without a message', async () => {
+  const { StatisticsApi } = await import('./statistics')
+  const progress = await StatisticsApi.getProgress()
+  expect(progress!.milestones.length).toBeGreaterThan(0)
+
+  const { cookie } = user
+  user.cookie = ''
+  expect(await StatisticsApi.getProgress()).toBeNull()
+  user.cookie = cookie
+  expect(toastError).not.toHaveBeenCalled()
+})
+
+test('the days of the statistics stay texts', async () => {
+  const { StatisticsApi } = await import('./statistics')
+  const statistics = await StatisticsApi.get()
+  const days = [
+    ...statistics!.days,
+    ...statistics!.growth,
+    ...statistics!.forecast.days,
+  ].map(({ day }) => day)
+  expect(days.length).toBeGreaterThan(50)
+  for (const day of days) expect(day).toMatch(/^\d{4}-\d\d-\d\d$/)
+  expect(statistics!.days.at(-1)!.day).toBe(statistics!.forecast.days[0]!.day)
+})
+
+test('a repeated search is not sent again until the library changes', async () => {
+  const { LocalDictionaryApi } = await import('./dictionary')
+  const { FlashcardsApi } = await import('./flashcards')
+  await LocalDictionaryApi.addPhrases([phraseInput('驴', 'lv2', 'donkey')])
+
+  const first = await LocalDictionaryApi.search('donkey')
+  expect(await LocalDictionaryApi.search('donkey')).toBe(first)
+  expect(first![0].hasFlashcards).toBe(false)
+
+  const card = await FlashcardsApi.createFlashcard(first![0])
+  expect((await LocalDictionaryApi.search('donkey'))![0].hasFlashcards).toBe(
+    true,
+  )
+  await FlashcardsApi.remove(card!.id)
+  expect((await LocalDictionaryApi.search('donkey'))![0].hasFlashcards).toBe(
+    false,
+  )
+})
+
+async function newWord(charText: string, pinyinText: string) {
+  const { FlashcardsApi } = await import('./flashcards')
+  const card = await FlashcardsApi.createFlashcard({
+    ...phraseInput(charText, pinyinText, 'word'),
+    segments: [],
+  } as unknown as PhraseDto.Output.Get)
+  const load = async () =>
+    (await FlashcardsApi.getFlashcards({ phraseQuery: charText }))!.items[0]!
+  const read = (card: Awaited<ReturnType<typeof load>>) =>
+    card.directions.find((d) => d.direction === 'hanzi_to_meaning')!
+  const { reps, lastReview } = read(card!)
+  const ratings = [
+    {
+      direction: 'hanzi_to_meaning',
+      rating: 'good',
+      reps,
+      lastReview,
+    } as const,
+  ]
+  return {
+    FlashcardsApi,
+    id: card!.id,
+    ratings,
+    read: async () => read(await load()),
+  }
+}
+
+test.each([
+  [
+    'breaks off',
+    () =>
+      new Response('{"items": [', {
+        headers: { 'content-type': 'application/json' },
+      }),
+  ],
+  [
+    'is the page of a public Wi-Fi',
+    () =>
+      new Response('<html>Welcome', {
+        headers: { 'content-type': 'text/html' },
+      }),
+  ],
+  ['never comes', offline],
+])('an answer that %s counts as no connection', async (_, answer) => {
+  const { FlashcardsApi } = await import('./flashcards')
+  const { TagsApi } = await import('./tags')
+  await withFetch(answer, async () => {
+    expect(await FlashcardsApi.getFlashcards()).toBeNull()
+    expect(await FlashcardsApi.undoReview(1, [])).toBe('failed')
+    expect(await TagsApi.load()).toBeNull()
+  })
+  expect(toastError).toHaveBeenCalledTimes(3)
+  expect(toastError.mock.lastCall![0].id).toBe('offline')
+})
+
+test('an expired login says so', async () => {
+  const { FlashcardsApi } = await import('./flashcards')
+  const { cookie } = user
+  user.cookie = ''
+  expect(await FlashcardsApi.getFlashcards()).toBeNull()
+  user.cookie = cookie
+  expect(toastError.mock.lastCall![0].id).toBe('signed-out')
+})
+
+test('a tag named like a date stays a text', async () => {
+  const { TagsApi } = await import('./tags')
+  const tag = await TagsApi.create({ name: '24/12/2026' })
+  expect(tag!.name).toBe('24/12/2026')
+  await TagsApi.remove(tag!.id)
+})
+
+test('an answer that could not be saved is sent later, as of when it was given', async () => {
+  const { FlashcardsApi, id, ratings, read } = await newWord(
+    '补交',
+    'bu3 jiao1',
+  )
+  await withFetch(offline, async () => {
+    expect((await FlashcardsApi.review(id, ratings)).status).toBe('failed')
+    await FlashcardsApi.sendUnsent()
+  })
+  expect((await read()).reps).toBe(0)
+
+  // the app is opened again two hours later
+  const [key, text] = [...saved][0]!
+  const [answer] = JSON.parse(text)
+  saved.set(key, JSON.stringify([{ ...answer, at: answer.at - 7_200_000 }]))
+  await FlashcardsApi.sendUnsent()
+  const { reps, lastReview } = await read()
+  expect(reps).toBe(1)
+  const age = Date.now() - lastReview!.getTime()
+  expect(Math.round(age / 60_000)).toBe(120)
+
+  await FlashcardsApi.sendUnsent()
+  expect((await read()).reps).toBe(1)
+})
+
+/** The server gets the request, but its answer never arrives. */
+const lost = async (send: typeof fetch, ...args: Parameters<typeof fetch>) => {
+  await send(...args)
+  return offline()
+}
+
+test('an answer whose confirmation got lost is not counted twice', async () => {
+  const { FlashcardsApi, id, ratings, read } = await newWord(
+    '重复',
+    'chong2 fu4',
+  )
+  await withFetch(lost, async () => {
+    expect((await FlashcardsApi.review(id, ratings)).status).toBe('failed')
+  })
+  expect((await read()).reps).toBe(1)
+  await FlashcardsApi.sendUnsent()
+  expect((await read()).reps).toBe(1)
+  expect(JSON.parse([...saved.values()][0]!)).toEqual([])
+})
+
+test.each(['undo', 'reset'])(
+  'an answer whose confirmation got lost does not come back after %s on another device',
+  async (action) => {
+    const { FlashcardsApi, id, ratings, read } = await newWord(
+      '反悔',
+      'fan3 hui3',
+    )
+    await withFetch(lost, () => FlashcardsApi.review(id, ratings))
+    const { reps, lastReview } = await read()
+    expect(reps).toBe(1)
+    await Bun.sleep(5) // nobody is faster
+
+    // not through this device, which forgets its own answers after a reset
+    const { status } =
+      action === 'undo'
+        ? await user.request('POST', `/flashcards/${id}/reviews/undo`, {
+            answers: [{ direction: 'hanzi_to_meaning', reps, lastReview }],
+          })
+        : await user.request('POST', `/flashcards/${id}/reset`)
+    expect(status).toBe(200)
+    await FlashcardsApi.sendUnsent()
+    expect((await read()).reps).toBe(0)
+
+    expect((await FlashcardsApi.review(id, ratings)).status).toBe('saved')
+    await FlashcardsApi.reset(id)
+    await FlashcardsApi.remove(id)
+  },
+)
+
+test('unsent answers wait until their user signs in again', async () => {
+  const { FlashcardsApi, id, ratings, read } = await newWord(
+    '换人',
+    'huan4 ren2',
+  )
+  await withFetch(offline, () => FlashcardsApi.review(id, ratings))
+  const { cookie } = user
+  user.cookie = (await createUser()).cookie
+  await FlashcardsApi.sendUnsent()
+  user.cookie = cookie
+  await FlashcardsApi.sendUnsent()
+  expect((await read()).reps).toBe(1)
+})
+
+test('answers given while signed out are sent after signing in', async () => {
+  const { FlashcardsApi, id, ratings, read } = await newWord(
+    '登录',
+    'deng1 lu4',
+  )
+  const { cookie } = user
+  user.cookie = ''
+  expect((await FlashcardsApi.review(id, ratings)).status).toBe('failed')
+  await FlashcardsApi.sendUnsent()
+  user.cookie = cookie
+  await FlashcardsApi.sendUnsent()
+  expect((await read()).reps).toBe(1)
+})
+
+test('the same question answered again replaces the unsent answer', async () => {
+  const { FlashcardsApi, id, ratings } = await newWord('更改', 'geng1 gai3')
+  await withFetch(offline, () => FlashcardsApi.review(id, ratings))
+  const again = [{ ...ratings[0]!, rating: 'again' as const }]
+  const { flashcard } = await FlashcardsApi.review(id, again)
+  expect(
+    flashcard!.directions.find((d) => d.direction === 'hanzi_to_meaning'),
+  ).toMatchObject({ reps: 1, state: 'learning' })
+  expect(JSON.parse([...saved.values()][0]!)).toEqual([])
+})
+
+test('a reset also drops an answer that was not sent yet', async () => {
+  const { FlashcardsApi, id, ratings, read } = await newWord(
+    '清空',
+    'qing1 kong1',
+  )
+  await withFetch(offline, () => FlashcardsApi.review(id, ratings))
+  await FlashcardsApi.reset(id)
+  await FlashcardsApi.sendUnsent()
+  expect((await read()).reps).toBe(0)
+})
+
+test('a correction returns the entry, also when somebody else was faster', async () => {
+  const { LocalDictionaryApi } = await import('./dictionary')
+  const { contentOf } = await import('@/lib/dictionary/entry-content')
+  await LocalDictionaryApi.addPhrases([
+    phraseInput('纠正', 'jiu1zheng4', 'old'),
+  ])
+  const [before] = (await LocalDictionaryApi.search('纠正'))!
+  const correct = (definition: string) =>
+    LocalDictionaryApi.correctPhrase(before.key, contentOf(before), {
+      definitions: [definition],
+    })
+
+  expect(await correct('first')).toMatchObject({
+    status: 'saved',
+    phrase: { definitions: ['first'] },
+  })
+  const [after] = (await LocalDictionaryApi.search('纠正'))!
+  expect(after.definitions).toEqual(['first'])
+  expect(await correct('second')).toMatchObject({
+    status: 'conflict',
+    phrase: { definitions: ['first'] },
+  })
+  expect(toastError).not.toHaveBeenCalled()
+  expect(await withFetch(offline, () => correct('x'))).toEqual({
+    status: 'failed',
+  })
+  expect(toastError).toHaveBeenCalledTimes(1)
 })

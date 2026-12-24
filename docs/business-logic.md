@@ -8,10 +8,16 @@ intended behavior, the [roadmap](roadmap.md) for known gaps, and
 ## Accounts and ownership
 
 - Users sign in with a username and password. Public email sign-up is disabled;
-  accounts are provisioned through the CLI.
+  accounts are provisioned through the CLI. A login ends after seven days without using the
+  app. Requests then show "Signed out" with a button to sign in.
+- When a different user signs in on the same device, the search results, reader text, tone
+  results, recent searches and library filter of the one before are deleted from it. Answers that were
+  not sent yet and the AI key stay.
 - Dictionary entries are shared. Flashcards and tags belong to a user. A user
   can have only one flashcard for a given phrase, and tag names are unique per
   user.
+- Entries added through the app are always marked as AI entries, and adding one that
+  exists does not change it.
 
 ## Dictionary
 
@@ -20,19 +26,44 @@ definitions. Entries may also have examples, measure words and ordered
 segments; character data includes decomposition information. A phrase's
 identity key combines normalized Hanzi and normalized pinyin.
 
+Tapping a character opens its card. The pen button there shows how the character is written,
+stroke by stroke. "Trace" lets the user draw the strokes with a finger: a wrong stroke gets a
+short hint, and after two the right one is shown. Nothing is rated or saved. If the
+traditional form differs, a button switches to it. With reduced motion, each tap shows one more
+stroke. About 9,500 characters have this data; for the others, which are rare, the card says so.
+
+Below the meanings, the card lists up to six of the user's words with the character, the best known
+first, and three frequent others that one tap adds. Words marked as known count as the user's. Only
+words with the same reading are listed; the neutral tone fits every other. A tap on a word opens
+its entry on top, so a review is not left. All of this is hidden while the strokes are shown.
+
 Dictionary search looks for Hanzi, pinyin (including toneless forms), or
-definition text. Pinyin is searched in its [stored form](concepts.md#pinyin). The server ranks candidates and returns up to 50 results by
-default. The local dictionary is populated from generated seed files, not
+definition text. Pinyin is searched in its [stored form](concepts.md#pinyin). It returns up to 50 results. Their
+order weighs how well a word fits against how often it is used: an exact match
+comes before a word that starts with or contains the text, a first meaning before a later
+one, and a frequent word before a rare one. Hanzi typed exactly always come first. A text that is both
+pinyin and English, such as "he", finds both. An English plural also finds the singular, after
+the plural itself.
+
+The dictionary is searched while typing, after a pause of a quarter of a second, from two letters or
+one Hanzi on. AI is only asked on submitting. Results stay in memory for five minutes, or until
+a word is added to or removed from the library.
+
+The number with # on an entry is the place of the word by how often films and books use it. The local dictionary is populated from generated seed files, not
 automatically downloaded at search time.
 
-Entries are only changed or deleted by server code that no screen or command
-uses yet. A correction replaces the definitions, example or measure word and
-protects the entry from seeding. Deleting an AI or custom entry removes it, or
+Every user can correct the meanings, example and measure word of an AI entry with "Correct" on
+its card, also when its answer is shown in a review. Everyone sees the correction, and the form says so. If two
+people change the same field, the second one sees the other version and chooses; changes of
+different fields are both kept. Original and custom entries are refused. The owner can
+correct any entry and delete AI or custom ones with the
+[`entries` commands](development.md#correcting-and-deleting-entries). A correction protects the
+entry from seeding. Deleting an AI or custom entry removes it, or
 retires it while a flashcard or longer phrase uses it: dictionary search hides
 it, and existing cards keep working. Adding it again, by its Hanzi and pinyin or
 to a library, restores it. It is removed when nothing uses it anymore. Original
 entries cannot be deleted. Seeding with `--update` replaces the definitions of
-original entries only, unless they were corrected.
+original entries only, unless they were corrected, and the frequency rank of all original entries.
 
 AI search is a separate mode, not a fallback for dictionary search. It sends
 the query from the browser to DeepSeek and maps the generated response into
@@ -45,14 +76,51 @@ every card of an AI entry carries an "AI" badge.
 
 Switching between dictionary and AI repeats the search with the current text. A
 dictionary search without results offers to ask AI. The empty search screen lists the
-last 10 searches that found something, stored on the device only.
+last 10 searches that found something, stored on the device only. A search made by typing counts
+once the user leaves the field or submits it. Below them are the suggested words.
+
+### Suggested words
+
+"New words for you" is on the empty search screen and at the end of a session when nothing is due. It
+shows three words, one after a session, more on request, and can be folded away, which the device remembers.
+
+- **Choice.** Frequent words of the source dictionary, up to rank 30,000 and four Hanzi, that are not in the library
+  and not marked as known. All characters, or all but one, are known in the same reading. The 1,500 most frequent words are
+  suggested without that, but later. A character counts as known if a word with it was reviewed at least
+  once or marked as known.
+- **Order.** By frequency. A word with a new character comes after others that are up to 3 times rarer,
+  a single character known from a word up to 4 times, and a word without known characters up to 40 times.
+- **Left out.** Insults and sexual words, names (common ones such as countries stay), references to other entries,
+  words that are only grammar, and single characters after rank 1,000. This goes by the wording of the entry.
+- **Answers.** "Add" uses the skills for new words, "I know it" is the same as in the reader, and "Not now"
+  hides the word for 30 days. The last two can be undone until the next answer.
+- **Empty library.** Instead, the 40 most frequent words are a list to choose several from, as in the reader.
+
+## Reading a text
+
+More, "Read a text" splits a Chinese text into words of the dictionary. A search with six or more
+Hanzi, or one with two or more that finds nothing, offers "Read this text". The text and
+how far it was read stay on the device only.
+
+- **Splitting.** The server takes the split with the most frequent words, without AI. Traditional
+  characters find the simplified entry. AI entries with more than four Hanzi are left out, because
+  a sentence is not a word. A family name followed by rare characters counts as a name.
+- **Readings.** The usual one is shown, with a few rules for common cases, such as 得 after "I".
+  Another one can be chosen; it then applies to this word in the whole text.
+- **Status.** Known means that Read is at least Familiar, or that the user said "I know this".
+  Learning means any other word in the library. If Read is off for a word, its other skills decide.
+- **Share.** "You know 78% of this text" counts each word as often as it occurs. Names, numbers and
+  text in other scripts do not count.
+- **New words** are listed by how frequent they are and how often they occur in the text. Several can
+  be added at once, with tags and the skills for new words; nothing is chosen in advance.
+- **Length.** The first 5,000 characters are read, up to the end of a sentence. The app says so.
 
 ## Library and tags
 
 Adding a phrase to the library finds or creates its shared dictionary entry,
 then creates or reuses the user's flashcard. The Add button opens a popup with the tag
 selection; adding without tags needs no further choice. Existing user tags may be attached;
-the picker can also create tags. Tags have a name, color and optional emoji,
+the picker can also create tags. Tags have a name of up to 100 characters, color and optional emoji,
 and can be assigned to or removed from cards. Deleting a tag removes its card
 associations.
 
@@ -62,44 +130,108 @@ pinyin, 大 Hanzi). The bar follows FSRS stability,
 the days until the chance to remember drops to 90%: Shaky below 7 days, Familiar below 30,
 Solid below 120, then Strong. Each Good given on time therefore adds about one level, and a
 forgotten answer falls back. A tap on the line shows each direction's due date and
-statistics, and when the word was added.
+statistics, when the word was added, and a switch for each skill.
 
-The card's "More actions" menu has Reset, which is disabled for a word never reviewed, and Remove. After a confirmation, Reset makes all directions new
-and due now and deletes the review history. Remove, also
-after a confirmation, deletes the card with its schedules, history and tag
+### Import and export
+
+Settings, "Your words", imports a list of words, pasted or from a text file, also from Anki. Each word is looked up in the
+dictionary, in simplified or traditional characters, and shown as new, already there (in the library or marked as known), not
+found, or with several readings to choose from. Pinyin or meaning in the list decides between readings where possible.
+New words are chosen in advance and are added like those from a text, with tags and the skills for new words. Nothing is
+created for words that are not in the dictionary. A list may have up to 2,000 words.
+
+The same place exports all words as a text file for Anki and saves a backup of everything stored for the user, as
+JSON. The library's filter panel exports only the words that are shown. A backup cannot be loaded again. On phones,
+files are handed to the share sheet; elsewhere they are downloaded.
+
+### Notes
+
+Each card can have a note of the user's own, for example a memory aid: plain text with line breaks,
+up to 500 characters, visible to this user only. The library shows it on the card and a review
+shows it with the answer, never with the prompt. A tap on it opens the form to change it. For a card
+without one, the "More actions" menu in the library has "Add a note"; in a review, only a word forgotten at least twice
+offers it. An empty text removes the note.
+
+If saving fails, the form keeps the text. The server refuses to replace a note that was changed
+on another device since it was loaded; the form then shows that version and lets the user choose.
+
+### Skills that are turned off
+
+Read, Speak and Listen can be turned off for each word; one always stays on. The line on the
+card then shows only the crossed-out icon of that skill. A skill that is off is left out of
+reviews, practice, due counts, the scheduled view and the skill filter. Its schedule and history
+are kept and continue when it is turned on again; by then it is often due. The server refuses an
+answer for a skill that was turned off on another device, and the session moves on. An answer
+given before can still be undone, which leaves the skill off.
+
+- **Without Read,** Speak and Listen are not locked. A word never reviewed starts with
+  them at once.
+- **A skill never reviewed** that comes up because of a change starts one day after the last
+  review of the word, because that review has just shown its answers. This also applies to
+  Speak and Listen when Read is turned off before it is learned.
+- **Turning Read on again** before it was learned locks Speak and Listen, unless they were
+  reviewed before.
+- **Reset** and adding the word again keep the choice.
+
+"Skills for new words" in the settings decides what a word starts with when it is added; it
+does not change existing words. To change many at once, "Filter" in the library has "Choose skills", which
+sets the same skills for all words shown there, not only those already loaded.
+
+The card's "More actions" menu also has Reset, which is disabled for a word never reviewed, and Remove. After a confirmation, Reset makes all directions new
+and due now and deletes the review history; tags and the note stay. Remove, also
+after a confirmation, deletes the card with its schedules, history, note and tag
 assignments. The phrase stays in the dictionary, unless it was retired and nothing
 else uses it, and can be added again.
 
-Dictionary search highlights phrases that are already in the user's library and shows a
-check mark instead of their Add button, also right after adding. AI results and the
+Dictionary and AI search highlight phrases that are already in the user's library and shows a
+check mark instead of their Add button, also right after adding. The
 parts of a phrase show this only for words added since the search; adding one again
 reuses the existing flashcard.
 
 The library switches between all cards and a scheduled view, and a text search covers the
-chosen one. The scheduled view has the cards with an active direction due within seven days,
+chosen one. It looks in the entries and in the user's notes. The scheduled view has the cards with an active direction due within seven days,
 in the order of their next review, under a heading for each day; what is already due,
 new words included, comes first as "Due now".
 Both load 500 cards at a time, more while scrolling, and show the total. A review
 session loads all due cards.
-Cards cannot be filtered by tag: the API's `tagNames` parameter only limits
-which tags are returned on each card.
+
+Both views can be filtered, together with the text search. A row of chips below the search
+has all tags; a tap adds or removes one, and with several, a switch chooses between words
+with any and with all of them. "Filter" opens a panel with everything else. All conditions
+that are set must be met:
+
+- **How well known:** the levels of the bars on the card. A word counts as its weakest
+  answer that was reviewed; it is New if none was.
+- **Skill:** words in which Read, Speak or Listen is turned on and no longer locked. The
+  other conditions and the order then look at this skill only. In the scheduled view, the
+  skill itself must be due within the seven days, and the words are grouped by its date.
+- **Often forgotten:** one answer was forgotten at least twice, as counted on the card.
+- **AI entries** and **untagged** words.
+
+All cards can be ordered by date added (the default), next review, least known, most
+forgotten or pinyin. The server filters and sorts the whole library, so totals and pages are
+those of the filtered words. A card that no longer fits after a change stays until the next
+load. View, text and filter are kept until the app is closed, the order also after that.
 
 ## Review
 
-Each flashcard starts with five active FSRS-7 directions: Hanzi to meaning,
+Each flashcard has five FSRS-7 directions: Hanzi to meaning,
 Hanzi to pinyin, meaning to Hanzi, meaning to pinyin, and pinyin to meaning. Each
-has its own schedule, which aims for the retention the user chose (93% by default). All stay active because
-nothing in the app changes that flag.
+has its own schedule, which aims for the retention the user chose (93% by default). They are active
+unless their skill is [turned off](#skills-that-are-turned-off).
 
 A prompt (Read, Speak or Listen) is due when at least one of its answers is. A session
 takes as many as fit in the chosen length, five minutes by default, assuming ten
-seconds each: 30 prompts. Reviews come before new prompts, each longest due first.
+seconds each: 30 prompts. If not all fit, reviews are taken before new prompts. Those
+taken are asked longest due first.
 A new word counts as three prompts, so a session starts at most ten. Every card gets its first prompt before any card gets its second, because
 the answers of one prompt give away the next. The end screen shows how many words were
 reviewed, lists those forgotten at least once, tells how many prompts are still due and
 offers another session or, if there are none, the next two days. What is due
 follows the server's clock, not that of the device. If loading fails, it
-says so and offers to try again.
+says so, offers to try again, and tries by itself when the connection or the user returns. When
+the app is opened again after midnight or half an hour or more, a session not started yet and the end
+screen are loaded again, and so is the library; a session in progress stays as it is.
 
 A word never reviewed in any direction is introduced first: the user sees the Hanzi and
 chooses "Show me", which reveals the answer, or "I know this". Known words are asked at
@@ -126,15 +258,23 @@ moves on by itself. With a keyboard, Space shows the answer and then rates the r
 
 The server reschedules each rated direction and adds the rating to its history, all
 or nothing. The next card is shown while the answer is saved. If saving fails, the card
-comes back after the current one and is rated again. An answer that has to be repeated
+comes back after the current one and is rated again. Until the server confirms an answer, it is
+also kept on the device. If it is not rated again, for example because the app was closed, it is
+sent when the app, the next session or a new login starts, and counts from the time it was given. Leaving
+right after the last rating saves it too. An answer that has to be repeated
 cannot be rated before it is saved. An answer counts once: the server refuses it if the direction was
-reviewed since the card was loaded, and the app moves on.
+reviewed, reset or removed since the card was loaded, for example on another device, and
+the app moves on. It also refuses an answer that was given before the last undo or reset of the
+direction but arrives later. The word then simply comes up again. The device keeps an unsent
+answer to a word that is not found for 30 days, in case it belongs to another user who signs in
+again. The server also refuses answers for Speak and Listen while they are locked. The
+second tap of a double tap neither rates nor skips a word nor shows the next answer.
 
 "Undo last answer", an icon at the top that is also on the end screen, returns to the previous step.
-The server removes the last rating of each answer from the history and calculates the
-schedule again from the earlier ones. Only one step can be undone, and only until the
+The server removes the last rating of each answer from the history and restores the exact
+schedule that was saved with it. Only one step can be undone, and only until the
 review screen is left or another session starts. The server refuses it if the
-answer has been reviewed again since then.
+answer has been reviewed again or the word was reset since then.
 
 With the library's default weights, an answer rated for the first time comes
 back after a minute for Again and about 2 days for Good (5 at Relaxed, 7 hours at
@@ -142,9 +282,106 @@ Thorough, where only the second Good ends learning). A first Easy is an override
 is calculated as Good but waits up to 14 days. No interval is longer than 360 days. Each
 rating button shows its interval, calculated by the server when the card was loaded.
 
+### Limited sessions
+
+A session covers all words unless the user limits it. The tag icon at the top of a review
+lists the tags that have due words, with their number, and starts a session with words that
+have any of the chosen ones. It is only there before the first answer and if a due word has a tag. In the library, "Review
+these" starts a session with the words that fit the filter and text search, if one of them is due; with the
+filter "Skill", only that skill is asked.
+
+A limited session names its tags or conditions at the top, next to "All words", which starts a
+normal session with one tap. Its end screen counts what is still due in the chosen words
+and in all words. The limit is part of the address and ends when the session is left: the Review
+tab always starts with all words.
+
+### End of a session
+
+The end screen names the forgotten words, three at first, and offers one next step: another session while
+something is due, or all words after a limited session. Only when nothing is due does it also offer the
+next two days, practice and a suggested word. Without any words in the library, the review leads to the search.
+
+### Practice
+
+Words that are often forgotten and still Shaky or Familiar can be practiced on their own. The end
+of a session and the screen shown when nothing is due offer this only if there are such words and nothing is due. In the library, the filter
+"Often forgotten" has a "Practice" button for the words it shows, but not in the scheduled view.
+
+Practice takes as many words as fit in the session length, ten in five minutes, most forgotten first. It asks the
+one skill of each word that was forgotten most often. The word is shown with
+its answer first, then asked until it was right twice, with five other steps in between. The
+user only says "I knew it" or "Not yet". Up to two words of the library that are easy to mix up
+with it are shown with the answer: those with the same Hanzi and another reading, those that sound
+the same apart from the tone, or that have one other character.
+
+Practice changes neither the schedule nor the history, and the screen says so. A word with
+something due is left out, because its review comes first.
+
+## Statistics
+
+The screen is in the More menu. The server calculates everything from the cards and the review
+history of the user when it is opened. Days are those of the time zone that the device sends.
+Undoing an answer, resetting or removing a word therefore changes past days too.
+
+- **Reviews** are prompts: all answers of one prompt count once. The past shows 30 days or, once there
+  are older reviews, up to 52 weeks from Monday on.
+- **What is coming** has the prompts already scheduled for 28 days. Overdue ones count for today. Words
+  never reviewed, skills turned off and locked skills are left out.
+- **Levels** are those of the library filter. **Known** words are Familiar or better.
+- **What you remember** compares each skill with the chosen retention. It counts answers of the last 90
+  days that had been learned and were due; all but Again are remembered. It needs 20 answers, and calls
+  a difference only what exceeds two standard errors.
+- **Growth** shows how many of the current words were in the library, and known, at the end of each day,
+  with at most 120 points. The stability after each answer comes from the schedule saved with the next
+  one; where that is missing, the interval is used.
+- **Often forgotten** lists up to five words that practice is meant for.
+
+Without words or reviews, the screen says so and offers the next step instead of empty charts.
+
+## Motivation
+
+The app shows what the user achieved. It has no reminders, streaks, points or
+comparisons, and never says what was missed. One switch in the settings, on by default, hides all of
+it. Everything is calculated from the cards and the history, so undo, reset and removal
+change it too.
+
+- **Welcome.** If the last answer to any word is 14 days old or older, the first card of a session has
+  a line that welcomes the user back.
+- **End of a session.** Up to three words that reached a higher level, or else the skill that did; the
+  first review of a word does not count. Also one sentence: a word that was forgotten twice or more and was
+  known now, or else what was still known after 30 days or longer. Both count only answers that were
+  learned and due, and words not forgotten in the session. The app takes this from the
+  answers it just saved. Practice shows none of it.
+- **Milestones** count words that are known (Familiar or better), different characters in them, and words at Strong.
+  The highest number of words so far counts, and every character that was ever in a known word, so
+  forgetting takes nothing away. The most important one reached in the session
+  appears below the buttons of the end screen, loaded after them.
+- **Weekly rhythm.** The user may choose 1 to 7 days a week; the default is no plan. A day counts with one review,
+  weeks start on Monday, and past weeks are not shown.
+- **In the statistics:** bamboo with a segment for every five words known at the best time, the milestones with
+  their dates, the days learned, and a character that at least three words of the library share, another one each day.
+
+## Tone training
+
+More, "Train tones" plays words of one or two syllables, and the user taps the tones they heard. It changes neither
+the schedule nor the history. The last eight answers for each tone or pair and the last 80 words are stored on the device only.
+
+- **Heard, not written.** Answers are judged by the spoken tones, while pinyin in the dictionary has the unchanged ones. Of two
+  third tones, the first becomes a second. 不 before a fourth tone becomes bú. 一 at the start of a word becomes yí before a fourth
+  tone and yì before the others. The answer explains such a change.
+- **Words.** Up to 15 for each sound, those of the library first, then original entries up to rank 8,000. Left out are
+  words with several readings, words that speakers or dictionaries pronounce differently (weak endings as in 出来, optional
+  neutral tones, dates and numbers with 一, exclamations), and entries that did not come with the dictionary.
+- **A round** has ten words: up to two single tones that are not certain yet, then pairs. Uncertain
+  sounds come more often, none more than twice. Words heard lately are avoided.
+- **Certainty** follows the last five answers: certain with four right in a row or at most one mistake in five, if the latest was right;
+  "comes more often" with two mistakes or more.
+- **After a mistake** a real word with the chosen tones can be heard for comparison.
+- **Without a Chinese voice** the screen explains how to install one.
+
 ## Settings and speech
 
-Session length, retention (Relaxed, Normal or Thorough) and pinyin for Listen are stored with the account and apply on all
+Session length, retention (Relaxed, Normal or Thorough), pinyin for Listen, the skills for new words, motivation and the weekly rhythm are stored with the account and apply on all
 devices. Character display preferences and the optional DeepSeek API key are stored in
 browser local storage on that device, not in the user's server account. The
 key is accessible to scripts running in that browser origin and is sent

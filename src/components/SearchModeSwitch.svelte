@@ -23,7 +23,7 @@
         {value}
         title={label}
         aria-label={label}
-        class="h-8 flex-1 px-2.5"
+        class="relative h-8 flex-1 px-2.5 before:absolute before:inset-x-0 before:-inset-y-1.5"
       >
         <SegmentedControl.ItemText>
           <span class="flex items-center justify-center gap-2">

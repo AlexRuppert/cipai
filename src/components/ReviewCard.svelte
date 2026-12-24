@@ -1,34 +1,45 @@
 <script lang="ts">
   import { convertPinyinToToneMarks } from '@/lib/dictionary/pinyin'
+  import { inPractice } from '@/lib/flashcard/directions'
+  import { OFTEN_FORGOTTEN, timesForgotten } from '@/lib/flashcard/filter'
   import type { ReviewItem } from '@/lib/flashcard/review'
   import { SKILL_ICONS } from '@/lib/flashcard/skill-icons'
   import { hasChineseVoice, readAloud } from '@/lib/speech/tts'
   import type { CustomElement } from '@/lib/svelte.svelte'
+  import { withCorrections } from '@/stores/corrections'
+  import { noteOf } from '@/stores/notes'
   import { userSettings } from '@/stores/user-settings'
   import { AudioLines } from '@lucide/svelte'
   import Card from './Card.svelte'
-  import { definitionsElement } from './InfoCard.svelte'
+  import CardNote from './CardNote.svelte'
+  import CorrectButton from './CorrectButton.svelte'
+  import { aiBadge, definitionsElement } from './InfoCard.svelte'
   import ReadButton from './ReadButton.svelte'
   import TextDisplay from './TextDisplay.svelte'
 
   interface Props extends CustomElement {
     item: ReviewItem
     isRevealed?: boolean
-    /** A first look, before the word is ever asked. */
-    isIntroduction?: boolean
+    /** Shown at the top instead of the skill. */
+    label?: string
     onReveal?: () => void
   }
 
   let {
     item,
     isRevealed = false,
-    isIntroduction = false,
+    label,
     onReveal,
     class: className,
     ...rest
   }: Props = $props()
 
-  let phrase = $derived(item.flashcard.phrase)
+  let phrase = $derived(withCorrections(item.flashcard.phrase))
+  const note = $derived(noteOf(item.flashcard))
+  /** It helps most with a word that does not stick. The library offers it for every word. */
+  const isNoteOffered = $derived(
+    timesForgotten(inPractice(item.flashcard.directions)) >= OFTEN_FORGOTTEN,
+  )
   let hasVoice = $state<boolean>(true)
   const SkillIcon = $derived(SKILL_ICONS[item.skill])
 
@@ -103,7 +114,7 @@
 >
   <p class="flex h-10 items-center gap-1.5 px-4 text-sm opacity-60">
     <SkillIcon class="size-4" />
-    {isIntroduction ? 'New word' : item.skill}
+    {label ?? item.skill}
   </p>
   <div class="px-4 pb-4">
     {#if item.skill === 'Speak'}
@@ -119,21 +130,50 @@
       {@render audio()}
     {/if}
 
-    {#if isRevealed}
-      <ReadButton
-        class="absolute right-0 top-0 size-10 text-secondary-200"
-        charText={phrase.charText}
-        pinyinText={phrase.pinyinText}
-      />
+    <div aria-live="polite">
+      {#if isRevealed}
+        <ReadButton
+          class="absolute right-0 top-0 size-11 text-secondary-200"
+          charText={phrase.charText}
+          pinyinText={phrase.pinyinText}
+        />
 
-      <hr class="hr py-2 mt-4 -mx-4 w-[calc(100%+2rem)]" />
-      <div class="animate-rise-in">
-        {#if item.skill === 'Speak'}
-          {@render hanzi()}
-        {:else}
-          {@render definitionsElement(phrase.definitions, 'py-2!')}
-        {/if}
-      </div>
-    {/if}
+        <hr class="hr py-2 mt-4 -mx-4 w-[calc(100%+2rem)]" />
+        <div class="animate-rise-in">
+          {#if item.skill === 'Speak'}
+            {@render hanzi()}
+          {:else}
+            {@render definitionsElement(phrase.definitions, 'py-2!')}
+          {/if}
+          {#if note || isNoteOffered}
+            <CardNote flashcard={item.flashcard} {note} />
+          {/if}
+          {#if phrase.source === 'LLM'}
+            <div class="-mr-2 -mb-2 flex items-center justify-between">
+              {@render aiBadge()}
+              <CorrectButton entry={phrase} />
+            </div>
+          {/if}
+          {#if item.similar?.length}
+            <div class="mt-3 border-t border-surface-500/20 pt-3 text-sm">
+              <p class="opacity-60">Easy to mix up with</p>
+              <ul>
+                {#each item.similar as word (word.id)}
+                  <li class="truncate">
+                    <span class="text-lg">{word.charText}</span>
+                    <span class="ml-1 opacity-70">
+                      {convertPinyinToToneMarks(word.pinyinText)}
+                    </span>
+                    <span class="ml-1 opacity-60">
+                      {word.definitions.join(' / ')}
+                    </span>
+                  </li>
+                {/each}
+              </ul>
+            </div>
+          {/if}
+        </div>
+      {/if}
+    </div>
   </div>
 </Card>

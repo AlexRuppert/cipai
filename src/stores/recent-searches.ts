@@ -2,6 +2,7 @@ import {
   addRecentSearch,
   parseRecentSearches,
 } from '@/lib/search/recent-searches'
+import { onOtherUser } from '@/lib/auth/user-change'
 import { writable } from '@/lib/svelte.svelte'
 
 const STORAGE_KEY = 'cipai.recent-searches.v1'
@@ -11,8 +12,13 @@ export const recentSearches = writable<string[]>(
   parseRecentSearches(localStorage.getItem(STORAGE_KEY)),
 )
 
-export function rememberSearch(query: string) {
-  recentSearches.value = addRecentSearch(recentSearches.value, query)
+onOtherUser(() => save([]))
+
+export const rememberSearch = (query: string) =>
+  save(addRecentSearch(recentSearches.value, query))
+
+function save(searches: string[]) {
+  recentSearches.value = searches
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(recentSearches.value))
   } catch (error) {

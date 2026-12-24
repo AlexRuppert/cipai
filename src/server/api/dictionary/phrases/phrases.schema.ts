@@ -22,6 +22,9 @@ const phraseExample = t.Object({
   pinyinText: t.String(),
   translation: t.String(),
 })
+const phraseInputProperties = t.Object({
+  charText: t.String({ minLength: 1 }),
+})
 const phraseRedefinedProperties = t.Object({
   definitions: t.Array(t.String()),
   example: t.Optional(phraseExample),
@@ -37,6 +40,7 @@ const phraseRow = {
 const phraseInputPostNoSegments = t.Intersect([
   t.Omit(phraseRow.create, [...phraseRemovedProperties, 'type', 'key']),
   phraseRedefinedProperties,
+  phraseInputProperties,
 ])
 
 const phraseOutputGetNoSegments = t.Composite([
@@ -60,6 +64,13 @@ const segmentOutputGet = t.Composite([
   }),
 ])
 
+/** Given fields replace the old ones; `null` removes them. */
+const correction = t.Object({
+  definitions: t.Optional(t.Array(t.String())),
+  example: t.Optional(t.Union([phraseExample, t.Null()])),
+  measureWord: t.Optional(t.Union([t.String(), t.Null()])),
+})
+
 export const PhraseDto = {
   row: phraseRow,
   input: {
@@ -69,11 +80,12 @@ export const PhraseDto = {
         segments: t.Optional(t.Array(segmentInputPost)),
       }),
     ]),
-    /** Given fields replace the old ones; `null` removes them. */
-    correction: t.Object({
-      definitions: t.Optional(t.Array(t.String(), { minItems: 1 })),
-      example: t.Optional(t.Union([phraseExample, t.Null()])),
-      measureWord: t.Optional(t.Union([t.String(), t.Null()])),
+    correction,
+    /** `from` is what the user saw, to notice if somebody else was faster. */
+    correctionRequest: t.Object({
+      key: t.String(),
+      from: t.Required(correction),
+      changes: correction,
     }),
     query: t.Object({
       charText: t.Optional(t.String()),

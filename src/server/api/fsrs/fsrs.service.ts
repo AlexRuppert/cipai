@@ -5,14 +5,16 @@ import {
   flashcardReviewLogsTable,
   FsrsStateEnum,
   type FsrsRating,
+  type Schedule,
 } from '@/server/db/schema'
-import { eq, inArray } from 'drizzle-orm'
+import { desc, eq, inArray } from 'drizzle-orm'
 import {
   DefaultScheduler,
   Rating,
   State,
   type DefaultSchedulerCard,
 } from 'ts-fsrs'
+import { SKILL_NAMES, skillOf, type Skill } from '@/lib/flashcard/directions'
 import { RETENTION, type RetentionLevel } from '@/lib/settings/user-settings'
 import type { FlashcardDirectionsDto } from './fsrs.schema'
 
@@ -41,7 +43,7 @@ const schedulers = {
 } satisfies Record<RetentionLevel, unknown>
 
 /** What a new or reset direction looks like; the same at every retention. */
-const newSchedule = () => toColumns(schedulers.normal.newCard())
+export const newSchedule = () => toColumns(schedulers.normal.newCard())
 
 const GRADES = {
   again: Rating.Again,
@@ -58,10 +60,10 @@ const SCHEDULE_STATUS = {
 } as const
 
 type Direction = FlashcardDirectionsDto.Row.Select
-type Schedule = ReturnType<typeof toColumns>
+type Scheduled = Omit<Direction, 'flashcardId' | 'revokedAt'>
 
 /** The columns of a direction that describe its schedule. */
-function toColumns(card: DefaultSchedulerCard) {
+function toColumns(card: DefaultSchedulerCard): Schedule {
   return {
     due: card.dueAt,
     stability: card.stability,
@@ -76,7 +78,21 @@ function toColumns(card: DefaultSchedulerCard) {
   }
 }
 
-function toCard(row: Omit<Direction, 'flashcardId'>): DefaultSchedulerCard {
+/** The same columns of a saved direction. */
+const pickSchedule = (row: Schedule): Schedule => ({
+  due: row.due,
+  stability: row.stability,
+  stabilityFast: row.stabilityFast,
+  difficulty: row.difficulty,
+  scheduledDays: row.scheduledDays,
+  learningSteps: row.learningSteps,
+  reps: row.reps,
+  lapses: row.lapses,
+  state: row.state,
+  lastReview: row.lastReview,
+})
+
+function toCard(row: Scheduled): DefaultSchedulerCard {
   const state = FsrsStateEnum.indexOf(row.state) as State
   return {
     cardId: String(row.id),
@@ -96,7 +112,11 @@ function toCard(row: Omit<Direction, 'flashcardId'>): DefaultSchedulerCard {
 
 export abstract class FsrsService {
   /** Synchronous, so it can run inside a transaction. */
-  static create(flashcardId: number, executor: DbExecutor = db) {
+  static create(
+    flashcardId: number,
+    executor: DbExecutor = db,
+    skills: readonly Skill[] = SKILL_NAMES,
+  ) {
     const schedule = newSchedule()
     executor
       .insert(flashcardDirectionsTable)
@@ -104,7 +124,7 @@ export abstract class FsrsService {
         CardDirectionEnum.map((direction) => ({
           flashcardId,
           direction,
-          isActive: true,
+          isActive: skills.includes(skillOf(direction)),
           ...schedule,
         })),
       )
@@ -114,7 +134,7 @@ export abstract class FsrsService {
 
   /** Calculates the effect of a rating without saving it. */
   static schedule(
-    row: Omit<Direction, 'flashcardId'>,
+    row: Scheduled,
     rating: FsrsRating,
     at: Date,
     retention: RetentionLevel,
@@ -155,64 +175,43 @@ export abstract class FsrsService {
   }
 
   /** Days until the next review after each rating the user can choose. */
-  static intervals(
-    row: Omit<Direction, 'flashcardId'>,
-    now: Date,
-    retention: RetentionLevel,
-  ) {
+  static intervals(row: Scheduled, now: Date, retention: RetentionLevel) {
     const days = (rating: FsrsRating) =>
       FsrsService.schedule(row, rating, now, retention).schedule.scheduledDays
     return { again: days('again'), good: days('good'), easy: days('easy') }
   }
 
   /** Starts over: as if the directions had never been reviewed. */
-  static reset(ids: number[], executor: DbExecutor) {
+  static reset(ids: number[], now: Date, executor: DbExecutor) {
     executor
       .delete(flashcardReviewLogsTable)
       .where(inArray(flashcardReviewLogsTable.flashcardDirectionId, ids))
       .run()
     executor
       .update(flashcardDirectionsTable)
-      .set(newSchedule())
+      .set({ ...newSchedule(), revokedAt: now })
       .where(inArray(flashcardDirectionsTable.id, ids))
       .run()
   }
 
   /**
-   * Takes back the last rating by repeating all earlier ones from the history, so no
-   * copy of the previous schedule is needed. Returns false if the history is incomplete.
+   * Takes back the last rating with the copy of the schedule that was saved with it.
+   * Calculating it again would not be exact: the retention or the rules may have changed.
+   * Returns false if there is no copy.
    */
-  static undo(row: Direction, executor: DbExecutor): boolean {
-    const logs = executor
+  static undo(row: Direction, now: Date, executor: DbExecutor): boolean {
+    const last = executor
       .select()
       .from(flashcardReviewLogsTable)
       .where(eq(flashcardReviewLogsTable.flashcardDirectionId, row.id))
-      .orderBy(flashcardReviewLogsTable.id)
-      .all()
-    const last = logs.pop()
-    if (!last || logs.length !== row.reps - 1) return false
+      .orderBy(desc(flashcardReviewLogsTable.id))
+      .limit(1)
+      .get()
+    if (last?.scheduleBefore?.reps !== row.reps - 1) return false
 
-    // a direction without earlier ratings becomes new and due now
-    let schedule: Schedule = newSchedule()
-    for (const { rating, reviewedAt } of logs) {
-      schedule = FsrsService.schedule(
-        { ...row, ...schedule },
-        rating,
-        reviewedAt,
-        'normal', // changes only intervals and states, which are replaced below
-      ).schedule
-    }
-    if (schedule.lastReview) {
-      // What really applied, even if the user's retention or the rules changed since then.
-      schedule.state = last.state
-      schedule.scheduledDays = last.scheduledDays
-      schedule.due = new Date(
-        schedule.lastReview.getTime() + last.scheduledDays * DAY_MS,
-      )
-    }
     executor
       .update(flashcardDirectionsTable)
-      .set(schedule)
+      .set({ ...last.scheduleBefore, revokedAt: now })
       .where(eq(flashcardDirectionsTable.id, row.id))
       .run()
     executor
@@ -232,6 +231,20 @@ export abstract class FsrsService {
       .run()
   }
 
+  /** Saves what `changeSkills` decided; the schedules and the history stay. */
+  static saveSkills(
+    changed: Pick<Direction, 'id' | 'isActive' | 'due'>[],
+    executor: DbExecutor,
+  ) {
+    for (const { id, isActive, due } of changed) {
+      executor
+        .update(flashcardDirectionsTable)
+        .set({ isActive, due })
+        .where(eq(flashcardDirectionsTable.id, id))
+        .run()
+    }
+  }
+
   /** Reschedules a direction and adds the rating to its history. */
   static review(
     row: Direction,
@@ -248,7 +261,11 @@ export abstract class FsrsService {
       .run()
     executor
       .insert(flashcardReviewLogsTable)
-      .values({ flashcardDirectionId: row.id, ...log })
+      .values({
+        flashcardDirectionId: row.id,
+        ...log,
+        scheduleBefore: pickSchedule(row),
+      })
       .run()
     return { ...row, ...schedule }
   }

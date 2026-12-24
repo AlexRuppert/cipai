@@ -1,13 +1,20 @@
-import { normalizePinyin } from '@/lib/dictionary/pinyin'
+import {
+  cleanCorrection,
+  contentOf,
+  FIELDS,
+  isSameField,
+  type Correction,
+  type EntryContent,
+} from '@/lib/dictionary/entry-content'
 import db, { type DbExecutor } from '@/server/db/connection'
 import {
+  AI_SOURCE,
   flashcardsTable,
   ORIGINAL_SOURCE,
   phrasesTable,
   phrasesToSegmentsTable,
 } from '@/server/db/schema'
 import { and, eq, notExists, sql, type SQL } from 'drizzle-orm'
-import { unique } from 'radashi'
 import type { PhraseDto } from './phrases.schema'
 
 // Written out, because SQLite cannot use the index on retired phrases with a parameter.
@@ -18,33 +25,78 @@ export abstract class PhraseMaintenance {
   /** Returns false if there is no such phrase. */
   static correctPhrase(
     key: string,
-    { definitions, example, measureWord }: PhraseDto.Input.Correction,
+    correction: Correction,
+    executor: DbExecutor = db,
   ): boolean {
+    const { definitions, example, measureWord } = cleanCorrection(correction)
     const changes: Partial<PhraseDto.Row.Create> = { isCorrected: true }
     if (definitions) {
-      changes.definitions = unique(
-        definitions.map((item) => item.trim()).filter(Boolean),
-      )
-      if (changes.definitions.length === 0) {
+      if (definitions.length === 0) {
         throw new Error('A phrase needs at least one definition.')
       }
+      changes.definitions = definitions
     }
     if (example !== undefined) {
       changes.exampleCharText = example?.charText ?? ''
-      changes.examplePinyinText = example
-        ? normalizePinyin(example.pinyinText)
-        : ''
+      changes.examplePinyinText = example?.pinyinText ?? ''
       changes.exampleTranslation = example?.translation ?? ''
     }
     if (measureWord !== undefined) changes.measureWord = measureWord
 
-    const corrected = db
+    const corrected = executor
       .update(phrasesTable)
       .set(changes)
       .where(eq(phrasesTable.key, key))
       .returning({ id: phrasesTable.id })
       .all()
     return corrected.length > 0
+  }
+
+  /**
+   * For users, who may correct AI entries only. Refused as a conflict if a field to change
+   * is no longer as the user saw it; changes of other fields by somebody else stay.
+   */
+  static correctAiPhrase(
+    key: string,
+    from: EntryContent,
+    correction: Correction,
+  ): 'corrected' | 'not-found' | 'not-ai' | 'conflict' {
+    const seen = contentOf(from)
+    const wanted = cleanCorrection(correction)
+    return db.transaction((tx) => {
+      const phrase = tx
+        .select({
+          source: phrasesTable.source,
+          definitions: phrasesTable.definitions,
+          measureWord: phrasesTable.measureWord,
+          charText: phrasesTable.exampleCharText,
+          pinyinText: phrasesTable.examplePinyinText,
+          translation: phrasesTable.exampleTranslation,
+        })
+        .from(phrasesTable)
+        .where(eq(phrasesTable.key, key))
+        .get()
+      if (!phrase) return 'not-found'
+      if (phrase.source !== AI_SOURCE) return 'not-ai'
+
+      const current = contentOf({
+        ...phrase,
+        example: {
+          charText: phrase.charText ?? '',
+          pinyinText: phrase.pinyinText ?? '',
+          translation: phrase.translation ?? '',
+        },
+      })
+      // what is already as wanted needs no change, for example after a lost response
+      const changed = FIELDS.filter(
+        (field) =>
+          wanted[field] !== undefined && !isSameField(current, wanted, field),
+      )
+      if (changed.some((field) => !isSameField(current, seen, field)))
+        return 'conflict'
+      if (changed.length) PhraseMaintenance.correctPhrase(key, wanted, tx)
+      return 'corrected'
+    })
   }
 
   /**

@@ -19,7 +19,8 @@ export const DIRECTIONS: Record<CardDirection, { prompt: Side; answer: Side }> =
     pinyin_to_meaning: { prompt: PINYIN, answer: MEANING },
   }
 
-export type Skill = 'Read' | 'Speak' | 'Listen'
+export const SKILL_NAMES = ['Read', 'Speak', 'Listen'] as const
+export type Skill = (typeof SKILL_NAMES)[number]
 
 /** Skills in display order, with the directions that share their prompt. */
 export const SKILLS: {
@@ -31,7 +32,10 @@ export const SKILLS: {
   { name: 'Listen', directions: ['pinyin_to_meaning'] },
 ]
 
-interface Progress {
+export const skillOf = (direction: CardDirection): Skill =>
+  SKILLS.find(({ directions }) => directions.includes(direction))!.name
+
+export interface Progress {
   direction: CardDirection
   isActive: boolean
   reps: number
@@ -52,5 +56,16 @@ export function isLocked(direction: Progress, all: Progress[]): boolean {
       READ.has(d.direction) &&
       d.isActive &&
       (d.state === 'new' || d.state === 'learning'),
+  )
+}
+
+/** The directions of a card that come up in reviews, of one skill or of all. */
+export function inPractice<T extends Progress>(all: T[], skill?: Skill): T[] {
+  const wanted = SKILLS.find(({ name }) => name === skill)?.directions
+  return all.filter(
+    (d) =>
+      d.isActive &&
+      (!wanted || wanted.includes(d.direction)) &&
+      !isLocked(d, all),
   )
 }

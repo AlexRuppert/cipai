@@ -1,5 +1,8 @@
 <script lang="ts">
   import {
+    BookOpenText,
+    ChartColumn,
+    Ear,
     Ellipsis,
     LibraryBig,
     Search,
@@ -9,11 +12,16 @@
     UserRound,
   } from '@lucide/svelte'
 
+  import CorrectionDialog from '@/components/CorrectionDialog.svelte'
   import DebugMenu from '@/components/DebugMenu.svelte'
+  import NoteDialog from '@/components/NoteDialog.svelte'
   import { toaster } from '@/components/Toaster.svelte'
   import { Popover, Portal, Toast } from '@skeletonlabs/skeleton-svelte'
   import type { Component, Snippet } from 'svelte'
   import Router, { router } from 'svelte-spa-router'
+  import { FlashcardsApi } from '@/lib/api/flashcards'
+  import { entryToCorrect } from '@/stores/corrections'
+  import { cardOfOpenNote } from '@/stores/notes'
   import { goRoute, routes } from './routes'
   interface Props {
     children?: Snippet
@@ -21,18 +29,29 @@
 
   const props: Props = $props()
 
+  FlashcardsApi.sendUnsent()
+
   type ViewMode = keyof typeof routes
   /** Reached through the More tab. */
-  const MORE_ROUTES = [
-    { route: '/tags', label: 'Tags', icon: Tags },
-    { route: '/settings', label: 'Settings', icon: Settings2 },
-    { route: '/login', label: 'Account', icon: UserRound },
+  const MORE_GROUPS = [
+    [
+      { route: '/reader', label: 'Read a text', icon: BookOpenText },
+      { route: '/tones', label: 'Train tones', icon: Ear },
+    ],
+    [
+      { route: '/statistics', label: 'Statistics', icon: ChartColumn },
+      { route: '/tags', label: 'Tags', icon: Tags },
+    ],
+    [
+      { route: '/settings', label: 'Settings', icon: Settings2 },
+      { route: '/login', label: 'Account', icon: UserRound },
+    ],
   ] as const
 
   let activeView = $state<ViewMode>('/search')
   let isMoreOpen = $state<boolean>(false)
   const isMoreActive = $derived(
-    MORE_ROUTES.some(({ route }) => route === activeView),
+    MORE_GROUPS.flat().some(({ route }) => route === activeView),
   )
   /** Changing it reloads the current view. */
   let viewVersion = $state<number>(0)
@@ -51,7 +70,7 @@
   function tabColor(isActive: boolean) {
     return isActive
       ? 'text-primary-600-400 font-medium'
-      : 'text-surface-500 hover:text-primary-600-400'
+      : 'text-surface-400 hover:text-primary-600-400'
   }
 </script>
 
@@ -95,22 +114,25 @@
         <Popover.Content
           class="animate-rise-in z-50 flex max-h-[70svh] w-72 flex-col gap-1 overflow-auto rounded-xl border border-surface-300-700 bg-surface-50-950 p-2 shadow-lg"
         >
-          <nav class="flex flex-col gap-1">
-            {#each MORE_ROUTES as { route, label, icon: Icon } (route)}
-              <button
-                type="button"
-                class={[
-                  'btn h-11 justify-start gap-3',
-                  activeView === route
-                    ? 'preset-tonal-primary'
-                    : 'hover:preset-tonal',
-                ]}
-                aria-current={activeView === route ? 'page' : undefined}
-                onclick={() => openFromMore(route)}
-              >
-                <Icon class="size-5" />
-                {label}
-              </button>
+          <nav class="flex flex-col gap-1" aria-label="More">
+            {#each MORE_GROUPS as group, index}
+              {#if index > 0}<hr class="hr opacity-60" />{/if}
+              {#each group as { route, label, icon: Icon } (route)}
+                <button
+                  type="button"
+                  class={[
+                    'btn h-11 justify-start gap-3',
+                    activeView === route
+                      ? 'preset-tonal-primary'
+                      : 'hover:preset-tonal',
+                  ]}
+                  aria-current={activeView === route ? 'page' : undefined}
+                  onclick={() => openFromMore(route)}
+                >
+                  <Icon class="size-5" />
+                  {label}
+                </button>
+              {/each}
             {/each}
           </nav>
           <!-- signing in or out can change whether it is available -->
@@ -141,15 +163,32 @@
       router.location === '/review' ? 'hidden' : '',
     ]}
   >
-    <div class="flex w-full max-w-md justify-self-center justify-center">
+    <nav
+      aria-label="Main"
+      class="flex w-full max-w-md justify-self-center justify-center"
+    >
       {@render footerButton('/search', 'Search', Search)}
       {@render footerButton('/library', 'Library', LibraryBig)}
       {@render footerButton('/review', 'Review', SquareLibrary)}
       {@render moreMenu()}
-    </div>
+    </nav>
   </footer>
 </div>
 {@render props.children?.()}
+
+{#if entryToCorrect.value}
+  <CorrectionDialog
+    entry={entryToCorrect.value}
+    onClose={() => (entryToCorrect.value = null)}
+  />
+{/if}
+
+{#if cardOfOpenNote.value}
+  <NoteDialog
+    flashcard={cardOfOpenNote.value}
+    onClose={() => (cardOfOpenNote.value = null)}
+  />
+{/if}
 
 <Toast.Group {toaster}>
   {#snippet children(toast)}
@@ -158,7 +197,12 @@
         <Toast.Title>{toast.title}</Toast.Title>
         <Toast.Description>{toast.description}</Toast.Description>
       </Toast.Message>
-      <Toast.CloseTrigger />
+      {#if toast.action}
+        <Toast.ActionTrigger class="btn preset-tonal h-11">
+          {toast.action.label}
+        </Toast.ActionTrigger>
+      {/if}
+      <Toast.CloseTrigger class="size-11" />
     </Toast>
   {/snippet}
 </Toast.Group>

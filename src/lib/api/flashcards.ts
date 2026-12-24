@@ -4,8 +4,41 @@ import { LocalDictionaryApi } from './dictionary'
 import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
 import type { FlashcardDirectionsDto } from '@/server/api/fsrs/fsrs.schema'
 import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
+import type { Skill } from '../flashcard/directions'
+import type { CardFilter } from '../flashcard/filter'
+import {
+  ageInSeconds,
+  createUnsentAnswers,
+  type UnsentAnswer,
+} from '../flashcard/unsent-answers'
 import { getKey } from '../dictionary/dictionary'
 import { assign } from 'radashi'
+
+/** Trying again helps only after `failed`; a removed card (404) does not come back. */
+const failureStatus = (httpStatus: unknown) =>
+  [400, 404, 409, 422].includes(Number(httpStatus)) ? 'conflict' : 'failed'
+
+const unsent = createUnsentAnswers(() => localStorage)
+
+/** Answers are sent one after the other, also when the review is left and opened again. */
+let sending: Promise<unknown> = Promise.resolve()
+function inTurn<T>(send: () => Promise<T>): Promise<T> {
+  const result = sending.then(send)
+  sending = result.catch(() => {})
+  return result
+}
+
+async function sendAnswer(answer: UnsentAnswer) {
+  const { flashcardId, ratings } = answer
+  const { data, error } = await client.api
+    .flashcards({ id: flashcardId })
+    .reviews.post({ ratings, secondsAgo: ageInSeconds(answer, Date.now()) })
+  const status = error ? failureStatus(error.status) : 'saved'
+  const isUndecided = error?.status === 404 && unsent.mayBelongToOther(answer)
+  if (status !== 'failed' && !isUndecided) unsent.forget(answer)
+  return { status, data, error } as const
+}
+
 export class FlashcardsApi {
   static async createFlashcard(
     phrase: PhraseDto.Output.Get,
@@ -37,29 +70,47 @@ export class FlashcardsApi {
       phraseId,
       tagNames,
     })
+    LocalDictionaryApi.forgetSearches()
     data = errorHandler(null, data, error)
     return data
   }
 
-  /** A page of the library, newest first. Null if it could not be loaded. */
-  static async getFlashcards(
-    phraseQuery: string,
-    page?: { offset?: number; limit?: number },
-  ) {
-    let { data, error } = await client.api.flashcards.get({
-      query: {
-        phraseQuery,
-        ...page,
-      },
+  /** Adds words of the dictionary, in this order. Returns how many were new, or null. */
+  static async createMany(
+    phraseIds: number[],
+    tagNames: string[] = [],
+  ): Promise<number | null> {
+    const { data, error } = await client.api.flashcards.many.post({
+      phraseIds,
+      tagNames,
     })
+    LocalDictionaryApi.forgetSearches()
+    return errorHandler<number | null>(null, data?.count, error)
+  }
+
+  /** A page of the library, newest first by default. Null if it could not be loaded. */
+  static async getFlashcards(query: FlashcardDto.Input.Query = {}) {
+    let { data, error } = await client.api.flashcards.get({ query })
     data = errorHandler(null, data, error)
     return data
+  }
+
+  /** The words that fit, for a file. Null if it failed. */
+  static async getExport(query: FlashcardDto.Input.ExportQuery = {}) {
+    const { data, error } = await client.api.flashcards.export.get({ query })
+    return errorHandler(null, data, error)
+  }
+
+  /** Everything the server has stored for this user. Null if it failed. */
+  static async getBackup() {
+    const { data, error } = await client.api.flashcards.backup.get()
+    return errorHandler(null, data, error)
   }
 
   /** Without a limit all of them, as a review session needs. Null if it failed. */
   static async getScheduledFlashcards(
     dueInDays = 2,
-    options?: {
+    options?: CardFilter & {
       phraseQuery?: string
       offset?: number
       limit?: number
@@ -76,9 +127,20 @@ export class FlashcardsApi {
     return data
   }
 
+  /** Words for extra practice, most forgotten first. Null if it failed. */
+  static async getPractice(query: FlashcardDto.Input.PracticeQuery) {
+    const { data, error } = await client.api.flashcards.practice.get({ query })
+    return errorHandler<FlashcardDto.Output.PracticePage | null>(
+      null,
+      data,
+      error,
+    )
+  }
+
   /**
    * `conflict` means that the answer was already saved, for example when only the
-   * response got lost, or that the card changed on another device.
+   * response got lost, or that the card was changed or removed on another device.
+   * A `failed` answer is kept for `sendUnsent`, unless the same is answered again.
    */
   static async review(
     flashcardId: number,
@@ -87,13 +149,27 @@ export class FlashcardsApi {
     status: 'saved' | 'conflict' | 'failed'
     flashcard: FlashcardDto.Output.Get | null
   }> {
-    const { data, error } = await client.api
-      .flashcards({ id: flashcardId })
-      .reviews.post({ ratings })
-    if (!error) return { status: 'saved', flashcard: data }
-    errorHandler(null, null, error)
-    const status = error.status === 409 ? 'conflict' : 'failed'
-    return { status, flashcard: null }
+    const answer = { flashcardId, ratings, at: Date.now() }
+    unsent.keep(answer)
+    const { status, data, error } = await inTurn(() => sendAnswer(answer))
+    if (error) errorHandler(null, null, error)
+    return { status, flashcard: data }
+  }
+
+  /**
+   * Sends the answers that could not be saved earlier. Says nothing if it fails: they
+   * stay for the next time.
+   */
+  static async sendUnsent(): Promise<void> {
+    const answers = unsent.all()
+    if (!answers.length) return
+    await inTurn(async () => {
+      for (const answer of answers) {
+        if (!unsent.has(answer)) continue
+        const { status } = await sendAnswer(answer)
+        if (status === 'failed') return
+      }
+    })
   }
 
   /** `conflict` means that the answer can no longer be undone. */
@@ -106,7 +182,7 @@ export class FlashcardsApi {
       .reviews.undo.post({ answers })
     if (!error) return 'undone'
     errorHandler(null, null, error)
-    return error.status === 409 ? 'conflict' : 'failed'
+    return failureStatus(error.status)
   }
 
   /** Makes the word new again and deletes its review history. */
@@ -114,14 +190,54 @@ export class FlashcardsApi {
     let { data, error } = await client.api
       .flashcards({ id: flashcardId })
       .reset.post()
+    if (!error) unsent.forgetCard(flashcardId)
     data = errorHandler(null, data, error)
     return data
+  }
+
+  /**
+   * Saves the user's note, or removes it for null. Not saved if it is no longer `before`
+   * because of another device; the answer then has the other note. Null if it failed.
+   */
+  static async saveNote(
+    flashcardId: number,
+    before: string | null,
+    note: string | null,
+  ) {
+    const { data, error } = await client.api
+      .flashcards({ id: flashcardId })
+      .note.put({ before, note })
+    return errorHandler(null, data, error)
+  }
+
+  /** Turns on exactly these skills. Null if it failed. */
+  static async setSkills(flashcardId: number, skills: Skill[]) {
+    const { data, error } = await client.api
+      .flashcards({ id: flashcardId })
+      .skills.put({ skills })
+    return errorHandler<FlashcardDto.Output.Get | null>(null, data, error)
+  }
+
+  /** The same for all words that fit. Returns how many, or null if it failed. */
+  static async setSkillsOfMany(
+    cards: CardFilter & { phraseQuery?: string },
+    skills: Skill[],
+  ) {
+    const { data, error } = await client.api.flashcards.skills.put({
+      cards,
+      skills,
+    })
+    return errorHandler<number | null>(null, data?.count, error)
   }
 
   /** Deletes the card with its history. True if it is gone, even if it was before. */
   static async remove(flashcardId: number): Promise<boolean> {
     const { error } = await client.api.flashcards({ id: flashcardId }).delete()
-    if (!error || error.status === 404) return true
+    LocalDictionaryApi.forgetSearches()
+    if (!error || error.status === 404) {
+      unsent.forgetCard(flashcardId)
+      return true
+    }
     errorHandler(null, null, error)
     return false
   }

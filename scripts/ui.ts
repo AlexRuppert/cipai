@@ -6,21 +6,29 @@ import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { svelte } from '@sveltejs/vite-plugin-svelte'
 import tailwindcss from '@tailwindcss/vite'
-import { createServer } from 'vite'
+import { build, createServer, preview, type InlineConfig } from 'vite'
 
 const HELP = `Usage: bun run ui [route] [actions...] [--width 375] [--height 720] [--serve] [--test-library]
+                          [--empty] [--dictionary] [--slow] [--build] [--reduced-motion]
 
   click=Text      click the first visible control with this exact text or label
   click=Text#2    the second one, and so on
   type=Text       type into the focused field
   press=Enter     press a key and wait for the result
   wait=Text       wait until the screen shows this text, also as part of a longer one
+  text            print the texts and [controls] of the screen, or of the open dialog or
+                  popup, with the size of controls below 44 pixels and how much is cut off
   eval=code       print the result of a JavaScript expression
   shot            save a screenshot (also done at the end)
   goto=/library   change the route
 
 --serve keeps the app open for your own browser, already signed in.
---test-library uses its 150 words instead of four.`
+--test-library uses its 150 words instead of four.
+--empty starts with an empty library.
+--dictionary also loads the full dictionary from dist/seeds (four seconds more).
+--slow behaves like a phone on a mobile network.
+--reduced-motion behaves like a device with that setting.
+--build uses the optimized code, for measuring speed: development code is slower.`
 
 const { values, positionals } = parseArgs({
   args: Bun.argv.slice(2),
@@ -30,6 +38,11 @@ const { values, positionals } = parseArgs({
     height: { type: 'string', default: '720' },
     serve: { type: 'boolean', default: false },
     'test-library': { type: 'boolean', default: false },
+    empty: { type: 'boolean', default: false },
+    dictionary: { type: 'boolean', default: false },
+    slow: { type: 'boolean', default: false },
+    build: { type: 'boolean', default: false },
+    'reduced-motion': { type: 'boolean', default: false },
     help: { type: 'boolean', default: false },
   },
 })
@@ -40,7 +53,8 @@ if (values.help) {
 // Git Bash turns a leading / into the path of its own folder.
 const toRoute = (text: string) =>
   `/${text.replace(/^[A-Z]:\/.*\//i, '').replace(/^\//, '')}`
-const isAction = (text: string) => text === 'shot' || /^[a-z]+=/.test(text)
+const isAction = (text: string) =>
+  text === 'shot' || text === 'text' || /^[a-z]+=/.test(text)
 const route = toRoute(
   positionals[0] && !isAction(positionals[0]) ? positionals.shift()! : 'review',
 )
@@ -79,6 +93,16 @@ async function startApp() {
   const { app, createUser, phraseInput } = await import('@/test/api')
   const { advanceSchedules } = await import('@/server/admin/management')
   const user = await createUser()
+  if (values.dictionary) {
+    const { createAllPhrases } = await import('@/seeding/phrases')
+    await createAllPhrases()
+  }
+  const { CharactersService } =
+    await import('@/server/api/dictionary/characters/characters.service')
+  // for the card that opens on tapping a character
+  await CharactersService.addCharacters([
+    { char: '学', trad: '學', pinyin: 'xue2', definitions: ['to study'] },
+  ])
   // Adds the session itself, so nobody has to sign in.
   const handle = (request: Request) => {
     request.headers.set('cookie', user.cookie)
@@ -94,24 +118,21 @@ async function startApp() {
     return handle
   }
 
-  const { body: phrases } = await user.request<{ id: number }[]>(
-    'POST',
-    '/dictionary/phrases',
+  const { PhrasesService } =
+    await import('@/server/api/dictionary/phrases/phrases.service')
+  const phrases = await PhrasesService.addPhrases([
+    phraseInput('猫', 'mao1', 'cat'),
+    phraseInput('学习', 'xue2 xi2', 'to study; to learn'),
+    // one with a measure word, one without
     {
-      phrases: [
-        phraseInput('猫', 'mao1', 'cat'),
-        phraseInput('学习', 'xue2 xi2', 'to study; to learn'),
-        // one with a measure word, one without
-        {
-          ...phraseInput('图书馆', 'tu2 shu1 guan3', 'library'),
-          measureWord: '座',
-          hsk: 1,
-        },
-        { ...phraseInput('漂亮', 'piao4 liang5', 'pretty; beautiful'), hsk: 1 },
-        phraseInput('苹果', 'ping2 guo3', 'apple'), // not in the library
-      ],
+      ...phraseInput('图书馆', 'tu2 shu1 guan3', 'library'),
+      measureWord: '座',
+      hsk: 1,
     },
-  )
+    { ...phraseInput('漂亮', 'piao4 liang5', 'pretty; beautiful'), hsk: 1 },
+    phraseInput('苹果', 'ping2 guo3', 'apple'), // not in the library
+  ])
+  if (values.empty) return handle
   const addCard = (phraseId: number) =>
     user.request<{ id: number }>('POST', '/flashcards', { phraseId })
   // Two words reviewed before and due again, then two new ones.
@@ -135,17 +156,36 @@ async function startWeb() {
   const free = Bun.serve({ port: 0, fetch: () => new Response() })
   const { port } = free
   await free.stop(true)
-  const server = await createServer({
+  const shared: InlineConfig = {
     configFile: false, // without the certificate and the service worker
     cacheDir: 'node_modules/.vite-ui',
     logLevel: 'error',
     plugins: [tailwindcss(), svelte()],
     resolve: { tsconfigPaths: true },
     assetsInclude: ['**/*.ogg'],
+  }
+  const proxy = { '/api': `http://127.0.0.1:${api.port}` }
+  const origin = `http://localhost:${port}`
+  if (values.build) {
+    const outDir = join(OUTPUT, 'build')
+    await build({
+      ...shared,
+      mode: 'production',
+      build: { outDir, emptyOutDir: true },
+    })
+    const server = await preview({
+      ...shared,
+      build: { outDir },
+      preview: { port, strictPort: true, proxy },
+    })
+    return { server, origin }
+  }
+  const server = await createServer({
+    ...shared,
     server: {
       port,
       strictPort: true,
-      proxy: { '/api': `http://127.0.0.1:${api.port}` },
+      proxy,
       hmr: values.serve,
       watch: values.serve ? {} : null,
       // compiled while the browser starts
@@ -153,7 +193,7 @@ async function startWeb() {
     },
   })
   await server.listen()
-  return { server, origin: `http://localhost:${port}` }
+  return { server, origin }
 }
 
 async function tryInBrowser() {
@@ -211,10 +251,13 @@ async function tryInBrowser() {
       `"${text}" did not appear. On the screen: ${visible.slice(0, 600)}`,
     )
   }
-  /** Until requests and rendering are done, as far as can be seen from outside. */
+  /**
+   * Until requests and rendering are done, as far as can be seen from outside, and longer
+   * than the app ignores the second tap of a double tap.
+   */
   const settle = async () => {
     let before = ''
-    for (let same = 0; same < 3; await Bun.sleep(50)) {
+    for (let same = 0; same < 6; await Bun.sleep(50)) {
       const now = await view.evaluate<string>('document.body.innerHTML')
       same = now === before ? same + 1 : 0
       before = now
@@ -230,11 +273,49 @@ async function tryInBrowser() {
       [...document.querySelectorAll('button, input, select')]
         .filter((e) => {
           const { left, right, width } = e.getBoundingClientRect()
+          // what can be scrolled into view, such as a row of chips, is fine
+          const row = e.closest('.overflow-x-auto')
+          if (row && row.getBoundingClientRect().right <= innerWidth) return false
           return width > 1 && (left < 0 || right > innerWidth)
         })
         .map((e) => e.ariaLabel || e.innerText || e.placeholder || e.className)`)
     for (const name of outside) problems.push(`outside the screen: ${name}`)
   }
+  /** The controls and texts of the page, or of the dialog or popup that is open. */
+  const readScreen = () =>
+    view.evaluate<string>(`(() => {
+      const controls = 'button, a, label, input, select, textarea, summary, [role=button], [role=menuitem]'
+      const lines = []
+      const read = (node) => {
+        if (node.nodeType === 3) {
+          const text = node.textContent.trim().replace(/\\s+/g, ' ')
+          if (text) lines.push(text)
+          return
+        }
+        if (node.nodeType !== 1) return
+        // a box that is only there for its contents does not count as visible
+        if (getComputedStyle(node).display !== 'contents' && !node.checkVisibility({ visibilityProperty: true })) return
+        if (!node.matches(controls)) return node.childNodes.forEach(read)
+        const { width, height } = node.getBoundingClientRect()
+        const name = node.ariaLabel || node.innerText?.trim().replace(/\\s+/g, ' ') || node.title ||
+          node.placeholder || node.type || '?'
+        const isSmall = width < 44 || height < 44
+        const state = (node.disabled ? ' disabled' : '') +
+          (node.ariaPressed === 'true' || node.checked ? ' on' : '')
+        if (width > 1) lines.push('[' + name + ']' + state +
+          (isSmall ? ' ' + Math.round(width) + 'x' + Math.round(height) : ''))
+        if (node.matches('label')) node.querySelectorAll('input, select').forEach(read)
+      }
+      const open = [...document.querySelectorAll('[data-part=content][data-state=open]')]
+        .filter((e) => e.matches('[role=dialog], [role=alertdialog], [role=menu]'))
+      read(open.at(-1) ?? document.body)
+      for (const e of document.querySelectorAll('main, main *')) {
+        const { overflowY } = getComputedStyle(e)
+        if (e.scrollHeight > e.clientHeight + 1 && ['auto', 'scroll'].includes(overflowY))
+          lines.push('(scrolls: ' + e.scrollHeight + ' of ' + e.clientHeight + ' px)')
+      }
+      return lines.join('\\n')
+    })()`)
   const goto = async (path: string) => {
     await view.evaluate(`void (location.hash = ${JSON.stringify(path)})`)
     await settle()
@@ -251,7 +332,12 @@ async function tryInBrowser() {
   })
   // The app must be dark even on a device that prefers light.
   await view.cdp('Emulation.setEmulatedMedia', {
-    features: [{ name: 'prefers-color-scheme', value: 'light' }],
+    features: [
+      { name: 'prefers-color-scheme', value: 'light' },
+      ...(values['reduced-motion']
+        ? [{ name: 'prefers-reduced-motion', value: 'reduce' }]
+        : []),
+    ],
   })
   view.addEventListener('Runtime.exceptionThrown', (event) => {
     const { exceptionDetails: details } = (event as MessageEvent).data
@@ -268,12 +354,23 @@ async function tryInBrowser() {
     await Bun.sleep(30)
   }
   await settle()
+  if (values.slow) {
+    await view.cdp('Emulation.setCPUThrottlingRate', { rate: 4 })
+    await view.cdp('Network.enable')
+    await view.cdp('Network.emulateNetworkConditions', {
+      offline: false,
+      latency: 100, // ms
+      downloadThroughput: 200_000, // bytes per second
+      uploadThroughput: 100_000,
+    })
+  }
 
   try {
     for (const action of positionals) {
       const [name, ...rest] = action.split('=')
       const value = rest.join('=')
       if (name === 'shot') await shoot()
+      else if (name === 'text') console.log(await readScreen())
       else if (name === 'goto') await goto(toRoute(value))
       else if (name === 'wait') await waitFor(value, false)
       else if (name === 'type') await view.type(value)

@@ -1,0 +1,27 @@
+<!-- Chooses skills. The last one stays on. -->
+<script lang="ts">
+  import { SKILL_NAMES, type Skill } from '@/lib/flashcard/directions'
+  import { SKILL_ICONS } from '@/lib/flashcard/skill-icons'
+  import { toggleSkill } from '@/lib/flashcard/skills'
+  import FilterChip from './FilterChip.svelte'
+
+  interface Props {
+    skills: Skill[]
+    label: string
+    onChange: (skills: Skill[]) => void
+  }
+  let { skills, label, onChange }: Props = $props()
+</script>
+
+<div class="flex flex-wrap gap-x-1.5" role="group" aria-label={label}>
+  {#each SKILL_NAMES as name (name)}
+    {const Icon = $derived(SKILL_ICONS[name])}
+    <FilterChip
+      isOn={skills.includes(name)}
+      onclick={() => onChange(toggleSkill(skills, name))}
+    >
+      <Icon class="size-4" />
+      {name}
+    </FilterChip>
+  {/each}
+</div>

@@ -17,4 +17,5 @@ jobs:
       - run: bun run build:ui
       - run: bun run build:server
       - run: bun run build:cli
+      - run: bun run strokes:generate
       - run: bun run smoke

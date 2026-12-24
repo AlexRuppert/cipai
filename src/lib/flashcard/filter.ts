@@ -1,0 +1,205 @@
+import { inPractice, type Progress, type Skill } from './directions'
+import { knowledgeLevel, LEVEL_NAMES, nextDue } from './knowledge'
+
+/** Every condition that is set must be met. `{}` lets all cards through. */
+export interface CardFilter {
+  /** At least one of these tags, or every one with `allTags`. */
+  tagIds?: number[]
+  allTags?: boolean
+  untagged?: boolean
+  /**
+   * Only cards where this skill is turned on and unlocked. The other conditions and the
+   * order then look at this skill alone.
+   */
+  skill?: Skill
+  /** Indexes of `LEVEL_NAMES`, any of them. */
+  levels?: number[]
+  oftenForgotten?: boolean
+  ai?: boolean
+}
+
+export const SORTS = ['added', 'due', 'known', 'forgotten', 'pinyin'] as const
+export type Sort = (typeof SORTS)[number]
+
+export const SORT_LABELS: Record<Sort, string> = {
+  added: 'Newest first',
+  due: 'Next review first',
+  known: 'Least known first',
+  forgotten: 'Most forgotten first',
+  pinyin: 'Pinyin A to Z',
+}
+
+/** From this many times on, an answer counts as often forgotten. */
+export const OFTEN_FORGOTTEN = 2
+
+/**
+ * What extra practice helps with: often forgotten and still not known well, so that a
+ * word leaves this group once it is learned.
+ */
+export const DIFFICULT: CardFilter = { oftenForgotten: true, levels: [1, 2] }
+
+/** What filtering and sorting need to know about a card. */
+export interface CardOutline {
+  id: number
+  createdAt: Date
+  pinyin: string
+  isAi: boolean
+  tagIds: number[]
+  directions: (Progress & {
+    lapses: number
+    due: Date
+    stability: number
+    difficulty: number
+  })[]
+}
+
+type Directions = CardOutline['directions']
+
+/** Null if nothing was reviewed yet. */
+function weakest(practiced: Directions) {
+  return practiced
+    .filter(({ reps }) => reps > 0)
+    .reduce<Directions[number] | null>(
+      (min, d) => (min && min.stability <= d.stability ? min : d),
+      null,
+    )
+}
+
+/** For the result of `inPractice`: a word is as well known as its weakest reviewed answer. */
+export function levelOf(practiced: Directions): number {
+  const answer = weakest(practiced)
+  return answer ? knowledgeLevel(answer) : 0
+}
+
+export const timesForgotten = (practiced: Directions) =>
+  Math.max(0, ...practiced.map(({ lapses }) => lapses))
+
+function matchesTags(tagIds: number[], filter: CardFilter): boolean {
+  if (filter.untagged && tagIds.length) return false
+  if (!filter.tagIds?.length) return true
+  const hasTag = (id: number) => tagIds.includes(id)
+  return filter.allTags
+    ? filter.tagIds.every(hasTag)
+    : filter.tagIds.some(hasTag)
+}
+
+export function matchesFilter(card: CardOutline, filter: CardFilter): boolean {
+  if (filter.ai && !card.isAi) return false
+  if (!matchesTags(card.tagIds, filter)) return false
+  if (!filter.skill && !filter.levels?.length && !filter.oftenForgotten)
+    return true
+
+  const practiced = inPractice(card.directions, filter.skill)
+  if (!practiced.length) return false
+  if (filter.levels?.length && !filter.levels.includes(levelOf(practiced)))
+    return false
+  return !filter.oftenForgotten || timesForgotten(practiced) >= OFTEN_FORGOTTEN
+}
+
+/** The smaller, the earlier in the list. */
+function sortKeys(
+  card: CardOutline,
+  sort: Sort,
+  skill?: Skill,
+): (number | string)[] {
+  const newestFirst = [-card.createdAt.getTime(), -card.id]
+  if (sort === 'due') {
+    const due = nextDue(card.directions, skill)?.getTime() ?? Infinity
+    return [due, card.id]
+  }
+  if (sort === 'pinyin') {
+    // without spaces and tones first, because entries differ in how they are spaced
+    const pinyin = card.pinyin.toLowerCase().replaceAll(/\s/g, '')
+    return [pinyin.replaceAll(/\d/g, ''), pinyin, ...newestFirst]
+  }
+  if (sort === 'added') return newestFirst
+
+  const practiced = inPractice(card.directions, skill)
+  if (sort === 'known')
+    return [weakest(practiced)?.stability ?? -1, ...newestFirst]
+  const difficulty = Math.max(0, ...practiced.map((d) => d.difficulty))
+  return [-timesForgotten(practiced), -difficulty, ...newestFirst]
+}
+
+export function sortCards(
+  cards: CardOutline[],
+  sort: Sort,
+  skill?: Skill,
+): CardOutline[] {
+  return cards
+    .map((card) => ({ card, keys: sortKeys(card, sort, skill) }))
+    .toSorted((a, b) => {
+      const index = a.keys.findIndex((key, i) => key !== b.keys[i])
+      return index < 0 ? 0 : a.keys[index]! < b.keys[index]! ? -1 : 1
+    })
+    .map(({ card }) => card)
+}
+
+const isOn = (value: CardFilter[keyof CardFilter]) =>
+  Array.isArray(value) ? value.length > 0 : !!value
+
+/** The filter without conditions that are off, so that `{}` means none. */
+export function changeFilter(
+  filter: CardFilter,
+  patch: CardFilter,
+): CardFilter {
+  const next = { ...filter, ...patch }
+  if ((next.tagIds?.length ?? 0) < 2) delete next.allTags
+  return Object.fromEntries(
+    Object.entries(next).filter(([, value]) => isOn(value)),
+  )
+}
+
+const toggled = (list: number[] = [], item: number) =>
+  list.includes(item)
+    ? list.filter((other) => other !== item)
+    : [...list, item].toSorted((a, b) => a - b)
+
+/** A tag and "Untagged" exclude each other, so choosing one drops the other. */
+export const toggleTag = (filter: CardFilter, tagId: number) =>
+  changeFilter(filter, {
+    tagIds: toggled(filter.tagIds, tagId),
+    untagged: false,
+  })
+
+export const toggleUntagged = (filter: CardFilter) =>
+  changeFilter(filter, { tagIds: [], untagged: !filter.untagged })
+
+export const toggleLevel = (filter: CardFilter, level: number) =>
+  changeFilter(filter, { levels: toggled(filter.levels, level) })
+
+export const isFiltered = (filter: CardFilter) =>
+  Object.values(filter).some(isOn)
+
+/** Drops tags that were deleted, which would otherwise hide every card. */
+export function keepKnownTags(
+  filter: CardFilter,
+  tags: { id: number }[],
+): CardFilter {
+  const tagIds = filter.tagIds?.filter((id) => tags.some((t) => t.id === id))
+  return tagIds?.length === filter.tagIds?.length
+    ? filter
+    : changeFilter(filter, { tagIds })
+}
+
+/** The conditions apart from tags, each with what is left without it. */
+export function describeConditions(
+  filter: CardFilter,
+): { label: string; without: CardFilter }[] {
+  const condition = (label: string, off: CardFilter) => ({
+    label,
+    without: changeFilter(filter, off),
+  })
+  return [
+    ...(filter.skill ? [condition(filter.skill, { skill: undefined })] : []),
+    ...(filter.levels ?? []).map((level) => ({
+      label: LEVEL_NAMES[level] ?? '',
+      without: toggleLevel(filter, level),
+    })),
+    ...(filter.oftenForgotten
+      ? [condition('Often forgotten', { oftenForgotten: false })]
+      : []),
+    ...(filter.untagged ? [condition('Untagged', { untagged: false })] : []),
+    ...(filter.ai ? [condition('AI', { ai: false })] : []),
+  ]
+}

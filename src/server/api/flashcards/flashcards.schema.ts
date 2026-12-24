@@ -1,3 +1,9 @@
+import { MAX_AGE_SECONDS } from '@/lib/flashcard/unsent-answers'
+import { SKILL_NAMES } from '@/lib/flashcard/directions'
+import { SORTS } from '@/lib/flashcard/filter'
+import { MAX_NOTE_LENGTH } from '@/lib/flashcard/notes'
+import { MAX_WORDS_AT_ONCE } from '@/lib/reader/reading'
+import { LEVEL_NAMES } from '@/lib/flashcard/knowledge'
 import { flashcardsTable } from '@/server/db/schema'
 import {
   createInsertSchema,
@@ -8,10 +14,25 @@ import { t, type Static } from 'elysia'
 import { PhraseDto } from '../dictionary/phrases/phrases.schema'
 import { TagDto } from '../tags/tags.schema'
 import { FlashcardDirectionsDto } from '../fsrs/fsrs.schema'
+import { oneOf, skillsOn } from '../schema'
 
 const pageQuery = {
   offset: t.Optional(t.Integer({ minimum: 0 })),
   limit: t.Optional(t.Integer({ minimum: 1 })),
+}
+
+/** The text search and `CardFilter`, for every request that chooses cards. */
+const cardsQuery = {
+  phraseQuery: t.Optional(t.String()),
+  tagIds: t.Optional(t.Array(t.Integer())),
+  allTags: t.Optional(t.Boolean()),
+  untagged: t.Optional(t.Boolean()),
+  skill: t.Optional(oneOf(SKILL_NAMES)),
+  levels: t.Optional(
+    t.Array(t.Integer({ minimum: 0, maximum: LEVEL_NAMES.length - 1 })),
+  ),
+  oftenForgotten: t.Optional(t.Boolean()),
+  ai: t.Optional(t.Boolean()),
 }
 
 const flashcardRow = {
@@ -28,6 +49,13 @@ export const FlashcardDto = {
       phraseId: t.Number(),
       tagNames: t.Optional(t.Array(t.String())),
     }),
+    postMany: t.Object({
+      phraseIds: t.Array(t.Integer(), {
+        minItems: 1,
+        maxItems: MAX_WORDS_AT_ONCE,
+      }),
+      tagNames: t.Optional(t.Array(t.String())),
+    }),
     put: t.Object({
       tagNames: t.Array(t.String()),
     }),
@@ -36,21 +64,34 @@ export const FlashcardDto = {
     }),
     review: t.Object({
       ratings: t.Array(FlashcardDirectionsDto.input.review, { minItems: 1 }),
+      /** For an answer that could not be sent at once. */
+      secondsAgo: t.Optional(
+        t.Number({ minimum: 0, maximum: MAX_AGE_SECONDS }),
+      ),
     }),
     undo: t.Object({
       answers: t.Array(FlashcardDirectionsDto.input.undo, { minItems: 1 }),
     }),
+    note: t.Object({
+      note: t.Nullable(t.String({ maxLength: MAX_NOTE_LENGTH })),
+      /** The note that the user saw, which must still be the current one. */
+      before: t.Nullable(t.String()),
+    }),
+    skills: t.Object({ skills: skillsOn }),
+    skillsOfMany: t.Object({ skills: skillsOn, cards: t.Object(cardsQuery) }),
     scheduledQuery: t.Object({
-      phraseQuery: t.Optional(t.String()),
+      ...cardsQuery,
       dueInDays: t.Optional(t.Number({ minimum: 0 })),
       /** Only a review shows them, and they take long to calculate. */
       intervals: t.Optional(t.Boolean()),
       ...pageQuery,
     }),
+    exportQuery: t.Object({ ...cardsQuery, sort: t.Optional(oneOf(SORTS)) }),
+    practiceQuery: t.Object({ ...cardsQuery, ...pageQuery }),
     query: t.Object({
       ...pageQuery,
-      phraseQuery: t.Optional(t.String()),
-      tagNames: t.Optional(t.Array(t.String())),
+      ...cardsQuery,
+      sort: t.Optional(oneOf(SORTS)),
     }),
   },
   output: {
@@ -69,6 +110,8 @@ const flashcardPage = t.Object({
   items: t.Array(FlashcardDto.output.get),
   /** All matching cards, not only those in `items`. */
   total: t.Number(),
+  /** How many of them have something due now; only counted with a text or filter. */
+  due: t.Optional(t.Number()),
 })
 export const FlashcardPageDto = flashcardPage
 export const ScheduledPageDto = t.Composite([
@@ -76,8 +119,29 @@ export const ScheduledPageDto = t.Composite([
   t.Object({
     /** The server's time, to tell what is due if the clock of the device differs. */
     now: t.Date(),
+    /** The last answer to any word of the user. */
+    lastAnswer: t.Nullable(t.Date()),
   }),
 ])
+export const PracticePageDto = t.Object({
+  items: t.Array(
+    t.Composite([
+      FlashcardDto.output.get,
+      t.Object({
+        /** Words of the user that are easily mixed up with this one. */
+        similar: t.Array(
+          t.Object({
+            id: t.Number(),
+            charText: t.String(),
+            pinyinText: t.String(),
+            definitions: t.Array(t.String()),
+          }),
+        ),
+      }),
+    ]),
+  ),
+  total: t.Number(),
+})
 export namespace FlashcardDto {
   export namespace Row {
     export type Create = Static<typeof FlashcardDto.row.create>
@@ -86,17 +150,22 @@ export namespace FlashcardDto {
   }
   export namespace Input {
     export type Post = Static<typeof FlashcardDto.input.post>
+    export type PostMany = Static<typeof FlashcardDto.input.postMany>
     export type Put = Static<typeof FlashcardDto.input.put>
     export type Tags = Static<typeof FlashcardDto.input.tags>
+    export type Note = Static<typeof FlashcardDto.input.note>
     export type ScheduledQuery = Static<
       typeof FlashcardDto.input.scheduledQuery
     >
+    export type PracticeQuery = Static<typeof FlashcardDto.input.practiceQuery>
+    export type ExportQuery = Static<typeof FlashcardDto.input.exportQuery>
     export type Query = Static<typeof FlashcardDto.input.query>
   }
 
   export namespace Output {
     export type Get = Static<typeof FlashcardDto.output.get>
     export type Page = Static<typeof FlashcardPageDto>
+    export type PracticePage = Static<typeof PracticePageDto>
     export type ScheduledPage = Static<typeof ScheduledPageDto>
   }
 }

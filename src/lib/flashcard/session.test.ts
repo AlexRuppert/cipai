@@ -76,6 +76,14 @@ describe('a session', () => {
     expect(repeat.item.directions).toEqual([UPDATED.directions[1]])
   })
 
+  test('keeps the saved card with its answer, for the end of the session', () => {
+    const start = createSession([item(1), item(2)])
+    const rated = afterRating(start, GOOD)
+    const { id } = start.steps[0]
+    expect(afterSave(rated, id, UPDATED).done[0].saved).toBe(UPDATED)
+    expect(afterSave(rated, id, null).done[0].saved).toBeUndefined()
+  })
+
   test('does not repeat an answer that was already saved elsewhere', () => {
     const start = createSession([item(1), item(2)])
     const rated = afterRating(start, MISSED)

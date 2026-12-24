@@ -153,13 +153,14 @@
   word: Partial<
     Pick<PhraseDto.Output.Get, 'hsk' | 'rank' | 'measureWord' | 'source'>
   >,
+  action: Snippet | undefined = undefined,
 )}
   {const isAi = $derived(word.source === 'LLM')}
   {const hasHsk = $derived(!hideUnknownValues(word.hsk))}
   {const hasRank = $derived(!hideUnknownValues(word.rank))}
-  {#if isAi || hasHsk || hasRank || word.measureWord}
+  {#if isAi || hasHsk || hasRank || word.measureWord || action}
     <div
-      class="flex h-7 items-center bg-secondary-50-950/50 justify-between text-sm px-2"
+      class="flex min-h-7 items-center bg-secondary-50-950/50 justify-between text-sm px-2"
     >
       {#if isAi}{@render aiBadge()}{/if}
       <div class={['flex gap-1 place-items-baseline', !hasHsk && 'hidden']}>
@@ -180,6 +181,7 @@
           <span class="opacity-50 mr-0.5">#</span>{word.rank}
         </div>
       {/if}
+      {@render action?.()}
     </div>
   {/if}
 {/snippet}
@@ -237,7 +239,7 @@
 )}
   <div class="flex gap-2 w-full">
     <TextDisplay
-      class={`p-2 cursor-pointer grow content-center ${textDisplayClass}`}
+      class={`p-2 cursor-pointer min-w-0 grow basis-0 content-center ${textDisplayClass}`}
       {charText}
       {pinyinText}
       characterViewOptions={{

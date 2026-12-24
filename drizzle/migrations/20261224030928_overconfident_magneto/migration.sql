@@ -1,0 +1,1 @@
+ALTER TABLE `flashcard_directions` ADD `revoked_at` datetime;

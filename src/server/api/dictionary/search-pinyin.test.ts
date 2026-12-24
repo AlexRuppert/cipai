@@ -73,3 +73,29 @@ test('spaces count unless every part is pinyin', async () => {
     expect(await search(query)).not.toContain('阿波')
   }
 })
+
+test('a rare word is found by its exact text among many more frequent ones', async () => {
+  const user = await createUser()
+  const words = Array.from({ length: 600 }, (_, index) => ({
+    ...phraseInput(
+      `鱻${String.fromCodePoint(0x4e00 + index)}`,
+      'xian1 qi1',
+      'filler',
+    ),
+    rank: index + 1,
+  }))
+  await user.request('POST', '/dictionary/phrases', {
+    phrases: [...words, { ...phraseInput('鱻', 'xian1', 'rare'), rank: 9000 }],
+  })
+  for (const query of ['鱻', 'xian', 'xian1']) {
+    const { body } = await user.request<{ charText: string }[]>(
+      'GET',
+      `/dictionary/search?q=${encodeURIComponent(query)}`,
+    )
+    expect(body).toHaveLength(50)
+    expect([query, body.map((p) => p.charText)]).toEqual([
+      query,
+      expect.arrayContaining(['鱻']),
+    ])
+  }
+})

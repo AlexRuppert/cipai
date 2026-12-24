@@ -14,12 +14,14 @@
     wordFooterElement,
   } from './InfoCard.svelte'
   import CopyButton from './CopyButton.svelte'
+  import CorrectButton from './CorrectButton.svelte'
   import ReadButton from './ReadButton.svelte'
   import { assign } from 'radashi'
   import Pronounce from './Pronounce.svelte'
   import { Check, ChevronDown } from '@lucide/svelte'
   import { convertPinyinToToneMarks } from '@/lib/dictionary/pinyin'
   import { characterDisplayOptions } from '@/stores/app'
+  import { withCorrections } from '@/stores/corrections'
   interface Props extends CustomElement {
     phrase: PhraseDto.Output.Get
     enableAddToLibrary?: boolean
@@ -28,7 +30,7 @@
     onAdded?: (key: string) => void
   }
   let {
-    phrase,
+    phrase: loadedPhrase,
     class: className,
     enableAddToLibrary = true,
     addedKeys,
@@ -36,8 +38,14 @@
     ...rest
   }: Props = $props()
 
+  const phrase = $derived(withCorrections(loadedPhrase))
   const isJustAdded = $derived(!!addedKeys?.has(phrase.key))
   const isInLibrary = $derived(!!phrase.hasFlashcards || isJustAdded)
+
+  /** A new answer of the AI is saved, and can be corrected, once it is added. */
+  const canCorrect = $derived(
+    phrase.source === 'LLM' && (phrase.id > 0 || isJustAdded),
+  )
 
   let pronunciationAttempt = $state<RecognitionAttemptResult | null>(null)
 
@@ -95,8 +103,13 @@
       'py-2! max-h-32 overflow-auto',
     )}
     {@render posElement(segment.pos)}
-    {#if segment.source === 'LLM' && phrase.source !== 'LLM'}
-      <div class="px-2 pb-1">{@render aiBadge()}</div>
+    {#if segment.source === 'LLM'}
+      <div class="flex items-center justify-between pl-2">
+        {#if phrase.source !== 'LLM'}{@render aiBadge()}{/if}
+        {#if segment.id > 0}
+          <CorrectButton entry={segment} class="ml-auto" />
+        {/if}
+      </div>
     {/if}
   </div>
 {/snippet}
@@ -107,6 +120,10 @@
       {@render segmentCard(segment)}
     {/each}
   </div>
+{/snippet}
+
+{#snippet correctButton()}
+  <CorrectButton entry={phrase} class="-mr-2" />
 {/snippet}
 
 <Card
@@ -226,5 +243,5 @@
     {/if}
     <hr class="hr" />
   </div>
-  {@render wordFooterElement(phrase)}
+  {@render wordFooterElement(phrase, canCorrect ? correctButton : undefined)}
 </Card>

@@ -1,0 +1,1 @@
+CREATE INDEX `phrases_search_idx` ON `phrases` (`rank`,`char_text`,`pinyin_text`,`pinyin_text_no_tones`,`is_retired`);

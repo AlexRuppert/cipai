@@ -1,10 +1,16 @@
+import { cleanCorrection, findProblem } from '@/lib/dictionary/entry-content'
 import { Elysia, t } from 'elysia'
 import { CharactersService } from './characters/characters.service'
+import { PhraseMaintenance } from './phrases/phraseMaintenance'
 import { PhrasesService } from './phrases/phrases.service'
 import { stripToSchema } from '../response'
 import { CharacterDto } from './characters/characters.schema'
 import { PhraseDto } from './phrases/phrases.schema'
 import { deriveUserHelper } from '../context'
+import { AI_SOURCE } from '@/server/db/schema'
+import { StrokesDto } from './strokes/strokes.schema'
+import { StrokesService } from './strokes/strokes.service'
+
 // constants, because stripToSchema compiles each schema object once
 const characterList = t.Array(CharacterDto.output.get)
 const pinyinList = t.Array(t.Object({ char: t.String(), pinyin: t.String() }))
@@ -40,6 +46,14 @@ export const dictionaryController = new Elysia({ prefix: '/dictionary' })
     },
   )
   .get(
+    '/strokes',
+    ({ query }) =>
+      stripToSchema(StrokesDto.output, {
+        character: StrokesService.get(query.char),
+      }),
+    { query: t.Object(StrokesDto.input) },
+  )
+  .get(
     '/phrases/ids',
     async ({ query }) => {
       return stripToSchema(
@@ -66,7 +80,16 @@ export const dictionaryController = new Elysia({ prefix: '/dictionary' })
   .post(
     '/phrases',
     async ({ body }) => {
-      const result = await PhrasesService.addPhrases(body.phrases)
+      // entries of the source dictionary come from the seeds only
+      const phrases = body.phrases.map((phrase) => ({
+        ...phrase,
+        source: AI_SOURCE,
+        segments: phrase.segments?.map((segment) => ({
+          ...segment,
+          source: AI_SOURCE,
+        })),
+      }))
+      const result = await PhrasesService.addPhrases(phrases)
 
       return stripToSchema(phraseIdList, result)
     },
@@ -74,6 +97,33 @@ export const dictionaryController = new Elysia({ prefix: '/dictionary' })
       body: t.Object({
         phrases: t.Array(PhraseDto.input.post),
       }),
+    },
+  )
+  // For AI entries only, and seen by everyone. A conflict returns the entry as it is now.
+  .put(
+    '/phrases/correction',
+    async ({ body, status }) => {
+      const changes = cleanCorrection(body.changes)
+      const problem = findProblem(changes)
+      if (problem) return status(422, problem)
+
+      const result = PhraseMaintenance.correctAiPhrase(
+        body.key,
+        body.from,
+        changes,
+      )
+      if (result === 'not-ai') {
+        return status(403, 'Only AI entries can be corrected here.')
+      }
+      const [phrase] = await PhrasesService.getPhrases([body.key])
+      if (result === 'not-found' || !phrase) {
+        return status(404, 'This entry no longer exists.')
+      }
+      const entry = stripToSchema(PhraseDto.output.get, phrase)
+      return result === 'conflict' ? status(409, entry) : entry
+    },
+    {
+      body: PhraseDto.input.correctionRequest,
     },
   )
   .get(

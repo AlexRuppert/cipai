@@ -15,6 +15,8 @@ export interface ReviewItem {
   directions: Direction[]
   /** The user has never reviewed this word in any direction. */
   isNewWord: boolean
+  /** Words to tell it apart from; only in practice. */
+  similar?: FlashcardDto.Output.PracticePage['items'][number]['similar']
 }
 
 /** Estimated time to answer one prompt; determines how many fit in a session. */
@@ -36,13 +38,14 @@ function findDuePrompts(
   flashcards: FlashcardDto.Output.Get[],
   now: Date,
   dueInDays: number,
+  only?: Skill,
 ): DuePrompt[] {
   const dueUntil = addHours(now, dueInDays * 24)
   const tomorrow = startOfDay(addDays(now, 1))
   return (
     flashcards
       .flatMap((flashcard) =>
-        SKILLS.map((skill) => {
+        SKILLS.filter(({ name }) => !only || name === only).map((skill) => {
           const directions = skill.directions.flatMap(
             (name) =>
               flashcard.directions.find(
@@ -99,13 +102,20 @@ export function buildSession(
   now: Date,
   dueInDays = 0,
   limit = Infinity,
+  /** Asks nothing but this skill. */
+  only?: Skill,
 ): { items: ReviewItem[]; waiting: number } {
-  const due = findDuePrompts(flashcards, now, dueInDays)
+  const due = findDuePrompts(flashcards, now, dueInDays, only)
   const byPriority = due.toSorted((a, b) => Number(a.isNew) - Number(b.isNew))
   const chosen = new Set<DuePrompt>()
+  const introduced = new Set<number>()
   let room = limit
   for (const prompt of byPriority) {
-    room -= prompt.item.isNewWord ? PROMPTS_PER_NEW_WORD : 1
+    const { flashcard, isNewWord } = prompt.item
+    // without Read, the first session of a new word has both Speak and Listen
+    const isFirst = isNewWord && !introduced.has(flashcard.id)
+    room -= isFirst ? PROMPTS_PER_NEW_WORD : 1
+    introduced.add(flashcard.id)
     if (room < 0) break
     chosen.add(prompt)
   }
@@ -131,9 +141,18 @@ export function buildRatings(
   directions: Direction[],
   selected: SelectedRatings,
 ): FlashcardDirectionsDto.Input.Review[] | null {
-  const ratings = directions.flatMap(({ direction, reps }) => {
+  const ratings = directions.flatMap(({ direction, reps, lastReview }) => {
     const rating = selected[direction]
-    return rating ? [{ direction, rating, reps }] : []
+    return rating ? [{ direction, rating, reps, lastReview }] : []
   })
   return ratings.length === directions.length ? ratings : null
 }
+
+/** What to send to take these ratings back, from the card as it was saved with them. */
+export const buildUndo = (
+  ratings: FlashcardDirectionsDto.Input.Review[],
+  { directions }: FlashcardDto.Output.Get,
+): FlashcardDirectionsDto.Input.Undo[] =>
+  directions
+    .filter((d) => ratings.some(({ direction }) => direction === d.direction))
+    .map(({ direction, reps, lastReview }) => ({ direction, reps, lastReview }))

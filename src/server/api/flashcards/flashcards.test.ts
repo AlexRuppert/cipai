@@ -378,9 +378,9 @@ describe('reviews', () => {
         expect((await undo(owner, reps + 1, ...READ)).status).toBe(200)
         const after = await load()
         expect(history(card)).toHaveLength(reps * 2)
-        // a word without any rating left is due at once
-        if (reps > 0) expect(after.directions).toEqual(before.directions)
-        else expect(direction(after, READ[0]).state).toBe('new')
+        for (const name of READ) {
+          expect(direction(after, name)).toEqual(direction(before, name))
+        }
         await review(reps, rating)
         advanceSchedules(owner.id, 3.3)
       }
@@ -393,6 +393,61 @@ describe('reviews', () => {
       expect((await review(0, 'good')).status).toBe(200)
       const listen = direction(await load(), 'pinyin_to_meaning')
       expect(dueInMinutes(listen)).toBeCloseTo(24 * 60, 0)
+    })
+
+    test('restore forgotten counts and learning steps at every retention', async () => {
+      await owner.request('PATCH', '/settings', { retention: 'thorough' })
+      // the first Good does not end learning here, so Again forgets nothing
+      await review(0, 'good')
+      await review(1, 'again')
+      const before = await load()
+      expect(direction(before, READ[0])).toMatchObject({
+        lapses: 0,
+        state: 'learning',
+      })
+      await owner.request('PATCH', '/settings', { retention: 'normal' })
+      await review(2, 'good')
+      expect((await undo(owner, 3, ...READ)).status).toBe(200)
+      expect((await load()).directions).toEqual(before.directions)
+    })
+
+    test('never take back an answer given on another device', async () => {
+      const seen = async () => {
+        const { reps, lastReview } = direction(await load(), READ[0])
+        return { direction: READ[0], reps, lastReview }
+      }
+      await review(0, 'good')
+      const answer = await seen()
+      await owner.request('POST', `/flashcards/${card.id}/reset`)
+      await Bun.sleep(2) // the answers must not have the same time
+      await review(0, 'again')
+      const after = await load()
+
+      const answers = [answer]
+      const { status } = await owner.request('POST', `${path}/undo`, {
+        answers,
+      })
+      expect(status).toBe(409)
+      const ratings = [{ ...answer, rating: 'good' }]
+      expect((await owner.request('POST', path, { ratings })).status).toBe(409)
+      expect(await load()).toEqual(after)
+
+      const current = [await seen()]
+      expect(
+        (await owner.request('POST', `${path}/undo`, { answers: current }))
+          .status,
+      ).toBe(200)
+    })
+
+    test('are refused for answers saved before copies were kept', async () => {
+      await review(0, 'good')
+      rawDb.run(
+        'UPDATE flashcard_review_logs SET schedule_before = NULL WHERE flashcard_direction_id = ?',
+        [direction(card, READ[1]).id],
+      )
+      const before = await load()
+      expect((await undo(owner, 1, ...READ)).status).toBe(409)
+      expect(await load()).toEqual(before)
     })
 
     test('change nothing if repeated, outdated, incomplete or from others', async () => {
@@ -412,6 +467,12 @@ describe('reviews', () => {
       expect((await undo(owner, 1, READ[0])).status).toBe(200)
       expect((await undo(owner, 1, READ[0])).status).toBe(409)
     })
+  })
+
+  test('are refused for skills that are still locked', async () => {
+    const ratings = [rate('pinyin_to_meaning', 'good')]
+    expect((await owner.request('POST', path, { ratings })).status).toBe(409)
+    expect(history(card)).toEqual([])
   })
 
   test('are forgotten when the word is reset, by its owner only', async () => {

@@ -1,11 +1,22 @@
 <script lang="ts">
   import LoadingBar from '@/components/LoadingBar.svelte'
-  import NewWordControl from '@/components/NewWordControl.svelte'
   import ReviewCard from '@/components/ReviewCard.svelte'
   import ReviewControl from '@/components/ReviewControl.svelte'
+  import ReviewTagsDialog from '@/components/ReviewTagsDialog.svelte'
   import SessionSummary from '@/components/SessionSummary.svelte'
+  import Suggestions from '@/components/Suggestions.svelte'
+  import StepButtons from '@/components/StepButtons.svelte'
+  import SessionProgress from '@/components/SessionProgress.svelte'
   import { FlashcardsApi } from '@/lib/api/flashcards'
-  import { buildSession, promptsPerSession } from '@/lib/flashcard/review'
+  import { StatisticsApi } from '@/lib/api/statistics'
+  import {
+    CONTINUE_DAYS,
+    nextSteps,
+    type NextStep,
+  } from '@/lib/flashcard/next-steps'
+  import { isOutdated } from '@/lib/flashcard/outdated'
+  import { afterPractice, countPracticeSteps } from '@/lib/flashcard/practice'
+  import { buildUndo } from '@/lib/flashcard/review'
   import {
     afterFailedSave,
     afterLook,
@@ -16,21 +27,35 @@
     type Session,
     type SessionStep,
   } from '@/lib/flashcard/session'
+  import {
+    loadDue,
+    loadPractice,
+    type LoadedSession,
+  } from '@/lib/flashcard/load-session'
+  import {
+    parsePlan,
+    planPath,
+    type SessionPlan,
+  } from '@/lib/flashcard/session-plan'
+  import { userSettings } from '@/stores/user-settings'
+  import { createLatest } from '@/lib/search/search-state'
+  import { takeFocus } from '@/lib/focus'
   import { shortcutKey } from '@/lib/shortcuts'
   import type { CustomElement } from '@/lib/svelte.svelte'
   import { goRoute } from '@/routes'
-  import { loadUserSettings, userSettings } from '@/stores/user-settings'
-  import { Undo2, X } from '@lucide/svelte'
+  import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
+  import type { ProgressDto } from '@/server/api/statistics/statistics.schema'
+  import { Tags, Undo2, X } from '@lucide/svelte'
   import { Progress } from '@skeletonlabs/skeleton-svelte'
+  import { replace, router } from 'svelte-spa-router'
 
   interface Props extends CustomElement {}
   let { class: className, ...rest }: Props = $props()
 
   type Ratings = Parameters<typeof FlashcardsApi.review>[1]
 
-  /** How far ahead the user may continue once everything due is done. */
-  const CONTINUE_DAYS = 2
-
+  /** Which words to ask, and whether it counts. */
+  let plan = $state.raw<SessionPlan>(parsePlan(router.querystring))
   /** Tied to a step, because a failed save can put another one in its place. */
   let revealedStepId = $state<number | null>(null)
   let isLoading = $state<boolean>(false)
@@ -39,93 +64,211 @@
   let retry = $state.raw<(() => void) | null>(null)
   let session = $state.raw<Session>(createSession([]))
   let loadedDays = $state<number>(0)
-  let waiting = $state<number>(0)
+  let loadedAt = new Date()
+  let left = $state.raw<Omit<LoadedSession, 'session'>>({
+    waiting: 0,
+    dueOverall: 0,
+    toPractice: 0,
+  })
+  /** Words of earlier rounds of this practice, for the next round to skip. */
+  let practicedCount = 0
+  /** Loaded only once the end screen is complete, which never waits for it. */
+  let progress = $state.raw<ProgressDto.Output['progress']>(null)
+  /** Everything due, as last loaded, to choose tags from. */
+  let dueCards = $state.raw<FlashcardDto.Output.Get[]>([])
+  let isChoosingTags = $state<boolean>(false)
   /** The session before the last step, to return to. */
   let previous = $state.raw<{
     session: Session
-    /** What to take back on the server; empty after a first look. */
+    /** What to take back on the server; empty after a first look and until it is saved. */
     answers: Parameters<typeof FlashcardsApi.undoReview>[1]
   } | null>(null)
   /** Answers are saved one after the other while the user goes on. */
   let saving: Promise<void> = Promise.resolve()
+  /** The user can change the plan while a session is loading. */
+  const latest = createLatest()
+  let isGone = false
+  $effect(() => () => {
+    isGone = true
+    latest.start()
+  })
 
   const currentStep = $derived(session.steps.at(0))
   const isRevealed = $derived(revealedStepId === currentStep?.id)
   const doneCount = $derived(session.done.length)
-  const total = $derived(doneCount + countSteps(session.steps))
+  const total = $derived(
+    doneCount +
+      (plan.isPractice ? countPracticeSteps : countSteps)(session.steps),
+  )
   const canUndo = $derived(!!previous && !isLoading && !isUndoing)
+  const end = $derived(
+    nextSteps({
+      ...left,
+      hasFailed: !!retry,
+      isPractice: !!plan.isPractice,
+      isLimited: !!plan.only,
+      isEmpty: doneCount === 0,
+      days: loadedDays,
+    }),
+  )
+
+  /** Nothing is left, so there is room for new words. */
+  const isAllDone = $derived(
+    !isLoading &&
+      !retry &&
+      !plan.isPractice &&
+      !left.hasNoWords &&
+      left.waiting === 0 &&
+      left.dueOverall === 0,
+  )
+
+  const isEncouraging = $derived(
+    userSettings.value.encouragement && !plan.isPractice,
+  )
+  const isPracticeLook = $derived(
+    !!plan.isPractice && currentStep?.kind === 'look',
+  )
+  /** For steps that are not rated. */
+  const buttons = $derived.by(() => {
+    if (!currentStep || (!plan.isPractice && currentStep.kind !== 'look'))
+      return null
+    const askLater = {
+      main: 'Ask me later',
+      onMain: () => showNext(afterLook(session, false)),
+    }
+    if (isPracticeLook) return askLater
+    const { id } = currentStep
+    const reveal = () => (revealedStepId = id)
+    if (plan.isPractice) {
+      return isRevealed
+        ? {
+            main: 'I knew it',
+            onMain: () => showNext(afterPractice(session, true)),
+            second: 'Not yet',
+            onSecond: () => showNext(afterPractice(session, false)),
+          }
+        : { main: 'Show answer', onMain: reveal }
+    }
+    return isRevealed
+      ? askLater
+      : {
+          main: 'Show me',
+          onMain: reveal,
+          second: 'I know this',
+          onSecond: () => showNext(afterLook(session, true)),
+        }
+  })
 
   /** Prompts due within the given days that do not fit in a session wait for the next. */
-  async function startSession(days: number) {
+  async function startSession(days = 0) {
+    const isCurrent = latest.start()
+    isLoading = true
+    retry = null
     previous = null
     session = createSession([])
-    const limit = () => promptsPerSession(userSettings.value.sessionMinutes)
-    const next = await load(days, limit, () => startSession(days))
-    if (next) session = createSession(next.items)
+    await saving // what was just answered is no longer due
+    await FlashcardsApi.sendUnsent()
+    const next = plan.isPractice
+      ? await loadPractice(plan, practicedCount)
+      : await loadDue(plan, days)
+    if (!isCurrent()) return
+    isLoading = false
+    loadedAt = new Date()
+    if (!next) {
+      retry = () => startSession(days)
+      return
+    }
+    session = next.session
+    left = next
+    dueCards = next.dueCards ?? dueCards
+    loadedDays = days
+    if (plan.isPractice) practicedCount += next.session.steps.length
   }
 
   /** Counts what is still due, without starting another session. */
   async function finishSession() {
-    isLoading = true
-    await saving
-    // a card that could not be saved has come back
-    if (currentStep) isLoading = false
-    else await load(0, () => 0, finishSession)
-  }
-
-  async function load(
-    days: number,
-    getLimit: () => number,
-    onRetry: () => void,
-  ) {
+    if (plan.isPractice) return
+    const isCurrent = latest.start()
     isLoading = true
     retry = null
-    const [flashcards] = await Promise.all([
-      FlashcardsApi.getScheduledFlashcards(days),
-      loadUserSettings(),
-    ])
+    progress = null
+    await saving
+    if (!isCurrent()) return
+    // a card that could not be saved has come back
+    const next = currentStep ? null : await loadDue(plan, 0, true)
+    if (!isCurrent()) return
     isLoading = false
-    if (!flashcards) {
-      retry = onRetry
-      return null
+    if (currentStep) return
+    if (!next) {
+      retry = finishSession
+      return
     }
-    const { items, now } = flashcards
-    const next = buildSession(items, now, days, getLimit())
-    waiting = next.waiting
-    loadedDays = days
-    return next
+    left = next
+    dueCards = next.dueCards ?? dueCards
+    loadedDays = 0
+    if (!isEncouraging) return
+    const loaded = await StatisticsApi.getProgress()
+    if (isCurrent()) progress = loaded
   }
 
-  startSession(0)
+  function changePlan(next: SessionPlan) {
+    plan = next
+    practicedCount = 0
+    isChoosingTags = false
+    replace(planPath(next))
+    startSession()
+  }
 
-  function showNext(
-    next: Session,
-    answers: NonNullable<typeof previous>['answers'] = [],
-  ) {
-    previous = { session, answers }
+  async function chooseTags() {
+    isChoosingTags = true
+    await saving
+    const due = await FlashcardsApi.getScheduledFlashcards(0, {
+      intervals: false,
+    })
+    if (due) dueCards = due.items
+  }
+
+  const NEXT_STEPS: Record<NextStep['kind'], () => void> = {
+    retry: () => retry?.(),
+    session: () => startSession(),
+    ahead: () => startSession(CONTINUE_DAYS),
+    all: () => changePlan({}),
+    practice: () =>
+      plan.isPractice ? startSession() : changePlan({ isPractice: true }),
+    library: () => goRoute('/library'),
+    search: () => goRoute('/search'),
+  }
+
+  startSession()
+
+  function showNext(next: Session) {
+    previous = { session, answers: [] }
     session = next
     revealedStepId = null
   }
 
-  function handleSubmitRating(ratings: Ratings) {
-    const step = currentStep
-    if (!step || isUndoing) return
-    const selected = Object.fromEntries(
-      ratings.map(({ direction, rating }) => [direction, rating]),
-    )
-    showNext(
-      afterRating(session, selected),
-      ratings.map(({ direction, reps }) => ({ direction, reps: reps + 1 })),
-    )
-    saving = saving.then(() => save(step, ratings))
-    if (!currentStep) finishSession()
-  }
+  /** For one step, because another one can be shown already when the user leaves it. */
+  const submitFor =
+    (step: SessionStep) => (ratings: Ratings, isLeaving?: boolean) => {
+      if (isLeaving) {
+        FlashcardsApi.review(step.item.flashcard.id, ratings)
+        return
+      }
+      if (isUndoing) return
+      const selected = Object.fromEntries(
+        ratings.map(({ direction, rating }) => [direction, rating]),
+      )
+      showNext(afterRating(session, selected))
+      saving = saving.then(() => save(step, ratings))
+      if (!currentStep) finishSession()
+    }
 
   async function save(step: SessionStep, ratings: Ratings) {
     const { status, flashcard } = await FlashcardsApi.review(
       step.item.flashcard.id,
       ratings,
-    ).catch(() => ({ status: 'failed' as const, flashcard: null }))
+    )
+    if (isGone) return
     const update = (old: Session) =>
       status === 'failed'
         ? afterFailedSave(old, step)
@@ -139,7 +282,15 @@
     const isLastAnswer = previous.session.steps[0].id === step.id
     // Saved earlier, on another device or not at all: nothing certain to return to.
     if (isLastAnswer && status !== 'saved') previous = null
-    else previous = { ...previous, session: update(previous.session) }
+    else {
+      previous = {
+        session: update(previous.session),
+        answers:
+          isLastAnswer && flashcard
+            ? buildUndo(ratings, flashcard)
+            : previous.answers,
+      }
+    }
   }
 
   async function handleUndo() {
@@ -162,12 +313,26 @@
     previous = null
   }
 
+  /** The app can stay open for days; what it shows then is no longer true. */
+  function handleReturn() {
+    if (document.visibilityState !== 'visible' || isLoading) return
+    if (retry) retry()
+    else if (
+      !plan.isPractice &&
+      !isChoosingTags &&
+      (!currentStep || doneCount === 0) &&
+      isOutdated(loadedAt)
+    )
+      startSession()
+  }
+
   function handleKey(event: KeyboardEvent) {
     if (shortcutKey(event)?.toLowerCase() === 'z') handleUndo()
   }
 </script>
 
-<svelte:window onkeydown={handleKey} />
+<svelte:window onkeydown={handleKey} ononline={handleReturn} />
+<svelte:document onvisibilitychange={handleReturn} />
 
 <div
   class={[
@@ -180,13 +345,17 @@
     <div class="flex items-center gap-2 p-2">
       <button
         type="button"
-        class="btn-icon size-10 shrink-0 hover:preset-tonal rounded-full"
+        class="btn-icon size-11 shrink-0 hover:preset-tonal rounded-full"
         aria-label="Leave the session"
         onclick={() => goRoute('/library')}
       >
         <X class="size-5" />
       </button>
-      <Progress value={total > 0 ? (doneCount / total) * 100 : 0} max={100}>
+      <Progress
+        value={total > 0 ? (doneCount / total) * 100 : 0}
+        max={100}
+        aria-hidden="true"
+      >
         <Progress.Track class="bg-secondary-50-950">
           <Progress.Range class="bg-secondary-500" />
         </Progress.Track>
@@ -194,9 +363,21 @@
       <p class="text-sm opacity-70 whitespace-nowrap tabular-nums">
         {doneCount}/{total}
       </p>
+      <!-- a choice for the start; later it would only be in the way -->
+      {#if doneCount === 0 && !plan.isPractice && !plan.only && dueCards.some(({ tags }) => tags.length)}
+        <button
+          type="button"
+          class="btn-icon size-11 shrink-0 hover:preset-tonal rounded-full"
+          aria-label="Review only some tags"
+          title="Review only some tags"
+          onclick={chooseTags}
+        >
+          <Tags class="size-5" />
+        </button>
+      {/if}
       <button
         type="button"
-        class="btn-icon size-10 shrink-0 hover:preset-tonal rounded-full"
+        class="btn-icon size-11 shrink-0 hover:preset-tonal rounded-full"
         aria-label="Undo last answer"
         title="Undo last answer"
         disabled={!canUndo}
@@ -207,15 +388,50 @@
     </div>
   {/if}
 
+  {#if left.isBack && isEncouraging && currentStep && doneCount === 0}
+    <p class="animate-rise-in px-4 pb-1 text-center text-sm">
+      Welcome back! One session is enough for today.
+    </p>
+  {/if}
+
+  {#if plan.isPractice}
+    <p class="px-4 text-center text-sm opacity-70">
+      Practice only: your schedule stays the same
+    </p>
+  {:else if plan.only}
+    <div class="flex items-center justify-center gap-1 px-4 text-sm">
+      <p class="min-w-0 truncate opacity-70">
+        Only: {plan.names?.join(', ') || 'chosen words'}
+      </p>
+      <button
+        type="button"
+        class="h-11 shrink-0 px-2 text-primary-400"
+        onclick={() => changePlan({})}
+      >
+        All words
+      </button>
+    </div>
+  {/if}
+
   {#if currentStep && !isLoading}
     <!-- on large screens the buttons stay near the card -->
     <div class="flex min-h-0 grow flex-col sm:max-h-160">
       {#key currentStep.id}
-        <div class="flex min-h-0 grow flex-col overflow-y-auto p-2">
+        <div
+          class="flex min-h-0 grow flex-col overflow-y-auto p-2 outline-none"
+          role="group"
+          aria-label={`Card ${doneCount + 1} of ${total}`}
+          tabindex="-1"
+          {@attach takeFocus}
+        >
           <ReviewCard
             item={currentStep.item}
-            isIntroduction={currentStep.kind === 'look'}
-            {isRevealed}
+            label={currentStep.kind === 'recall'
+              ? undefined
+              : plan.isPractice
+                ? 'Look again'
+                : 'New word'}
+            isRevealed={isRevealed || isPracticeLook}
             onReveal={() => (revealedStepId = currentStep.id)}
           />
         </div>
@@ -223,77 +439,87 @@
         <div
           class="mx-auto flex min-h-54 w-full max-w-sm shrink-0 flex-col items-center justify-end gap-3 px-2 pt-2 pb-[calc(--spacing(5)+env(safe-area-inset-bottom))]"
         >
-          {#if currentStep.kind === 'look'}
-            <NewWordControl
-              {isRevealed}
-              isDisabled={isUndoing}
-              onReveal={() => (revealedStepId = currentStep.id)}
-              onDone={(isKnown) => showNext(afterLook(session, isKnown))}
-            />
+          {#if buttons}
+            <StepButtons {...buttons} isDisabled={isUndoing} />
           {:else}
             <ReviewControl
               directions={currentStep.item.directions}
               {isRevealed}
               isDisabled={isUndoing || currentStep.waitsFor !== undefined}
               onReveal={() => (revealedStepId = currentStep.id)}
-              onSubmitRating={handleSubmitRating}
+              onSubmitRating={submitFor(currentStep)}
             />
           {/if}
         </div>
       {/key}
     </div>
   {:else}
-    <div class="relative flex min-h-0 grow flex-col overflow-y-auto p-4">
+    <div
+      class="relative flex min-h-0 grow flex-col overflow-y-auto p-4 outline-none"
+      role="group"
+      aria-label="End of the session"
+      tabindex="-1"
+      {@attach (element) => {
+        if (doneCount > 0) takeFocus(element)
+      }}
+    >
       {#if isLoading}
         <LoadingBar />
       {/if}
-      <div class="m-auto flex w-full flex-col items-center gap-4">
+      <!-- the same space above and below, so that what comes later moves no button -->
+      <div class="flex-1"></div>
+      <div class="flex w-full flex-col items-center gap-4">
         {#if doneCount > 0}
-          <SessionSummary {session} />
+          <SessionSummary
+            {session}
+            isPractice={plan.isPractice}
+            {isEncouraging}
+          />
         {/if}
         {#if !isLoading}
-          {@render nextSteps()}
+          <p class="text-center text-sm opacity-70" role="status">
+            {end.text}
+          </p>
+          {#each end.steps as { kind, label } (kind)}
+            <button
+              type="button"
+              class={[
+                'btn h-11 rounded-full px-6',
+                kind === end.main
+                  ? 'preset-filled-primary-500'
+                  : 'preset-tonal',
+              ]}
+              onclick={NEXT_STEPS[kind]}
+            >
+              {label}
+            </button>
+          {/each}
+        {/if}
+      </div>
+      <div class="flex-1">
+        <div aria-live="polite">
+          {#if progress && doneCount > 0 && !isLoading}
+            <SessionProgress {progress} {session} />
+          {/if}
+        </div>
+        {#if isAllDone}
+          <div class="pt-6">
+            <Suggestions count={1} onLearn={() => startSession()} />
+          </div>
         {/if}
       </div>
     </div>
   {/if}
 </div>
 
-{#snippet action(label: string, isMain: boolean, onclick: () => void)}
-  <button
-    type="button"
-    class={[
-      'btn h-11 rounded-full px-6',
-      isMain ? 'preset-filled-primary-500' : 'preset-tonal',
-    ]}
-    {onclick}
-  >
-    {label}
-  </button>
-{/snippet}
-
-{#snippet nextSteps()}
-  <p class="text-center text-sm opacity-70">
-    {#if retry}
-      What is due could not be loaded.
-    {:else if waiting > 0}
-      Still due: {waiting}
-    {:else if loadedDays === 0}
-      Nothing is due now.
-    {:else}
-      Nothing is due in the next {loadedDays} days.
-    {/if}
-  </p>
-  {#if retry}
-    {@render action('Try again', true, retry)}
-  {:else if waiting > 0}
-    {@render action('Start another session', true, () => startSession(0))}
-  {:else if loadedDays === 0}
-    {@render action(`Continue with the next ${CONTINUE_DAYS} days`, false, () =>
-      startSession(CONTINUE_DAYS),
-    )}
-  {/if}
-  {@render action('Back to Library', !retry && waiting === 0, () =>
-    goRoute('/library'),
-  )}
-{/snippet}
+{#if isChoosingTags}
+  <ReviewTagsDialog
+    cards={dueCards}
+    onChoose={(tags) =>
+      changePlan({
+        only: { tagIds: tags.map(({ id }) => id) },
+        names: tags.map(({ name }) => name),
+      })}
+    onClose={() => (isChoosingTags = false)}
+  />
+{/if}

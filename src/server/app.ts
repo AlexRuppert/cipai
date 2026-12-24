@@ -6,8 +6,12 @@ import { dictionaryController } from '@/server/api/dictionary/dictionary.control
 import { flashcardsController } from '@/server/api/flashcards/flashcards.controller'
 import { errorHandling } from '@/server/api/errors'
 import { debugController } from '@/server/api/debug/debug.controller'
+import { readerController } from '@/server/api/reader/reader.controller'
 import { settingsController } from '@/server/api/settings/settings.controller'
+import { statisticsController } from '@/server/api/statistics/statistics.controller'
+import { suggestionsController } from '@/server/api/suggestions/suggestions.controller'
 import { tagsController } from '@/server/api/tags/tags.controller'
+import { tonesController } from '@/server/api/tones/tones.controller'
 import { staticPlugin } from '@elysia/static'
 import { Elysia } from 'elysia'
 import { elysiaHelmet, permission } from 'elysiajs-helmet'
@@ -17,7 +21,12 @@ import { elysiaHelmet, permission } from 'elysiajs-helmet'
  * can call `createApp().handle(request)`. Startup work belongs in src/server.ts.
  */
 export function createApp(options: { staticAssets?: string } = {}) {
-  const root = new Elysia().use(errorHandling)
+  const root = new Elysia({
+    // the default is 128 MB, which would be read even without a session
+    serve: { maxRequestBodySize: 1024 * 1024 },
+  })
+    .use(errorHandling)
+    .use(compression)
   if (options.staticAssets) {
     // Names in /assets contain a hash of the content; other files keep their name
     // between deployments, so browsers must check them each time.
@@ -42,11 +51,14 @@ export function createApp(options: { staticAssets?: string } = {}) {
   }
 
   const api = new Elysia({ prefix: '/api' })
-    .use(compression)
     .use(authMacro)
     .use(dictionaryController)
     .use(flashcardsController)
     .use(tagsController)
+    .use(tonesController)
+    .use(readerController)
+    .use(suggestionsController)
+    .use(statisticsController)
     .use(settingsController)
     .use(debugController)
 

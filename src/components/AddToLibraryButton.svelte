@@ -4,10 +4,10 @@
   import type { TagDto } from '@/server/api/tags/tags.schema'
   import { toaster } from '@/components/Toaster.svelte'
   import { FlashcardsApi } from '@/lib/api/flashcards'
-  import { TagsApi } from '@/lib/api/tags'
   import { Check, Plus } from '@lucide/svelte'
-  import { Popover, Portal } from '@skeletonlabs/skeleton-svelte'
-  import TagsPicker, { type TagCreateInput } from './TagsPicker.svelte'
+  import { Popover } from '@skeletonlabs/skeleton-svelte'
+  import LazyPopup from './LazyPopup.svelte'
+  import NewWordTags from './NewWordTags.svelte'
 
   type Tag = Pick<TagDto.Output.Get, 'id' | 'name' | 'color' | 'emoji'>
 
@@ -75,67 +75,35 @@
     <Check class={['size-[1em]', isJustAdded && 'animate-pop-in']} />
   </span>
 {:else}
-  <Popover
-    open={isOpen}
+  <LazyPopup
+    kind="popover"
+    bind:open={isOpen}
     initialFocusEl={() => addButton ?? null}
-    onOpenChange={({ open }) => {
-      isOpen = open
+    onOpenChange={(open) => {
       if (!open) resetStagedTags()
     }}
+    class={['btn-icon-xl min-h-11 min-w-11', className]}
+    aria-label="Add to Library"
+    title="Add to Library"
+    {...rest}
   >
-    <Popover.Trigger
-      class={['btn-icon-xl', className]}
-      aria-label="Add to Library"
-      title="Add to Library"
-      {...rest}
-    >
+    {#snippet trigger()}
       <Plus class="size-[1em]" />
-    </Popover.Trigger>
-    <Popover.Context>
-      {#snippet children(api)}
-        {#if api().open}
-          <Portal>
-            <Popover.Positioner>
-              <Popover.Content
-                class="z-50 w-[min(20rem,calc(100vw-2rem))] rounded-md border border-surface-300-700 bg-surface-50-950 p-3 shadow-lg grid gap-3"
-              >
-                <TagsPicker
-                  inline
-                  editable
-                  tags={stagedTags}
-                  onAssignTags={(tags) => {
-                    stagedTags = [...stagedTags, ...tags]
-                  }}
-                  onRemoveTags={(tags) => {
-                    stagedTags = stagedTags.filter(
-                      (tag) => !tags.some((removed) => removed.id === tag.id),
-                    )
-                  }}
-                  onCreateTags={async (inputs: TagCreateInput[]) => {
-                    const created = await Promise.all(
-                      inputs.map((input) => TagsApi.create(input)),
-                    )
-                    const added = created.filter(
-                      (tag): tag is Tag => tag !== null,
-                    )
-                    stagedTags = [...stagedTags, ...added]
-                    return added
-                  }}
-                />
-                <button
-                  bind:this={addButton}
-                  type="button"
-                  class="btn preset-filled-primary h-11"
-                  disabled={isAdding}
-                  onclick={() => void handleAdd()}
-                >
-                  Add to Library
-                </button>
-              </Popover.Content>
-            </Popover.Positioner>
-          </Portal>
-        {/if}
-      {/snippet}
-    </Popover.Context>
-  </Popover>
+    {/snippet}
+
+    <Popover.Content
+      class="z-50 w-[min(20rem,calc(100vw-2rem))] rounded-md border border-surface-300-700 bg-surface-50-950 p-3 shadow-lg grid gap-3"
+    >
+      <NewWordTags tags={stagedTags} onChange={(tags) => (stagedTags = tags)} />
+      <button
+        bind:this={addButton}
+        type="button"
+        class="btn preset-filled-primary h-11"
+        disabled={isAdding}
+        onclick={() => void handleAdd()}
+      >
+        Add to Library
+      </button>
+    </Popover.Content>
+  </LazyPopup>
 {/if}

@@ -37,15 +37,11 @@ const ai = (charText: string, pinyinText: string, definition: string) => ({
   source: 'LLM',
 })
 
+/** Directly, because entries added through the API are never original ones. */
 async function addPhrase(phrase: PhraseDto.Input.Post) {
-  const { status, body } = await alice.request<{ id: number; key: string }[]>(
-    'POST',
-    '/dictionary/phrases',
-    { phrases: [phrase] },
-  )
-  expect(status).toBe(200)
+  const added = await PhrasesService.addPhrases([phrase])
   const key = PhrasesService.getKey(phrase.charText, phrase.pinyinText)
-  return body.find((item) => item.key === key)!
+  return added.find((item) => item.key === key)!
 }
 
 async function addCard(user: TestUser, phraseId: number) {
@@ -85,11 +81,12 @@ describe('deleting a phrase', () => {
 
     expect(await found('cardword')).toEqual([])
     expect(await found('乙乙')).toEqual([])
-    const library = await alice.request<{ items: Flashcard[]; total: number }>(
-      'GET',
-      '/flashcards?phraseQuery=cardword',
-    )
-    expect(library.body).toEqual({ items: [card], total: 1 })
+    const library = await alice.request<{
+      items: Flashcard[]
+      total: number
+      due: number
+    }>('GET', '/flashcards?phraseQuery=cardword')
+    expect(library.body).toEqual({ items: [card], total: 1, due: 1 })
   })
 
   test('is refused for original entries', async () => {
@@ -232,12 +229,30 @@ describe('seeding with update', () => {
   })
 })
 
+test('seeding with update refreshes the rank of original entries, also corrected ones', async () => {
+  const corrected = await addPhrase(phraseInput('戌戌', 'xu1 xu1', 'old'))
+  const aiEntry = await addPhrase(ai('亥亥', 'hai4 hai4', 'old'))
+  PhraseMaintenance.correctPhrase(corrected.key, { definitions: ['mine'] })
+  await PhrasesService.addPhrases(
+    [
+      { ...phraseInput('戌戌', 'xu1 xu1', 'new'), rank: 7 },
+      { ...phraseInput('亥亥', 'hai4 hai4', 'new'), rank: 8 },
+    ],
+    true,
+  )
+  const found = await PhrasesService.getPhrases([corrected.key, aiEntry.key])
+  expect(
+    Object.fromEntries(found.map((p) => [p.charText, [p.rank, p.definitions]])),
+  ).toEqual({ 戌戌: [7, ['mine']], 亥亥: [999999, ['old']] })
+})
+
 test('clients cannot set or see the maintenance flags', async () => {
-  await addPhrase({
+  const phrase = {
     ...ai('未未', 'wei4 wei4', 'flagword'),
     isRetired: true,
     isCorrected: true,
-  } as PhraseDto.Input.Post)
+  }
+  await alice.request('POST', '/dictionary/phrases', { phrases: [phrase] })
   const { body } = await alice.request<Phrase[]>(
     'GET',
     '/dictionary/search?q=flagword',
@@ -250,4 +265,113 @@ test('clients cannot set or see the maintenance flags', async () => {
       .query("SELECT is_corrected AS c FROM phrases WHERE char_text = '未未'")
       .get(),
   ).toEqual({ c: 0 })
+})
+
+describe('correcting an AI entry in the app', () => {
+  const correct = (
+    user: TestUser,
+    key: string,
+    from: object,
+    changes: object,
+  ) =>
+    user.request<Phrase>('PUT', '/dictionary/phrases/correction', {
+      key,
+      from: { definitions: ['old'], example: null, measureWord: null, ...from },
+      changes,
+    })
+  const load = async (key: string) =>
+    (await PhrasesService.getPhrases([key]))[0]
+
+  test('is possible for every user and seen by all, without touching Hanzi and pinyin', async () => {
+    const { id, key } = await addPhrase(ai('改一', 'gai3 yi1', 'old'))
+    await addCard(alice, id)
+    const example = {
+      charText: '改一下。',
+      pinyinText: 'gǎi yí xià',
+      translation: 'Change it.',
+    }
+    const { status, body } = await correct(
+      bob,
+      key,
+      {},
+      {
+        definitions: ['correctedword'],
+        example,
+        measureWord: '次',
+        charText: '别的',
+        source: 'CC-CEDICT',
+      },
+    )
+    expect(status).toBe(200)
+    expect(body).toMatchObject({
+      id,
+      charText: '改一',
+      source: 'LLM',
+      definitions: ['correctedword'],
+      example: { ...example, pinyinText: 'gai3yi2xia4' },
+      measureWord: '次',
+    })
+    const library = await alice.request<{ items: Flashcard[] }>(
+      'GET',
+      '/flashcards?phraseQuery=correctedword',
+    )
+    expect(library.body.items[0].phrase.definitions).toEqual(['correctedword'])
+    expect(await found('correctedword')).toEqual(['改一'])
+  })
+
+  test('is refused for original, custom and missing entries', async () => {
+    const original = await addPhrase(phraseInput('改二', 'gai3 er4', 'old'))
+    const custom = await addPhrase({
+      ...phraseInput('改三', 'gai3 san1', 'old'),
+      source: 'custom',
+    })
+    for (const { key } of [original, custom]) {
+      const { status } = await correct(bob, key, {}, { definitions: ['x'] })
+      expect(status).toBe(403)
+      expect((await load(key)).definitions).toEqual(['old'])
+    }
+    const missing = await correct(bob, 'none', {}, { definitions: ['x'] })
+    expect(missing.status).toBe(404)
+  })
+
+  test('of the same field by two people is a conflict, of others is not', async () => {
+    const { key } = await addPhrase(ai('改四', 'gai3 si4', 'old'))
+    expect((await correct(alice, key, {}, { definitions: ['a'] })).status).toBe(
+      200,
+    )
+    expect((await correct(bob, key, {}, { measureWord: '个' })).status).toBe(
+      200,
+    )
+    const late = await correct(bob, key, {}, { definitions: ['b'] })
+    expect(late.status).toBe(409)
+    expect(late.body).toMatchObject({ definitions: ['a'], measureWord: '个' })
+    expect((await load(key)).definitions).toEqual(['a'])
+
+    // sent again after a lost response
+    expect((await correct(alice, key, {}, { definitions: ['a'] })).status).toBe(
+      200,
+    )
+    const seen = await correct(
+      bob,
+      key,
+      { definitions: ['a'] },
+      { definitions: ['b'] },
+    )
+    expect(seen.body.definitions).toEqual(['b'])
+  })
+
+  test('refuses contents that are empty, incomplete or too long', async () => {
+    const { key } = await addPhrase(ai('改五', 'gai3 wu3', 'old'))
+    for (const changes of [
+      { definitions: [] },
+      { definitions: [' '] },
+      { definitions: ['x'.repeat(10_000)] },
+      { definitions: null },
+      { measureWord: 'x'.repeat(1000) },
+      { example: { charText: '好', pinyinText: '', translation: 'good' } },
+    ]) {
+      expect((await correct(bob, key, {}, changes)).status).toBe(422)
+    }
+    expect((await load(key)).definitions).toEqual(['old'])
+  })
 })

@@ -57,22 +57,24 @@ configure the browser.
 | `bun run verify` | Run types, lint, formatting, tests and the check that the schema has no missing migration in parallel; prints details only for failures. |
 | `bun run ui` | Try a screen in a real browser with test data; see [browser tests](#browser-tests). |
 | `bun run smoke` | Try the built server, UI and CLI as the Docker image runs them, on an empty temporary database. Build first. |
-| `bun run search:snapshot save`, then `compare` | Show whether a change alters dictionary results or their speed. Reads a copy of the local database. |
-| `bun run api:timing [path]` | Time API requests on the test library, in memory. |
+| `bun run search:snapshot save`, then `compare` | Show whether a change alters dictionary results or their speed, and which examples do not find the expected word first. Reads a copy of the local database. |
+| `bun run api:timing [path]` | Time API requests on the test library, in memory. `--dictionary` first adds the full dictionary. |
 | `bun run test:server` | Run Bun tests on an in-memory database. |
 | `bun run lint`, `bun run format` | Run oxlint; format with Prettier. |
 | `bun run cli db check` | Report rows whose parent row is missing. Changes nothing. |
-| `bun run build` | Build the Vite UI and Bun server, generate seed files, and build the CLI. |
+| `bun run build` | Build the Vite UI and Bun server, generate seed files, pack the stroke order data, and build the CLI. |
+| `bun run strokes:generate` | Pack the stroke order data for production into `dist/strokes`. Part of `build`; development does not need it. |
 | `bun run cli --help` | List administrative commands; subcommands also support `--help`. |
 | `bun run cli flashcards advance` | Let days pass for one user; see [testing spaced repetition](#testing-spaced-repetition). |
+| `bun run cli entries show <hanzi>` | Show a dictionary entry; see [correcting and deleting entries](#correcting-and-deleting-entries). |
 | `bun run cli test-library restore` | Put the test account back to its original state; see [test library](#test-library). |
 | `bun run cli repair pinyin` | Once, for a database seeded before ü was fixed: corrects stored pinyin and keeps flashcards. |
 | `bun run db:init` | Apply migrations, seed an empty dictionary and create the test account. |
 | `bun run migration:generate` | Generate migrations from the Drizzle schema. |
 | `bun run migration:migrate` | Apply generated migrations using drizzle-kit. |
 
-`seed phrases --update` replaces the definitions of existing phrases with the
-same Hanzi and pinyin, including AI entries.
+`seed phrases --update` replaces the definitions and frequency ranks of existing original
+entries with the same Hanzi and pinyin. AI, custom and corrected definitions stay.
 
 The CLI also provides user listing, per-dictionary seeding, flashcard repair,
 and an explicit migration command. Two commands
@@ -80,6 +82,26 @@ are destructive, so back up the database first: `users remove` also deletes the
 user's flashcards and tags, and `clear dictionary` deletes every phrase together
 with all flashcards of all users. The latter refuses to run without `--force`
 when flashcards exist. See [cli.ts](../cli.ts) for the current options.
+
+### Correcting and deleting entries
+
+Users correct AI entries in the app. These commands are for the owner and work for all users.
+`correct` and `delete` only show what would happen, until `--force` is added:
+
+```sh
+bun run cli entries show 行 --pinyin háng
+bun run cli entries correct 猫 --meaning "cat" "(coll.) modem" --measure-word 只
+bun run cli entries correct 猫 --example "猫很小。" "mao1 hen3 xiao3" "The cat is small." --force
+bun run cli entries correct 猫 --no-example --force
+bun run cli entries delete 旁边的咖啡非常好喝 --force
+```
+
+- `--pinyin` is needed only if several entries have the same Hanzi. The command then lists them.
+- `--meaning` replaces all meanings, so give every one that should stay.
+- Hanzi and pinyin cannot be corrected, because they identify the entry.
+- Original entries cannot be deleted. An entry in use by a flashcard or a longer phrase is
+  retired: hidden from search, but kept for them.
+- On the deployed server, run `bun ./cli entries ...` in `/app` through `fly ssh console`.
 
 ## Tests
 
@@ -147,6 +169,8 @@ controls an installed Edge or Chrome through Bun's built-in `Bun.WebView`.
 bun run ui review "click=Show answer" "click=Good" "click=Good#2" shot
 bun run ui library --width 1000
 bun run ui library --test-library   # the 150 words of the test library
+bun run ui search --empty text      # an empty library; prints the screen as text
+bun run ui search --dictionary --slow --build # full dictionary, slow phone, optimized code
 bun run ui --serve   # stay open, for your own browser
 ```
 
@@ -223,7 +247,7 @@ the chosen branch instead. For a risky migration, first run
 `fly volumes snapshots create <volume-id>`.
 
 The [Dockerfile](../Dockerfile) expects `bun run build` output in `dist` and
-copies the UI, server, CLI, seeds and migrations into the image. It starts
+copies the UI, server, CLI, seeds, stroke order data and migrations into the image. It starts
 `bun ./server` with production mode and port 8080. The
 [Fly configuration](../fly.toml) mounts persistent storage at `/app/db`, which
 contains the default SQLite path. Configure authentication settings and

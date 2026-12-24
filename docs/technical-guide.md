@@ -20,6 +20,7 @@ actual installed versions before using version-specific APIs.
 | Server and API | Elysia on Bun, Elysia Eden typed client, TypeBox-based DTOs, Better Auth. | [app.ts](../src/server/app.ts), [src/server/api](../src/server/api), [src/lib/api](../src/lib/api) |
 | Database | Bun SQLite, Drizzle ORM and drizzle-kit; schema and relations are defined separately. | [connection.ts](../src/server/db/connection.ts), [schema.ts](../src/server/db/schema.ts), [relations.ts](../src/server/db/relations.ts) |
 | Learning and language | `ts-fsrs`, `pinyin-tone-tool`, `chinese-lexicon`, character decomposition seeds, browser speech APIs. | [src/lib/dictionary](../src/lib/dictionary), [src/lib/speech](../src/lib/speech), [src/seeding](../src/seeding) |
+| Charts | Apache ECharts with the SVG renderer, imported only through [echarts.ts](../src/lib/charts/echarts.ts) and only when a chart is shown. | [Chart.svelte](../src/components/Chart.svelte) |
 | AI | A plain `fetch` calls DeepSeek directly from the browser. | [deepseek.ts](../src/lib/llm/deepseek.ts), [dictionaryLookup.ts](../src/lib/llm/dictionaryLookup.ts) |
 
 `@/*` resolves to `src/*` via TypeScript paths and Vite's
@@ -38,6 +39,7 @@ the configured backend port. The production server serves the built UI.
 1. Add or change screens in [src/views](../src/views) and register routes in
    [routes.ts](../src/routes.ts); use `goRoute` for known routes and the
    [query parameter helpers](../src/lib/query-params.ts) where applicable.
+   Screens that few visits need are loaded `later`, which keeps the start small.
    Do not add SvelteKit `+page` files, server load functions, or `$app` imports.
 2. Use `$props()` with an explicit typed `Props` interface; use `CustomElement`
    for components spreading HTML attributes. Use `$state` for mutable local
@@ -68,7 +70,11 @@ when editing components.
 
 ## API changes: trace the whole contract
 
-JSON responses of 1 KB and more are sent with gzip, in development too; see
+Eden turns every text in a response that looks like a date, also `2026-12-24`, into a `Date`,
+while its type stays `string`. Convert it back in the API client, as in
+[statistics.ts](../src/lib/api/statistics.ts).
+
+JSON responses and files of the UI of 1 KB and more are sent with gzip, in development too; see
 [compression.ts](../src/server/api/compression.ts).
 
 The normal flow is view/component -> `src/lib/api` Eden client -> Elysia
@@ -93,7 +99,8 @@ endpoint:
    browser code. Eden returns `data` and `error`; surface errors to the user.
    The existing [error handler](../src/lib/api/error-handler.ts) shows a toast
    but also returns fallback values; don't mistake those fallbacks for proof
-   that a request succeeded.
+   that a request succeeded. The client never rejects: no connection, 30 seconds without an
+   answer and unreadable answers all become an `error`. Only complete timestamps become a `Date`.
 5. Throw unexpected errors instead of catching them:
    [errors.ts](../src/server/api/errors.ts) logs them and sends the client a
    generic message. Return expected failures with `status(...)`.
@@ -109,7 +116,8 @@ The application API is mounted with the Better Auth session resolver; see
 [server.ts](../src/server.ts). For user-owned records, derive the user from
 the authenticated session, never from a client-supplied user ID. Scope reads,
 updates, deletes, joins and associated IDs to that user, and test cross-user
-access. Do not assume a query is correctly scoped merely because it uses the
+access. [access.test.ts](../src/server/api/access.test.ts) tries every endpoint without a
+session, and those with `:id` also as another user; add a valid body there for a new one. Do not assume a query is correctly scoped merely because it uses the
 shared auth helper; inspect the service. Dictionary data is shared, but
 per-user facts attached to it, such as `hasFlashcards`, are not.
 Preserve the explicitly disabled public sign-up unless requirements change.
@@ -132,17 +140,23 @@ Preserve the explicitly disabled public sign-up unless requirements change.
   database for tests without explicit authorization.
 - Foreign keys are enforced on every connection, except while migrations run, so
   `onDelete: 'cascade'` works. Deleting a phrase row therefore deletes every user's
-  flashcard for it. Correct, delete and restore phrases only through
+  flashcard for it. Show the contents of a phrase through
+  [corrections.ts](../src/stores/corrections.ts), so that a correction appears at once in what
+  was loaded before. Correct, delete and restore phrases only through
   [phraseMaintenance.ts](../src/server/api/dictionary/phrases/phraseMaintenance.ts),
   and call its `removeUnusedRetired` after deleting anything that uses phrases.
-  Test deletions with `findOrphans`, as in
-  [management.test.ts](../src/server/admin/management.test.ts).
+  Deletions in random order are tested in
+  [leftovers.test.ts](../src/server/admin/leftovers.test.ts); add new kinds of data there.
 - Phrase definition search has a separate FTS5 virtual table, triggers and
   one-time rebuild in [fts.ts](../src/server/db/fts.ts), initialized by the
   server after migrations. A schema or definition-storage change must consider
   the FTS index, existing data, trigger synchronization and upgrade behavior,
-  not just new database creation. Check search ranking and limits in
-  [phrases.service.ts](../src/server/api/dictionary/phrases/phrases.service.ts).
+  not just new database creation. The matches are found in
+  [phrases.service.ts](../src/server/api/dictionary/phrases/phrases.service.ts) and ordered in
+  [search-ranking.ts](../src/server/api/dictionary/phrases/search-ranking.ts). Finding reads only
+  `phrases_search_idx`, so a new condition on another column makes each search read the whole table.
+  Words that should come first are listed in
+  [search-examples.ts](../scripts/search-examples.ts); `bun run search:snapshot` checks them.
 - Preserve phrase identity: [getKey](../src/lib/dictionary/dictionary.ts)
   normalizes Hanzi and pinyin. Use the existing
   [pinyin helpers](../src/lib/dictionary/pinyin.ts) rather than inventing
@@ -163,7 +177,9 @@ several. Unknown keys are omitted and not cached. Bump the cache name when the
 shape of cached values changes. PWA/service-worker caching is separate, configured in
 [vite.config.ts](../vite.config.ts). HTTP cache headers for the built UI are set in
 [app.ts](../src/server/app.ts): files in `/assets` are cached for good because their
-names contain a hash; everything else is checked on each request.
+names contain a hash; everything else is checked on each request. The first start after a
+deployment still shows the old version while the new one is installed, and the old files are gone
+then. [main.ts](../src/main.ts) reloads the page when a missing one is needed.
 
 ## User settings
 
@@ -179,16 +195,27 @@ of a single device in [app.ts](../src/stores/app.ts).
 - **FSRS:** [FsrsService](../src/server/api/fsrs/fsrs.service.ts) initializes
   one state row for each direction using the FSRS-7 model of `ts-fsrs`. It needs
   `stabilityFast` besides stability, and its intervals are fractions of days. A rating
-  carries the direction's `reps` as the user saw it; a mismatch returns 409, so that a
-  repeated request does not count twice. Undo replays the review history instead of
-  storing earlier schedules, so `FsrsService.schedule` must stay free of side effects and
-  the history complete: one log for each of `reps`. What a session contains is decided in
+  carries the direction's `reps` and `lastReview` as the user saw them; a mismatch returns
+  409, so that a repeated request does not count twice. This also lets
+  [unsent-answers.ts](../src/lib/flashcard/unsent-answers.ts) send answers again that were never
+  confirmed; they are in local storage until then. After an undo or reset, `reps` and
+  `lastReview` fit an answer that was saved before, so `revokedAt` refuses what was given
+  earlier. Each log keeps the schedule before
+  the review (`scheduleBefore`), which undo restores. Calculating it again would not be
+  exact, because the retention or the rules may have changed. Code that moves dates must
+  clear or move it too. What a session contains is decided in
   [review.ts](../src/lib/flashcard/review.ts), and how it proceeds in
   [session.ts](../src/lib/flashcard/session.ts). Whether Speak and Listen are still locked
   is not stored: use `isLocked` in
   [directions.ts](../src/lib/flashcard/directions.ts) wherever due dates are read. To test schedules without waiting, see
   [development](development.md#testing-spaced-repetition). The `hard` rating exists
   in the schema but is deliberately not offered in the UI.
+- **Stroke order:** [StrokeBoard.svelte](../src/components/StrokeBoard.svelte) uses
+  `hanzi-writer`, loaded on the first use. By default that library asks a public server for its data, which
+  our content policy forbids, so always pass `charDataLoader`. Our server reads the data from
+  `node_modules/hanzi-writer-data`, or, where that is missing (production), from
+  `dist/strokes/strokes.sqlite`, a read-only file made by `bun run strokes:generate`. It is not
+  part of the app's database.
 - **AI:** [systemPrompts.ts](../src/lib/llm/systemPrompts.ts) imports both
   [prompt text](../llm/system-prompts/lookup-dictionary.md) and
   [response types](../llm/system-prompts/lookup-dictionary.ts) as raw text.
@@ -203,7 +230,9 @@ of a single device in [app.ts](../src/stores/app.ts).
   manages a shared browser recognition instance; [tts.ts](../src/lib/speech/tts.ts)
   uses browser speech synthesis. Browser support, permissions, voices and
   local versus remote recognition vary. Test unsupported and failure paths;
-  do not assume microphone input is always processed locally.
+  do not assume microphone input is always processed locally. Voices change tones as
+  speakers do (nǐ hǎo sounds like ní hǎo), so anything about what is heard must use `heardTones` in
+  [tones.ts](../src/lib/tones/tones.ts), not the stored pinyin.
 
 ## Safari on iOS
 
@@ -224,10 +253,17 @@ has to be done by hand. Working in desktop Chrome proves little.
   Handle the error event; feature detection alone is not enough. Messages are in
   [recognition-errors.ts](../src/lib/speech/recognition-errors.ts).
 - **Start from a tap.** Call speech, audio, clipboard writes and microphone access
-  directly in the event handler, before any `await`.
+  directly in the event handler, before any `await`. The keyboard also opens only if a field takes
+  the focus during the tap; see `editNote` in [notes.ts](../src/stores/notes.ts).
+- **Chinese keyboard.** While pinyin is typed, the field already contains it, and Safari empties the
+  field before it inserts the Hanzi. React to typing through
+  [typed-text.ts](../src/lib/search/typed-text.ts), which waits for the chosen text.
 - **Layout.** Use `svh` or `dvh`, not `vh`. Keep controls clear of the notch and home
   indicator with `env(safe-area-inset-*)`. The page covers the whole screen
   (`viewport-fit=cover`), so anything at an edge needs this.
+- **Saving files.** Download links are unreliable in the installed app. Use
+  [SaveFileButton.svelte](../src/components/SaveFileButton.svelte), which opens the share sheet and asks for a second tap if
+  the first one is too long ago for Safari.
 - **Manifest.** It is generated from [vite.config.ts](../vite.config.ts); do not add
   another file or link.
 - **Storage can be cleared by the system.** Treat Cache Storage and local storage as

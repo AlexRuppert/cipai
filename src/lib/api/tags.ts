@@ -3,13 +3,14 @@ import { client } from './client'
 import { errorHandler } from './error-handler'
 
 export class TagsApi {
-  static async list(name?: string): Promise<TagDto.Output.Get[]> {
+  /** Null if it failed, unlike a user without tags. */
+  static async load(name?: string): Promise<TagDto.Output.Get[] | null> {
     const { data, error } = await client.api.tags.get({
       query: {
         name,
       },
     })
-    return errorHandler<TagDto.Output.Get[]>([], data, error)
+    return errorHandler<TagDto.Output.Get[] | null>(null, data, error)
   }
 
   static async create(

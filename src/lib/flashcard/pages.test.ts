@@ -1,12 +1,14 @@
 import { expect, test } from 'bun:test'
 import {
   appendPage,
+  applyChange,
   applyChanges,
   FIRST_SIZE,
   loadFirstAndPage,
-  removeItem,
+  nextOffset,
 } from './pages'
 
+const never = () => false
 const page = (total: number, ...ids: number[]) => ({
   items: ids.map((id) => ({ id })),
   total,
@@ -16,13 +18,35 @@ test('the next page is added without repeating cards', () => {
   expect(appendPage(page(4, 1, 2), page(4, 2, 3))).toEqual(page(4, 1, 2, 3))
 })
 
+test('no card is skipped after shown ones left the filter', () => {
+  const changes = new Map([
+    [1, { id: 1 }],
+    [7, { id: 7 }],
+    [8, null],
+  ])
+  expect(nextOffset(page(4, 1, 2, 3), changes)).toBe(2)
+  expect(nextOffset(page(4, 1, 2, 3), new Map())).toBe(3)
+})
+
 test('a page without new cards ends the list', () => {
   expect(appendPage(page(4, 1, 2), page(4))).toEqual(page(2, 1, 2))
 })
 
 test('removing a loaded card lowers the total, and no other one does', () => {
-  expect(removeItem(page(4, 1, 2), 1)).toEqual(page(3, 2))
-  expect(removeItem(page(4, 1, 2), 9)).toEqual(page(4, 1, 2))
+  expect(applyChange(page(4, 1, 2), 1, null, never)).toEqual(page(3, 2))
+  expect(applyChange(page(4, 1, 2), 9, null, never)).toEqual(page(4, 1, 2))
+})
+
+test('the number of due cards follows removals and resets', () => {
+  const card = (id: number, isDue: boolean) => ({ id, isDue })
+  const list = { items: [card(1, true), card(2, false)], total: 9, due: 5 }
+  const dueAfter = (id: number, updated: ReturnType<typeof card> | null) =>
+    applyChange(list, id, updated, (c) => c.isDue).due
+  expect(dueAfter(1, null)).toBe(4)
+  expect(dueAfter(1, card(1, true))).toBe(5)
+  expect(dueAfter(2, card(2, true))).toBe(6)
+  expect(dueAfter(2, null)).toBe(5)
+  expect(dueAfter(3, null)).toBe(5)
 })
 
 test('changes made while a page was on its way are not lost', () => {
@@ -33,7 +57,7 @@ test('changes made while a page was on its way are not lost', () => {
     [9, null],
   ])
   const late = { items: [1, 2, 3].map((id) => ({ id, name: 'old' })), total: 5 }
-  expect(applyChanges(late, changes)).toEqual({
+  expect(applyChanges(late, changes, never)).toEqual({
     items: [updated, { id: 3, name: 'old' }],
     total: 4,
   })

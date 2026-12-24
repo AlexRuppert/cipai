@@ -13,6 +13,8 @@ export interface SessionStep {
   item: ReviewItem
   /** The step whose Again asks for this one, while that answer is still being saved. */
   waitsFor?: number
+  /** Only in practice: how often the answer was right so far. */
+  timesRight?: number
 }
 
 /** Never changed in place, so that an older one can be returned to. */
@@ -20,17 +22,26 @@ export interface Session {
   /** The current step and those after it. */
   steps: SessionStep[]
   /** What was done, in order. A first look has no ratings. */
-  done: { step: SessionStep; ratings: SelectedRatings }[]
+  done: {
+    step: SessionStep
+    ratings: SelectedRatings
+    /** The card with this answer, once it is saved. */
+    saved?: Card
+  }[]
 }
 
 /** How many other steps come before a word is asked again. */
 const STEPS_BETWEEN = 5
 
 let lastId = 0
-const createStep = (
+export const createStep = (
   kind: SessionStep['kind'],
   item: ReviewItem,
 ): SessionStep => ({ id: ++lastId, kind, item })
+
+/** Behind a few others, or at the end if fewer are left. */
+export const insertLater = (steps: SessionStep[], step: SessionStep) =>
+  steps.toSpliced(STEPS_BETWEEN, 0, step)
 
 export function createSession(items: ReviewItem[]): Session {
   const introduced = new Set<number>()
@@ -51,11 +62,10 @@ export const countSteps = (steps: SessionStep[]) =>
 export function afterLook(session: Session, isKnown: boolean): Session {
   const [step, ...rest] = session.steps
   return {
-    steps: rest.toSpliced(
-      isKnown ? 0 : STEPS_BETWEEN,
-      0,
-      createStep('recall', step.item),
-    ),
+    steps: rest.toSpliced(isKnown ? 0 : STEPS_BETWEEN, 0, {
+      ...createStep('recall', step.item),
+      timesRight: step.timesRight,
+    }),
     done: [...session.done, { step, ratings: {} }],
   }
 }
@@ -79,7 +89,7 @@ export function afterRating(
     waitsFor: step.id,
   }
   return {
-    steps: missed.length ? rest.toSpliced(STEPS_BETWEEN, 0, repeat) : rest,
+    steps: missed.length ? insertLater(rest, repeat) : rest,
     done: [...session.done, { step, ratings }],
   }
 }
@@ -91,7 +101,11 @@ export function afterSave(
   flashcard: Card | null,
 ): Session {
   return {
-    ...session,
+    done: session.done.map((entry) =>
+      flashcard && entry.step.id === stepId
+        ? { ...entry, saved: flashcard }
+        : entry,
+    ),
     steps: session.steps.flatMap((step) => {
       if (step.waitsFor !== stepId) return step
       if (!flashcard) return []

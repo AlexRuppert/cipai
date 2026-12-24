@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { createTypedText } from '@/lib/search/typed-text'
   import type { CustomElement } from '@/lib/svelte.svelte'
   import { Search, X } from '@lucide/svelte'
   import type { Snippet } from 'svelte'
@@ -8,6 +9,10 @@
     coloredBorder?: boolean
     /** Also called with an empty query as soon as the field is emptied. */
     onSubmit: (query: string) => void
+    /** Called on each change, but not for half-typed Hanzi of an input method. */
+    onType?: (query: string) => void
+    /** Called when the user leaves the field. */
+    onLeave?: () => void
     /** Controls inside the box: above the text on phones, else before it. */
     leading?: Snippet
   }
@@ -17,6 +22,8 @@
     class: className,
     coloredBorder = false,
     onSubmit,
+    onType,
+    onLeave,
     leading,
     ...rest
   }: Props = $props()
@@ -26,6 +33,11 @@
   )
 
   let input = $state<HTMLInputElement>()
+
+  const typedText = createTypedText((text) => {
+    if (text) onType?.(text)
+    else onSubmit('')
+  })
 
   function submit(event: SubmitEvent) {
     event.preventDefault()
@@ -64,7 +76,7 @@
     <div class="flex h-11 min-w-0 items-center sm:grow">
       <button
         type="submit"
-        class="flex h-full w-10 shrink-0 items-center justify-center opacity-60"
+        class="flex h-full w-11 shrink-0 items-center justify-center opacity-60"
         aria-label="Search"
       >
         <Search class="size-4" />
@@ -81,14 +93,20 @@
         aria-label={placeholder}
         {placeholder}
         bind:value={searchQuery}
-        oninput={(event) => {
-          if (!event.currentTarget.value) onSubmit('')
+        oninput={(event) => typedText.input(event.currentTarget.value)}
+        oncompositionstart={(event) =>
+          typedText.compositionStart(event.currentTarget.value)}
+        oncompositionend={(event) =>
+          typedText.compositionEnd(event.currentTarget.value)}
+        onblur={(event) => {
+          typedText.compositionEnd(event.currentTarget.value)
+          onLeave?.()
         }}
       />
       {#if searchQuery}
         <button
           type="button"
-          class="flex h-full w-9 shrink-0 items-center justify-center opacity-60"
+          class="flex h-full w-11 shrink-0 items-center justify-center opacity-60"
           aria-label="Clear search"
           onclick={clear}
         >

@@ -4,12 +4,15 @@ import { describe, expect, test } from 'bun:test'
 import {
   buildRatings,
   buildSession,
+  buildUndo,
   formatInterval,
   promptsPerSession,
 } from './review'
 
 const NOW = new Date('2026-12-23T12:00:00Z')
 const inDays = (days: number) => new Date(NOW.getTime() + days * 86_400_000)
+
+const LAST_REVIEW = inDays(-3)
 
 /** A card whose directions are due in 30 days unless stated otherwise. */
 function card(
@@ -24,6 +27,7 @@ function card(
       due: inDays(dueInDays[direction] ?? 30),
       isActive: !inactive.includes(direction),
       reps: 2,
+      lastReview: LAST_REVIEW,
       state: 'reviewing',
     })),
   } as FlashcardDto.Output.Get
@@ -133,6 +137,17 @@ describe('a limited session', () => {
     expect(session(cards, 1).items).toEqual(['2 Read'])
   })
 
+  test('counts a new word once, also if Speak and Listen both start it', () => {
+    const cards = [newCard(1), newCard(2)]
+    for (const { directions } of cards) {
+      for (const d of directions) d.isActive = !d.direction.startsWith('hanzi')
+    }
+    expect(session(cards, 8)).toEqual({
+      items: ['1 Speak', '2 Speak', '1 Listen', '2 Listen'],
+      waiting: 0,
+    })
+  })
+
   test('of five minutes has about 30 prompts', () => {
     expect(promptsPerSession(5)).toBe(30)
   })
@@ -157,7 +172,35 @@ test('ratings are complete only when every answer has one', () => {
       pinyin_to_meaning: 'easy', // belongs to another prompt
     }),
   ).toEqual([
-    { direction: 'hanzi_to_meaning', rating: 'good', reps: 2 },
-    { direction: 'hanzi_to_pinyin', rating: 'again', reps: 2 },
+    {
+      direction: 'hanzi_to_meaning',
+      rating: 'good',
+      reps: 2,
+      lastReview: LAST_REVIEW,
+    },
+    {
+      direction: 'hanzi_to_pinyin',
+      rating: 'again',
+      reps: 2,
+      lastReview: LAST_REVIEW,
+    },
   ])
+})
+
+test('undo names only the rated answers, as they were saved', () => {
+  const saved = card(1, {})
+  const ratings = buildRatings([saved.directions[2]!], {
+    [saved.directions[2]!.direction]: 'good',
+  })!
+  saved.directions[2]!.reps = 3
+  expect(buildUndo(ratings, saved)).toEqual([
+    { direction: ratings[0]!.direction, reps: 3, lastReview: LAST_REVIEW },
+  ])
+})
+
+test('a session limited to one skill asks nothing else', () => {
+  const both = card(1, { hanzi_to_meaning: -1, pinyin_to_meaning: -1 })
+  const { items, waiting } = buildSession([both], NOW, 0, Infinity, 'Listen')
+  expect(items.map(({ skill }) => skill)).toEqual(['Listen'])
+  expect(waiting).toBe(0)
 })

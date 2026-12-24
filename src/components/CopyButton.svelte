@@ -4,7 +4,8 @@
   import { pushWithQueryParams } from '@/lib/query-params'
   import type { CustomElement } from '@/lib/svelte.svelte'
   import { Copy } from '@lucide/svelte'
-  import { Menu, Portal } from '@skeletonlabs/skeleton-svelte'
+  import { Menu } from '@skeletonlabs/skeleton-svelte'
+  import LazyPopup from './LazyPopup.svelte'
 
   export interface CopyMenuOption {
     value: string
@@ -70,25 +71,20 @@
   }
 </script>
 
-<Menu onSelect={({ value }) => handleSelect(value)}>
-  <Menu.Trigger class={['btn p-2', className]} {...rest}>
-    <Copy class="size-4" />
-  </Menu.Trigger>
-  <Menu.Context>
-    {#snippet children(api)}
-      {#if api().open}
-        <Portal>
-          <Menu.Positioner>
-            <Menu.Content>
-              {#each menuOptions as option}
-                <Menu.Item value={option.value}>
-                  <Menu.ItemText>{option.label}</Menu.ItemText>
-                </Menu.Item>
-              {/each}
-            </Menu.Content>
-          </Menu.Positioner>
-        </Portal>
-      {/if}
-    {/snippet}
-  </Menu.Context>
-</Menu>
+<LazyPopup
+  kind="menu"
+  onSelect={handleSelect}
+  class={['btn min-h-11 min-w-11 p-2', className]}
+  aria-label={`Copy or search ${charText}`}
+  {...rest}
+>
+  {#snippet trigger()}<Copy class="size-4" />{/snippet}
+
+  <Menu.Content>
+    {#each menuOptions as option}
+      <Menu.Item value={option.value}>
+        <Menu.ItemText>{option.label}</Menu.ItemText>
+      </Menu.Item>
+    {/each}
+  </Menu.Content>
+</LazyPopup>

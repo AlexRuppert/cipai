@@ -1,4 +1,7 @@
+import type { Correction, EntryContent } from '@/lib/dictionary/entry-content'
+import { createResultCache } from '@/lib/search/result-cache'
 import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
+import type { StrokesDto } from '@/server/api/dictionary/strokes/strokes.schema'
 import { client } from './client'
 import { errorHandler } from './error-handler'
 import { cachedBatch } from './item-cache'
@@ -8,7 +11,13 @@ const TTL = {
   charactersPinyin: 5 * 60 * 1000,
   search: 5 * 60 * 1000,
   phrases: 5 * 60 * 1000,
+  strokes: 365 * 24 * 60 * 60 * 1000, // they never change
 }
+
+const searches = createResultCache<PhraseDto.Output.Get[]>({
+  size: 30,
+  ttl: TTL.search,
+})
 
 export class LocalDictionaryApi {
   static async getCharacters(chars: string[]) {
@@ -40,14 +49,42 @@ export class LocalDictionaryApi {
       (item, key) => item.char === key,
     )
   }
+  /**
+   * How a character is written. Seen characters stay on the device.
+   * Null if there is no data for it, undefined if the request failed.
+   */
+  static async getStrokes(
+    char: string,
+  ): Promise<StrokesDto.Strokes | null | undefined> {
+    let hasFailed = false
+    const [strokes] = await cachedBatch(
+      'dict/strokes',
+      TTL.strokes,
+      [char],
+      async () => {
+        const { data, error } = await client.api.dictionary.strokes.get({
+          query: { char },
+        })
+        hasFailed = !!error
+        const { character } = errorHandler({ character: null }, data, error)
+        return character ? [character] : []
+      },
+      (item, key) => item.char === key,
+    )
+    return strokes ?? (hasFailed ? undefined : null)
+  }
   /** Null if the search failed, unlike one that finds nothing. */
   static async search(query: string) {
-    const { data, error } = await client.api.dictionary.search.get({
-      query: {
-        q: query,
-      },
+    return searches.get(query, async () => {
+      const { data, error } = await client.api.dictionary.search.get({
+        query: { q: query },
+      })
+      return errorHandler<PhraseDto.Output.Get[] | null>(null, data, error)
     })
-    return errorHandler<PhraseDto.Output.Get[] | null>(null, data, error)
+  }
+  /** Call when results may differ now: they contain what is in the user's library. */
+  static forgetSearches() {
+    searches.clear()
   }
   static async getPhrases(keys: string[]) {
     return cachedBatch(
@@ -68,6 +105,29 @@ export class LocalDictionaryApi {
       phrases: phrases,
     })
     return errorHandler<{ id: number; key: string }[]>([], data, error)
+  }
+  /**
+   * Corrects an AI entry for everyone. `conflict` means that somebody else changed the
+   * same; the phrase is then the entry as it is now.
+   */
+  static async correctPhrase(
+    key: string,
+    from: EntryContent,
+    changes: Correction,
+  ): Promise<
+    | { status: 'saved' | 'conflict'; phrase: PhraseDto.Output.Get }
+    | { status: 'failed' }
+  > {
+    const { data, error } = await client.api.dictionary.phrases.correction.put({
+      key,
+      from,
+      changes,
+    })
+    LocalDictionaryApi.forgetSearches()
+    if (error?.status === 409)
+      return { status: 'conflict', phrase: error.value }
+    const phrase = errorHandler<PhraseDto.Output.Get | null>(null, data, error)
+    return phrase ? { status: 'saved', phrase } : { status: 'failed' }
   }
   /** Not cached: a removed phrase that is added again gets a new id. */
   static async phrasesIdsByKeys(keys: string[]) {

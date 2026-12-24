@@ -5,7 +5,7 @@
 Cipai is a client-rendered Svelte 5 / TypeScript SPA built with Vite,
 `svelte-spa-router`, Tailwind CSS and Skeleton UI. It is not a SvelteKit app.
 The [route table](../src/routes.ts) maps search, library, review, tags,
-settings and login views. The Vite configuration also enables PWA support.
+statistics, settings and login views. The Vite configuration also enables PWA support.
 
 The Bun server ([entry point](../src/server.ts)) checks the configuration, runs
 migrations and opens the port. The HTTP app itself, defined in
@@ -34,8 +34,20 @@ and validation instructions.
 | Reusable UI | [src/components](../src/components) |
 | API clients and browser state | [src/lib/api](../src/lib/api), [src/stores](../src/stores) |
 | Search and dictionary | [searchDictionary.ts](../src/views/searchDictionary.ts), [dictionary service](../src/server/api/dictionary/phrases/phrases.service.ts), [dictionary helpers](../src/lib/dictionary) |
+| Correcting entries | [what may change](../src/lib/dictionary/entry-content.ts), [form](../src/components/CorrectionDialog.svelte), [showing it everywhere](../src/lib/dictionary/corrections.ts), [server](../src/server/api/dictionary/phrases/phraseMaintenance.ts), [CLI](../src/server/admin/entries.ts) |
 | AI lookup | [DeepSeek request](../src/lib/llm/deepseek.ts), [lookup mapping](../src/lib/llm/dictionaryLookup.ts), [prompt](../llm/system-prompts/lookup-dictionary.md) |
+| Stroke order | [StrokeOrder.svelte](../src/components/StrokeOrder.svelte), [strokes service](../src/server/api/dictionary/strokes/strokes.service.ts) |
 | Library and review | [flashcard service](../src/server/api/flashcards/flashcards.service.ts), [FSRS service](../src/server/api/fsrs/fsrs.service.ts), [review view](../src/views/Review.svelte) |
+| Answers not saved yet | [unsent answers](../src/lib/flashcard/unsent-answers.ts), [flashcards client](../src/lib/api/flashcards.ts) |
+| Limited sessions and practice | [session plan](../src/lib/flashcard/session-plan.ts), [practice](../src/lib/flashcard/practice.ts), [practice service](../src/server/api/flashcards/practice.service.ts), [end of a session](../src/lib/flashcard/next-steps.ts) |
+| Notes on cards | [rules](../src/lib/flashcard/notes.ts), [showing changes everywhere](../src/stores/notes.ts), [form](../src/components/NoteDialog.svelte), `FlashcardsService.saveNote` |
+| Library filters and order | [filter rules](../src/lib/flashcard/filter.ts), used by `FlashcardsService.find`; [library view](../src/views/Library.svelte), [its state](../src/stores/library.ts) |
+| Statistics | [calculation](../src/lib/statistics/statistics.ts), [days in a time zone](../src/lib/statistics/days.ts), [service](../src/server/api/statistics/statistics.service.ts), [charts](../src/lib/charts/options.ts), [view](../src/views/Statistics.svelte) |
+| Motivation | [end of a session](../src/lib/flashcard/highlights.ts), [milestones](../src/lib/statistics/progress.ts), [service](../src/server/api/statistics/progress.service.ts), [in the statistics](../src/components/Achievements.svelte) |
+| Reader for texts | [word splitting and counting](../src/lib/reader), [reader service](../src/server/api/reader/reader.service.ts), [reader view](../src/views/Reader.svelte) |
+| Suggested words, words with a character | [rules](../src/lib/suggestions), [service](../src/server/api/suggestions/suggestions.service.ts), [on the screens](../src/components/Suggestions.svelte), [in the character card](../src/components/CharacterWords.svelte) |
+| Import and export | [lists, Anki format, saving files](../src/lib/transfer), [export service](../src/server/api/flashcards/export.service.ts), [import view](../src/views/ImportWords.svelte) |
+| Tone training | [spoken tones](../src/lib/tones/tones.ts), [rounds and progress](../src/lib/tones/training.ts), [service](../src/server/api/tones/tones.service.ts), [view](../src/views/ToneTrainer.svelte) |
 | Tags | [tags controller](../src/server/api/tags/tags.controller.ts), [tags service](../src/server/api/tags/tags.service.ts) |
 | Authentication | [src/auth.ts](../src/auth.ts), [login view](../src/views/Login.svelte) |
 | Data and relations | [schema.ts](../src/server/db/schema.ts), [relations.ts](../src/server/db/relations.ts) |
@@ -51,13 +63,15 @@ Better Auth owns users, sessions and accounts. Application tables include:
 - **Phrases:** shared word/phrase records, keyed by normalized Hanzi and
   pinyin. A self-referencing junction stores ordered segments and their parts
   of speech.
-- **Flashcards:** a user-to-phrase association, unique per user and phrase.
+- **Flashcards:** a user-to-phrase association, unique per user and phrase, with the user's note.
   Each card has direction rows containing FSRS state and due dates.
 - **Review logs:** per-direction ratings and state transitions, written with every review.
   The rating enum includes `hard`,
   which is deliberately not offered to users.
 - **User settings:** one JSON value per user with only what the user changed; see
   [user-settings.ts](../src/lib/settings/user-settings.ts) for the defaults.
+- **Known phrases:** words a user knows without a flashcard; used by the reader and the suggestions.
+- **Skipped phrases:** suggestions a user does not want now, with the time until which they stay hidden.
 - **Tags:** user-owned records joined many-to-many with flashcards.
 
 The server runs Drizzle migrations on startup and then initializes a separate
@@ -70,7 +84,7 @@ contains seed data: generation and insertion are separate operations.
 
 Controllers and DTOs live under [src/server/api](../src/server/api); services
 perform database operations. Main API groups are `/api/dictionary`,
-`/api/flashcards`, `/api/tags`, `/api/settings` and `/api/debug`, alongside `/api/auth`. The backend resolves
+`/api/flashcards`, `/api/reader`, `/api/suggestions`, `/api/tags`, `/api/tones`, `/api/statistics`, `/api/settings` and `/api/debug`, alongside `/api/auth`. The backend resolves
 the Better Auth session for application API calls; user-owned operations use
 the resolved user. Public sign-up is explicitly disabled by the server.
 

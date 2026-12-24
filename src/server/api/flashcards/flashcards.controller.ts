@@ -2,11 +2,16 @@ import { deriveUserHelper } from '@/server/api/context'
 import {
   FlashcardDto,
   FlashcardPageDto,
+  PracticePageDto,
   ScheduledPageDto,
 } from '@/server/api/flashcards/flashcards.schema'
 import { idColumn } from '@/server/api/schema'
+import { subSeconds } from 'date-fns'
 import Elysia, { NotFoundError } from 'elysia'
 import { FlashcardsService } from './flashcards.service'
+import { ExportService } from './export.service'
+import { PracticeService } from './practice.service'
+import { mapProp } from '../collection'
 import { stripToSchema } from '../response'
 
 export const flashcardsController = new Elysia({ prefix: '/flashcards' })
@@ -36,6 +41,21 @@ export const flashcardsController = new Elysia({ prefix: '/flashcards' })
     },
   )
   .get(
+    'practice',
+    async ({ query, user }) =>
+      stripToSchema(
+        PracticePageDto,
+        await PracticeService.list(query, user.id),
+      ),
+    {
+      query: FlashcardDto.input.practiceQuery,
+    },
+  )
+  .get('export', ({ query, user }) => ExportService.words(query, user.id), {
+    query: FlashcardDto.input.exportQuery,
+  })
+  .get('backup', ({ user }) => ExportService.backup(user.id))
+  .get(
     ':id',
     async ({ params, user, status }) => {
       const flashcard = await FlashcardsService.get(params.id, user.id)
@@ -57,6 +77,15 @@ export const flashcardsController = new Elysia({ prefix: '/flashcards' })
       body: FlashcardDto.input.post,
     },
   )
+  .post(
+    'many',
+    async ({ body, user }) => ({
+      count: await FlashcardsService.createMany(body, user.id),
+    }),
+    {
+      body: FlashcardDto.input.postMany,
+    },
+  )
   .delete(
     ':id',
     ({ params, user, status }) => {
@@ -69,7 +98,13 @@ export const flashcardsController = new Elysia({ prefix: '/flashcards' })
   .post(
     ':id/reviews',
     async ({ params, body, user, status }) => {
-      const result = FlashcardsService.review(params.id, body.ratings, user.id)
+      const { ratings, secondsAgo = 0 } = body
+      const result = FlashcardsService.review(
+        params.id,
+        ratings,
+        user.id,
+        subSeconds(new Date(), secondsAgo),
+      )
       if (result === 'not-found') return status(404)
       if (result === 'conflict') {
         return status(409, 'This card was already reviewed or changed.')
@@ -112,6 +147,41 @@ export const flashcardsController = new Elysia({ prefix: '/flashcards' })
     },
     {
       params: idColumn,
+    },
+  )
+  .put(
+    ':id/note',
+    ({ params, body, user, status }) =>
+      FlashcardsService.saveNote(params.id, body, user.id) ?? status(404),
+    {
+      params: idColumn,
+      body: FlashcardDto.input.note,
+    },
+  )
+  .put(
+    ':id/skills',
+    async ({ params, body, user, status }) => {
+      const ids = [params.id]
+      if (!FlashcardsService.setSkills(ids, body.skills, user.id))
+        return status(404)
+      const flashcard = await FlashcardsService.get(params.id, user.id)
+      if (!flashcard) return status(404)
+      return stripToSchema(FlashcardDto.output.get, flashcard)
+    },
+    {
+      params: idColumn,
+      body: FlashcardDto.input.skills,
+    },
+  )
+  .put(
+    'skills',
+    async ({ body, user }) => {
+      const cards = await FlashcardsService.find(user.id, body.cards)
+      const ids = mapProp(cards, 'id')
+      return { count: FlashcardsService.setSkills(ids, body.skills, user.id) }
+    },
+    {
+      body: FlashcardDto.input.skillsOfMany,
     },
   )
   .post(

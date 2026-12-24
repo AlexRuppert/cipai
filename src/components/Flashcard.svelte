@@ -2,6 +2,7 @@
   import type { CustomElement } from '@/lib/svelte.svelte'
   import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
   import type { TagDto } from '@/server/api/tags/tags.schema'
+  import CardNote from './CardNote.svelte'
   import FlashcardMenu from './FlashcardMenu.svelte'
   import KnowledgeStrip from './KnowledgeStrip.svelte'
   import PhraseCard from './PhraseCard.svelte'
@@ -9,6 +10,7 @@
   import type { TagCreateInput } from './TagsPicker.svelte'
   import { FlashcardsApi } from '@/lib/api/flashcards'
   import { TagsApi } from '@/lib/api/tags'
+  import { noteOf } from '@/stores/notes'
 
   interface Props extends CustomElement {
     flashcard: FlashcardDto.Output.Get
@@ -23,6 +25,8 @@
     class: className,
     ...rest
   }: Props = $props()
+
+  const note = $derived(noteOf(flashcard))
 
   const FADE_MS = 150
   let isLeaving = $state<boolean>(false)
@@ -41,6 +45,7 @@
       tags.map((tag) => tag.id),
     )
     if (updated) onChanged?.(updated)
+    return !!updated
   }
 
   async function handleRemoveTags(
@@ -52,6 +57,7 @@
       tags.map((tag) => tag.id),
     )
     if (updated) onChanged?.(updated)
+    return !!updated
   }
 
   async function handleCreateTags(tagInputs: TagCreateInput[]) {
@@ -61,8 +67,9 @@
     const validTags = createdTags.filter(
       (tag): tag is TagDto.Output.Get => tag !== null,
     )
-    await handleAssignTags(flashcard.id, validTags)
-    return validTags
+    return (
+      validTags.length > 0 && (await handleAssignTags(flashcard.id, validTags))
+    )
   }
 </script>
 
@@ -76,11 +83,14 @@
   {...rest}
 >
   <PhraseCard phrase={flashcard.phrase} enableAddToLibrary={false} />
+  {#if note}
+    <CardNote {flashcard} {note} class="px-3" />
+  {/if}
   <!-- the tags have their own line on phones -->
   <div class="flex flex-wrap items-center sm:flex-nowrap sm:gap-2">
-    <KnowledgeStrip {flashcard} class="shrink-0" />
+    <KnowledgeStrip {flashcard} {onChanged} class="shrink-0" />
     <div
-      class="order-last min-w-0 basis-full px-2 pb-1.5 sm:order-none sm:grow sm:basis-0 sm:p-0"
+      class="order-last min-w-0 basis-full px-2 sm:order-none sm:grow sm:basis-0 sm:p-0"
     >
       <TagsPicker
         tags={flashcard.tags}
@@ -91,10 +101,10 @@
       />
     </div>
     <FlashcardMenu
-      class="ml-auto"
       {flashcard}
       onReset={onChanged}
       onRemoved={fadeOut}
+      class="ml-auto"
     />
   </div>
 </div>

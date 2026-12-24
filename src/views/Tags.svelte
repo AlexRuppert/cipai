@@ -1,15 +1,27 @@
 <script lang="ts">
   import Card from '@/components/Card.svelte'
+  import ConfirmDialog, {
+    type Confirmation,
+  } from '@/components/ConfirmDialog.svelte'
+  import LoadingBar from '@/components/LoadingBar.svelte'
+  import Notice from '@/components/Notice.svelte'
   import ColorPickerBlossom from '@/components/ColorPickerBlossom.svelte'
   import { TagsApi } from '@/lib/api/tags'
   import type { TagDto } from '@/server/api/tags/tags.schema'
   import { Check, Pencil, Plus, Search, Trash2, X } from '@lucide/svelte'
+  import { takeFocus } from '@/lib/focus'
+  import { createLatest } from '@/lib/search/search-state'
+  import { toaster } from '@/components/Toaster.svelte'
   import { debounce, isEmpty } from 'radashi'
   import { TAGS_COLORS } from './tags'
 
   let tags = $state<TagDto.Output.Get[]>([])
   let isLoading = $state(false)
+  let hasLoaded = $state(false)
+  let hasFailed = $state(false)
   let query = $state('')
+  /** What the tags shown were searched for. */
+  let shownQuery = $state('')
 
   let createName = $state('')
   let createEmoji = $state('')
@@ -22,11 +34,22 @@
   let editEmoji = $state('')
   let editColor = $state('#000000')
   let isSavingEdit = $state(false)
-  let isDeletingFiltered = $state(false)
+  let confirmation = $state.raw<Confirmation | null>(null)
+
+  const latestLoad = createLatest()
 
   async function loadTags(name?: string) {
+    const isCurrent = latestLoad.start()
     isLoading = true
-    tags = await TagsApi.list(name)
+    const loaded = await TagsApi.load(name)
+    if (!isCurrent()) return
+    hasFailed = !loaded
+    // after a failure the tags before stay, instead of looking deleted
+    if (loaded) {
+      tags = loaded
+      shownQuery = name ?? ''
+      hasLoaded = true
+    }
     isLoading = false
   }
 
@@ -48,6 +71,12 @@
     isCreating = false
 
     if (!created) return
+    if (tags.some((tag) => tag.id === created.id)) {
+      toaster.info({
+        title: 'Tag exists',
+        description: `“${created.name}” is already in the list. You can edit it there.`,
+      })
+    }
     createName = ''
     createEmoji = ''
     createColor = '#2563eb'
@@ -85,31 +114,21 @@
     await loadTags(query.trim() || undefined)
   }
 
-  async function deleteTag(tag: TagDto.Output.Get) {
-    const confirmed = confirm(
-      `Delete ${tag.name}? This action cannot be undone.`,
-    )
-    if (!confirmed) return
-
-    const deleted = await TagsApi.remove(tag.id)
-    if (!deleted) return
-    await loadTags(query.trim() || undefined)
-  }
-
-  async function deleteFilteredTags() {
-    if (!tags.length || isDeletingFiltered) return
-
-    const confirmed = confirm(
-      `Delete ${tags.length} currently shown tag${tags.length === 1 ? '' : 's'}? This action cannot be undone.`,
-    )
-    if (!confirmed) return
-
-    isDeletingFiltered = true
-    const results = await Promise.all(tags.map((tag) => TagsApi.remove(tag.id)))
-    isDeletingFiltered = false
-
-    if (results.every(Boolean)) {
-      await loadTags(query.trim() || undefined)
+  function confirmDelete(chosen: TagDto.Output.Get[]) {
+    const what =
+      chosen.length === 1 ? `“${chosen[0]!.name}”` : `${chosen.length} tags`
+    confirmation = {
+      title: `Delete ${what}?`,
+      description: 'Your words stay, without the tag. This cannot be undone.',
+      confirmLabel: 'Delete',
+      onConfirm: async () => {
+        const deleted = await Promise.all(
+          chosen.map((tag) => TagsApi.remove(tag.id)),
+        )
+        // also if some failed, because the others are gone
+        await loadTags(query.trim() || undefined)
+        return deleted.some(Boolean)
+      },
     }
   }
 
@@ -122,7 +141,10 @@
   })
 </script>
 
-<section class="mx-auto w-full max-w-4xl p-4 sm:p-6 lg:p-8">
+<section class="relative mx-auto w-full max-w-4xl p-4 sm:p-6 lg:p-8">
+  {#if isLoading}
+    <LoadingBar />
+  {/if}
   <h1 class="mb-3 text-2xl font-semibold tracking-tight">Tags</h1>
   <Card border class="">
     <div class="mt-2 grid gap-4 md:grid-cols-[1fr_auto] p-4">
@@ -131,84 +153,124 @@
           class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 opacity-60"
         />
         <input
-          class="input pl-9"
+          class="input h-11 pl-9 text-base"
           type="search"
+          aria-label="Search tags by name"
           placeholder="Search tags by name"
           bind:value={query}
         />
       </div>
-      <button
-        class="btn preset-tonal-error max-w-sm place-self-end"
-        type="button"
-        onclick={deleteFilteredTags}
-        disabled={isLoading || !tags.length || isDeletingFiltered}
-      >
-        <Trash2 class="mr-1 size-4" /> Delete filtered
-      </button>
+      <!-- only for tags that were searched for, never all of them by mistake -->
+      {#if shownQuery && shownQuery === query.trim() && tags.length > 1}
+        <button
+          class="btn preset-tonal-error animate-rise-in h-11 max-w-sm place-self-end"
+          type="button"
+          onclick={() => confirmDelete(tags)}
+          disabled={isLoading}
+        >
+          <Trash2 class="mr-1 size-4" /> Delete these {tags.length}
+        </button>
+      {/if}
     </div>
     <hr class="hr" />
     <div class=" space-y-2 p-4">
+      {#if hasFailed}
+        <Notice
+          text="Your tags could not be loaded."
+          action="Try again"
+          onAction={() => loadTags(query.trim() || undefined)}
+        />
+      {:else if hasLoaded && !tags.length && shownQuery}
+        <Notice
+          text={`No tag matches “${shownQuery}”.`}
+          action="Show all tags"
+          onAction={() => (query = '')}
+        />
+      {:else if hasLoaded && !tags.length}
+        <Notice
+          text="You have no tags yet. Add one below, or on any card in the library."
+        />
+      {/if}
       {#each tags as tag (tag.id)}
         <article
-          class="flex rounded-lg border border-surface-300-700 p-2 sm:grid-cols-[1fr_auto] gap-4"
+          class="flex rounded-lg border border-surface-300-700 p-2 gap-4"
         >
           {#if editingTagId === tag.id}
-            <div class="flex place-items-center gap-4 grow">
-              <ColorPickerBlossom bind:value={editColor} colors={TAGS_COLORS} />
-              <input class="input h-8" bind:value={editName} />
+            <form
+              class="flex grow flex-wrap items-center gap-2 outline-none"
+              tabindex="-1"
+              aria-label={`Edit ${tag.name}`}
+              {@attach takeFocus}
+              onsubmit={(event) => {
+                event.preventDefault()
+                saveEdit(tag)
+              }}
+            >
               <input
-                class="input h-8 w-24"
+                class="input h-11 basis-full sm:min-w-0 sm:flex-1 sm:basis-0"
+                bind:value={editName}
+                maxlength="100"
+                aria-label="Edit name"
+                enterkeyhint="done"
+              />
+              <ColorPickerBlossom
+                bind:value={editColor}
+                colors={TAGS_COLORS}
+                coreSize={44}
+              />
+              <input
+                class="input h-11 w-24"
                 bind:value={editEmoji}
                 placeholder="Emoji"
                 maxlength="8"
                 aria-label="Edit emoji"
+                enterkeyhint="done"
               />
-            </div>
-            <div class="flex justify-end gap-2">
               <button
-                class="btn preset-filled-success"
-                type="button"
-                onclick={() => saveEdit(tag)}
+                class="btn preset-filled-success ml-auto size-11 p-0"
+                type="submit"
                 disabled={isSavingEdit}
+                aria-label="Save tag"
               >
                 <Check class="size-4" />
               </button>
               <button
-                class="btn preset-tonal"
+                class="btn preset-tonal size-11 p-0"
                 type="button"
                 onclick={cancelEdit}
+                aria-label="Cancel"
               >
                 <X class="size-4" />
               </button>
-            </div>
+            </form>
           {:else}
-            <div class="flex items-center gap-4 grow">
+            <div class="flex min-w-0 items-center gap-4 grow">
               <span
-                class="h-8 w-8 rounded-lg border border-surface-300-700"
+                class="h-8 w-8 shrink-0 rounded-lg border border-surface-300-700"
                 style={`background-color: ${tag.color}`}
               ></span>
-              <div>
-                <p class="font-medium">
+              <div class="min-w-0">
+                <p class="font-medium wrap-anywhere">
                   {tag.emoji ? `${tag.emoji} ` : ''}{tag.name}
                 </p>
               </div>
             </div>
             <div class="flex justify-end gap-2">
               <button
-                class="btn preset-tonal"
+                class="btn preset-tonal size-11 p-0"
                 type="button"
                 onclick={() => startEdit(tag)}
                 title="Edit tag"
-                aria-label="Edit tag"
+                aria-label={`Edit ${tag.name}`}
               >
                 <Pencil class="size-4" />
               </button>
               <button
-                class="btn preset-tonal-error"
+                class="btn preset-tonal-error size-11 p-0"
                 type="button"
-                onclick={() => deleteTag(tag)}
+                onclick={() => confirmDelete([tag])}
                 title="Delete tag"
-                aria-label="Delete tag"
+                aria-label={`Delete ${tag.name}`}
               >
                 <Trash2 class="size-4" />
               </button>
@@ -219,20 +281,22 @@
     </div>
 
     <div class={['m-4 p-4 mt-6 rounded-xl border border-surface-300-700']}>
-      <h3
+      <h2
         class="mb-3 text-sm font-medium uppercase tracking-[0.12em] opacity-70"
       >
         Add Tag
-      </h3>
+      </h2>
       <div
         class="flex flex-col gap-8
       "
       >
         <div class="flex gap-2">
           <input
-            class="input"
+            class="input h-11 min-w-0 text-base"
             type="text"
+            aria-label="Tag name"
             placeholder="Tag name"
+            maxlength="100"
             bind:value={createName}
             onkeypress={(event) => {
               if (event.key === 'Enter') {
@@ -241,7 +305,7 @@
             }}
           />
           <input
-            class="input w-24"
+            class="input h-11 w-24 text-base"
             type="text"
             placeholder="Emoji"
             bind:value={createEmoji}
@@ -249,10 +313,14 @@
             aria-label="Emoji"
           />
 
-          <ColorPickerBlossom bind:value={createColor} colors={TAGS_COLORS} />
+          <ColorPickerBlossom
+            bind:value={createColor}
+            colors={TAGS_COLORS}
+            coreSize={44}
+          />
         </div>
         <button
-          class="btn preset-filled-primary-50-950"
+          class="btn preset-filled-primary-50-950 h-11"
           type="button"
           onclick={createTag}
           disabled={isCreating}
@@ -263,3 +331,7 @@
     </div>
   </Card>
 </section>
+
+{#if confirmation}
+  <ConfirmDialog {...confirmation} onClose={() => (confirmation = null)} />
+{/if}

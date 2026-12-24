@@ -1,13 +1,12 @@
 import db, { type DbExecutor } from '@/server/db/connection'
 import {
+  AI_SOURCE,
   flashcardDirectionsTable,
   flashcardsTable,
+  flashcardsToTagsTable,
   phrasesTable,
 } from '@/server/db/schema'
-import type {
-  DbQueryResultRelations,
-  FindManyWhere,
-} from '@/server/db/query-types'
+import type { DbQueryResultRelations } from '@/server/db/query-types'
 import { presentKeysFor } from '@/server/db/query-types'
 import {
   PhrasesService,
@@ -18,17 +17,31 @@ import { FsrsService } from '../fsrs/fsrs.service'
 import { SettingsService } from '../settings/settings.service'
 import { TagsService } from '../tags/tags.service'
 import type { RetentionLevel } from '@/lib/settings/user-settings'
-import { mapProp, normalizeQueryStringArray } from '../collection'
+import { mapProp } from '../collection'
 import type { FlashcardDirectionsDto } from '../fsrs/fsrs.schema'
 import { PAGE_SIZE } from '@/lib/flashcard/pages'
 import type { FlashcardDto } from './flashcards.schema'
-import { and, eq, isNull } from 'drizzle-orm/sqlite-core/expressions'
-import { getColumns } from 'drizzle-orm'
-import { isLocked } from '@/lib/flashcard/directions'
+import {
+  and,
+  desc,
+  eq,
+  isNotNull,
+  isNull,
+} from 'drizzle-orm/sqlite-core/expressions'
+import { getColumns, max } from 'drizzle-orm'
+import { isLocked, type Skill } from '@/lib/flashcard/directions'
+import {
+  isFiltered,
+  matchesFilter,
+  sortCards,
+  type CardFilter,
+  type CardOutline,
+  type Sort,
+} from '@/lib/flashcard/filter'
+import { changeSkills, NEXT_SKILL_AFTER_DAYS } from '@/lib/flashcard/skills'
+import { nextDue } from '@/lib/flashcard/knowledge'
+import { cleanNote, matchesNote, type SavedNote } from '@/lib/flashcard/notes'
 import { addDays } from 'date-fns'
-
-/** So that the answers just seen do not give Speak and Listen away. */
-const UNLOCK_AFTER_DAYS = 1
 
 /** Everything `mapDbToDtoFlashcard` needs for a complete flashcard. */
 const withDetails = {
@@ -41,6 +54,24 @@ type FlashcardQueryResult = DbQueryResultRelations<
   FlashcardDto.Row.Select,
   typeof FlashcardsService.queryFlashcard
 >
+
+/** Whether the direction is still as the user saw it. */
+const isUnchanged = (
+  row: FlashcardDirectionsDto.Row.Select,
+  { reps, lastReview }: FlashcardDirectionsDto.Input.Undo,
+) =>
+  row.reps === reps &&
+  (lastReview === undefined ||
+    row.lastReview?.getTime() === lastReview?.getTime())
+
+/**
+ * Whether the answer was given before the user took one back or reset the word, perhaps on
+ * another device. It then arrived late, or again because its confirmation got lost.
+ */
+const isRevoked = (
+  { revokedAt }: FlashcardDirectionsDto.Row.Select,
+  givenAt: Date,
+) => !!revokedAt && givenAt < revokedAt
 
 export abstract class FlashcardsService {
   private static async mapDbToDtoFlashcard(
@@ -64,61 +95,186 @@ export abstract class FlashcardsService {
   }
 
   static async all(
-    query: FlashcardDto.Input.Query,
+    {
+      offset = 0,
+      limit = PAGE_SIZE,
+      sort = 'added',
+      phraseQuery,
+      ...filter
+    }: FlashcardDto.Input.Query,
     userId: string,
   ): Promise<FlashcardDto.Output.Page> {
-    const { phraseQuery, tagNames, offset = 0, limit = PAGE_SIZE } = query
-
-    let tagQuery = normalizeQueryStringArray(tagNames)
-    let hasTagQuery = tagQuery.length > 0
-
-    const whereClause: FindManyWhere<typeof db.query.flashcardsTable> = {
+    const isWholeLibrary =
+      sort === 'added' && !phraseQuery?.trim() && !isFiltered(filter)
+    const page = async (cards: { id: number }[]) => ({
+      items: await FlashcardsService.load(
+        cards.slice(offset, offset + limit),
+        userId,
+      ),
+      total: cards.length,
+    })
+    if (isWholeLibrary) return page(FlashcardsService.newestFirst(userId))
+    const found = await FlashcardsService.find(
       userId,
-      ...(await FlashcardsService.matchesPhrase(phraseQuery, userId)),
-    }
-    let tagIds: number[] = []
-    if (hasTagQuery) {
-      let tags = await TagsService.getByNames(tagQuery, userId)
-      tagIds = tags.map((tag) => tag.id)
-    }
-
-    const flashcardRows = await db.query.flashcardsTable.findMany({
-      where: whereClause,
-      with: {
-        ...withDetails,
-        tagsTable: hasTagQuery ? { where: { id: { in: tagIds } } } : true,
-      },
-      // the id keeps pages stable for cards added at the same moment
-      orderBy: {
-        createdAt: 'desc',
-        id: 'desc',
-      },
-      offset,
-      limit,
-    })
-    const matching = await db.query.flashcardsTable.findMany({
-      where: whereClause,
-      columns: { id: true },
-    })
-
+      { phraseQuery, ...filter },
+      sort,
+    )
     return {
-      items: await FlashcardsService.mapDbToDtoFlashcard(flashcardRows),
-      total: matching.length,
+      ...(await page(found)),
+      due: FlashcardsService.dueBy(found, new Date(), filter.skill).length,
     }
   }
 
-  /** The condition for a text search in the user's own cards; empty without a text. */
-  private static async matchesPhrase(
-    phraseQuery: string | undefined,
+  /** The same as `find` without conditions, but fast, as this opens the library. */
+  private static newestFirst(userId: string) {
+    return db
+      .select({ id: flashcardsTable.id })
+      .from(flashcardsTable)
+      .where(eq(flashcardsTable.userId, userId))
+      .orderBy(desc(flashcardsTable.createdAt), desc(flashcardsTable.id))
+      .all()
+  }
+
+  /**
+   * The user's cards that fit a text and a filter, in the given order, for anything that
+   * works with a part of the library. Reads only what this needs; get the complete cards
+   * of a page with `load`.
+   */
+  static async find(
     userId: string,
-  ) {
-    if (!phraseQuery?.trim()) return {}
-    const phrases = await PhrasesService.searchPhrases(
-      phraseQuery,
-      userId,
-      'library',
+    { phraseQuery, ...filter }: CardFilter & { phraseQuery?: string } = {},
+    sort: Sort = 'added',
+  ): Promise<CardOutline[]> {
+    const phraseIds = phraseQuery?.trim()
+      ? new Set([
+          ...PhrasesService.searchLibrary(phraseQuery, userId),
+          ...FlashcardsService.searchNotes(phraseQuery, userId),
+        ])
+      : null
+    const cards = FlashcardsService.outlines(userId).filter(
+      ({ phraseId, ...card }) =>
+        (!phraseIds || phraseIds.has(phraseId)) && matchesFilter(card, filter),
     )
-    return { phraseId: { in: phrases.map((phrase) => phrase.id) } }
+    return sortCards(cards, sort, filter.skill)
+  }
+
+  /** The phrases whose note, written by this user, matches. */
+  private static searchNotes(query: string, userId: string): number[] {
+    return db
+      .select({
+        phraseId: flashcardsTable.phraseId,
+        note: flashcardsTable.note,
+      })
+      .from(flashcardsTable)
+      .where(
+        and(
+          eq(flashcardsTable.userId, userId),
+          isNotNull(flashcardsTable.note),
+        ),
+      )
+      .all()
+      .filter(({ note }) => matchesNote(note ?? '', query))
+      .map(({ phraseId }) => phraseId)
+  }
+
+  private static dueBy(cards: CardOutline[], until: Date, skill?: Skill) {
+    return cards.filter(({ directions }) => {
+      const due = nextDue(directions, skill)
+      return due && due <= until
+    })
+  }
+
+  private static lastAnswer(userId: string): Date | null {
+    const row = db
+      .select({ at: max(flashcardDirectionsTable.lastReview) })
+      .from(flashcardDirectionsTable)
+      .innerJoin(
+        flashcardsTable,
+        eq(flashcardDirectionsTable.flashcardId, flashcardsTable.id),
+      )
+      .where(eq(flashcardsTable.userId, userId))
+      .get()
+    return row?.at ?? null
+  }
+
+  private static outlines(userId: string) {
+    const isOwn = eq(flashcardsTable.userId, userId)
+    const cards = new Map(
+      db
+        .select({
+          id: flashcardsTable.id,
+          phraseId: flashcardsTable.phraseId,
+          createdAt: flashcardsTable.createdAt,
+          pinyin: phrasesTable.pinyinText,
+          source: phrasesTable.source,
+        })
+        .from(flashcardsTable)
+        .innerJoin(phrasesTable, eq(flashcardsTable.phraseId, phrasesTable.id))
+        .where(isOwn)
+        .all()
+        .map(({ source, ...card }) => [
+          card.id,
+          {
+            ...card,
+            isAi: source === AI_SOURCE,
+            tagIds: [] as number[],
+            directions: [] as CardOutline['directions'],
+          },
+        ]),
+    )
+    const directions = db
+      .select({
+        flashcardId: flashcardDirectionsTable.flashcardId,
+        direction: flashcardDirectionsTable.direction,
+        isActive: flashcardDirectionsTable.isActive,
+        due: flashcardDirectionsTable.due,
+        stability: flashcardDirectionsTable.stability,
+        difficulty: flashcardDirectionsTable.difficulty,
+        reps: flashcardDirectionsTable.reps,
+        lapses: flashcardDirectionsTable.lapses,
+        state: flashcardDirectionsTable.state,
+      })
+      .from(flashcardDirectionsTable)
+      .innerJoin(
+        flashcardsTable,
+        eq(flashcardDirectionsTable.flashcardId, flashcardsTable.id),
+      )
+      .where(isOwn)
+      .all()
+    for (const direction of directions) {
+      cards.get(direction.flashcardId)?.directions.push(direction)
+    }
+    const tags = db
+      .select(getColumns(flashcardsToTagsTable))
+      .from(flashcardsToTagsTable)
+      .innerJoin(
+        flashcardsTable,
+        eq(flashcardsToTagsTable.flashcardId, flashcardsTable.id),
+      )
+      .where(isOwn)
+      .all()
+    for (const { flashcardId, tagId } of tags) {
+      cards.get(flashcardId)?.tagIds.push(tagId)
+    }
+    return [...cards.values()]
+  }
+
+  /** The complete cards, in the same order. */
+  static async load(
+    cards: { id: number }[],
+    userId: string,
+  ): Promise<FlashcardDto.Output.Get[]> {
+    const rows = await db.query.flashcardsTable.findMany({
+      where: { userId, id: { in: mapProp(cards, 'id') } },
+      with: withDetails,
+    })
+    const byId = new Map(
+      (await FlashcardsService.mapDbToDtoFlashcard(rows)).map((card) => [
+        card.id,
+        card,
+      ]),
+    )
+    return cards.flatMap(({ id }) => byId.get(id) ?? [])
   }
 
   static async queryFlashcard(id: number, userId: string) {
@@ -196,41 +352,68 @@ export abstract class FlashcardsService {
 
     if (!phrase) return undefined
 
-    const now = new Date()
+    const [flashcardId] = await FlashcardsService.addCards(
+      [phrase.id],
+      payload.tagNames,
+      userId,
+    )
+    return FlashcardsService.get(flashcardId!, userId)
+  }
 
-    const tagIds = payload.tagNames?.length
-      ? mapProp(await TagsService.getByNames(payload.tagNames, userId), 'id')
+  /** Adds words that are not in the library yet, in this order. Returns how many. */
+  static async createMany(
+    { phraseIds, tagNames }: FlashcardDto.Input.PostMany,
+    userId: string,
+  ): Promise<number> {
+    const phrases = await db.query.phrasesTable.findMany({
+      where: {
+        id: { in: phraseIds },
+        NOT: { flashcardsTable: { userId } },
+      },
+      columns: { id: true },
+    })
+    const isNew = new Set(mapProp(phrases, 'id'))
+    const ids = [...new Set(phraseIds)].filter((id) => isNew.has(id))
+    await FlashcardsService.addCards(ids, tagNames, userId)
+    return ids.length
+  }
+
+  /** All or nothing: a card without directions could never be reviewed. */
+  private static async addCards(
+    phraseIds: number[],
+    tagNames: string[] | undefined,
+    userId: string,
+  ): Promise<number[]> {
+    const now = new Date()
+    const tagIds = tagNames?.length
+      ? mapProp(await TagsService.getByNames(tagNames, userId), 'id')
       : []
 
-    // All or nothing: a card without directions could never be reviewed.
-    const flashcardId = db.transaction((tx) => {
-      tx.insert(flashcardsTable)
-        .values({
-          phraseId: phrase.id,
-          userId,
-          createdAt: now,
-          updatedAt: now,
-        })
-        .onConflictDoNothing()
-        .run()
-      const flashcard = tx
-        .select({ id: flashcardsTable.id })
-        .from(flashcardsTable)
-        .where(
-          and(
-            eq(flashcardsTable.phraseId, phrase.id),
-            eq(flashcardsTable.userId, userId),
-          ),
-        )
-        .get()
-      if (!flashcard) throw new Error('The flashcard was not saved.')
+    return db.transaction((tx) => {
+      const { newWordSkills } = SettingsService.get(userId, tx)
+      return phraseIds.map((phraseId) => {
+        tx.insert(flashcardsTable)
+          .values({ phraseId, userId, createdAt: now, updatedAt: now })
+          .onConflictDoNothing()
+          .run()
+        const flashcard = tx
+          .select({ id: flashcardsTable.id })
+          .from(flashcardsTable)
+          .where(
+            and(
+              eq(flashcardsTable.phraseId, phraseId),
+              eq(flashcardsTable.userId, userId),
+            ),
+          )
+          .get()
+        if (!flashcard) throw new Error('The flashcard was not saved.')
 
-      TagsService.linkTags(flashcard.id, tagIds, tx)
-      FsrsService.create(flashcard.id, tx)
-      PhraseMaintenance.restorePhrases(eq(phrasesTable.id, phrase.id), tx)
-      return flashcard.id
+        TagsService.linkTags(flashcard.id, tagIds, tx)
+        FsrsService.create(flashcard.id, tx, newWordSkills)
+        PhraseMaintenance.restorePhrases(eq(phrasesTable.id, phraseId), tx)
+        return flashcard.id
+      })
     })
-    return FlashcardsService.get(flashcardId, userId)
   }
 
   /** Saves all ratings, or none if one of them no longer applies. */
@@ -244,9 +427,15 @@ export abstract class FlashcardsService {
       const rows = FlashcardsService.ownDirections(id, userId, tx)
       if (!rows.length) return 'not-found'
 
-      const reviews = ratings.flatMap(({ direction, rating, reps }) => {
-        const row = rows.find((r) => r.direction === direction)
-        return row?.isActive && row.reps === reps ? [{ row, rating }] : []
+      const reviews = ratings.flatMap((answer) => {
+        const row = rows.find((r) => r.direction === answer.direction)
+        // locked again if the word was reset on another device
+        const canReview =
+          row?.isActive &&
+          !isLocked(row, rows) &&
+          isUnchanged(row, answer) &&
+          !isRevoked(row, now)
+        return canReview ? [{ row, rating: answer.rating }] : []
       })
       const directions = new Set(reviews.map(({ row }) => row.id))
       if (directions.size !== ratings.length) return 'conflict'
@@ -265,7 +454,7 @@ export abstract class FlashcardsService {
       )
       FsrsService.unlock(
         unlocked.map((row) => row.id),
-        addDays(now, UNLOCK_AFTER_DAYS),
+        addDays(now, NEXT_SKILL_AFTER_DAYS),
         tx,
       )
       return 'saved'
@@ -277,6 +466,7 @@ export abstract class FlashcardsService {
     id: number,
     answers: FlashcardDirectionsDto.Input.Undo[],
     userId: string,
+    now = new Date(),
   ): 'undone' | 'not-found' | 'conflict' {
     const conflict = new Error('conflict')
     try {
@@ -285,10 +475,11 @@ export abstract class FlashcardsService {
         if (!rows.length) return 'not-found'
         const chosen = new Set(answers.map((answer) => answer.direction))
         if (chosen.size !== answers.length) throw conflict
-        for (const { direction, reps } of answers) {
-          const row = rows.find((r) => r.direction === direction)
+        for (const answer of answers) {
+          const row = rows.find((r) => r.direction === answer.direction)
           // thrown, so that directions already undone are rolled back
-          if (row?.reps !== reps || !FsrsService.undo(row, tx)) throw conflict
+          if (!row || !isUnchanged(row, answer)) throw conflict
+          if (!FsrsService.undo(row, now, tx)) throw conflict
         }
         return 'undone'
       })
@@ -298,16 +489,89 @@ export abstract class FlashcardsService {
     }
   }
 
-  /** Makes the word new again and deletes its review history. Tags stay. */
-  static reset(id: number, userId: string): boolean {
+  /**
+   * Refuses to replace a note other than the one the user saw, and then returns that one.
+   * Undefined if the user has no such card.
+   */
+  static saveNote(
+    id: number,
+    payload: FlashcardDto.Input.Note,
+    userId: string,
+  ): (SavedNote & { isSaved: boolean }) | undefined {
+    const isOwn = and(
+      eq(flashcardsTable.id, id),
+      eq(flashcardsTable.userId, userId),
+    )
+    return db.transaction((tx) => {
+      const current = tx
+        .select({
+          note: flashcardsTable.note,
+          updatedAt: flashcardsTable.updatedAt,
+        })
+        .from(flashcardsTable)
+        .where(isOwn)
+        .get()
+      if (!current) return undefined
+      const note = cleanNote(payload.note)
+      // also when it is sent again because only the answer got lost
+      if (note === current.note) return { ...current, isSaved: true }
+      if (cleanNote(payload.before) !== current.note)
+        return { ...current, isSaved: false }
+      // always later than before, even if the clock was set back
+      const updatedAt = new Date(
+        Math.max(Date.now(), current.updatedAt.getTime() + 1),
+      )
+      tx.update(flashcardsTable).set({ note, updatedAt }).where(isOwn).run()
+      return { note, updatedAt, isSaved: true }
+    })
+  }
+
+  /** Makes the word new again and deletes its review history. Tags and the note stay. */
+  static reset(id: number, userId: string, now = new Date()): boolean {
     return db.transaction((tx) => {
       const rows = FlashcardsService.ownDirections(id, userId, tx)
       if (!rows.length) return false
       FsrsService.reset(
         rows.map((row) => row.id),
+        now,
         tx,
       )
       return true
+    })
+  }
+
+  /**
+   * Turns on exactly these skills. Schedules and history of the others are kept for when
+   * they are turned on again. Returns how many of the cards are the user's.
+   */
+  static setSkills(
+    ids: number[],
+    skills: Skill[],
+    userId: string,
+    now = new Date(),
+  ): number {
+    return db.transaction((tx) => {
+      const chosen = new Set(ids)
+      const own = tx
+        .select(getColumns(flashcardDirectionsTable))
+        .from(flashcardDirectionsTable)
+        .innerJoin(
+          flashcardsTable,
+          eq(flashcardDirectionsTable.flashcardId, flashcardsTable.id),
+        )
+        .where(
+          and(
+            eq(flashcardsTable.userId, userId),
+            ids.length === 1 ? eq(flashcardsTable.id, ids[0]!) : undefined,
+          ),
+        )
+        .all()
+        .filter(({ flashcardId }) => chosen.has(flashcardId))
+      const cards = Map.groupBy(own, ({ flashcardId }) => flashcardId)
+      for (const rows of cards.values()) {
+        FsrsService.saveSkills(changeSkills(rows, skills, now), tx)
+      }
+      return cards.size
     })
   }
 
@@ -388,34 +652,19 @@ export abstract class FlashcardsService {
       offset = 0,
       limit = Infinity,
       intervals = true,
-      phraseQuery,
+      ...filter
     }: Omit<FlashcardDto.Input.ScheduledQuery, 'dueInDays'> = {},
   ): Promise<FlashcardDto.Output.ScheduledPage> {
     const now = new Date()
-    const dueUntil = addDays(now, dueInDays)
-    const flashcardRows = await db.query.flashcardsTable.findMany({
-      where: {
-        userId,
-        ...(await FlashcardsService.matchesPhrase(phraseQuery, userId)),
-        flashcardDirectionsTable: { isActive: true, due: { lte: dueUntil } },
-      },
-      with: withDetails,
-    })
-
-    const scheduled = flashcardRows.flatMap((row) => {
-      const all = row.flashcardDirectionsTable
-      const due = Math.min(
-        ...all
-          .filter((d) => d.isActive && !isLocked(d, all))
-          .map((d) => d.due.getTime()),
-      )
-      return due <= dueUntil.getTime() ? [{ row, due }] : []
-    })
-    const flashcards = await FlashcardsService.mapDbToDtoFlashcard(
-      scheduled
-        .toSorted((a, b) => a.due - b.due || a.row.id - b.row.id)
-        .slice(offset, offset + limit)
-        .map(({ row }) => row),
+    const cards = await FlashcardsService.find(userId, filter, 'due')
+    const scheduled = FlashcardsService.dueBy(
+      cards,
+      addDays(now, dueInDays),
+      filter.skill,
+    )
+    const flashcards = await FlashcardsService.load(
+      scheduled.slice(offset, offset + limit),
+      userId,
     )
     const { retention } = SettingsService.get(userId)
     return {
@@ -425,7 +674,9 @@ export abstract class FlashcardsService {
           )
         : flashcards,
       total: scheduled.length,
+      due: FlashcardsService.dueBy(scheduled, now, filter.skill).length,
       now,
+      lastAnswer: FlashcardsService.lastAnswer(userId),
     }
   }
 }

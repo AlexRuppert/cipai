@@ -5,19 +5,21 @@ import {
   hasToneMarks,
 } from '@/lib/dictionary/pinyin'
 import db from '@/server/db/connection'
-import { fork, sort, unique } from 'radashi'
+import { unique } from 'radashi'
 import { PhraseDto, PhraseToSegmentsDto } from './phrases.schema'
 
 import { containsHanzi, getKey } from '@/lib/dictionary/dictionary'
+import { rankMatches, singularOf, type SearchCandidate } from './search-ranking'
 import {
+  flashcardsTable,
   ORIGINAL_SOURCE,
   phrasesTable,
   phrasesToSegmentsTable,
   type SegmentsType,
 } from '@/server/db/schema'
+import { contains } from '@/server/db/contains'
 import { unfoldJunction } from '@/server/db/junction'
-import { and, eq, inArray, sql } from 'drizzle-orm'
-import { EmptyFilter } from 'drizzle-orm/relations'
+import { and, eq, inArray, sql, type SQL } from 'drizzle-orm'
 import { doInChunks, normalizeQueryStringArray } from '../../collection'
 import { PhraseMaintenance } from './phraseMaintenance'
 import type { FlashcardDto } from '../../flashcards/flashcards.schema'
@@ -29,19 +31,33 @@ export const withSegments = {
 } as const
 
 const MAX_RESULTS = 50
+/** Of each kind of match, the most frequent words; the best of them are the results. */
+const MAX_CANDIDATES = 500
+
+const candidateColumns = {
+  id: phrasesTable.id,
+  charText: phrasesTable.charText,
+  pinyinText: phrasesTable.pinyinText,
+  pinyinTextNoTones: phrasesTable.pinyinTextNoTones,
+  rank: phrasesTable.rank,
+  definitions: phrasesTable.definitions,
+}
+type Candidate = SearchCandidate & { id: number }
 
 /** As typed, apart from case and the invisible spaces of the source dictionary. */
 const comparable = (text: string) =>
   text.normalize('NFC').replaceAll('\u200b', '').toLowerCase()
 
-interface RerankCandidate {
-  key: string
-  charText: string
-  pinyinText: string
-  definitions: string[] | null
+/** All words that were typed, or their singular. */
+function literalFtsQuery(input: string) {
+  const all = [input, singularOf(input) ?? '']
+    .map(allTerms)
+    .filter(Boolean)
+    .map((terms) => `(${terms})`)
+  return all.join(' OR ')
 }
 
-function literalFtsQuery(input: string) {
+function allTerms(input: string) {
   return input
     .trim()
     .split(/\s+/)
@@ -119,26 +135,29 @@ export abstract class PhrasesService {
         stripToSchema(PhraseDto.row.create, item),
       )
       db.transaction((tx) => {
+        let links = phraseToSegmentLinks
         if (update) {
           tx.insert(phrasesTable)
             .values(phraseItems)
             .onConflictDoUpdate({
               target: phrasesTable.key,
               set: {
-                definitions: sql`excluded.definitions`,
+                definitions: sql`CASE WHEN ${phrasesTable.isCorrected} = 0 AND length(excluded.definitions) > 3 THEN excluded.definitions ELSE ${phrasesTable.definitions} END`,
+                rank: sql`excluded.rank`,
               },
-              setWhere: and(
-                eq(phrasesTable.source, ORIGINAL_SOURCE),
-                eq(phrasesTable.isCorrected, false),
-                sql`length(excluded.definitions) > 3`,
-              ),
+              setWhere: eq(phrasesTable.source, ORIGINAL_SOURCE),
             })
             .run()
         } else {
-          tx.insert(phrasesTable)
+          const added = tx
+            .insert(phrasesTable)
             .values(phraseItems)
             .onConflictDoNothing()
-            .run()
+            .returning({ key: phrasesTable.key })
+            .all()
+          const addedKeys = new Set(added.map(({ key }) => key))
+          // an entry that existed before keeps its own segments
+          links = links.filter(({ phraseKey }) => addedKeys.has(phraseKey))
         }
 
         // Only what was asked for: a segment is not added in its own right.
@@ -147,10 +166,10 @@ export abstract class PhrasesService {
           tx,
         )
 
-        if (phraseToSegmentLinks.length > 0) {
+        if (links.length > 0) {
           tx.insert(phrasesToSegmentsTable)
             .values(
-              phraseToSegmentLinks.map((link) => ({
+              links.map((link) => ({
                 phraseId: sql`(select ${phrasesTable.id} from ${phrasesTable} where ${phrasesTable.key} = ${link.phraseKey})`,
                 segmentId: sql`(select ${phrasesTable.id} from ${phrasesTable} where ${phrasesTable.key} = ${link.segmentKey})`,
                 order: link.order,
@@ -266,112 +285,114 @@ export abstract class PhrasesService {
     })
   }
 
-  static _rerankPhrases<T extends RerankCandidate>(
-    phraseList: T[],
-    query: string,
-  ) {
-    function penalizeDefinitions(a: T) {
-      if (a.definitions?.[0].startsWith('variant')) return 1
-      return 0
+  /**
+   * Two conditions that together find what was typed: in the characters or the pinyin, and
+   * in the definitions. Apart from each other each can use its own index.
+   */
+  private static matchConditions(query: string) {
+    if (containsHanzi(query)) {
+      return { inText: contains(phrasesTable.charText, query) }
     }
     const { pinyin, hasTones } = toSearchPinyin(query)
-    let [primaryMatches, rest] = fork(
-      phraseList,
-      (p) =>
-        p.charText == query ||
-        p.pinyinText == (hasTones ? pinyin : query) ||
-        (p.definitions ?? []).some((d) => d == query),
-    )
-    const queryNoTones = removePinyinToneMarks(query)
-    let [secondaryMatches, tertiaryMatches] = fork(
-      rest,
-      (p) => removePinyinToneMarks(p.pinyinText) == queryNoTones,
-    )
-
-    primaryMatches = sort(primaryMatches, penalizeDefinitions)
-
-    return primaryMatches.concat(secondaryMatches, tertiaryMatches)
+    const column = hasTones
+      ? phrasesTable.pinyinText
+      : phrasesTable.pinyinTextNoTones
+    return {
+      // an empty pattern would match every phrase
+      inText: pinyin ? contains(column, pinyin) : undefined,
+      inDefinitions: sql`${phrasesTable.id} IN (SELECT rowid FROM phrases_definitions_fts WHERE phrases_definitions_fts MATCH ${literalFtsQuery(query)})`,
+    }
   }
-  /**
-   * Searches the dictionary, which hides retired phrases, or only the user's
-   * library, which includes them.
-   */
+
+  /** All matches in the given part of the phrases, most frequent words first. */
+  private static findMatches(
+    query: string,
+    scope: SQL | undefined,
+    limit = -1,
+  ): Candidate[] {
+    query = query.replaceAll('\0', '').trim() // the index fails at a NUL
+    if (query.length === 0) return []
+    const { inText, inDefinitions } = PhrasesService.matchConditions(query)
+    // reads only what the index on the rank contains, so common syllables stop early
+    const find = (condition: SQL) =>
+      db
+        .select({ id: phrasesTable.id })
+        .from(phrasesTable)
+        .where(and(scope, condition))
+        .orderBy(phrasesTable.rank)
+        .limit(limit)
+    const load = (condition: SQL) =>
+      db
+        .select(candidateColumns)
+        .from(phrasesTable)
+        .where(inArray(phrasesTable.id, find(condition)))
+        .all()
+
+    const byText = inText ? load(inText) : []
+    let byDefinition = inDefinitions ? load(inDefinitions) : []
+    if (hasToneMarks(query)) {
+      // the definition index ignores tone marks, so typed ones are checked here
+      const terms = comparable(query).split(/\s+/)
+      byDefinition = byDefinition.filter(({ definitions }) => {
+        const text = comparable((definitions ?? []).join(' '))
+        return terms.every((term) => text.includes(term))
+      })
+    }
+    return unique([...byText, ...byDefinition], ({ id }) => id)
+  }
+
+  /** Words written or pronounced exactly like the query, however rare they are. */
+  private static findExact(query: string): Candidate[] {
+    query = query.trim()
+    const { pinyin, hasTones } = toSearchPinyin(query)
+    const isSame = containsHanzi(query)
+      ? eq(phrasesTable.charText, query)
+      : hasTones
+        ? eq(phrasesTable.pinyinText, pinyin)
+        : eq(phrasesTable.pinyinTextNoTones, pinyin)
+    return db
+      .select(candidateColumns)
+      .from(phrasesTable)
+      .where(and(isSame, eq(phrasesTable.isRetired, false)))
+      .all()
+  }
+
+  /** The phrases in the user's library that match, also retired ones. */
+  static searchLibrary(query: string, userId: string): number[] {
+    const inLibrary = inArray(
+      phrasesTable.id,
+      db
+        .select({ id: flashcardsTable.phraseId })
+        .from(flashcardsTable)
+        .where(eq(flashcardsTable.userId, userId)),
+    )
+    return PhrasesService.findMatches(query, inLibrary).map(({ id }) => id)
+  }
+
+  /** Searches the dictionary, which hides retired phrases. */
   static async searchPhrases(
     query: string,
     userId: string,
-    scope: 'dictionary' | 'library' = 'dictionary',
   ): Promise<PhraseDto.Output.Get[]> {
-    query = query.trim()
-    if (query.length === 0) return []
-    const { pinyin, hasTones } = toSearchPinyin(query)
-    const isHanzi = containsHanzi(query)
+    const candidates = PhrasesService.findMatches(
+      query,
+      eq(phrasesTable.isRetired, false),
+      MAX_CANDIDATES,
+    )
+    if (candidates.length >= MAX_CANDIDATES) {
+      candidates.push(...PhrasesService.findExact(query))
+    }
+    const ids = rankMatches(
+      unique(candidates, ({ id }) => id),
+      query,
+    )
+      .slice(0, MAX_RESULTS)
+      .map(({ id }) => id)
+    if (ids.length === 0) return []
 
-    // narrow match/rank pass first: avoids hydrating segments+flashcards for the 500 candidate rows
-    const candidates = await db.query.phrasesTable.findMany({
-      where: {
-        ...(scope === 'library'
-          ? { flashcardsTable: { userId } }
-          : { isRetired: false }),
-        OR: [
-          {
-            charText: isHanzi ? { like: `%${query}%` } : EmptyFilter,
-          },
-          {
-            pinyinText:
-              !isHanzi && hasTones && pinyin
-                ? { like: `%${pinyin}%` }
-                : EmptyFilter,
-          },
-          {
-            // an empty pattern would match every phrase
-            pinyinTextNoTones:
-              !isHanzi && !hasTones && pinyin
-                ? { like: `%${pinyin}%` }
-                : EmptyFilter,
-          },
-          {
-            // a subquery, because common words match tens of thousands of rows
-            RAW: !isHanzi
-              ? (table) =>
-                  sql`${table.id} IN (SELECT rowid FROM phrases_definitions_fts WHERE phrases_definitions_fts MATCH ${literalFtsQuery(query)})`
-              : EmptyFilter,
-          },
-        ],
-      },
-      columns: {
-        id: true,
-        key: true,
-        charText: true,
-        pinyinText: true,
-        definitions: true,
-      },
-      orderBy: {
-        rank: 'asc',
-        hsk: 'asc',
-      },
-      limit: 500,
-    })
-
-    // The definition index ignores tone marks, so typed ones are checked here.
-    const terms = comparable(query).split(/\s+/)
-    const matching = hasToneMarks(query)
-      ? candidates.filter(({ pinyinText, definitions }) => {
-          const text = comparable((definitions ?? []).join(' '))
-          return (
-            (pinyin !== '' && pinyinText.includes(pinyin)) ||
-            terms.every((term) => text.includes(term))
-          )
-        })
-      : candidates
-
-    const rankedKeys = PhrasesService._rerankPhrases(matching, query)
-      .slice(0, scope === 'library' ? undefined : MAX_RESULTS)
-      .map((c) => c.key)
-    if (rankedKeys.length === 0) return []
-
-    // hydrate only the final page of results with segments/flashcards
+    // only the results that are sent get their segments and flashcards
     const hydrated = await db.query.phrasesTable.findMany({
-      where: { key: { in: rankedKeys } },
+      where: { id: { in: ids } },
       with: {
         ...withSegments,
         flashcardsTable: {
@@ -384,9 +405,9 @@ export abstract class PhrasesService {
         },
       },
     })
-    const byKey = new Map(hydrated.map((phrase) => [phrase.key, phrase]))
-    return rankedKeys
-      .map((key) => byKey.get(key))
+    const byId = new Map(hydrated.map((phrase) => [phrase.id, phrase]))
+    return ids
+      .map((id) => byId.get(id))
       .filter((phrase) => !!phrase)
       .map((phrase) => PhrasesService.mapDbToDtoPhrase(phrase))
   }

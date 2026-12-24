@@ -12,12 +12,19 @@ const row = {
   select: createSelectSchema(tagsTable),
 } as const
 
+const texts = {
+  // something to see, so neither only spaces nor control characters
+  name: t.String({ maxLength: 100, pattern: '[^\\s\\x00-\\x1f]' }),
+  color: t.Optional(t.String({ format: 'hex-color' })),
+  emoji: t.Optional(t.Nullable(t.String({ maxLength: 32 }))),
+}
+
 const dto = {
   row,
 
   input: {
-    post: t.Omit(row.create, ['id', 'userId']),
-    put: t.Omit(row.update, ['userId']),
+    post: t.Object(texts),
+    put: t.Partial(t.Object(texts)),
     query: t.Object({
       name: t.Optional(t.String()),
     }),

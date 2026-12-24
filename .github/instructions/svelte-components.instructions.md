@@ -59,20 +59,32 @@ open only the page you need. Existing examples:
 
 | Component | Example |
 | --- | --- |
-| Menu | [CopyButton.svelte](../../src/components/CopyButton.svelte) |
-| Popover | [AddToLibraryButton.svelte](../../src/components/AddToLibraryButton.svelte) |
+| Menu in a list | [CopyButton.svelte](../../src/components/CopyButton.svelte) |
+| Popover in a list | [AddToLibraryButton.svelte](../../src/components/AddToLibraryButton.svelte) |
+| Single popover | [App.svelte](../../src/App.svelte) |
 | Segmented control | [ReviewControl.svelte](../../src/components/ReviewControl.svelte) |
 | Toast | `toaster` from [Toaster.svelte](../../src/components/Toaster.svelte) |
 
-Popups in lists must build their content only when open: wrap the `Portal` in
-`<Popover.Context>` (or `Menu.Context`) and `{#if api().open}`, as in
-[CopyButton.svelte](../../src/components/CopyButton.svelte). Skeleton otherwise
-renders every closed popup, which made the library take seconds to show.
+Popovers and menus in lists must use
+[LazyPopup.svelte](../../src/components/LazyPopup.svelte), which creates them on the first
+tap. Skeleton does work for every closed popup, and a card has about six of them: without
+this, scrolling the library takes a third longer.
 
 Lists of cards use a virtual list for speed. Fix or configure it; do not replace it
 with an `{#each}`. Test it also with one or two cards that fit the screen and then
 grow. The list destroys rows that are scrolled away, so keep changes in the parent's
 data, not only in the row's state.
+
+Shared parts, so that the same thing looks the same on every screen:
+
+| Component | Use |
+| --- | --- |
+| [Notice](../../src/components/Notice.svelte) | Nothing to show, or loading failed, with one way on |
+| [WordLines](../../src/components/WordLines.svelte) | A word in a list |
+| [AddableWord](../../src/components/AddableWord.svelte) | A word in a list that can be added |
+| [FilterChip](../../src/components/FilterChip.svelte) | A choice that is on or off |
+| [BottomSheet](../../src/components/BottomSheet.svelte) | A dialog with choices |
+| [FormDialog](../../src/components/FormDialog.svelte) | A dialog to type in; the only one that a menu may open besides ConfirmDialog, because a menu closes other dialogs that it opens |
 
 ## Size
 
