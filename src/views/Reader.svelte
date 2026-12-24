@@ -8,14 +8,16 @@
 </script>
 
 <script lang="ts">
-  import FilterChip from '@/components/FilterChip.svelte'
+  import KnownBar from '@/components/KnownBar.svelte'
   import LoadingBar from '@/components/LoadingBar.svelte'
   import ReaderInput from '@/components/ReaderInput.svelte'
   import NewWordsPicker from '@/components/NewWordsPicker.svelte'
   import Notice from '@/components/Notice.svelte'
+  import ReaderOptions from '@/components/ReaderOptions.svelte'
   import ReaderText from '@/components/ReaderText.svelte'
   import ReaderTexts from '@/components/ReaderTexts.svelte'
   import ReaderWord from '@/components/ReaderWord.svelte'
+  import SearchModeSwitch from '@/components/SearchModeSwitch.svelte'
   import { toaster } from '@/components/Toaster.svelte'
   import { FlashcardsApi } from '@/lib/api/flashcards'
   import { ReaderApi } from '@/lib/api/reader'
@@ -28,25 +30,22 @@
     measureText,
     readingsOf,
     sentenceAt,
+    STATUS_MARKS,
     withKnown,
     wordOf,
   } from '@/lib/reader/reading'
-  import { MAX_SAVED_TEXTS, PINYIN_MODES } from '@/lib/reader/saved-text'
+  import { MAX_SAVED_TEXTS } from '@/lib/reader/saved-text'
   import { createLatest } from '@/lib/search/search-state'
   import { readAloud } from '@/lib/speech/tts'
   import {
     followServer,
+    isTextOpen,
     openText,
     savedText,
+    textList,
     updateSavedText,
   } from '@/stores/reader'
-  import {
-    BookmarkPlus,
-    LibraryBig,
-    Pencil,
-    Volume2,
-    VolumeX,
-  } from '@lucide/svelte'
+  import { ArrowLeft, BookmarkPlus, Pencil } from '@lucide/svelte'
   import { tick, untrack } from 'svelte'
   import { SvelteSet } from 'svelte/reactivity'
 
@@ -56,9 +55,9 @@
 
   let result = $state.raw<ReaderDto.Output | null>(null)
   let isLoading = $state<boolean>(false)
-  /** What is shown. Without an open text, the user first chooses or adds one. */
+  /** What is shown. It starts with the texts, and returns to one that was left open. */
   let mode = $state<'text' | 'texts' | 'new' | 'edit'>(
-    savedText.value.text.trim() ? 'text' : 'texts',
+    isTextOpen.value && savedText.value.text.trim() ? 'text' : 'texts',
   )
   let hasTexts = $state<boolean>(false)
   let isSaving = $state<boolean>(false)
@@ -118,19 +117,26 @@
     positionTimer = setTimeout(() => updateSavedText({ position }), 300)
   }
 
-  function open(input: string, id: number | null) {
+  function open(input: string, id: number | null, title: string | null) {
     clearTimeout(positionTimer)
     mode = 'text'
     selected = null
     tab = 'text'
-    if (id !== null && id === savedText.value.id) return restorePosition()
+    if (id === savedText.value.id && cutText(input) === text) {
+      updateSavedText({ title: title ?? '' })
+      isTextOpen.value = true
+      restorePosition()
+      return
+    }
     addedKeys.clear()
-    openText(input, id)
+    openText(input, id, title)
   }
 
   /** The text is shown at once and saved meanwhile. */
-  function add(input: string) {
-    open(input, null)
+  function add(input: string, title: string) {
+    // so that it is not hidden when the user returns to the list
+    textList.value = { query: '', filter: {} }
+    open(input, null, title)
     save()
   }
 
@@ -138,7 +144,10 @@
     if (isSaving) return
     const saving = text
     isSaving = true
-    const id = await ReaderApi.addText(saving)
+    const id = await ReaderApi.addText({
+      content: saving,
+      title: savedText.value.title,
+    })
     isSaving = false
     if (id === 'full') {
       toaster.error({
@@ -148,16 +157,17 @@
     } else if (id !== 'failed' && text === saving) updateSavedText({ id })
   }
 
-  async function changeText(input: string) {
-    const { id } = savedText.value
-    if (id !== null && cutText(input) !== text) {
+  async function changeText(input: string, title: string) {
+    const { id, title: before } = savedText.value
+    const content = cutText(input)
+    if (id !== null && (content !== text || title !== before)) {
       isSaving = true
-      const isSaved = await ReaderApi.changeText(id, cutText(input))
+      const isSaved = await ReaderApi.changeText(id, { content, title })
       isSaving = false
       if (!isSaved) return
     }
     selected = null
-    updateSavedText({ text: input })
+    updateSavedText({ text: input, title })
     mode = 'text'
     restorePosition()
   }
@@ -165,6 +175,7 @@
   function showTexts() {
     clearTimeout(positionTimer)
     selected = null
+    isTextOpen.value = false
     mode = 'texts'
   }
 
@@ -181,11 +192,6 @@
     selected = null
     tab = next
     if (next === 'text') restorePosition()
-  }
-
-  function changePinyin() {
-    const next = PINYIN_MODES.indexOf(savedText.value.pinyin) + 1
-    updateSavedText({ pinyin: PINYIN_MODES[next % PINYIN_MODES.length] })
   }
 
   async function select(index: number) {
@@ -273,7 +279,7 @@
 <div
   class="card preset-filled-surface-50-950 relative flex h-full flex-col overflow-hidden rounded-lg"
 >
-  {#if isLoading}
+  {#if isLoading && mode === 'text'}
     <LoadingBar />
   {/if}
 
@@ -286,6 +292,7 @@
   {:else if mode === 'edit'}
     <ReaderInput
       initialText={savedText.value.text}
+      initialTitle={savedText.value.title}
       onRead={changeText}
       {isSaving}
       onCancel={() => {
@@ -295,26 +302,32 @@
     />
   {:else if mode === 'texts' || !text}
     <ReaderTexts
-      currentId={savedText.value.id}
-      onOpen={({ id, content }) => open(content, id)}
+      current={savedText.value}
+      onOpen={open}
       onNew={() => (mode = 'new')}
       onTexts={handleTexts}
-      onClose={text
-        ? () => {
-            mode = 'text'
-            restorePosition()
-          }
-        : undefined}
     />
   {:else}
-    <div class="mx-auto flex w-full max-w-3xl items-center gap-1 px-2 pt-1">
-      <FilterChip isOn={tab === 'text'} onclick={() => openTab('text')}>
-        Text
-      </FilterChip>
-      <FilterChip isOn={tab === 'new'} onclick={() => openTab('new')}>
-        {newWords.length} new
-      </FilterChip>
-      <span class="flex-1"></span>
+    <div class="mx-auto flex w-full max-w-3xl items-center gap-1 px-1 pt-1">
+      <button
+        type="button"
+        class="btn-icon size-11 shrink-0"
+        aria-label="My texts"
+        title="My texts"
+        onclick={showTexts}
+      >
+        <ArrowLeft class="size-5" />
+      </button>
+      <div class="min-w-0 flex-1 sm:flex sm:justify-center">
+        <SearchModeSwitch
+          value={tab}
+          options={[
+            { value: 'text', label: 'Text' },
+            { value: 'new', label: `${newWords.length} new` },
+          ]}
+          onChange={openTab}
+        />
+      </div>
       {#if savedText.value.id === null}
         <button
           type="button"
@@ -337,46 +350,9 @@
       >
         <Pencil class="size-5" />
       </button>
-      <button
-        type="button"
-        class="btn-icon size-11 shrink-0"
-        aria-label="My texts"
-        title="My texts"
-        onclick={showTexts}
-      >
-        <LibraryBig class="size-5" />
-      </button>
     </div>
     {#if tab === 'text'}
-      {const { sound, tones, levels, pinyin } = $derived(savedText.value)}
-      <div
-        class="mx-auto flex w-full max-w-3xl gap-1 overflow-x-auto px-2"
-        role="group"
-        aria-label="How the text is shown"
-      >
-        <FilterChip
-          isOn={sound}
-          label="Read tapped words aloud"
-          onclick={() => updateSavedText({ sound: !sound })}
-        >
-          {#if sound}<Volume2 class="size-4" />{:else}<VolumeX
-              class="size-4"
-            />{/if}
-        </FilterChip>
-        <FilterChip
-          isOn={tones}
-          onclick={() => updateSavedText({ tones: !tones })}
-        >
-          Tones
-        </FilterChip>
-        <FilterChip
-          isOn={levels}
-          onclick={() => updateSavedText({ levels: !levels })}
-        >
-          Levels
-        </FilterChip>
-        <FilterChip onclick={changePinyin}>Pinyin: {pinyin}</FilterChip>
-      </div>
+      <ReaderOptions display={savedText.value} onChange={updateSavedText} />
     {/if}
 
     <div class="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col">
@@ -402,26 +378,25 @@
         >
           <h1 class="text-lg font-medium">{describeText(amounts)}</h1>
           {#if amounts.total}
-            <div
-              class="my-1.5 flex h-2 overflow-hidden rounded-full bg-surface-500/30"
-              aria-hidden="true"
-            >
-              {#each [{ part: amounts.known, color: 'bg-emerald-400' }, { part: amounts.learning, color: 'bg-amber-400' }] as { part, color }}
-                <span
-                  class={[
-                    color,
-                    'transition-[width] duration-300 motion-reduce:transition-none',
-                  ]}
-                  style:width={`${(part / amounts.total) * 100}%`}
-                ></span>
-              {/each}
+            <div class="my-1.5">
+              <KnownBar {...amounts} />
             </div>
-            <p class="mb-2 flex flex-wrap gap-x-4 text-sm opacity-80">
+            <p class="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
               <span>{amounts.distinct.known} known</span>
-              <span class="border-b-2 border-amber-400">
+              <span
+                class={[
+                  'rounded-t-xs border-b-2 px-1',
+                  STATUS_MARKS[savedText.value.levels ? 'learning' : 'known'],
+                ]}
+              >
                 {amounts.distinct.learning} learning
               </span>
-              <span class="border-b-2 border-dashed border-sky-400">
+              <span
+                class={[
+                  'rounded-t-xs border-b-2 px-1',
+                  STATUS_MARKS[savedText.value.levels ? 'new' : 'known'],
+                ]}
+              >
                 {amounts.distinct.new} new
               </span>
             </p>

@@ -128,13 +128,18 @@ describe('backup', () => {
 
   test('has schedules, answers, tags, notes and known words', async () => {
     const backup = await load(alice)
-    expect(backup).toMatchObject({ format: 'cipai-backup', version: 1 })
+    expect(backup).toMatchObject({ format: 'cipai-backup', version: 2 })
     expect(backup.tags).toEqual([
       { name: 'desert trip', color: '#112233', emoji: null } as never,
     ])
     expect(backup.knownWords.map((w) => w.charText)).toEqual(['刺猬'])
     expect(backup.texts).toEqual([
-      { content: '骆驼很高。', updatedAt: expect.any(String) } as never,
+      {
+        title: null,
+        content: '骆驼很高。',
+        createdAt: expect.any(String),
+        updatedAt: expect.any(String),
+      } as never,
     ])
     expect(backup.words).toHaveLength(3)
     const camel = backup.words.find((w) => w.charText === '骆驼')!

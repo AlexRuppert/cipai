@@ -70,7 +70,8 @@ Better Auth owns users, sessions and accounts. Application tables include:
 - **User settings:** one JSON value per user with only what the user changed; see
   [user-settings.ts](../src/lib/settings/user-settings.ts) for the defaults.
 - **Known phrases:** words the user said they know, which have a flashcard too; used by the reader and the suggestions.
-- **Reader texts:** up to 50 texts per user.
+- **Reader texts:** up to 50 texts per user, with their pinyin, rough level and the count of each word, so
+  that they are split only when they change.
 - **Skipped phrases:** suggestions a user does not want now, with the time until which they stay hidden.
 - **Tags:** user-owned records joined many-to-many with flashcards.
 

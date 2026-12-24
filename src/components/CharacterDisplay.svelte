@@ -78,7 +78,10 @@
     <div
       class={[
         'font-light',
-        viewOptions.isPinyinSmall ? 'text-xs' : 'text-lg leading-[.5em]',
+        // the tone colors are too dark for small letters on a colored word
+        viewOptions.isPinyinSmall
+          ? 'text-xs text-surface-200'
+          : 'text-lg leading-[.5em]',
         viewOptions.pinyinPosition !== 'right' &&
           !viewOptions.isPinyinSmall &&
           'pb-2',

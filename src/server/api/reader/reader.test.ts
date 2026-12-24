@@ -6,6 +6,7 @@ import {
   segmentInput,
   type TestUser,
 } from '@/test/api'
+import { rawDb } from '@/server/db/connection'
 import { beforeAll, describe, expect, test } from 'bun:test'
 import type { ReaderDto } from './reader.schema'
 
@@ -187,7 +188,7 @@ describe('words that the user knows already', () => {
 
 describe('saved texts', () => {
   const add = (user: TestUser, content: string) =>
-    user.request<ReaderDto.SavedText>('POST', '/reader/texts', { content })
+    user.request<{ id: number }>('POST', '/reader/texts', { content })
   const all = async (user: TestUser) =>
     (await user.request<ReaderDto.SavedText[]>('GET', '/reader/texts')).body
 
@@ -203,6 +204,99 @@ describe('saved texts', () => {
     expect((await user.request('DELETE', path)).status).toBeLessThan(300)
     expect((await all(user)).map((t) => t.content)).toEqual(['松鼠'])
     expect((await user.request('DELETE', path)).status).toBe(404)
+  })
+
+  test('keep the date they were added when they change', async () => {
+    const user = await createUser()
+    await add(user, '狐狸')
+    const [added] = await all(user)
+    await Bun.sleep(2)
+    await user.request('PUT', `/reader/texts/${added!.id}`, {
+      content: '松鼠',
+    })
+    const [text] = await all(user)
+    expect(text!.createdAt).toEqual(added!.createdAt)
+    expect(text!.updatedAt).not.toEqual(added!.updatedAt)
+  })
+
+  test('show how much of each the user knows', async () => {
+    const user = await createUser()
+    const other = await createUser()
+    const long = '狐狸追赶松鼠。'.repeat(7)
+    const { id } = (await add(user, long)).body
+    await add(other, long)
+    await user.request('PUT', '/reader/known', {
+      phraseIds: [ids['狐狸']],
+      isKnown: true,
+    })
+    await user.request('POST', '/flashcards', { phraseId: ids['松鼠'] })
+    expect((await all(user))[0]!.amounts).toEqual({
+      known: 7,
+      learning: 7,
+      new: 7,
+    })
+    expect((await all(other))[0]!.amounts).toEqual({
+      known: 0,
+      learning: 0,
+      new: 21,
+    })
+    await user.request('PUT', `/reader/texts/${id}`, { content: '狐狸，嗯' })
+    expect((await all(user))[0]).toMatchObject({
+      amounts: { known: 1, learning: 0, new: 0 },
+      pinyin: 'hu2 li5  ',
+      level: null,
+    })
+  })
+
+  test('from before their words were stored are split once', async () => {
+    const user = await createUser()
+    await add(user, '狐狸')
+    const before = await all(user)
+    rawDb.run('DELETE FROM reader_text_words WHERE text_id = ?', [
+      before[0]!.id,
+    ])
+    rawDb.run('UPDATE reader_texts SET pinyin = NULL WHERE id = ?', [
+      before[0]!.id,
+    ])
+    expect(await all(user)).toEqual(before)
+    expect(before[0]!.amounts.new).toBe(1)
+  })
+
+  test('can have a title, which stays unless it is changed', async () => {
+    const user = await createUser()
+    const send = (method: string, path: string, body: object) =>
+      user.request<{ id: number }>(method, `/reader/texts${path}`, body)
+    const title = async () => (await all(user))[0]!.title
+    const { id } = (await send('POST', '', { content: '狐狸', title: ' ' }))
+      .body
+    expect(await title()).toBeNull()
+    await send('POST', '', { content: '狐狸', title: ' Fox ' })
+    expect(await title()).toBe('Fox')
+    await send('PUT', `/${id}`, { content: '松鼠' })
+    expect(await title()).toBe('Fox')
+    await send('PUT', `/${id}`, { content: '松鼠', title: '' })
+    expect(await title()).toBeNull()
+    const long = { content: '松鼠', title: 'x'.repeat(101) }
+    expect((await send('POST', '', long)).status).toBe(422)
+  })
+
+  test('count words that are new in the dictionary once they are opened', async () => {
+    const user = await createUser()
+    const content = '獾狐狸'
+    await add(user, content)
+    await add(bob, content)
+    const [before] = await all(user)
+    expect(before!.amounts.new).toBe(1)
+    await alice.request('POST', '/dictionary/phrases', {
+      phrases: [phraseInput('獾', 'huan1', 'badger')],
+    })
+    await read(user, content)
+    const [after] = await all(user)
+    expect(after).toMatchObject({
+      amounts: { known: 0, learning: 0, new: 2 },
+      pinyin: 'huan1 hu2 li5',
+      updatedAt: before!.updatedAt,
+    })
   })
 
   test('need something to read that is not too long', async () => {

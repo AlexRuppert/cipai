@@ -2,22 +2,32 @@
 <script lang="ts">
   import { readClipboard } from '@/lib/clipboard'
   import { MAX_TEXT_LENGTH } from '@/lib/reader/reading'
+  import { MAX_TITLE_LENGTH } from '@/lib/reader/saved-text'
   import { ClipboardPaste } from '@lucide/svelte'
 
   interface Props {
     /** The text to change, or empty for a new one. */
     initialText: string
-    onRead: (text: string) => void
+    initialTitle?: string
+    onRead: (text: string, title: string) => void
     isSaving?: boolean
     /** Goes back to where the user came from. */
     onCancel?: () => void
   }
-  let { initialText, onRead, isSaving = false, onCancel }: Props = $props()
+  let {
+    initialText,
+    initialTitle = '',
+    onRead,
+    isSaving = false,
+    onCancel,
+  }: Props = $props()
 
   // svelte-ignore state_referenced_locally -- the same for as long as this is open
   const isNew = !initialText
   // svelte-ignore state_referenced_locally -- edited here until it is read
   let text = $state<string>(initialText)
+  // svelte-ignore state_referenced_locally -- edited here until it is read
+  let title = $state<string>(initialTitle)
   let field = $state<HTMLTextAreaElement>()
 
   const length = $derived(text.trim().length)
@@ -25,7 +35,7 @@
 
   async function paste() {
     const pasted = await readClipboard(field)
-    if (pasted) onRead(pasted)
+    if (pasted) onRead(pasted, title.trim())
   }
 </script>
 
@@ -33,7 +43,7 @@
   class="animate-rise-in mx-auto flex h-full w-full max-w-2xl flex-col gap-3 p-3"
   onsubmit={(event) => {
     event.preventDefault()
-    if (length && !isSaving) onRead(text)
+    if (length && !isSaving) onRead(text, title.trim())
   }}
 >
   <div>
@@ -47,6 +57,15 @@
       </p>
     {/if}
   </div>
+  <input
+    bind:value={title}
+    class="input h-11 text-base"
+    type="text"
+    maxlength={MAX_TITLE_LENGTH}
+    aria-label="Title (optional)"
+    placeholder="Title (optional)"
+    autocomplete="off"
+  />
   <textarea
     bind:this={field}
     bind:value={text}

@@ -7,7 +7,7 @@
     arrangeLines,
     nextLines,
     statusOf,
-    strengthOf,
+    STATUS_MARKS,
     type LinePart,
   } from '@/lib/reader/reading'
   import type { SavedText } from '@/lib/reader/saved-text'
@@ -56,14 +56,6 @@
     return () => observer.disconnect()
   })
 
-  const NO_MARK = 'border-transparent'
-  const MARKS = {
-    known: NO_MARK,
-    learning: 'border-amber-400',
-    new: 'border-dashed border-sky-400',
-  }
-  const NOT_REVIEWED = 'border-surface-400'
-
   function describe(index: number) {
     const word = words[index]
     // a name has no entry, but its pinyin may be known
@@ -78,15 +70,9 @@
       isPinyinSmall: true,
     }
     if (!word || !status)
-      return { mark: NO_MARK, strength: 1, state: '', pinyinText, viewOptions }
-    const isUnreviewed = word.level === 0 && status === 'learning'
+      return { mark: STATUS_MARKS.known, state: '', pinyinText, viewOptions }
     return {
-      mark: !display.levels
-        ? NO_MARK
-        : isUnreviewed
-          ? NOT_REVIEWED
-          : MARKS[status],
-      strength: display.levels ? strengthOf(word) : 1,
+      mark: STATUS_MARKS[display.levels ? status : 'known'],
       state:
         word.level === null
           ? status === 'new' && 'not in your library'
@@ -98,21 +84,18 @@
 </script>
 
 {#snippet word(index: number, { before, text, after }: LinePart)}
-  {const { mark, strength, state, pinyinText, viewOptions } = $derived(
-    describe(index),
-  )}
+  {const { mark, state, pinyinText, viewOptions } = $derived(describe(index))}
   <span class="whitespace-nowrap">
     {before}<button
       type="button"
       class={[
         // the space below is larger than the one to the line, so that both belong together
-        'relative mx-px mb-3.5 inline-flex items-start gap-px rounded-t-xs border-b-2 text-[1rem] leading-none transition-opacity duration-150 motion-reduce:transition-none',
+        'relative mx-px mb-3.5 inline-flex items-start gap-px rounded-t-xs border-b-2 text-[1rem] leading-none transition-colors duration-150 motion-reduce:transition-none',
         // the space below can be tapped too
         'after:absolute after:inset-x-0 after:top-0 after:-bottom-3.5',
         mark,
-        selected === index && 'bg-primary-500/40',
+        selected === index && 'bg-primary-500/40!',
       ]}
-      style:opacity={selected === index ? 1 : strength}
       data-token={index}
       aria-label={text}
       aria-pressed={selected === index}

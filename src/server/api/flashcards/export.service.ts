@@ -18,7 +18,7 @@ import type { FlashcardDto } from './flashcards.schema'
 import { FlashcardsService } from './flashcards.service'
 
 /** Raise it when the content of a backup changes. */
-const BACKUP_VERSION = 1
+const BACKUP_VERSION = 2
 
 type Phrase = typeof phrasesTable.$inferSelect
 
@@ -145,7 +145,9 @@ export abstract class ExportService {
         )
         .where(eq(knownPhrasesTable.userId, userId))
         .all(),
-      texts: ReaderTextsService.all(userId).map((text) => omit(text, ['id'])),
+      texts: ReaderTextsService.contents(userId).map((text) =>
+        omit(text, ['id']),
+      ),
       skippedSuggestions: db
         .select({
           charText: phrasesTable.charText,

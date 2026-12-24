@@ -92,17 +92,32 @@ shows three words, one after a session, more on request, and can be folded away,
 
 ## Reading a text
 
-More, "Read a text" splits a Chinese text into words of the dictionary. A search with six or more
+"Reader" in the footer splits a Chinese text into words of the dictionary. A search with six or more
 Hanzi, or one with two or more that finds nothing, offers "Read this text".
 
-- **My texts.** Up to 50 texts are saved in the account, can be searched by their content, changed and deleted.
+- **Start.** The reader starts with "My texts" each time the app starts. Coming back from another screen
+  shows the text that was left open, or the list if the user had returned to it.
+- **My texts.** Up to 50 texts are saved in the account, changed and deleted.
   A new text is saved by itself; one from the search only with "Save this text". Without room, a text can
-  still be read. The first line is the title. How far each was read and the chosen readings stay on the device.
+  still be read. A text can have a title, which is not part of what is read; without
+  one, the list shows the start of the first line, at most 20 characters. How far each was read and the chosen readings stay on the device.
+  A text that is not saved is the first in the list, until another one is opened.
+- **In the list,** each text shows the share of known words, a rough HSK level and the date it was added, or
+  last changed if it is from before that date was stored. The level is that of HSK 3.0 whose number of most
+  frequent words covers 80% of the running words. It is not shown below 20 words of known frequency. The
+  dictionary's own HSK numbers are not used, because they cover nearly every entry and are unreliable.
+  A text is split into words when it is saved or changed, and its words, pinyin and level are stored. Only
+  what the user knows of them is looked up each time. Opening a text also updates what is stored, so that
+  entries added to the dictionary since then count in the list too.
+- **Search and filter.** The list is searched by title, by Hanzi or by pinyin, in every spelling that the dictionary
+  search accepts. Pinyin starts with a whole syllable and is not found across punctuation; an unsaved text is
+  only searched as it is written. Filters are the HSK level, the known share and the days on which texts were
+  added. Search and filters are kept until the app is closed; a new text clears them.
 - **Display.** Characters have the colors of their tones, with pinyin below all, only the unknown or no words.
-  Dashed blue lines mark new words, gray ones words not reviewed yet, yellow ones those still being learned. The better a
-  word is known, the fainter it is. "Tones" and "Levels" turn the colors, and the lines with the
-  fading, off.
-- **Sound.** A tapped word is read aloud, unless the speaker button at the top is off.
+  New words have a dark blue background with a dashed line, words being learned or not reviewed yet a dark
+  amber one with a solid line, and known words nothing. "Tones" and "Levels" in the row above the text turn
+  the colors and these marks off.
+- **Sound.** A tapped word is read aloud, unless "Sound" in the same row is off.
 
 - **Splitting.** The server takes the split with the most frequent words, without AI. Traditional
   characters find the simplified entry. AI entries with more than four Hanzi are left out, because

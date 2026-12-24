@@ -19,20 +19,20 @@ export interface ReaderWord {
 
 export type WordStatus = 'known' | 'learning' | 'new'
 
-export function statusOf({ level, isKnown }: ReaderWord): WordStatus {
+export function statusOf({
+  level,
+  isKnown,
+}: Pick<ReaderWord, 'level' | 'isKnown'>): WordStatus {
   if (isKnown || (level ?? 0) >= KNOWN_LEVEL) return 'known'
   return level === null ? 'new' : 'learning'
 }
 
-/**
- * How strongly a word is shown: a new one fully, the others fainter the better they are
- * known, but never too faint to read.
- */
-export function strengthOf(word: ReaderWord): number {
-  const { level, isKnown } = word
-  if (level === null && !isKnown) return 1
-  const known = isKnown ? Math.max(level ?? 0, KNOWN_LEVEL) : (level ?? 0)
-  return [0.9, 0.8, 0.7, 0.65, 0.6][known] ?? 0.6
+/** Classes for a word. What is known has no mark, so that it reads well. */
+export const STATUS_MARKS: Record<WordStatus, string> = {
+  known: 'border-transparent',
+  // the lines help where the dark colors are hard to tell apart
+  learning: 'border-amber-400 bg-amber-950',
+  new: 'border-dashed border-sky-400 bg-sky-950',
 }
 
 /** The words after the user said that they know some of them, or took that back. */
@@ -91,14 +91,14 @@ export const readingsOf = <T extends ReaderWord>(
   words: ReadonlyMap<number, T>,
 ): T[] => (token.wordIds ?? []).flatMap((id) => words.get(id) ?? [])
 
-export interface WordCount<T extends ReaderWord> {
+export interface WordCount<T> {
   word: T
   /** How often it is in the text. */
   count: number
 }
 
 /** Each word of the text once. Two readings of the same characters are two words. */
-export function countWords<T extends ReaderWord>(
+export function countWords<T extends Pick<ReaderWord, 'id'>>(
   words: (T | undefined)[],
 ): WordCount<T>[] {
   const counts = new Map<number, WordCount<T>>()
@@ -132,12 +132,47 @@ export function measureText(counts: WordCount<ReaderWord>[]) {
     amounts[statusOf(word)] += count
     distinct[statusOf(word)]++
   }
-  const total = amounts.known + amounts.learning + amounts.new
-  // never 100% or 0% unless it is true
-  const share = (amounts.known / total) * 100
-  const percent = !total || !amounts.known ? 0 : Math.max(1, Math.floor(share))
-  return { ...amounts, total, percent, distinct }
+  return { ...withShare(amounts), distinct }
 }
+
+/** Never 100% or 0% unless it is true. */
+export function withShare(amounts: Record<WordStatus, number>) {
+  const { known, learning, new: unknown } = amounts
+  const total = known + learning + unknown
+  const share = (known / total) * 100
+  const percent = !total || !known ? 0 : Math.max(1, Math.floor(share))
+  return { known, learning, new: unknown, total, percent }
+}
+
+/** How many words the levels 1 to 6 of HSK 3.0 have together. */
+const HSK_SIZES = [500, 1272, 2245, 3245, 4316, 5456]
+/** Stands for the levels 7 to 9. */
+export const HIGHEST_LEVEL = HSK_SIZES.length + 1
+/** With more than this, single rare words would make everyday texts hard. */
+const LEVEL_SHARE = 0.8
+const MIN_WORDS_FOR_LEVEL = 20
+/** Of entries whose frequency is not known, which are often easy, such as 吃完. */
+const NO_RANK = 999_999
+
+/**
+ * Roughly which HSK level a text needs, from 1 to 7: whose number of most frequent words
+ * covers most of it. The dictionary has no reliable HSK levels. Null for a short text,
+ * where single words would decide.
+ */
+export function levelOfText(
+  words: (Pick<ReaderWord, 'rank'> | undefined)[],
+): number | null {
+  const ranks = words
+    .flatMap((word) => word?.rank ?? [])
+    .filter((rank) => rank < NO_RANK)
+    .toSorted((a, b) => a - b)
+  if (ranks.length < MIN_WORDS_FOR_LEVEL) return null
+  const rank = ranks[Math.ceil(ranks.length * LEVEL_SHARE) - 1]!
+  return 1 + HSK_SIZES.filter((size) => rank > size).length
+}
+
+export const describeLevel = (level: number) =>
+  `≈ HSK ${level >= HIGHEST_LEVEL ? `${HIGHEST_LEVEL}+` : level}`
 
 export function describeText({
   known,

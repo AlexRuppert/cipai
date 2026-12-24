@@ -11,7 +11,7 @@ import {
   nextLines,
   sentenceAt,
   statusOf,
-  strengthOf,
+  levelOfText,
   withKnown,
   wordOf,
   type ReaderWord,
@@ -44,16 +44,18 @@ test('a word is known from Familiar on, or if the user says so', () => {
   ])
 })
 
-test('a word is fainter the better it is known', () => {
-  const strengths = [
-    strengthOf(word(1)),
-    ...[0, 1, 2, 3, 4].map((level) => strengthOf(word(1, { level }))),
-  ]
-  expect(strengths).toEqual(strengths.toSorted((a, b) => b - a))
-  expect(new Set(strengths).size).toBe(6)
-  // just added as known, so its card is still at the start
-  const marked = word(1, { level: 1, isKnown: true })
-  expect(strengthOf(marked)).toBe(strengthOf(word(1, { level: 2 })))
+test('the level of a text is that of most of its words', () => {
+  const ranked = (...ranks: number[]) => ranks.map((rank) => ({ rank }))
+  const rare = [90_000, 90_000, 90_000, 90_000]
+  const easy = Array.from({ length: 18 }, (_, i) => i + 1)
+  // a fifth may be rarer, not more
+  expect(levelOfText(ranked(...easy.slice(2), ...rare))).toBe(1)
+  expect(levelOfText(ranked(...easy.slice(3), 3000, ...rare))).toBe(4)
+  expect(levelOfText(ranked(...easy.map(() => 9000), 1, 2))).toBe(7)
+  // the frequency of some words is not known
+  expect(levelOfText(ranked(...easy, 1, 2, ...rare.map(() => 999_999)))).toBe(1)
+  // names and punctuation have no word
+  expect(levelOfText([...ranked(...easy), undefined, undefined])).toBeNull()
 })
 
 test('words said to be known are in the library', () => {
@@ -78,7 +80,7 @@ test('lines are drawn in steps of about the same size', () => {
   expect(nextLines(lines, 4, 10)).toBe(5)
 })
 
-const NEXT = { id: 4, text: '再见' }
+const NEXT = { id: 4, title: 'Bye', text: '再见' }
 
 describe('several texts', () => {
   const saved = { ...EMPTY_TEXT, id: 3, text: '好', position: 7, sound: false }
@@ -86,14 +88,19 @@ describe('several texts', () => {
   test('are each opened where the user left them', () => {
     const next = switchText(saved, NEXT)
     expect(next).toMatchObject({ ...NEXT, position: 0, sound: false })
-    expect(switchText(next, { id: 3, text: '好' }).position).toBe(7)
+    expect(switchText(next, { id: 3, title: '', text: '好' }).position).toBe(7)
   })
 
   test('follow what happened on another device', () => {
     const next = switchText(saved, NEXT)
-    const texts = [{ id: 4, content: '再见！' }]
+    const texts = [{ id: 4, title: 'Ciao', content: '再见！' }]
     const followed = followTexts(next, texts)
-    expect(followed).toMatchObject({ id: 4, text: '再见！', places: {} })
+    expect(followed).toMatchObject({
+      id: 4,
+      title: 'Ciao',
+      text: '再见！',
+      places: {},
+    })
     // deleted there, so it is only here now
     expect(followTexts(next, [])).toMatchObject({ id: null, text: '再见' })
   })
@@ -101,15 +108,40 @@ describe('several texts', () => {
   test('are found by all words, and show where', () => {
     const story = {
       id: 1,
+      title: null,
       content: '小猫\n\n很久以前有一只小猫，它每天都在花园里抓老鼠。',
     }
-    const texts = [story, { id: 2, content: 'Menu 菜单\n米饭' }]
+    const texts = [story, { id: 2, title: null, content: 'Menu 菜单\n米饭' }]
     const find = (query: string) => findTexts(texts, query)
-    expect(find('').map(({ title }) => title)).toEqual(['小猫', 'Menu 菜单'])
+    expect(find('').map(({ heading }) => heading)).toEqual([
+      '小猫',
+      'Menu 菜单',
+    ])
     expect(find('')[1]!.excerpt).toBe('米饭')
     expect(find('menu 米饭').map(({ id }) => id)).toEqual([2])
     expect(find('menu 老鼠')).toEqual([])
     expect(find('老鼠')[0]!.excerpt).toBe('…每天都在花园里抓老鼠。')
+  })
+})
+
+describe('the heading of a text', () => {
+  const content = `${'一'.repeat(20)}二三。\n四`
+  const show = (title: string | null, query = '') =>
+    findTexts([{ title, content }], query).map(({ heading, excerpt }) => [
+      heading,
+      excerpt,
+    ])
+
+  test('is its title, or else only the start of the first line', () => {
+    expect(show(null)).toEqual([[`${'一'.repeat(20)}…`, '二三。 四']])
+    expect(show('My story')).toEqual([
+      ['My story', `${'一'.repeat(20)}二三。 四`],
+    ])
+  })
+
+  test('is searched too', () => {
+    expect(show('My story', 'story 四')).toHaveLength(1)
+    expect(show('My story', 'novel')).toEqual([])
   })
 })
 
@@ -259,4 +291,35 @@ test('a stored text is used as far as it is valid', () => {
   expect(
     parseSavedText('{"text":"好","readings":{"长":"x"},"pinyin":"?"}'),
   ).toEqual({ ...EMPTY_TEXT, text: '好' })
+})
+
+describe('searching the saved texts by pinyin', () => {
+  // as the server sends it: 你好，女儿。\n她去银行。
+  const text = {
+    title: null,
+    content: '你好，女儿。\n她去银行。',
+    pinyin: 'ni3 hao3  nv3 er2   ta1 qu4 yin2 hang2 ',
+  }
+  const isFound = (query: string) => findTexts([text], query).length > 0
+
+  test('finds every spelling', () => {
+    for (const query of ['nihao', 'ni hao', 'nǐ hǎo', 'ni3hao3', 'NiHao'])
+      expect([query, isFound(query)]).toEqual([query, true])
+    for (const query of ['nver', 'nüer', 'nu:er', 'yinh', '她 yinhang'])
+      expect([query, isFound(query)]).toEqual([query, true])
+  })
+
+  test('minds tones, syllables and punctuation', () => {
+    for (const query of ['ni2hao3', 'nuer', 'ihao', 'ang', 'haonv', 'n'])
+      expect([query, isFound(query)]).toEqual([query, false])
+    expect(isFound('他 yinhang')).toBe(false)
+  })
+
+  test('shows where it is', () => {
+    const long = '好'.repeat(30)
+    const content = `${long}银行`
+    const pinyin = [...long].map(() => 'hao3').join(' ') + ' yin2 hang2'
+    const [found] = findTexts([{ title: null, content, pinyin }], 'yinhang')
+    expect(found!.excerpt).toBe('…好好好好好好好好银行')
+  })
 })

@@ -341,10 +341,42 @@ export const readerTextsTable = snakeCase.table(
     userId: text()
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
+    /** Null if the user gave none; the start of the content is shown then. */
+    title: text(),
     content: text().notNull(),
+    /**
+     * One syllable for each UTF-16 unit of the content, empty for what is no Hanzi, joined by
+     * spaces. Null until the text is split into words.
+     */
+    pinyin: text(),
+    /** As in `levelOfText`; null also for a short text. */
+    level: integer(),
+    /** Null for texts from before this was stored. */
+    createdAt: timestamp(),
     updatedAt: timestamp().notNull(),
   },
   (table) => [index('reader_texts_user_id_idx').on(table.userId)],
+)
+
+/** The words of a saved text, so that it is split only when it changes. */
+export const readerTextWordsTable = snakeCase.table(
+  'reader_text_words',
+  {
+    textId: integer()
+      .notNull()
+      .references(() => readerTextsTable.id, { onDelete: 'cascade' }),
+    phraseId: integer()
+      .notNull()
+      .references(() => phrasesTable.id, { onDelete: 'cascade' }),
+    count: integer().notNull(),
+  },
+  (table) => [
+    primaryKey({
+      name: 'reader_text_words_pk',
+      columns: [table.textId, table.phraseId],
+    }),
+    index('reader_text_words_phrase_id_idx').on(table.phraseId),
+  ],
 )
 
 export const flashcardsToTagsTable = snakeCase.table(

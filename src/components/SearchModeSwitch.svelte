@@ -1,11 +1,14 @@
-<!-- For the `leading` part of a SearchInput: with labels on phones, else icons only. -->
+<!--
+  Switches between two views of a screen, also as the `leading` part of a SearchInput. Options
+  with an icon show their label on phones only.
+-->
 <script lang="ts" generics="T extends string">
   import type { LucideIcon } from '@lucide/svelte'
   import { SegmentedControl } from '@skeletonlabs/skeleton-svelte'
 
   interface Props {
     value: T
-    options: { value: T; label: string; icon: LucideIcon }[]
+    options: { value: T; label: string; icon?: LucideIcon }[]
     onChange: (value: T) => void
   }
   let { value, options, onChange }: Props = $props()
@@ -27,8 +30,8 @@
       >
         <SegmentedControl.ItemText>
           <span class="flex items-center justify-center gap-2">
-            <Icon class="size-4" />
-            <span class="text-sm sm:hidden">{label}</span>
+            {#if Icon}<Icon class="size-4" />{/if}
+            <span class={['text-sm', Icon && 'sm:hidden']}>{label}</span>
           </span>
         </SegmentedControl.ItemText>
         <SegmentedControl.ItemHiddenInput />

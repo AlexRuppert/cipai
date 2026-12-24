@@ -22,8 +22,17 @@ const listed = (values: (string | number)[]) =>
   sql`(SELECT value FROM json_each(${JSON.stringify(values)}))`
 
 export abstract class ReaderService {
-  /** Cuts a text into the words of the dictionary, with what the user knows of them. */
-  static async read(text: string, userId: string): Promise<ReaderDto.Output> {
+  /** The words of a text that was split, with what the user knows of them. */
+  static async read(
+    { tokens }: ReturnType<typeof ReaderService.split>,
+    userId: string,
+  ): Promise<ReaderDto.Output> {
+    const ids = new Set(tokens.flatMap(({ wordIds }) => wordIds ?? []))
+    return { tokens, words: await ReaderService.load([...ids], userId) }
+  }
+
+  /** Cuts a text into words of the dictionary, with the likely one for each token. */
+  static split(text: string) {
     const parts = findCandidates(text)
     const spellings = new Set(parts.candidates.flatMap((c) => c.spellings))
     const found = Map.groupBy(
@@ -31,8 +40,11 @@ export abstract class ReaderService {
       ({ charText }) => charText,
     )
     const tokens = splitText(parts, found)
-    const ids = new Set(tokens.flatMap(({ wordIds }) => wordIds ?? []))
-    return { tokens, words: await ReaderService.load([...ids], userId) }
+    const byId = new Map(
+      [...found.values()].flat().map((word) => [word.id, word]),
+    )
+    const words = tokens.map(({ wordIds }) => byId.get(wordIds?.[0] ?? -1))
+    return { tokens, words }
   }
 
   /** Looks up single words, such as those of a list, with all their readings. */
@@ -93,7 +105,18 @@ export abstract class ReaderService {
       with: withSegments,
     })
     const levels = await ReaderService.levels(ids, userId)
-    const known = new Set(
+    const known = ReaderService.findKnown(ids, userId)
+    return phrases.map((phrase) => ({
+      ...PhrasesService.mapDbToDtoPhrase(phrase),
+      hasFlashcards: levels.has(phrase.id),
+      level: levels.get(phrase.id) ?? null,
+      isKnown: known.has(phrase.id),
+    }))
+  }
+
+  /** Those of the words that the user said they know. */
+  private static findKnown(ids: number[], userId: string): Set<number> {
+    return new Set(
       mapProp(
         db
           .select({ id: knownPhrasesTable.phraseId })
@@ -108,16 +131,10 @@ export abstract class ReaderService {
         'id',
       ),
     )
-    return phrases.map((phrase) => ({
-      ...PhrasesService.mapDbToDtoPhrase(phrase),
-      hasFlashcards: levels.has(phrase.id),
-      level: levels.get(phrase.id) ?? null,
-      isKnown: known.has(phrase.id),
-    }))
   }
 
   /** How well the user can read each of these words that is in their library. */
-  private static async levels(
+  static async levels(
     ids: number[],
     userId: string,
   ): Promise<Map<number, number>> {

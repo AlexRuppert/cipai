@@ -12,11 +12,14 @@ export const readerController = new Elysia({ prefix: '/reader' })
   // POST only because a text is too long for an address
   .post(
     '',
-    async ({ body, user }) =>
-      stripToSchema(
+    async ({ body, user }) => {
+      const split = ReaderService.split(body.text)
+      ReaderTextsService.refresh(body.text, split, user.id)
+      return stripToSchema(
         ReaderDto.output,
-        await ReaderService.read(body.text, user.id),
-      ),
+        await ReaderService.read(split, user.id),
+      )
+    },
     { body: ReaderDto.input.text },
   )
   .post(
@@ -38,15 +41,14 @@ export const readerController = new Elysia({ prefix: '/reader' })
   .post(
     'texts',
     ({ body, user, status }) =>
-      ReaderTextsService.create(body.content, user.id) ??
+      ReaderTextsService.create(body, user.id) ??
       status(409, `There is room for ${MAX_SAVED_TEXTS} texts.`),
     { body: ReaderDto.input.content },
   )
   .put(
     'texts/:id',
     ({ params, body, user, status }) =>
-      ReaderTextsService.update(params.id, body.content, user.id) ??
-      status(404),
+      ReaderTextsService.update(params.id, body, user.id) || status(404),
     { params: idColumn, body: ReaderDto.input.content },
   )
   .delete(

@@ -1,0 +1,1 @@
+ALTER TABLE `reader_texts` ADD `created_at` datetime;

@@ -82,7 +82,8 @@ Shared parts, so that the same thing looks the same on every screen:
 | [Notice](../../src/components/Notice.svelte) | Nothing to show, or loading failed, with one way on |
 | [WordLines](../../src/components/WordLines.svelte) | A word in a list |
 | [AddableWord](../../src/components/AddableWord.svelte) | A word in a list that can be added |
-| [FilterChip](../../src/components/FilterChip.svelte) | A choice that is on or off |
+| [FilterChip](../../src/components/FilterChip.svelte) | A choice that is on or off; not for switching views |
+| [SearchModeSwitch](../../src/components/SearchModeSwitch.svelte) | Switches between two views of a screen |
 | [BottomSheet](../../src/components/BottomSheet.svelte) | A dialog with choices |
 | [FormDialog](../../src/components/FormDialog.svelte) | A dialog to type in; the only one that a menu may open besides ConfirmDialog, because a menu closes other dialogs that it opens |
 

@@ -255,6 +255,9 @@ entries as AI-generated.
 | 2026-12-24 | "I know it" adds the word to the library with a first review rated Good, instead of only remembering it. Not Easy, so that a wrong claim is noticed soon. |
 | 2026-12-24 | Users can keep up to 50 texts to read, stored in their account. |
 | 2026-12-24 | The reader reads a tapped word aloud, which can be turned off. |
+| 2026-12-24 | The reader marks new words and those being learned with two dark backgrounds. Known words have no mark; fading them was hard to tell apart. |
+| 2026-12-24 | The reader starts with the list of texts, and returns to the open text from other screens. The list shows the known share, a rough level and the date added, and can be filtered by them. |
+| 2026-12-24 | The footer has a button for each main screen that fits: search, library, review and reader, in this order. What does not fit is in More. |
 
 Add a row when a product decision is made or reversed, and update the rules
 above to match.

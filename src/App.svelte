@@ -22,6 +22,8 @@
   import { FlashcardsApi } from '@/lib/api/flashcards'
   import { entryToCorrect } from '@/stores/corrections'
   import { cardOfOpenNote } from '@/stores/notes'
+  import { fitButtons } from '@/lib/footer'
+  import { innerWidth } from 'svelte/reactivity/window'
   import { goRoute, routes } from './routes'
   interface Props {
     children?: Snippet
@@ -32,12 +34,21 @@
   FlashcardsApi.sendUnsent()
 
   type ViewMode = keyof typeof routes
-  /** Reached through the More tab. */
-  const MORE_GROUPS = [
-    [
-      { route: '/reader', label: 'Read a text', icon: BookOpenText },
-      { route: '/tones', label: 'Train tones', icon: Ear },
-    ],
+  interface Screen {
+    route: ViewMode
+    label: string
+    icon: Component
+  }
+  /** Those that do not fit are the first in More. The most important comes first. */
+  const FOOTER: Screen[] = [
+    { route: '/search', label: 'Search', icon: Search },
+    { route: '/library', label: 'Library', icon: LibraryBig },
+    { route: '/review', label: 'Review', icon: SquareLibrary },
+    { route: '/reader', label: 'Reader', icon: BookOpenText },
+  ]
+  /** Always reached through More. */
+  const MORE_GROUPS: Screen[][] = [
+    [{ route: '/tones', label: 'Train tones', icon: Ear }],
     [
       { route: '/statistics', label: 'Statistics', icon: ChartColumn },
       { route: '/tags', label: 'Tags', icon: Tags },
@@ -46,12 +57,20 @@
       { route: '/settings', label: 'Settings', icon: Settings2 },
       { route: '/login', label: 'Account', icon: UserRound },
     ],
-  ] as const
+  ]
+  /** As the class `max-w-md`, so that the buttons stay together on a wide screen. */
+  const MAX_FOOTER_WIDTH = 448
+  const footer = $derived(
+    fitButtons(FOOTER, Math.min(innerWidth.current ?? 0, MAX_FOOTER_WIDTH)),
+  )
+  const moreGroups = $derived(
+    footer.hidden.length ? [footer.hidden, ...MORE_GROUPS] : MORE_GROUPS,
+  )
 
   let activeView = $state<ViewMode>('/search')
   let isMoreOpen = $state<boolean>(false)
   const isMoreActive = $derived(
-    MORE_GROUPS.flat().some(({ route }) => route === activeView),
+    moreGroups.flat().some(({ route }) => route === activeView),
   )
   /** Changing it reloads the current view. */
   let viewVersion = $state<number>(0)
@@ -115,7 +134,7 @@
           class="animate-rise-in z-50 flex max-h-[70svh] w-72 flex-col gap-1 overflow-auto rounded-xl border border-surface-300-700 bg-surface-50-950 p-2 shadow-lg"
         >
           <nav class="flex flex-col gap-1" aria-label="More">
-            {#each MORE_GROUPS as group, index}
+            {#each moreGroups as group, index}
               {#if index > 0}<hr class="hr opacity-60" />{/if}
               {#each group as { route, label, icon: Icon } (route)}
                 <button
@@ -167,9 +186,9 @@
       aria-label="Main"
       class="flex w-full max-w-md justify-self-center justify-center"
     >
-      {@render footerButton('/search', 'Search', Search)}
-      {@render footerButton('/library', 'Library', LibraryBig)}
-      {@render footerButton('/review', 'Review', SquareLibrary)}
+      {#each footer.shown as { route, label, icon } (route)}
+        {@render footerButton(route, label, icon)}
+      {/each}
       {@render moreMenu()}
     </nav>
   </footer>

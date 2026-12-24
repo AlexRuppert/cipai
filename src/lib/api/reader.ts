@@ -39,15 +39,20 @@ export class ReaderApi {
   }
 
   /** The id of the text, which may have been there before, or why there is none. */
-  static async addText(content: string): Promise<number | 'full' | 'failed'> {
-    const { data, error } = await client.api.reader.texts.post({ content })
+  static async addText(
+    text: ReaderDto.Content,
+  ): Promise<number | 'full' | 'failed'> {
+    const { data, error } = await client.api.reader.texts.post(text)
     if (error?.status === 409) return 'full'
     return errorHandler<number | 'failed'>('failed', data?.id, error)
   }
 
   /** Whether it was saved. */
-  static async changeText(id: number, content: string): Promise<boolean> {
-    const { error } = await client.api.reader.texts({ id }).put({ content })
+  static async changeText(
+    id: number,
+    text: ReaderDto.Content,
+  ): Promise<boolean> {
+    const { error } = await client.api.reader.texts({ id }).put(text)
     if (error) errorHandler(null, null, error)
     return !error
   }

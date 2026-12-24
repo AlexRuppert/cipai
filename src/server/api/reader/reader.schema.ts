@@ -1,4 +1,5 @@
 import { MAX_TEXT_LENGTH, MAX_WORDS_AT_ONCE } from '@/lib/reader/reading'
+import { MAX_TITLE_LENGTH } from '@/lib/reader/saved-text'
 import { MAX_WORD_LENGTH } from '@/lib/transfer/word-list'
 import { t, type Static } from 'elysia'
 import { PhraseDto } from '../dictionary/phrases/phrases.schema'
@@ -27,6 +28,7 @@ export const ReaderDto = {
     content: t.Object({
       // something to see
       content: t.String({ pattern: '\\S', maxLength: MAX_TEXT_LENGTH }),
+      title: t.Optional(t.String({ maxLength: MAX_TITLE_LENGTH })),
     }),
     known: t.Object({
       phraseIds: t.Array(t.Integer(), {
@@ -57,12 +59,27 @@ export const ReaderDto = {
   ),
   savedText: t.Object({
     id: t.Integer(),
+    /** Null if the user gave none. */
+    title: t.Nullable(t.String()),
     content: t.String(),
+    /** Null for texts from before this was stored. */
+    createdAt: t.Nullable(t.Date()),
     updatedAt: t.Date(),
+    /** A syllable for each UTF-16 unit of the content, joined by spaces. */
+    pinyin: t.String(),
+    /** As in `levelOfText`. */
+    level: t.Nullable(t.Integer()),
+    /** Running words, by how well the user knows them. */
+    amounts: t.Object({
+      known: t.Integer(),
+      learning: t.Integer(),
+      new: t.Integer(),
+    }),
   }),
 } as const
 
 export namespace ReaderDto {
+  export type Content = Static<typeof ReaderDto.input.content>
   export type Output = Static<typeof ReaderDto.output>
   export type Found = Static<typeof ReaderDto.found>
   export type Levels = Static<typeof ReaderDto.levels>
