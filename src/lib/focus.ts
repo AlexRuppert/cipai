@@ -9,3 +9,12 @@ export function takeFocus(element: HTMLElement) {
   )
   if (!isElsewhere) element.focus({ preventScroll: true })
 }
+
+/** An attachment for what appears below in a part that scrolls, such as an answer. */
+export function scrollToShow(element: HTMLElement) {
+  const isCalm = matchMedia('(prefers-reduced-motion: reduce)').matches
+  element.scrollIntoView({
+    block: 'nearest',
+    behavior: isCalm ? 'instant' : 'smooth',
+  })
+}

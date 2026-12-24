@@ -15,6 +15,7 @@ const tone = (pinyin: string) => pinyin.slice(-1)
  * other: 生 is sheng1 in 生日 and sheng5 in 学生.
  */
 export function isSameReading(a: string, b: string): boolean {
+  if (a === b) return true
   if (letters(a) !== letters(b)) return false
   return tone(a) === tone(b) || tone(a) === '5' || tone(b) === '5'
 }

@@ -8,6 +8,7 @@
   import type { ReaderDto } from '@/server/api/reader/reader.schema'
   import { AudioLines, Check, Search, X } from '@lucide/svelte'
   import FilterChip from './FilterChip.svelte'
+  import OtherReadings from './OtherReadings.svelte'
   import PhraseCard from './PhraseCard.svelte'
   import TextDisplay from './TextDisplay.svelte'
 
@@ -112,6 +113,9 @@
             </FilterChip>
           {/each}
         </div>
+      {/if}
+      {#if statusOf(word) !== 'known'}
+        <OtherReadings {word} class="px-3 pb-2" />
       {/if}
       <!-- another word starts with its parts closed -->
       {#key word.id}

@@ -15,6 +15,7 @@
   import CardNote from './CardNote.svelte'
   import CorrectButton from './CorrectButton.svelte'
   import { aiBadge, definitionsElement } from './InfoCard.svelte'
+  import OtherReadings from './OtherReadings.svelte'
   import ReadButton from './ReadButton.svelte'
   import TextDisplay from './TextDisplay.svelte'
 
@@ -155,6 +156,9 @@
             {@render hanzi()}
           {:else}
             {@render definitionsElement(phrase.definitions, 'py-2!')}
+          {/if}
+          {#if item.isNewWord}
+            <OtherReadings word={phrase} class="pb-2" />
           {/if}
           {#if note || isNoteOffered}
             <CardNote flashcard={item.flashcard} {note} />

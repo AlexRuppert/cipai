@@ -9,7 +9,7 @@ import tailwindcss from '@tailwindcss/vite'
 import { build, createServer, preview, type InlineConfig } from 'vite'
 
 const HELP = `Usage: bun run ui [route] [actions...] [--width 375] [--height 720] [--serve] [--test-library]
-                          [--empty] [--dictionary] [--slow] [--build] [--reduced-motion]
+                          [--large-library] [--empty] [--dictionary] [--slow] [--build] [--reduced-motion]
 
   click=Text      click the first visible control with this exact text or label
   click=Text#2    the second one, and so on
@@ -25,6 +25,7 @@ const HELP = `Usage: bun run ui [route] [actions...] [--width 375] [--height 720
 
 --serve keeps the app open for your own browser, already signed in.
 --test-library uses its 150 words instead of four; they have HSK levels only with --dictionary.
+--large-library adds the full dictionary with its 4,000 most frequent words marked as known.
 --empty starts with an empty library.
 --dictionary also loads the full dictionary from dist/seeds (four seconds more).
 --slow behaves like a phone on a mobile network.
@@ -39,6 +40,7 @@ const { values, positionals } = parseArgs({
     height: { type: 'string', default: '720' },
     serve: { type: 'boolean', default: false },
     'test-library': { type: 'boolean', default: false },
+    'large-library': { type: 'boolean', default: false },
     empty: { type: 'boolean', default: false },
     dictionary: { type: 'boolean', default: false },
     slow: { type: 'boolean', default: false },
@@ -94,20 +96,35 @@ async function startApp() {
   const { app, createUser, phraseInput } = await import('@/test/api')
   const { advanceSchedules } = await import('@/server/admin/management')
   const user = await createUser()
-  if (values.dictionary) {
+  if (values.dictionary || values['large-library']) {
     const { createAllPhrases } = await import('@/seeding/phrases')
-    await createAllPhrases()
+    const { createAllCharacters } = await import('@/seeding/characters')
+    await Promise.all([createAllPhrases(), createAllCharacters()])
   }
   const { CharactersService } =
     await import('@/server/api/dictionary/characters/characters.service')
   // for the card that opens on tapping a character
   await CharactersService.addCharacters([
     { char: '学', trad: '學', pinyin: 'xue2', definitions: ['to study'] },
+    { char: '行', trad: '行', pinyin: 'hang2', definitions: ['row; line'] },
+    { char: '行', trad: '行', pinyin: 'xing2', definitions: ['to walk'] },
+    { char: '很', trad: '很', pinyin: 'hen3', definitions: ['very'], rank: 9 },
+    { char: '银', trad: '銀', pinyin: 'yin2', definitions: ['silver'] },
   ])
+  if (!values.dictionary)
+    await CharactersService.addCharacterComponents(
+      ['银', '很', '跟', '眼'].map((char) => ({ char, decomposition: ['艮'] })),
+    )
   // Adds the session itself, so nobody has to sign in.
   const handle = (request: Request) => {
     request.headers.set('cookie', user.cookie)
     return app.handle(request)
+  }
+
+  if (values['large-library']) {
+    const { addLargeLibrary } = await import('@/test/large-library')
+    await addLargeLibrary(user)
+    return handle
   }
 
   if (values['test-library']) {
@@ -137,8 +154,12 @@ async function startApp() {
     },
     { ...phraseInput('漂亮', 'piao4 liang5', 'pretty; beautiful'), hsk: 1 },
     phraseInput('苹果', 'ping2 guo3', 'apple'), // not in the library
+    phraseInput('银行', 'yin2 hang2', 'bank'), // marked as known
+    phraseInput('行人', 'xing2 ren2', 'pedestrian'), // new, with another reading of 行
   ])
   if (values.empty) return handle
+  const idOf = (text: string) =>
+    phrases.find(({ key }) => key.startsWith(`${text}-`))!.id
   const addCard = (phraseId: number) =>
     user.request<{ id: number }>('POST', '/flashcards', { phraseId })
   // Two words reviewed before and due again, then two new ones.
@@ -153,7 +174,12 @@ async function startApp() {
     })
   }
   advanceSchedules(user.id, 7)
+  await user.request('PUT', '/reader/known', {
+    phraseIds: [idOf('银行')],
+    isKnown: true,
+  })
   for (const { id } of phrases.slice(2, 4)) await addCard(id)
+  await addCard(idOf('行人'))
 
   return handle
 }

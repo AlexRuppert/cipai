@@ -1,5 +1,6 @@
 <!-- The text with its words as buttons. What is known has no mark, so that it reads well. -->
 <script lang="ts">
+  import { findOtherReadings } from '@/lib/characters/other-readings'
   import type { CharacterViewOptions } from '@/lib/dictionary/character'
   import { tokenizeChinese } from '@/lib/dictionary/pinyin'
   import { LEVEL_NAMES } from '@/lib/flashcard/knowledge'
@@ -13,6 +14,7 @@
   import type { SavedText } from '@/lib/reader/saved-text'
   import type { TextToken } from '@/lib/reader/split-text'
   import type { ReaderDto } from '@/server/api/reader/reader.schema'
+  import { knownCharacters } from '@/stores/known-characters'
   import CharacterDisplay from './CharacterDisplay.svelte'
 
   interface Props {
@@ -70,7 +72,17 @@
       isPinyinSmall: true,
     }
     if (!word || !status)
-      return { mark: STATUS_MARKS.known, state: '', pinyinText, viewOptions }
+      return {
+        mark: STATUS_MARKS.known,
+        state: '',
+        pinyinText,
+        viewOptions,
+        dots: [],
+      }
+    const others =
+      display.levels && status !== 'known'
+        ? findOtherReadings(word, knownCharacters.value)
+        : []
     return {
       mark: STATUS_MARKS[display.levels ? status : 'known'],
       state:
@@ -79,12 +91,22 @@
           : LEVEL_NAMES[word.level],
       pinyinText,
       viewOptions,
+      /** By place, because the text may have the traditional characters. */
+      dots: others.length
+        ? tokenizeChinese(word.charText, word.pinyinText).map((token) =>
+            others.some(
+              ({ char, here }) => char === token.char && here === token.pinyin,
+            ),
+          )
+        : [],
     }
   }
 </script>
 
 {#snippet word(index: number, { before, text, after }: LinePart)}
-  {const { mark, state, pinyinText, viewOptions } = $derived(describe(index))}
+  {const { mark, state, pinyinText, viewOptions, dots } = $derived(
+    describe(index),
+  )}
   <span class="whitespace-nowrap">
     {before}<button
       type="button"
@@ -102,8 +124,17 @@
       title={state || undefined}
       onclick={() => onSelect(index)}
     >
-      {#each tokenizeChinese(text, pinyinText) as { char, pinyin }}
-        <CharacterDisplay {char} {pinyin} {viewOptions} />
+      {#each tokenizeChinese(text, pinyinText) as { char, pinyin }, place}
+        <span class="relative inline-flex">
+          <CharacterDisplay {char} {pinyin} {viewOptions} />
+          {#if dots[place]}
+            <span
+              class="absolute -top-1 left-1/2 size-1.5 -translate-x-1/2 rounded-full bg-violet-300"
+              role="img"
+              aria-label="known with another reading"
+            ></span>
+          {/if}
+        </span>
       {/each}
     </button>{after}
   </span>

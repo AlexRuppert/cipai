@@ -156,6 +156,21 @@ Users can:
 - turn Read, Speak or Listen on or off for each flashcard;
 - filter the library by tags, for words with any or with all of them, and by HSK level.
 
+## Characters
+
+Characters are learned through words, so what is known about them comes from the library:
+
+- **Known:** at least one word with the character is known. One reading is enough; other readings
+  are shown as something to discover, never as a gap.
+- **Learning:** any other character in the user's words.
+
+Training characters is extra practice to read better. Nothing in it becomes due, and it changes neither
+schedules nor what counts as known. The user can always see why a character is asked, and can choose a
+group, ask for one character soon, or leave one out.
+
+When a new word has a character that is known with another reading, the app says so, because that
+makes the word easier to remember.
+
 ## Pinyin
 
 Pinyin is stored in one form: lowercase, tone numbers, no spaces, and ü written as `v`.
@@ -269,6 +284,13 @@ entries as AI-generated.
 | 2026-12-24 | Tags to filter by are searched in the tag picker, not listed as a row of chips. Wherever words are filtered by tags, the user chooses between any and all of them. |
 | 2026-12-24 | The HSK level is a property of the dictionary entry with its own filter in the library and for sessions, never a tag. The test library has no HSK tags. |
 | 2026-12-24 | The last deletion of tags, and the last removal of a tag from a word, can be undone. Only the last one. |
+| 2026-12-24 | The words to add on the card of a character prefer low HSK levels, and within them frequent words. |
+| 2026-12-24 | A character is known if one word with it is known, in any one reading. |
+| 2026-12-24 | Character training is done in rounds without a schedule, and its results stay on the device. It mixes recalling, filling a gap and telling lookalikes apart. |
+| 2026-12-24 | The reader, in the text and in the details of a word, and the answer of a new word in a review point out characters known with another reading. Search does not. |
+| 2026-12-24 | Character training starts at once, without a start screen. Each question says why it was picked. The user influences the choice by group, by asking for a character soon and by leaving characters out, not by how common characters are. |
+| 2026-12-24 | Tone training is influenced in the same way, by tone or pair of tones. It keeps its start screen, mixes small groups with other tones, and gives the reason only with the answer, so that listening is still needed. |
+| 2026-12-24 | Tones are chosen like ratings: a quarter circle in the corner of the thumb on phones, rectangles on wide screens. |
 
 Add a row when a product decision is made or reversed, and update the rules
 above to match.

@@ -4,6 +4,7 @@
     ChartColumn,
     Ear,
     Ellipsis,
+    Languages,
     LibraryBig,
     Search,
     Settings2,
@@ -20,6 +21,7 @@
   import type { Component, Snippet } from 'svelte'
   import Router, { router } from 'svelte-spa-router'
   import { FlashcardsApi } from '@/lib/api/flashcards'
+  import { isFooterHidden } from '@/stores/app'
   import { entryToCorrect } from '@/stores/corrections'
   import { cardOfOpenNote } from '@/stores/notes'
   import { fitButtons } from '@/lib/footer'
@@ -48,7 +50,10 @@
   ]
   /** Always reached through More. */
   const MORE_GROUPS: Screen[][] = [
-    [{ route: '/tones', label: 'Train tones', icon: Ear }],
+    [
+      { route: '/characters', label: 'Characters', icon: Languages },
+      { route: '/tones', label: 'Train tones', icon: Ear },
+    ],
     [
       { route: '/statistics', label: 'Statistics', icon: ChartColumn },
       { route: '/tags', label: 'Tags', icon: Tags },
@@ -72,11 +77,18 @@
   const isMoreActive = $derived(
     moreGroups.flat().some(({ route }) => route === activeView),
   )
+  /** Screens that belong to another one. */
+  const PARENTS: Partial<Record<ViewMode, ViewMode>> = {
+    '/': '/search',
+    '/characters/train': '/characters',
+  }
+  /** Their own buttons are at the bottom, near the thumb. */
+  const WITHOUT_FOOTER = ['/review', '/characters/train']
   /** Changing it reloads the current view. */
   let viewVersion = $state<number>(0)
   function onRouteLoaded(detail: { route: string | RegExp }) {
     const route = detail.route as ViewMode
-    activeView = route === '/' ? '/search' : route
+    activeView = PARENTS[route] ?? route
   }
 
   function openFromMore(route: ViewMode) {
@@ -179,7 +191,8 @@
   <footer
     class={[
       'border-t border-surface-300-700 bg-surface-50-950/92 shadow-[0_-8px_24px_rgb(0_0_0/0.08)] backdrop-blur-md pb-[env(safe-area-inset-bottom)]',
-      router.location === '/review' ? 'hidden' : '',
+      (isFooterHidden.value || WITHOUT_FOOTER.includes(router.location)) &&
+        'hidden',
     ]}
   >
     <nav

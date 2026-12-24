@@ -1,0 +1,1 @@
+CREATE INDEX `flashcard_directions_level_idx` ON `flashcard_directions` (`flashcard_id`,`direction`,`is_active`,`reps`,`stability`);

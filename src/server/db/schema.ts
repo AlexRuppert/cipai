@@ -48,6 +48,8 @@ export const charactersTable = snakeCase.table(
     uniqueIndex('characters_key_idx').on(table.key),
     index('characters_char_idx').on(table.char),
     index('characters_pinyin_idx').on(table.pinyin),
+    /** Lists the characters by how common they are without opening the rows. */
+    index('characters_rank_idx').on(table.rank, table.char),
   ],
 )
 
@@ -232,6 +234,14 @@ export const flashcardDirectionsTable = snakeCase.table(
   (t) => [
     unique().on(t.flashcardId, t.direction),
     index('fsrs_state_due_idx').on(t.due),
+    /** How well each word is known, for a whole library, without opening the rows. */
+    index('flashcard_directions_level_idx').on(
+      t.flashcardId,
+      t.direction,
+      t.isActive,
+      t.reps,
+      t.stability,
+    ),
   ],
 )
 

@@ -59,7 +59,7 @@ configure the browser.
 | `bun run ui` | Try a screen in a real browser with test data; see [browser tests](#browser-tests). |
 | `bun run smoke` | Try the built server, UI and CLI as the Docker image runs them, on an empty temporary database. Build first. |
 | `bun run search:snapshot save`, then `compare` | Show whether a change alters dictionary results or their speed, and which examples do not find the expected word first. Reads a copy of the local database. |
-| `bun run api:timing [path]` | Time API requests on the test library, in memory. `--dictionary` first adds the full dictionary. |
+| `bun run api:timing [path]` | Time API requests on the test library, in memory. `--dictionary` adds the full dictionary, `--large-library` also 4,000 known words. |
 | `bun run test:server` | Run Bun tests on an in-memory database. |
 | `bun run lint`, `bun run format` | Run oxlint; format with Prettier. |
 | `bun run cli db check` | Report rows whose parent row is missing. Changes nothing. |
@@ -169,6 +169,7 @@ controls an installed Edge or Chrome through Bun's built-in `Bun.WebView`.
 bun run ui review "click=Show answer" "click=Good" "click=Good#2" shot
 bun run ui library --width 1000
 bun run ui library --test-library   # the 150 words of the test library
+bun run ui characters --large-library --slow text   # 4,000 known words of the full dictionary
 bun run ui search --empty text      # an empty library; prints the screen as text
 bun run ui search --dictionary --slow --build # full dictionary, slow phone, optimized code
 bun run ui --serve   # stay open, for your own browser

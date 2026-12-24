@@ -1,12 +1,15 @@
+import { isHanzi, tokenizePinyin } from '@/lib/dictionary/pinyin'
 import { isUseful } from '@/lib/suggestions/suggest'
-import { shuffle, soundOf } from '@/lib/tones/training'
+import { soundOf } from '@/lib/tones/training'
+import { shuffle } from '@/lib/training/certainty'
 import db from '@/server/db/connection'
 import {
+  charactersTable,
   flashcardsTable,
   ORIGINAL_SOURCE,
   phrasesTable,
 } from '@/server/db/schema'
-import { and, eq, inArray, lte, sql } from 'drizzle-orm'
+import { and, eq, inArray, lt, lte, sql } from 'drizzle-orm'
 import { mapProp } from '../collection'
 import type { TonesDto } from './tones.schema'
 
@@ -17,6 +20,7 @@ const READ_PER_SOUND = 40
 /** Later words are too rare to be worth hearing. */
 const MAX_RANK = 8000
 const SHOWN_DEFINITIONS = 3
+const NO_RANK = 999_999
 
 const columns = {
   id: phrasesTable.id,
@@ -63,6 +67,90 @@ export abstract class TonesService {
         .flatMap(({ id }) => details.get(id) ?? [])
         .slice(0, WORDS_PER_SOUND),
     )
+  }
+
+  /** Words that differ from these only in their tones, and characters for each of their syllables. */
+  static alike(ids: number[], userId: string): TonesDto.Alike {
+    const asked = db
+      .select({
+        plain: phrasesTable.pinyinTextNoTones,
+        pinyinText: phrasesTable.pinyinText,
+      })
+      .from(phrasesTable)
+      .where(inArray(phrasesTable.id, ids))
+      .all()
+    const same = db
+      .select({ ...columns, ownId: flashcardsTable.id })
+      .from(phrasesTable)
+      .leftJoin(
+        flashcardsTable,
+        and(
+          eq(flashcardsTable.phraseId, phrasesTable.id),
+          eq(flashcardsTable.userId, userId),
+        ),
+      )
+      .where(
+        and(
+          inArray(phrasesTable.pinyinTextNoTones, mapProp(asked, 'plain')),
+          isShort,
+          eq(phrasesTable.isRetired, false),
+        ),
+      )
+      .orderBy(phrasesTable.rank, phrasesTable.id)
+      .all()
+    const candidates = same.filter(
+      (word) => soundOf(word) && !ids.includes(word.id),
+    )
+    const ownIds = new Set(
+      candidates.flatMap(({ id, ownId }) => (ownId === null ? [] : id)),
+    )
+    const details = TonesService.load(candidates, ownIds)
+    return {
+      words: candidates.flatMap(({ id }) => details.get(id) ?? []),
+      written: [...new Set(mapProp(same, 'pinyinText'))],
+      chars: TonesService.speakable(mapProp(asked, 'pinyinText')),
+    }
+  }
+
+  /** The most common character with one reading only, for each syllable in each tone. */
+  private static speakable(pinyinTexts: string[]) {
+    const syllables = pinyinTexts
+      .flatMap(tokenizePinyin)
+      .map((syllable) => syllable.replace(/\d$/, ''))
+    const pinyin = [...new Set(syllables)].flatMap((syllable) =>
+      [1, 2, 3, 4].map((tone) => `${syllable}${tone}`),
+    )
+    const found = db
+      .select({ char: charactersTable.char, pinyin: charactersTable.pinyin })
+      .from(charactersTable)
+      .where(
+        and(
+          inArray(charactersTable.pinyin, pinyin),
+          // voices may not know the others
+          lt(charactersTable.rank, NO_RANK),
+        ),
+      )
+      .orderBy(charactersTable.rank, charactersTable.id)
+      .all()
+    const readings = Map.groupBy(
+      db
+        .selectDistinct({
+          char: charactersTable.char,
+          pinyin: charactersTable.pinyin,
+        })
+        .from(charactersTable)
+        .where(inArray(charactersTable.char, mapProp(found, 'char')))
+        .all(),
+      ({ char }) => char,
+    )
+    const fitting = found.filter(
+      ({ char }) =>
+        isHanzi(char) &&
+        readings.get(char)?.length === 1 &&
+        // their tones change before others
+        !'一不'.includes(char),
+    )
+    return pinyin.flatMap((p) => fitting.find((c) => c.pinyin === p) ?? [])
   }
 
   /** Leaves out what cannot be asked fairly. */

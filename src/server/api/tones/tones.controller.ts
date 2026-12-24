@@ -9,3 +9,12 @@ export const tonesController = new Elysia({ prefix: '/tones' })
   .get('words', ({ user }) =>
     stripToSchema(TonesDto.output.words, TonesService.words(user.id)),
   )
+  .get(
+    'alike',
+    ({ query, user }) =>
+      stripToSchema(
+        TonesDto.output.alike,
+        TonesService.alike(query.ids, user.id),
+      ),
+    { query: TonesDto.input.alike },
+  )

@@ -30,13 +30,19 @@
     measureText,
     readingsOf,
     sentenceAt,
+    statusOf,
     STATUS_MARKS,
     withKnown,
     wordOf,
   } from '@/lib/reader/reading'
   import { MAX_SAVED_TEXTS } from '@/lib/reader/saved-text'
   import { createLatest } from '@/lib/search/search-state'
+  import { findOtherReadings } from '@/lib/characters/other-readings'
   import { readAloud } from '@/lib/speech/tts'
+  import {
+    knownCharacters,
+    loadKnownCharacters,
+  } from '@/stores/known-characters'
   import {
     followServer,
     isTextOpen,
@@ -76,6 +82,13 @@
   const counts = $derived(countWords(words))
   const amounts = $derived(measureText(counts))
   const newWords = $derived(findNewWords(counts))
+  const hasOtherReadings = $derived(
+    counts.some(
+      ({ word }) =>
+        statusOf(word) !== 'known' &&
+        findOtherReadings(word, knownCharacters.value).length > 0,
+    ),
+  )
 
   async function load(wanted: string) {
     const isCurrent = latestLoad.start()
@@ -83,6 +96,7 @@
     result = isShown ? last!.result : null
     if (isShown) restorePosition()
     if (!wanted) return
+    loadKnownCharacters()
     isLoading = true
     const loaded = await ReaderApi.read(wanted)
     if (!isCurrent()) return
@@ -254,6 +268,7 @@
     const saved = await ReaderApi.setKnown(ids, isKnown)
     if (!saved) return false
     change((words) => withKnown(words, saved, isKnown))
+    loadKnownCharacters()
     return true
   }
 
@@ -399,6 +414,12 @@
               >
                 {amounts.distinct.new} new
               </span>
+              {#if hasOtherReadings && savedText.value.levels}
+                <span class="flex items-center gap-1.5">
+                  <span class="size-1.5 rounded-full bg-violet-300"></span>
+                  known with another reading
+                </span>
+              {/if}
             </p>
           {/if}
           {#if isCut}

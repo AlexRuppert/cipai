@@ -60,19 +60,20 @@ export interface CardOutline {
 }
 
 type Directions = CardOutline['directions']
+type Memory = Pick<Directions[number], 'reps' | 'stability'>
 
 /** Null if nothing was reviewed yet. */
-function weakest(practiced: Directions) {
+function weakest<T extends Memory>(practiced: T[]): T | null {
   return practiced
     .filter(({ reps }) => reps > 0)
-    .reduce<Directions[number] | null>(
+    .reduce<T | null>(
       (min, d) => (min && min.stability <= d.stability ? min : d),
       null,
     )
 }
 
 /** For the result of `inPractice`: a word is as well known as its weakest reviewed answer. */
-export function levelOf(practiced: Directions): number {
+export function levelOf(practiced: Memory[]): number {
   const answer = weakest(practiced)
   return answer ? knowledgeLevel(answer) : 0
 }

@@ -2,6 +2,7 @@ import { ORIGINAL_SOURCE } from '@/server/db/schema'
 import { createUser, phraseInput, type TestUser } from '@/test/api'
 import { beforeAll, expect, test } from 'bun:test'
 import { PhrasesService } from '../dictionary/phrases/phrases.service'
+import { CharactersService } from '../dictionary/characters/characters.service'
 import type { TonesDto } from './tones.schema'
 
 // Characters that no other test uses.
@@ -13,6 +14,9 @@ const WORDS = [
   ['蝙蝠侠', 'bian1fu2xia2', 'Batman', 5004],
   ['蟋蟀', 'xi1shuai4', 'surname Xi', 5005],
   ['蝌蚪', 'ke1dou3', 'tadpole', 9002],
+  ['蝤蛴', 'qiu2qi2', 'grub', 9003],
+  ['虬螭', 'qiu2qi4', 'invented, in other tones', 60000],
+  ['蚯蜞', 'qiu1qi2', 'surname Qiu', 60001],
 ] as const
 
 const ids: Record<string, number> = {}
@@ -52,6 +56,50 @@ test('gives words of the own library and frequent ones, if they can be asked fai
   // not: two readings, three syllables, a name, tones by AI, rare and not in the library
   expect(await words(alice)).toEqual({ 蚂蚁: true, 蜻蜓: false })
   expect(await words(bob)).toEqual({ 蜻蜓: false })
+})
+
+test('finds words with the same syllables in other tones', async () => {
+  const alike = async (user: TestUser, ...names: string[]) => {
+    const query = names.map((name) => `ids=${ids[name]}`).join('&')
+    const { body } = await user.request<TonesDto.Alike>(
+      'GET',
+      `/tones/alike?${query}`,
+    )
+    return body.words.map(({ charText, isOwn }) => [charText, isOwn])
+  }
+  expect(await alike(alice, '蝤蛴')).toEqual([['虬螭', false]])
+  expect(await alike(alice, '蝤蛴', '蜻蜓')).toEqual([['虬螭', false]])
+  await bob.request('POST', '/flashcards', { phraseId: ids['虬螭'] })
+  expect(await alike(bob, '蝤蛴')).toEqual([['虬螭', true]])
+  expect(await alike(alice, '蝤蛴')).toEqual([['虬螭', false]])
+})
+
+test('finds characters that a voice says in only one way', async () => {
+  const character = (char: string, pinyin: string, rank?: number) => ({
+    char,
+    trad: char,
+    pinyin,
+    definitions: ['invented'],
+    rank,
+  })
+  await CharactersService.addCharacters([
+    character('蝤', 'qiu2', 4001),
+    character('虬', 'qiu2', 4002),
+    character('螭', 'qi4', 4000),
+    character('螭', 'chi1', 4000),
+    character('蜞', 'qi4', 4003),
+    character('蛴', 'qi1'),
+  ])
+  const { body } = await alice.request<TonesDto.Alike>(
+    'GET',
+    `/tones/alike?ids=${ids['蝤蛴']}`,
+  )
+  // not: a rarer one, one with two readings, one without a rank
+  expect(body.chars).toEqual([
+    { char: '蝤', pinyin: 'qiu2' },
+    { char: '蜞', pinyin: 'qi4' },
+  ])
+  expect(body.written.toSorted()).toEqual(['qiu1qi2', 'qiu2qi2', 'qiu2qi4'])
 })
 
 test('changes no schedule', async () => {

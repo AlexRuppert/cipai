@@ -1,0 +1,48 @@
+<!-- The top of a training that fills the screen. -->
+<script lang="ts">
+  import { SlidersHorizontal, X } from '@lucide/svelte'
+  import { Progress } from '@skeletonlabs/skeleton-svelte'
+
+  interface Props {
+    done: number
+    /** 0 while there is no round. */
+    total: number
+    choiceLabel: string
+    onLeave: () => void
+    /** Opens the choices; undefined while there is nothing to choose. */
+    onChoose?: () => void
+  }
+  let { done, total, choiceLabel, onLeave, onChoose }: Props = $props()
+</script>
+
+<div class="flex shrink-0 items-center gap-1 p-2 sm:gap-2">
+  <button
+    type="button"
+    class="btn-icon size-11 shrink-0 rounded-full hover:preset-tonal"
+    aria-label="Leave the training"
+    onclick={onLeave}
+  >
+    <X class="size-5" />
+  </button>
+  {#if total}
+    <Progress value={(done / total) * 100} max={100} aria-hidden="true">
+      <Progress.Track class="bg-secondary-50-950">
+        <Progress.Range class="bg-secondary-500" />
+      </Progress.Track>
+    </Progress>
+    <p class="text-sm whitespace-nowrap tabular-nums opacity-70">
+      {done}/{total}
+    </p>
+  {/if}
+  {#if onChoose}
+    <button
+      type="button"
+      class="btn-icon ml-auto size-11 shrink-0 rounded-full hover:preset-tonal"
+      aria-label={choiceLabel}
+      title={choiceLabel}
+      onclick={onChoose}
+    >
+      <SlidersHorizontal class="size-5" />
+    </button>
+  {/if}
+</div>

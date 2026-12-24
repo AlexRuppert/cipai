@@ -9,3 +9,12 @@ export function contains(column: SQLWrapper, text: string): SQL {
   const literal = text.replaceAll(/[\\%_]/g, String.raw`\$&`)
   return sql`${column} LIKE ${`%${literal}%`} ESCAPE '\\'`
 }
+
+/**
+ * Whether the column contains any of these Hanzi; what is not a Hanzi is ignored. One pass
+ * over the text, however many there are, but slow with hundreds of them.
+ */
+export function containsAny(column: SQLWrapper, chars: string[]): SQL {
+  const hanzi = chars.join('').match(/\p{Script=Han}/gu)
+  return hanzi ? sql`${column} GLOB ${`*[${hanzi.join('')}]*`}` : sql`0`
+}

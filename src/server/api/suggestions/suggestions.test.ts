@@ -14,6 +14,8 @@ const WORDS = [
   ['鲸吞', 'jing1tun1', 'to swallow whole', 7004],
   ['鲸魔', 'jing1mo2', 'bastard', 7005],
   ['獭祭', 'ta3ji4', 'otter offering', 7006],
+  ['獭', 'ta3', 'otter', 7008],
+  ['獭', 'lai4', 'invented second reading', 7009],
 ] as const
 
 const ids: Record<string, number> = {}
@@ -54,10 +56,15 @@ const names = async (user: TestUser) =>
   (await list(user)).words
     .map(({ charText }) => charText)
     .filter((name) => name in ids)
-const wordsWith = async (user: TestUser, char: string, pinyin: string) => {
+const wordsWith = async (
+  user: TestUser,
+  char: string,
+  pinyin: string,
+  more = '',
+) => {
   const { body } = await user.request<SuggestionsDto.Character>(
     'GET',
-    `/suggestions/character?char=${encodeURIComponent(char)}&pinyin=${pinyin}`,
+    `/suggestions/character?char=${encodeURIComponent(char)}&pinyin=${pinyin}${more}`,
   )
   const texts = (words: { charText: string }[]) => words.map((w) => w.charText)
   return { ...body, own: texts(body.own), others: texts(body.others) }
@@ -139,6 +146,28 @@ describe('words with a character', () => {
       ownTotal: 0,
       others: ['鲸鱼', '鲸鲨', '鲸吞'],
     })
+  })
+
+  test('can include the character itself, for a reading that is new', async () => {
+    const itself = '&withItself=true'
+    expect((await wordsWith(bob, '獭', 'lai4')).others).toEqual([])
+    expect((await wordsWith(bob, '獭', 'lai4', itself)).others).toEqual(['獭'])
+    expect((await wordsWith(bob, '獭', 'ta3', itself)).others).toEqual([
+      '獭祭',
+      '獭',
+    ])
+
+    // the same character with another reading is another word
+    const user = await createUser()
+    await user.request('POST', '/flashcards', { phraseId: ids['獭'] })
+    const [ta, lai] = [
+      await wordsWith(user, '獭', 'ta3', itself),
+      await wordsWith(user, '獭', 'lai4', itself),
+    ]
+    expect([ta.own, lai.own].toSorted()).toEqual([[], ['獭']])
+    expect([ta.others, lai.others].flat().filter((w) => w === '獭')).toEqual([
+      '獭',
+    ])
   })
 
   test('looks only for the same reading', async () => {

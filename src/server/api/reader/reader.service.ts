@@ -1,5 +1,3 @@
-import { inPractice } from '@/lib/flashcard/directions'
-import { levelOf } from '@/lib/flashcard/filter'
 import {
   findCandidates,
   spellingsOf,
@@ -7,7 +5,13 @@ import {
   type FoundWord,
 } from '@/lib/reader/split-text'
 import db from '@/server/db/connection'
-import { knownPhrasesTable, phrasesTable } from '@/server/db/schema'
+import { listed } from '@/server/db/listed'
+import {
+  flashcardDirectionsTable,
+  flashcardsTable,
+  knownPhrasesTable,
+  phrasesTable,
+} from '@/server/db/schema'
 import { and, eq, inArray, sql } from 'drizzle-orm'
 import { mapProp } from '../collection'
 import {
@@ -15,11 +19,8 @@ import {
   withSegments,
 } from '../dictionary/phrases/phrases.service'
 import { FlashcardsService } from '../flashcards/flashcards.service'
+import { readStability, toLevel } from '../flashcards/own-words'
 import type { ReaderDto } from './reader.schema'
-
-/** One parameter for any number of values. */
-const listed = (values: (string | number)[]) =>
-  sql`(SELECT value FROM json_each(${JSON.stringify(values)}))`
 
 export abstract class ReaderService {
   /** The words of a text that was split, with what the user knows of them. */
@@ -138,20 +139,26 @@ export abstract class ReaderService {
     ids: number[],
     userId: string,
   ): Promise<Map<number, number>> {
-    const cards = await db.query.flashcardsTable.findMany({
-      where: { userId, phraseId: { in: ids } },
-      columns: { phraseId: true },
-      with: { flashcardDirectionsTable: true },
-    })
+    const rows = db
+      .select({
+        phraseId: flashcardsTable.phraseId,
+        stability: readStability,
+      })
+      .from(flashcardsTable)
+      .innerJoin(
+        flashcardDirectionsTable,
+        eq(flashcardDirectionsTable.flashcardId, flashcardsTable.id),
+      )
+      .where(
+        and(
+          eq(flashcardsTable.userId, userId),
+          inArray(flashcardsTable.phraseId, listed(ids)),
+        ),
+      )
+      .groupBy(flashcardsTable.phraseId)
+      .all()
     return new Map(
-      cards.map(({ phraseId, flashcardDirectionsTable: directions }) => {
-        const reading = inPractice(directions, 'Read')
-        // someone who turned Read off may still know the word from listening
-        return [
-          phraseId,
-          levelOf(reading.length ? reading : inPractice(directions)),
-        ]
-      }),
+      rows.map(({ phraseId, stability }) => [phraseId, toLevel(stability)]),
     )
   }
 

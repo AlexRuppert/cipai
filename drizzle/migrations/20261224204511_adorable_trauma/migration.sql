@@ -1,0 +1,1 @@
+CREATE INDEX `characters_rank_idx` ON `characters` (`rank`,`char`);

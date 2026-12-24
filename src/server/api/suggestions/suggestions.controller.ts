@@ -17,7 +17,7 @@ export const suggestionsController = new Elysia({ prefix: '/suggestions' })
     async ({ query, user }) =>
       stripToSchema(
         SuggestionsDto.output.character,
-        await SuggestionsService.wordsWith(query.char, query.pinyin, user.id),
+        await SuggestionsService.wordsWith(query, user.id),
       ),
     { query: SuggestionsDto.input.character },
   )

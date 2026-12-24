@@ -2,9 +2,9 @@
 <script lang="ts">
   import { describeLevel, withShare } from '@/lib/reader/reading'
   import { addedAt } from '@/lib/reader/text-filter'
+  import { shortDate } from '@/lib/short-date'
   import type { ReaderDto } from '@/server/api/reader/reader.schema'
   import { Trash2 } from '@lucide/svelte'
-  import { format, isThisYear } from 'date-fns'
   import KnownBar from './KnownBar.svelte'
 
   interface Props {
@@ -25,9 +25,7 @@
     [
       share?.total && `${share.percent}% known`,
       saved?.level && describeLevel(saved.level),
-      added
-        ? format(added, isThisYear(added) ? 'd MMM' : 'd MMM yyyy')
-        : 'Not saved',
+      added ? shortDate(added) : 'Not saved',
     ].filter(Boolean),
   )
 </script>

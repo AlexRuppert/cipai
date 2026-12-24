@@ -6,9 +6,11 @@
   interface Props extends CustomElement {
     /** One for each syllable, as they are heard. */
     tones: Tone[]
+    /** In the color of the text, for a background on which the colors of tones are hard to see. */
+    isPlain?: boolean
   }
 
-  let { tones, class: className }: Props = $props()
+  let { tones, isPlain = false, class: className }: Props = $props()
 
   const WIDTH = 26
   const HEIGHT = 28
@@ -36,7 +38,11 @@
   aria-hidden="true"
 >
   {#each pitches(tones) as heights, index (index)}
-    <g class={characterDisplayOptions.value.colorTonesClasses[tones[index]!]}>
+    <g
+      class={isPlain
+        ? undefined
+        : characterDisplayOptions.value.colorTonesClasses[tones[index]!]}
+    >
       {#if heights.length === 1}
         <circle
           cx={(index + 0.5) * WIDTH}

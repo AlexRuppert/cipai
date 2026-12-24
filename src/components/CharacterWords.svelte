@@ -10,8 +10,10 @@
   interface Props {
     char: string
     pinyin: string
+    /** Include the character as a word of its own. */
+    withItself?: boolean
   }
-  let { char, pinyin }: Props = $props()
+  let { char, pinyin, withItself = false }: Props = $props()
 
   const addedKeys = new SvelteSet<string>()
   let isAdding = $state<boolean>(false)
@@ -26,7 +28,9 @@
 </script>
 
 <svelte:boundary>
-  {const words = $derived(await SuggestionsApi.wordsWith(char, pinyin))}
+  {const words = $derived(
+    await SuggestionsApi.wordsWith(char, pinyin, withItself),
+  )}
   {#if words?.own.length || words?.others.length}
     <div class="animate-rise-in border-t border-surface-300-700 p-2 text-sm">
       {#if words.own.length}

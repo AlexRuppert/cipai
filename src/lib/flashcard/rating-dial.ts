@@ -37,9 +37,12 @@ export interface DialShape {
   labelY: number
 }
 
-interface Sector {
+export interface Radii {
   inner: number
   outer: number
+}
+
+interface Sector extends Radii {
   from: number
   to: number
 }
@@ -99,15 +102,24 @@ export function dialPart(
   isLeft = false,
 ): DialShape {
   const [from, to] = ANGLES[part]
-  return shapeOf({ ...ringRadii(ring), from, to }, GAP, isLeft)
+  return dialSector({ ...ringRadii(ring), from, to }, isLeft)
 }
 
+/** Any part of a ring, for dials that are divided in another way. */
+export const dialSector = (sector: Sector, isLeft = false): DialShape =>
+  shapeOf(sector, GAP, isLeft)
+
 /** The background of a whole ring, visible around its parts. */
-export function dialRing(ring: number, isLeft = false): DialShape {
-  const { inner, outer } = ringRadii(ring)
+export const dialRing = (ring: number, isLeft = false): DialShape =>
+  dialBackground(ringRadii(ring), isLeft)
+
+export function dialBackground(
+  { inner, outer }: Radii,
+  isLeft = false,
+): DialShape {
   const sector = { inner: inner - RIM, outer: outer + RIM, from: 0, to: 90 }
   return shapeOf(sector, 0, isLeft)
 }
 
-export const dialHub = (isLeft = false): DialShape =>
-  shapeOf({ inner: 0.01, outer: HUB_RADIUS, from: 0, to: 90 }, 0, isLeft)
+export const dialHub = (isLeft = false, radius = HUB_RADIUS): DialShape =>
+  shapeOf({ inner: 0.01, outer: radius, from: 0, to: 90 }, 0, isLeft)

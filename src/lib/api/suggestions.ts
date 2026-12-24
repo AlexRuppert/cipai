@@ -11,13 +11,17 @@ export class SuggestionsApi {
     return data ?? null
   }
 
-  /** The user's words with a character, and frequent others. Null if it failed. */
+  /**
+   * The user's words with a character, and frequent others. `withItself` includes the
+   * character as a word of its own. Null if it failed.
+   */
   static async wordsWith(
     char: string,
     pinyin: string,
+    withItself: boolean,
   ): Promise<SuggestionsDto.Character | null> {
     const { data } = await client.api.suggestions.character.get({
-      query: { char, pinyin },
+      query: { char, pinyin, withItself },
     })
     return data ?? null
   }

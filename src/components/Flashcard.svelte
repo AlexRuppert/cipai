@@ -10,6 +10,7 @@
   import type { TagCreateInput } from './TagsPicker.svelte'
   import { FlashcardsApi } from '@/lib/api/flashcards'
   import { TagsApi } from '@/lib/api/tags'
+  import { shortDate } from '@/lib/short-date'
   import { noteOf } from '@/stores/notes'
 
   interface Props extends CustomElement {
@@ -100,11 +101,10 @@
         onCreateTags={async (tagInputs) => handleCreateTags(tagInputs)}
       />
     </div>
-    <FlashcardMenu
-      {flashcard}
-      onReset={onChanged}
-      onRemoved={fadeOut}
-      class="ml-auto"
-    />
+    <span class="ml-auto text-[0.6875rem] whitespace-nowrap opacity-60">
+      <span class="max-[359px]:sr-only">Added</span>
+      {shortDate(flashcard.createdAt)}
+    </span>
+    <FlashcardMenu {flashcard} onReset={onChanged} onRemoved={fadeOut} />
   </div>
 </div>

@@ -4,7 +4,13 @@ import {
   hasReading,
   isSameReading,
 } from './shared-characters'
-import { describeReason, explain, isUseful, order } from './suggest'
+import {
+  chooseEasiest,
+  describeReason,
+  explain,
+  isUseful,
+  order,
+} from './suggest'
 
 const word = (charText: string, pinyinText: string, rank = 5000) => ({
   charText,
@@ -121,4 +127,22 @@ test.each([
   ['plural marker for pronouns', 160, false],
 ])('%s at rank %d is worth suggesting: %p', (definition, rank, expected) => {
   expect(isUseful([definition], rank)).toBe(expected)
+})
+
+test('words with a character are chosen by HSK level and frequency together', () => {
+  const words = [
+    { name: '如果', hsk: 3, rank: 68 },
+    { name: '结果', hsk: 4, rank: 336 },
+    { name: '效果', hsk: 4, rank: 1029 },
+    { name: '成果', hsk: 5, rank: 2284 },
+    { name: '苹果', hsk: 1, rank: 2470 },
+    { name: '水果', hsk: 1, rank: 3196 },
+    { name: '果子', hsk: 1, rank: 13269 },
+  ]
+  // the lowest level first; the rare 果子 not before the very common 如果
+  expect(chooseEasiest(words, 3).map(({ name }) => name)).toEqual([
+    '苹果',
+    '水果',
+    '如果',
+  ])
 })

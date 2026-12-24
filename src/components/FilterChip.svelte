@@ -8,15 +8,24 @@
     label?: string
     /** Color of the outline while it is off. */
     color?: string
+    isDisabled?: boolean
     onclick: () => void
     children: Snippet
   }
-  let { isOn, label, color, onclick, children }: Props = $props()
+  let {
+    isOn,
+    label,
+    color,
+    isDisabled = false,
+    onclick,
+    children,
+  }: Props = $props()
 </script>
 
 <button
   type="button"
-  class="flex h-11 min-w-11 max-w-full shrink-0 items-center justify-center"
+  class="flex h-11 min-w-11 max-w-full shrink-0 items-center justify-center disabled:opacity-50"
+  disabled={isDisabled}
   aria-pressed={isOn}
   aria-label={label}
   {onclick}

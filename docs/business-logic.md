@@ -11,7 +11,7 @@ intended behavior, the [roadmap](roadmap.md) for known gaps, and
   accounts are provisioned through the CLI. A login ends after seven days without using the
   app. Requests then show "Signed out" with a button to sign in.
 - When a different user signs in on the same device, the search results, reader text, tone
-  results, recent searches and library filter of the one before are deleted from it. Answers that were
+  and character training results, recent searches and library filter of the one before are deleted from it. Answers that were
   not sent yet and the AI key stay.
 - Dictionary entries are shared. Flashcards and tags belong to a user. A user
   can have only one flashcard for a given phrase, and tag names are unique per
@@ -27,7 +27,8 @@ segments; character data includes decomposition information. A phrase's
 identity key combines normalized Hanzi and normalized pinyin.
 
 Tapping a character opens its card. Below the meanings, it lists up to six of the user's
-words with the character, the best known first, and three frequent others that one tap adds. Words marked as known count as the user's. Only
+words with the character, the best known first, and three others that one tap adds. These are chosen by HSK level and frequency together,
+where a word must be three times as frequent to come before one of the level below, and are listed with the lowest level first. Words marked as known count as the user's. Only
 words with the same reading are listed; the neutral tone fits every other. A tap on a word opens
 its entry on top, so a review is not left.
 
@@ -118,6 +119,9 @@ Hanzi, or one with two or more that finds nothing, offers "Read this text".
   amber one with a solid line, and known words nothing. "Tones" and "Levels" in the row above the text turn
   the colors and these marks off.
 - **Sound.** A tapped word is read aloud, unless "Sound" in the same row is off.
+- **Known with another reading.** In a word that is not known, a violet dot marks each character that the user
+  [knows](#characters) with another reading only. "Levels" turns it off too. The details of the word say it in a sentence, such as
+  "You know 行 as háng, from 银行. Here it is xíng." The neutral tone does not count as another reading.
 
 - **Splitting.** The server takes the split with the most frequent words, without AI. Traditional
   characters find the simplified entry. AI entries with more than four Hanzi are left out, because
@@ -157,8 +161,8 @@ the word is known: for Read, Speak and Listen, a small bar under each answer (M 
 pinyin, 大 Hanzi). The bar follows FSRS stability,
 the days until the chance to remember drops to 90%: Shaky below 7 days, Familiar below 30,
 Solid below 120, then Strong. Each Good given on time therefore adds about one level, and a
-forgotten answer falls back. A tap on the line shows each direction's due date and
-statistics, when the word was added, and a switch for each skill.
+forgotten answer falls back. The same line shows in small print when the word was added. A tap on the bars shows each direction's due date and
+statistics, the date added with its year, and a switch for each skill.
 
 ### Import and export
 
@@ -264,6 +268,9 @@ follows the server's clock, not that of the device. If loading fails, it
 says so, offers to try again, and tries by itself when the connection or the user returns. When
 the app is opened again after midnight or half an hour or more, a session not started yet and the end
 screen are loaded again, and so is the library; a session in progress stays as it is.
+
+A word never reviewed before also shows with its answer which of its characters the user
+[knows with another reading](#reading-a-text).
 
 A word never reviewed in any direction is introduced first: the user sees the Hanzi and
 chooses "Show me", which reveals the answer, or "I know this". Known words are asked at
@@ -404,10 +411,54 @@ change it too.
   star appear in the grove. More known words make each more likely, up to 1,000 words. The app never mentions them.
   The moon shows its approximate current phase, as seen from the northern hemisphere.
 
+## Characters
+
+More, "Characters" shows every character of the words in the library or marked as known, the most common first. It is known if one word
+with it is known as in the [reader](#reading-a-text), and learning otherwise. The number can be lower than the milestone, which counts every
+character that was ever in a known word.
+
+- **How far.** The screen says how many of the 100 most common characters are known. It counts among more of them, up to 3,000, as
+  the user knows more.
+- **More to discover** limits the list to known characters that have another reading in one of the 5,000 most frequent words.
+- **A tap** opens the character card for each known reading, with the other ones below: their meaning, and the words with that
+  reading as on the card, here also the character as a word of its own.
+- **Colors.** Characters still being learned are amber and underlined, as in the reader. A legend above them says so.
+- **Dots** on a character stand for its readings, those in the user's words and those in the 5,000 most frequent words. Known ones are
+  filled. A character with a single reading has none.
+- **Groups.** More than 100 characters are grouped by how common they are, such as 1–100 or 501–1000, each with the share that is known. The
+  first group that is not complete is open. A filter hides groups without a match; with 100 matches or fewer there are no groups. One button
+  opens or closes all.
+- **Next most common characters**, above the user's own, lists the most frequent characters in books that are in none of the user's words,
+  first three and on request twelve. Their cards offer words to add.
+
+### Character training
+
+"Train characters" asks ten characters from words reviewed at least once or marked as known. It changes neither the schedule nor the history,
+nor what counts as known. The last five answers for each character, the last 30 characters
+and the choices below are stored on the device only.
+The device therefore chooses the ten characters, and the server makes the questions about them.
+
+- **Recall:** the character alone. The user says "I knew it" or "Not yet" after seeing the answer; one reading is enough.
+- **Gap:** a word of the user with two to four characters, one of them missing, and its meaning. Of the four choices, no wrong one makes another
+  word of the library, however large it is.
+- **Lookalikes:** reading and meaning, and four characters that look alike. These share a rare part, such as 青 in 请 and 情, or are in a
+  fixed list of simple shapes, such as 未 and 末.
+- **Choice.** The three kinds take turns as far as a character allows. Characters missed lately (the last answer, or two of the last five)
+  come most often, those still being learned twice as often as known ones, and those of the last three rounds only if there are too few others.
+- **Reason.** Each question says why it was picked, the first that fits: you chose it, missed lately, not trained yet, still learning, to refresh.
+- **Groups.** Rounds come from all characters, or only from those missed lately, still being learned or not trained yet. The choice is kept. A
+  small group gives a shorter round; while a group is empty, rounds use all, and the app says so.
+- **Train soon**, on the card of a character on the Characters screen or in the result, puts it at the start of the next round, whatever the
+  group. With more than ten, the others wait for the round after. It is used up by an answer, not by leaving the round.
+- **Leaving out.** "Do not ask" on that card, or "Do not ask again" with an answer, stops all questions about a character.
+- **Screen.** Like the review, it has no footer, and its buttons stay in place near the thumb. An icon at the top opens the rules, the groups,
+  and the characters chosen or left out, where a tap takes that back. A new group applies to the next round, which can be started there.
+
 ## Tone training
 
 More, "Train tones" plays words of one or two syllables, and the user taps the tones they heard. It changes neither
-the schedule nor the history. The last eight answers for each tone or pair and the last 80 words are stored on the device only.
+the schedule nor the history. The last eight answers for each tone or pair, the last 80 words and the choices
+below are stored on the device only.
 
 - **Heard, not written.** Answers are judged by the spoken tones, while pinyin in the dictionary has the unchanged ones. Of two
   third tones, the first becomes a second. 不 before a fourth tone becomes bú. 一 at the start of a word becomes yí before a fourth
@@ -415,11 +466,22 @@ the schedule nor the history. The last eight answers for each tone or pair and t
 - **Words.** Up to 15 for each sound, those of the library first, then original entries up to rank 8,000. Left out are
   words with several readings, words that speakers or dictionaries pronounce differently (weak endings as in 出来, optional
   neutral tones, dates and numbers with 一, exclamations), and entries that did not come with the dictionary.
-- **A round** has ten words: up to two single tones that are not certain yet, then pairs. Uncertain
+- **A round** has ten words: up to two different single tones, not certain yet if possible, then pairs. Uncertain
   sounds come more often, none more than twice. Words heard lately are avoided.
 - **Certainty** follows the last five answers: certain with four right in a row or at most one mistake in five, if the latest was right;
-  "comes more often" with two mistakes or more.
-- **After a mistake** a real word with the chosen tones can be heard for comparison.
+  "missed lately" with two mistakes or more, or if the latest was wrong.
+- **Groups.** Rounds come from all tones and pairs, or first from those missed lately, getting there or not heard yet. The choice is kept.
+  A group too small for a round is mixed with others, because the answer would be known otherwise. An empty one gives a round from all, and the app says so.
+- **Train soon and leaving out.** A tap on a field of the table offers "Train soon", for the next round, and "Do not ask". The answer offers "Do not ask
+  again" too. This works as in the [character training](#character-training), but for a tone or pair, not for a word.
+- **Reason.** The answer says why the tones were picked. The question does not, because that could give them away.
+- **Screen.** A round has no footer and keeps its buttons in place. On a phone, the tones are a quarter circle in the corner of the thumb, as for the
+  [ratings](#review): read from left to right, with the first syllable in the outer ring for the right hand and in the inner one for the left, and the way on in the corner. The left-handed
+  setting applies. Wide screens have rectangles. The buttons to hear the word again or slowly are centered above. A chosen tone is filled. The
+  start screen stays, because Safari allows sound only after a tap.
+- **After a mistake** two buttons side by side play the word and a real word with the chosen tones, to go back and forth between them. It has the same
+  syllables if the dictionary has such a word, however rare. Otherwise the voice says these syllables in the chosen tones, from characters with a
+  single reading, and the answer says that there is no such word. If that is impossible, as with a neutral tone, a less similar word is played.
 - **Without a Chinese voice** the screen explains how to install one.
 
 ## Settings and speech

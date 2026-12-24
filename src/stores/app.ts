@@ -28,6 +28,9 @@ export let characterDisplayOptions = writable<CharacterDisplayOptions>(
 
 export let llmApiKey = writable<string>('')
 
+/** True while a screen has its own buttons at the bottom, near the thumb. */
+export const isFooterHidden = writable<boolean>(false)
+
 function isBrowser(): boolean {
   return typeof window !== 'undefined'
 }

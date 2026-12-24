@@ -2,24 +2,27 @@
 <script lang="ts">
   import { TONE_NAMES, type Tone } from '@/lib/tones/tones'
   import {
-    certaintyOf,
-    type Certainty,
+    nameOfSound,
+    toSound,
+    type Sound,
     type Training,
   } from '@/lib/tones/training'
-  import { Check, CircleDashed, Ear, Minus } from '@lucide/svelte'
+  import { levelOf, type Certainty } from '@/lib/training/certainty'
+  import { Ban, Check, CircleDashed, Ear, Minus } from '@lucide/svelte'
   import type { Component } from 'svelte'
   import ToneContour from './ToneContour.svelte'
 
   interface Props {
-    answers: Training['answers']
+    training: Training
+    onSelect: (sound: Sound) => void
   }
 
-  let { answers }: Props = $props()
+  let { training, onSelect }: Props = $props()
 
   const FIRST: Tone[] = [1, 2, 3, 4]
   const SECOND: (Tone | null)[] = [null, 1, 2, 3, 4, 5]
   const LEVELS: Record<
-    Certainty,
+    Certainty | 'leftOut',
     { label: string; icon: Component; className: string }
   > = {
     certain: {
@@ -33,7 +36,7 @@
       className: 'bg-secondary-500/25 text-secondary-200',
     },
     unsure: {
-      label: 'comes more often',
+      label: 'missed lately',
       icon: Ear,
       className: 'bg-warning-500/25 text-warning-200',
     },
@@ -42,22 +45,40 @@
       icon: Minus,
       className: 'bg-surface-500/10 text-surface-400',
     },
+    leftOut: {
+      label: 'not asked',
+      icon: Ban,
+      className: 'text-surface-400 ring-1 ring-inset ring-surface-500/30',
+    },
   }
 </script>
 
-{#snippet cell(level: Certainty)}
+{#snippet cell(sound: Sound)}
+  {const level = $derived(
+    training.leftOut.includes(sound)
+      ? 'leftOut'
+      : levelOf(training.answers[sound]),
+  )}
   {const { icon: Icon, label, className } = $derived(LEVELS[level])}
-  <span class={['flex h-10 items-center justify-center rounded-md', className]}>
+  <button
+    type="button"
+    class={[
+      'flex h-11 w-full items-center justify-center rounded-md',
+      className,
+    ]}
+    aria-label={`${nameOfSound(sound)}: ${label}`}
+    onclick={() => onSelect(sound)}
+  >
     <Icon class="size-4" aria-hidden="true" />
-    <span class="sr-only">{label}</span>
-  </span>
+  </button>
 {/snippet}
 
 <section class="grid gap-2">
   <h2 class="text-lg font-medium">What you hear</h2>
   <table class="w-full table-fixed border-separate border-spacing-1 text-xs">
     <caption class="pb-1 text-left text-sm opacity-70">
-      Rows are the first syllable, columns the second.
+      Rows are the first syllable, columns the second. Tap a field to train it
+      soon or to leave it out.
     </caption>
     <thead>
       <tr>
@@ -84,13 +105,11 @@
           {#each SECOND as second (second)}
             <td class="p-0">
               {#if first === 3 && second === 3}
-                <span class="flex h-10 items-center justify-center opacity-60">
+                <span class="flex h-11 items-center justify-center opacity-60">
                   = 2 – 3
                 </span>
               {:else}
-                {@render cell(
-                  certaintyOf(answers[second ? `${first}-${second}` : first]),
-                )}
+                {@render cell(toSound(second ? [first, second] : [first]))}
               {/if}
             </td>
           {/each}

@@ -1,8 +1,10 @@
 import {
   collectCharacters,
   hasReading,
+  type Word,
 } from '@/lib/suggestions/shared-characters'
 import {
+  chooseEasiest,
   explain,
   isUseful,
   MAX_RANK,
@@ -13,20 +15,18 @@ import {
 import db from '@/server/db/connection'
 import { contains } from '@/server/db/contains'
 import {
-  flashcardDirectionsTable,
-  flashcardsTable,
-  knownPhrasesTable,
   ORIGINAL_SOURCE,
   phrasesTable,
   skippedPhrasesTable,
 } from '@/server/db/schema'
 import { addDays } from 'date-fns'
-import { and, between, desc, eq, gt, inArray, lte, max } from 'drizzle-orm'
+import { and, between, eq, gt, inArray, lte } from 'drizzle-orm'
 import { mapProp } from '../collection'
 import {
   PhrasesService,
   withSegments,
 } from '../dictionary/phrases/phrases.service'
+import { ownTexts, ownWords } from '../flashcards/own-words'
 import type { SuggestionsDto } from './suggestions.schema'
 
 /** Enough for one visit; what is taken, known or skipped makes room for others. */
@@ -43,15 +43,6 @@ const OTHERS_SHOWN = 3
 /** Some of the frequent words with a character are left out, such as names. */
 const OTHERS_READ = 40
 
-interface OwnWord {
-  id: number
-  charText: string
-  pinyinText: string
-  /** Reviewed at least once, or marked as known. */
-  isKnown: boolean
-  hasFlashcards: boolean
-}
-
 const wordColumns = {
   id: phrasesTable.id,
   charText: phrasesTable.charText,
@@ -61,9 +52,11 @@ const wordColumns = {
 export abstract class SuggestionsService {
   /** Useful words the user does not have, preferably of characters they know. */
   static async list(userId: string): Promise<SuggestionsDto.List> {
-    const own = SuggestionsService.ownWords(userId)
+    const own = ownWords(userId)
     const isStart = !own.some(({ hasFlashcards }) => hasFlashcards)
-    const characters = collectCharacters(own.filter((word) => word.isKnown))
+    const characters = collectCharacters(
+      own.filter(({ isReviewed, isMarked }) => isReviewed || isMarked),
+    )
     const ownTexts = new Set(mapProp(own, 'charText'))
     const skippedIds = SuggestionsService.skippedIds(userId)
     const limit = isStart ? SUGGESTED_AT_START : SUGGESTED
@@ -100,24 +93,37 @@ export abstract class SuggestionsService {
 
   /** The user's words with a character in this reading, and frequent others. */
   static async wordsWith(
-    char: string,
-    pinyin: string,
+    {
+      char,
+      pinyin,
+      withItself = false,
+    }: { char: string; pinyin: string; withItself?: boolean },
     userId: string,
   ): Promise<SuggestionsDto.Character> {
-    const hasIt = (word: { charText: string; pinyinText: string }) =>
-      word.charText !== char && hasReading(word, char, pinyin)
-    const allOwn = SuggestionsService.ownWords(userId, char)
+    const hasIt = (word: Word) =>
+      (withItself || word.charText !== char) && hasReading(word, char, pinyin)
+    const allOwn = ownWords(
+      userId,
+      ownTexts(userId)
+        .filter(({ charText }) => charText.includes(char))
+        .map(({ id }) => id),
+    )
     const own = allOwn.filter(hasIt)
-    const ownTexts = new Set(mapProp(allOwn, 'charText'))
+    // 得 with another reading is another word, unlike the rarer readings of longer ones
+    const taken = new Set(
+      mapProp(allOwn, 'charText').filter((text) => text !== char),
+    )
+    for (const { charText } of own) taken.add(charText)
 
-    const others: number[] = []
-    for (const word of SuggestionsService.frequentWith(char)) {
-      if (others.length === OTHERS_SHOWN) break
-      if (ownTexts.has(word.charText) || !hasIt(word)) continue
-      if (!isUseful(word.definitions, word.rank)) continue
-      ownTexts.add(word.charText)
-      others.push(word.id)
-    }
+    const fitting = SuggestionsService.frequentWith(char, hasIt).filter(
+      (word) => {
+        if (taken.has(word.charText)) return false
+        if (!isUseful(word.definitions, word.rank)) return false
+        taken.add(word.charText)
+        return true
+      },
+    )
+    const others = mapProp(chooseEasiest(fitting, OTHERS_SHOWN), 'id')
 
     const shown = own.slice(0, OWN_SHOWN)
     const withCard = new Set(
@@ -184,43 +190,6 @@ export abstract class SuggestionsService {
     return new Set(mapProp(rows, 'id'))
   }
 
-  /** The words of the library, the best known first, then those marked as known. */
-  private static ownWords(userId: string, char?: string): OwnWord[] {
-    const hasChar = char ? contains(phrasesTable.charText, char) : undefined
-    const stability = max(flashcardDirectionsTable.stability)
-    const cards = db
-      .select({ ...wordColumns, reps: max(flashcardDirectionsTable.reps) })
-      .from(flashcardsTable)
-      .innerJoin(phrasesTable, eq(phrasesTable.id, flashcardsTable.phraseId))
-      .innerJoin(
-        flashcardDirectionsTable,
-        eq(flashcardDirectionsTable.flashcardId, flashcardsTable.id),
-      )
-      .where(and(eq(flashcardsTable.userId, userId), hasChar))
-      .groupBy(flashcardsTable.id)
-      .orderBy(desc(stability), flashcardsTable.id)
-      .all()
-    const marked = db
-      .select(wordColumns)
-      .from(knownPhrasesTable)
-      .innerJoin(phrasesTable, eq(phrasesTable.id, knownPhrasesTable.phraseId))
-      .where(and(eq(knownPhrasesTable.userId, userId), hasChar))
-      .orderBy(phrasesTable.rank)
-      .all()
-    const markedIds = new Set(mapProp(marked, 'id'))
-    const cardIds = new Set(mapProp(cards, 'id'))
-    return [
-      ...cards.map(({ reps, ...word }) => ({
-        ...word,
-        isKnown: (reps ?? 0) > 0 || markedIds.has(word.id),
-        hasFlashcards: true,
-      })),
-      ...marked
-        .filter(({ id }) => !cardIds.has(id))
-        .map((word) => ({ ...word, isKnown: true, hasFlashcards: false })),
-    ]
-  }
-
   /** Reads only the search index, which has all of these columns. */
   private static byRank(
     from: number,
@@ -264,9 +233,10 @@ export abstract class SuggestionsService {
     )
   }
 
-  private static frequentWith(char: string) {
+  /** The first query reads only the search index, so it can look at all words. */
+  private static frequentWith(char: string, isWanted: (word: Word) => boolean) {
     const ids = db
-      .select({ id: phrasesTable.id })
+      .select(wordColumns)
       .from(phrasesTable)
       .where(
         and(
@@ -276,13 +246,15 @@ export abstract class SuggestionsService {
         ),
       )
       .orderBy(phrasesTable.rank)
-      .limit(OTHERS_READ)
       .all()
+      .filter(isWanted)
+      .slice(0, OTHERS_READ)
     if (!ids.length) return []
     return db
       .select({
         ...wordColumns,
         rank: phrasesTable.rank,
+        hsk: phrasesTable.hsk,
         definitions: phrasesTable.definitions,
       })
       .from(phrasesTable)

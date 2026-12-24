@@ -16,6 +16,8 @@ export const SuggestionsDto = {
     character: t.Object({
       char: t.String({ minLength: 1, maxLength: 2 }),
       pinyin: t.String({ minLength: 1, maxLength: 10 }),
+      /** Also the character as a word of its own. */
+      withItself: t.Optional(t.Boolean()),
     }),
     skipped: t.Object({ phraseId: t.Integer(), isSkipped: t.Boolean() }),
   },

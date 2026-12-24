@@ -2,6 +2,7 @@ import { join } from 'node:path'
 import '@/server/api/formats'
 import { auth, authMacro } from '@/auth'
 import { compression } from '@/server/api/compression'
+import { charactersController } from '@/server/api/characters/characters.controller'
 import { dictionaryController } from '@/server/api/dictionary/dictionary.controller'
 import { flashcardsController } from '@/server/api/flashcards/flashcards.controller'
 import { errorHandling } from '@/server/api/errors'
@@ -53,6 +54,7 @@ export function createApp(options: { staticAssets?: string } = {}) {
   const api = new Elysia({ prefix: '/api' })
     .use(authMacro)
     .use(dictionaryController)
+    .use(charactersController)
     .use(flashcardsController)
     .use(tagsController)
     .use(tonesController)

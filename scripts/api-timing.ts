@@ -1,6 +1,7 @@
 // Times API requests on the test library, in an in-memory database:
 // `bun run api:timing` or `bun run api:timing "/flashcards?limit=10"`.
-// With --dictionary first, the full dictionary from dist/seeds is loaded too.
+// --dictionary also loads the full dictionary from dist/seeds. --large-library does so too
+// and marks its 4,000 most frequent words as known, to see how a request scales.
 import '@/test/preload' // must stay first: selects the in-memory database
 process.env.BETTER_AUTH_SECRET = crypto.randomUUID() // avoids a warning
 const { app, createUser } = await import('@/test/api')
@@ -9,19 +10,27 @@ const { addTestWords, restoreTestLibrary } =
 
 const user = await createUser()
 process.env.TEST_USERNAME = user.name
-const args = Bun.argv.slice(2)
-if (args[0] === '--dictionary') {
-  args.shift()
+const isFlag = (arg: string) => arg.startsWith('--')
+const flags = Bun.argv.slice(2).filter(isFlag)
+const args = Bun.argv.slice(2).filter((arg) => !isFlag(arg))
+const isLarge = flags.includes('--large-library')
+if (isLarge || flags.includes('--dictionary')) {
   const { createAllPhrases } = await import('@/seeding/phrases')
-  await createAllPhrases()
+  const { createAllCharacters } = await import('@/seeding/characters')
+  await Promise.all([createAllPhrases(), createAllCharacters()])
 }
 await addTestWords()
 await restoreTestLibrary(user.id)
+if (isLarge) {
+  const { addLargeLibrary } = await import('@/test/large-library')
+  await addLargeLibrary(user)
+}
 
 const RUNS = 30
 // Git Bash turns a leading / into the path of its own folder.
 const paths = args.map(
-  (path) => `/${path.replace(/^[A-Z]:\/.*\//i, '').replace(/^\//, '')}`,
+  (path) =>
+    `/${path.replace(/^[A-Z]:\/Program Files\/Git\//i, '').replace(/^\//, '')}`,
 )
 for (const path of paths.length
   ? paths

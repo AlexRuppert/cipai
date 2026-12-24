@@ -34,6 +34,11 @@ export const routes = {
   '/reader': later('Reader', () => import('@/views/Reader.svelte')),
   '/import': later('Import', () => import('@/views/ImportWords.svelte')),
   '/tones': later('Tones', () => import('@/views/ToneTrainer.svelte')),
+  '/characters': later('Characters', () => import('@/views/Characters.svelte')),
+  '/characters/train': later(
+    'Train characters',
+    () => import('@/views/CharacterTrainer.svelte'),
+  ),
   '/tags': later('Tags', () => import('@/views/Tags.svelte')),
   '/statistics': later('Statistics', () => import('@/views/Statistics.svelte')),
   '/settings': later('Settings', () => import('@/views/Settings.svelte')),

@@ -41,6 +41,7 @@
     planPath,
     type SessionPlan,
   } from '@/lib/flashcard/session-plan'
+  import { loadKnownCharacters } from '@/stores/known-characters'
   import { updateUserSettings, userSettings } from '@/stores/user-settings'
   import { createLatest } from '@/lib/search/search-state'
   import { takeFocus } from '@/lib/focus'
@@ -190,6 +191,7 @@
       return
     }
     session = next.session
+    if (session.steps.some(({ item }) => item.isNewWord)) loadKnownCharacters()
     left = next
     dueCards = next.dueCards ?? dueCards
     loadedDays = days

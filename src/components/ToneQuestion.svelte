@@ -2,33 +2,53 @@
 <script lang="ts">
   import { convertPinyinToToneMarks } from '@/lib/dictionary/pinyin'
   import { createDoubleTapGuard } from '@/lib/double-tap'
-  import { takeFocus } from '@/lib/focus'
+  import { scrollToShow, takeFocus } from '@/lib/focus'
   import { readAloud } from '@/lib/speech/tts'
+  import type { Syllable } from '@/lib/tones/answers'
   import {
     explainChange,
     heardTones,
-    TONE_NAMES,
     type Tone,
+    type TonedWord,
   } from '@/lib/tones/tones'
-  import { findExample, toSound } from '@/lib/tones/training'
+  import { shortcutKey } from '@/lib/shortcuts'
+  import {
+    compareWith,
+    nameOfSound,
+    toSound,
+    type Sounds,
+  } from '@/lib/tones/training'
   import type { TonesDto } from '@/server/api/tones/tones.schema'
+  import { switchToneLeftOut, toneTraining } from '@/stores/tones'
+  import { userSettings } from '@/stores/user-settings'
   import { Turtle, Volume2 } from '@lucide/svelte'
+  import { MediaQuery } from 'svelte/reactivity'
   import TextDisplay from './TextDisplay.svelte'
-  import ToneChoice from './ToneChoice.svelte'
   import ToneContour from './ToneContour.svelte'
+  import ToneDial from './ToneDial.svelte'
+  import TonePanels from './TonePanels.svelte'
+  import TrainingStep from './TrainingStep.svelte'
+  import VoiceHelp from './VoiceHelp.svelte'
 
   interface Props {
     word: TonesDto.Word
     /** All words, to find one that sounds like a wrong answer. */
     words: TonesDto.Word[]
+    /** For a wrong answer that is no word. */
+    sounds: Sounds
+    /** Why it is asked. Shown with the answer, which it could give away. */
+    reason: string
     nextLabel: string
     onAnswer: (isRight: boolean) => void
     onNext: () => void
   }
 
-  let { word, words, nextLabel, onAnswer, onNext }: Props = $props()
+  let { word, words, sounds, reason, nextLabel, onAnswer, onNext }: Props =
+    $props()
 
   const SLOW = 0.6
+  /** Tailwind's `md`, as for the ratings of a review. */
+  const isWide = new MediaQuery('width >= 48rem')
   const right = $derived(heardTones(word) ?? [])
   const isPair = $derived(right.length === 2)
 
@@ -38,10 +58,23 @@
   )
   const isAnswered = $derived(answer.length === right.length)
   const isRight = $derived(toSound(answer) === toSound(right))
+  const syllables = $derived(
+    right.map((tone, index): Syllable => ({
+      label: isPair
+        ? ['First syllable', 'Second syllable'][index]!
+        : 'One syllable',
+      tones: index === 0 ? [1, 2, 3, 4] : [1, 2, 3, 4, 5],
+      chosen: chosen[index] ?? null,
+      right: isAnswered ? tone : null,
+    })),
+  )
+  const isLeftOut = $derived(
+    toneTraining.value.leftOut.includes(toSound(right)),
+  )
   const change = $derived(explainChange(word))
   const example = $derived(
     isAnswered && !isRight
-      ? findExample(toSound(answer), word, words)
+      ? compareWith(toSound(answer), word, words, sounds)
       : undefined,
   )
   /** Only right after the word appeared; two syllables may be tapped quickly. */
@@ -56,109 +89,169 @@
     if (isAnswered) onAnswer(isRight)
   }
 
-  const nameOf = (tones: Tone[]) =>
-    tones.length === 1
-      ? TONE_NAMES[tones[0]!].toLowerCase()
-      : tones.map((tone) => (tone === 5 ? 'neutral' : tone)).join(' – ')
+  const hear = (rate?: number) => readAloud(word.charText, null, rate)
+
+  function handleKey(event: KeyboardEvent) {
+    const key = shortcutKey(event)
+    if (key === ' ') {
+      event.preventDefault()
+      if (isAnswered) onNext()
+      else hear()
+      return
+    }
+    const index = syllables.findIndex((syllable) => syllable.chosen === null)
+    const tone = syllables[index]?.tones.find((t) => String(t) === key)
+    if (tone) choose(index, tone)
+  }
+
+  /** Inside a sentence. */
+  const nameOf = (tones: Tone[]) => nameOfSound(toSound(tones)).toLowerCase()
 </script>
 
-{#snippet hearButton(label: string, isSmall: boolean, onHear: () => void)}
-  {const Icon = $derived(isSmall ? Turtle : Volume2)}
+<svelte:window onkeydown={handleKey} />
+
+{#snippet compareButton(
+  label: string,
+  heard: TonedWord,
+  tones: Tone[],
+  isMadeUp = false,
+)}
   <button
     type="button"
-    class={[
-      'btn rounded-full p-0',
-      isSmall ? 'preset-tonal size-12' : 'preset-tonal-secondary size-20',
-    ]}
-    aria-label={label}
-    title={label}
-    onclick={onHear}
+    class="btn preset-tonal flex h-auto min-h-14 min-w-0 flex-col gap-0.5 rounded-lg px-2 py-2 text-sm whitespace-normal"
+    onclick={() => readAloud(heard.charText)}
   >
-    <Icon class={isSmall ? 'size-5' : 'size-9'} />
+    <span class="flex items-center gap-1.5">
+      <Volume2 class="size-4 shrink-0" />
+      {label}: {nameOf(tones)}
+    </span>
+    <span>
+      {#if !isMadeUp}<span lang="zh">{heard.charText}</span>{/if}
+      {convertPinyinToToneMarks(heard.pinyinText)}
+    </span>
   </button>
 {/snippet}
 
-<div
-  class="animate-rise-in grid grid-cols-[minmax(0,1fr)] gap-4 outline-none"
-  role="group"
-  aria-label="Which tones do you hear?"
-  tabindex="-1"
-  {@attach takeFocus}
->
-  <div class="flex items-center justify-center gap-4">
-    <!-- keeps the large button in the middle -->
-    <span class="size-12"></span>
-    {@render hearButton('Hear it again', false, () => readAloud(word.charText))}
-    {@render hearButton('Hear it slowly', true, () =>
-      readAloud(word.charText, null, SLOW),
-    )}
-  </div>
-
-  {#each right as tone, index (index)}
-    <ToneChoice
-      label={isPair
-        ? ['First syllable', 'Second syllable'][index]!
-        : 'One syllable'}
-      tones={index === 0 ? [1, 2, 3, 4] : [1, 2, 3, 4, 5]}
-      chosen={chosen[index] ?? null}
-      right={isAnswered ? tone : null}
-      onChoose={(choice) => choose(index, choice)}
-    />
-  {/each}
-
-  <div class="grid gap-4">
-    {#if isAnswered}
-      <section
-        class="animate-rise-in grid gap-2 rounded-lg bg-surface-500/10 p-4"
+<TrainingStep label="Which tones do you hear?">
+  {#if !isAnswered}
+    <p class="pt-4 text-center opacity-80">
+      {isPair ? 'Which tones do you hear?' : 'Which tone do you hear?'}
+    </p>
+    {#if isPair && !isWide.current}
+      <p class="text-center text-sm opacity-70">
+        {userSettings.value.leftHanded
+          ? 'Inner ring: first syllable. Outer ring: second.'
+          : 'Outer ring: first syllable. Inner ring: second.'}
+      </p>
+    {/if}
+    <details class="text-sm">
+      <summary
+        class="flex min-h-11 cursor-pointer items-center justify-center opacity-70"
       >
-        <h2 class="font-medium outline-none" tabindex="-1" {@attach takeFocus}>
-          {#if isRight}
-            Right: {nameOf(right)}
-          {:else}
-            It was {nameOf(right)}, you chose {nameOf(answer)}
-          {/if}
-        </h2>
-        <div class="flex items-center gap-4">
-          <TextDisplay
-            class="cursor-pointer text-3xl"
-            charText={word.charText}
-            pinyinText={word.pinyinText}
-            characterViewOptions={{ showColor: true, showPinyin: true }}
-          />
-          <ToneContour tones={right} class="h-12 shrink-0" />
-        </div>
-        <p class="line-clamp-2 text-sm opacity-80">
-          {word.definitions.join(' / ')}
-        </p>
-        {#if change}
-          <p class="text-sm">{change}</p>
+        Nothing to hear?
+      </summary>
+      <VoiceHelp />
+    </details>
+  {:else}
+    <section
+      class="animate-rise-in grid gap-2 rounded-lg bg-surface-500/10 p-4"
+      {@attach scrollToShow}
+    >
+      <h2 class="font-medium outline-none" tabindex="-1" {@attach takeFocus}>
+        {#if isRight}
+          Right: {nameOf(right)}
+        {:else}
+          It was {nameOf(right)}, you chose {nameOf(answer)}
         {/if}
-        {#if example}
-          <button
-            type="button"
-            class="btn preset-tonal h-auto min-h-11 justify-start gap-3 whitespace-normal text-left text-sm"
-            onclick={() => readAloud(example.charText)}
-          >
-            <Volume2 class="size-4 shrink-0" />
-            <span>
-              Compare: {nameOf(answer)} sounds like {example.charText}
-              {convertPinyinToToneMarks(example.pinyinText)}
-            </span>
-          </button>
-        {:else if toSound(answer) === '3-3' && !change}
+      </h2>
+      <div class="flex items-center gap-4">
+        <TextDisplay
+          class="cursor-pointer text-3xl"
+          charText={word.charText}
+          pinyinText={word.pinyinText}
+          characterViewOptions={{ showColor: true, showPinyin: true }}
+        />
+        <ToneContour tones={right} class="h-12 shrink-0" />
+      </div>
+      <p class="line-clamp-2 text-sm opacity-80">
+        {word.definitions.join(' / ')}
+      </p>
+      {#if change}
+        <p class="text-sm">{change}</p>
+      {/if}
+      {#if example}
+        <!-- side by side, to go back and forth between them -->
+        <div class="grid grid-cols-2 gap-2" role="group" aria-label="Compare">
+          {@render compareButton('Right', word, right)}
+          {@render compareButton(
+            'You chose',
+            example,
+            answer,
+            example.isMadeUp,
+          )}
+        </div>
+        {#if example.isMadeUp}
           <p class="text-sm opacity-80">
-            Two third tones in a row are never spoken: the first one becomes a
-            second tone.
+            {convertPinyinToToneMarks(example.pinyinText)}
+            {example.isWritten
+              ? 'is rare or read in several ways, so you hear only its syllables.'
+              : 'does not exist as a word. You hear what it would sound like.'}
           </p>
         {/if}
-      </section>
+      {:else if toSound(answer) === '3-3' && !change}
+        <p class="text-sm opacity-80">
+          Two third tones in a row are never spoken: the first one becomes a
+          second tone.
+        </p>
+      {/if}
       <button
         type="button"
-        class="btn preset-filled-primary-500 sticky bottom-3 h-12 rounded-full shadow-lg"
-        onclick={onNext}
+        class="h-11 justify-self-start text-sm text-primary-300"
+        onclick={() => switchToneLeftOut(toSound(right))}
       >
-        {nextLabel}
+        {isLeftOut
+          ? 'Will not be asked again. Undo'
+          : `Do not ask ${nameOf(right)} again`}
       </button>
+    </section>
+    <p class="text-center text-xs opacity-60">Why this one: {reason}</p>
+  {/if}
+  {#snippet actions()}
+    <div class="flex items-center justify-center gap-4">
+      <!-- keeps the large button in the middle -->
+      <span class="size-12"></span>
+      <button
+        type="button"
+        class="btn-icon preset-tonal-secondary size-14 rounded-full"
+        aria-label="Hear it again"
+        title="Hear it again"
+        onclick={() => hear()}
+      >
+        <Volume2 class="size-7" />
+      </button>
+      <button
+        type="button"
+        class="btn-icon preset-tonal size-12 rounded-full"
+        aria-label="Hear it slowly"
+        title="Hear it slowly"
+        onclick={() => hear(SLOW)}
+      >
+        <Turtle class="size-5" />
+      </button>
+    </div>
+    {const answers = $derived({
+      syllables,
+      isAnswered,
+      nextLabel,
+      onChoose: choose,
+      onNext,
+    })}
+    {#if isWide.current}
+      <TonePanels {...answers} />
+    {:else}
+      <!-- the room for the dial, which lies in the corner -->
+      <div class="h-60 shrink-0"></div>
+      <ToneDial {...answers} isLeft={userSettings.value.leftHanded} />
     {/if}
-  </div>
-</div>
+  {/snippet}
+</TrainingStep>

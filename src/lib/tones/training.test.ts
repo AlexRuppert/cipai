@@ -1,12 +1,17 @@
 import { describe, expect, test } from 'bun:test'
+import { certaintyOf } from '../training/certainty'
+import { toggleLeftOut, toggleSoon } from '../training/choices'
 import {
   addAnswer,
-  certaintyOf,
   chooseRound,
+  compareWith,
+  countGroups,
   EMPTY_TRAINING,
   findExample,
   PAIRS,
+  nameOfSound,
   parseTraining,
+  reasonFor,
   ROUND_LENGTH,
   SINGLES,
   soundOf,
@@ -147,4 +152,167 @@ test('a mistake is compared with a real word, best with the same syllable', () =
   expect(findExample('3', { ...than, pinyinText: 'ta1' }, words)?.id).toBe(3)
   expect(findExample('2-3', than, words)?.id).toBe(2)
   expect(findExample('3-3', than, words)).toBeUndefined()
+})
+
+describe('what the user can change', () => {
+  const certain = always(true, [...SINGLES, ...PAIRS])
+  const training = answered({ ...certain, '2-3': [true, false], '3': [false] })
+  const soundsOf = (changes: Partial<Training>, random = seeded()) =>
+    chooseRound(WORDS, { ...training, ...changes }, random).map((word) =>
+      soundOf(word)!,
+    )
+
+  test('a small group is mixed with others, so that the answer stays open', () => {
+    expect(countGroups(training)).toEqual({
+      all: 23,
+      missed: 2,
+      learning: 0,
+      new: 0,
+    })
+    const sounds = soundsOf({ group: 'missed' })
+    expect(sounds).toHaveLength(ROUND_LENGTH)
+    expect(sounds.filter((sound) => sound === '2-3')).toHaveLength(2)
+    expect(sounds.slice(0, 2)).toContain('3')
+    expect(new Set(sounds.slice(0, 2)).size).toBe(2)
+  })
+
+  test('a large group fills the round', () => {
+    const wrong = always(false, PAIRS.slice(0, 6))
+    const answers = { ...certain, ...wrong }
+    for (const sound of soundsOf({ group: 'missed', answers }))
+      expect(PAIRS.slice(0, 6)).toContain(sound)
+  })
+
+  test('an empty group gives a full round', () => {
+    expect(soundsOf({ group: 'new' })).toHaveLength(ROUND_LENGTH)
+  })
+
+  test('chosen sounds are always asked, even certain ones', () => {
+    const random = seeded()
+    for (let i = 0; i < 20; i++) {
+      const sounds = soundsOf({ soon: ['1-1', '4', '4-5'] }, random)
+      expect(sounds).toEqual(expect.arrayContaining(['1-1', '4', '4-5']))
+      expect(sounds).toHaveLength(ROUND_LENGTH)
+    }
+    expect(soundsOf({ soon: PAIRS })).toHaveLength(ROUND_LENGTH)
+  })
+
+  test('sounds left out are never asked', () => {
+    const random = seeded()
+    for (let i = 0; i < 20; i++)
+      expect(soundsOf({ leftOut: ['2-3', '3'] }, random)).not.toContain('2-3')
+    expect(soundsOf({ leftOut: [...SINGLES, ...PAIRS] })).toEqual([])
+    expect(new Set(soundsOf({ leftOut: PAIRS }))).toEqual(new Set(SINGLES))
+  })
+
+  test('the wish for a sound is used up by an answer to it', () => {
+    const chosen = toggleSoon(toggleSoon(training, '1-1'), '4')
+    const after = addAnswer(chosen, { id: 1, sound: '4', isRight: true })
+    expect(after.soon).toEqual(['1-1'])
+    expect(toggleLeftOut(after, '1-1')).toMatchObject({
+      soon: [],
+      leftOut: ['1-1'],
+    })
+  })
+
+  test('each sound has the reason that matters most', () => {
+    const some = {
+      ...training,
+      answers: { '2-3': [false], '1-1': [true], '4': certain['4']! },
+      soon: ['1-2'],
+    }
+    expect(
+      ['1-2', '2-3', '1-3', '1-1', '4'].map((s) => reasonFor(s, some)),
+    ).toEqual(['chosen', 'missed', 'new', 'learning', 'refresh'])
+  })
+
+  test('choices are kept, but not about sounds that do not exist', () => {
+    const chosen = { ...training, group: 'new' as const, leftOut: ['1-1'] }
+    expect(parseTraining(JSON.stringify(chosen))).toEqual(chosen)
+    expect(parseTraining('{"soon":["9","2"],"leftOut":["3-3"]}')).toEqual({
+      ...EMPTY_TRAINING,
+      soon: ['2'],
+    })
+  })
+})
+
+test('sounds have names', () => {
+  expect(nameOfSound('3')).toBe('Third tone')
+  expect(nameOfSound('2-5')).toBe('2 – neutral')
+})
+
+test('a pair is compared with the same syllables, or at least with one', () => {
+  const word = (id: number, charText: string, pinyinText: string) => ({
+    id,
+    charText,
+    pinyinText,
+    isOwn: id === 1,
+  })
+  const own = word(1, '现在', 'xian4zai4')
+  const oneSame = word(2, '汉字', 'han4zi4')
+  const same = word(3, '示例', 'shi4chang4')
+  const than = { charText: '市场', pinyinText: 'shi4chang3' }
+  expect(findExample('4-4', than, [own, oneSame, same])).toBe(same)
+  expect(
+    findExample('4-4', { charText: '汉语', pinyinText: 'han4yu3' }, [
+      own,
+      oneSame,
+    ]),
+  ).toBe(oneSame)
+  expect(findExample('4-4', than, [oneSame, own])).toBe(own)
+})
+
+describe('a comparison after a mistake', () => {
+  const than = { charText: '市场', pinyinText: 'shi4chang3' }
+  const similar = {
+    id: 1,
+    charText: '是非',
+    pinyinText: 'shi4fei1',
+    isOwn: true,
+  }
+  const same = {
+    id: 2,
+    charText: '示昌',
+    pinyinText: 'shi4chang1',
+    isOwn: false,
+  }
+  const sounds = {
+    written: ['shi4chang3', 'shi2chang2'],
+    chars: [
+      { char: '市', pinyin: 'shi4' },
+      { char: '时', pinyin: 'shi2' },
+      { char: '昌', pinyin: 'chang1' },
+      { char: '常', pinyin: 'chang2' },
+    ],
+  }
+
+  test('prefers a real word with the same syllables', () => {
+    expect(compareWith('4-1', than, [similar, same], sounds)).toMatchObject({
+      charText: '示昌',
+      isMadeUp: false,
+    })
+  })
+
+  test('otherwise makes up the sound, and tells if there is such a word', () => {
+    expect(compareWith('4-1', than, [similar], sounds)).toEqual({
+      charText: '市昌',
+      pinyinText: 'shi4chang1',
+      isMadeUp: true,
+      isWritten: false,
+    })
+    expect(compareWith('2-2', than, [similar], sounds)).toMatchObject({
+      charText: '时常',
+      isWritten: true,
+    })
+  })
+
+  test('takes a less similar word for what no voice can say', () => {
+    // no character for shi1, and a neutral tone depends on the word
+    const other = { ...similar, pinyinText: 'fei1ji1', charText: '飞机' }
+    expect(compareWith('1-1', than, [other], sounds)?.charText).toBe('飞机')
+    expect(compareWith('4-5', than, [similar], sounds)).toBeUndefined()
+    expect(compareWith('3-3', than, [similar], sounds)).toBeUndefined()
+    const none = { written: [], chars: [] }
+    expect(compareWith('4-1', than, [similar], none)?.charText).toBe('是非')
+  })
 })

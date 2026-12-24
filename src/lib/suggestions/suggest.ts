@@ -66,6 +66,26 @@ export function order(
   return rank * (known.length ? NEW_CHARACTER : ALL_NEW)
 }
 
+/** How many times more frequent a word must be to come before one of the level below. */
+const PER_HSK_LEVEL = 3
+const HIGHEST_HSK = 7
+
+/**
+ * The best words to learn next: easy and frequent. Frequency counts too, because rare words
+ * such as 飞天 are in HSK 1 as well. What is chosen starts with the lowest level.
+ */
+export function chooseEasiest<T extends { rank: number; hsk: number }>(
+  words: T[],
+  count: number,
+): T[] {
+  const level = ({ hsk }: T) => Math.min(hsk, HIGHEST_HSK)
+  const difficulty = (word: T) => word.rank * PER_HSK_LEVEL ** level(word)
+  return words
+    .toSorted((a, b) => difficulty(a) - difficulty(b))
+    .slice(0, count)
+    .toSorted((a, b) => level(a) - level(b) || a.rank - b.rank)
+}
+
 const OFFENSIVE =
   /\b(fuck\w*|shit|bullshit|bitch|slut|whore|bastard|scoundrel|hooker|prostitut\w*|brothel|rape|penis|testicles|vagina|expletive|taboo curse|courtesan|make love|sexual|erotic|porn\w*|derog\.?|idiot)\b/i
 /** Entries that only point to another one. */
