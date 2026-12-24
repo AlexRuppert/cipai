@@ -65,6 +65,12 @@
   @apply preset-filled-primary-100-900;
 }
 
+/* Only the content inside scrolls. Otherwise the browser takes a pull at its edge for itself
+   and reloads the page or goes back. */
+html {
+  overscroll-behavior: none;
+}
+
 /* For popups and content that appears. With reduced motion they only fade. */
 @utility animate-rise-in {
   --rise: 0.5rem;

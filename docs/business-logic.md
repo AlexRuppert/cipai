@@ -389,8 +389,11 @@ change it too.
   appears below the buttons of the end screen, loaded after them.
 - **Weekly rhythm.** The user may choose 1 to 7 days a week; the default is no plan. A day counts with one review,
   weeks start on Monday, and past weeks are not shown.
-- **In the statistics:** bamboo with a segment for every five words known at the best time, the milestones with
+- **In the statistics:** a bamboo grove with a segment for every five words known at the best time, up to 10,000 words, the milestones with
   their dates, the days learned, and a character that at least three words of the library share, another one each day.
+  Each time the screen opens, luck decides whether fireflies, a bird, a butterfly, a lantern, a panda or a shooting
+  star appear in the grove. More known words make each more likely, up to 1,000 words. The app never mentions them.
+  The moon shows its approximate current phase, as seen from the northern hemisphere.
 
 ## Tone training
 

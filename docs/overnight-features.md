@@ -252,7 +252,8 @@ intervals and may be too low. With 100,000 answers the server took about 0.3 sec
   appears at the end of the session that reached it; of several, only the most important.
 - **Weekly rhythm:** choose how many days a week suit you. Dots show the days of this week. Every Monday
   starts fresh, and nothing says that you missed something.
-- **Bamboo** in the statistics grows a segment with every five words you know.
+- **Bamboo** in the statistics grows a segment with every five words you know. The more you know, the
+  more likely a small surprise appears in the grove.
 - **Something to notice:** a character that several of your words share, another one each day.
 - **After two weeks or more away,** the first card says "Welcome back! One session is enough for
   today."
@@ -263,7 +264,7 @@ intervals and may be too low. With 100,000 answers the server took about 0.3 sec
 **Main files.** Session: `src/lib/flashcard/highlights.ts`, `SessionSummary.svelte`,
 `SessionProgress.svelte`, `Review.svelte`. Milestones: `src/lib/statistics/progress.ts`,
 `progress-texts.ts`, `bamboo.ts`, `progress.service.ts` (`GET /api/statistics/progress`). Screen:
-`Achievements.svelte`, `Bamboo.svelte`, `WeekDots.svelte`.
+`Achievements.svelte`, `Bamboo.svelte`, `BambooSurprises.svelte`, `WeekDots.svelte`.
 
 **Dependencies, migrations.** None. Two new settings: `encouragement` (on) and `weeklyDays` (0, no
 plan).

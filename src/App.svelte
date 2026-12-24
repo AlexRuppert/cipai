@@ -170,7 +170,7 @@
 <div
   class="h-svh grid grid-rows-[1fr_auto] pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]"
 >
-  <main class="overflow-auto">
+  <main class="overflow-auto overscroll-contain">
     {#key viewVersion}
       <Router {routes} {onRouteLoaded} />
     {/key}

@@ -258,6 +258,7 @@ entries as AI-generated.
 | 2026-12-24 | The reader marks new words and those being learned with two dark backgrounds. Known words have no mark; fading them was hard to tell apart. |
 | 2026-12-24 | The reader starts with the list of texts, and returns to the open text from other screens. The list shows the known share, a rough level and the date added, and can be filtered by them. |
 | 2026-12-24 | The footer has a button for each main screen that fits: search, library, review and reader, in this order. What does not fit is in More. |
+| 2026-12-24 | Surprises in the bamboo picture of the statistics appear by luck, more likely with more known words. They are not rewards to unlock. |
 
 Add a row when a product decision is made or reversed, and update the rules
 above to match.

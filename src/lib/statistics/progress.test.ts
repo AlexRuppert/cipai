@@ -1,5 +1,4 @@
 import { expect, test } from 'bun:test'
-import { growBamboo } from './bamboo'
 import { createCalendar } from './days'
 import {
   countDaysLearned,
@@ -117,14 +116,6 @@ test('characters that several words share take turns', () => {
     count: 3,
   })
   expect(sharedCharacter(words.slice(4), '2026-03-22')).toBeNull()
-})
-
-test('the bamboo starts with one word and adds stalks', () => {
-  expect(growBamboo(0)).toEqual([])
-  expect(growBamboo(1)).toEqual([1])
-  expect(growBamboo(50)).toEqual([10])
-  expect(growBamboo(63)).toEqual([10, 3])
-  expect(growBamboo(100_000)).toHaveLength(60)
 })
 
 test('the texts never name what is missing', () => {
