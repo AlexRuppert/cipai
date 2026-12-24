@@ -37,15 +37,11 @@ const ai = (charText: string, pinyinText: string, definition: string) => ({
   source: 'LLM',
 })
 
+/** Directly, because entries added through the API are never original ones. */
 async function addPhrase(phrase: PhraseDto.Input.Post) {
-  const { status, body } = await alice.request<{ id: number; key: string }[]>(
-    'POST',
-    '/dictionary/phrases',
-    { phrases: [phrase] },
-  )
-  expect(status).toBe(200)
+  const added = await PhrasesService.addPhrases([phrase])
   const key = PhrasesService.getKey(phrase.charText, phrase.pinyinText)
-  return body.find((item) => item.key === key)!
+  return added.find((item) => item.key === key)!
 }
 
 async function addCard(user: TestUser, phraseId: number) {
@@ -251,11 +247,12 @@ test('seeding with update refreshes the rank of original entries, also corrected
 })
 
 test('clients cannot set or see the maintenance flags', async () => {
-  await addPhrase({
+  const phrase = {
     ...ai('未未', 'wei4 wei4', 'flagword'),
     isRetired: true,
     isCorrected: true,
-  } as PhraseDto.Input.Post)
+  }
+  await alice.request('POST', '/dictionary/phrases', { phrases: [phrase] })
   const { body } = await alice.request<Phrase[]>(
     'GET',
     '/dictionary/search?q=flagword',

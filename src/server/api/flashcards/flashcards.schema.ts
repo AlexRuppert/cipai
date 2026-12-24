@@ -54,6 +54,8 @@ export const FlashcardDto = {
     }),
     review: t.Object({
       ratings: t.Array(FlashcardDirectionsDto.input.review, { minItems: 1 }),
+      /** For an answer that could not be sent at once. */
+      secondsAgo: t.Optional(t.Integer({ minimum: 0, maximum: 30 * 86_400 })),
     }),
     undo: t.Object({
       answers: t.Array(FlashcardDirectionsDto.input.undo, { minItems: 1 }),

@@ -17,8 +17,9 @@ import {
   phrasesToSegmentsTable,
   type SegmentsType,
 } from '@/server/db/schema'
+import { contains } from '@/server/db/contains'
 import { unfoldJunction } from '@/server/db/junction'
-import { and, eq, inArray, like, sql, type SQL } from 'drizzle-orm'
+import { and, eq, inArray, sql, type SQL } from 'drizzle-orm'
 import { doInChunks, normalizeQueryStringArray } from '../../collection'
 import { PhraseMaintenance } from './phraseMaintenance'
 import type { FlashcardDto } from '../../flashcards/flashcards.schema'
@@ -125,6 +126,7 @@ export abstract class PhrasesService {
         stripToSchema(PhraseDto.row.create, item),
       )
       db.transaction((tx) => {
+        let links = phraseToSegmentLinks
         if (update) {
           tx.insert(phrasesTable)
             .values(phraseItems)
@@ -138,10 +140,15 @@ export abstract class PhrasesService {
             })
             .run()
         } else {
-          tx.insert(phrasesTable)
+          const added = tx
+            .insert(phrasesTable)
             .values(phraseItems)
             .onConflictDoNothing()
-            .run()
+            .returning({ key: phrasesTable.key })
+            .all()
+          const addedKeys = new Set(added.map(({ key }) => key))
+          // an entry that existed before keeps its own segments
+          links = links.filter(({ phraseKey }) => addedKeys.has(phraseKey))
         }
 
         // Only what was asked for: a segment is not added in its own right.
@@ -150,10 +157,10 @@ export abstract class PhrasesService {
           tx,
         )
 
-        if (phraseToSegmentLinks.length > 0) {
+        if (links.length > 0) {
           tx.insert(phrasesToSegmentsTable)
             .values(
-              phraseToSegmentLinks.map((link) => ({
+              links.map((link) => ({
                 phraseId: sql`(select ${phrasesTable.id} from ${phrasesTable} where ${phrasesTable.key} = ${link.phraseKey})`,
                 segmentId: sql`(select ${phrasesTable.id} from ${phrasesTable} where ${phrasesTable.key} = ${link.segmentKey})`,
                 order: link.order,
@@ -275,7 +282,7 @@ export abstract class PhrasesService {
    */
   private static matchConditions(query: string) {
     if (containsHanzi(query)) {
-      return { inText: like(phrasesTable.charText, `%${query}%`) }
+      return { inText: contains(phrasesTable.charText, query) }
     }
     const { pinyin, hasTones } = toSearchPinyin(query)
     const column = hasTones
@@ -283,7 +290,7 @@ export abstract class PhrasesService {
       : phrasesTable.pinyinTextNoTones
     return {
       // an empty pattern would match every phrase
-      inText: pinyin ? like(column, `%${pinyin}%`) : undefined,
+      inText: pinyin ? contains(column, pinyin) : undefined,
       inDefinitions: sql`${phrasesTable.id} IN (SELECT rowid FROM phrases_definitions_fts WHERE phrases_definitions_fts MATCH ${literalFtsQuery(query)})`,
     }
   }
@@ -294,7 +301,7 @@ export abstract class PhrasesService {
     scope: SQL | undefined,
     limit = -1,
   ): Candidate[] {
-    query = query.trim()
+    query = query.replaceAll('\0', '').trim() // the index fails at a NUL
     if (query.length === 0) return []
     const { inText, inDefinitions } = PhrasesService.matchConditions(query)
     // reads only what the index on the rank contains, so common syllables stop early

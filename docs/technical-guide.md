@@ -99,7 +99,8 @@ endpoint:
    browser code. Eden returns `data` and `error`; surface errors to the user.
    The existing [error handler](../src/lib/api/error-handler.ts) shows a toast
    but also returns fallback values; don't mistake those fallbacks for proof
-   that a request succeeded.
+   that a request succeeded. The client never rejects: no connection, 30 seconds without an
+   answer and unreadable answers all become an `error`. Only complete timestamps become a `Date`.
 5. Throw unexpected errors instead of catching them:
    [errors.ts](../src/server/api/errors.ts) logs them and sends the client a
    generic message. Return expected failures with `status(...)`.
@@ -115,7 +116,8 @@ The application API is mounted with the Better Auth session resolver; see
 [server.ts](../src/server.ts). For user-owned records, derive the user from
 the authenticated session, never from a client-supplied user ID. Scope reads,
 updates, deletes, joins and associated IDs to that user, and test cross-user
-access. Do not assume a query is correctly scoped merely because it uses the
+access. [access.test.ts](../src/server/api/access.test.ts) tries every endpoint without a
+session, and those with `:id` also as another user; add a valid body there for a new one. Do not assume a query is correctly scoped merely because it uses the
 shared auth helper; inspect the service. Dictionary data is shared, but
 per-user facts attached to it, such as `hasFlashcards`, are not.
 Preserve the explicitly disabled public sign-up unless requirements change.
@@ -173,7 +175,9 @@ several. Unknown keys are omitted and not cached. Bump the cache name when the
 shape of cached values changes. PWA/service-worker caching is separate, configured in
 [vite.config.ts](../vite.config.ts). HTTP cache headers for the built UI are set in
 [app.ts](../src/server/app.ts): files in `/assets` are cached for good because their
-names contain a hash; everything else is checked on each request.
+names contain a hash; everything else is checked on each request. The first start after a
+deployment still shows the old version while the new one is installed, and the old files are gone
+then. [main.ts](../src/main.ts) reloads the page when a missing one is needed.
 
 ## User settings
 
@@ -190,7 +194,9 @@ of a single device in [app.ts](../src/stores/app.ts).
   one state row for each direction using the FSRS-7 model of `ts-fsrs`. It needs
   `stabilityFast` besides stability, and its intervals are fractions of days. A rating
   carries the direction's `reps` and `lastReview` as the user saw them; a mismatch returns
-  409, so that a repeated request does not count twice. Each log keeps the schedule before
+  409, so that a repeated request does not count twice. This also lets
+  [unsent-answers.ts](../src/lib/flashcard/unsent-answers.ts) send answers again that were never
+  confirmed; they are in local storage until then. Each log keeps the schedule before
   the review (`scheduleBefore`), which undo restores. Calculating it again would not be
   exact, because the retention or the rules may have changed. Code that moves dates must
   clear or move it too. What a session contains is decided in

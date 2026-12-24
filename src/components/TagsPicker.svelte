@@ -239,6 +239,7 @@
         class="input h-8 min-w-0 flex-1"
         bind:value={searchQuery}
         placeholder="Search or create a tag"
+        maxlength="100"
         aria-label="Search tags"
       />
     </div>

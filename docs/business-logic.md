@@ -8,10 +8,13 @@ intended behavior, the [roadmap](roadmap.md) for known gaps, and
 ## Accounts and ownership
 
 - Users sign in with a username and password. Public email sign-up is disabled;
-  accounts are provisioned through the CLI.
+  accounts are provisioned through the CLI. A login ends after seven days without using the
+  app. Requests then show "Signed out" with a button to sign in.
 - Dictionary entries are shared. Flashcards and tags belong to a user. A user
   can have only one flashcard for a given phrase, and tag names are unique per
   user.
+- Entries added through the app are always marked as AI entries, and adding one that
+  exists does not change it.
 
 ## Dictionary
 
@@ -62,7 +65,7 @@ once the user leaves the field or submits it.
 Adding a phrase to the library finds or creates its shared dictionary entry,
 then creates or reuses the user's flashcard. The Add button opens a popup with the tag
 selection; adding without tags needs no further choice. Existing user tags may be attached;
-the picker can also create tags. Tags have a name, color and optional emoji,
+the picker can also create tags. Tags have a name of up to 100 characters, color and optional emoji,
 and can be assigned to or removed from cards. Deleting a tag removes its card
 associations.
 
@@ -148,7 +151,9 @@ the answers of one prompt give away the next. The end screen shows how many word
 reviewed, lists those forgotten at least once, tells how many prompts are still due and
 offers another session or, if there are none, the next two days. What is due
 follows the server's clock, not that of the device. If loading fails, it
-says so and offers to try again.
+says so, offers to try again, and tries by itself when the connection or the user returns. When
+the app is opened again after half an hour or more, a session not started yet and the end
+screen are loaded again; a session in progress stays as it is.
 
 A word never reviewed in any direction is introduced first: the user sees the Hanzi and
 chooses "Show me", which reveals the answer, or "I know this". Known words are asked at
@@ -175,7 +180,10 @@ moves on by itself. With a keyboard, Space shows the answer and then rates the r
 
 The server reschedules each rated direction and adds the rating to its history, all
 or nothing. The next card is shown while the answer is saved. If saving fails, the card
-comes back after the current one and is rated again. An answer that has to be repeated
+comes back after the current one and is rated again. Until the server confirms an answer, it is
+also kept on the device. If it is not rated again, for example because the app was closed, it is
+sent when the app, the next session or a new login starts, and counts from the time it was given. Leaving
+right after the last rating saves it too. An answer that has to be repeated
 cannot be rated before it is saved. An answer counts once: the server refuses it if the direction was
 reviewed, reset or removed since the card was loaded, for example on another device, and
 the app moves on. It also refuses answers for Speak and Listen while they are locked. The

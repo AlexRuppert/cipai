@@ -105,24 +105,20 @@ async function startApp() {
     return handle
   }
 
-  const { body: phrases } = await user.request<{ id: number }[]>(
-    'POST',
-    '/dictionary/phrases',
+  const { PhrasesService } =
+    await import('@/server/api/dictionary/phrases/phrases.service')
+  const phrases = await PhrasesService.addPhrases([
+    phraseInput('猫', 'mao1', 'cat'),
+    phraseInput('学习', 'xue2 xi2', 'to study; to learn'),
+    // one with a measure word, one without
     {
-      phrases: [
-        phraseInput('猫', 'mao1', 'cat'),
-        phraseInput('学习', 'xue2 xi2', 'to study; to learn'),
-        // one with a measure word, one without
-        {
-          ...phraseInput('图书馆', 'tu2 shu1 guan3', 'library'),
-          measureWord: '座',
-          hsk: 1,
-        },
-        { ...phraseInput('漂亮', 'piao4 liang5', 'pretty; beautiful'), hsk: 1 },
-        phraseInput('苹果', 'ping2 guo3', 'apple'), // not in the library
-      ],
+      ...phraseInput('图书馆', 'tu2 shu1 guan3', 'library'),
+      measureWord: '座',
+      hsk: 1,
     },
-  )
+    { ...phraseInput('漂亮', 'piao4 liang5', 'pretty; beautiful'), hsk: 1 },
+    phraseInput('苹果', 'ping2 guo3', 'apple'), // not in the library
+  ])
   const addCard = (phraseId: number) =>
     user.request<{ id: number }>('POST', '/flashcards', { phraseId })
   // Two words reviewed before and due again, then two new ones.

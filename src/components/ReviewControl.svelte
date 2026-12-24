@@ -23,8 +23,10 @@
     /** Ratings can be chosen, but are only submitted once this is over. */
     isDisabled?: boolean
     onReveal: () => void
+    /** `isLeaving`: the prompt disappeared right after the last rating. */
     onSubmitRating: (
       ratings: NonNullable<ReturnType<typeof buildRatings>>,
+      isLeaving?: boolean,
     ) => void
   }
   let {
@@ -42,12 +44,24 @@
   const isSecondTap = createDoubleTapGuard()
   const ratings = $derived(buildRatings(directions, selected))
 
+  /** While the highlight is shown, saves the ratings without moving on. */
+  let submitNow: (() => void) | null = null
+
   $effect(() => {
+    submitNow = null
     if (!ratings || isDisabled) return
     const chosen = ratings
-    const timer = setTimeout(() => onSubmitRating(chosen), HIGHLIGHT_MS)
+    const submit = onSubmitRating
+    submitNow = () => submit(chosen, true)
+    const timer = setTimeout(() => {
+      submitNow = null
+      submit(chosen)
+    }, HIGHLIGHT_MS)
     return () => clearTimeout(timer)
   })
+
+  // leaving the screen before the time is up must not lose the answer
+  $effect(() => () => submitNow?.())
 
   /** Good is the normal answer and the easiest to hit; Easy is meant to be rare. */
   const OPTIONS: {

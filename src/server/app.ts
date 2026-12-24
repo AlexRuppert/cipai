@@ -18,7 +18,12 @@ import { elysiaHelmet, permission } from 'elysiajs-helmet'
  * can call `createApp().handle(request)`. Startup work belongs in src/server.ts.
  */
 export function createApp(options: { staticAssets?: string } = {}) {
-  const root = new Elysia().use(errorHandling).use(compression)
+  const root = new Elysia({
+    // the default is 128 MB, which would be read even without a session
+    serve: { maxRequestBodySize: 1024 * 1024 },
+  })
+    .use(errorHandling)
+    .use(compression)
   if (options.staticAssets) {
     // Names in /assets contain a hash of the content; other files keep their name
     // between deployments, so browsers must check them each time.

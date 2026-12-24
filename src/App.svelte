@@ -15,12 +15,15 @@
   import { Popover, Portal, Toast } from '@skeletonlabs/skeleton-svelte'
   import type { Component, Snippet } from 'svelte'
   import Router, { router } from 'svelte-spa-router'
+  import { FlashcardsApi } from '@/lib/api/flashcards'
   import { goRoute, routes } from './routes'
   interface Props {
     children?: Snippet
   }
 
   const props: Props = $props()
+
+  FlashcardsApi.sendUnsent()
 
   type ViewMode = keyof typeof routes
   /** Reached through the More tab. */
@@ -160,6 +163,11 @@
         <Toast.Title>{toast.title}</Toast.Title>
         <Toast.Description>{toast.description}</Toast.Description>
       </Toast.Message>
+      {#if toast.action}
+        <Toast.ActionTrigger class="btn preset-tonal h-11">
+          {toast.action.label}
+        </Toast.ActionTrigger>
+      {/if}
       <Toast.CloseTrigger />
     </Toast>
   {/snippet}

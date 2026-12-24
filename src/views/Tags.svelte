@@ -155,7 +155,7 @@
           {#if editingTagId === tag.id}
             <div class="flex place-items-center gap-4 grow">
               <ColorPickerBlossom bind:value={editColor} colors={TAGS_COLORS} />
-              <input class="input h-8" bind:value={editName} />
+              <input class="input h-8" bind:value={editName} maxlength="100" />
               <input
                 class="input h-8 w-24"
                 bind:value={editEmoji}
@@ -233,6 +233,7 @@
             class="input"
             type="text"
             placeholder="Tag name"
+            maxlength="100"
             bind:value={createName}
             onkeypress={(event) => {
               if (event.key === 'Enter') {

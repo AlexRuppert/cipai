@@ -1,6 +1,7 @@
 import { createUser, phraseInput, type TestUser } from '@/test/api'
 import { rawDb } from '@/server/db/connection'
 import { beforeAll, expect, test } from 'bun:test'
+import { PhrasesService } from '../dictionary/phrases/phrases.service'
 import type { TagDto } from '../tags/tags.schema'
 import type { FlashcardDto } from './flashcards.schema'
 
@@ -63,12 +64,8 @@ beforeAll(async () => {
     { phrase: phraseInput('菘', 'song1', 'cabbage'), tags: [] },
   ]
   for (const { phrase, tags: tagNames } of words) {
-    const { body } = await alice.request<{ id: number }[]>(
-      'POST',
-      '/dictionary/phrases',
-      { phrases: [phrase] },
-    )
-    const card = { phraseId: body[0]!.id, tagNames }
+    const [added] = await PhrasesService.addPhrases([phrase])
+    const card = { phraseId: added!.id, tagNames }
     await alice.request('POST', '/flashcards', card)
     if (phrase.charText === '蕨') await bob.request('POST', '/flashcards', card)
   }

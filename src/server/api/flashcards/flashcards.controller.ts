@@ -6,6 +6,7 @@ import {
   ScheduledPageDto,
 } from '@/server/api/flashcards/flashcards.schema'
 import { idColumn } from '@/server/api/schema'
+import { subSeconds } from 'date-fns'
 import Elysia, { NotFoundError } from 'elysia'
 import { FlashcardsService } from './flashcards.service'
 import { PracticeService } from './practice.service'
@@ -83,7 +84,13 @@ export const flashcardsController = new Elysia({ prefix: '/flashcards' })
   .post(
     ':id/reviews',
     async ({ params, body, user, status }) => {
-      const result = FlashcardsService.review(params.id, body.ratings, user.id)
+      const { ratings, secondsAgo = 0 } = body
+      const result = FlashcardsService.review(
+        params.id,
+        ratings,
+        user.id,
+        subSeconds(new Date(), secondsAgo),
+      )
       if (result === 'not-found') return status(404)
       if (result === 'conflict') {
         return status(409, 'This card was already reviewed or changed.')

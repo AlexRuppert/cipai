@@ -5,6 +5,8 @@ import { stripToSchema } from '../response'
 import { CharacterDto } from './characters/characters.schema'
 import { PhraseDto } from './phrases/phrases.schema'
 import { deriveUserHelper } from '../context'
+import { AI_SOURCE } from '@/server/db/schema'
+
 // constants, because stripToSchema compiles each schema object once
 const characterList = t.Array(CharacterDto.output.get)
 const pinyinList = t.Array(t.Object({ char: t.String(), pinyin: t.String() }))
@@ -66,7 +68,16 @@ export const dictionaryController = new Elysia({ prefix: '/dictionary' })
   .post(
     '/phrases',
     async ({ body }) => {
-      const result = await PhrasesService.addPhrases(body.phrases)
+      // entries of the source dictionary come from the seeds only
+      const phrases = body.phrases.map((phrase) => ({
+        ...phrase,
+        source: AI_SOURCE,
+        segments: phrase.segments?.map((segment) => ({
+          ...segment,
+          source: AI_SOURCE,
+        })),
+      }))
+      const result = await PhrasesService.addPhrases(phrases)
 
       return stripToSchema(phraseIdList, result)
     },

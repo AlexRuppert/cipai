@@ -22,6 +22,9 @@ const phraseExample = t.Object({
   pinyinText: t.String(),
   translation: t.String(),
 })
+const phraseInputProperties = t.Object({
+  charText: t.String({ minLength: 1 }),
+})
 const phraseRedefinedProperties = t.Object({
   definitions: t.Array(t.String()),
   example: t.Optional(phraseExample),
@@ -37,6 +40,7 @@ const phraseRow = {
 const phraseInputPostNoSegments = t.Intersect([
   t.Omit(phraseRow.create, [...phraseRemovedProperties, 'type', 'key']),
   phraseRedefinedProperties,
+  phraseInputProperties,
 ])
 
 const phraseOutputGetNoSegments = t.Composite([

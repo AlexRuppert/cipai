@@ -21,7 +21,7 @@ export class AuthClient {
   }
 
   static async isLoggedIn() {
-    const session = await authClient.getSession()
+    const session = await authClient.getSession().catch(() => null)
     return !!session?.data
   }
 

@@ -6,12 +6,37 @@ import type { FlashcardDirectionsDto } from '@/server/api/fsrs/fsrs.schema'
 import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
 import type { Skill } from '../flashcard/directions'
 import type { CardFilter } from '../flashcard/filter'
+import {
+  ageInSeconds,
+  createUnsentAnswers,
+  type UnsentAnswer,
+} from '../flashcard/unsent-answers'
 import { getKey } from '../dictionary/dictionary'
 import { assign } from 'radashi'
 
 /** Trying again helps only after `failed`; a removed card (404) does not come back. */
 const failureStatus = (httpStatus: unknown) =>
-  httpStatus === 409 || httpStatus === 404 ? 'conflict' : 'failed'
+  [400, 404, 409, 422].includes(Number(httpStatus)) ? 'conflict' : 'failed'
+
+const unsent = createUnsentAnswers(() => localStorage)
+
+/** Answers are sent one after the other, also when the review is left and opened again. */
+let sending: Promise<unknown> = Promise.resolve()
+function inTurn<T>(send: () => Promise<T>): Promise<T> {
+  const result = sending.then(send)
+  sending = result.catch(() => {})
+  return result
+}
+
+async function sendAnswer(answer: UnsentAnswer) {
+  const { flashcardId, ratings } = answer
+  const { data, error } = await client.api
+    .flashcards({ id: flashcardId })
+    .reviews.post({ ratings, secondsAgo: ageInSeconds(answer, Date.now()) })
+  const status = error ? failureStatus(error.status) : 'saved'
+  if (status !== 'failed') unsent.forget(answer)
+  return { status, data, error } as const
+}
 
 export class FlashcardsApi {
   static async createFlashcard(
@@ -89,6 +114,7 @@ export class FlashcardsApi {
   /**
    * `conflict` means that the answer was already saved, for example when only the
    * response got lost, or that the card was changed or removed on another device.
+   * A `failed` answer is kept for `sendUnsent`, unless the same is answered again.
    */
   static async review(
     flashcardId: number,
@@ -97,12 +123,27 @@ export class FlashcardsApi {
     status: 'saved' | 'conflict' | 'failed'
     flashcard: FlashcardDto.Output.Get | null
   }> {
-    const { data, error } = await client.api
-      .flashcards({ id: flashcardId })
-      .reviews.post({ ratings })
-    if (!error) return { status: 'saved', flashcard: data }
-    errorHandler(null, null, error)
-    return { status: failureStatus(error.status), flashcard: null }
+    const answer = { flashcardId, ratings, at: Date.now() }
+    unsent.keep(answer)
+    const { status, data, error } = await inTurn(() => sendAnswer(answer))
+    if (error) errorHandler(null, null, error)
+    return { status, flashcard: data }
+  }
+
+  /**
+   * Sends the answers that could not be saved earlier. Says nothing if it fails: they
+   * stay for the next time.
+   */
+  static async sendUnsent(): Promise<void> {
+    const answers = unsent.all()
+    if (!answers.length) return
+    await inTurn(async () => {
+      for (const answer of answers) {
+        if (!unsent.has(answer)) continue
+        const { status } = await sendAnswer(answer)
+        if (status === 'failed') return
+      }
+    })
   }
 
   /** `conflict` means that the answer can no longer be undone. */
@@ -123,6 +164,7 @@ export class FlashcardsApi {
     let { data, error } = await client.api
       .flashcards({ id: flashcardId })
       .reset.post()
+    if (!error) unsent.forgetCard(flashcardId)
     data = errorHandler(null, data, error)
     return data
   }

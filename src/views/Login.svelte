@@ -3,6 +3,7 @@
   import { toaster } from '@/components/Toaster.svelte'
   import { AuthClient } from '@/lib/auth/auth-client'
   import { LocalDictionaryApi } from '@/lib/api/dictionary'
+  import { FlashcardsApi } from '@/lib/api/flashcards'
   import {
     Eye,
     EyeOff,
@@ -45,6 +46,7 @@
       })
       password = ''
       isLoggedIn = true
+      FlashcardsApi.sendUnsent()
       onSuccess?.()
       push('/search')
     } catch (error) {
@@ -59,8 +61,16 @@
   }
 
   async function signOut() {
+    await FlashcardsApi.sendUnsent()
+    const result = await AuthClient.signOut().catch(() => null)
+    if (!result || result.error) {
+      toaster.error({
+        title: 'Still signed in',
+        description: 'The server could not be reached.',
+      })
+      return
+    }
     isLoggedIn = false
-    await AuthClient.signOut()
     LocalDictionaryApi.forgetSearches()
   }
   interface Props {

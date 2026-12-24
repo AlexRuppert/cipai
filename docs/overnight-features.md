@@ -331,6 +331,35 @@ longer opens a closed menu; Enter, space and arrow-down do.
 
 **To remove it,** revert the commit. The three parts are independent of each other.
 
+### Answers survive a bad connection
+
+**What and why.** An answer you gave is no longer lost if the connection fails, the login has
+expired or the app is closed before it was saved. The phone keeps it until the server has
+confirmed it.
+
+**Where.** Nothing to do or see. In a running session, the card still comes back to be rated
+again. If you do not rate it again, the kept answer is sent at the next start of the app, of a session
+or after signing in.
+
+**Main files.** `src/lib/flashcard/unsent-answers.ts`, `review` and `sendUnsent` in
+`src/lib/api/flashcards.ts`; the server accepts `secondsAgo` with an answer.
+
+**Dependencies, migrations.** None.
+
+**Decisions.**
+
+- An answer sent late counts from the time it was given. It is sent as an age, so a wrong clock on
+  the phone does no harm. More than 30 days count as 30.
+- It cannot count twice: the server refuses it if the card has changed since.
+- Rating the card again replaces the kept answer. Resetting the word on this phone drops it.
+
+**Limits.** If another account signs in on the same phone first, the kept answers are dropped. A review still
+needs a connection to load. If an answer was saved but its confirmation got lost, and you undo
+it on another phone, this phone would save it again.
+
+**How to remove it.** Delete the file and its uses in `flashcards.ts`, `App.svelte`,
+`Login.svelte` and `Review.svelte`.
+
 ## Fixes
 
 ### Review of the "ux" commit
@@ -370,3 +399,36 @@ A test with random ratings, delays and retention levels checks the scheduling ru
 A test with random answers, undos, resets and removals checks that undo is exact and that the
 schedule matches the history. To remove the exact undo, revert the commit and generate a
 migration that drops the column.
+
+### Bad connections, long breaks and updates
+
+- Everyone was signed out seven days after the login, even when using the app daily. Using the
+  app now extends the login.
+- Leaving the review within 0.2 seconds of the last rating dropped that answer.
+- Leaving and reopening the review while an answer was being saved could ask that card again.
+- An answer from the server that broke off, or the login page of a public Wi-Fi, could leave a
+  screen loading forever or undo disabled. Requests also end after 30 seconds now.
+- After an update of the app, Tags, Statistics, Settings and Account could not be opened without "Try again".
+  The app now reloads itself when that happens, except during a review.
+- An app left open overnight still showed yesterday's session or "nothing is due". It loads
+  again after half an hour away.
+- Signing out without a connection looked successful although you were still signed in.
+- Messages say "No connection" or "Signed out" with a sign-in button instead of "Error 503" or
+  "Error 401", once instead of several times.
+- A tag named like a date, such as 24/12/2026, was turned into a date and shown wrongly.
+
+### Access and unusual input
+
+No way was found to read or change data of another user. Names with HTML are shown as text.
+
+- Requests without a login were partly answered with details of the expected input. They now
+  always get 401.
+- Users could mark their own entry as one of the source dictionary, or add parts to an existing entry,
+  by sending requests by hand.
+- Searching for very long texts or a NUL character caused a server error, and `%` and `_` in a search for
+  Hanzi or tags matched anything.
+- Tags without a visible name, with a name of more than 100 characters or an invalid color are refused.
+- Requests larger than 1 MB are refused; until now the limit was 128 MB, even without a login.
+
+A test tries every endpoint without a login and as another user. It also fails for new
+endpoints that are not protected.

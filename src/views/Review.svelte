@@ -51,6 +51,9 @@
 
   type Ratings = Parameters<typeof FlashcardsApi.review>[1]
 
+  /** After this time, a session that was not started yet is loaded again. */
+  const OUTDATED_MS = 30 * 60_000
+
   /** Which words to ask, and whether it counts. */
   let plan = $state.raw<SessionPlan>(parsePlan(router.querystring))
   /** Tied to a step, because a failed save can put another one in its place. */
@@ -61,6 +64,7 @@
   let retry = $state.raw<(() => void) | null>(null)
   let session = $state.raw<Session>(createSession([]))
   let loadedDays = $state<number>(0)
+  let loadedAt = 0
   let left = $state.raw<Omit<LoadedSession, 'session'>>({
     waiting: 0,
     dueOverall: 0,
@@ -83,6 +87,11 @@
   let saving: Promise<void> = Promise.resolve()
   /** The user can change the plan while a session is loading. */
   const latest = createLatest()
+  let isGone = false
+  $effect(() => () => {
+    isGone = true
+    latest.start()
+  })
 
   const currentStep = $derived(session.steps.at(0))
   const isRevealed = $derived(revealedStepId === currentStep?.id)
@@ -148,11 +157,13 @@
     previous = null
     session = createSession([])
     await saving // what was just answered is no longer due
+    await FlashcardsApi.sendUnsent()
     const next = plan.isPractice
       ? await loadPractice(plan, practicedCount)
       : await loadDue(plan, days)
     if (!isCurrent()) return
     isLoading = false
+    loadedAt = Date.now()
     if (!next) {
       retry = () => startSession(days)
       return
@@ -172,6 +183,7 @@
     retry = null
     progress = null
     await saving
+    if (!isCurrent()) return
     // a card that could not be saved has come back
     const next = currentStep ? null : await loadDue(plan, 0, true)
     if (!isCurrent()) return
@@ -224,22 +236,28 @@
     revealedStepId = null
   }
 
-  function handleSubmitRating(ratings: Ratings) {
-    const step = currentStep
-    if (!step || isUndoing) return
-    const selected = Object.fromEntries(
-      ratings.map(({ direction, rating }) => [direction, rating]),
-    )
-    showNext(afterRating(session, selected))
-    saving = saving.then(() => save(step, ratings))
-    if (!currentStep) finishSession()
-  }
+  /** For one step, because another one can be shown already when the user leaves it. */
+  const submitFor =
+    (step: SessionStep) => (ratings: Ratings, isLeaving?: boolean) => {
+      if (isLeaving) {
+        FlashcardsApi.review(step.item.flashcard.id, ratings)
+        return
+      }
+      if (isUndoing) return
+      const selected = Object.fromEntries(
+        ratings.map(({ direction, rating }) => [direction, rating]),
+      )
+      showNext(afterRating(session, selected))
+      saving = saving.then(() => save(step, ratings))
+      if (!currentStep) finishSession()
+    }
 
   async function save(step: SessionStep, ratings: Ratings) {
     const { status, flashcard } = await FlashcardsApi.review(
       step.item.flashcard.id,
       ratings,
-    ).catch(() => ({ status: 'failed' as const, flashcard: null }))
+    )
+    if (isGone) return
     const update = (old: Session) =>
       status === 'failed'
         ? afterFailedSave(old, step)
@@ -284,12 +302,26 @@
     previous = null
   }
 
+  /** The app can stay open for days; what it shows then is no longer true. */
+  function handleReturn() {
+    if (document.visibilityState !== 'visible' || isLoading) return
+    if (retry) retry()
+    else if (
+      !plan.isPractice &&
+      !isChoosingTags &&
+      (!currentStep || doneCount === 0) &&
+      Date.now() - loadedAt > OUTDATED_MS
+    )
+      startSession()
+  }
+
   function handleKey(event: KeyboardEvent) {
     if (shortcutKey(event)?.toLowerCase() === 'z') handleUndo()
   }
 </script>
 
-<svelte:window onkeydown={handleKey} />
+<svelte:window onkeydown={handleKey} ononline={handleReturn} />
+<svelte:document onvisibilitychange={handleReturn} />
 
 <div
   class={[
@@ -393,7 +425,7 @@
               {isRevealed}
               isDisabled={isUndoing || currentStep.waitsFor !== undefined}
               onReveal={() => (revealedStepId = currentStep.id)}
-              onSubmitRating={handleSubmitRating}
+              onSubmitRating={submitFor(currentStep)}
             />
           {/if}
         </div>
