@@ -1,4 +1,5 @@
 import { client } from './client'
+import { LocalDictionaryApi } from './dictionary'
 import { errorHandler } from './error-handler'
 
 export interface DebugSchedule {
@@ -31,6 +32,7 @@ export class DebugApi {
   /** Replaces everything in the test account by the test library. */
   static async restore(): Promise<DebugSchedule | null> {
     const { data, error } = await client.api.debug.restore.post()
+    LocalDictionaryApi.forgetSearches()
     return errorHandler<DebugSchedule | null>(null, data, error)
   }
 }

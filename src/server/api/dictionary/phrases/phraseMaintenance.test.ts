@@ -233,6 +233,23 @@ describe('seeding with update', () => {
   })
 })
 
+test('seeding with update refreshes the rank of original entries, also corrected ones', async () => {
+  const corrected = await addPhrase(phraseInput('戌戌', 'xu1 xu1', 'old'))
+  const aiEntry = await addPhrase(ai('亥亥', 'hai4 hai4', 'old'))
+  PhraseMaintenance.correctPhrase(corrected.key, { definitions: ['mine'] })
+  await PhrasesService.addPhrases(
+    [
+      { ...phraseInput('戌戌', 'xu1 xu1', 'new'), rank: 7 },
+      { ...phraseInput('亥亥', 'hai4 hai4', 'new'), rank: 8 },
+    ],
+    true,
+  )
+  const found = await PhrasesService.getPhrases([corrected.key, aiEntry.key])
+  expect(
+    Object.fromEntries(found.map((p) => [p.charText, [p.rank, p.definitions]])),
+  ).toEqual({ 戌戌: [7, ['mine']], 亥亥: [999999, ['old']] })
+})
+
 test('clients cannot set or see the maintenance flags', async () => {
   await addPhrase({
     ...ai('未未', 'wei4 wei4', 'flagword'),

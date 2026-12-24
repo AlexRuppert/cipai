@@ -57,8 +57,8 @@ configure the browser.
 | `bun run verify` | Run types, lint, formatting, tests and the check that the schema has no missing migration in parallel; prints details only for failures. |
 | `bun run ui` | Try a screen in a real browser with test data; see [browser tests](#browser-tests). |
 | `bun run smoke` | Try the built server, UI and CLI as the Docker image runs them, on an empty temporary database. Build first. |
-| `bun run search:snapshot save`, then `compare` | Show whether a change alters dictionary results or their speed. Reads a copy of the local database. |
-| `bun run api:timing [path]` | Time API requests on the test library, in memory. |
+| `bun run search:snapshot save`, then `compare` | Show whether a change alters dictionary results or their speed, and which examples do not find the expected word first. Reads a copy of the local database. |
+| `bun run api:timing [path]` | Time API requests on the test library, in memory. `--dictionary` first adds the full dictionary. |
 | `bun run test:server` | Run Bun tests on an in-memory database. |
 | `bun run lint`, `bun run format` | Run oxlint; format with Prettier. |
 | `bun run cli db check` | Report rows whose parent row is missing. Changes nothing. |
@@ -71,8 +71,8 @@ configure the browser.
 | `bun run migration:generate` | Generate migrations from the Drizzle schema. |
 | `bun run migration:migrate` | Apply generated migrations using drizzle-kit. |
 
-`seed phrases --update` replaces the definitions of existing phrases with the
-same Hanzi and pinyin, including AI entries.
+`seed phrases --update` replaces the definitions and frequency ranks of existing original
+entries with the same Hanzi and pinyin. AI, custom and corrected definitions stay.
 
 The CLI also provides user listing, per-dictionary seeding, flashcard repair,
 and an explicit migration command. Two commands
@@ -147,6 +147,7 @@ controls an installed Edge or Chrome through Bun's built-in `Bun.WebView`.
 bun run ui review "click=Show answer" "click=Good" "click=Good#2" shot
 bun run ui library --width 1000
 bun run ui library --test-library   # the 150 words of the test library
+bun run ui search --dictionary --slow --build # full dictionary, slow phone, optimized code
 bun run ui --serve   # stay open, for your own browser
 ```
 

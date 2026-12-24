@@ -52,7 +52,7 @@ declare module 'chinese-lexicon' {
     bookCharCountPercent: number
     bookCharRank: number
     topWords: TopWord[]
-    pinyinFrequency: number
+    pinyinFrequency?: number
   }
 
   export interface TopWord {

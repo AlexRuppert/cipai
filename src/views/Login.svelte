@@ -2,6 +2,7 @@
   import Card from '@/components/Card.svelte'
   import { toaster } from '@/components/Toaster.svelte'
   import { AuthClient } from '@/lib/auth/auth-client'
+  import { LocalDictionaryApi } from '@/lib/api/dictionary'
   import {
     Eye,
     EyeOff,
@@ -60,6 +61,7 @@
   async function signOut() {
     isLoggedIn = false
     await AuthClient.signOut()
+    LocalDictionaryApi.forgetSearches()
   }
   interface Props {
     onSuccess?: () => void

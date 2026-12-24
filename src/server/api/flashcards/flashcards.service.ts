@@ -130,7 +130,7 @@ export abstract class FlashcardsService {
     sort: Sort = 'added',
   ): Promise<CardOutline[]> {
     const phraseIds = phraseQuery?.trim()
-      ? new Set(await PhrasesService.searchLibrary(phraseQuery, userId))
+      ? new Set(PhrasesService.searchLibrary(phraseQuery, userId))
       : null
     const cards = FlashcardsService.outlines(userId).filter(
       ({ phraseId, ...card }) =>

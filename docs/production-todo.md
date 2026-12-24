@@ -13,6 +13,9 @@ them when done and confirmed, and delete them after that deployment.
 - [ ] In `fly ssh console`, in `/app`, run `bun ./cli repair pinyin`. Do this **before**
       any re-seeding of phrases, which would otherwise add duplicates. Note any entries it
       lists as unchanged.
+- [ ] After that, run `bun ./cli seed phrases --update` there (about 10 seconds on a desktop). It stores the
+      new frequency ranks, without which search orders words less well. Flashcards,
+      AI entries and corrected definitions stay as they are.
 - [ ] There, run `bun ./cli db check`: it should report no orphaned rows.
 - [ ] Confirm that `fly secrets list` has no `TEST_USERNAME` or `TEST_PASSWORD`.
 - [ ] Decide whether `DEBUG_TOOLS` stays on in [fly.toml](../fly.toml). It lets every user

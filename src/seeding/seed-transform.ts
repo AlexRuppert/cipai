@@ -105,7 +105,59 @@ export function createCharacter(
   }
 }
 
-export function createPhrase(entry: DictionaryEntry): PhraseDto.Input.Post {
+/** A reading without a frequency of its own, among others that have one. */
+const RARE_READING = 0.5
+
+/**
+ * The place of each word by how often it occurs in films and books, 1 for the most
+ * frequent. It counts words, so characters that are mostly parts of others, like 师 in
+ * 老师, come later than the word. The frequency of a word is shared among its readings.
+ */
+export function rankByFrequency(
+  entries: DictionaryEntry[],
+): Map<DictionaryEntry, number> {
+  const readingsOf = new Map<string, DictionaryEntry[]>()
+  for (const entry of entries) {
+    const readings = readingsOf.get(entry.simp)
+    if (readings) readings.push(entry)
+    else readingsOf.set(entry.simp, [entry])
+  }
+
+  const frequencies = [...readingsOf.values()].flatMap((readings) => {
+    const isCounted = readings.some((r) => r.statistics.pinyinFrequency)
+    const mostUsed = Math.max(...readings.map(({ boost }) => boost))
+    // without counts the source only says which reading is the usual one
+    const weights = readings.map(({ statistics, boost }) =>
+      isCounted
+        ? statistics.pinyinFrequency || RARE_READING
+        : boost === mostUsed
+          ? 1
+          : 0.05,
+    )
+    const total = weights.reduce((sum, weight) => sum + weight, 0)
+    return readings.map((entry, index) => {
+      const { movieWordCountPercent = 0, bookWordCountPercent = 0 } =
+        entry.statistics
+      return {
+        entry,
+        frequency:
+          ((movieWordCountPercent + bookWordCountPercent) * weights[index]) /
+          total,
+      }
+    })
+  })
+  return new Map(
+    frequencies
+      .filter(({ frequency }) => frequency > 0)
+      .sort((a, b) => b.frequency - a.frequency)
+      .map(({ entry }, index) => [entry, index + 1]),
+  )
+}
+
+export function createPhrase(
+  entry: DictionaryEntry,
+  rank: number | undefined,
+): PhraseDto.Input.Post {
   const pinyin = normalizePinyin(entry.pinyinTones ?? entry.pinyin)
   const potentialMeasureWords = MeasureWordParser.extractSimplified(
     entry.definitions.find((definition) => definition.startsWith('CL:')) ?? '',
@@ -131,7 +183,7 @@ export function createPhrase(entry: DictionaryEntry): PhraseDto.Input.Post {
     charText: entry.simp,
     pinyinText: pinyin,
     hsk: entry.statistics.hskLevel,
-    rank: entry.statistics.bookCharRank || entry.statistics.bookWordRank,
+    rank,
     measureWord: potentialMeasureWords[0],
     definitions,
   }

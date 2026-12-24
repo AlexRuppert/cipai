@@ -6,9 +6,10 @@ import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { svelte } from '@sveltejs/vite-plugin-svelte'
 import tailwindcss from '@tailwindcss/vite'
-import { createServer } from 'vite'
+import { build, createServer, preview, type InlineConfig } from 'vite'
 
 const HELP = `Usage: bun run ui [route] [actions...] [--width 375] [--height 720] [--serve] [--test-library]
+                          [--dictionary] [--slow] [--build]
 
   click=Text      click the first visible control with this exact text or label
   click=Text#2    the second one, and so on
@@ -20,7 +21,10 @@ const HELP = `Usage: bun run ui [route] [actions...] [--width 375] [--height 720
   goto=/library   change the route
 
 --serve keeps the app open for your own browser, already signed in.
---test-library uses its 150 words instead of four.`
+--test-library uses its 150 words instead of four.
+--dictionary also loads the full dictionary from dist/seeds (four seconds more).
+--slow behaves like a phone on a mobile network.
+--build uses the optimized code, for measuring speed: development code is slower.`
 
 const { values, positionals } = parseArgs({
   args: Bun.argv.slice(2),
@@ -30,6 +34,9 @@ const { values, positionals } = parseArgs({
     height: { type: 'string', default: '720' },
     serve: { type: 'boolean', default: false },
     'test-library': { type: 'boolean', default: false },
+    dictionary: { type: 'boolean', default: false },
+    slow: { type: 'boolean', default: false },
+    build: { type: 'boolean', default: false },
     help: { type: 'boolean', default: false },
   },
 })
@@ -79,6 +86,10 @@ async function startApp() {
   const { app, createUser, phraseInput } = await import('@/test/api')
   const { advanceSchedules } = await import('@/server/admin/management')
   const user = await createUser()
+  if (values.dictionary) {
+    const { createAllPhrases } = await import('@/seeding/phrases')
+    await createAllPhrases()
+  }
   // Adds the session itself, so nobody has to sign in.
   const handle = (request: Request) => {
     request.headers.set('cookie', user.cookie)
@@ -135,17 +146,36 @@ async function startWeb() {
   const free = Bun.serve({ port: 0, fetch: () => new Response() })
   const { port } = free
   await free.stop(true)
-  const server = await createServer({
+  const shared: InlineConfig = {
     configFile: false, // without the certificate and the service worker
     cacheDir: 'node_modules/.vite-ui',
     logLevel: 'error',
     plugins: [tailwindcss(), svelte()],
     resolve: { tsconfigPaths: true },
     assetsInclude: ['**/*.ogg'],
+  }
+  const proxy = { '/api': `http://127.0.0.1:${api.port}` }
+  const origin = `http://localhost:${port}`
+  if (values.build) {
+    const outDir = join(OUTPUT, 'build')
+    await build({
+      ...shared,
+      mode: 'production',
+      build: { outDir, emptyOutDir: true },
+    })
+    const server = await preview({
+      ...shared,
+      build: { outDir },
+      preview: { port, strictPort: true, proxy },
+    })
+    return { server, origin }
+  }
+  const server = await createServer({
+    ...shared,
     server: {
       port,
       strictPort: true,
-      proxy: { '/api': `http://127.0.0.1:${api.port}` },
+      proxy,
       hmr: values.serve,
       watch: values.serve ? {} : null,
       // compiled while the browser starts
@@ -153,7 +183,7 @@ async function startWeb() {
     },
   })
   await server.listen()
-  return { server, origin: `http://localhost:${port}` }
+  return { server, origin }
 }
 
 async function tryInBrowser() {
@@ -274,6 +304,16 @@ async function tryInBrowser() {
     await Bun.sleep(30)
   }
   await settle()
+  if (values.slow) {
+    await view.cdp('Emulation.setCPUThrottlingRate', { rate: 4 })
+    await view.cdp('Network.enable')
+    await view.cdp('Network.emulateNetworkConditions', {
+      offline: false,
+      latency: 100, // ms
+      downloadThroughput: 200_000, // bytes per second
+      uploadThroughput: 100_000,
+    })
+  }
 
   try {
     for (const action of positionals) {

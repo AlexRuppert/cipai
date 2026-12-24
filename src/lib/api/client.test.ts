@@ -321,3 +321,22 @@ test('the days of the statistics stay texts', async () => {
   for (const day of days) expect(day).toMatch(/^\d{4}-\d\d-\d\d$/)
   expect(statistics!.days.at(-1)!.day).toBe(statistics!.forecast.days[0]!.day)
 })
+
+test('a repeated search is not sent again until the library changes', async () => {
+  const { LocalDictionaryApi } = await import('./dictionary')
+  const { FlashcardsApi } = await import('./flashcards')
+  await LocalDictionaryApi.addPhrases([phraseInput('驴', 'lv2', 'donkey')])
+
+  const first = await LocalDictionaryApi.search('donkey')
+  expect(await LocalDictionaryApi.search('donkey')).toBe(first)
+  expect(first![0].hasFlashcards).toBe(false)
+
+  const card = await FlashcardsApi.createFlashcard(first![0])
+  expect((await LocalDictionaryApi.search('donkey'))![0].hasFlashcards).toBe(
+    true,
+  )
+  await FlashcardsApi.remove(card!.id)
+  expect((await LocalDictionaryApi.search('donkey'))![0].hasFlashcards).toBe(
+    false,
+  )
+})

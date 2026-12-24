@@ -2,13 +2,17 @@
 //   bun run search:snapshot save      before the change
 //   bun run search:snapshot compare   after it
 // Works on a temporary copy of the configured database.
+// Also lists the examples whose expected word does not come first.
 import config from '../drizzle.config'
 import { Database } from 'bun:sqlite'
 import { existsSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { unique } from 'radashi'
+import { isExpected, searchExamples } from './search-examples'
 
-type Snapshot = Record<string, { ms: number; results: unknown[] }>
+type Result = object & { charText?: string; pinyinText?: string }
+type Snapshot = Record<string, { ms: number; results: Result[] }>
 
 const PHRASES =
   'to|hello|water|variant|你好|的|学习|nihao|ni3hao3|nǐ hǎo|shi|shi4|a b|"x|%'
@@ -52,9 +56,9 @@ await runMigrations()
 initializePhraseDefinitionsFts()
 
 const snapshot: Snapshot = {}
-async function record(name: string, query: () => Promise<unknown[]>) {
+async function record(name: string, query: () => Promise<Result[]>) {
   const times: number[] = []
-  let results: unknown[] = []
+  let results: Result[] = []
   for (let run = 0; run < RUNS; run++) {
     const start = performance.now()
     results = await query()
@@ -64,7 +68,10 @@ async function record(name: string, query: () => Promise<unknown[]>) {
 }
 
 try {
-  for (const query of PHRASES.split('|')) {
+  for (const query of unique([
+    ...PHRASES.split('|'),
+    ...searchExamples.map(({ query }) => query),
+  ])) {
     await record(`phrases ${query}`, () =>
       PhrasesService.searchPhrases(query, 'no-user'),
     )
@@ -79,6 +86,26 @@ try {
   rmSync(directory, { recursive: true, force: true, maxRetries: 10 })
 }
 
+const firstThree = (results: Result[] = []) =>
+  results
+    .slice(0, 3)
+    .map(({ charText, pinyinText }) => `${charText} ${pinyinText}`)
+    .join(', ')
+const phrasesFor = (query: string) =>
+  snapshot[`phrases ${query}`].results as {
+    charText: string
+    pinyinText: string
+  }[]
+const missed = searchExamples.filter(
+  (example) => !isExpected(example, phrasesFor(example.query)[0]),
+)
+for (const { query } of missed) {
+  console.log(`not first: ${query}: ${firstThree(phrasesFor(query))}`)
+}
+console.log(
+  `${searchExamples.length - missed.length} of ${searchExamples.length} examples have the expected word first.`,
+)
+
 if (mode === 'save') {
   await Bun.write(file, JSON.stringify(snapshot))
   console.log(`Saved ${Object.keys(snapshot).length} queries to ${file}`)
@@ -92,6 +119,11 @@ if (mode === 'save') {
     console.log(
       `${same ? 'same   ' : 'CHANGED'} ${name}: ${old?.results.length} -> ${results.length} results, ${old?.ms} -> ${ms} ms`,
     )
+    if (!same && firstThree(old?.results) !== firstThree(results)) {
+      console.log(
+        `          ${firstThree(old?.results)}  ->  ${firstThree(results)}`,
+      )
+    }
   }
   console.log(`${changed} of ${Object.keys(snapshot).length} queries changed.`)
   if (changed > 0) process.exitCode = 1

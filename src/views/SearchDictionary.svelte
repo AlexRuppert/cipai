@@ -7,6 +7,7 @@
 
   import { decodeQueryParams, pushWithQueryParams } from '@/lib/query-params'
   import { createLatest, createRouteQuery } from '@/lib/search/search-state'
+  import { createTypedSearch } from '@/lib/search/typed-search'
   import type { CustomElement } from '@/lib/svelte.svelte'
   import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
   import { recentSearches, rememberSearch } from '@/stores/recent-searches'
@@ -28,34 +29,55 @@
   const latestSearch = createLatest()
   const routeQuery = createRouteQuery()
 
-  let searchResults = $state<PhraseDto.Output.Get[]>([])
+  let searchResults = $state.raw<PhraseDto.Output.Get[]>([])
   let searchQuery = $state<string>('')
   let searchMode = $state<SearchMode>(SearchModeArray[0])
   let isSearching = $state<boolean>(false)
   /** The query that found nothing, or empty. */
   let fruitlessQuery = $state<string>('')
+  /** The query of the last search that was started, and of the one whose results are shown. */
+  let startedQuery = ''
+  let shownQuery = ''
+  /** After an error only the search button tries again, not each typed letter. */
+  let hasFailed = false
+  const typedSearch = createTypedSearch((query) => {
+    if (searchMode === 'dict' && !hasFailed) performSearch(query, true)
+  })
   /** Entries added since the search; its results do not know about them. */
   const addedKeys = new SvelteSet<string>()
 
-  async function performSearch(input: string) {
+  /** While typing, the results before stay until the new ones are there. */
+  async function performSearch(input: string, isTyping = false) {
+    typedSearch.cancel()
     const query = input.trim()
+    if (isTyping && query === startedQuery) return
     const isCurrent = latestSearch.start()
-    searchResults = []
-    fruitlessQuery = ''
-    addedKeys.clear()
+    startedQuery = query
+    hasFailed = false
+    if (!isTyping) clearResults()
     isSearching = !!query
     routeQuery.record(query)
-    pushWithQueryParams('/search', { q: query })
+    pushWithQueryParams('/search', { q: query }, isTyping)
     if (!query) return
 
     try {
       const results = await search(query, searchMode)
-      if (!isCurrent() || !results) return
+      if (!isCurrent()) return
+      clearResults()
+      if (!results) {
+        startedQuery = ''
+        hasFailed = true
+        return
+      }
       searchResults = results
-      if (results.length) rememberSearch(query)
-      else fruitlessQuery = query
+      shownQuery = query
+      if (!results.length) fruitlessQuery = query
+      else if (!isTyping) rememberSearch(query)
     } catch (error) {
       if (!isCurrent()) return
+      clearResults()
+      startedQuery = ''
+      hasFailed = true
       toaster.error({
         title: 'Search failed',
         description: error instanceof Error ? error.message : 'Unknown error',
@@ -63,6 +85,27 @@
     } finally {
       if (isCurrent()) isSearching = false
     }
+  }
+
+  function clearResults() {
+    searchResults = []
+    shownQuery = ''
+    fruitlessQuery = ''
+    addedKeys.clear()
+  }
+
+  /** A word that was only passed while typing another one is not worth remembering. */
+  function finishTyping() {
+    if (searchResults.length > 0 && searchQuery.trim() === shownQuery) {
+      rememberSearch(shownQuery)
+    }
+  }
+
+  /** The results of the same text may already be there from typing. */
+  function submit(query: string) {
+    const isShown = searchResults.length > 0 && query.trim() === shownQuery
+    if (searchMode === 'dict' && isShown) finishTyping()
+    else performSearch(query)
   }
 
   function searchFor(query: string) {
@@ -91,6 +134,8 @@
     const parameters = routeParameters
     untrack(() => followRoute(parameters))
   })
+  // a search that starts after leaving would come back to this screen
+  $effect(() => typedSearch.cancel)
 </script>
 
 {#snippet modeSwitch()}
@@ -116,7 +161,9 @@
       placeholder={searchMode === 'dict' ? 'Search dictionary' : 'Ask AI'}
       bind:searchQuery
       coloredBorder={searchMode === 'ai'}
-      onSubmit={performSearch}
+      onSubmit={submit}
+      onType={typedSearch.type}
+      onLeave={finishTyping}
       leading={modeSwitch}
     />
   </div>
@@ -126,26 +173,30 @@
   >
     {#if isSearching}
       <LoadingBar />
-    {:else if searchResults.length > 0}
+    {/if}
+    {#if searchResults.length > 0}
       <p class="text-center text-sm opacity-50">
         {searchResults.length} result{searchResults.length > 1 ? 's' : ''} found
       </p>
       <div class="flex-1 min-h-0">
-        <SvelteVirtualList
-          items={searchResults}
-          defaultEstimatedItemHeight={380}
-          bufferSize={3}
-        >
-          {#snippet renderItem(result)}
-            <div class="card preset-tonal rounded-lg overflow-hidden mb-2">
-              <PhraseCard
-                phrase={result}
-                {addedKeys}
-                onAdded={(key) => addedKeys.add(key)}
-              />
-            </div>
-          {/snippet}
-        </SvelteVirtualList>
+        <!-- new results start at the top -->
+        {#key searchResults}
+          <SvelteVirtualList
+            items={searchResults}
+            defaultEstimatedItemHeight={380}
+            bufferSize={3}
+          >
+            {#snippet renderItem(result)}
+              <div class="card preset-tonal rounded-lg overflow-hidden mb-2">
+                <PhraseCard
+                  phrase={result}
+                  {addedKeys}
+                  onAdded={(key) => addedKeys.add(key)}
+                />
+              </div>
+            {/snippet}
+          </SvelteVirtualList>
+        {/key}
       </div>
     {:else if fruitlessQuery}
       <div class="animate-rise-in flex flex-col items-center gap-4 pt-8">

@@ -1,4 +1,4 @@
-import { push } from 'svelte-spa-router'
+import { push, replace } from 'svelte-spa-router'
 
 export type QueryObject = Record<
   string,
@@ -58,7 +58,12 @@ export function decodeQueryParams<T extends Record<string, string | string[]>>(
   return decoded as T
 }
 
-export function pushWithQueryParams(path: string, input: QueryObject = {}) {
+export function pushWithQueryParams(
+  path: string,
+  input: QueryObject = {},
+  /** Without a new step for going back. */
+  isReplacing = false,
+) {
   const [basePath, existingQuery = ''] = path.split('?')
   const params = parseQueryString(existingQuery)
   const incoming = encodeQueryParams(input)
@@ -71,5 +76,6 @@ export function pushWithQueryParams(path: string, input: QueryObject = {}) {
   const querystring = params.toString()
   const nextPath = querystring ? `${basePath}?${querystring}` : basePath
 
-  push(nextPath)
+  if (isReplacing) replace(nextPath)
+  else push(nextPath)
 }

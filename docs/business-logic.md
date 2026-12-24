@@ -21,8 +21,17 @@ segments; character data includes decomposition information. A phrase's
 identity key combines normalized Hanzi and normalized pinyin.
 
 Dictionary search looks for Hanzi, pinyin (including toneless forms), or
-definition text. Pinyin is searched in its [stored form](concepts.md#pinyin). The server ranks candidates and returns up to 50 results by
-default. The local dictionary is populated from generated seed files, not
+definition text. Pinyin is searched in its [stored form](concepts.md#pinyin). It returns up to 50 results. Their
+order weighs how well a word fits against how often it is used: an exact match
+comes before a word that starts with or contains the text, a first meaning before a later
+one, and a frequent word before a rare one. Hanzi typed exactly always come first. A text that is both
+pinyin and English, such as "he", finds both.
+
+The dictionary is searched while typing, after a pause of a quarter of a second, from two letters or
+one Hanzi on. AI is only asked on submitting. Results stay in memory for five minutes, or until
+a word is added to or removed from the library.
+
+The number with # on an entry is the place of the word by how often films and books use it. The local dictionary is populated from generated seed files, not
 automatically downloaded at search time.
 
 Entries are only changed or deleted by server code that no screen or command
@@ -32,7 +41,7 @@ retires it while a flashcard or longer phrase uses it: dictionary search hides
 it, and existing cards keep working. Adding it again, by its Hanzi and pinyin or
 to a library, restores it. It is removed when nothing uses it anymore. Original
 entries cannot be deleted. Seeding with `--update` replaces the definitions of
-original entries only, unless they were corrected.
+original entries only, unless they were corrected, and the frequency rank of all original entries.
 
 AI search is a separate mode, not a fallback for dictionary search. It sends
 the query from the browser to DeepSeek and maps the generated response into
@@ -45,7 +54,8 @@ every card of an AI entry carries an "AI" badge.
 
 Switching between dictionary and AI repeats the search with the current text. A
 dictionary search without results offers to ask AI. The empty search screen lists the
-last 10 searches that found something, stored on the device only.
+last 10 searches that found something, stored on the device only. A search made by typing counts
+once the user leaves the field or submits it.
 
 ## Library and tags
 

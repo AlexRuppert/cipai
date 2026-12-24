@@ -126,6 +126,14 @@ export const phrasesTable = snakeCase.table(
     index('phrases_char_text_idx').on(table.charText),
     index('phrases_pinyin_text_idx').on(table.pinyinText),
     index('phrases_pinyin_text_no_tones_idx').on(table.pinyinTextNoTones),
+    /** Everything a search for text reads, so that it never opens the rows. */
+    index('phrases_search_idx').on(
+      table.rank,
+      table.charText,
+      table.pinyinText,
+      table.pinyinTextNoTones,
+      table.isRetired,
+    ),
     index('phrases_retired_idx')
       .on(table.id)
       .where(sql`${table.isRetired} = 1`),

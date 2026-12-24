@@ -232,6 +232,57 @@ buttons and needs scrolling.
 **Remove.** Revert the commit. To only hide it for everyone, set `encouragement` to `false` in
 `src/lib/settings/user-settings.ts`.
 
+### Faster search with better order
+
+**What and why.** The everyday word now comes first much more often: "eat" finds 吃, "why" 为什么,
+"you" 你, "teacher" 老师 among the first two. The dictionary is also searched while you type, so
+there is no need to tap the search key.
+
+**Where.** Search. Type two letters or one Hanzi and pause briefly. AI is still only asked when you
+submit.
+
+**Numbers.** Measured on this computer; the server and phones are slower.
+
+| | Before | After |
+| --- | --- | --- |
+| Expected word first, of 120 typical searches | 72 | 112 |
+| Server time per search, average | 26 ms | 14 ms |
+| "shi", "hao" and other common syllables | 30 ms | 7 to 12 ms |
+| Same search again, or going back | new request | no request |
+| Response, compressed | 3 kB | 3 kB |
+
+**Main files.** Order: `search-ranking.ts` next to `phrases.service.ts`, which finds the words.
+Frequencies: `rankByFrequency` in `src/seeding/seed-transform.ts`. Screen:
+`SearchDictionary.svelte`, `typed-search.ts` and `result-cache.ts` in `src/lib/search`. Examples:
+`scripts/search-examples.ts`.
+
+**Dependencies, migrations.** No dependency. One migration (`search_index`) adds an index, which
+makes the database about 7 MB larger.
+
+**After merging.** The better order needs new frequency numbers in the database. Run
+`bun run seed:generate` and then `bun run cli seed phrases --update`; for production see the
+[production to-do](production-todo.md). Without this step, about 89 of the 120 examples are right.
+
+**Decisions.**
+
+- Frequency now counts words in films and books. Until now a single character had the frequency of
+  the character inside all words, so 师 came before 老师. The # number on cards changes with it.
+- Characters with several readings show the usual one first: 都 is dōu, then dū.
+- While typing, the results before stay until the new ones arrive. Typing does not add steps for
+  going back. A search is remembered when you leave the field, not for each pause.
+- After a failed search, typing does not try again until you submit, so there is one message only.
+
+**Limits.** Eight examples still miss, such as "study" (研究 first), "river" (水), "hot" (辣) and
+"language" (话), because the source lists that meaning early for a more frequent word. English
+plurals are not understood: "shoes" does not find 鞋 first. On a slow phone most of the remaining time
+is drawing the cards.
+
+**Left out, because it brings little.** Fewer results or fields per response (it is 3 kB), cancelling
+outdated requests (they are ignored), and a second index for text in the middle of pinyin.
+
+**Remove.** Revert the commit and generate a migration that drops the index. To only stop the
+search while typing, remove `onType` in `SearchDictionary.svelte`.
+
 ## Fixes
 
 ### Review of the "ux" commit

@@ -6,6 +6,7 @@ import {
   createCharacter,
   createPhrase,
   mergePhraseEntries,
+  rankByFrequency,
 } from '../src/seeding/seed-transform'
 
 const CHARACTER_MULTIREADINGS_PATH = resolve(
@@ -173,7 +174,11 @@ for (const [char, decompositions] of Object.entries(characterComponentData)) {
 const characterComponentSeed = insertAllSubComponents([
   ...characterComponentByChar.values(),
 ])
-const phraseSeeds = mergePhraseEntries(allEntries).map(createPhrase)
+const phraseEntries = mergePhraseEntries(allEntries)
+const phraseRanks = rankByFrequency(phraseEntries)
+const phraseSeeds = phraseEntries.map((entry) =>
+  createPhrase(entry, phraseRanks.get(entry)),
+)
 
 writeSeedFile('characters.json', characterSeeds)
 writeSeedFile('charactersComponents.json', characterComponentSeed)

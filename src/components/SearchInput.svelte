@@ -8,6 +8,10 @@
     coloredBorder?: boolean
     /** Also called with an empty query as soon as the field is emptied. */
     onSubmit: (query: string) => void
+    /** Called on each change, but not for half-typed Hanzi of an input method. */
+    onType?: (query: string) => void
+    /** Called when the user leaves the field. */
+    onLeave?: () => void
     /** Controls inside the box: above the text on phones, else before it. */
     leading?: Snippet
   }
@@ -17,6 +21,8 @@
     class: className,
     coloredBorder = false,
     onSubmit,
+    onType,
+    onLeave,
     leading,
     ...rest
   }: Props = $props()
@@ -82,8 +88,13 @@
         {placeholder}
         bind:value={searchQuery}
         oninput={(event) => {
-          if (!event.currentTarget.value) onSubmit('')
+          const { value } = event.currentTarget
+          const isComposing = event instanceof InputEvent && event.isComposing
+          if (!value) onSubmit('')
+          else if (!isComposing) onType?.(value)
         }}
+        oncompositionend={(event) => onType?.(event.currentTarget.value)}
+        onblur={onLeave}
       />
       {#if searchQuery}
         <button

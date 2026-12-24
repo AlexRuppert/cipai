@@ -1,3 +1,4 @@
+import { createResultCache } from '@/lib/search/result-cache'
 import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
 import { client } from './client'
 import { errorHandler } from './error-handler'
@@ -9,6 +10,11 @@ const TTL = {
   search: 5 * 60 * 1000,
   phrases: 5 * 60 * 1000,
 }
+
+const searches = createResultCache<PhraseDto.Output.Get[]>({
+  size: 30,
+  ttl: TTL.search,
+})
 
 export class LocalDictionaryApi {
   static async getCharacters(chars: string[]) {
@@ -42,12 +48,16 @@ export class LocalDictionaryApi {
   }
   /** Null if the search failed, unlike one that finds nothing. */
   static async search(query: string) {
-    const { data, error } = await client.api.dictionary.search.get({
-      query: {
-        q: query,
-      },
+    return searches.get(query, async () => {
+      const { data, error } = await client.api.dictionary.search.get({
+        query: { q: query },
+      })
+      return errorHandler<PhraseDto.Output.Get[] | null>(null, data, error)
     })
-    return errorHandler<PhraseDto.Output.Get[] | null>(null, data, error)
+  }
+  /** Call when results may differ now: they contain what is in the user's library. */
+  static forgetSearches() {
+    searches.clear()
   }
   static async getPhrases(keys: string[]) {
     return cachedBatch(

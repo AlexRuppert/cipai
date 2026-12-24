@@ -44,6 +44,7 @@ export class FlashcardsApi {
       phraseId,
       tagNames,
     })
+    LocalDictionaryApi.forgetSearches()
     data = errorHandler(null, data, error)
     return data
   }
@@ -149,6 +150,7 @@ export class FlashcardsApi {
   /** Deletes the card with its history. True if it is gone, even if it was before. */
   static async remove(flashcardId: number): Promise<boolean> {
     const { error } = await client.api.flashcards({ id: flashcardId }).delete()
+    LocalDictionaryApi.forgetSearches()
     if (!error || error.status === 404) return true
     errorHandler(null, null, error)
     return false

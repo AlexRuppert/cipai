@@ -146,8 +146,12 @@ Preserve the explicitly disabled public sign-up unless requirements change.
   one-time rebuild in [fts.ts](../src/server/db/fts.ts), initialized by the
   server after migrations. A schema or definition-storage change must consider
   the FTS index, existing data, trigger synchronization and upgrade behavior,
-  not just new database creation. Check search ranking and limits in
-  [phrases.service.ts](../src/server/api/dictionary/phrases/phrases.service.ts).
+  not just new database creation. The matches are found in
+  [phrases.service.ts](../src/server/api/dictionary/phrases/phrases.service.ts) and ordered in
+  [search-ranking.ts](../src/server/api/dictionary/phrases/search-ranking.ts). Finding reads only
+  `phrases_search_idx`, so a new condition on another column makes each search read the whole table.
+  Words that should come first are listed in
+  [search-examples.ts](../scripts/search-examples.ts); `bun run search:snapshot` checks them.
 - Preserve phrase identity: [getKey](../src/lib/dictionary/dictionary.ts)
   normalizes Hanzi and pinyin. Use the existing
   [pinyin helpers](../src/lib/dictionary/pinyin.ts) rather than inventing
