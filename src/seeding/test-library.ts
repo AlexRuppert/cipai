@@ -11,6 +11,7 @@ import db from '@/server/db/connection'
 import {
   flashcardsTable,
   knownPhrasesTable,
+  skippedPhrasesTable,
   tagsTable,
   user,
   userSettingsTable,
@@ -184,6 +185,9 @@ export async function restoreTestLibrary(userId: string) {
     tx.delete(tagsTable).where(eq(tagsTable.userId, userId)).run()
     tx.delete(knownPhrasesTable)
       .where(eq(knownPhrasesTable.userId, userId))
+      .run()
+    tx.delete(skippedPhrasesTable)
+      .where(eq(skippedPhrasesTable.userId, userId))
       .run()
     tx.delete(userSettingsTable)
       .where(eq(userSettingsTable.userId, userId))

@@ -29,6 +29,11 @@ short hint, and after two the right one is shown. Nothing is rated or saved. If 
 traditional form differs, a button switches to it. With reduced motion, each tap shows one more
 stroke. About 9,500 characters have this data; for the others, which are rare, the card says so.
 
+Below the meanings, the card lists up to six of the user's words with the character, the best known
+first, and three frequent others that one tap adds. Words marked as known count as the user's. Only
+words with the same reading are listed; the neutral tone fits every other. A tap on a word opens
+its entry on top, so a review is not left. All of this is hidden while the strokes are shown.
+
 Dictionary search looks for Hanzi, pinyin (including toneless forms), or
 definition text. Pinyin is searched in its [stored form](concepts.md#pinyin). It returns up to 50 results. Their
 order weighs how well a word fits against how often it is used: an exact match
@@ -68,7 +73,24 @@ every card of an AI entry carries an "AI" badge.
 Switching between dictionary and AI repeats the search with the current text. A
 dictionary search without results offers to ask AI. The empty search screen lists the
 last 10 searches that found something, stored on the device only. A search made by typing counts
-once the user leaves the field or submits it.
+once the user leaves the field or submits it. Below them are the suggested words.
+
+### Suggested words
+
+"New words for you" is on the empty search screen and at the end of a session when nothing is due. It
+shows three words, more on request, and can be folded away, which the device remembers.
+
+- **Choice.** Frequent words of the source dictionary, up to rank 30,000 and four Hanzi, that are not in the library
+  and not marked as known. All characters, or all but one, are known in the same reading. The 1,500 most frequent words are
+  suggested without that, but later. A character counts as known if a word with it was reviewed at least
+  once or marked as known.
+- **Order.** By frequency. A word with a new character comes after others that are up to 3 times rarer,
+  a single character known from a word up to 4 times, and a word without known characters up to 40 times.
+- **Left out.** Insults and sexual words, names (common ones such as countries stay), references to other entries,
+  words that are only grammar, and single characters after rank 1,000. This goes by the wording of the entry.
+- **Answers.** "Add" uses the skills for new words, "I know it" is the same as in the reader, and "Not now"
+  hides the word for 30 days. The last two can be undone until the next answer.
+- **Empty library.** Instead, the 40 most frequent words are a list to choose several from, as in the reader.
 
 ## Reading a text
 

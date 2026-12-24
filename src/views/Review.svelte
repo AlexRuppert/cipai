@@ -4,6 +4,7 @@
   import ReviewControl from '@/components/ReviewControl.svelte'
   import ReviewTagsDialog from '@/components/ReviewTagsDialog.svelte'
   import SessionSummary from '@/components/SessionSummary.svelte'
+  import Suggestions from '@/components/Suggestions.svelte'
   import StepButtons from '@/components/StepButtons.svelte'
   import SessionProgress from '@/components/SessionProgress.svelte'
   import { FlashcardsApi } from '@/lib/api/flashcards'
@@ -108,6 +109,15 @@
       isEmpty: doneCount === 0,
       days: loadedDays,
     }),
+  )
+
+  /** Nothing is left, so there is room for new words. */
+  const isAllDone = $derived(
+    !isLoading &&
+      !retry &&
+      !plan.isPractice &&
+      left.waiting === 0 &&
+      left.dueOverall === 0,
   )
 
   const isEncouraging = $derived(
@@ -462,9 +472,16 @@
           {/each}
         {/if}
       </div>
-      <div class="flex-1" aria-live="polite">
-        {#if progress && doneCount > 0 && !isLoading}
-          <SessionProgress {progress} {session} />
+      <div class="flex-1">
+        <div aria-live="polite">
+          {#if progress && doneCount > 0 && !isLoading}
+            <SessionProgress {progress} {session} />
+          {/if}
+        </div>
+        {#if isAllDone}
+          <div class="pt-6">
+            <Suggestions onLearn={() => startSession()} />
+          </div>
         {/if}
       </div>
     </div>

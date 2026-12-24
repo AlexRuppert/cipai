@@ -3,6 +3,7 @@
   import PhraseCard from '@/components/PhraseCard.svelte'
   import SearchInput from '@/components/SearchInput.svelte'
   import SearchModeSwitch from '@/components/SearchModeSwitch.svelte'
+  import Suggestions from '@/components/Suggestions.svelte'
   import { toaster } from '@/components/Toaster.svelte'
 
   import { decodeQueryParams, pushWithQueryParams } from '@/lib/query-params'
@@ -251,11 +252,13 @@
           {@render readButton()}
         {/if}
       </div>
-    {:else if !searchQuery && recentSearches.value.length > 0}
+    {:else if !searchQuery}
       <div
         class="animate-rise-in w-full max-w-2xl mx-auto min-h-0 overflow-y-auto"
       >
-        <h2 class="px-3 py-1 text-sm opacity-50">Recent searches</h2>
+        {#if recentSearches.value.length > 0}
+          <h2 class="px-3 py-1 text-sm opacity-50">Recent searches</h2>
+        {/if}
         {#each recentSearches.value as query (query)}
           <button
             type="button"
@@ -266,6 +269,7 @@
             <span class="truncate">{query}</span>
           </button>
         {/each}
+        <Suggestions />
       </div>
     {/if}
   </div>

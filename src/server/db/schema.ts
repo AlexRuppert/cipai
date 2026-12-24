@@ -284,7 +284,7 @@ export const userSettingsTable = snakeCase.table('user_settings', {
   settings: text({ mode: 'json' }).$type<Record<string, unknown>>().notNull(),
 })
 
-/** Words a user knows without a flashcard, so that the reader does not offer them. */
+/** Words a user knows without a flashcard, so that the app does not offer them. */
 export const knownPhrasesTable = snakeCase.table(
   'known_phrases',
   {
@@ -301,6 +301,27 @@ export const knownPhrasesTable = snakeCase.table(
       columns: [table.userId, table.phraseId],
     }),
     index('known_phrases_phrase_id_idx').on(table.phraseId),
+  ],
+)
+
+/** Suggested words that a user does not want now; suggested again after `until`. */
+export const skippedPhrasesTable = snakeCase.table(
+  'skipped_phrases',
+  {
+    userId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    phraseId: integer()
+      .notNull()
+      .references(() => phrasesTable.id, { onDelete: 'cascade' }),
+    until: timestamp().notNull(),
+  },
+  (table) => [
+    primaryKey({
+      name: 'skipped_phrases_pk',
+      columns: [table.userId, table.phraseId],
+    }),
+    index('skipped_phrases_phrase_id_idx').on(table.phraseId),
   ],
 )
 

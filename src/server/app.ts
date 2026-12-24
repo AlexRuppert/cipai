@@ -9,6 +9,7 @@ import { debugController } from '@/server/api/debug/debug.controller'
 import { readerController } from '@/server/api/reader/reader.controller'
 import { settingsController } from '@/server/api/settings/settings.controller'
 import { statisticsController } from '@/server/api/statistics/statistics.controller'
+import { suggestionsController } from '@/server/api/suggestions/suggestions.controller'
 import { tagsController } from '@/server/api/tags/tags.controller'
 import { staticPlugin } from '@elysia/static'
 import { Elysia } from 'elysia'
@@ -54,6 +55,7 @@ export function createApp(options: { staticAssets?: string } = {}) {
     .use(flashcardsController)
     .use(tagsController)
     .use(readerController)
+    .use(suggestionsController)
     .use(statisticsController)
     .use(settingsController)
     .use(debugController)

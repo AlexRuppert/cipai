@@ -92,6 +92,12 @@ async function startApp() {
     const { createAllPhrases } = await import('@/seeding/phrases')
     await createAllPhrases()
   }
+  const { CharactersService } =
+    await import('@/server/api/dictionary/characters/characters.service')
+  // for the card that opens on tapping a character
+  await CharactersService.addCharacters([
+    { char: '学', trad: '學', pinyin: 'xue2', definitions: ['to study'] },
+  ])
   // Adds the session itself, so nobody has to sign in.
   const handle = (request: Request) => {
     request.headers.set('cookie', user.cookie)
@@ -107,12 +113,6 @@ async function startApp() {
     return handle
   }
 
-  const { CharactersService } =
-    await import('@/server/api/dictionary/characters/characters.service')
-  // for the card that opens on tapping a character
-  await CharactersService.addCharacters([
-    { char: '学', trad: '學', pinyin: 'xue2', definitions: ['to study'] },
-  ])
   const { PhrasesService } =
     await import('@/server/api/dictionary/phrases/phrases.service')
   const phrases = await PhrasesService.addPhrases([

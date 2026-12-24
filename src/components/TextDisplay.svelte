@@ -70,15 +70,23 @@
       {/snippet}
 
       <Popover.Content
-        class="shadow-lg  rounded-md border border-surface-200-800"
+        class="shadow-lg rounded-md border border-surface-200-800"
       >
         <!-- loaded on the first tap, because it needs much code -->
         <svelte:boundary>
           {const { default: CharacterCard } =
             await import('./CharacterCard.svelte')}
-          {#each characters?.filter((c) => c?.char == char) as character}
-            <CharacterCard class="w-[min(90vw,400px)]" character={character!} />
-          {/each}
+          <!-- inside, so that the arrow is not cut off -->
+          <div
+            class="max-h-[min(75dvh,var(--available-height,75dvh))] overflow-y-auto rounded-md"
+          >
+            {#each characters?.filter((c) => c?.char == char) as character}
+              <CharacterCard
+                class="w-[min(90vw,400px)]"
+                character={character!}
+              />
+            {/each}
+          </div>
           {#snippet pending()}{/snippet}
           {#snippet failed()}
             <p class="p-3 text-sm">This could not be loaded.</p>

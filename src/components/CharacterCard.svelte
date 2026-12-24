@@ -7,6 +7,7 @@
     createTreeViewCollection,
   } from '@skeletonlabs/skeleton-svelte'
   import CharacterDisplay from './CharacterDisplay.svelte'
+  import CharacterWords from './CharacterWords.svelte'
   import StrokeOrder from './StrokeOrder.svelte'
 
   import { readAloud } from '@/lib/speech/tts'
@@ -129,7 +130,7 @@
             </div>
           {/if}
           <div
-            class={['max-h-80 overflow-auto pr-1', showsStrokes && 'hidden']}
+            class={['max-h-48 overflow-auto pr-1', showsStrokes && 'hidden']}
           >
             {#if character.decompositionTree}
               <TreeView {collection} class="pt-1">
@@ -155,6 +156,10 @@
     <hr class="hr" />
 
     {@render definitionsElement(character.definitions)}
+    <!-- hidden while tracing, so that the card stays short -->
+    <div class={[showsStrokes && 'hidden']}>
+      <CharacterWords char={character.char} pinyin={character.pinyin} />
+    </div>
   </div>
   {@render wordFooterElement(character)}
 </div>

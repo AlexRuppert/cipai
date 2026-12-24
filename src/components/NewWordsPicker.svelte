@@ -1,9 +1,8 @@
-<!-- The words of a text that are not known, to add several to the library at once. -->
-<script lang="ts">
+<!-- New words, to add several to the library at once or to mark them as known. -->
+<script lang="ts" generics="T extends PhraseDto.Output.Get">
   import { TagsApi } from '@/lib/api/tags'
   import { convertPinyinToToneMarks } from '@/lib/dictionary/pinyin'
-  import type { WordCount } from '@/lib/reader/reading'
-  import type { ReaderDto } from '@/server/api/reader/reader.schema'
+  import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
   import type { TagDto } from '@/server/api/tags/tags.schema'
   import { withCorrection } from '@/stores/corrections'
   import { Check, Plus, Tag as TagIcon } from '@lucide/svelte'
@@ -16,10 +15,11 @@
   type Tag = Pick<TagDto.Output.Get, 'id' | 'name' | 'color' | 'emoji'>
 
   interface Props {
-    newWords: WordCount<ReaderDto.Word>[]
+    /** With the number of times each is in the text. */
+    newWords: { word: T; count: number }[]
     // Each says whether that worked.
-    onAdd: (words: ReaderDto.Word[], tagNames: string[]) => Promise<boolean>
-    onKnown: (words: ReaderDto.Word[]) => Promise<boolean>
+    onAdd: (words: T[], tagNames: string[]) => Promise<boolean>
+    onKnown: (words: T[]) => Promise<boolean>
   }
   let { newWords, onAdd, onKnown }: Props = $props()
 
@@ -114,7 +114,7 @@
   </ul>
 
   <div
-    class="flex flex-col gap-2 border-t border-surface-300-700 p-2 pt-2 text-sm"
+    class="sticky bottom-0 flex flex-col gap-2 border-t border-surface-300-700 bg-surface-50-950 p-2 pt-2 text-sm"
   >
     <p class="px-1 opacity-70 empty:hidden" role="status">
       {#if chosen.length > MANY}

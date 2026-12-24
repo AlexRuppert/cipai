@@ -9,7 +9,7 @@
   import FilterChip from '@/components/FilterChip.svelte'
   import LoadingBar from '@/components/LoadingBar.svelte'
   import ReaderInput from '@/components/ReaderInput.svelte'
-  import ReaderNewWords from '@/components/ReaderNewWords.svelte'
+  import NewWordsPicker from '@/components/NewWordsPicker.svelte'
   import ReaderText from '@/components/ReaderText.svelte'
   import ReaderWord from '@/components/ReaderWord.svelte'
   import { FlashcardsApi } from '@/lib/api/flashcards'
@@ -224,7 +224,7 @@
           </div>
         {/if}
       {:else if tab === 'new'}
-        <ReaderNewWords
+        <NewWordsPicker
           {newWords}
           onAdd={addAll}
           onKnown={(chosen) => setKnown(chosen, true)}

@@ -1,0 +1,113 @@
+import { describe, expect, test } from 'bun:test'
+import {
+  collectCharacters,
+  hasReading,
+  isSameReading,
+} from './shared-characters'
+import { describeReason, explain, isUseful, order } from './suggest'
+
+const word = (charText: string, pinyinText: string, rank = 5000) => ({
+  charText,
+  pinyinText,
+  rank,
+})
+const known = collectCharacters([
+  word('电脑', 'dian4nao3'),
+  word('说话', 'shuo1hua4'),
+  word('银行', 'yin2hang2'),
+  word('学生', 'xue2sheng5'),
+])
+
+describe('the reading of a character', () => {
+  test('is the same with a neutral tone, but not with another tone or sound', () => {
+    expect(isSameReading('sheng5', 'sheng1')).toBe(true)
+    expect(isSameReading('zhang3', 'zhang4')).toBe(false)
+    expect(isSameReading('hang2', 'xing2')).toBe(false)
+    expect(isSameReading('r5', 'er2')).toBe(true)
+  })
+
+  test('is found in a word', () => {
+    expect(hasReading(word('银行', 'yin2hang2'), '行', 'hang2')).toBe(true)
+    expect(hasReading(word('银行', 'yin2hang2'), '行', 'xing2')).toBe(false)
+  })
+})
+
+describe('why a word is suggested', () => {
+  test('all characters are known from other words', () => {
+    const reason = explain(word('电话', 'dian4hua4'), known)!
+    expect(describeReason(reason)).toBe(
+      'You know 电 from 电脑 and 话 from 说话',
+    )
+  })
+
+  test('one character may be new, two may not', () => {
+    const reason = explain(word('电视', 'dian4shi4'), known)!
+    expect(describeReason(reason)).toBe('You know 电 from 电脑. New: 视')
+    expect(explain(word('电影院', 'dian4ying3yuan4'), known)).toBeNull()
+  })
+
+  test('a character in another reading is new', () => {
+    expect(explain(word('行为', 'xing2wei2'), known)).toBeNull()
+    expect(explain(word('同行', 'tong2hang2'), known)?.newText).toBe('同')
+  })
+
+  test('nothing is known, but everybody needs the word', () => {
+    const reason = explain(word('我们', 'wo3men5', 10), known)!
+    expect(describeReason(reason)).toBe('One of the most common words')
+  })
+
+  test('names characters of the same word together, and single words by themselves', () => {
+    const characters = collectCharacters([
+      word('怎么样', 'zen3me5yang4'),
+      word('我', 'wo3'),
+    ])
+    const text = (charText: string, pinyinText: string) =>
+      describeReason(explain(word(charText, pinyinText), characters)!)
+    expect(text('怎么', 'zen3me5')).toBe('You know 怎么 from 怎么样')
+    expect(text('我们', 'wo3men5')).toBe('You know 我. New: 们')
+  })
+
+  test('leaves out rare single characters and long entries', () => {
+    expect(explain(word('脑', 'nao3'), known)).toBeNull()
+    expect(
+      explain(word('电电电电电', 'dian4dian4dian4dian4dian4', 10), known),
+    ).toBeNull()
+  })
+
+  test('prefers a word to a sentence as the place where it is known from', () => {
+    const characters = collectCharacters([
+      word('你今天想吃什么', 'ni3jin1tian1xiang3chi1shen2me5'),
+      word('今年', 'jin1nian2'),
+    ])
+    expect(characters.get('今')).toEqual([{ pinyin: 'jin1', word: '今年' }])
+  })
+})
+
+test('known characters come before a new one, and that before all new', () => {
+  const at = (charText: string, pinyinText: string) => {
+    const candidate = word(charText, pinyinText, 900)
+    return order(candidate, explain(candidate, known)!)
+  }
+  const orders = [
+    at('电话', 'dian4hua4'),
+    at('电视', 'dian4shi4'),
+    at('朋友', 'peng2you5'),
+  ]
+  expect(orders).toEqual(orders.toSorted((a, b) => a - b))
+  expect(new Set(orders).size).toBe(3)
+})
+
+test.each([
+  ['telephone', 1000, true],
+  ['Chinese (language)', 2000, true],
+  ['Hollywood', 3190, false],
+  ['surname Wang', 500, false],
+  ['Zhejiang province (Chekiang) in east China', 2900, false],
+  ['prostitute', 4000, false],
+  ['grape', 6000, true],
+  ['variant of 糖', 4000, false],
+  ['(modal particle)', 4, false],
+  ['plural marker for pronouns', 160, false],
+])('%s at rank %d is worth suggesting: %p', (definition, rank, expected) => {
+  expect(isUseful([definition], rank)).toBe(expected)
+})

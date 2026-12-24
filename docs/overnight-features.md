@@ -380,7 +380,7 @@ text opens where you stopped.
 **Main files.** Splitting: `src/lib/reader/split-text.ts`; counting and order: `reading.ts` next to it.
 Server: `src/server/api/reader` (`POST /api/reader`, `PUT /api/reader/known`) and `createMany` in
 `flashcards.service.ts` (`POST /api/flashcards/many`). Screen: `Reader.svelte`, `ReaderText.svelte`,
-`ReaderWord.svelte`, `ReaderNewWords.svelte`, `ReaderInput.svelte`.
+`ReaderWord.svelte`, `NewWordsPicker.svelte`, `ReaderInput.svelte`.
 
 **Dependencies, migrations.** No dependency. One migration (`fantastic_shinobi_shaw`) adds the table
 `known_phrases` for "I know them".
@@ -521,6 +521,53 @@ reader do not show notes. The keyboard should open by itself on the iPhone, but 
 Edge.
 
 **Remove.** Revert the commit and generate a migration that drops the column. This deletes the notes.
+
+### New words from what you know
+
+**What and why.** Characters return in many words. Whoever knows 电脑 and 说话 nearly knows 电话.
+Cipai now shows these connections and uses them to suggest what to learn next.
+
+- **Character card.** Tap a character, for example 学: "You know 学 from 学生, 学校, 同学", and below it a few
+  frequent other words, each with a button that adds it. A tap on a word opens its entry on top.
+- **New words for you.** Three suggestions, each with its reason: "You know 电 from 电脑 and 话 from 说话". One
+  tap adds the word, one says "I know it", one says "Not now".
+- **Empty library.** A list of the 40 most common words. Choose several, then add them or mark them as known.
+
+**Where.** Any character, also in the answer of a review. The suggestions are on the search screen while nothing is
+typed, below the recent searches, and at the end of a session when nothing is due. There, "Learn it now" starts with
+the word just added. A tap on the heading folds them away until you open them again.
+
+**Main files.** Rules: `src/lib/suggestions`. Server: `src/server/api/suggestions` (`GET /api/suggestions`,
+`GET /api/suggestions/character`, `PUT /api/suggestions/skipped`). Screen: `Suggestions.svelte`,
+`SuggestionRow.svelte`, `CharacterWords.svelte`, `WordPopup.svelte`. The list to choose from is that of the reader,
+now called `NewWordsPicker.svelte`.
+
+**Dependencies, migrations.** No dependency. One migration (`pretty_vance_astro`) adds the table
+`skipped_phrases` for "Not now". It needs the new frequency numbers of the faster search.
+
+**Decisions.**
+
+- A character counts as known only in the same reading: 行 in 银行 does not help with 行为.
+- Words you never reviewed do not make their characters known. The character card lists them anyway.
+- Very common words such as 我们 or 是 are suggested even without known characters, but later in the list.
+- "Not now" hides a word for 30 days, not forever. It and "I know it" can be undone at once.
+- Suggestions come only from the original dictionary, never from what other users added with AI.
+- If the suggestions cannot be loaded, they are simply missing.
+- The character card is now never higher than the space on the screen and scrolls inside. Its list of components is
+  lower than before, to leave room for the words.
+
+**Checked.** The first 40 to 60 suggestions were read for an empty library, the test library, and users who know the 1,500 or
+5,000 most frequent words. On this computer, with the full dictionary, the suggestions take about 13 ms, the words of a character
+5 ms, and 17 ms for a rare one.
+
+**Limits.**
+
+- What is offensive or a name is guessed from the English text, so an odd word can still slip through.
+- Frequency comes from films, books and news. Users who know much see many business and news words.
+- Some entries have an unusual meaning first, such as 中 as zhòng, "to hit the mark".
+- Tried in Edge, not in Safari.
+
+**Remove.** Revert the commit and generate a migration that drops the table.
 
 ## Fixes
 
