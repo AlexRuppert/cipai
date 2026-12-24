@@ -1,0 +1,174 @@
+import { describe, expect, test } from 'bun:test'
+import {
+  arrangeLines,
+  countWords,
+  cutText,
+  describeText,
+  findNewWords,
+  isText,
+  MAX_TEXT_LENGTH,
+  measureText,
+  sentenceAt,
+  statusOf,
+  wordOf,
+  type ReaderWord,
+} from './reading'
+import { EMPTY_TEXT, parseSavedText } from './saved-text'
+
+const word = (id: number, changes: Partial<ReaderWord> = {}): ReaderWord => ({
+  id,
+  charText: `词${id}`,
+  rank: 1000,
+  level: null,
+  isKnown: false,
+  ...changes,
+})
+
+test('a word is known from Familiar on, or if the user says so', () => {
+  expect(statusOf(word(1))).toBe('new')
+  expect(statusOf(word(1, { isKnown: true }))).toBe('known')
+  expect([0, 1, 2, 4].map((level) => statusOf(word(1, { level })))).toEqual([
+    'learning',
+    'learning',
+    'known',
+    'known',
+  ])
+})
+
+describe('a text that is too long', () => {
+  test('ends with a sentence', () => {
+    const sentence = `${'好'.repeat(99)}。`
+    expect(cutText(sentence.repeat(50))).toHaveLength(MAX_TEXT_LENGTH)
+    expect(cutText(`好${sentence.repeat(50)}`)).toHaveLength(4901)
+  })
+
+  test('is cut anywhere without punctuation, but not inside a character', () => {
+    expect(cutText('好'.repeat(6000))).toHaveLength(MAX_TEXT_LENGTH)
+    expect(cutText(`好${'😀'.repeat(3000)}`)).toHaveLength(MAX_TEXT_LENGTH - 1)
+  })
+
+  test('a short one only gets the same line breaks everywhere', () => {
+    expect(cutText(' 好\r\n好 ')).toBe('好\n好')
+  })
+})
+
+test('a search is a text from six Hanzi on', () => {
+  expect(isText('万事如意')).toBe(false)
+  expect(isText('我今天不去学校')).toBe(true)
+  expect(isText('to study Chinese')).toBe(false)
+})
+
+test('the likely reading is replaced by the chosen one', () => {
+  const words = new Map([1, 2].map((id) => [id, word(id, { charText: '长' })]))
+  const token = { text: '長', wordIds: [1, 2] }
+  expect(wordOf(token, words, {})!.id).toBe(1)
+  expect(wordOf(token, words, { 长: 2 })!.id).toBe(2)
+  expect(wordOf(token, words, { 长: 9 })!.id).toBe(1)
+  expect(wordOf({ text: '!' }, words, {})).toBeUndefined()
+})
+
+describe('how much is known', () => {
+  const describeWords = (...words: (ReaderWord | undefined)[]) =>
+    describeText(measureText(countWords(words)))
+  const known = word(1, { level: 3 })
+
+  test('counts each occurrence', () => {
+    expect(describeWords(known, known, known, word(2))).toBe(
+      'You know 75% of this text',
+    )
+  })
+
+  test('also counts the different words', () => {
+    const counts = countWords([known, known, word(2), word(3, { level: 0 })])
+    expect(measureText(counts)).toMatchObject({
+      known: 2,
+      distinct: { known: 1, learning: 1, new: 1 },
+    })
+  })
+
+  test('says 100% only if it is true, and never 0%', () => {
+    expect(describeWords(...Array(999).fill(known), word(2))).toContain('99%')
+    expect(describeWords(known, undefined)).toContain('every word')
+    expect(describeWords(...Array(999).fill(word(2)), known)).toContain('1%')
+    expect(describeWords(word(2))).not.toContain('%')
+    expect(describeWords()).toContain('no Chinese words')
+  })
+})
+
+test('new words: frequent ones and those repeated in the text come first', () => {
+  const rare = word(1, { rank: 8000 })
+  const common = word(2, { rank: 900 })
+  const repeated = word(3, { rank: 8000 })
+  const counts = countWords([
+    rare,
+    word(4, { isKnown: true }),
+    word(5, { level: 0 }),
+    common,
+    ...Array(4).fill(repeated),
+  ])
+  expect(
+    findNewWords(counts).map(({ word, count }) => [word.id, count]),
+  ).toEqual([
+    [3, 4],
+    [2, 1],
+    [1, 1],
+  ])
+})
+
+test('the sentence around a word', () => {
+  const tokens = ['我', '来', '了', '。他', '去', '吗？\n', '好']
+  const sentences = tokens.map((_, index) =>
+    sentenceAt(
+      tokens.map((text) => ({ text })),
+      index,
+    ),
+  )
+  expect(sentences[0]).toBe('我来了。')
+  expect(sentences[4]).toBe('他去吗？')
+  expect(sentences[6]).toBe('好')
+})
+
+describe('lines', () => {
+  const lines = (...texts: (string | [string])[]) =>
+    arrangeLines(
+      texts.map((text) =>
+        Array.isArray(text) ? { text: text[0], wordIds: [1] } : { text },
+      ),
+    ).map((line) =>
+      line.map((p) => `${p.before}(${p.text})${p.after}`).join(' '),
+    )
+
+  test('punctuation stays with its word', () => {
+    expect(
+      lines(['他'], ['说'], '：“', ['好'], '！”\n\n', ['我'], ' OK'),
+    ).toEqual(['(他) (说)： “(好)！”', '', '(我) ( OK)'])
+  })
+
+  test('no text gets lost', () => {
+    const texts: (string | [string])[] = [
+      '《',
+      ['书'],
+      '》（',
+      ['好'],
+      '）\n“',
+      '“',
+      ['我'],
+      ' “',
+    ]
+    const joined = lines(...texts)
+      .join('\n')
+      .replaceAll(/[ ()]/g, '')
+    expect(joined).toBe('《书》（好）\n““我“')
+  })
+})
+
+test('a stored text is used as far as it is valid', () => {
+  for (const stored of [null, '', '{', '[]', '3', '{"text":5}']) {
+    expect(parseSavedText(stored)).toEqual(EMPTY_TEXT)
+  }
+  const saved = { text: '好', readings: { 长: 5 }, position: 9, pinyin: 'all' }
+  expect(parseSavedText(JSON.stringify(saved))).toEqual(saved as never)
+  expect(
+    parseSavedText('{"text":"好","readings":{"长":"x"},"pinyin":"?"}'),
+  ).toEqual({ ...EMPTY_TEXT, text: '好' })
+})

@@ -6,10 +6,12 @@
   import { toaster } from '@/components/Toaster.svelte'
 
   import { decodeQueryParams, pushWithQueryParams } from '@/lib/query-params'
+  import { isText, mayBeText } from '@/lib/reader/reading'
   import { createLatest, createRouteQuery } from '@/lib/search/search-state'
   import { createTypedSearch } from '@/lib/search/typed-search'
   import type { CustomElement } from '@/lib/svelte.svelte'
   import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
+  import { openText } from '@/stores/reader'
   import { recentSearches, rememberSearch } from '@/stores/recent-searches'
   import {
     search,
@@ -18,9 +20,10 @@
   } from '@/views/searchDictionary'
 
   import SvelteVirtualList from '@humanspeak/svelte-virtual-list'
-  import { BookSearch, Bot, History } from '@lucide/svelte'
+
+  import { BookOpenText, BookSearch, Bot, History } from '@lucide/svelte'
   import { untrack } from 'svelte'
-  import { router } from 'svelte-spa-router'
+  import { push, router } from 'svelte-spa-router'
   import { SvelteSet } from 'svelte/reactivity'
 
   interface Props extends CustomElement {}
@@ -119,6 +122,16 @@
     if (searchQuery.trim()) performSearch(searchQuery)
   }
 
+  /** A search field drops the line breaks of what is pasted; the reader keeps them. */
+  let pastedText = ''
+
+  function readText() {
+    const withoutBreaks = (text: string) => text.replaceAll(/\s/g, '')
+    const isPasted = withoutBreaks(pastedText) === withoutBreaks(searchQuery)
+    openText(isPasted ? pastedText : searchQuery)
+    push('/reader')
+  }
+
   let routeParameters = $derived.by(() => {
     return decodeQueryParams(router.querystring)
   })
@@ -149,6 +162,17 @@
   />
 {/snippet}
 
+{#snippet readButton()}
+  <button
+    type="button"
+    class="btn preset-tonal h-11 self-center rounded-full px-6"
+    onclick={readText}
+  >
+    <BookOpenText class="size-4" />
+    Read this text
+  </button>
+{/snippet}
+
 <div
   class={[
     'card preset-filled-surface-50-950 rounded-lg h-full overflow-hidden flex flex-col',
@@ -156,7 +180,11 @@
   ]}
   {...rest}
 >
-  <div class="p-2">
+  <div
+    class="p-2"
+    onpaste={(event) =>
+      (pastedText = event.clipboardData?.getData('text/plain') ?? '')}
+  >
     <SearchInput
       placeholder={searchMode === 'dict' ? 'Search dictionary' : 'Ask AI'}
       bind:searchQuery
@@ -173,6 +201,9 @@
   >
     {#if isSearching}
       <LoadingBar />
+    {/if}
+    {#if isText(searchQuery)}
+      {@render readButton()}
     {/if}
     {#if searchResults.length > 0}
       <p class="text-center text-sm opacity-50">
@@ -215,6 +246,9 @@
             <Bot class="size-4" />
             Ask AI
           </button>
+        {/if}
+        {#if mayBeText(fruitlessQuery) && !isText(searchQuery)}
+          {@render readButton()}
         {/if}
       </div>
     {:else if !searchQuery && recentSearches.value.length > 0}

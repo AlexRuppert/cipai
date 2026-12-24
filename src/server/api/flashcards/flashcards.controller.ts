@@ -72,6 +72,15 @@ export const flashcardsController = new Elysia({ prefix: '/flashcards' })
       body: FlashcardDto.input.post,
     },
   )
+  .post(
+    'many',
+    async ({ body, user }) => ({
+      count: await FlashcardsService.createMany(body, user.id),
+    }),
+    {
+      body: FlashcardDto.input.postMany,
+    },
+  )
   .delete(
     ':id',
     ({ params, user, status }) => {

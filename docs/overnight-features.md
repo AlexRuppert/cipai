@@ -359,6 +359,58 @@ it on another phone, this phone would save it again.
 **How to remove it.** Delete the file and its uses in `flashcards.ts`, `App.svelte`,
 `Login.svelte` and `Review.svelte`.
 
+### Read a Chinese text
+
+**What and why.** Paste a message, menu, song or article and see at once which words you know. It
+connects the library with real Chinese and finds the words worth learning next.
+
+- "You know 78% of this text", with a bar for known, learning and new words.
+- Known words have no mark. Words you are learning are underlined (gray: not reviewed yet), new
+  ones have a dashed line.
+- Tap a word for its meaning, its card with the Add button, other readings and the sentence read aloud.
+  The text stays visible above, so the next word is one tap away.
+- Pinyin above all words, only the unknown ones, or none.
+- "15 new" lists the new words, the most useful first. Choose some and tap "Add", with a tag if you like.
+- "I know them" is for words you know but never added, such as 我 or 是. They count as known in
+  every text from then on.
+
+**Where.** More, "Read a text". Or paste a longer text into the search and tap "Read this text". The last
+text opens where you stopped.
+
+**Main files.** Splitting: `src/lib/reader/split-text.ts`; counting and order: `reading.ts` next to it.
+Server: `src/server/api/reader` (`POST /api/reader`, `PUT /api/reader/known`) and `createMany` in
+`flashcards.service.ts` (`POST /api/flashcards/many`). Screen: `Reader.svelte`, `ReaderText.svelte`,
+`ReaderWord.svelte`, `ReaderNewWords.svelte`, `ReaderInput.svelte`.
+
+**Dependencies, migrations.** No dependency. One migration (`fantastic_shinobi_shaw`) adds the table
+`known_phrases` for "I know them".
+
+**Decisions.**
+
+- The dictionary splits the text, not the browser: `Intl.Segmenter` does not know its entries. The words
+  are weighed by how frequent they are. This needs the new frequency numbers of the faster search.
+- Only the Read skill decides whether a word is known here, because this is about reading.
+- No word is chosen in advance. The top of the list is often words you know already, and adding them
+  unseen would fill your reviews. Above ten, a note says that new words come a few at a time.
+- A tapped word opens a panel below the text instead of a popup, which would cover the text and need
+  an extra tap to close.
+- The text is sent to our server to be split but is not stored there.
+
+**Speed.** Splitting 5,000 characters looks up all possible words in about 40 ms on this computer. On a slowed-down one (see
+"Faster cards") with a mobile network, such a text appears after about 1.7 s, of which 0.8 s is the request.
+
+**Limits.**
+
+- It reads the first 5,000 characters and says so if there are more.
+- Splitting is a guess. Real ambiguities can go wrong: 这个人才十岁 becomes 这个 + 人才. Of about 80
+  sentences tried, a handful had such a mistake.
+- Names are only recognized after common family names. Others appear as single characters.
+- A reading applies to the word everywhere in the text, so 长 cannot be read in two ways at once.
+- "I know this" has no list of its own. Tap the word in a text to take it back.
+- Loading needs a connection. Tried in Edge, not in Safari.
+
+**Remove.** Revert the commit and generate a migration that drops the table.
+
 ## Fixes
 
 ### Review of the "ux" commit

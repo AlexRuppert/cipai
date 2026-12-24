@@ -314,42 +314,68 @@ export abstract class FlashcardsService {
 
     if (!phrase) return undefined
 
-    const now = new Date()
+    const [flashcardId] = await FlashcardsService.addCards(
+      [phrase.id],
+      payload.tagNames,
+      userId,
+    )
+    return FlashcardsService.get(flashcardId!, userId)
+  }
 
-    const tagIds = payload.tagNames?.length
-      ? mapProp(await TagsService.getByNames(payload.tagNames, userId), 'id')
+  /** Adds words that are not in the library yet, in this order. Returns how many. */
+  static async createMany(
+    { phraseIds, tagNames }: FlashcardDto.Input.PostMany,
+    userId: string,
+  ): Promise<number> {
+    const phrases = await db.query.phrasesTable.findMany({
+      where: {
+        id: { in: phraseIds },
+        NOT: { flashcardsTable: { userId } },
+      },
+      columns: { id: true },
+    })
+    const isNew = new Set(mapProp(phrases, 'id'))
+    const ids = [...new Set(phraseIds)].filter((id) => isNew.has(id))
+    await FlashcardsService.addCards(ids, tagNames, userId)
+    return ids.length
+  }
+
+  /** All or nothing: a card without directions could never be reviewed. */
+  private static async addCards(
+    phraseIds: number[],
+    tagNames: string[] | undefined,
+    userId: string,
+  ): Promise<number[]> {
+    const now = new Date()
+    const tagIds = tagNames?.length
+      ? mapProp(await TagsService.getByNames(tagNames, userId), 'id')
       : []
 
-    // All or nothing: a card without directions could never be reviewed.
-    const flashcardId = db.transaction((tx) => {
-      tx.insert(flashcardsTable)
-        .values({
-          phraseId: phrase.id,
-          userId,
-          createdAt: now,
-          updatedAt: now,
-        })
-        .onConflictDoNothing()
-        .run()
-      const flashcard = tx
-        .select({ id: flashcardsTable.id })
-        .from(flashcardsTable)
-        .where(
-          and(
-            eq(flashcardsTable.phraseId, phrase.id),
-            eq(flashcardsTable.userId, userId),
-          ),
-        )
-        .get()
-      if (!flashcard) throw new Error('The flashcard was not saved.')
-
-      TagsService.linkTags(flashcard.id, tagIds, tx)
+    return db.transaction((tx) => {
       const { newWordSkills } = SettingsService.get(userId, tx)
-      FsrsService.create(flashcard.id, tx, newWordSkills)
-      PhraseMaintenance.restorePhrases(eq(phrasesTable.id, phrase.id), tx)
-      return flashcard.id
+      return phraseIds.map((phraseId) => {
+        tx.insert(flashcardsTable)
+          .values({ phraseId, userId, createdAt: now, updatedAt: now })
+          .onConflictDoNothing()
+          .run()
+        const flashcard = tx
+          .select({ id: flashcardsTable.id })
+          .from(flashcardsTable)
+          .where(
+            and(
+              eq(flashcardsTable.phraseId, phraseId),
+              eq(flashcardsTable.userId, userId),
+            ),
+          )
+          .get()
+        if (!flashcard) throw new Error('The flashcard was not saved.')
+
+        TagsService.linkTags(flashcard.id, tagIds, tx)
+        FsrsService.create(flashcard.id, tx, newWordSkills)
+        PhraseMaintenance.restorePhrases(eq(phrasesTable.id, phraseId), tx)
+        return flashcard.id
+      })
     })
-    return FlashcardsService.get(flashcardId, userId)
   }
 
   /** Saves all ratings, or none if one of them no longer applies. */

@@ -74,6 +74,19 @@ export class FlashcardsApi {
     return data
   }
 
+  /** Adds words of the dictionary, in this order. Returns how many were new, or null. */
+  static async createMany(
+    phraseIds: number[],
+    tagNames: string[] = [],
+  ): Promise<number | null> {
+    const { data, error } = await client.api.flashcards.many.post({
+      phraseIds,
+      tagNames,
+    })
+    LocalDictionaryApi.forgetSearches()
+    return errorHandler<number | null>(null, data?.count, error)
+  }
+
   /** A page of the library, newest first by default. Null if it could not be loaded. */
   static async getFlashcards(query: FlashcardDto.Input.Query = {}) {
     let { data, error } = await client.api.flashcards.get({ query })

@@ -60,6 +60,25 @@ dictionary search without results offers to ask AI. The empty search screen list
 last 10 searches that found something, stored on the device only. A search made by typing counts
 once the user leaves the field or submits it.
 
+## Reading a text
+
+More, "Read a text" splits a Chinese text into words of the dictionary. A search with six or more
+Hanzi, or one with two or more that finds nothing, offers "Read this text". The text and
+how far it was read stay on the device only.
+
+- **Splitting.** The server takes the split with the most frequent words, without AI. Traditional
+  characters find the simplified entry. AI entries with more than four Hanzi are left out, because
+  a sentence is not a word. A family name followed by rare characters counts as a name.
+- **Readings.** The usual one is shown, with a few rules for common cases, such as 得 after "I".
+  Another one can be chosen; it then applies to this word in the whole text.
+- **Status.** Known means that Read is at least Familiar, or that the user said "I know this".
+  Learning means any other word in the library. If Read is off for a word, its other skills decide.
+- **Share.** "You know 78% of this text" counts each word as often as it occurs. Names, numbers and
+  text in other scripts do not count.
+- **New words** are listed by how frequent they are and how often they occur in the text. Several can
+  be added at once, with tags and the skills for new words; nothing is chosen in advance.
+- **Length.** The first 5,000 characters are read, up to the end of a sentence. The app says so.
+
 ## Library and tags
 
 Adding a phrase to the library finds or creates its shared dictionary entry,

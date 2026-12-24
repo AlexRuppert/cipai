@@ -31,6 +31,7 @@ export const routes = {
     component: Review,
     userData: { title: 'Review' },
   }),
+  '/reader': later('Reader', () => import('@/views/Reader.svelte')),
   '/tags': later('Tags', () => import('@/views/Tags.svelte')),
   '/statistics': later('Statistics', () => import('@/views/Statistics.svelte')),
   '/settings': later('Settings', () => import('@/views/Settings.svelte')),

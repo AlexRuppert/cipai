@@ -46,6 +46,10 @@ export const FlashcardDto = {
       phraseId: t.Number(),
       tagNames: t.Optional(t.Array(t.String())),
     }),
+    postMany: t.Object({
+      phraseIds: t.Array(t.Integer(), { minItems: 1, maxItems: 2000 }),
+      tagNames: t.Optional(t.Array(t.String())),
+    }),
     put: t.Object({
       tagNames: t.Array(t.String()),
     }),
@@ -132,6 +136,7 @@ export namespace FlashcardDto {
   }
   export namespace Input {
     export type Post = Static<typeof FlashcardDto.input.post>
+    export type PostMany = Static<typeof FlashcardDto.input.postMany>
     export type Put = Static<typeof FlashcardDto.input.put>
     export type Tags = Static<typeof FlashcardDto.input.tags>
     export type ScheduledQuery = Static<

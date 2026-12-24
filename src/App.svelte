@@ -1,5 +1,6 @@
 <script lang="ts">
   import {
+    BookOpenText,
     ChartColumn,
     Ellipsis,
     LibraryBig,
@@ -28,6 +29,7 @@
   type ViewMode = keyof typeof routes
   /** Reached through the More tab. */
   const MORE_ROUTES = [
+    { route: '/reader', label: 'Read a text', icon: BookOpenText },
     { route: '/statistics', label: 'Statistics', icon: ChartColumn },
     { route: '/tags', label: 'Tags', icon: Tags },
     { route: '/settings', label: 'Settings', icon: Settings2 },

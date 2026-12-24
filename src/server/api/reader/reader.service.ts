@@ -1,0 +1,130 @@
+import { inPractice } from '@/lib/flashcard/directions'
+import { levelOf } from '@/lib/flashcard/filter'
+import {
+  findCandidates,
+  splitText,
+  type FoundWord,
+} from '@/lib/reader/split-text'
+import db from '@/server/db/connection'
+import { knownPhrasesTable, phrasesTable } from '@/server/db/schema'
+import { and, eq, inArray, sql } from 'drizzle-orm'
+import { mapProp } from '../collection'
+import {
+  PhrasesService,
+  withSegments,
+} from '../dictionary/phrases/phrases.service'
+import type { ReaderDto } from './reader.schema'
+
+/** One parameter for any number of values. */
+const listed = (values: (string | number)[]) =>
+  sql`(SELECT value FROM json_each(${JSON.stringify(values)}))`
+
+export abstract class ReaderService {
+  /** Cuts a text into the words of the dictionary, with what the user knows of them. */
+  static async read(text: string, userId: string): Promise<ReaderDto.Output> {
+    const parts = findCandidates(text)
+    const spellings = new Set(parts.candidates.flatMap((c) => c.spellings))
+    const found = Map.groupBy(
+      ReaderService.findWords([...spellings]),
+      ({ charText }) => charText,
+    )
+    const tokens = splitText(parts, found)
+    const ids = new Set(tokens.flatMap(({ wordIds }) => wordIds ?? []))
+    return { tokens, words: await ReaderService.load([...ids], userId) }
+  }
+
+  private static findWords(spellings: string[]): FoundWord[] {
+    return db
+      .select({
+        id: phrasesTable.id,
+        charText: phrasesTable.charText,
+        pinyinText: phrasesTable.pinyinText,
+        rank: phrasesTable.rank,
+      })
+      .from(phrasesTable)
+      .where(
+        and(
+          sql`${phrasesTable.charText} IN ${listed(spellings)}`,
+          eq(phrasesTable.isRetired, false),
+          // a sentence that somebody added from AI search is not a word
+          sql`(${phrasesTable.type} = 'word' OR length(${phrasesTable.charText}) <= 4)`,
+        ),
+      )
+      .orderBy(phrasesTable.rank, phrasesTable.id)
+      .all()
+  }
+
+  private static async load(
+    ids: number[],
+    userId: string,
+  ): Promise<ReaderDto.Word[]> {
+    if (!ids.length) return []
+    const phrases = await db.query.phrasesTable.findMany({
+      where: { id: { in: ids } },
+      with: withSegments,
+    })
+    const cards = await db.query.flashcardsTable.findMany({
+      where: { userId, phraseId: { in: ids } },
+      columns: { phraseId: true },
+      with: { flashcardDirectionsTable: true },
+    })
+    const levels = new Map(
+      cards.map(({ phraseId, flashcardDirectionsTable: directions }) => {
+        const reading = inPractice(directions, 'Read')
+        // someone who turned Read off may still know the word from listening
+        return [
+          phraseId,
+          levelOf(reading.length ? reading : inPractice(directions)),
+        ]
+      }),
+    )
+    const known = new Set(
+      mapProp(
+        db
+          .select({ id: knownPhrasesTable.phraseId })
+          .from(knownPhrasesTable)
+          .where(
+            and(
+              eq(knownPhrasesTable.userId, userId),
+              inArray(knownPhrasesTable.phraseId, ids),
+            ),
+          )
+          .all(),
+        'id',
+      ),
+    )
+    return phrases.map((phrase) => ({
+      ...PhrasesService.mapDbToDtoPhrase(phrase),
+      hasFlashcards: levels.has(phrase.id),
+      level: levels.get(phrase.id) ?? null,
+      isKnown: known.has(phrase.id),
+    }))
+  }
+
+  /** Remembers that the user knows these words, or forgets it. Unknown ids are ignored. */
+  static setKnown(phraseIds: number[], isKnown: boolean, userId: string) {
+    if (!isKnown) {
+      db.delete(knownPhrasesTable)
+        .where(
+          and(
+            eq(knownPhrasesTable.userId, userId),
+            inArray(knownPhrasesTable.phraseId, phraseIds),
+          ),
+        )
+        .run()
+      return
+    }
+    db.transaction((tx) => {
+      const existing = tx
+        .select({ phraseId: phrasesTable.id })
+        .from(phrasesTable)
+        .where(inArray(phrasesTable.id, phraseIds))
+        .all()
+      if (!existing.length) return
+      tx.insert(knownPhrasesTable)
+        .values(existing.map(({ phraseId }) => ({ userId, phraseId })))
+        .onConflictDoNothing()
+        .run()
+    })
+  }
+}

@@ -280,6 +280,26 @@ export const userSettingsTable = snakeCase.table('user_settings', {
   settings: text({ mode: 'json' }).$type<Record<string, unknown>>().notNull(),
 })
 
+/** Words a user knows without a flashcard, so that the reader does not offer them. */
+export const knownPhrasesTable = snakeCase.table(
+  'known_phrases',
+  {
+    userId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    phraseId: integer()
+      .notNull()
+      .references(() => phrasesTable.id, { onDelete: 'cascade' }),
+  },
+  (table) => [
+    primaryKey({
+      name: 'known_phrases_pk',
+      columns: [table.userId, table.phraseId],
+    }),
+    index('known_phrases_phrase_id_idx').on(table.phraseId),
+  ],
+)
+
 export const flashcardsToTagsTable = snakeCase.table(
   'flashcards_to_tags',
   {
