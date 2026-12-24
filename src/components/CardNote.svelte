@@ -28,6 +28,6 @@
     <span class="sr-only">Change your note:</span>
     <span class="min-w-0 whitespace-pre-wrap wrap-anywhere">{note}</span>
   {:else}
-    Add a memory aid
+    Add a note that helps you remember
   {/if}
 </button>

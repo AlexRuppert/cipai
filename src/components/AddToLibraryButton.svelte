@@ -4,11 +4,10 @@
   import type { TagDto } from '@/server/api/tags/tags.schema'
   import { toaster } from '@/components/Toaster.svelte'
   import { FlashcardsApi } from '@/lib/api/flashcards'
-  import { TagsApi } from '@/lib/api/tags'
   import { Check, Plus } from '@lucide/svelte'
   import { Popover } from '@skeletonlabs/skeleton-svelte'
   import LazyPopup from './LazyPopup.svelte'
-  import TagsPicker, { type TagCreateInput } from './TagsPicker.svelte'
+  import NewWordTags from './NewWordTags.svelte'
 
   type Tag = Pick<TagDto.Output.Get, 'id' | 'name' | 'color' | 'emoji'>
 
@@ -95,29 +94,7 @@
     <Popover.Content
       class="z-50 w-[min(20rem,calc(100vw-2rem))] rounded-md border border-surface-300-700 bg-surface-50-950 p-3 shadow-lg grid gap-3"
     >
-      <TagsPicker
-        inline
-        editable
-        tags={stagedTags}
-        onAssignTags={(tags) => {
-          stagedTags = [...stagedTags, ...tags]
-          return true
-        }}
-        onRemoveTags={(tags) => {
-          stagedTags = stagedTags.filter(
-            (tag) => !tags.some((removed) => removed.id === tag.id),
-          )
-          return true
-        }}
-        onCreateTags={async (inputs: TagCreateInput[]) => {
-          const created = await Promise.all(
-            inputs.map((input) => TagsApi.create(input)),
-          )
-          const added = created.filter((tag): tag is Tag => tag !== null)
-          stagedTags = [...stagedTags, ...added]
-          return added.length > 0
-        }}
-      />
+      <NewWordTags tags={stagedTags} onChange={(tags) => (stagedTags = tags)} />
       <button
         bind:this={addButton}
         type="button"

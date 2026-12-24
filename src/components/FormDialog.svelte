@@ -26,6 +26,9 @@
 
   /** Remembered here, because a form may take the focus before the dialog looks. */
   const opener = document.activeElement as HTMLElement | null
+
+  /** A menu that opened the form takes the focus back, and closes what came after it. */
+  const keepOpen = (event: Event) => event.preventDefault()
 </script>
 
 <Dialog
@@ -33,6 +36,8 @@
   closeOnInteractOutside={!isChanged}
   initialFocusEl={() => firstField ?? null}
   finalFocusEl={() => (opener?.isConnected ? opener : null)}
+  onFocusOutside={keepOpen}
+  onRequestDismiss={keepOpen}
   onOpenChange={({ open }) => {
     if (!open) onClose()
   }}

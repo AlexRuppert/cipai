@@ -20,10 +20,18 @@ export function describeWeek(learned: number, planned: number): string {
     : `${learned} of ${count(planned, 'day')} this week`
 }
 
-/** Those reached with an answer since the given time, all by the clock of the server. */
-export const reachedSince = (milestones: Milestone[], since: Date) =>
-  milestones.flatMap(({ kind, reached }) =>
-    reached && reached.at >= since
-      ? [describeMilestone(kind, reached.count)]
-      : [],
-  )
+/** The most a kind says about how much was learned. */
+const BY_WEIGHT: MilestoneKind[] = ['strong', 'words', 'characters']
+
+/**
+ * The one worth telling of those reached with an answer since the given time, all by the
+ * clock of the server. The statistics list the others.
+ */
+export function bestReachedSince(milestones: Milestone[], since: Date) {
+  const [best] = milestones
+    .flatMap(({ kind, reached }) =>
+      reached && reached.at >= since ? [{ kind, count: reached.count }] : [],
+    )
+    .toSorted((a, b) => BY_WEIGHT.indexOf(a.kind) - BY_WEIGHT.indexOf(b.kind))
+  return best ? describeMilestone(best.kind, best.count) : null
+}

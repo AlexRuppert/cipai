@@ -3,6 +3,7 @@
   import LibraryFilterBar from '@/components/LibraryFilterBar.svelte'
   import LibraryFilterPanel from '@/components/LibraryFilterPanel.svelte'
   import LoadingBar from '@/components/LoadingBar.svelte'
+  import Notice from '@/components/Notice.svelte'
   import SearchInput from '@/components/SearchInput.svelte'
   import SearchModeSwitch from '@/components/SearchModeSwitch.svelte'
   import SkillsDialog from '@/components/SkillsDialog.svelte'
@@ -224,21 +225,6 @@
   </button>
 {/snippet}
 
-{#snippet notice(text: string, action?: string, onAction?: () => void)}
-  <div class="animate-rise-in flex flex-col items-center gap-4 pt-8">
-    <p class="text-center opacity-70 wrap-anywhere">{text}</p>
-    {#if action}
-      <button
-        type="button"
-        class="btn preset-tonal rounded-full px-6"
-        onclick={onAction}
-      >
-        {action}
-      </button>
-    {/if}
-  </div>
-{/snippet}
-
 <div
   class={[
     'card preset-filled-surface-50-950 rounded-lg h-full overflow-hidden flex flex-col',
@@ -274,9 +260,11 @@
       <LoadingBar />
     {/if}
     {#if list.hasFailed}
-      {@render notice('Your words could not be loaded.', 'Try again', () =>
-        list.reload(),
-      )}
+      <Notice
+        text="Your words could not be loaded."
+        action="Try again"
+        onAction={() => list.reload()}
+      />
     {:else if list.page && (total > 0 || hasFilter)}
       <div class="flex h-8 shrink-0 items-center justify-center gap-1 text-sm">
         <p class="opacity-60" aria-live="polite">
@@ -357,25 +345,27 @@
     {:else if list.page && !list.isOutdated}
       {const text = $derived(list.shown.phraseQuery)}
       {#if hasFilter}
-        {@render notice(
-          `No ${mode === 'all' ? 'word' : 'scheduled word'} ${text ? `matches “${text}” and` : 'fits'} these filters: ${filterNames.join(', ')}.`,
-          'Clear filters',
-          () => applyFilter({}),
-        )}
+        <Notice
+          text={`No ${mode === 'all' ? 'word' : 'scheduled word'} ${text ? `matches “${text}” and` : 'fits'} these filters: ${filterNames.join(', ')}.`}
+          action="Clear filters"
+          onAction={() => applyFilter({})}
+        />
       {:else if text && mode === 'all'}
-        {@render notice(
-          `Nothing found for “${text}”.`,
-          'Search the dictionary',
-          () => pushWithQueryParams('/search', { q: text }),
-        )}
+        <Notice
+          text={`Nothing found for “${text}”.`}
+          action="Search the dictionary"
+          onAction={() => pushWithQueryParams('/search', { q: text })}
+        />
       {:else if text}
-        {@render notice(`Nothing scheduled matches “${text}”.`)}
+        <Notice text={`Nothing scheduled matches “${text}”.`} />
       {:else if mode === 'all'}
-        {@render notice('Your library is empty.', 'Find words to add', () =>
-          pushWithQueryParams('/search'),
-        )}
+        <Notice
+          text="Your library is empty."
+          action="Find words to add"
+          onAction={() => pushWithQueryParams('/search')}
+        />
       {:else}
-        {@render notice(`Nothing is due in the next ${SCHEDULED_DAYS} days.`)}
+        <Notice text={`Nothing is due in the next ${SCHEDULED_DAYS} days.`} />
       {/if}
     {/if}
   </div>

@@ -75,6 +75,7 @@
   kind="menu"
   onSelect={handleSelect}
   class={['btn p-2', className]}
+  aria-label={`Copy or search ${charText}`}
   {...rest}
 >
   {#snippet trigger()}<Copy class="size-4" />{/snippet}

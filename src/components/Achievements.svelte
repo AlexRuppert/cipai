@@ -26,7 +26,7 @@
   <Bamboo words={mostKnown} />
   <p class="text-sm opacity-70">
     {mostKnown > 0
-      ? `The bamboo grows a segment with every ${WORDS_PER_SEGMENT} words you know, and keeps it when you forget one.`
+      ? `The bamboo grows a segment with every ${WORDS_PER_SEGMENT} words you know.`
       : 'Your bamboo starts to grow with the first word you know for a week.'}
   </p>
   {#if hasReached}
@@ -49,26 +49,27 @@
     </ul>
   {/if}
   {#if daysLearned.ever > 0}
-    <div class="flex flex-wrap items-center justify-between gap-x-4">
-      <WeekDots learned={daysLearned.thisWeek} planned={weeklyDays} />
+    <div class="flex flex-wrap items-center justify-between gap-x-4 text-sm">
+      {#if weeklyDays > 0}
+        <WeekDots learned={daysLearned.thisWeek} planned={weeklyDays} />
+      {/if}
+      <p class="opacity-70">
+        You have learned on {count(daysLearned.ever, 'day')} so far.
+      </p>
       {#if weeklyDays === 0}
         <button
           type="button"
-          class="h-11 text-sm text-primary-400"
+          class="h-11 text-primary-400"
           onclick={() => goRoute('/settings')}
         >
-          Choose a rhythm
+          Choose a weekly rhythm
         </button>
       {/if}
     </div>
-    <p class="text-sm opacity-70">
-      You have learned on {count(daysLearned.ever, 'day')} so far.
-    </p>
   {/if}
   {#if shared}
-    <p class="rounded-lg bg-surface-500/10 px-3 py-2 text-sm">
-      <span class="mr-1 text-2xl">{shared.char}</span>
-      is in {shared.count} of your words: {shared.words.join(
+    <p class="text-sm opacity-70">
+      {shared.char} is in {shared.count} of your words: {shared.words.join(
         ', ',
       )}{shared.count > shared.words.length ? ' …' : ''}
     </p>

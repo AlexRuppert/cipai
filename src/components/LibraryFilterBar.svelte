@@ -1,13 +1,10 @@
 <!-- One row: all filters that are on, and the tags, each one tap away. -->
 <script lang="ts">
-  import {
-    describeConditions,
-    toggleTag,
-    type CardFilter,
-  } from '@/lib/flashcard/filter'
+  import { describeConditions, type CardFilter } from '@/lib/flashcard/filter'
   import type { TagDto } from '@/server/api/tags/tags.schema'
   import { SlidersHorizontal, X } from '@lucide/svelte'
   import FilterChip from './FilterChip.svelte'
+  import TagChips from './TagChips.svelte'
 
   interface Props {
     filter: CardFilter
@@ -37,15 +34,5 @@
       <X class="size-3.5" />
     </FilterChip>
   {/each}
-  {#each tags as tag (tag.id)}
-    <FilterChip
-      isOn={filter.tagIds?.includes(tag.id) ?? false}
-      color={tag.color}
-      onclick={() => onChange(toggleTag(filter, tag.id))}
-    >
-      <span class="max-w-48 truncate">
-        {tag.emoji ? `${tag.emoji} ` : ''}{tag.name}
-      </span>
-    </FilterChip>
-  {/each}
+  <TagChips {tags} {filter} {onChange} />
 </div>

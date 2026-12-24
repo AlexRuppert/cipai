@@ -15,9 +15,10 @@
   import ImportInput from '@/components/ImportInput.svelte'
   import LoadingBar from '@/components/LoadingBar.svelte'
   import NewWordsPicker from '@/components/NewWordsPicker.svelte'
+  import Notice from '@/components/Notice.svelte'
+  import WordLines from '@/components/WordLines.svelte'
   import { FlashcardsApi } from '@/lib/api/flashcards'
   import { ReaderApi } from '@/lib/api/reader'
-  import { convertPinyinToToneMarks } from '@/lib/dictionary/pinyin'
   import { pushWithQueryParams } from '@/lib/query-params'
   import { createLatest } from '@/lib/search/search-state'
   import { count } from '@/lib/statistics/texts'
@@ -159,20 +160,6 @@
   if (last) load(!last.result)
 </script>
 
-{#snippet wordLine(word: ReaderDto.Word)}
-  <span class="min-w-0 flex-1 text-left">
-    <span class="flex items-baseline gap-2">
-      <span class="text-xl" lang="zh">{word.charText}</span>
-      <span class="truncate text-sm text-secondary-300">
-        {convertPinyinToToneMarks(word.pinyinText)}
-      </span>
-    </span>
-    <span class="block truncate text-sm opacity-70">
-      {word.definitions?.join(' / ')}
-    </span>
-  </span>
-{/snippet}
-
 <div
   class="card preset-filled-surface-50-950 relative flex h-full flex-col overflow-hidden rounded-lg"
 >
@@ -220,21 +207,14 @@
         </p>
       {/if}
       {#if !lookedUp.length && !sorted.unknown.length}
-        <p class="p-8 text-center opacity-70">
-          There are no Chinese characters in this list.
-        </p>
+        <Notice text="There are no Chinese characters in this list." />
       {:else if !result && lookedUp.length}
         {#if !isLoading}
-          <div class="flex flex-col items-center gap-4 p-8" role="alert">
-            <p class="opacity-70">The words could not be looked up.</p>
-            <button
-              type="button"
-              class="btn preset-tonal h-11 rounded-full px-6"
-              onclick={() => load(true)}
-            >
-              Try again
-            </button>
-          </div>
+          <Notice
+            text="The words could not be looked up."
+            action="Try again"
+            onAction={() => load(true)}
+          />
         {/if}
       {:else if shownTab === 'new'}
         <NewWordsPicker
@@ -269,7 +249,7 @@
                     aria-pressed={readings[choice.text] === word.id}
                     onclick={() => choose(choice.text, word.id)}
                   >
-                    {@render wordLine(word)}
+                    <WordLines {word} />
                   </button>
                 {/each}
               </div>
@@ -299,7 +279,7 @@
               <div
                 class="flex min-h-14 items-center [contain-intrinsic-height:3.5rem] [content-visibility:auto]"
               >
-                {@render wordLine(word)}
+                <WordLines {word} />
               </div>
             {/each}
           {/if}

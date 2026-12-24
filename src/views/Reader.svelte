@@ -10,6 +10,7 @@
   import LoadingBar from '@/components/LoadingBar.svelte'
   import ReaderInput from '@/components/ReaderInput.svelte'
   import NewWordsPicker from '@/components/NewWordsPicker.svelte'
+  import Notice from '@/components/Notice.svelte'
   import ReaderText from '@/components/ReaderText.svelte'
   import ReaderWord from '@/components/ReaderWord.svelte'
   import { FlashcardsApi } from '@/lib/api/flashcards'
@@ -212,16 +213,11 @@
     <div class="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col">
       {#if !result}
         {#if !isLoading}
-          <div class="flex flex-col items-center gap-4 p-8" role="alert">
-            <p class="opacity-70">The text could not be loaded.</p>
-            <button
-              type="button"
-              class="btn preset-tonal h-11 rounded-full px-6"
-              onclick={() => load(text)}
-            >
-              Try again
-            </button>
-          </div>
+          <Notice
+            text="The text could not be loaded."
+            action="Try again"
+            onAction={() => load(text)}
+          />
         {/if}
       {:else if tab === 'new'}
         <NewWordsPicker

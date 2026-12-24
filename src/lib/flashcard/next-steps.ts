@@ -8,6 +8,8 @@ export interface SessionEnd {
   isLimited: boolean
   /** There was nothing to ask. */
   isEmpty: boolean
+  /** The user has no words at all. */
+  hasNoWords?: boolean
   /** Prompts due within `days` in the chosen words, for the next session. */
   waiting: number
   /** How far ahead the finished session looked. */
@@ -19,7 +21,8 @@ export interface SessionEnd {
 }
 
 export interface NextStep {
-  kind: 'retry' | 'session' | 'ahead' | 'all' | 'practice' | 'library'
+  kind:
+    'retry' | 'session' | 'ahead' | 'all' | 'practice' | 'library' | 'search'
   label: string
 }
 
@@ -52,21 +55,28 @@ function describe(end: SessionEnd): string {
   return dueOverall > 0 ? `${none} Due in all words: ${dueOverall}` : none
 }
 
-/** What the end of a session says and offers, with the way out always last. */
+/**
+ * What the end of a session says and offers, with the way out always last. More to do is
+ * offered only once nothing is due, so that there is one obvious next step.
+ */
 export function nextSteps(end: SessionEnd): {
   text: string
   steps: NextStep[]
   main: NextStep['kind']
 } {
-  const { isPractice, waiting, days, toPractice } = end
+  const { waiting, days, toPractice } = end
+  if (end.hasNoWords && !end.hasFailed)
+    return {
+      text: 'Your library is empty.',
+      steps: [{ kind: 'search', label: 'Find words to add' }],
+      main: 'search',
+    }
+
   const steps: NextStep[] = []
   if (end.hasFailed) steps.push({ kind: 'retry', label: 'Try again' })
-  else if (isPractice) {
+  else if (end.isPractice) {
     if (toPractice > 0)
-      steps.push({
-        kind: 'practice',
-        label: 'Keep practicing',
-      })
+      steps.push({ kind: 'practice', label: 'Keep practicing' })
   } else {
     if (waiting > 0)
       steps.push({ kind: 'session', label: 'Start another session' })
@@ -75,8 +85,8 @@ export function nextSteps(end: SessionEnd): {
   }
   const main = steps.at(0)?.kind ?? 'library'
 
-  if (!end.hasFailed && !isPractice) {
-    if (waiting === 0 && days === 0)
+  if (main === 'library' && !end.isPractice) {
+    if (days === 0)
       steps.push({
         kind: 'ahead',
         label: `Continue with the next ${CONTINUE_DAYS} days`,

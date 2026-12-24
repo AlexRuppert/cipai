@@ -1,7 +1,5 @@
 <!-- New words, to add several to the library at once or to mark them as known. -->
 <script lang="ts" generics="T extends PhraseDto.Output.Get">
-  import { TagsApi } from '@/lib/api/tags'
-  import { convertPinyinToToneMarks } from '@/lib/dictionary/pinyin'
   import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
   import type { TagDto } from '@/server/api/tags/tags.schema'
   import { withCorrection } from '@/stores/corrections'
@@ -10,7 +8,8 @@
   import { SvelteSet } from 'svelte/reactivity'
   import FilterChip from './FilterChip.svelte'
   import LazyPopup from './LazyPopup.svelte'
-  import TagsPicker, { type TagCreateInput } from './TagsPicker.svelte'
+  import NewWordTags from './NewWordTags.svelte'
+  import WordLines from './WordLines.svelte'
 
   type Tag = Pick<TagDto.Output.Get, 'id' | 'name' | 'color' | 'emoji'>
 
@@ -67,13 +66,6 @@
     chosenIds.clear()
     message = `${words} ${done}`
   }
-
-  async function createTags(inputs: TagCreateInput[]) {
-    const created = await Promise.all(inputs.map((i) => TagsApi.create(i)))
-    const added = created.filter((tag): tag is TagDto.Output.Get => !!tag)
-    tags = [...tags, ...added]
-    return added.length > 0
-  }
 </script>
 
 {#if newWords.length === 0}
@@ -99,17 +91,7 @@
             checked={chosenIds.has(word.id)}
             onchange={() => toggle(word.id)}
           />
-          <span class="min-w-0 flex-1">
-            <span class="flex items-baseline gap-2">
-              <span class="text-xl" lang="zh">{word.charText}</span>
-              <span class="truncate text-sm text-secondary-300">
-                {convertPinyinToToneMarks(word.pinyinText)}
-              </span>
-            </span>
-            <span class="block truncate text-sm opacity-70">
-              {withCorrection(word).definitions?.join(' / ')}
-            </span>
-          </span>
+          <WordLines word={withCorrection(word)} />
           {#if count > 1}
             <span
               class="text-sm opacity-60"
@@ -152,20 +134,7 @@
         <Popover.Content
           class="z-50 w-[min(20rem,calc(100vw-2rem))] rounded-md border border-surface-300-700 bg-surface-50-950 p-3 shadow-lg"
         >
-          <TagsPicker
-            inline
-            editable
-            {tags}
-            onAssignTags={(added) => {
-              tags = [...tags, ...added]
-              return true
-            }}
-            onRemoveTags={(removed) => {
-              tags = tags.filter((tag) => !removed.some((r) => r.id === tag.id))
-              return true
-            }}
-            onCreateTags={createTags}
-          />
+          <NewWordTags {tags} onChange={(next) => (tags = next)} />
         </Popover.Content>
       </LazyPopup>
       <button

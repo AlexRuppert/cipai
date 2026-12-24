@@ -3,11 +3,11 @@
   import ChartSection from '@/components/ChartSection.svelte'
   import LevelBars from '@/components/LevelBars.svelte'
   import LoadingBar from '@/components/LoadingBar.svelte'
+  import Notice from '@/components/Notice.svelte'
   import RememberedBars from '@/components/RememberedBars.svelte'
+  import WordLines from '@/components/WordLines.svelte'
   import { StatisticsApi } from '@/lib/api/statistics'
   import { areaChart, barChart } from '@/lib/charts/options'
-  import { convertPinyinToToneMarks } from '@/lib/dictionary/pinyin'
-  import { DIFFICULT } from '@/lib/flashcard/filter'
   import { planPath } from '@/lib/flashcard/session-plan'
   import {
     byWeek,
@@ -66,14 +66,7 @@
     goRoute('/library')
   }
 
-  const practice = () =>
-    push(
-      planPath({
-        only: DIFFICULT,
-        names: ['Often forgotten'],
-        isPractice: true,
-      }),
-    )
+  const practice = () => push(planPath({ isPractice: true }))
 
   /** Every seventh day, counted from the end that matters. */
   const weekly = (offset: number) => (index: number) => index % 7 === offset
@@ -88,19 +81,6 @@
     <dt class="text-xs opacity-70">{label}</dt>
     <dd class="text-2xl font-semibold">{value.toLocaleString('en')}</dd>
     <dd class="text-xs opacity-70">{note}</dd>
-  </div>
-{/snippet}
-
-{#snippet notice(text: string, action: string, onAction: () => void)}
-  <div class="flex flex-col items-center gap-4 py-4">
-    <p class="text-center opacity-70">{text}</p>
-    <button
-      type="button"
-      class="btn preset-tonal h-11 rounded-full px-6"
-      onclick={onAction}
-    >
-      {action}
-    </button>
   </div>
 {/snippet}
 
@@ -120,9 +100,11 @@
     {const { forecast, growth, forgotten, levels } = $derived(data)}
     <div class="animate-rise-in grid grid-cols-[minmax(0,1fr)] gap-8">
       {#if numbers.total === 0}
-        {@render notice('Your library is empty.', 'Find words to add', () =>
-          goRoute('/search'),
-        )}
+        <Notice
+          text="Your library is empty."
+          action="Find words to add"
+          onAction={() => goRoute('/search')}
+        />
       {:else}
         <dl class="grid grid-cols-3 gap-2">
           {@render tile('Known words', numbers.known, `of ${numbers.total}`)}
@@ -132,6 +114,47 @@
 
         {#if progress}
           <Achievements {progress} />
+        {/if}
+
+        <section class="grid gap-2">
+          <h2 class="text-lg font-medium">How well you know your words</h2>
+          <p class="text-sm opacity-70">
+            Known words are at least Familiar: you should still know them after
+            a week. Tap a level to see its words.
+          </p>
+          <LevelBars {levels} onChoose={showLevel} />
+        </section>
+
+        {#if forgotten.words.length > 0}
+          <section class="grid gap-2">
+            <h2 class="text-lg font-medium">Often forgotten</h2>
+            <ul
+              class="divide-y divide-surface-500/20 rounded-lg bg-surface-500/10"
+            >
+              {#each forgotten.words as word (word.id)}
+                <li class="flex items-center gap-3 px-3 py-2">
+                  <WordLines {word} />
+                  <span class="shrink-0 text-sm opacity-70">
+                    {count(word.timesForgotten, 'time')}
+                  </span>
+                </li>
+              {/each}
+            </ul>
+            {#if forgotten.toPractice > 0}
+              <button
+                type="button"
+                class="btn preset-tonal-primary h-11 justify-self-center rounded-full px-6"
+                onclick={practice}
+              >
+                <Dumbbell class="size-4" />
+                Practice words you often forget ({forgotten.toPractice})
+              </button>
+            {:else}
+              <p class="text-sm opacity-70">
+                They come up in your next review.
+              </p>
+            {/if}
+          </section>
         {/if}
 
         {#if numbers.hasReviews}
@@ -210,21 +233,12 @@
             ])}
           />
         {:else}
-          {@render notice(
-            'Charts appear here after your first review.',
-            'Start a review',
-            () => goRoute('/review'),
-          )}
+          <Notice
+            text="Charts appear here after your first review."
+            action="Start a review"
+            onAction={() => goRoute('/review')}
+          />
         {/if}
-
-        <section class="grid gap-2">
-          <h2 class="text-lg font-medium">How well you know your words</h2>
-          <p class="text-sm opacity-70">
-            Known words are at least Familiar: you should still know them after
-            a week. Tap a level to see its words.
-          </p>
-          <LevelBars {levels} onChoose={showLevel} />
-        </section>
 
         {#if hasRemembered}
           <section class="grid gap-2">
@@ -268,49 +282,13 @@
             </p>
           </ChartSection>
         {/if}
-
-        {#if forgotten.words.length > 0}
-          <section class="grid gap-2">
-            <h2 class="text-lg font-medium">Often forgotten</h2>
-            <ul
-              class="divide-y divide-surface-500/20 rounded-lg bg-surface-500/10"
-            >
-              {#each forgotten.words as word (word.id)}
-                <li class="flex items-center gap-3 px-3 py-2">
-                  <div class="min-w-0 grow">
-                    <span class="text-lg">{word.charText}</span>
-                    <span class="ml-1 opacity-70">
-                      {convertPinyinToToneMarks(word.pinyinText)}
-                    </span>
-                    <span class="block truncate text-sm opacity-60">
-                      {word.definitions.join(' / ')}
-                    </span>
-                  </div>
-                  <span class="shrink-0 text-sm opacity-70">
-                    {count(word.timesForgotten, 'time')}
-                  </span>
-                </li>
-              {/each}
-            </ul>
-            {#if forgotten.toPractice > 0}
-              <button
-                type="button"
-                class="btn preset-tonal-primary h-11 justify-self-center rounded-full px-6"
-                onclick={practice}
-              >
-                <Dumbbell class="size-4" />
-                Practice words you often forget ({forgotten.toPractice})
-              </button>
-            {:else}
-              <p class="text-sm opacity-70">
-                They come up in your next review.
-              </p>
-            {/if}
-          </section>
-        {/if}
       {/if}
     </div>
   {:else if !isLoading}
-    {@render notice('Your statistics could not be loaded.', 'Try again', load)}
+    <Notice
+      text="Your statistics could not be loaded."
+      action="Try again"
+      onAction={load}
+    />
   {/if}
 </div>

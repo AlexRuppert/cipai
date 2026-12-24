@@ -1,10 +1,10 @@
 <!-- What a finished session achieved, with the forgotten words for another look. -->
 <script lang="ts">
-  import { convertPinyinToToneMarks } from '@/lib/dictionary/pinyin'
   import { findHighlights } from '@/lib/flashcard/highlights'
   import { LEVEL_COLORS, LEVEL_NAMES } from '@/lib/flashcard/knowledge'
   import { summarize, type Session } from '@/lib/flashcard/session'
   import { withCorrection } from '@/stores/corrections'
+  import WordLines from './WordLines.svelte'
 
   interface Props {
     session: Session
@@ -15,7 +15,9 @@
   let { session, isPractice = false, isEncouraging = false }: Props = $props()
 
   /** The others are only counted, to keep the way to the buttons short. */
-  const MOVED_SHOWN = 4
+  const SHOWN = 3
+
+  let showsAll = $state<boolean>(false)
 
   const { reviewed, forgotten } = $derived(summarize(session))
   const highlights = $derived(isEncouraging ? findHighlights(session) : null)
@@ -32,7 +34,7 @@
       class="flex flex-wrap justify-center gap-2"
       aria-label="Known better now"
     >
-      {#each moved.slice(0, MOVED_SHOWN) as { id, charText, skill, level } (id)}
+      {#each moved.slice(0, SHOWN) as { id, charText, skill, level } (id)}
         <li
           class="flex min-w-0 items-center gap-2 rounded-full bg-surface-500/10 px-3 py-1"
         >
@@ -48,32 +50,35 @@
           </span>
         </li>
       {/each}
-      {#if moved.length > MOVED_SHOWN}
+      {#if moved.length > SHOWN}
         <li class="px-1 py-1 text-sm opacity-70">
-          and {moved.length - MOVED_SHOWN} more moved up
+          and {moved.length - SHOWN} more moved up
         </li>
       {/if}
     </ul>
   {/if}
-  {#each highlights?.notes as note (note)}
-    <p class="text-center text-sm">{note}</p>
-  {/each}
+  {#if highlights?.note}
+    <p class="text-center text-sm">{highlights.note}</p>
+  {/if}
   {#if forgotten.length > 0}
     <div class="grid gap-2">
       <p class="text-sm opacity-70">Forgotten: {forgotten.length}</p>
       <ul class="divide-y divide-surface-500/20 rounded-lg bg-surface-500/10">
-        {#each forgotten as { id, phrase } (id)}
-          <li class="px-3 py-2">
-            <span class="text-lg">{phrase.charText}</span>
-            <span class="ml-1 opacity-70">
-              {convertPinyinToToneMarks(phrase.pinyinText)}
-            </span>
-            <span class="block truncate text-sm opacity-60">
-              {withCorrection(phrase).definitions?.join(' / ')}
-            </span>
+        {#each showsAll ? forgotten : forgotten.slice(0, SHOWN) as { id, phrase } (id)}
+          <li class="px-3 py-1.5">
+            <WordLines word={withCorrection(phrase)} />
           </li>
         {/each}
       </ul>
+      {#if forgotten.length > SHOWN && !showsAll}
+        <button
+          type="button"
+          class="h-11 text-sm text-primary-400"
+          onclick={() => (showsAll = true)}
+        >
+          Show all {forgotten.length}
+        </button>
+      {/if}
     </div>
   {:else if reviewed > 0}
     <p class="text-center text-sm opacity-70">You remembered all of them.</p>

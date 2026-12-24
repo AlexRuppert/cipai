@@ -169,6 +169,7 @@ controls an installed Edge or Chrome through Bun's built-in `Bun.WebView`.
 bun run ui review "click=Show answer" "click=Good" "click=Good#2" shot
 bun run ui library --width 1000
 bun run ui library --test-library   # the 150 words of the test library
+bun run ui search --empty text      # an empty library; prints the screen as text
 bun run ui search --dictionary --slow --build # full dictionary, slow phone, optimized code
 bun run ui --serve   # stay open, for your own browser
 ```

@@ -1,8 +1,17 @@
 import { expect, test } from 'bun:test'
 import { growBamboo } from './bamboo'
 import { createCalendar } from './days'
-import { countDaysLearned, findMilestones, sharedCharacter } from './progress'
-import { describeMilestone, describeWeek, reachedSince } from './progress-texts'
+import {
+  countDaysLearned,
+  findMilestones,
+  sharedCharacter,
+  type MilestoneKind,
+} from './progress'
+import {
+  describeMilestone,
+  bestReachedSince,
+  describeWeek,
+} from './progress-texts'
 import type { Answer } from './statistics'
 
 const MEANING = { direction: 'hanzi_to_meaning' } as const
@@ -130,18 +139,19 @@ test('the texts never name what is missing', () => {
   expect(describeMilestone('strong', 1)).toBe('Your first word at Strong')
 })
 
-test('only milestones of this session are news', () => {
+test('tells the best milestone of this session', () => {
   const at = new Date('2026-03-06T10:00Z')
-  const milestone = (count: number, day: string) => ({
-    kind: 'words' as const,
+  const milestone = (kind: MilestoneKind, count: number, day: string) => ({
+    kind,
     best: count,
     reached: { count, at: new Date(day) },
     next: null,
   })
-  expect(
-    reachedSince(
-      [milestone(10, '2026-03-05'), milestone(50, '2026-03-06T10:00Z')],
-      at,
-    ),
-  ).toEqual(['50 words you know'])
+  const strong = milestone('strong', 10, '2026-03-05')
+  const words = milestone('words', 50, '2026-03-06T10:00Z')
+  const characters = milestone('characters', 100, '2026-03-06T10:01Z')
+  expect(bestReachedSince([characters, words, strong], at)).toBe(
+    '50 words you know',
+  )
+  expect(bestReachedSince([strong], at)).toBeNull()
 })

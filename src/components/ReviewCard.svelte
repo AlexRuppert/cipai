@@ -10,7 +10,6 @@
   import { noteOf } from '@/stores/notes'
   import { userSettings } from '@/stores/user-settings'
   import { AudioLines } from '@lucide/svelte'
-  import AddNoteButton from './AddNoteButton.svelte'
   import Card from './Card.svelte'
   import CardNote from './CardNote.svelte'
   import CorrectButton from './CorrectButton.svelte'
@@ -37,7 +36,7 @@
 
   let phrase = $derived(withCorrections(item.flashcard.phrase))
   const note = $derived(noteOf(item.flashcard))
-  /** A memory aid helps most with a word that does not stick. */
+  /** It helps most with a word that does not stick. The library offers it for every word. */
   const isNoteOffered = $derived(
     timesForgotten(inPractice(item.flashcard.directions)) >= OFTEN_FORGOTTEN,
   )
@@ -137,12 +136,6 @@
         charText={phrase.charText}
         pinyinText={phrase.pinyinText}
       />
-      {#if !note && !isNoteOffered}
-        <AddNoteButton
-          flashcard={item.flashcard}
-          class="absolute right-10 top-0"
-        />
-      {/if}
 
       <hr class="hr py-2 mt-4 -mx-4 w-[calc(100%+2rem)]" />
       <div class="animate-rise-in">

@@ -1,5 +1,8 @@
 <script lang="ts">
   import Card from '@/components/Card.svelte'
+  import ConfirmDialog, {
+    type Confirmation,
+  } from '@/components/ConfirmDialog.svelte'
   import ColorPickerBlossom from '@/components/ColorPickerBlossom.svelte'
   import { TagsApi } from '@/lib/api/tags'
   import type { TagDto } from '@/server/api/tags/tags.schema'
@@ -12,6 +15,8 @@
   let tags = $state<TagDto.Output.Get[]>([])
   let isLoading = $state(false)
   let query = $state('')
+  /** What the tags shown were searched for. */
+  let shownQuery = $state('')
 
   let createName = $state('')
   let createEmoji = $state('')
@@ -24,7 +29,7 @@
   let editEmoji = $state('')
   let editColor = $state('#000000')
   let isSavingEdit = $state(false)
-  let isDeletingFiltered = $state(false)
+  let confirmation = $state.raw<Confirmation | null>(null)
 
   const latestLoad = createLatest()
 
@@ -34,7 +39,10 @@
     const loaded = await TagsApi.load(name)
     if (!isCurrent()) return
     // after a failure the tags before stay, instead of looking deleted
-    if (loaded) tags = loaded
+    if (loaded) {
+      tags = loaded
+      shownQuery = name ?? ''
+    }
     isLoading = false
   }
 
@@ -99,30 +107,22 @@
     await loadTags(query.trim() || undefined)
   }
 
-  async function deleteTag(tag: TagDto.Output.Get) {
-    const confirmed = confirm(
-      `Delete ${tag.name}? This action cannot be undone.`,
-    )
-    if (!confirmed) return
-
-    const deleted = await TagsApi.remove(tag.id)
-    if (!deleted) return
-    await loadTags(query.trim() || undefined)
-  }
-
-  async function deleteFilteredTags() {
-    if (!tags.length || isDeletingFiltered) return
-
-    const confirmed = confirm(
-      `Delete ${tags.length} currently shown tag${tags.length === 1 ? '' : 's'}? This action cannot be undone.`,
-    )
-    if (!confirmed) return
-
-    isDeletingFiltered = true
-    await Promise.all(tags.map((tag) => TagsApi.remove(tag.id)))
-    isDeletingFiltered = false
-    // also if some failed, because the others are gone
-    await loadTags(query.trim() || undefined)
+  function confirmDelete(chosen: TagDto.Output.Get[]) {
+    const what =
+      chosen.length === 1 ? `“${chosen[0]!.name}”` : `${chosen.length} tags`
+    confirmation = {
+      title: `Delete ${what}?`,
+      description: 'Your words stay, without the tag. This cannot be undone.',
+      confirmLabel: 'Delete',
+      onConfirm: async () => {
+        const deleted = await Promise.all(
+          chosen.map((tag) => TagsApi.remove(tag.id)),
+        )
+        // also if some failed, because the others are gone
+        await loadTags(query.trim() || undefined)
+        return deleted.some(Boolean)
+      },
+    }
   }
 
   $effect.pre(() => {
@@ -149,14 +149,17 @@
           bind:value={query}
         />
       </div>
-      <button
-        class="btn preset-tonal-error max-w-sm place-self-end"
-        type="button"
-        onclick={deleteFilteredTags}
-        disabled={isLoading || !tags.length || isDeletingFiltered}
-      >
-        <Trash2 class="mr-1 size-4" /> Delete filtered
-      </button>
+      <!-- only for tags that were searched for, never all of them by mistake -->
+      {#if shownQuery && shownQuery === query.trim() && tags.length > 1}
+        <button
+          class="btn preset-tonal-error animate-rise-in h-11 max-w-sm place-self-end"
+          type="button"
+          onclick={() => confirmDelete(tags)}
+          disabled={isLoading}
+        >
+          <Trash2 class="mr-1 size-4" /> Delete these {tags.length}
+        </button>
+      {/if}
     </div>
     <hr class="hr" />
     <div class=" space-y-2 p-4">
@@ -230,7 +233,7 @@
               <button
                 class="btn preset-tonal-error h-11"
                 type="button"
-                onclick={() => deleteTag(tag)}
+                onclick={() => confirmDelete([tag])}
                 title="Delete tag"
                 aria-label="Delete tag"
               >
@@ -288,3 +291,7 @@
     </div>
   </Card>
 </section>
+
+{#if confirmation}
+  <ConfirmDialog {...confirmation} onClose={() => (confirmation = null)} />
+{/if}

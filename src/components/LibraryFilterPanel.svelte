@@ -8,7 +8,6 @@
     SORT_LABELS,
     SORTS,
     toggleLevel,
-    toggleTag,
     toggleUntagged,
     type CardFilter,
     type Sort,
@@ -17,10 +16,12 @@
   import { SKILL_ICONS } from '@/lib/flashcard/skill-icons'
   import type { TagDto } from '@/server/api/tags/tags.schema'
   import { SlidersHorizontal } from '@lucide/svelte'
-  import { Dialog, Portal } from '@skeletonlabs/skeleton-svelte'
+  import { Dialog } from '@skeletonlabs/skeleton-svelte'
   import type { Snippet } from 'svelte'
+  import BottomSheet from './BottomSheet.svelte'
   import FilterChip from './FilterChip.svelte'
   import SaveFileButton from './SaveFileButton.svelte'
+  import TagChips from './TagChips.svelte'
 
   interface Props {
     filter: CardFilter
@@ -64,168 +65,131 @@
   </section>
 {/snippet}
 
-<Dialog
-  open
-  onOpenChange={({ open }) => {
-    if (!open) onClose()
-  }}
->
-  <Portal>
-    <Dialog.Backdrop class="fixed inset-0 z-50 bg-surface-50-950/50" />
-    <Dialog.Positioner
-      class="fixed inset-0 z-50 flex items-end justify-center p-2 pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:items-center"
-    >
-      <Dialog.Content
-        class="animate-rise-in card flex max-h-full w-full max-w-md flex-col overflow-hidden bg-surface-100-900 shadow-xl"
-      >
-        <Dialog.Title class="sr-only">Filter and sort</Dialog.Title>
-        <div
-          class="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] gap-2 overflow-y-auto overscroll-contain px-4 pt-4"
+<BottomSheet title="Filter and sort" {onClose}>
+  <div class="grid grid-cols-[minmax(0,1fr)] gap-2">
+    {#snippet levels()}
+      {#each LEVEL_NAMES as name, level (name)}
+        <FilterChip
+          isOn={filter.levels?.includes(level) ?? false}
+          onclick={() => onChange(toggleLevel(filter, level))}
         >
-          {#snippet levels()}
-            {#each LEVEL_NAMES as name, level (name)}
-              <FilterChip
-                isOn={filter.levels?.includes(level) ?? false}
-                onclick={() => onChange(toggleLevel(filter, level))}
-              >
-                {#if LEVEL_COLORS[level]}
-                  <span
-                    class={['size-2 rounded-full', LEVEL_COLORS[level]]}
-                    aria-hidden="true"
-                  ></span>
-                {/if}
-                {name}
-              </FilterChip>
-            {/each}
-          {/snippet}
-          {@render section(
-            'How well known',
-            'By the weakest answer. New words were never reviewed.',
-            levels,
-          )}
-
-          {#snippet skills()}
-            <FilterChip
-              isOn={!filter.skill}
-              onclick={() => set({ skill: undefined })}
-            >
-              Any
-            </FilterChip>
-            {#each SKILLS as { name } (name)}
-              {const Icon = $derived(SKILL_ICONS[name])}
-              <FilterChip
-                isOn={filter.skill === name}
-                onclick={() => set({ skill: name })}
-              >
-                <Icon class="size-4" />
-                {name}
-              </FilterChip>
-            {/each}
-          {/snippet}
-          {@render section(
-            'Skill',
-            sort
-              ? 'Looks only at this skill, in words that already practice it.'
-              : 'Looks only at this skill, in words where it comes up.',
-            skills,
-          )}
-
-          {#snippet more()}
-            <FilterChip
-              isOn={filter.oftenForgotten ?? false}
-              label={`Often forgotten, at least ${OFTEN_FORGOTTEN} times`}
-              onclick={() => set({ oftenForgotten: !filter.oftenForgotten })}
-            >
-              Often forgotten
-            </FilterChip>
-            <FilterChip
-              isOn={filter.ai ?? false}
-              label="AI entries"
-              onclick={() => set({ ai: !filter.ai })}
-            >
-              AI entries
-            </FilterChip>
-            <FilterChip
-              isOn={filter.untagged ?? false}
-              onclick={() => onChange(toggleUntagged(filter))}
-            >
-              Untagged
-            </FilterChip>
-          {/snippet}
-          {@render section('Only', '', more)}
-
-          {#if sort}
-            {#snippet sorts()}
-              {#each SORTS as value (value)}
-                <FilterChip isOn={sort === value} onclick={() => onSort(value)}>
-                  {SORT_LABELS[value]}
-                </FilterChip>
-              {/each}
-            {/snippet}
-            {@render section('Order', '', sorts)}
+          {#if LEVEL_COLORS[level]}
+            <span
+              class={['size-2 rounded-full', LEVEL_COLORS[level]]}
+              aria-hidden="true"
+            ></span>
           {/if}
+          {name}
+        </FilterChip>
+      {/each}
+    {/snippet}
+    {@render section('How well known', 'Counts the weakest answer.', levels)}
 
-          {#if tags.length}
-            {#snippet tagChips()}
-              {#each tags as tag (tag.id)}
-                <FilterChip
-                  isOn={filter.tagIds?.includes(tag.id) ?? false}
-                  color={tag.color}
-                  onclick={() => onChange(toggleTag(filter, tag.id))}
-                >
-                  <span class="truncate">
-                    {tag.emoji ? `${tag.emoji} ` : ''}{tag.name}
-                  </span>
-                </FilterChip>
-              {/each}
-            {/snippet}
-            {@render section('Tags', '', tagChips)}
-          {/if}
+    {#snippet skills()}
+      <FilterChip
+        isOn={!filter.skill}
+        onclick={() => set({ skill: undefined })}
+      >
+        Any
+      </FilterChip>
+      {#each SKILLS as { name } (name)}
+        {const Icon = $derived(SKILL_ICONS[name])}
+        <FilterChip
+          isOn={filter.skill === name}
+          onclick={() => set({ skill: name })}
+        >
+          <Icon class="size-4" />
+          {name}
+        </FilterChip>
+      {/each}
+    {/snippet}
+    {@render section('Skill', 'Looks only at this skill.', skills)}
 
-          {#if onChooseSkills}
-            <button
-              type="button"
-              class="btn preset-tonal mb-3 h-11 justify-self-start text-sm"
-              disabled={!total}
-              onclick={onChooseSkills}
-            >
-              <SlidersHorizontal class="size-4" />
-              Turn skills on or off for {total === 1
-                ? 'this word'
-                : `these ${total ?? ''} words`}
-            </button>
-          {/if}
-          {#if onLoadFile}
-            {#key filter}
-              <SaveFileButton
-                class="mb-3 justify-self-start"
-                label={`Export ${total === 1 ? 'this word' : `these ${total ?? ''} words`} for Anki`}
-                disabled={!total}
-                load={onLoadFile}
-              />
-            {/key}
-          {/if}
-        </div>
-        <footer class="flex gap-2 border-t border-surface-300-700 p-3">
+    {#snippet more()}
+      <FilterChip
+        isOn={filter.oftenForgotten ?? false}
+        label={`Often forgotten, at least ${OFTEN_FORGOTTEN} times`}
+        onclick={() => set({ oftenForgotten: !filter.oftenForgotten })}
+      >
+        Often forgotten
+      </FilterChip>
+      <FilterChip
+        isOn={filter.ai ?? false}
+        label="AI entries"
+        onclick={() => set({ ai: !filter.ai })}
+      >
+        AI entries
+      </FilterChip>
+      <FilterChip
+        isOn={filter.untagged ?? false}
+        onclick={() => onChange(toggleUntagged(filter))}
+      >
+        Untagged
+      </FilterChip>
+    {/snippet}
+    {@render section('Only', '', more)}
+
+    {#if sort}
+      {#snippet sorts()}
+        {#each SORTS as value (value)}
+          <FilterChip isOn={sort === value} onclick={() => onSort(value)}>
+            {SORT_LABELS[value]}
+          </FilterChip>
+        {/each}
+      {/snippet}
+      {@render section('Order', '', sorts)}
+    {/if}
+
+    {#if tags.length}
+      {#snippet tagChips()}
+        <TagChips {tags} {filter} {onChange} />
+      {/snippet}
+      {@render section('Tags', '', tagChips)}
+    {/if}
+
+    {#if onChooseSkills && onLoadFile}
+      <section class="mt-2 border-t border-surface-500/20 pt-3 pb-1">
+        <h3 class="pb-2 text-sm font-medium">
+          With {total === 1 ? 'this word' : `these ${total ?? ''} words`}
+        </h3>
+        <div class="flex flex-wrap gap-2">
           <button
             type="button"
-            class="btn preset-tonal h-11"
-            disabled={!isFiltered(filter)}
-            onclick={() => onChange({})}
+            class="btn preset-tonal h-11 text-sm"
+            disabled={!total}
+            onclick={onChooseSkills}
           >
-            Clear filters
+            <SlidersHorizontal class="size-4" />
+            Choose skills
           </button>
-          <Dialog.CloseTrigger
-            class="btn preset-filled-primary-500 h-11 min-w-0 flex-1"
-          >
-            {#if total === null}
-              Show words
-            {:else}
-              Show {total} {total === 1 ? 'word' : 'words'}
-            {/if}
-          </Dialog.CloseTrigger>
-        </footer>
-      </Dialog.Content>
-    </Dialog.Positioner>
-  </Portal>
-</Dialog>
+          {#key filter}
+            <SaveFileButton
+              label="Export for Anki"
+              disabled={!total}
+              load={onLoadFile}
+            />
+          {/key}
+        </div>
+      </section>
+    {/if}
+  </div>
+  {#snippet footer()}
+    <button
+      type="button"
+      class="btn preset-tonal h-11"
+      disabled={!isFiltered(filter)}
+      onclick={() => onChange({})}
+    >
+      Clear filters
+    </button>
+    <Dialog.CloseTrigger
+      class="btn preset-filled-primary-500 h-11 min-w-0 flex-1"
+    >
+      {#if total === null}
+        Show words
+      {:else}
+        Show {total} {total === 1 ? 'word' : 'words'}
+      {/if}
+    </Dialog.CloseTrigger>
+  {/snippet}
+</BottomSheet>

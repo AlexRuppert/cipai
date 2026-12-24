@@ -40,7 +40,6 @@ test('a limited session tells the chosen words from all', () => {
   expect(end({ isLimited: true, dueOverall: 9 })).toEqual([
     'Nothing is due now in these words. Due in all words: 9',
     '*all',
-    'ahead',
     'library',
   ])
   expect(end({ isLimited: true, waiting: 3, dueOverall: 3 })).toEqual([
@@ -51,8 +50,23 @@ test('a limited session tells the chosen words from all', () => {
   expect(end({ isLimited: true })[0]).toBe('Nothing is due now in these words.')
 })
 
+test('an empty library leads to the search', () => {
+  expect(end({ hasNoWords: true })).toEqual([
+    'Your library is empty.',
+    '*search',
+  ])
+  expect(end({ hasNoWords: true, hasFailed: true })).toContain('*retry')
+})
+
 test('practice is offered only if there are words for it', () => {
-  expect(end({ toPractice: 2 })).toContain('practice')
+  expect(end({ toPractice: 2 })).toEqual([
+    'Nothing is due now.',
+    'ahead',
+    'practice',
+    '*library',
+  ])
+  // what is due comes first
+  expect(end({ toPractice: 2, waiting: 4 })).not.toContain('practice')
   expect(end({ isPractice: true, toPractice: 2 })).toEqual([
     'Left to practice: 2 words',
     '*practice',

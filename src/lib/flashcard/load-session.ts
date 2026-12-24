@@ -17,6 +17,8 @@ export interface LoadedSession {
   toPractice: number
   /** All cards with something due, if they were loaded. */
   dueCards?: FlashcardDto.Output.Get[]
+  /** The user has no words at all. */
+  hasNoWords?: boolean
   /** The user has not learned for a while. */
   isBack?: boolean
 }
@@ -50,6 +52,8 @@ export async function loadDue(
     session: createSession(items),
     waiting,
     ...others,
+    // a word that was never answered is due at once
+    hasNoWords: !only && !due.items.length && !due.lastAnswer,
     isBack: isBackAfterPause(due.lastAnswer, due.now),
     ...(!only && days === 0 && { dueCards: due.items }),
   }

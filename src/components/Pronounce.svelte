@@ -104,6 +104,7 @@
     isRecognizing && '  text-orange-400',
     className,
   ]}
+  aria-label="Check my pronunciation"
   {...rest}
   onclick={toggleRecognition}
   onanimationend={() => {

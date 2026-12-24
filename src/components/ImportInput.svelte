@@ -1,5 +1,6 @@
 <!-- Where a list of words is pasted or opened. -->
 <script lang="ts">
+  import { readClipboard } from '@/lib/clipboard'
   import { decodeText, MAX_LIST_LENGTH } from '@/lib/transfer/word-list'
   import { ClipboardPaste, FolderOpen } from '@lucide/svelte'
 
@@ -43,15 +44,9 @@
     picker.value = ''
   }
 
-  /** The browser may refuse, or ask first. The keyboard can always paste. */
   async function paste() {
-    try {
-      const pasted = await navigator.clipboard.readText()
-      if (pasted.trim()) open(pasted)
-      else field?.focus()
-    } catch {
-      field?.focus()
-    }
+    const pasted = await readClipboard(field)
+    if (pasted) open(pasted)
   }
 </script>
 
@@ -96,7 +91,7 @@
         class="btn preset-tonal h-11 px-3"
         onclick={onCancel}
       >
-        Back
+        Cancel
       </button>
     {/if}
     <button

@@ -68,7 +68,7 @@
         onclick={() => onKnown(word, !word.isKnown)}
       >
         <Check class="size-4" />
-        I know this
+        I know it
       </FilterChip>
     {/if}
     <button

@@ -83,7 +83,7 @@ test('names words that reached a higher level, the best known first', () => {
       { id: 2, charText: '狗', level: 3 },
       { id: 1, charText: '猫', level: 2 },
     ],
-    notes: [],
+    note: null,
   })
   expect(firstSavedAt(session)).toEqual(NOW)
 })
@@ -110,17 +110,16 @@ test('names the skill if another one holds the word back', () => {
 test('looks back at a word that was hard and is known now', () => {
   const before = card(1, '学习', { lapses: 3 })
   const saved = card(1, '学习', { ...after, stability: 6 })
-  expect(findHighlights(play([before, 'good', saved])).notes).toEqual([
+  expect(findHighlights(play([before, 'good', saved])).note).toBe(
     'You forgot 学习 3 times before. This time you knew it.',
-  ])
+  )
   // forgotten first, then right: not yet a success
   expect(
-    findHighlights(play([before, 'again', saved], [saved, 'good', saved]))
-      .notes,
-  ).toEqual([])
+    findHighlights(play([before, 'again', saved], [saved, 'good', saved])).note,
+  ).toBeNull()
   // not due, so knowing it proves little
   const early = card(1, '学习', { lapses: 3, due: addDays(NOW, 1) })
-  expect(findHighlights(play([early, 'good', saved])).notes).toEqual([])
+  expect(findHighlights(play([early, 'good', saved])).note).toBeNull()
 })
 
 test('tells how long a word was kept', () => {
@@ -130,12 +129,17 @@ test('tells how long a word was kept', () => {
     card(id, text, { ...after, stability: 70 })
   const cat = [long(1, '猫', 47), 'good', saved(1, '猫')] as const
   const dog = [long(2, '狗', 31), 'good', saved(2, '狗')] as const
-  expect(findHighlights(play([...cat])).notes).toEqual([
+  expect(findHighlights(play([...cat])).note).toBe(
     'You still knew 猫 after 47 days.',
-  ])
-  expect(findHighlights(play([...dog], [...cat])).notes).toEqual([
+  )
+  expect(findHighlights(play([...dog], [...cat])).note).toBe(
     'You still knew 2 words after a month or longer, 猫 even after 47 days.',
-  ])
+  )
+  // a hard word is worth more, and one sentence is enough
+  const hard = card(3, '学习', { lapses: 3 })
+  expect(
+    findHighlights(play([...cat], [hard, 'good', saved(3, '学习')])).note,
+  ).toStartWith('You forgot 学习 3 times')
 })
 
 test('says nothing about answers that are not saved', () => {
@@ -143,7 +147,7 @@ test('says nothing about answers that are not saved', () => {
     { flashcard: card(1, '猫'), directions: [] } as unknown as ReviewItem,
   ])
   const session = afterRating(start, { hanzi_to_meaning: 'good' })
-  expect(findHighlights(session)).toEqual({ moved: [], notes: [] })
+  expect(findHighlights(session)).toEqual({ moved: [], note: null })
   expect(firstSavedAt(session)).toBeNull()
 })
 

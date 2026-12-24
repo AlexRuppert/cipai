@@ -33,19 +33,25 @@
 
   type ViewMode = keyof typeof routes
   /** Reached through the More tab. */
-  const MORE_ROUTES = [
-    { route: '/reader', label: 'Read a text', icon: BookOpenText },
-    { route: '/tones', label: 'Train tones', icon: Ear },
-    { route: '/statistics', label: 'Statistics', icon: ChartColumn },
-    { route: '/tags', label: 'Tags', icon: Tags },
-    { route: '/settings', label: 'Settings', icon: Settings2 },
-    { route: '/login', label: 'Account', icon: UserRound },
+  const MORE_GROUPS = [
+    [
+      { route: '/reader', label: 'Read a text', icon: BookOpenText },
+      { route: '/tones', label: 'Train tones', icon: Ear },
+    ],
+    [
+      { route: '/statistics', label: 'Statistics', icon: ChartColumn },
+      { route: '/tags', label: 'Tags', icon: Tags },
+    ],
+    [
+      { route: '/settings', label: 'Settings', icon: Settings2 },
+      { route: '/login', label: 'Account', icon: UserRound },
+    ],
   ] as const
 
   let activeView = $state<ViewMode>('/search')
   let isMoreOpen = $state<boolean>(false)
   const isMoreActive = $derived(
-    MORE_ROUTES.some(({ route }) => route === activeView),
+    MORE_GROUPS.flat().some(({ route }) => route === activeView),
   )
   /** Changing it reloads the current view. */
   let viewVersion = $state<number>(0)
@@ -109,21 +115,24 @@
           class="animate-rise-in z-50 flex max-h-[70svh] w-72 flex-col gap-1 overflow-auto rounded-xl border border-surface-300-700 bg-surface-50-950 p-2 shadow-lg"
         >
           <nav class="flex flex-col gap-1">
-            {#each MORE_ROUTES as { route, label, icon: Icon } (route)}
-              <button
-                type="button"
-                class={[
-                  'btn h-11 justify-start gap-3',
-                  activeView === route
-                    ? 'preset-tonal-primary'
-                    : 'hover:preset-tonal',
-                ]}
-                aria-current={activeView === route ? 'page' : undefined}
-                onclick={() => openFromMore(route)}
-              >
-                <Icon class="size-5" />
-                {label}
-              </button>
+            {#each MORE_GROUPS as group, index}
+              {#if index > 0}<hr class="hr opacity-60" />{/if}
+              {#each group as { route, label, icon: Icon } (route)}
+                <button
+                  type="button"
+                  class={[
+                    'btn h-11 justify-start gap-3',
+                    activeView === route
+                      ? 'preset-tonal-primary'
+                      : 'hover:preset-tonal',
+                  ]}
+                  aria-current={activeView === route ? 'page' : undefined}
+                  onclick={() => openFromMore(route)}
+                >
+                  <Icon class="size-5" />
+                  {label}
+                </button>
+              {/each}
             {/each}
           </nav>
           <!-- signing in or out can change whether it is available -->

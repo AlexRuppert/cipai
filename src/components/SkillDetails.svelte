@@ -40,7 +40,7 @@
       <input
         class="checkbox"
         type="checkbox"
-        aria-label={`Practice ${skill.name}`}
+        aria-label={`Ask ${skill.name}`}
         checked={isOn}
         disabled={isLastOn(skillsOn, skill.name)}
         onchange={() => onToggle(skill.name)}

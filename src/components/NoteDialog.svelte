@@ -74,7 +74,7 @@
     {/if}
   </div>
   <label class="grid gap-1 text-sm">
-    <span class="opacity-70">Your note or memory aid</span>
+    <span class="opacity-70">Your note, for example how you remember it</span>
     <textarea
       bind:this={field}
       bind:value={text}

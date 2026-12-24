@@ -4,27 +4,35 @@
   import { ReaderApi } from '@/lib/api/reader'
   import { SuggestionsApi } from '@/lib/api/suggestions'
   import { createDoubleTapGuard } from '@/lib/double-tap'
+  import { goRoute } from '@/routes'
   import type { SuggestionsDto } from '@/server/api/suggestions/suggestions.schema'
   import { closeSuggestions, isSuggestionsClosed } from '@/stores/suggestions'
-  import { ChevronDown } from '@lucide/svelte'
+  import { describeReason } from '@/lib/suggestions/suggest'
+  import { Check, ChevronDown, Clock, EllipsisVertical } from '@lucide/svelte'
+  import { Menu } from '@skeletonlabs/skeleton-svelte'
+  import AddableWord from './AddableWord.svelte'
   import FilterChip from './FilterChip.svelte'
+  import LazyPopup from './LazyPopup.svelte'
   import NewWordsPicker from './NewWordsPicker.svelte'
-  import SuggestionRow from './SuggestionRow.svelte'
+  import Notice from './Notice.svelte'
 
   type Word = SuggestionsDto.Word
 
   interface Props {
     /** Offered after adding a word, where that leads on. */
     onLearn?: () => void
+    /** How many words are shown at first. */
+    count?: number
   }
-  let { onLearn }: Props = $props()
+  let { onLearn, count = 3 }: Props = $props()
 
-  const SHOWN = 3
   const MORE = 5
 
   let words = $state.raw<Word[]>([])
   let isStart = $state<boolean>(false)
-  let shownCount = $state<number>(SHOWN)
+  let more = $state<number>(0)
+  /** Some of the words to start with are in the library now. */
+  let hasAddedChosen = $state<boolean>(false)
   let isSaving = false
   let last = $state.raw<{
     text: string
@@ -35,7 +43,7 @@
   /** Another word moves under the finger. */
   const isSecondTap = createDoubleTapGuard()
 
-  const shown = $derived(words.slice(0, shownCount))
+  const shown = $derived(words.slice(0, count + more))
 
   async function load() {
     const list = await SuggestionsApi.list()
@@ -52,7 +60,7 @@
   async function drop(done: Word[]) {
     const ids = new Set(done.map(({ id }) => id))
     words = words.filter(({ id }) => !ids.has(id))
-    if (words.length < SHOWN && !isStart) await load()
+    if (words.length < count && !isStart) await load()
   }
 
   async function act(
@@ -110,10 +118,22 @@
     return true
   }
 
+  async function addChosen(chosen: Word[], tagNames: string[]) {
+    const isAdded = await saveChosen(chosen, () => addAll(chosen, tagNames))
+    if (isAdded) hasAddedChosen = true
+    return isAdded
+  }
+
   if (!isSuggestionsClosed.value) load()
 </script>
 
-{#if words.length || last || isSuggestionsClosed.value}
+{#if hasAddedChosen && !words.length}
+  <Notice
+    text="Your first words are in the library."
+    action="Start learning"
+    onAction={() => goRoute('/review')}
+  />
+{:else if words.length || last || isSuggestionsClosed.value}
   <section
     class="animate-rise-in mx-auto w-full max-w-2xl"
     aria-label="New words"
@@ -136,8 +156,7 @@
       {#if isStart}
         <NewWordsPicker
           newWords={words.map((word) => ({ word, count: 1 }))}
-          onAdd={(chosen, tagNames) =>
-            saveChosen(chosen, () => addAll(chosen, tagNames))}
+          onAdd={addChosen}
           onKnown={(chosen) =>
             saveChosen(chosen, () =>
               ReaderApi.setKnown(
@@ -147,18 +166,43 @@
             )}
         />
       {:else}
-        <ul>
+        <ul class="divide-y divide-surface-500/20 pl-3">
           {#each shown as word (word.id)}
-            <SuggestionRow
+            <AddableWord
               {word}
+              reason={describeReason(word)}
               onAdd={() => add(word)}
               onAdded={() => {
                 last = { word, text: 'added to your library' }
                 drop([word])
               }}
-              onKnown={() => know(word)}
-              onSkip={() => skip(word)}
-            />
+            >
+              {#snippet menu()}
+                <LazyPopup
+                  kind="menu"
+                  placement="top-end"
+                  onSelect={(value) =>
+                    value === 'know' ? know(word) : skip(word)}
+                  class="btn-icon size-11 shrink-0 opacity-60"
+                  aria-label={`More actions for ${word.charText}`}
+                  title="More actions"
+                >
+                  {#snippet trigger()}<EllipsisVertical
+                      class="size-4"
+                    />{/snippet}
+                  <Menu.Content class="animate-rise-in">
+                    <Menu.Item value="know" class="h-11">
+                      <Check class="size-4" />
+                      <Menu.ItemText>I know it</Menu.ItemText>
+                    </Menu.Item>
+                    <Menu.Item value="skip" class="h-11">
+                      <Clock class="size-4" />
+                      <Menu.ItemText>Not now</Menu.ItemText>
+                    </Menu.Item>
+                  </Menu.Content>
+                </LazyPopup>
+              {/snippet}
+            </AddableWord>
           {/each}
         </ul>
         <div class="flex min-h-11 items-center justify-between gap-2 px-3">
@@ -170,10 +214,8 @@
           {:else if last && onLearn}
             <FilterChip onclick={onLearn}>Learn it now</FilterChip>
           {/if}
-          {#if words.length > shownCount}
-            <FilterChip onclick={() => (shownCount += MORE)}>
-              Show more
-            </FilterChip>
+          {#if words.length > shown.length}
+            <FilterChip onclick={() => (more += MORE)}>Show more</FilterChip>
           {/if}
         </div>
       {/if}

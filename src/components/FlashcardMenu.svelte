@@ -1,8 +1,13 @@
 <script lang="ts">
   import { FlashcardsApi } from '@/lib/api/flashcards'
   import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
-  import { noteOf } from '@/stores/notes'
-  import { EllipsisVertical, RotateCcw, Trash2 } from '@lucide/svelte'
+  import { editNote, noteOf } from '@/stores/notes'
+  import {
+    EllipsisVertical,
+    Lightbulb,
+    RotateCcw,
+    Trash2,
+  } from '@lucide/svelte'
   import { Menu } from '@skeletonlabs/skeleton-svelte'
   import ConfirmDialog, { type Confirmation } from './ConfirmDialog.svelte'
   import LazyPopup from './LazyPopup.svelte'
@@ -15,6 +20,7 @@
   }
   let { flashcard, onReset, onRemoved, class: className }: Props = $props()
 
+  const note = $derived(noteOf(flashcard))
   /** A new word has nothing to reset. */
   const canReset = $derived(flashcard.directions.some((d) => d.reps > 0))
 
@@ -38,25 +44,35 @@
   function confirmRemove() {
     confirmation = {
       title: `Remove ${flashcard.phrase.charText}?`,
-      description: `This word leaves your library. Its review history ${noteOf(flashcard) ? 'and your note are' : 'is'} deleted, and this cannot be undone. It stays in the dictionary.`,
+      description: `This word leaves your library. Its review history ${note ? 'and your note are' : 'is'} deleted, and this cannot be undone. It stays in the dictionary.`,
       confirmLabel: 'Remove word',
       onConfirm: () => FlashcardsApi.remove(flashcard.id),
       onDone: onRemoved,
     }
+  }
+
+  const ACTIONS: Record<string, () => void> = {
+    note: () => editNote(flashcard),
+    reset: confirmReset,
+    remove: confirmRemove,
   }
 </script>
 
 <LazyPopup
   kind="menu"
   placement="top-end"
-  onSelect={(value) => (value === 'reset' ? confirmReset() : confirmRemove())}
-  class={['btn-icon size-10 shrink-0 opacity-60', className]}
+  onSelect={(value) => ACTIONS[value]?.()}
+  class={['btn-icon size-11 shrink-0 opacity-60', className]}
   aria-label="More actions"
   title="More actions"
 >
   {#snippet trigger()}<EllipsisVertical class="size-4" />{/snippet}
 
   <Menu.Content class="animate-rise-in">
+    <Menu.Item value="note" class="h-11">
+      <Lightbulb class="size-4" />
+      <Menu.ItemText>{note ? 'Change note…' : 'Add a note…'}</Menu.ItemText>
+    </Menu.Item>
     <Menu.Item value="reset" class="h-11" disabled={!canReset}>
       <RotateCcw class="size-4" />
       <Menu.ItemText>Reset…</Menu.ItemText>

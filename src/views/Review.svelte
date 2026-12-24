@@ -116,6 +116,7 @@
     !isLoading &&
       !retry &&
       !plan.isPractice &&
+      !left.hasNoWords &&
       left.waiting === 0 &&
       left.dueOverall === 0,
   )
@@ -234,6 +235,7 @@
     practice: () =>
       plan.isPractice ? startSession() : changePlan({ isPractice: true }),
     library: () => goRoute('/library'),
+    search: () => goRoute('/search'),
   }
 
   startSession()
@@ -356,7 +358,8 @@
       <p class="text-sm opacity-70 whitespace-nowrap tabular-nums">
         {doneCount}/{total}
       </p>
-      {#if !plan.isPractice && !plan.only && dueCards.some(({ tags }) => tags.length)}
+      <!-- a choice for the start; later it would only be in the way -->
+      {#if doneCount === 0 && !plan.isPractice && !plan.only && dueCards.some(({ tags }) => tags.length)}
         <button
           type="button"
           class="btn-icon size-11 shrink-0 hover:preset-tonal rounded-full"
@@ -480,7 +483,7 @@
         </div>
         {#if isAllDone}
           <div class="pt-6">
-            <Suggestions onLearn={() => startSession()} />
+            <Suggestions count={1} onLearn={() => startSession()} />
           </div>
         {/if}
       </div>

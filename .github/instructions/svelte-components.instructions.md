@@ -75,6 +75,17 @@ with an `{#each}`. Test it also with one or two cards that fit the screen and th
 grow. The list destroys rows that are scrolled away, so keep changes in the parent's
 data, not only in the row's state.
 
+Shared parts, so that the same thing looks the same on every screen:
+
+| Component | Use |
+| --- | --- |
+| [Notice](../../src/components/Notice.svelte) | Nothing to show, or loading failed, with one way on |
+| [WordLines](../../src/components/WordLines.svelte) | A word in a list |
+| [AddableWord](../../src/components/AddableWord.svelte) | A word in a list that can be added |
+| [FilterChip](../../src/components/FilterChip.svelte) | A choice that is on or off |
+| [BottomSheet](../../src/components/BottomSheet.svelte) | A dialog with choices |
+| [FormDialog](../../src/components/FormDialog.svelte) | A dialog to type in; the only one that a menu may open besides ConfirmDialog, because a menu closes other dialogs that it opens |
+
 ## Size
 
 Keep one responsibility per component. Above roughly 150 lines, move logic that

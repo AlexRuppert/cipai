@@ -2,7 +2,8 @@
 
 What was built and fixed without supervision, so that each part can be kept or removed.
 Every section is one commit; `git revert <commit>` removes it. Later features may build on
-earlier ones, so revert the newest first. The [concepts](concepts.md) do not list these
+earlier ones, so revert the newest first. "One calm app" at the end of the features touches most
+screens, so it conflicts with reverting an earlier one: keep its shared parts, or revert it first. The [concepts](concepts.md) do not list these
 decisions yet: add those worth keeping.
 
 ## Features
@@ -17,7 +18,7 @@ only the text search.
 
 **Where.** Library, the row below the search. One tap on a tag filters. "Filter" opens a
 panel with everything else. The number of words follows the filter, and "Clear filters" is
-next to it.
+next to it. At the end of the panel, "With these words" chooses skills for all of them or exports them.
 
 **Main files.** Rules: `src/lib/flashcard/filter.ts`. Server: `find` in
 `flashcards.service.ts`. Screen: `Library.svelte`, `LibraryFilterBar.svelte`,
@@ -50,7 +51,7 @@ words use `find` too, so remove those first.
 for example the words for the next trip. Reviewing everything stays the default and takes no extra
 tap.
 
-**Where.** The tag icon at the top of a review, if a due word has a tag. Or filter or search the
+**Where.** The tag icon at the top of a review before the first answer, if a due word has a tag. Or filter or search the
 library and tap "Review these". The top of the review shows what it is limited to;
 "All words" next to it goes back.
 
@@ -77,7 +78,7 @@ their level changes. Choosing tags starts a new session; answers already given s
 each until it was right twice. It also shows words from your library that are easy to mix up
 with them, such as 买 and 卖.
 
-**Where.** At the end of a review, or when nothing is due: "Practice words you often forget".
+**Where.** At the end of a review, once nothing is due: "Practice words you often forget".
 Or in the library with the filter "Often forgotten": "Practice". Both appear only if there are
 such words.
 
@@ -113,7 +114,7 @@ Each skill can be turned off for one word, for many at once, or for all words ad
 - One word: tap the bars on its library card and use the checkboxes. A skill that is off is crossed out
   on the card.
 - New words: Settings, "Skills for new words".
-- Many words: Library, "Filter", then "Turn skills on or off for these words" at the bottom. It changes
+- Many words: Library, "Filter", then "Choose skills" at the bottom. It changes
   the words that fit the filter and text search, or the whole library without them.
 
 **Main files.** Rules: `src/lib/flashcard/skills.ts`. Server: `setSkills` in
@@ -188,10 +189,11 @@ intervals and may be too low. With 100,000 answers the server took about 0.3 sec
 
 **What and why.** Shows what truly got better, and leaves you alone otherwise.
 
-- **End of a session:** words that moved up ("学习 is now Solid"), a hard word you finally knew ("You
-  forgot 学习 3 times before. This time you knew it."), and words you kept for a month or longer.
+- **End of a session:** up to three words that moved up ("学习 is now Solid"), and one sentence more: a
+  hard word you finally knew ("You forgot 学习 3 times before. This time you knew it."), or else words you
+  kept for a month or longer.
 - **Milestones** say what you can do: words you know, different characters in them, words at Strong. A new one
-  appears at the end of the session that reached it.
+  appears at the end of the session that reached it; of several, only the most important.
 - **Weekly rhythm:** choose how many days a week suit you. Dots show the days of this week. Every Monday
   starts fresh, and nothing says that you missed something.
 - **Bamboo** in the statistics grows a segment with every five words you know.
@@ -490,14 +492,14 @@ on an iPhone.
 eye" or where you met the word. A memory aid you made up yourself helps most with a word that
 does not stick.
 
-**Where.** The light bulb at the bottom of a library card, or at the top of the card in a review once
-the answer is shown. If there is a note, it is shown instead, and a tap on it changes it. If a word
-was forgotten twice or more, the answer says "Add a memory aid" in place of the light bulb.
+**Where.** The "More actions" menu of a library card, "Add a note". A note is shown on the card and with the
+answer in a review, and a tap on it changes it. If a word without a note was forgotten twice or more, the
+answer in a review offers one.
 The text search of the library also looks in your notes.
 
 **Main files.** Rules: `src/lib/flashcard/notes.ts`. Server: `saveNote` and `searchNotes` in
 `flashcards.service.ts` (`PUT /api/flashcards/:id/note`). Screen: `NoteDialog.svelte`,
-`CardNote.svelte`, `AddNoteButton.svelte` and `src/stores/notes.ts`. The form shares its frame,
+`CardNote.svelte`, `FlashcardMenu.svelte` and `src/stores/notes.ts`. The form shares its frame,
 `FormDialog.svelte`, with the correction of AI entries.
 
 **Dependencies, migrations.** No dependency. One migration (`mushy_frightful_four`) adds the column
@@ -527,10 +529,10 @@ Edge.
 **What and why.** Characters return in many words. Whoever knows 电脑 and 说话 nearly knows 电话.
 Cipai now shows these connections and uses them to suggest what to learn next.
 
-- **Character card.** Tap a character, for example 学: "You know 学 from 学生, 学校, 同学", and below it a few
+- **Character card.** Tap a character, for example 学: "Your words with 学: 学生, 学校, 同学", and below it a few
   frequent other words, each with a button that adds it. A tap on a word opens its entry on top.
-- **New words for you.** Three suggestions, each with its reason: "You know 电 from 电脑 and 话 from 说话". One
-  tap adds the word, one says "I know it", one says "Not now".
+- **New words for you.** Three suggestions, each with its reason: "You know 电 from 电脑 and 话 from 说话". The
+  plus adds the word with one tap; the menu next to it has "I know it" and "Not now".
 - **Empty library.** A list of the 40 most common words. Choose several, then add them or mark them as known.
 
 **Where.** Any character, also in the answer of a review. The suggestions are on the search screen while nothing is
@@ -539,7 +541,7 @@ the word just added. A tap on the heading folds them away until you open them ag
 
 **Main files.** Rules: `src/lib/suggestions`. Server: `src/server/api/suggestions` (`GET /api/suggestions`,
 `GET /api/suggestions/character`, `PUT /api/suggestions/skipped`). Screen: `Suggestions.svelte`,
-`SuggestionRow.svelte`, `CharacterWords.svelte`, `WordPopup.svelte`. The list to choose from is that of the reader,
+`AddableWord.svelte`, `CharacterWords.svelte`, `WordPopup.svelte`. The list to choose from is that of the reader,
 now called `NewWordsPicker.svelte`.
 
 **Dependencies, migrations.** No dependency. One migration (`pretty_vance_astro`) adds the table
@@ -659,6 +661,45 @@ download). Server: `export.service.ts` (`GET /api/flashcards/export` and `/backu
   [documentation of Anki](https://docs.ankiweb.net/importing/text-files.html).
 
 **Remove.** Revert the commit. Nothing stays on the server.
+
+### One calm app
+
+**What and why.** The features above were built one by one. This goes over all screens together, so that
+each has one obvious next step and the same thing looks and is called the same everywhere. Nothing was
+removed, but some things are quieter.
+
+- **End of a session.** One result, up to three words that moved up, one more good thing, and the first three
+  forgotten words ("Show all" has the rest). While something is due, only the next session is offered. "Next 2
+  days", practice and one suggested word appear once nothing is due.
+- **Library card.** The light bulb is gone; "Add a note" is in the "More actions" menu.
+- **Review.** No light bulb with the answer. The tag icon goes away after the first answer.
+- **Suggested words** take half the height: a plus, and a menu for "I know it" and "Not now".
+- **More menu.** Three groups: learn, look back and organize, settings.
+- **Settings.** Reviews and motivation first, shorter explanations, no introduction.
+- **Statistics.** Words first (levels, often forgotten), then the charts. Without a weekly plan, it no longer
+  counts the days of this week.
+- **Empty library.** The review says so and leads to the search, instead of "Nothing is due" and two buttons that lead nowhere.
+  After adding all everyday words, "Start learning" replaces an empty screen.
+- **Tags.** "Delete filtered" was always visible and deleted every tag if nothing was searched. Now "Delete
+  these 3" appears only after a search. The question before deleting looks like the others in the app.
+- **Same words everywhere.** A note is always a "note", "I know it" marks a word as known, and "practice" means only
+  the extra practice that leaves the schedule alone. "Your words with 学" replaces "You know 学 from", because the list
+  also has words you never reviewed.
+
+**Taps.** Adding a word from the search, doing a review and looking up a character take as many taps as before the
+night. Adding a note takes one more than it did in the first version of that feature.
+
+**Main files.** `next-steps.ts`, `highlights.ts` and `SessionSummary.svelte`; `App.svelte`, `Settings.svelte`,
+`Statistics.svelte`, `Tags.svelte`. Shared parts that replace copies in several features: `Notice.svelte`,
+`WordLines.svelte`, `AddableWord.svelte`, `BottomSheet.svelte`, `TagChips.svelte`, `NewWordTags.svelte`,
+`src/lib/clipboard.ts`. For later checks, `bun run ui` has `text`, which prints a screen as text, and `--empty`.
+
+**Dependencies, migrations.** None.
+
+**Limits.** Judged by text, sizes and HTML in Edge, not by sight or on an iPhone. "Edit tags" on a card is still small (28 px),
+as before the night.
+
+**Remove.** Revert the commit before those of the features above.
 
 ## Fixes
 

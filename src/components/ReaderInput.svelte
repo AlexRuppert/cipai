@@ -1,5 +1,6 @@
 <!-- Where a text is pasted or changed. -->
 <script lang="ts">
+  import { readClipboard } from '@/lib/clipboard'
   import { MAX_TEXT_LENGTH } from '@/lib/reader/reading'
   import { ClipboardPaste } from '@lucide/svelte'
 
@@ -19,15 +20,9 @@
   const length = $derived(text.trim().length)
   const format = (count: number) => count.toLocaleString('en')
 
-  /** The browser may refuse, or ask first. The keyboard can always paste. */
   async function paste() {
-    try {
-      const pasted = await navigator.clipboard.readText()
-      if (pasted.trim()) onRead(pasted)
-      else field?.focus()
-    } catch {
-      field?.focus()
-    }
+    const pasted = await readClipboard(field)
+    if (pasted) onRead(pasted)
   }
 </script>
 
@@ -66,7 +61,7 @@
         Cancel
       </button>
     {/if}
-    {#if text}
+    {#if text.trim()}
       <button
         type="button"
         class="btn preset-tonal h-11"
@@ -77,18 +72,18 @@
       >
         Clear
       </button>
+      <button type="submit" class="btn preset-filled-primary-500 h-11 flex-1">
+        Read
+      </button>
     {:else}
-      <button type="button" class="btn preset-tonal h-11" onclick={paste}>
+      <button
+        type="button"
+        class="btn preset-filled-primary-500 h-11 flex-1"
+        onclick={paste}
+      >
         <ClipboardPaste class="size-4" />
         Paste
       </button>
     {/if}
-    <button
-      type="submit"
-      class="btn preset-filled-primary-500 h-11 flex-1"
-      disabled={!length}
-    >
-      Read
-    </button>
   </div>
 </form>

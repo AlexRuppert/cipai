@@ -1,11 +1,12 @@
 <script lang="ts">
   import LoadingBar from '@/components/LoadingBar.svelte'
+  import Notice from '@/components/Notice.svelte'
   import ReadButton from '@/components/ReadButton.svelte'
   import ToneOverview from '@/components/ToneOverview.svelte'
   import ToneQuestion from '@/components/ToneQuestion.svelte'
   import VoiceHelp from '@/components/VoiceHelp.svelte'
+  import WordLines from '@/components/WordLines.svelte'
   import { TonesApi } from '@/lib/api/tones'
-  import { convertPinyinToToneMarks } from '@/lib/dictionary/pinyin'
   import { hasChineseVoice, readAloud, stopReading } from '@/lib/speech/tts'
   import { chooseRound, soundOf } from '@/lib/tones/training'
   import type { TonesDto } from '@/server/api/tones/tones.schema'
@@ -67,17 +68,6 @@
   </button>
 {/snippet}
 
-{#snippet notice(text: string)}
-  <p class="text-center opacity-70">{text}</p>
-  <button
-    type="button"
-    class="btn preset-tonal h-11 justify-self-center rounded-full px-6"
-    onclick={load}
-  >
-    Try again
-  </button>
-{/snippet}
-
 <div class="relative mx-auto min-h-full w-full max-w-md p-4">
   {#if isLoading}
     <LoadingBar />
@@ -131,15 +121,7 @@
             >
               {#each missed as word (word.id)}
                 <li class="flex items-center gap-3 py-1 pl-3 pr-1">
-                  <div class="min-w-0 grow">
-                    <span class="text-lg">{word.charText}</span>
-                    <span class="ml-1 opacity-70">
-                      {convertPinyinToToneMarks(word.pinyinText)}
-                    </span>
-                    <span class="block truncate text-sm opacity-60">
-                      {word.definitions.join(' / ')}
-                    </span>
-                  </div>
+                  <WordLines {word} />
                   <ReadButton
                     class="size-11 shrink-0"
                     charText={word.charText}
@@ -160,10 +142,14 @@
       <ToneOverview answers={toneTraining.value.answers} />
     </div>
   {:else if words}
-    <p class="text-center opacity-70">
-      There are no words to train with, because the dictionary is empty.
-    </p>
+    <Notice
+      text="There are no words to train with, because the dictionary is empty."
+    />
   {:else if !isLoading}
-    {@render notice('The words could not be loaded.')}
+    <Notice
+      text="The words could not be loaded."
+      action="Try again"
+      onAction={load}
+    />
   {/if}
 </div>

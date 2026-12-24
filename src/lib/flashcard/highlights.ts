@@ -12,8 +12,8 @@ export interface Highlights {
    * one skill moved, because another one holds the word back.
    */
   moved: { id: number; charText: string; skill?: Skill; level: number }[]
-  /** Something else that went well, at most one of each kind. */
-  notes: string[]
+  /** One more thing that went well: a hard word, or else one that was kept for long. */
+  note: string | null
 }
 
 /** From this gap on it is worth telling that a word was still known. */
@@ -99,16 +99,14 @@ export function findHighlights(session: Session): Highlights {
       (a, b) => Number(!!a.skill) - Number(!!b.skill) || b.level - a.level,
     )
 
-  const notes: string[] = []
   const remembered = words.filter((w) => w.isRemembered && !w.isForgotten)
   const [comeback] = remembered
     .filter(({ timesForgotten }) => timesForgotten >= OFTEN_FORGOTTEN)
     .toSorted((a, b) => b.timesForgotten - a.timesForgotten)
   if (comeback) {
     const { after, timesForgotten } = comeback
-    notes.push(
-      `You forgot ${after.phrase.charText} ${timesForgotten} times before. This time you knew it.`,
-    )
+    const note = `You forgot ${after.phrase.charText} ${timesForgotten} times before. This time you knew it.`
+    return { moved, note }
   }
 
   const kept = remembered
@@ -119,13 +117,14 @@ export function findHighlights(session: Session): Highlights {
     .filter(({ days }) => days >= LONG_GAP_DAYS)
     .toSorted((a, b) => b.days - a.days)
   const [longest] = kept
-  if (longest)
-    notes.push(
+  if (!longest) return { moved, note: null }
+  return {
+    moved,
+    note:
       kept.length === 1
         ? `You still knew ${longest.charText} after ${longest.days} days.`
         : `You still knew ${kept.length} words after a month or longer, ${longest.charText} even after ${longest.days} days.`,
-    )
-  return { moved, notes }
+  }
 }
 
 /** When the first answer of the session was saved, by the clock of the server. */

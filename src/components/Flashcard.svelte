@@ -2,7 +2,6 @@
   import type { CustomElement } from '@/lib/svelte.svelte'
   import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
   import type { TagDto } from '@/server/api/tags/tags.schema'
-  import AddNoteButton from './AddNoteButton.svelte'
   import CardNote from './CardNote.svelte'
   import FlashcardMenu from './FlashcardMenu.svelte'
   import KnowledgeStrip from './KnowledgeStrip.svelte'
@@ -101,11 +100,11 @@
         onCreateTags={async (tagInputs) => handleCreateTags(tagInputs)}
       />
     </div>
-    <div class="ml-auto flex shrink-0 items-center">
-      {#if !note}
-        <AddNoteButton {flashcard} />
-      {/if}
-      <FlashcardMenu {flashcard} onReset={onChanged} onRemoved={fadeOut} />
-    </div>
+    <FlashcardMenu
+      {flashcard}
+      onReset={onChanged}
+      onRemoved={fadeOut}
+      class="ml-auto"
+    />
   </div>
 </div>

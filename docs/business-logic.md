@@ -78,7 +78,7 @@ once the user leaves the field or submits it. Below them are the suggested words
 ### Suggested words
 
 "New words for you" is on the empty search screen and at the end of a session when nothing is due. It
-shows three words, more on request, and can be folded away, which the device remembers.
+shows three words, one after a session, more on request, and can be folded away, which the device remembers.
 
 - **Choice.** Frequent words of the source dictionary, up to rank 30,000 and four Hanzi, that are not in the library
   and not marked as known. All characters, or all but one, are known in the same reading. The 1,500 most frequent words are
@@ -144,9 +144,9 @@ files are handed to the share sheet; elsewhere they are downloaded.
 
 Each card can have a note of the user's own, for example a memory aid: plain text with line breaks,
 up to 500 characters, visible to this user only. The library shows it on the card and a review
-shows it with the answer, never with the prompt. A tap on it opens the form to change it. A card
-without one has a button with a light bulb; in a review, a word forgotten at least twice has the text "Add a memory
-aid" instead. An empty text removes the note.
+shows it with the answer, never with the prompt. A tap on it opens the form to change it. For a card
+without one, the "More actions" menu in the library has "Add a note"; in a review, only a word forgotten at least twice
+offers it. An empty text removes the note.
 
 If saving fails, the form keeps the text. The server refuses to replace a note that was changed
 on another device since it was loaded; the form then shows that version and lets the user choose.
@@ -170,10 +170,10 @@ given before can still be undone, which leaves the skill off.
 - **Reset** and adding the word again keep the choice.
 
 "Skills for new words" in the settings decides what a word starts with when it is added; it
-does not change existing words. To change many at once, "Filter" in the library has a button that
+does not change existing words. To change many at once, "Filter" in the library has "Choose skills", which
 sets the same skills for all words shown there, not only those already loaded.
 
-The card's "More actions" menu has Reset, which is disabled for a word never reviewed, and Remove. After a confirmation, Reset makes all directions new
+The card's "More actions" menu also has Reset, which is disabled for a word never reviewed, and Remove. After a confirmation, Reset makes all directions new
 and due now and deletes the review history; tags and the note stay. Remove, also
 after a confirmation, deletes the card with its schedules, history, note and tag
 assignments. The phrase stays in the dictionary, unless it was retired and nothing
@@ -279,7 +279,7 @@ rating button shows its interval, calculated by the server when the card was loa
 
 A session covers all words unless the user limits it. The tag icon at the top of a review
 lists the tags that have due words, with their number, and starts a session with words that
-have any of the chosen ones. It is only there if a due word has a tag. In the library, "Review
+have any of the chosen ones. It is only there before the first answer and if a due word has a tag. In the library, "Review
 these" starts a session with the words that fit the filter and text search, if one of them is due; with the
 filter "Skill", only that skill is asked.
 
@@ -288,10 +288,16 @@ normal session with one tap. Its end screen counts what is still due in the chos
 and in all words. The limit is part of the address and ends when the session is left: the Review
 tab always starts with all words.
 
+### End of a session
+
+The end screen names the forgotten words, three at first, and offers one next step: another session while
+something is due, or all words after a limited session. Only when nothing is due does it also offer the
+next two days, practice and a suggested word. Without any words in the library, the review leads to the search.
+
 ### Practice
 
 Words that are often forgotten and still Shaky or Familiar can be practiced on their own. The end
-of a session and the screen shown when nothing is due offer this only if there are such words. In the library, the filter
+of a session and the screen shown when nothing is due offer this only if there are such words and nothing is due. In the library, the filter
 "Often forgotten" has a "Practice" button for the words it shows.
 
 Practice takes as many words as fit in the session length, ten in five minutes, most forgotten first. It asks the
@@ -334,13 +340,13 @@ change it too.
 
 - **Welcome.** If the last answer to any word is 14 days old or older, the first card of a session has
   a line that welcomes the user back.
-- **End of a session.** Up to four words that reached a higher level, or else the skill that did; the
-  first review of a word does not count. Also at most one word that was forgotten twice or more and was
-  known now, and what was still known after 30 days or longer. Both count only answers that were
+- **End of a session.** Up to three words that reached a higher level, or else the skill that did; the
+  first review of a word does not count. Also one sentence: a word that was forgotten twice or more and was
+  known now, or else what was still known after 30 days or longer. Both count only answers that were
   learned and due, and words not forgotten in the session. The app takes this from the
   answers it just saved. Practice shows none of it.
 - **Milestones** count words that are known (Familiar or better), different characters in them, and words at Strong.
-  The highest number so far counts, so forgetting takes nothing away. One reached in the session
+  The highest number so far counts, so forgetting takes nothing away. The most important one reached in the session
   appears below the buttons of the end screen, loaded after them.
 - **Weekly rhythm.** The user may choose 1 to 7 days a week; the default is no plan. A day counts with one review,
   weeks start on Monday, and past weeks are not shown.
