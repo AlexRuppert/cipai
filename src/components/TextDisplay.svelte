@@ -2,13 +2,13 @@
   import { getKey } from '@/lib/dictionary/dictionary'
   import { tokenizeChinese } from '@/lib/dictionary/pinyin'
   import type { CustomElement } from '@/lib/svelte.svelte'
-  import { Popover, Portal } from '@skeletonlabs/skeleton-svelte'
+  import { Popover } from '@skeletonlabs/skeleton-svelte'
   import type { Snippet } from 'svelte'
 
   import { LocalDictionaryApi } from '@/lib/api/dictionary'
   import { type CharacterViewOptions } from '@/lib/dictionary/character'
-  import CharacterCard from './CharacterCard.svelte'
   import CharacterDisplay from './CharacterDisplay.svelte'
+  import LazyPopup from './LazyPopup.svelte'
   import type { CharacterDto } from '@/server/api/dictionary/characters/characters.schema'
   interface Props {
     class?: CustomElement['class']
@@ -50,12 +50,14 @@
 <div class={['flex flex-wrap items-start', className]}>
   {#each textTokens as { char, pinyin }, index}
     {const characters = $derived(loadedCharacters[getKey(char, pinyin ?? '')])}
-    <Popover
-      onOpenChange={async () => {
-        loadPopoverContent(char, pinyin ?? '')
+    <LazyPopup
+      kind="popover"
+      class="inline-flex flex-col items-center"
+      onOpenChange={(open) => {
+        if (open) loadPopoverContent(char, pinyin ?? '')
       }}
     >
-      <Popover.Trigger class="inline-flex flex-col items-center">
+      {#snippet trigger()}
         {#if characterBadge}
           <div class="h-5 flex items-center justify-center pointer-events-none">
             {@render characterBadge(index)}
@@ -65,32 +67,29 @@
           {pinyin}
           viewOptions={characterViewOptions}
         />
-      </Popover.Trigger>
-      <Popover.Context>
-        {#snippet children(api)}
-          {#if api().open}
-            <Portal>
-              <Popover.Positioner>
-                <Popover.Content
-                  class="shadow-lg  rounded-md border border-surface-200-800"
-                >
-                  {#each characters?.filter((c) => c?.char == char) as character}
-                    <CharacterCard
-                      class="w-[min(90vw,400px)]"
-                      character={character!}
-                    ></CharacterCard>
-                  {/each}
-                  <Popover.Arrow
-                    class="[--arrow-size:--spacing(2)] [--arrow-background:var(--color-surface-50-950)]"
-                  >
-                    <Popover.ArrowTip />
-                  </Popover.Arrow>
-                </Popover.Content>
-              </Popover.Positioner>
-            </Portal>
-          {/if}
-        {/snippet}
-      </Popover.Context>
-    </Popover>
+      {/snippet}
+
+      <Popover.Content
+        class="shadow-lg  rounded-md border border-surface-200-800"
+      >
+        <!-- loaded on the first tap, because it needs much code -->
+        <svelte:boundary>
+          {const { default: CharacterCard } =
+            await import('./CharacterCard.svelte')}
+          {#each characters?.filter((c) => c?.char == char) as character}
+            <CharacterCard class="w-[min(90vw,400px)]" character={character!} />
+          {/each}
+          {#snippet pending()}{/snippet}
+          {#snippet failed()}
+            <p class="p-3 text-sm">This could not be loaded.</p>
+          {/snippet}
+        </svelte:boundary>
+        <Popover.Arrow
+          class="[--arrow-size:--spacing(2)] [--arrow-background:var(--color-surface-50-950)]"
+        >
+          <Popover.ArrowTip />
+        </Popover.Arrow>
+      </Popover.Content>
+    </LazyPopup>
   {/each}
 </div>

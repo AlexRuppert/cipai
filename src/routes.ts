@@ -1,14 +1,21 @@
+import type { Component } from 'svelte'
 import { push } from 'svelte-spa-router'
 import { wrap } from 'svelte-spa-router/wrap'
 
 import LoadFailed from '@/components/LoadFailed.svelte'
 import LoadingBar from '@/components/LoadingBar.svelte'
 import Library from '@/views/Library.svelte'
-import Login from '@/views/Login.svelte'
 import Review from '@/views/Review.svelte'
 import SearchDictionary from '@/views/SearchDictionary.svelte'
-import Settings from '@/views/Settings.svelte'
-import Tags from '@/views/Tags.svelte'
+
+/** For screens that few visits need, so that the app starts with less code. */
+function later(title: string, load: () => Promise<{ default: Component }>) {
+  return wrap({
+    asyncComponent: () => load().catch(() => ({ default: LoadFailed })),
+    loadingComponent: LoadingBar,
+    userData: { title },
+  })
+}
 
 export const routes = {
   '/': wrap({ component: SearchDictionary, userData: { title: 'Search' } }),
@@ -24,18 +31,10 @@ export const routes = {
     component: Review,
     userData: { title: 'Review' },
   }),
-  '/tags': wrap({ component: Tags, userData: { title: 'Tags' } }),
-  // not part of the start, because few visits need it
-  '/statistics': wrap({
-    asyncComponent: () =>
-      import('@/views/Statistics.svelte').catch(() => ({
-        default: LoadFailed,
-      })),
-    loadingComponent: LoadingBar,
-    userData: { title: 'Statistics' },
-  }),
-  '/settings': wrap({ component: Settings, userData: { title: 'Settings' } }),
-  '/login': wrap({ component: Login, userData: { title: 'Login' } }),
+  '/tags': later('Tags', () => import('@/views/Tags.svelte')),
+  '/statistics': later('Statistics', () => import('@/views/Statistics.svelte')),
+  '/settings': later('Settings', () => import('@/views/Settings.svelte')),
+  '/login': later('Login', () => import('@/views/Login.svelte')),
 }
 
 export function goRoute(path: keyof typeof routes) {

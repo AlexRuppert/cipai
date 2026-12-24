@@ -283,6 +283,54 @@ outdated requests (they are ignored), and a second index for text in the middle 
 **Remove.** Revert the commit and generate a migration that drops the index. To only stop the
 search while typing, remove `onType` in `SearchDictionary.svelte`.
 
+### Faster cards and a smaller start
+
+**What and why.** Scrolling the library, showing search results and switching to the library are
+faster, above all on a slow phone. Nothing looks or works differently.
+
+- **Menus and popovers are created on the first tap.** Until now each card prepared about six
+  of them (one per character, copy, skills, tags, "More actions"), though hardly any is opened.
+- **Rare code is loaded when it is needed:** the screens Tags, Settings and Account, the color
+  picker for tags and the character card. The installed app stores them in advance, so they do
+  not need the network.
+- **The server compresses the app's own files.** This helps on the first visit and after each
+  update. If Fly already compressed them, nothing changes.
+
+**Numbers.** Edge with the CPU slowed down four times, network delay of 100 ms, optimized build,
+app stored on the device, test library. Medians of 5 to 8 runs. They vary by about a tenth, and
+Safari on an iPhone will differ.
+
+| | Before | After |
+| --- | --- | --- |
+| Work to scroll 15,000 px of the library | 3.1 s | 2.2 s |
+| Tapping Library until cards show | 0.54 s | 0.40 s |
+| Opening the app in the library until cards show | 1.06 s | 0.9 s |
+| Work to show search results | 0.34 s | 0.26 s |
+| Next review card, with the 0.2 s that show the rating | 0.49 s | 0.41 s |
+| Opening the app in the search or review | 0.45 s, 0.65 s | almost the same |
+| Start code | 633 kB | 495 kB |
+| Start code and styles as sent by our server | 834 kB | 180 kB |
+
+What each kind of popup cost, of about 3.2 s for scrolling: characters 0.4 s, and copy, skills,
+tags and "More actions" 0.2 to 0.3 s each. So all of them were changed.
+
+**Main files.** [LazyPopup.svelte](../src/components/LazyPopup.svelte), which the cards now use,
+[routes.ts](../src/routes.ts) and [compression.ts](../src/server/api/compression.ts).
+No new dependencies, no migrations.
+
+**Decisions.**
+
+- The button stays the same element when its popup is created, so focus and VoiceOver are not
+  disturbed. Skeleton still does the positioning, closing and return of the focus.
+- Left alone, because the gain is too small: the date library, a second drawing of the first
+  library cards, and the statistics (0.18 s for 100,000 answers on this computer, mostly reading them).
+- The request for the debug tools at the start stays: it also wakes the server on Fly.
+
+**Limits.** Tried with taps and keys in Edge, not in Safari or with VoiceOver. The arrow-up key no
+longer opens a closed menu; Enter, space and arrow-down do.
+
+**To remove it,** revert the commit. The three parts are independent of each other.
+
 ## Fixes
 
 ### Review of the "ux" commit

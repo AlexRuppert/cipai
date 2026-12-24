@@ -52,28 +52,16 @@ None of these blocks the product work.
 
 Measured but not built. Take them up only if the problem shows on the iPhone.
 
-- **Lighter library cards, if scrolling stutters.** Popup contents are built only when
-  open, but every closed popup still creates its Skeleton component and state
-  machine: one popover per character
-  ([TextDisplay.svelte](../src/components/TextDisplay.svelte)), a menu per copy button
-  ([CopyButton.svelte](../src/components/CopyButton.svelte)), the popover with
-  review details ([KnowledgeStrip.svelte](../src/components/KnowledgeStrip.svelte)), the tag popovers
-  ([TagsPicker.svelte](../src/components/TagsPicker.svelte)) and the actions menu
-  ([FlashcardMenu.svelte](../src/components/FlashcardMenu.svelte)).
-  - *Measured* (December 2026, desktop, when cards still had five
-    due-date popovers and two dialogs, `bun run ui library --test-library`):
-    scrolling 30,000px in 600px steps took about 3.7 s, and 2.5 s with all of these
-    replaced by plain buttons. So a third is the most to gain. The share of each
-    kind of popup was not measured; do that first. To repeat: set `scrollTop` of
-    `#virtual-list-viewport` in an `eval=` action, wait two frames per step and add
-    up the time.
-  - *Option A:* create a popup on its first tap. The tapped button is replaced at that
-    moment, which can upset focus and screen readers; menus, popovers and dialogs each
-    need their own handling. Character popovers load their data in `onOpenChange`,
-    which a popup that starts open does not call. Start with these.
-  - *Option B:* one shared popup for the list. Positioning, focus and keyboard
-    handling would be ours to write instead of Skeleton's.
-  - Only build it if it stays easy to maintain; discuss the drawbacks first.
+Times are from December 2026, in Edge with the CPU slowed down four times.
+
+- **Even lighter cards.** Scrolling through 15,000 px of the library, about 20 screens, takes about 2.3 s of
+  work, half of it Svelte creating cards and a quarter styles and layout. Popups are
+  created on the first tap and no longer count.
+- **Statistics with a very long history.** 100,000 saved answers, many years of learning, take
+  0.18 s on a desktop, mostly to read the rows. A cache could
+  become wrong after undo, reset or changed time, so there is none.
+- **A smaller start.** The start code is 495 kB (157 kB compressed). The largest parts are
+  Svelte, Skeleton and the virtual list, which every main screen needs.
 
 ### Concept topics still to discuss
 

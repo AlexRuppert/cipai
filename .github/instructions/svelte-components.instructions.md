@@ -59,15 +59,16 @@ open only the page you need. Existing examples:
 
 | Component | Example |
 | --- | --- |
-| Menu | [CopyButton.svelte](../../src/components/CopyButton.svelte) |
-| Popover | [AddToLibraryButton.svelte](../../src/components/AddToLibraryButton.svelte) |
+| Menu in a list | [CopyButton.svelte](../../src/components/CopyButton.svelte) |
+| Popover in a list | [AddToLibraryButton.svelte](../../src/components/AddToLibraryButton.svelte) |
+| Single popover | [App.svelte](../../src/App.svelte) |
 | Segmented control | [ReviewControl.svelte](../../src/components/ReviewControl.svelte) |
 | Toast | `toaster` from [Toaster.svelte](../../src/components/Toaster.svelte) |
 
-Popups in lists must build their content only when open: wrap the `Portal` in
-`<Popover.Context>` (or `Menu.Context`) and `{#if api().open}`, as in
-[CopyButton.svelte](../../src/components/CopyButton.svelte). Skeleton otherwise
-renders every closed popup, which made the library take seconds to show.
+Popovers and menus in lists must use
+[LazyPopup.svelte](../../src/components/LazyPopup.svelte), which creates them on the first
+tap. Skeleton does work for every closed popup, and a card has about six of them: without
+this, scrolling the library takes a third longer.
 
 Lists of cards use a virtual list for speed. Fix or configure it; do not replace it
 with an `{#each}`. Test it also with one or two cards that fit the screen and then

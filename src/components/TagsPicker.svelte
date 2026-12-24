@@ -2,8 +2,8 @@
   import type { CustomElement } from '@/lib/svelte.svelte'
   import type { TagDto } from '@/server/api/tags/tags.schema'
   import { Check, Pencil, Search, Trash2 } from '@lucide/svelte'
-  import { Popover, Portal } from '@skeletonlabs/skeleton-svelte'
-  import ColorPickerBlossom from './ColorPickerBlossom.svelte'
+  import { Popover } from '@skeletonlabs/skeleton-svelte'
+  import LazyPopup from './LazyPopup.svelte'
   import { TagsApi } from '@/lib/api/tags'
   import { countVisibleTags } from '@/lib/tags/visible-tags'
 
@@ -278,11 +278,17 @@
       {#if trimmedSearchQuery && !exactMatch}
         <div class="mt-2 grid gap-2 border-t border-surface-300-700 pt-2">
           <div class="flex items-center gap-2">
-            <ColorPickerBlossom
-              bind:value={createColor}
-              class=""
-              coreSize={32}
-            />
+            <!-- loaded when needed, because it is large -->
+            <div class="size-8 shrink-0">
+              <svelte:boundary>
+                {const { default: ColorPicker } =
+                  await import('./ColorPickerBlossom.svelte')}
+                <ColorPicker bind:value={createColor} coreSize={32} />
+                {#snippet pending()}{/snippet}
+                <!-- the tag gets the default color -->
+                {#snippet failed()}{/snippet}
+              </svelte:boundary>
+            </div>
             <input
               class="input h-8 w-20"
               bind:value={createEmoji}
@@ -330,62 +336,44 @@
       {/each}
 
       {#if hiddenTagCount > 0}
-        <Popover>
-          <Popover.Trigger
-            class="chip preset-tonal shrink-0 max-w-full cursor-pointer border-0"
-            aria-label={`Show ${hiddenTagCount} more tags`}
-          >
+        <LazyPopup
+          kind="popover"
+          class="chip preset-tonal shrink-0 max-w-full cursor-pointer border-0"
+          aria-label={`Show ${hiddenTagCount} more tags`}
+        >
+          {#snippet trigger()}
             +{hiddenTagCount}
-          </Popover.Trigger>
-          <Popover.Context>
-            {#snippet children(api)}
-              {#if api().open}
-                <Portal>
-                  <Popover.Positioner>
-                    <Popover.Content
-                      class="z-50 max-h-64 w-[min(20rem,calc(100vw-2rem))] overflow-y-auto rounded-md border border-surface-300-700 bg-surface-50-950 p-2 shadow-lg"
-                    >
-                      <div class="flex flex-wrap gap-1.5">
-                        {#each displayedTags as tag (tag.id)}
-                          {@render tagChip(tag)}
-                        {/each}
-                      </div>
-                    </Popover.Content>
-                  </Popover.Positioner>
-                </Portal>
-              {/if}
-            {/snippet}
-          </Popover.Context>
-        </Popover>
+          {/snippet}
+
+          <Popover.Content
+            class="z-50 max-h-64 w-[min(20rem,calc(100vw-2rem))] overflow-y-auto rounded-md border border-surface-300-700 bg-surface-50-950 p-2 shadow-lg"
+          >
+            <div class="flex flex-wrap gap-1.5">
+              {#each displayedTags as tag (tag.id)}
+                {@render tagChip(tag)}
+              {/each}
+            </div>
+          </Popover.Content>
+        </LazyPopup>
       {/if}
       {#if editable}
-        <Popover
-          open={isPickerOpen}
-          onOpenChange={({ open }) => (isPickerOpen = open)}
+        <LazyPopup
+          kind="popover"
+          bind:open={isPickerOpen}
+          class="btn-icon size-7 p-0 preset-tonal shrink-0 "
+          aria-label="Edit tags"
+          title="Edit tags"
         >
-          <Popover.Trigger
-            class="btn-icon size-7 p-0 preset-tonal shrink-0 "
-            aria-label="Edit tags"
-            title="Edit tags"
-          >
+          {#snippet trigger()}
             <Pencil class="size-4" />
-          </Popover.Trigger>
-          <Popover.Context>
-            {#snippet children(api)}
-              {#if api().open}
-                <Portal>
-                  <Popover.Positioner>
-                    <Popover.Content
-                      class="z-50 w-[min(20rem,calc(100vw-2rem))] rounded-md border border-surface-300-700 bg-surface-50-950 p-3 shadow-lg"
-                    >
-                      {@render pickerForm()}
-                    </Popover.Content>
-                  </Popover.Positioner>
-                </Portal>
-              {/if}
-            {/snippet}
-          </Popover.Context>
-        </Popover>
+          {/snippet}
+
+          <Popover.Content
+            class="z-50 w-[min(20rem,calc(100vw-2rem))] rounded-md border border-surface-300-700 bg-surface-50-950 p-3 shadow-lg"
+          >
+            {@render pickerForm()}
+          </Popover.Content>
+        </LazyPopup>
       {/if}
     </div>
 

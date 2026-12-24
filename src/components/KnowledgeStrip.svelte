@@ -6,8 +6,9 @@
   import { SKILL_ICONS } from '@/lib/flashcard/skill-icons'
   import { skillsTurnedOn, toggleSkill } from '@/lib/flashcard/skills'
   import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
-  import { Popover, Portal } from '@skeletonlabs/skeleton-svelte'
+  import { Popover } from '@skeletonlabs/skeleton-svelte'
   import KnowledgeMeter from './KnowledgeMeter.svelte'
+  import LazyPopup from './LazyPopup.svelte'
   import SkillDetails from './SkillDetails.svelte'
 
   interface Props {
@@ -70,20 +71,20 @@
   }
 </script>
 
-<Popover
-  positioning={{ placement: 'top' }}
-  onOpenChange={({ open }) => {
+<LazyPopup
+  kind="popover"
+  placement="top"
+  onOpenChange={(open) => {
     isOpen = open
     if (!open) report()
   }}
+  class={[
+    'flex h-10 items-center gap-x-1 rounded-lg px-2 text-xs hover:bg-surface-500/10',
+    className,
+  ]}
+  aria-label={`How well you know it, and skills. ${summary}`}
 >
-  <Popover.Trigger
-    class={[
-      'flex h-10 items-center gap-x-1 rounded-lg px-2 text-xs hover:bg-surface-500/10',
-      className,
-    ]}
-    aria-label={`How well you know it, and skills. ${summary}`}
-  >
+  {#snippet trigger()}
     {#each skills as { name, icon: Icon, answers } (name)}
       <span
         class={[
@@ -107,20 +108,11 @@
         {/each}
       </span>
     {/each}
-  </Popover.Trigger>
-  <Popover.Context>
-    {#snippet children(api)}
-      {#if api().open}
-        <Portal>
-          <Popover.Positioner>
-            <Popover.Content
-              class="animate-rise-in z-50 grid max-h-[70svh] w-[min(22rem,calc(100vw-1rem))] gap-3 overflow-y-auto rounded-xl border border-surface-300-700 bg-surface-50-950 p-3 text-sm shadow-lg"
-            >
-              <SkillDetails flashcard={card} {skillsOn} onToggle={toggle} />
-            </Popover.Content>
-          </Popover.Positioner>
-        </Portal>
-      {/if}
-    {/snippet}
-  </Popover.Context>
-</Popover>
+  {/snippet}
+
+  <Popover.Content
+    class="animate-rise-in z-50 grid max-h-[70svh] w-[min(22rem,calc(100vw-1rem))] gap-3 overflow-y-auto rounded-xl border border-surface-300-700 bg-surface-50-950 p-3 text-sm shadow-lg"
+  >
+    <SkillDetails flashcard={card} {skillsOn} onToggle={toggle} />
+  </Popover.Content>
+</LazyPopup>

@@ -39,6 +39,7 @@ the configured backend port. The production server serves the built UI.
 1. Add or change screens in [src/views](../src/views) and register routes in
    [routes.ts](../src/routes.ts); use `goRoute` for known routes and the
    [query parameter helpers](../src/lib/query-params.ts) where applicable.
+   Screens that few visits need are loaded `later`, which keeps the start small.
    Do not add SvelteKit `+page` files, server load functions, or `$app` imports.
 2. Use `$props()` with an explicit typed `Props` interface; use `CustomElement`
    for components spreading HTML attributes. Use `$state` for mutable local
@@ -73,7 +74,7 @@ Eden turns every text in a response that looks like a date, also `2026-12-24`, i
 while its type stays `string`. Convert it back in the API client, as in
 [statistics.ts](../src/lib/api/statistics.ts).
 
-JSON responses of 1 KB and more are sent with gzip, in development too; see
+JSON responses and files of the UI of 1 KB and more are sent with gzip, in development too; see
 [compression.ts](../src/server/api/compression.ts).
 
 The normal flow is view/component -> `src/lib/api` Eden client -> Elysia
