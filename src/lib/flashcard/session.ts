@@ -13,6 +13,8 @@ export interface SessionStep {
   item: ReviewItem
   /** The step whose Again asks for this one, while that answer is still being saved. */
   waitsFor?: number
+  /** Asked again after Again; the user may skip it. */
+  isRepeat?: boolean
   /** Only in practice: how often the answer was right so far. */
   timesRight?: number
 }
@@ -28,6 +30,8 @@ export interface Session {
     /** The card with this answer, once it is saved. */
     saved?: Card
   }[]
+  /** How many steps are planned. Beyond that, repetitions replace prompts not shown yet. */
+  maxSteps?: number
 }
 
 /** How many other steps come before a word is asked again. */
@@ -43,7 +47,7 @@ export const createStep = (
 export const insertLater = (steps: SessionStep[], step: SessionStep) =>
   steps.toSpliced(STEPS_BETWEEN, 0, step)
 
-export function createSession(items: ReviewItem[]): Session {
+export function createSession(items: ReviewItem[], maxSteps?: number): Session {
   const introduced = new Set<number>()
   const steps = items.map((item) => {
     const { id } = item.flashcard
@@ -51,7 +55,7 @@ export function createSession(items: ReviewItem[]): Session {
     introduced.add(id)
     return createStep('look', item)
   })
-  return { steps, done: [] }
+  return { steps, done: [], maxSteps }
 }
 
 /** Counts the recall that follows each first look. */
@@ -62,6 +66,7 @@ export const countSteps = (steps: SessionStep[]) =>
 export function afterLook(session: Session, isKnown: boolean): Session {
   const [step, ...rest] = session.steps
   return {
+    ...session,
     steps: rest.toSpliced(isKnown ? 0 : STEPS_BETWEEN, 0, {
       ...createStep('recall', step.item),
       timesRight: step.timesRight,
@@ -71,8 +76,37 @@ export function afterLook(session: Session, isKnown: boolean): Session {
 }
 
 /**
+ * Adds a repetition. If the session is full, the last prompt not shown yet makes room and
+ * waits for the next session. It stays if nothing else would come in between, so only
+ * forgotten words can make a session longer than planned.
+ */
+function addRepeat(
+  { done, maxSteps = Infinity }: Session,
+  rest: SessionStep[],
+  repeat: SessionStep,
+): SessionStep[] {
+  // the current step is done, and the repetition is one more
+  if (done.length + 1 + countSteps(rest) + 1 <= maxSteps)
+    return insertLater(rest, repeat)
+  const shown = new Set(done.map(({ step }) => step.item.flashcard.id))
+  const last = rest.findLastIndex(
+    ({ isRepeat, item }) =>
+      // a new word that was introduced must also be asked
+      !isRepeat && !(item.isNewWord && shown.has(item.flashcard.id)),
+  )
+  return insertLater(last > 0 ? rest.toSpliced(last, 1) : rest, repeat)
+}
+
+/** Leaves a repetition for another session; its schedule brings it back. */
+export const afterSkip = (session: Session): Session => ({
+  ...session,
+  steps: session.steps.slice(1),
+})
+
+/**
  * Moves on before the answer is saved; `afterSave` or `afterFailedSave` must follow.
- * Answers rated Again are asked once more in the same session, of new and older words.
+ * Answers rated Again are asked again in the same session until they are right or skipped,
+ * of new and older words.
  * All others wait until their schedule says so.
  */
 export function afterRating(
@@ -84,12 +118,14 @@ export function afterRating(
     .filter((d) => ratings[d.direction] === 'again')
     // the old intervals no longer apply
     .map((d) => ({ ...d, intervals: undefined }))
-  const repeat = {
+  const repeat: SessionStep = {
     ...createStep('recall', { ...step.item, directions: missed }),
     waitsFor: step.id,
+    isRepeat: true,
   }
   return {
-    steps: missed.length ? insertLater(rest, repeat) : rest,
+    ...session,
+    steps: missed.length ? addRepeat(session, rest, repeat) : rest,
     done: [...session.done, { step, ratings }],
   }
 }
@@ -101,6 +137,7 @@ export function afterSave(
   flashcard: Card | null,
 ): Session {
   return {
+    ...session,
     done: session.done.map((entry) =>
       flashcard && entry.step.id === stepId
         ? { ...entry, saved: flashcard }
@@ -123,6 +160,7 @@ export function afterSave(
 export function afterFailedSave(session: Session, step: SessionStep): Session {
   const [current, ...rest] = session.steps.filter((s) => s.waitsFor !== step.id)
   return {
+    ...session,
     steps: current ? [current, step, ...rest] : [step],
     done: session.done.filter((entry) => entry.step.id !== step.id),
   }

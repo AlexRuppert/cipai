@@ -17,7 +17,7 @@
 | Sessions limited to tags | Review, tag icon |
 | Practice of words often forgotten | End of a session |
 | Weekly rhythm, off until chosen | Settings, "Motivation" |
-| Stroke order, tracing, own words with a character | Tap a character |
+| Own words with a character | Tap a character |
 | Correct AI entries | Bottom of the card, review answer; other entries with the CLI |
 | Import a word list, export for Anki, backup | Settings, "Your words" |
 
@@ -432,7 +432,7 @@ connects the library with real Chinese and finds the words worth learning next.
 - Pinyin above all words, only the unknown ones, or none.
 - "15 new" lists the new words, the most useful first. Choose some and tap "Add", with a tag if you like.
 - "I know them" is for words you know but never added, such as 我 or 是. They count as known in
-  every text from then on.
+  every text from then on. Since changed: they are also added to the library.
 
 **Where.** More, "Read a text". Or paste a longer text into the search and tap "Read this text". The last
 text opens where you stopped.
@@ -454,7 +454,7 @@ Server: `src/server/api/reader` (`POST /api/reader`, `PUT /api/reader/known`) an
   unseen would fill your reviews. Above ten, a note says that new words come a few at a time.
 - A tapped word opens a panel below the text instead of a popup, which would cover the text and need
   an extra tap to close.
-- The text is sent to our server to be split but is not stored there.
+- The text is sent to our server to be split but is not stored there. Since changed: up to 50 texts are saved.
 
 **Speed.** Splitting 5,000 characters looks up all possible words in about 40 ms on this computer. On a slowed-down one (see
 "Faster cards") with a mobile network, such a text appears after about 1.7 s, of which 0.8 s is the request.
@@ -466,7 +466,6 @@ Server: `src/server/api/reader` (`POST /api/reader`, `PUT /api/reader/known`) an
   sentences tried, a handful had such a mistake.
 - Names are only recognized after common family names. Others appear as single characters.
 - A reading applies to the word everywhere in the text, so 长 cannot be read in two ways at once.
-- "I know this" has no list of its own. Tap the word in a text to take it back.
 - Loading needs a connection. Tried in Edge, not in Safari.
 
 **Remove.** Revert the commit and generate a migration that drops the table.
@@ -504,45 +503,6 @@ recorded who made one. A new AI answer can be corrected only after adding it. Th
 "Easy to mix up with" shows a correction from the next session on.
 
 **Remove.** Revert the commit. Corrections already made stay.
-
-### Stroke order and tracing
-
-**What and why.** See how a character is written, stroke by stroke, and trace it with a
-finger. Writing a character helps to remember it and to tell similar ones apart.
-
-**Where.** Tap a character anywhere, also in the answer of a review, then the pen button below it. The
-animation starts at once. "Watch" repeats it, "Trace" starts drawing, and a third button switches
-between simplified and traditional if they differ.
-
-**Main files.** Screen: `StrokeOrder.svelte`, `StrokeBoard.svelte` and the button in
-`CharacterCard.svelte`. Server: `src/server/api/dictionary/strokes`. Production file:
-`scripts/generate-strokes.ts`.
-
-**Dependencies, migrations.** `hanzi-writer` 3.7.3 (MIT, about 35 kB, kept out of the start) and, for
-building only, `hanzi-writer-data` 2.0.1. `bun audit` reports nothing for either. The data package
-was last changed in 2022; it is finished rather than maintained. No migration. Run `bun install`
-after merging.
-
-**Decisions.**
-
-- The data comes from our own server, one character at a time. Seen characters stay on the
-  device, so their strokes are not requested again.
-- For production, all characters are packed into one file of 15 MB, which makes the image that much
-  larger. `bun run build` makes it, so a deployment needs no extra step.
-- Tracing is not a review. It changes no schedule, and mistakes are not counted.
-- A wrong stroke says "Not quite, try again", or that only the direction is wrong. After two, the
-  right stroke is shown.
-- With reduced motion, nothing moves: each tap on "Next" shows one more stroke.
-- The license of the data requires its text to be passed on. It is linked at the end of Settings
-  and in the README.
-- Reviews have no button of their own, because tapping a character already leads there.
-
-**Limits.** About 9,500 characters have data. Of the 3,795 in the 20,000 most frequent
-words, 8 are missing. Of their traditional forms, about 5% are, mostly unusual variants such as 綫. The
-card then says that there is none. The order can differ from what is taught in Taiwan or Hong Kong. Tracing was tried with simulated touches, not
-on an iPhone.
-
-**Remove.** Revert the commit and run `bun install`.
 
 ### Your own notes and memory aids
 

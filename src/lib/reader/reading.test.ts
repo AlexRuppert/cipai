@@ -8,12 +8,21 @@ import {
   isText,
   MAX_TEXT_LENGTH,
   measureText,
+  nextLines,
   sentenceAt,
   statusOf,
+  strengthOf,
+  withKnown,
   wordOf,
   type ReaderWord,
 } from './reading'
-import { EMPTY_TEXT, parseSavedText } from './saved-text'
+import {
+  EMPTY_TEXT,
+  findTexts,
+  followTexts,
+  parseSavedText,
+  switchText,
+} from './saved-text'
 
 const word = (id: number, changes: Partial<ReaderWord> = {}): ReaderWord => ({
   id,
@@ -33,6 +42,75 @@ test('a word is known from Familiar on, or if the user says so', () => {
     'known',
     'known',
   ])
+})
+
+test('a word is fainter the better it is known', () => {
+  const strengths = [
+    strengthOf(word(1)),
+    ...[0, 1, 2, 3, 4].map((level) => strengthOf(word(1, { level }))),
+  ]
+  expect(strengths).toEqual(strengths.toSorted((a, b) => b - a))
+  expect(new Set(strengths).size).toBe(6)
+  // just added as known, so its card is still at the start
+  const marked = word(1, { level: 1, isKnown: true })
+  expect(strengthOf(marked)).toBe(strengthOf(word(1, { level: 2 })))
+})
+
+test('words said to be known are in the library', () => {
+  const words: (ReaderWord & { hasFlashcards?: boolean })[] = [word(1), word(2)]
+  const known = withKnown(words, [{ id: 2, level: 1 }], true)
+  expect(known).toEqual([
+    word(1),
+    { ...word(2, { isKnown: true, level: 1 }), hasFlashcards: true },
+  ])
+  expect(withKnown(known, [{ id: 2, level: null }], false)[1]).toMatchObject({
+    isKnown: false,
+    hasFlashcards: false,
+  })
+})
+
+test('lines are drawn in steps of about the same size', () => {
+  const line = (parts: number) =>
+    Array.from({ length: parts }, () => ({ before: '', text: '好', after: '' }))
+  const lines = [line(5), line(0), line(5), line(30), line(1)]
+  expect(nextLines(lines, 0, 10)).toBe(3)
+  expect(nextLines(lines, 3, 10)).toBe(4)
+  expect(nextLines(lines, 4, 10)).toBe(5)
+})
+
+const NEXT = { id: 4, text: '再见' }
+
+describe('several texts', () => {
+  const saved = { ...EMPTY_TEXT, id: 3, text: '好', position: 7, sound: false }
+
+  test('are each opened where the user left them', () => {
+    const next = switchText(saved, NEXT)
+    expect(next).toMatchObject({ ...NEXT, position: 0, sound: false })
+    expect(switchText(next, { id: 3, text: '好' }).position).toBe(7)
+  })
+
+  test('follow what happened on another device', () => {
+    const next = switchText(saved, NEXT)
+    const texts = [{ id: 4, content: '再见！' }]
+    const followed = followTexts(next, texts)
+    expect(followed).toMatchObject({ id: 4, text: '再见！', places: {} })
+    // deleted there, so it is only here now
+    expect(followTexts(next, [])).toMatchObject({ id: null, text: '再见' })
+  })
+
+  test('are found by all words, and show where', () => {
+    const story = {
+      id: 1,
+      content: '小猫\n\n很久以前有一只小猫，它每天都在花园里抓老鼠。',
+    }
+    const texts = [story, { id: 2, content: 'Menu 菜单\n米饭' }]
+    const find = (query: string) => findTexts(texts, query)
+    expect(find('').map(({ title }) => title)).toEqual(['小猫', 'Menu 菜单'])
+    expect(find('')[1]!.excerpt).toBe('米饭')
+    expect(find('menu 米饭').map(({ id }) => id)).toEqual([2])
+    expect(find('menu 老鼠')).toEqual([])
+    expect(find('老鼠')[0]!.excerpt).toBe('…每天都在花园里抓老鼠。')
+  })
 })
 
 describe('a text that is too long', () => {
@@ -167,7 +245,17 @@ test('a stored text is used as far as it is valid', () => {
     expect(parseSavedText(stored)).toEqual(EMPTY_TEXT)
   }
   const saved = { text: '好', readings: { 长: 5 }, position: 9, pinyin: 'all' }
-  expect(parseSavedText(JSON.stringify(saved))).toEqual(saved as never)
+  expect(parseSavedText(JSON.stringify(saved))).toEqual({
+    ...EMPTY_TEXT,
+    ...saved,
+  } as never)
+  const all = {
+    ...switchText({ ...EMPTY_TEXT, id: 3, text: '好', position: 7 }, NEXT),
+    sound: false,
+    tones: false,
+    levels: false,
+  }
+  expect(parseSavedText(JSON.stringify(all))).toEqual(all)
   expect(
     parseSavedText('{"text":"好","readings":{"长":"x"},"pinyin":"?"}'),
   ).toEqual({ ...EMPTY_TEXT, text: '好' })

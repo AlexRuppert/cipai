@@ -24,6 +24,33 @@ export function statusOf({ level, isKnown }: ReaderWord): WordStatus {
   return level === null ? 'new' : 'learning'
 }
 
+/**
+ * How strongly a word is shown: a new one fully, the others fainter the better they are
+ * known, but never too faint to read.
+ */
+export function strengthOf(word: ReaderWord): number {
+  const { level, isKnown } = word
+  if (level === null && !isKnown) return 1
+  const known = isKnown ? Math.max(level ?? 0, KNOWN_LEVEL) : (level ?? 0)
+  return [0.9, 0.8, 0.7, 0.65, 0.6][known] ?? 0.6
+}
+
+/** The words after the user said that they know some of them, or took that back. */
+export function withKnown<
+  T extends ReaderWord & { hasFlashcards?: boolean | undefined },
+>(
+  words: T[],
+  saved: { id: number; level: number | null }[],
+  isKnown: boolean,
+): T[] {
+  const levels = new Map(saved.map(({ id, level }) => [id, level]))
+  return words.map((word) => {
+    const level = levels.get(word.id)
+    if (level === undefined) return word
+    return { ...word, isKnown, level, hasFlashcards: level !== null }
+  })
+}
+
 /** The part of a long text that is read: up to the last sentence that fits. */
 export function cutText(text: string): string {
   const whole = text.replaceAll(/\r\n?/g, '\n').trim()
@@ -178,4 +205,16 @@ export function arrangeLines(tokens: TextToken[]): LinePart[][] {
     })
   })
   return lines
+}
+
+/** How many lines to draw after `from`, so that one step has about as many parts. */
+export function nextLines(
+  lines: LinePart[][],
+  from: number,
+  partsPerStep: number,
+): number {
+  let count = from
+  for (let parts = 0; count < lines.length && parts < partsPerStep; count++)
+    parts += lines[count]!.length
+  return count
 }

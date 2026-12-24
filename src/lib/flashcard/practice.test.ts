@@ -70,7 +70,7 @@ test('shows each word first and asks until it was right twice', () => {
   expect(forgotten.map(({ id }) => id)).toEqual([1])
 })
 
-test('five minutes are ten words', () => {
-  expect(wordsPerPractice(5)).toBe(10)
+test('five minutes are six words', () => {
+  expect(wordsPerPractice(5)).toBe(6)
   expect(wordsPerPractice(0.1)).toBe(1)
 })

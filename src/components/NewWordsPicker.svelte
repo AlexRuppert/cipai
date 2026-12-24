@@ -1,4 +1,4 @@
-<!-- New words, to add several to the library at once or to mark them as known. -->
+<!-- New words, to add several to the library at once, also as known. -->
 <script lang="ts" generics="T extends PhraseDto.Output.Get">
   import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
   import type { TagDto } from '@/server/api/tags/tags.schema'
@@ -141,7 +141,7 @@
         type="button"
         class="btn preset-tonal h-11 px-3"
         disabled={!chosen.length || isSaving}
-        onclick={() => save(() => onKnown(chosen), 'marked as known')}
+        onclick={() => save(() => onKnown(chosen), 'added as known')}
       >
         <Check class="size-4" />
         I know {chosen.length === 1 ? 'it' : 'them'}

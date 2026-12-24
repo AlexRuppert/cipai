@@ -22,13 +22,6 @@ bun run verify # types, lint, formatting, migrations and tests
 bun run build  # UI, server, dictionary seed files, and CLI
 ```
 
-## Licenses of data
-
-The stroke order data comes from [hanzi-writer-data](https://github.com/chanind/hanzi-writer-data)
-and [Make Me a Hanzi](https://github.com/skishore/makemeahanzi). It is derived from fonts by
-Arphic Technology, under the [Arphic Public License](public/stroke-data-license.txt). Keep that
-file and its link in Settings as long as the app contains the data.
-
 ## Documentation
 
 - [Concepts and product intent](docs/concepts.md)

@@ -64,6 +64,7 @@ beforeAll(async () => {
     phraseIds: [ids[2]],
     isKnown: true,
   })
+  await alice.request('POST', '/reader/texts', { content: '骆驼很高。' })
 })
 
 describe('words for a file', () => {
@@ -73,7 +74,11 @@ describe('words for a file', () => {
 
   test('have everything for a card in Anki', async () => {
     const words = await load(alice)
-    expect(words.map((w) => w.charText).toSorted()).toEqual(['蜥蜴', '骆驼'])
+    expect(words.map((w) => w.charText).toSorted()).toEqual([
+      '刺猬',
+      '蜥蜴',
+      '骆驼',
+    ])
     expect(words.find((w) => w.charText === '骆驼')).toEqual({
       charText: '骆驼',
       pinyinText: expect.any(String),
@@ -93,7 +98,7 @@ describe('words for a file', () => {
       (await load(alice, query)).map((w) => w.charText)
     expect(await chars(`?tagIds=${tagId}`)).toEqual(['骆驼'])
     expect(await chars('?phraseQuery=lizard')).toEqual(['蜥蜴'])
-    expect(await chars('?sort=pinyin')).toEqual(['骆驼', '蜥蜴'])
+    expect(await chars('?sort=pinyin')).toEqual(['刺猬', '骆驼', '蜥蜴'])
   })
 
   test('are never those of another user', async () => {
@@ -116,6 +121,7 @@ describe('backup', () => {
     }[]
     tags: { name: string; color: string }[]
     knownWords: { charText: string }[]
+    texts: { content: string }[]
   }
   const load = async (user: TestUser) =>
     (await user.request<Backup>('GET', '/flashcards/backup')).body
@@ -127,7 +133,10 @@ describe('backup', () => {
       { name: 'desert trip', color: '#112233', emoji: null } as never,
     ])
     expect(backup.knownWords.map((w) => w.charText)).toEqual(['刺猬'])
-    expect(backup.words).toHaveLength(2)
+    expect(backup.texts).toEqual([
+      { content: '骆驼很高。', updatedAt: expect.any(String) } as never,
+    ])
+    expect(backup.words).toHaveLength(3)
     const camel = backup.words.find((w) => w.charText === '骆驼')!
     expect(camel).toMatchObject({ note: 'two humps', tags: ['desert trip'] })
     expect(camel.directions).toHaveLength(5)
@@ -149,6 +158,7 @@ describe('backup', () => {
       words: [],
       tags: [],
       knownWords: [],
+      texts: [],
       skippedSuggestions: [],
     })
   })
@@ -210,7 +220,7 @@ describe('looking up a list', () => {
         .map(({ level, isKnown }) => [level !== null, isKnown])
     expect(await status(alice)).toEqual([
       [true, false],
-      [false, true],
+      [true, true],
       [false, false],
     ])
     expect(await status(bob)).toEqual([

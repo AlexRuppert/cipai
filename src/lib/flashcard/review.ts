@@ -19,8 +19,8 @@ export interface ReviewItem {
   similar?: FlashcardDto.Output.PracticePage['items'][number]['similar']
 }
 
-/** Estimated time to answer one prompt; determines how many fit in a session. */
-const SECONDS_PER_PROMPT = 10
+/** Estimated time to answer and rate one prompt; determines how many fit in a session. */
+const SECONDS_PER_PROMPT = 15
 
 /** A first look, the first recall and probably a repetition. */
 const PROMPTS_PER_NEW_WORD = 3

@@ -103,7 +103,8 @@ A change applies to each word from its next review; dates already set stay.
 
 ### Forgotten words
 
-An answer rated Again is asked once more in the same session, until it is remembered.
+An answer rated Again is asked again in the same session, until it is remembered or the
+user skips it. A skipped word waits for another session.
 This applies to new and older words alike; answers that were right are not repeated.
 
 ### New words
@@ -117,6 +118,10 @@ A new word therefore starts differently:
 2. **First recall:** the word is asked later in the same session.
 3. **After that**, the schedule alone decides.
 
+A word that the user knows already when finding it, for example in a text, can be added with
+"I know it". That counts as a first review rated Good, so the word is in the library and
+the schedule checks the claim after a few days.
+
 A new word starts with Read. Speak and Listen follow once every Read answer has been
 learned, the next day at the earliest, because Read has just shown their answers.
 Forgetting Read later does not hold them back again.
@@ -128,7 +133,9 @@ chooses that in settings or when no Chinese voice is available.
 
 A session should be reasonably completable in about five minutes; users can choose
 another length. It takes what is due, reviews before new words, so a backlog keeps
-new words back. The rest waits for another session. Once nothing is due, the user
+new words back. The rest waits for another session. Repetitions
+replace prompts that were not shown yet, so that a session hardly grows while it runs. It
+may ask a word in several skills. Once nothing is due, the user
 may continue with prompts due in the next one to two days. The library's seven-day
 scheduled view is a forecast, not the contents of a session.
 
@@ -242,6 +249,12 @@ entries as AI-generated.
 | 2026-12-23 | The next card does not wait for saving; a card that could not be saved comes back. |
 | 2026-12-23 | A finished session lists the forgotten words. |
 | 2026-12-23 | Search normalizes pinyin like stored entries; `u` does not match ü. |
+| 2026-12-24 | Sessions were too long in real use: they have fewer prompts, and repetitions replace prompts not shown yet. |
+| 2026-12-24 | A forgotten word is repeated until it is right, but the user can skip the repetition. |
+| 2026-12-24 | A session may ask the same word in several skills. |
+| 2026-12-24 | "I know it" adds the word to the library with a first review rated Good, instead of only remembering it. Not Easy, so that a wrong claim is noticed soon. |
+| 2026-12-24 | Users can keep up to 50 texts to read, stored in their account. |
+| 2026-12-24 | The reader reads a tapped word aloud, which can be turned off. |
 
 Add a row when a product decision is made or reversed, and update the rules
 above to match.

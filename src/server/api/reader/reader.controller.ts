@@ -1,8 +1,11 @@
+import { MAX_SAVED_TEXTS } from '@/lib/reader/saved-text'
 import { deriveUserHelper } from '@/server/api/context'
+import { idColumn } from '@/server/api/schema'
 import Elysia from 'elysia'
 import { stripToSchema } from '../response'
 import { ReaderDto } from './reader.schema'
 import { ReaderService } from './reader.service'
+import { ReaderTextsService } from './reader-texts.service'
 
 export const readerController = new Elysia({ prefix: '/reader' })
   .derive(deriveUserHelper)
@@ -27,9 +30,29 @@ export const readerController = new Elysia({ prefix: '/reader' })
   )
   .put(
     'known',
-    ({ body, user }) => {
-      ReaderService.setKnown(body.phraseIds, body.isKnown, user.id)
-      return { saved: true }
-    },
+    ({ body, user }) =>
+      ReaderService.setKnown(body.phraseIds, body.isKnown, user.id),
     { body: ReaderDto.input.known },
+  )
+  .get('texts', ({ user }) => ReaderTextsService.all(user.id))
+  .post(
+    'texts',
+    ({ body, user, status }) =>
+      ReaderTextsService.create(body.content, user.id) ??
+      status(409, `There is room for ${MAX_SAVED_TEXTS} texts.`),
+    { body: ReaderDto.input.content },
+  )
+  .put(
+    'texts/:id',
+    ({ params, body, user, status }) =>
+      ReaderTextsService.update(params.id, body.content, user.id) ??
+      status(404),
+    { params: idColumn, body: ReaderDto.input.content },
+  )
+  .delete(
+    'texts/:id',
+    ({ params, user, status }) => {
+      if (!ReaderTextsService.delete(params.id, user.id)) return status(404)
+    },
+    { params: idColumn },
   )

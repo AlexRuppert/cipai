@@ -14,7 +14,9 @@
   import NewWordsPicker from '@/components/NewWordsPicker.svelte'
   import Notice from '@/components/Notice.svelte'
   import ReaderText from '@/components/ReaderText.svelte'
+  import ReaderTexts from '@/components/ReaderTexts.svelte'
   import ReaderWord from '@/components/ReaderWord.svelte'
+  import { toaster } from '@/components/Toaster.svelte'
   import { FlashcardsApi } from '@/lib/api/flashcards'
   import { ReaderApi } from '@/lib/api/reader'
   import {
@@ -26,12 +28,25 @@
     measureText,
     readingsOf,
     sentenceAt,
+    withKnown,
     wordOf,
   } from '@/lib/reader/reading'
-  import { PINYIN_MODES } from '@/lib/reader/saved-text'
+  import { MAX_SAVED_TEXTS, PINYIN_MODES } from '@/lib/reader/saved-text'
   import { createLatest } from '@/lib/search/search-state'
-  import { openText, savedText, updateSavedText } from '@/stores/reader'
-  import { Pencil } from '@lucide/svelte'
+  import { readAloud } from '@/lib/speech/tts'
+  import {
+    followServer,
+    openText,
+    savedText,
+    updateSavedText,
+  } from '@/stores/reader'
+  import {
+    BookmarkPlus,
+    LibraryBig,
+    Pencil,
+    Volume2,
+    VolumeX,
+  } from '@lucide/svelte'
   import { tick, untrack } from 'svelte'
   import { SvelteSet } from 'svelte/reactivity'
 
@@ -41,11 +56,17 @@
 
   let result = $state.raw<ReaderDto.Output | null>(null)
   let isLoading = $state<boolean>(false)
-  let isEditing = $state<boolean>(false)
+  /** What is shown. Without an open text, the user first chooses or adds one. */
+  let mode = $state<'text' | 'texts' | 'new' | 'edit'>(
+    savedText.value.text.trim() ? 'text' : 'texts',
+  )
+  let hasTexts = $state<boolean>(false)
+  let isSaving = $state<boolean>(false)
   let tab = $state<'text' | 'new'>('text')
   /** Index of the token whose details are open. */
   let selected = $state<number | null>(null)
   let scroller = $state<HTMLElement>()
+  let drawnText = $state<ReaderText>()
   const addedKeys = new SvelteSet<string>()
 
   const tokens = $derived(result?.tokens ?? [])
@@ -78,8 +99,16 @@
   }
 
   async function restorePosition() {
+    const { position } = savedText.value
     await tick()
-    if (scroller) scroller.scrollTop = savedText.value.position
+    if (!scroller) return
+    scroller.scrollTop = position
+    // only the beginning of a long text is drawn at first
+    while (scroller && scroller.scrollTop < position - 1) {
+      if (!drawnText?.drawMore()) break
+      await tick()
+      if (scroller) scroller.scrollTop = position
+    }
   }
 
   let positionTimer: ReturnType<typeof setTimeout> | undefined
@@ -89,14 +118,63 @@
     positionTimer = setTimeout(() => updateSavedText({ position }), 300)
   }
 
-  function read(input: string) {
+  function open(input: string, id: number | null) {
     clearTimeout(positionTimer)
-    isEditing = false
-    if (input === savedText.value.text) return
+    mode = 'text'
     selected = null
     tab = 'text'
+    if (id !== null && id === savedText.value.id) return restorePosition()
     addedKeys.clear()
-    openText(input)
+    openText(input, id)
+  }
+
+  /** The text is shown at once and saved meanwhile. */
+  function add(input: string) {
+    open(input, null)
+    save()
+  }
+
+  async function save() {
+    if (isSaving) return
+    const saving = text
+    isSaving = true
+    const id = await ReaderApi.addText(saving)
+    isSaving = false
+    if (id === 'full') {
+      toaster.error({
+        title: 'Not saved',
+        description: `You have ${MAX_SAVED_TEXTS} texts. Delete one to save this one.`,
+      })
+    } else if (id !== 'failed' && text === saving) updateSavedText({ id })
+  }
+
+  async function changeText(input: string) {
+    const { id } = savedText.value
+    if (id !== null && cutText(input) !== text) {
+      isSaving = true
+      const isSaved = await ReaderApi.changeText(id, cutText(input))
+      isSaving = false
+      if (!isSaved) return
+    }
+    selected = null
+    updateSavedText({ text: input })
+    mode = 'text'
+    restorePosition()
+  }
+
+  function showTexts() {
+    clearTimeout(positionTimer)
+    selected = null
+    mode = 'texts'
+  }
+
+  function handleTexts(texts: ReaderDto.SavedText[]) {
+    const { id } = savedText.value
+    // deleted here or on another device
+    if (id !== null && !texts.some((text) => text.id === id)) openText('')
+    followServer(texts)
+    hasTexts = texts.length > 0
+    if (!hasTexts && !text) mode = 'new'
   }
 
   function openTab(next: typeof tab) {
@@ -112,6 +190,10 @@
 
   async function select(index: number) {
     selected = selected === index ? null : index
+    if (selected !== null && savedText.value.sound) {
+      const { text, pinyinText } = tokens[index]!
+      readAloud(text, words[index]?.pinyinText ?? pinyinText)
+    }
     await tick()
     // the details may cover it
     scroller
@@ -128,28 +210,26 @@
     word?.focus({ preventScroll: true })
   }
 
-  function change(
-    isChanged: (word: ReaderDto.Word) => boolean,
-    changes: Partial<ReaderDto.Word>,
-  ) {
+  function change(update: (words: ReaderDto.Word[]) => ReaderDto.Word[]) {
     if (!result) return
     if (isLoading) {
       // what is still being loaded does not know about this change
       latestLoad.start()
       isLoading = false
     }
-    const words = result.words.map((word) =>
-      isChanged(word) ? { ...word, ...changes } : word,
-    )
-    show({ ...result, words })
+    show({ ...result, words: update(result.words) })
   }
+
+  const changeAdded = (isAdded: (word: ReaderDto.Word) => boolean) =>
+    change((words) =>
+      words.map((word) =>
+        isAdded(word) ? { ...word, level: 0, hasFlashcards: true } : word,
+      ),
+    )
 
   function markAdded(key: string) {
     addedKeys.add(key)
-    change((word) => word.key === key && word.level === null, {
-      level: 0,
-      hasFlashcards: true,
-    })
+    changeAdded((word) => word.key === key && word.level === null)
   }
 
   async function addAll(chosen: ReaderDto.Word[], tagNames: string[]) {
@@ -159,14 +239,15 @@
     )
     if (count === null) return false
     const ids = new Set(chosen.map(({ id }) => id))
-    change(({ id }) => ids.has(id), { level: 0, hasFlashcards: true })
+    changeAdded(({ id }) => ids.has(id))
     return true
   }
 
   async function setKnown(chosen: ReaderDto.Word[], isKnown: boolean) {
-    const ids = new Set(chosen.map(({ id }) => id))
-    if (!(await ReaderApi.setKnown([...ids], isKnown))) return false
-    change(({ id }) => ids.has(id), { isKnown })
+    const ids = chosen.map(({ id }) => id)
+    const saved = await ReaderApi.setKnown(ids, isKnown)
+    if (!saved) return false
+    change((words) => withKnown(words, saved, isKnown))
     return true
   }
 
@@ -196,11 +277,34 @@
     <LoadingBar />
   {/if}
 
-  {#if isEditing || !text}
+  {#if mode === 'new'}
+    <ReaderInput
+      initialText=""
+      onRead={add}
+      onCancel={text || hasTexts ? () => (mode = 'texts') : undefined}
+    />
+  {:else if mode === 'edit'}
     <ReaderInput
       initialText={savedText.value.text}
-      onRead={read}
-      onCancel={text ? () => (isEditing = false) : undefined}
+      onRead={changeText}
+      {isSaving}
+      onCancel={() => {
+        mode = 'text'
+        restorePosition()
+      }}
+    />
+  {:else if mode === 'texts' || !text}
+    <ReaderTexts
+      currentId={savedText.value.id}
+      onOpen={({ id, content }) => open(content, id)}
+      onNew={() => (mode = 'new')}
+      onTexts={handleTexts}
+      onClose={text
+        ? () => {
+            mode = 'text'
+            restorePosition()
+          }
+        : undefined}
     />
   {:else}
     <div class="mx-auto flex w-full max-w-3xl items-center gap-1 px-2 pt-1">
@@ -211,21 +315,69 @@
         {newWords.length} new
       </FilterChip>
       <span class="flex-1"></span>
-      {#if tab === 'text'}
-        <FilterChip onclick={changePinyin}>
-          Pinyin: {savedText.value.pinyin}
-        </FilterChip>
+      {#if savedText.value.id === null}
+        <button
+          type="button"
+          class="btn-icon size-11 shrink-0"
+          aria-label="Save this text"
+          title="Save this text"
+          disabled={isSaving}
+          onclick={save}
+        >
+          <BookmarkPlus class="size-5" />
+        </button>
       {/if}
       <button
         type="button"
         class="btn-icon size-11 shrink-0"
-        aria-label="Another text"
-        title="Another text"
-        onclick={() => (isEditing = true)}
+        aria-label="Change this text"
+        title="Change this text"
+        disabled={isSaving}
+        onclick={() => (mode = 'edit')}
       >
         <Pencil class="size-5" />
       </button>
+      <button
+        type="button"
+        class="btn-icon size-11 shrink-0"
+        aria-label="My texts"
+        title="My texts"
+        onclick={showTexts}
+      >
+        <LibraryBig class="size-5" />
+      </button>
     </div>
+    {#if tab === 'text'}
+      {const { sound, tones, levels, pinyin } = $derived(savedText.value)}
+      <div
+        class="mx-auto flex w-full max-w-3xl gap-1 overflow-x-auto px-2"
+        role="group"
+        aria-label="How the text is shown"
+      >
+        <FilterChip
+          isOn={sound}
+          label="Read tapped words aloud"
+          onclick={() => updateSavedText({ sound: !sound })}
+        >
+          {#if sound}<Volume2 class="size-4" />{:else}<VolumeX
+              class="size-4"
+            />{/if}
+        </FilterChip>
+        <FilterChip
+          isOn={tones}
+          onclick={() => updateSavedText({ tones: !tones })}
+        >
+          Tones
+        </FilterChip>
+        <FilterChip
+          isOn={levels}
+          onclick={() => updateSavedText({ levels: !levels })}
+        >
+          Levels
+        </FilterChip>
+        <FilterChip onclick={changePinyin}>Pinyin: {pinyin}</FilterChip>
+      </div>
+    {/if}
 
     <div class="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col">
       {#if !result}
@@ -281,12 +433,13 @@
             </p>
           {/if}
           <ReaderText
+            bind:this={drawnText}
             {tokens}
             {words}
-            pinyin={savedText.value.pinyin}
+            display={savedText.value}
             {selected}
             onSelect={select}
-            isAtOnce={savedText.value.position > 0}
+            {scroller}
           />
         </div>
         {#if selected !== null && tokens[selected]}

@@ -2,8 +2,10 @@ import db, { type DbExecutor } from '@/server/db/connection'
 import {
   AI_SOURCE,
   flashcardDirectionsTable,
+  flashcardReviewLogsTable,
   flashcardsTable,
   flashcardsToTagsTable,
+  knownPhrasesTable,
   phrasesTable,
 } from '@/server/db/schema'
 import type { DbQueryResultRelations } from '@/server/db/query-types'
@@ -25,11 +27,12 @@ import {
   and,
   desc,
   eq,
+  inArray,
   isNotNull,
   isNull,
 } from 'drizzle-orm/sqlite-core/expressions'
 import { getColumns, max } from 'drizzle-orm'
-import { isLocked, type Skill } from '@/lib/flashcard/directions'
+import { inPractice, isLocked, type Skill } from '@/lib/flashcard/directions'
 import {
   isFiltered,
   matchesFilter,
@@ -392,28 +395,135 @@ export abstract class FlashcardsService {
     return db.transaction((tx) => {
       const { newWordSkills } = SettingsService.get(userId, tx)
       return phraseIds.map((phraseId) => {
-        tx.insert(flashcardsTable)
-          .values({ phraseId, userId, createdAt: now, updatedAt: now })
-          .onConflictDoNothing()
-          .run()
-        const flashcard = tx
-          .select({ id: flashcardsTable.id })
-          .from(flashcardsTable)
-          .where(
-            and(
-              eq(flashcardsTable.phraseId, phraseId),
-              eq(flashcardsTable.userId, userId),
-            ),
-          )
-          .get()
-        if (!flashcard) throw new Error('The flashcard was not saved.')
-
-        TagsService.linkTags(flashcard.id, tagIds, tx)
-        FsrsService.create(flashcard.id, tx, newWordSkills)
-        PhraseMaintenance.restorePhrases(eq(phrasesTable.id, phraseId), tx)
-        return flashcard.id
+        const id = FlashcardsService.addCard(
+          phraseId,
+          userId,
+          newWordSkills,
+          now,
+          tx,
+        )
+        TagsService.linkTags(id, tagIds, tx)
+        return id
       })
     })
+  }
+
+  private static addCard(
+    phraseId: number,
+    userId: string,
+    skills: Skill[],
+    now: Date,
+    tx: DbExecutor,
+  ): number {
+    tx.insert(flashcardsTable)
+      .values({ phraseId, userId, createdAt: now, updatedAt: now })
+      .onConflictDoNothing()
+      .run()
+    const flashcard = tx
+      .select({ id: flashcardsTable.id })
+      .from(flashcardsTable)
+      .where(
+        and(
+          eq(flashcardsTable.phraseId, phraseId),
+          eq(flashcardsTable.userId, userId),
+        ),
+      )
+      .get()
+    if (!flashcard) throw new Error('The flashcard was not saved.')
+
+    FsrsService.create(flashcard.id, tx, skills)
+    PhraseMaintenance.restorePhrases(eq(phrasesTable.id, phraseId), tx)
+    return flashcard.id
+  }
+
+  /**
+   * Adds words that the user knows already, as if each had just passed its first review.
+   * Words that are in the library stay as they are. Call it inside a transaction.
+   */
+  static addKnown(phraseIds: number[], userId: string, now = new Date()) {
+    const owned = new Set(
+      mapProp(FlashcardsService.cardsOf(phraseIds, userId), 'phraseId'),
+    )
+    const { newWordSkills } = SettingsService.get(userId)
+    for (const phraseId of phraseIds) {
+      if (owned.has(phraseId)) continue
+      const id = FlashcardsService.addCard(
+        phraseId,
+        userId,
+        newWordSkills,
+        now,
+        db,
+      )
+      const asked = inPractice(FlashcardsService.ownDirections(id, userId, db))
+      FlashcardsService.review(
+        id,
+        asked.map(({ direction }) => ({ direction, rating: 'good', reps: 0 })),
+        userId,
+        now,
+      )
+    }
+  }
+
+  /**
+   * Removes the cards that `addKnown` made, unless the user did anything with them since.
+   * Such a card has only answers from the moment it was added.
+   */
+  static removeUntouchedKnown(phraseIds: number[], userId: string) {
+    for (const card of FlashcardsService.cardsOf(phraseIds, userId)) {
+      const answers = db
+        .select({ at: flashcardReviewLogsTable.reviewedAt })
+        .from(flashcardReviewLogsTable)
+        .innerJoin(
+          flashcardDirectionsTable,
+          eq(
+            flashcardReviewLogsTable.flashcardDirectionId,
+            flashcardDirectionsTable.id,
+          ),
+        )
+        .where(eq(flashcardDirectionsTable.flashcardId, card.id))
+        .all()
+      const isUntouched =
+        answers.length > 0 &&
+        answers.every(({ at }) => at.getTime() === card.createdAt.getTime()) &&
+        card.note === null &&
+        !db
+          .select()
+          .from(flashcardsToTagsTable)
+          .where(eq(flashcardsToTagsTable.flashcardId, card.id))
+          .get()
+      if (isUntouched) FlashcardsService.delete(card.id, userId)
+    }
+  }
+
+  private static cardsOf(phraseIds: number[], userId: string) {
+    return db
+      .select(getColumns(flashcardsTable))
+      .from(flashcardsTable)
+      .where(
+        and(
+          eq(flashcardsTable.userId, userId),
+          inArray(flashcardsTable.phraseId, phraseIds),
+        ),
+      )
+      .all()
+  }
+
+  /** The user no longer knows the word of this card, or starts over with it. */
+  private static forgetKnown(id: number, userId: string, tx: DbExecutor) {
+    const phraseId = tx
+      .select({ id: flashcardsTable.phraseId })
+      .from(flashcardsTable)
+      .where(
+        and(eq(flashcardsTable.id, id), eq(flashcardsTable.userId, userId)),
+      )
+    tx.delete(knownPhrasesTable)
+      .where(
+        and(
+          eq(knownPhrasesTable.userId, userId),
+          inArray(knownPhrasesTable.phraseId, phraseId),
+        ),
+      )
+      .run()
   }
 
   /** Saves all ratings, or none if one of them no longer applies. */
@@ -439,6 +549,10 @@ export abstract class FlashcardsService {
       })
       const directions = new Set(reviews.map(({ row }) => row.id))
       if (directions.size !== ratings.length) return 'conflict'
+
+      if (ratings.some(({ rating }) => rating === 'again')) {
+        FlashcardsService.forgetKnown(id, userId, tx)
+      }
 
       const { retention } = SettingsService.get(userId, tx)
       const updated = new Map(
@@ -531,6 +645,7 @@ export abstract class FlashcardsService {
     return db.transaction((tx) => {
       const rows = FlashcardsService.ownDirections(id, userId, tx)
       if (!rows.length) return false
+      FlashcardsService.forgetKnown(id, userId, tx)
       FsrsService.reset(
         rows.map((row) => row.id),
         now,
@@ -578,6 +693,7 @@ export abstract class FlashcardsService {
   /** Removes the card with its schedules, history and tag assignments. */
   static delete(id: number, userId: string): boolean {
     return db.transaction((tx) => {
+      FlashcardsService.forgetKnown(id, userId, tx)
       const removed = tx
         .delete(flashcardsTable)
         .where(

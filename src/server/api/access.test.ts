@@ -12,6 +12,7 @@ let alice: TestUser
 let bob: TestUser
 let cardId: number
 let tagId: number
+let textId: number
 
 beforeAll(async () => {
   alice = await createUser()
@@ -30,6 +31,10 @@ beforeAll(async () => {
     tagNames: ['mine'],
   })
   cardId = card.body.id
+  const text = await alice.request<{ id: number }>('POST', '/reader/texts', {
+    content: '门禁',
+  })
+  textId = text.body.id
 })
 
 test('every endpoint requires a session, before it looks at the request', async () => {
@@ -64,6 +69,8 @@ const BODIES: Record<string, unknown> = {
   'GET /tags/:id': undefined,
   'PUT /tags/:id': { name: 'stolen' },
   'DELETE /tags/:id': undefined,
+  'PUT /reader/texts/:id': { content: 'stolen' },
+  'DELETE /reader/texts/:id': undefined,
 }
 
 test('no endpoint reads or changes a record of another user', async () => {
@@ -75,11 +82,13 @@ test('no endpoint reads or changes a record of another user', async () => {
   const state = async () => [
     (await alice.request('GET', `/flashcards/${cardId}`)).body,
     (await alice.request('GET', '/tags')).body,
+    (await alice.request('GET', '/reader/texts')).body,
   ]
   const before = await state()
   for (const [route, body] of Object.entries(BODIES)) {
     const [method, path] = route.split(' ') as [string, string]
-    const id = path.startsWith('/tags') ? tagId : cardId
+    const ids = { flashcards: cardId, tags: tagId, reader: textId }
+    const id = ids[path.split('/')[1] as keyof typeof ids]
     const { status } = await bob.request(
       method,
       path.replace(':id', `${id}`),

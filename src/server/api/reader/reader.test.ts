@@ -1,4 +1,5 @@
 import { MAX_TEXT_LENGTH } from '@/lib/reader/reading'
+import { MAX_SAVED_TEXTS } from '@/lib/reader/saved-text'
 import {
   createUser,
   phraseInput,
@@ -84,23 +85,140 @@ describe('reading a text', () => {
   })
 })
 
-describe('words that are known without a card', () => {
+describe('words that the user knows already', () => {
   const setKnown = (user: TestUser, isKnown: boolean, ...names: string[]) =>
-    user.request('PUT', '/reader/known', {
+    user.request<ReaderDto.Levels>('PUT', '/reader/known', {
       phraseIds: names.map((name) => ids[name] ?? -1),
       isKnown,
     })
 
-  test('are remembered for this user, until taken back', async () => {
-    const saved = await setKnown(alice, true, '松鼠', '松鼠', 'missing')
-    expect(saved.status).toBe(200)
-    expect((await find(alice, '松鼠')).isKnown).toBe(true)
-    expect((await find(bob, '松鼠')).isKnown).toBe(false)
+  interface Card {
+    id: number
+    phrase: { charText: string }
+    directions: { direction: string; reps: number; due: string }[]
+  }
+  const cards = async (user: TestUser) =>
+    (await user.request<{ items: Card[] }>('GET', '/flashcards')).body.items
+  const answer = (user: TestUser, card: Card, rating: string) =>
+    user.request('POST', `/flashcards/${card.id}/reviews`, {
+      ratings: [{ direction: 'hanzi_to_meaning', rating, reps: 1 }],
+    })
 
+  test('are added as after a first review, for this user only', async () => {
+    const user = await createUser()
+    const saved = await setKnown(user, true, '松鼠', '松鼠', 'missing')
+    expect(saved.status).toBe(200)
+    expect(saved.body[0]).toEqual({ id: ids['松鼠']!, level: 1 })
+    expect(await find(user, '松鼠')).toMatchObject({
+      isKnown: true,
+      hasFlashcards: true,
+    })
+    const [card, ...others] = await cards(user)
+    expect(others).toEqual([])
+    // Speak and Listen follow, as after any first review
+    const reviewed = card!.directions.filter(({ reps }) => reps === 1)
+    expect(reviewed.map(({ direction }) => direction).toSorted()).toEqual([
+      'hanzi_to_meaning',
+      'hanzi_to_pinyin',
+    ])
+    for (const { due } of card!.directions) {
+      expect(new Date(due).getTime()).toBeGreaterThan(Date.now())
+    }
+    expect((await find(bob, '松鼠')).isKnown).toBe(false)
+  })
+
+  test('can be taken back, which removes the card', async () => {
+    const user = await createUser()
+    await setKnown(user, true, '松鼠')
     await setKnown(bob, false, '松鼠')
-    expect((await find(alice, '松鼠')).isKnown).toBe(true)
-    await setKnown(alice, false, '松鼠')
-    expect((await find(alice, '松鼠')).isKnown).toBe(false)
+    expect((await find(user, '松鼠')).isKnown).toBe(true)
+
+    const { body } = await setKnown(user, false, '松鼠')
+    expect(body).toEqual([{ id: ids['松鼠']!, level: null }])
+    expect((await find(user, '松鼠')).isKnown).toBe(false)
+    expect(await cards(user)).toEqual([])
+  })
+
+  test('keep a card that was reviewed or noted since', async () => {
+    const user = await createUser()
+    await setKnown(user, true, '松鼠', '狐狸')
+    const [first, second] = await cards(user)
+    await answer(user, first!, 'good')
+    await user.request('PUT', `/flashcards/${second!.id}/note`, {
+      note: 'aid',
+      before: null,
+    })
+    await setKnown(user, false, '松鼠', '狐狸')
+    expect(await cards(user)).toHaveLength(2)
+  })
+
+  test('do not change a card that was there before', async () => {
+    const user = await createUser()
+    await user.request('POST', '/flashcards', { phraseId: ids['松鼠'] })
+    await setKnown(user, true, '松鼠')
+    expect((await cards(user))[0]!.directions.every((d) => !d.reps)).toBe(true)
+    await setKnown(user, false, '松鼠')
+    expect(await cards(user)).toHaveLength(1)
+  })
+
+  test.each(['forgotten', 'reset', 'removed'])(
+    'no longer count as known once they are %s',
+    async (event) => {
+      const user = await createUser()
+      await setKnown(user, true, '松鼠')
+      const [card] = await cards(user)
+      if (event === 'forgotten') await answer(user, card!, 'again')
+      else if (event === 'reset')
+        await user.request('POST', `/flashcards/${card!.id}/reset`)
+      else await user.request('DELETE', `/flashcards/${card!.id}`)
+      expect((await find(user, '松鼠')).isKnown).toBe(false)
+    },
+  )
+
+  test('are asked in the skills for new words', async () => {
+    const user = await createUser()
+    await user.request('PATCH', '/settings', { newWordSkills: ['Listen'] })
+    await setKnown(user, true, '松鼠')
+    const [card] = await cards(user)
+    const reviewed = card!.directions.filter(({ reps }) => reps)
+    expect(reviewed.map((d) => d.direction)).toEqual(['pinyin_to_meaning'])
+  })
+})
+
+describe('saved texts', () => {
+  const add = (user: TestUser, content: string) =>
+    user.request<ReaderDto.SavedText>('POST', '/reader/texts', { content })
+  const all = async (user: TestUser) =>
+    (await user.request<ReaderDto.SavedText[]>('GET', '/reader/texts')).body
+
+  test('can be added, changed and deleted, by their user only', async () => {
+    const user = await createUser()
+    const { body } = await add(user, '狐狸')
+    await add(user, '松鼠')
+    expect(await all(bob)).toEqual([])
+    const path = `/reader/texts/${body.id}`
+    await Bun.sleep(2)
+    await user.request('PUT', path, { content: '狐狸。' })
+    expect((await all(user)).map((t) => t.content)).toEqual(['狐狸。', '松鼠'])
+    expect((await user.request('DELETE', path)).status).toBeLessThan(300)
+    expect((await all(user)).map((t) => t.content)).toEqual(['松鼠'])
+    expect((await user.request('DELETE', path)).status).toBe(404)
+  })
+
+  test('need something to read that is not too long', async () => {
+    for (const content of ['', ' \n', '好'.repeat(MAX_TEXT_LENGTH + 1)]) {
+      expect((await add(alice, content)).status).toBe(422)
+    }
+  })
+
+  test('are at most fifty, each once', async () => {
+    const user = await createUser()
+    for (let i = 0; i < MAX_SAVED_TEXTS; i++) await add(user, `狐狸 ${i}`)
+    expect((await add(user, '松鼠')).status).toBe(409)
+    // there already
+    expect((await add(user, '狐狸 0')).status).toBe(200)
+    expect(await all(user)).toHaveLength(MAX_SAVED_TEXTS)
+    expect((await add(alice, '松鼠')).status).toBe(200)
   })
 })
 

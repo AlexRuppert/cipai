@@ -22,6 +22,7 @@
     afterLook,
     afterRating,
     afterSave,
+    afterSkip,
     countSteps,
     createSession,
     type Session,
@@ -263,6 +264,12 @@
       if (!currentStep) finishSession()
     }
 
+  function skipRepeat() {
+    if (isUndoing) return
+    showNext(afterSkip(session))
+    if (!currentStep) finishSession()
+  }
+
   async function save(step: SessionStep, ratings: Ratings) {
     const { status, flashcard } = await FlashcardsApi.review(
       step.item.flashcard.id,
@@ -442,6 +449,16 @@
           {#if buttons}
             <StepButtons {...buttons} isDisabled={isUndoing} />
           {:else}
+            {#if currentStep.isRepeat}
+              <button
+                type="button"
+                class="btn h-11 shrink-0 text-sm text-primary-400"
+                disabled={isUndoing}
+                onclick={skipRepeat}
+              >
+                Skip for now
+              </button>
+            {/if}
             <ReviewControl
               directions={currentStep.item.directions}
               {isRevealed}

@@ -1,6 +1,8 @@
 import {
   EMPTY_TEXT,
+  followTexts,
   parseSavedText,
+  switchText,
   type SavedText,
 } from '@/lib/reader/saved-text'
 import { onOtherUser } from '@/lib/auth/user-change'
@@ -8,7 +10,7 @@ import { writable } from '@/lib/svelte.svelte'
 
 const STORAGE_KEY = 'cipai.reader.v1'
 
-/** Kept on this device only. */
+/** The open text and how it is shown, on this device. */
 export const savedText = writable<SavedText>(
   parseSavedText(localStorage.getItem(STORAGE_KEY)),
 )
@@ -24,7 +26,12 @@ export function updateSavedText(changes: Partial<SavedText>) {
 
 onOtherUser(() => updateSavedText(EMPTY_TEXT))
 
-/** Starts at the top of another text; how pinyin is shown stays. */
-export function openText(text: string) {
-  updateSavedText({ ...EMPTY_TEXT, text, pinyin: savedText.value.pinyin })
+/** Without an id, the text is only on this device until it is saved. */
+export function openText(text: string, id: number | null = null) {
+  updateSavedText(switchText(savedText.value, { id, text }))
+}
+
+/** Call it with all texts that the server has. */
+export function followServer(texts: { id: number; content: string }[]) {
+  updateSavedText(followTexts(savedText.value, texts))
 }

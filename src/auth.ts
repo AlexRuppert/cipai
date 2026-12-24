@@ -1,6 +1,7 @@
 import { db } from '@/server/db/connection' // your drizzle instance
 import { PhraseMaintenance } from '@/server/api/dictionary/phrases/phraseMaintenance'
 import * as schema from '@/server/db/schema'
+import { trustedOrigins } from '@/server/env'
 import { betterAuth, type User } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import { username } from 'better-auth/plugins'
@@ -15,10 +16,7 @@ export const auth = betterAuth({
   },
   plugins: [username()],
   disabledPaths: ['/is-username-available'],
-  trustedOrigins: [
-    process.env.BETTER_AUTH_URL ?? 'https://cipai.fly.dev/',
-    'http://localhost:5173',
-  ],
+  trustedOrigins: trustedOrigins(process.env),
   user: {
     deleteUser: {
       enabled: true,

@@ -289,7 +289,10 @@ export const userSettingsTable = snakeCase.table('user_settings', {
   settings: text({ mode: 'json' }).$type<Record<string, unknown>>().notNull(),
 })
 
-/** Words a user knows without a flashcard, so that the app does not offer them. */
+/**
+ * Words the user said they know, which counts until they forget one. Each gets a flashcard
+ * with a first review; only marks from before that have none.
+ */
 export const knownPhrasesTable = snakeCase.table(
   'known_phrases',
   {
@@ -328,6 +331,20 @@ export const skippedPhrasesTable = snakeCase.table(
     }),
     index('skipped_phrases_phrase_id_idx').on(table.phraseId),
   ],
+)
+
+/** What a user keeps to read. How far they read is only on their device. */
+export const readerTextsTable = snakeCase.table(
+  'reader_texts',
+  {
+    id: integer().primaryKey({ autoIncrement: true }),
+    userId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    content: text().notNull(),
+    updatedAt: timestamp().notNull(),
+  },
+  (table) => [index('reader_texts_user_id_idx').on(table.userId)],
 )
 
 export const flashcardsToTagsTable = snakeCase.table(

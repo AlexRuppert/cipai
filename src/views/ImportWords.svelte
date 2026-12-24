@@ -24,7 +24,7 @@
   import { pushWithQueryParams } from '@/lib/query-params'
   import { createLatest } from '@/lib/search/search-state'
   import { count } from '@/lib/statistics/texts'
-  import { MAX_WORDS_AT_ONCE } from '@/lib/reader/reading'
+  import { MAX_WORDS_AT_ONCE, withKnown } from '@/lib/reader/reading'
   import {
     MAX_WORD_LENGTH,
     parseWordList,
@@ -134,32 +134,34 @@
     keep()
   }
 
-  function change(ids: number[], changes: Partial<ReaderDto.Word>) {
+  function change(update: (words: ReaderDto.Word[]) => ReaderDto.Word[]) {
     if (!result) return
     if (isLoading) {
       // what is still being loaded does not know about this change
       latestLoad.start()
       isLoading = false
     }
-    const changed = new Set(ids)
-    const words = result.words.map((word) =>
-      changed.has(word.id) ? { ...word, ...changes } : word,
-    )
-    result = { ...result, words }
+    result = { ...result, words: update(result.words) }
     keep()
   }
 
   async function add(words: ReaderDto.Word[], tagNames: string[]) {
     const ids = words.map(({ id }) => id)
     if ((await FlashcardsApi.createMany(ids, tagNames)) === null) return false
-    change(ids, { level: 0, hasFlashcards: true })
+    const added = new Set(ids)
+    change((all) =>
+      all.map((word) =>
+        added.has(word.id) ? { ...word, level: 0, hasFlashcards: true } : word,
+      ),
+    )
     return true
   }
 
   async function markKnown(words: ReaderDto.Word[]) {
     const ids = words.map(({ id }) => id)
-    if (!(await ReaderApi.setKnown(ids, true))) return false
-    change(ids, { isKnown: true })
+    const saved = await ReaderApi.setKnown(ids, true)
+    if (!saved) return false
+    change((all) => withKnown(all, saved, true))
     return true
   }
 

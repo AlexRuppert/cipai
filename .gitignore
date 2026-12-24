@@ -36,3 +36,4 @@ dev-dist
 import-graph*
 !src/server/db/
 !src/server/db/migration.ts
+.claude/settings.local.json

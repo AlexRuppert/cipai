@@ -77,8 +77,11 @@
   {#if viewOptions.showPinyin}
     <div
       class={[
-        'text-lg leading-[.5em] font-light',
-        viewOptions.pinyinPosition !== 'right' && 'pb-2',
+        'font-light',
+        viewOptions.isPinyinSmall ? 'text-xs' : 'text-lg leading-[.5em]',
+        viewOptions.pinyinPosition !== 'right' &&
+          !viewOptions.isPinyinSmall &&
+          'pb-2',
       ]}
     >
       {pinyinToneMarks ?? ''}

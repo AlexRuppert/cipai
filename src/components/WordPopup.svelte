@@ -9,18 +9,27 @@
 
   interface Props extends CustomElement {
     phrase: PhraseDto.Output.Get
+    /** Not for words that are in the library anyway. */
+    enableAddToLibrary?: boolean
     addedKeys?: ReadonlySet<string>
     onAdded?: (key: string) => void
     /** Inside the button. */
     children: Snippet
   }
-  let { phrase, addedKeys, onAdded, children, ...rest }: Props = $props()
+  let {
+    phrase,
+    enableAddToLibrary = true,
+    addedKeys,
+    onAdded,
+    children,
+    ...rest
+  }: Props = $props()
 </script>
 
 <LazyPopup kind="popover" trigger={children} {...rest}>
   <Popover.Content
     class="max-h-[min(70dvh,var(--available-height,70dvh))] w-[min(90vw,400px)] overflow-y-auto rounded-md border border-surface-300-700 bg-surface-50-950 shadow-lg"
   >
-    <PhraseCard {phrase} {addedKeys} {onAdded} />
+    <PhraseCard {phrase} {enableAddToLibrary} {addedKeys} {onAdded} />
   </Popover.Content>
 </LazyPopup>

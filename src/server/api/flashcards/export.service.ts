@@ -11,6 +11,7 @@ import {
 import { asc, eq, getColumns } from 'drizzle-orm'
 import { omit } from 'radashi'
 import { mapProp } from '../collection'
+import { ReaderTextsService } from '../reader/reader-texts.service'
 import { SettingsService } from '../settings/settings.service'
 import { TagsService } from '../tags/tags.service'
 import type { FlashcardDto } from './flashcards.schema'
@@ -144,6 +145,7 @@ export abstract class ExportService {
         )
         .where(eq(knownPhrasesTable.userId, userId))
         .all(),
+      texts: ReaderTextsService.all(userId).map((text) => omit(text, ['id'])),
       skippedSuggestions: db
         .select({
           charText: phrasesTable.charText,

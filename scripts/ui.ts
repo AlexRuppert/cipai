@@ -15,7 +15,8 @@ const HELP = `Usage: bun run ui [route] [actions...] [--width 375] [--height 720
   click=Text#2    the second one, and so on
   type=Text       type into the focused field
   press=Enter     press a key and wait for the result
-  wait=Text       wait until the screen shows this text, also as part of a longer one
+  wait=Text       wait until the screen shows this text, also as part of a longer one;
+                  words in color have a line per Hanzi, so wait for a single one
   text            print the texts and [controls] of the screen, or of the open dialog or
                   popup, with the size of controls below 44 pixels and how much is cut off
   eval=code       print the result of a JavaScript expression
@@ -205,6 +206,8 @@ async function tryInBrowser() {
     backend: {
       type: 'chrome',
       url: false, // never a browser that is already open
+      // some terminals on Windows set __COMPAT_LAYER, and Edge then starts again out of reach
+      argv: ['--edge-skip-compat-layer-relaunch'],
       ...((await Bun.file(edge).exists()) && { path: edge }),
     },
     console: (type, ...args) => {

@@ -26,16 +26,10 @@ definitions. Entries may also have examples, measure words and ordered
 segments; character data includes decomposition information. A phrase's
 identity key combines normalized Hanzi and normalized pinyin.
 
-Tapping a character opens its card. The pen button there shows how the character is written,
-stroke by stroke. "Trace" lets the user draw the strokes with a finger: a wrong stroke gets a
-short hint, and after two the right one is shown. Nothing is rated or saved. If the
-traditional form differs, a button switches to it. With reduced motion, each tap shows one more
-stroke. About 9,500 characters have this data; for the others, which are rare, the card says so.
-
-Below the meanings, the card lists up to six of the user's words with the character, the best known
-first, and three frequent others that one tap adds. Words marked as known count as the user's. Only
+Tapping a character opens its card. Below the meanings, it lists up to six of the user's
+words with the character, the best known first, and three frequent others that one tap adds. Words marked as known count as the user's. Only
 words with the same reading are listed; the neutral tone fits every other. A tap on a word opens
-its entry on top, so a review is not left. All of this is hidden while the strokes are shown.
+its entry on top, so a review is not left.
 
 Dictionary search looks for Hanzi, pinyin (including toneless forms), or
 definition text. Pinyin is searched in its [stored form](concepts.md#pinyin). It returns up to 50 results. Their
@@ -92,28 +86,46 @@ shows three words, one after a session, more on request, and can be folded away,
   a single character known from a word up to 4 times, and a word without known characters up to 40 times.
 - **Left out.** Insults and sexual words, names (common ones such as countries stay), references to other entries,
   words that are only grammar, and single characters after rank 1,000. This goes by the wording of the entry.
-- **Answers.** "Add" uses the skills for new words, "I know it" is the same as in the reader, and "Not now"
+- **Answers.** "Add" uses the skills for new words, "I know it" adds the word [as known](#words-the-user-knows-already), and "Not now"
   hides the word for 30 days. The last two can be undone until the next answer.
 - **Empty library.** Instead, the 40 most frequent words are a list to choose several from, as in the reader.
 
 ## Reading a text
 
 More, "Read a text" splits a Chinese text into words of the dictionary. A search with six or more
-Hanzi, or one with two or more that finds nothing, offers "Read this text". The text and
-how far it was read stay on the device only.
+Hanzi, or one with two or more that finds nothing, offers "Read this text".
+
+- **My texts.** Up to 50 texts are saved in the account, can be searched by their content, changed and deleted.
+  A new text is saved by itself; one from the search only with "Save this text". Without room, a text can
+  still be read. The first line is the title. How far each was read and the chosen readings stay on the device.
+- **Display.** Characters have the colors of their tones, with pinyin below all, only the unknown or no words.
+  Dashed blue lines mark new words, gray ones words not reviewed yet, yellow ones those still being learned. The better a
+  word is known, the fainter it is. "Tones" and "Levels" turn the colors, and the lines with the
+  fading, off.
+- **Sound.** A tapped word is read aloud, unless the speaker button at the top is off.
 
 - **Splitting.** The server takes the split with the most frequent words, without AI. Traditional
   characters find the simplified entry. AI entries with more than four Hanzi are left out, because
   a sentence is not a word. A family name followed by rare characters counts as a name.
 - **Readings.** The usual one is shown, with a few rules for common cases, such as 得 after "I".
   Another one can be chosen; it then applies to this word in the whole text.
-- **Status.** Known means that Read is at least Familiar, or that the user said "I know this".
+- **Status.** Known means that Read is at least Familiar, or that the user said "I know it".
   Learning means any other word in the library. If Read is off for a word, its other skills decide.
 - **Share.** "You know 78% of this text" counts each word as often as it occurs. Names, numbers and
   text in other scripts do not count.
 - **New words** are listed by how frequent they are and how often they occur in the text. Several can
   be added at once, with tags and the skills for new words; nothing is chosen in advance.
-- **Length.** The first 5,000 characters are read, up to the end of a sentence. The app says so.
+- **Length.** The first 5,000 characters are read and saved, up to the end of a sentence. The app says so.
+
+### Words the user knows already
+
+"I know it" in the reader, the suggestions and an import adds the word to the library as if its first review had
+just been answered with Good. With the usual skills, that is Read; Speak and Listen follow the next day. The word counts as
+known at once, although its bars still say Shaky, until an answer is rated Again or the word is reset or removed.
+A word that is in the library already keeps its schedule.
+
+Tapping "I know it" again in the reader, or "Undo" in the suggestions, takes it back. That also removes the card, unless
+it was reviewed or got a note or tag since.
 
 ## Library and tags
 
@@ -221,10 +233,10 @@ has its own schedule, which aims for the retention the user chose (93% by defaul
 unless their skill is [turned off](#skills-that-are-turned-off).
 
 A prompt (Read, Speak or Listen) is due when at least one of its answers is. A session
-takes as many as fit in the chosen length, five minutes by default, assuming ten
-seconds each: 30 prompts. If not all fit, reviews are taken before new prompts. Those
+takes as many as fit in the chosen length, five minutes by default, assuming 15
+seconds each: 20 prompts. If not all fit, reviews are taken before new prompts. Those
 taken are asked longest due first.
-A new word counts as three prompts, so a session starts at most ten. Every card gets its first prompt before any card gets its second, because
+A new word counts as three prompts, so a session starts at most six. Every card gets its first prompt before any card gets its second, because
 the answers of one prompt give away the next. The end screen shows how many words were
 reviewed, lists those forgotten at least once, tells how many prompts are still due and
 offers another session or, if there are none, the next two days. What is due
@@ -238,7 +250,10 @@ chooses "Show me", which reveals the answer, or "I know this". Known words are a
 once, others after five other steps, or at the end if fewer are left. Nothing
 about the first look is saved, so it appears again if the session is left before the
 first rating. Every answer rated Again, of a new or older word, comes back in the
-same way, without the answers that were right.
+same way, without the answers that were right, until it is remembered. "Skip for now" on such a
+repetition leaves it for another session; nothing is saved by skipping, and it can be undone.
+When a session already has as many prompts as planned, a repetition replaces the last prompt not shown yet, which
+waits for the next session. Only when no other prompt would come in between does the session get longer.
 
 Speak and Listen of a new word are locked until every
 active Read answer has left the learning state. They then become due one day later, and
@@ -297,7 +312,8 @@ tab always starts with all words.
 
 ### End of a session
 
-The end screen names the forgotten words, three at first, and offers one next step: another session while
+The end screen names the forgotten words, three at first. A tap on one of them, or on a word that reached a
+higher level, opens its dictionary card in place. The screen offers one next step: another session while
 something is due, or all words after a limited session. Only when nothing is due does it also offer the
 next two days, practice and a suggested word. Without any words in the library, the review leads to the search.
 
@@ -307,7 +323,7 @@ Words that are often forgotten and still Shaky or Familiar can be practiced on t
 of a session and the screen shown when nothing is due offer this only if there are such words and nothing is due. In the library, the filter
 "Often forgotten" has a "Practice" button for the words it shows, but not in the scheduled view.
 
-Practice takes as many words as fit in the session length, ten in five minutes, most forgotten first. It asks the
+Practice takes as many words as fit in the session length, six in five minutes, most forgotten first. It asks the
 one skill of each word that was forgotten most often. The word is shown with
 its answer first, then asked until it was right twice, with five other steps in between. The
 user only says "I knew it" or "Not yet". Up to two words of the library that are easy to mix up

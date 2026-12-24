@@ -1,7 +1,6 @@
 // Runs the built server, UI and CLI the way the Docker image does and tries the main
 // flow over HTTP. Uses a temporary folder and an empty database, never real data.
-// Needs a current build: bun run build:ui, build:server, build:cli and
-// strokes:generate.
+// Needs a current build: bun run build:ui, build:server and build:cli.
 import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -10,7 +9,6 @@ const files = {
   'dist/server': 'server',
   'dist/cli': 'cli',
   'dist/ui': 'ui',
-  'dist/strokes': 'dist/strokes',
   'drizzle/migrations': 'drizzle/migrations',
 }
 const missing = Object.keys(files).filter((path) => !existsSync(path))
@@ -92,9 +90,6 @@ try {
     .getSetCookie()
     .map((value) => value.split(';')[0])
     .join('; ')
-
-  const strokes = await request('/api/dictionary/strokes?char=%E7%8C%AB') // 猫
-  if (!strokes.text.includes('"medians"')) throw new Error('No strokes.')
 
   await request('/api/dictionary/phrases', 200, {
     phrases: [{ charText: '猫', pinyinText: 'mao1', definitions: ['cat'] }],

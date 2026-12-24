@@ -24,6 +24,10 @@ export const ReaderDto = {
         maxItems: MAX_WORDS_AT_ONCE,
       }),
     }),
+    content: t.Object({
+      // something to see
+      content: t.String({ pattern: '\\S', maxLength: MAX_TEXT_LENGTH }),
+    }),
     known: t.Object({
       phraseIds: t.Array(t.Integer(), {
         minItems: 1,
@@ -48,10 +52,20 @@ export const ReaderDto = {
     ),
     words: t.Array(word),
   }),
+  levels: t.Array(
+    t.Object({ id: t.Integer(), level: t.Nullable(t.Integer()) }),
+  ),
+  savedText: t.Object({
+    id: t.Integer(),
+    content: t.String(),
+    updatedAt: t.Date(),
+  }),
 } as const
 
 export namespace ReaderDto {
   export type Output = Static<typeof ReaderDto.output>
   export type Found = Static<typeof ReaderDto.found>
+  export type Levels = Static<typeof ReaderDto.levels>
+  export type SavedText = Static<typeof ReaderDto.savedText>
   export type Word = Static<typeof word>
 }

@@ -40,7 +40,11 @@
     onClose,
   }: Props = $props()
 
+  /** A word marked before that also added it to the library can still be added. */
+  const isAddedAsKnown = $derived(!!word?.isKnown && word.level !== null)
+
   function describe(shown: ReaderDto.Word) {
+    if (isAddedAsKnown) return 'In your library as known'
     if (shown.level === 0) return 'In your library, not reviewed yet'
     if (shown.level !== null)
       return `In your library: ${LEVEL_NAMES[shown.level]}`
@@ -64,8 +68,8 @@
     </p>
     {#if word && (word.isKnown || statusOf(word) === 'new')}
       <FilterChip
-        isOn={word.isKnown}
-        onclick={() => onKnown(word, !word.isKnown)}
+        isOn={isAddedAsKnown}
+        onclick={() => onKnown(word, !isAddedAsKnown)}
       >
         <Check class="size-4" />
         I know it

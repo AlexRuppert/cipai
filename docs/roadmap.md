@@ -60,7 +60,7 @@ Times are from December 2026, in Edge with the CPU slowed down four times.
 
 - **Well-known words at the end of a session:** one or two that are not due yet, as a
   safeguard. Doubtful, because a higher retention does this for every word.
-- **Session length:** ten seconds per prompt is a guess; compare it with real use.
+- **Session length:** 15 seconds per prompt is a guess, raised from ten after real use; compare it again.
 - **Custom entries:** should users be able to write their own entries? The app
   has no screen for this today. If so, who may correct them?
 - **Dictionary quality and seeding:** which sources to use, and how good the

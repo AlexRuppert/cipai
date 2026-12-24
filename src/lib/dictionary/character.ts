@@ -3,6 +3,8 @@ export interface CharacterViewOptions {
   showToneMarks?: boolean
   showColor?: boolean
   pinyinPosition?: 'bottom' | 'right'
+  /** For running text, where the usual size would push the characters apart. */
+  isPinyinSmall?: boolean
 }
 
 export interface CharacterDisplayOptions {

@@ -18,9 +18,10 @@ parent directory before starting the server.
 
 For local development, copy [.env.example](../.env.example) to `.env`, choose a
 persistent `BETTER_AUTH_SECRET`, and create `db/sqlite` if using the default database
-path. The server auth configuration also trusts `http://localhost:5173`; if
-using another frontend origin, check the trusted origins in
-[auth.ts](../src/auth.ts). Keep `.env`, SQLite files, and credentials out of
+path. Outside production, the login also accepts the Vite server on port 5173 of
+`localhost` and of home network addresses (`192.168.*` and `10.*`), with http and https. For
+another frontend origin ("Invalid origin" at the login), change `trustedOrigins` in
+[env.ts](../src/server/env.ts). Keep `.env`, SQLite files, and credentials out of
 version control.
 
 ## First run
@@ -62,8 +63,7 @@ configure the browser.
 | `bun run test:server` | Run Bun tests on an in-memory database. |
 | `bun run lint`, `bun run format` | Run oxlint; format with Prettier. |
 | `bun run cli db check` | Report rows whose parent row is missing. Changes nothing. |
-| `bun run build` | Build the Vite UI and Bun server, generate seed files, pack the stroke order data, and build the CLI. |
-| `bun run strokes:generate` | Pack the stroke order data for production into `dist/strokes`. Part of `build`; development does not need it. |
+| `bun run build` | Build the Vite UI and Bun server, generate seed files, and build the CLI. |
 | `bun run cli --help` | List administrative commands; subcommands also support `--help`. |
 | `bun run cli flashcards advance` | Let days pass for one user; see [testing spaced repetition](#testing-spaced-repetition). |
 | `bun run cli entries show <hanzi>` | Show a dictionary entry; see [correcting and deleting entries](#correcting-and-deleting-entries). |
@@ -247,7 +247,7 @@ the chosen branch instead. For a risky migration, first run
 `fly volumes snapshots create <volume-id>`.
 
 The [Dockerfile](../Dockerfile) expects `bun run build` output in `dist` and
-copies the UI, server, CLI, seeds, stroke order data and migrations into the image. It starts
+copies the UI, server, CLI, seeds and migrations into the image. It starts
 `bun ./server` with production mode and port 8080. The
 [Fly configuration](../fly.toml) mounts persistent storage at `/app/db`, which
 contains the default SQLite path. Configure authentication settings and

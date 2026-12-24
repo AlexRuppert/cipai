@@ -1,12 +1,7 @@
 import type { ChartColors } from './options'
 
-const createContext = () => document.createElement('canvas').getContext('2d')!
-
-/** Libraries cannot read the oklch colors of the theme, so the browser converts them. */
-export function themeColor(
-  variable: string,
-  context = createContext(),
-): string {
+/** ECharts cannot read the oklch colors of the theme, so the browser converts them. */
+function toRgb(variable: string, context: CanvasRenderingContext2D): string {
   const style = getComputedStyle(document.documentElement)
   context.fillStyle = style.getPropertyValue(variable)
   context.fillRect(0, 0, 1, 1)
@@ -15,12 +10,12 @@ export function themeColor(
 }
 
 export function themeColors(): ChartColors {
-  const context = createContext()
+  const context = document.createElement('canvas').getContext('2d')!
   return {
-    main: themeColor('--color-primary-400', context),
-    context: themeColor('--color-surface-200', context),
-    text: themeColor('--color-surface-300', context),
-    grid: themeColor('--color-surface-800', context),
-    surface: themeColor('--color-surface-900', context),
+    main: toRgb('--color-primary-400', context),
+    context: toRgb('--color-surface-200', context),
+    text: toRgb('--color-surface-300', context),
+    grid: toRgb('--color-surface-800', context),
+    surface: toRgb('--color-surface-900', context),
   }
 }

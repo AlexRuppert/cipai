@@ -10,7 +10,6 @@ COPY /dist/server server
 COPY /dist/ui ui
 COPY /dist/cli cli
 COPY /dist/seeds dist/seeds
-COPY /dist/strokes dist/strokes
 
 RUN mkdir -p db/sqlite
 

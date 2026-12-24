@@ -83,10 +83,15 @@
   const know = (word: Word) =>
     act(
       word,
-      () => ReaderApi.setKnown([word.id], true),
-      'marked as known',
-      () => ReaderApi.setKnown([word.id], false),
+      () => setKnown([word], true),
+      'added as known',
+      () => setKnown([word], false),
     )
+  const setKnown = async (chosen: Word[], isKnown: boolean) =>
+    (await ReaderApi.setKnown(
+      chosen.map(({ id }) => id),
+      isKnown,
+    )) !== null
   const skip = (word: Word) =>
     act(
       word,
@@ -157,13 +162,7 @@
         <NewWordsPicker
           newWords={words.map((word) => ({ word, count: 1 }))}
           onAdd={addChosen}
-          onKnown={(chosen) =>
-            saveChosen(chosen, () =>
-              ReaderApi.setKnown(
-                chosen.map(({ id }) => id),
-                true,
-              ),
-            )}
+          onKnown={(chosen) => saveChosen(chosen, () => setKnown(chosen, true))}
         />
       {:else}
         <ul class="divide-y divide-surface-500/20 pl-3">

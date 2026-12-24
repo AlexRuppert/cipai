@@ -6,6 +6,7 @@ import {
   afterLook,
   afterRating,
   afterSave,
+  afterSkip,
   countSteps,
   createSession,
   summarize,
@@ -74,6 +75,52 @@ describe('a session', () => {
     expect(repeat.waitsFor).toBeUndefined()
     expect(repeat.id).toBe(rated.steps[1].id)
     expect(repeat.item.directions).toEqual([UPDATED.directions[1]])
+  })
+
+  test('repeats a missed word until it is right or skipped', () => {
+    let session = afterRating(createSession([item(1), item(2)]), MISSED)
+    expect(session.steps.map((step) => !!step.isRepeat)).toEqual([false, true])
+    session = afterRating(afterRating(session, GOOD), MISSED)
+    expect(show(session)).toEqual(['recall 1'])
+    expect(show(afterRating(session, { hanzi_to_pinyin: 'good' }))).toEqual([])
+
+    const skipped = afterSkip(session)
+    expect(show(skipped)).toEqual([])
+    expect(skipped.done).toEqual(session.done)
+  })
+
+  test('drops prompts not shown yet for repetitions once it is full', () => {
+    let session = createSession(
+      [item(1), item(2), item(3), item(1, false, 'Speak')],
+      4,
+    )
+    session = afterRating(session, MISSED)
+    expect(show(session)).toEqual(['recall 2', 'recall 3', 'recall 1'])
+    expect(session.steps[2].item.skill).toBe('Read')
+    session = afterRating(session, MISSED)
+    // word 3 stays, because nothing else is left to come in between
+    expect(show(session)).toEqual(['recall 3', 'recall 1', 'recall 2'])
+  })
+
+  test('uses free room for a repetition before it drops a word', () => {
+    const start = createSession([item(1), item(2)], 3)
+    expect(show(afterRating(start, MISSED))).toEqual(['recall 2', 'recall 1'])
+  })
+
+  test('keeps the recall of a word that was just introduced', () => {
+    let session = createSession([item(1, true), item(2), item(3), item(4)], 5)
+    session = afterLook(session, false)
+    expect(show(session)).toEqual([
+      'recall 2',
+      'recall 3',
+      'recall 4',
+      'recall 1',
+    ])
+    expect(show(afterRating(session, MISSED))).toEqual([
+      'recall 3',
+      'recall 1',
+      'recall 2',
+    ])
   })
 
   test('keeps the saved card with its answer, for the end of the session', () => {

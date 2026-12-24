@@ -1,10 +1,11 @@
-<!-- What a finished session achieved, with the forgotten words for another look. -->
+<!-- What a finished session achieved, with the forgotten words for another look. A tap on a word opens its card. -->
 <script lang="ts">
   import { findHighlights } from '@/lib/flashcard/highlights'
   import { LEVEL_COLORS, LEVEL_NAMES } from '@/lib/flashcard/knowledge'
   import { summarize, type Session } from '@/lib/flashcard/session'
   import { withCorrection } from '@/stores/corrections'
   import WordLines from './WordLines.svelte'
+  import WordPopup from './WordPopup.svelte'
 
   interface Props {
     session: Session
@@ -20,6 +21,14 @@
   let showsAll = $state<boolean>(false)
 
   const { reviewed, forgotten } = $derived(summarize(session))
+  const phrases = $derived(
+    new Map(
+      session.done.map(({ step: { item } }) => [
+        item.flashcard.id,
+        item.flashcard.phrase,
+      ]),
+    ),
+  )
   const highlights = $derived(isEncouraging ? findHighlights(session) : null)
 </script>
 
@@ -35,19 +44,25 @@
       aria-label="Known better now"
     >
       {#each moved.slice(0, SHOWN) as { id, charText, skill, level } (id)}
-        <li
-          class="flex min-w-0 items-center gap-2 rounded-full bg-surface-500/10 px-3 py-1"
-        >
-          <span
-            class={[
-              'animate-pop-in size-2 shrink-0 rounded-full',
-              LEVEL_COLORS[level],
-            ]}
-          ></span>
-          <span class="min-w-0 truncate">
-            {charText}{skill ? `: ${skill}` : ''}
-            <span class="text-sm opacity-70">is now {LEVEL_NAMES[level]}</span>
-          </span>
+        <li class="min-w-0">
+          <WordPopup
+            phrase={phrases.get(id)!}
+            enableAddToLibrary={false}
+            class="flex min-h-11 max-w-full items-center gap-2 rounded-full bg-surface-500/10 px-3 py-1 transition-colors active:bg-surface-500/30"
+          >
+            <span
+              class={[
+                'animate-pop-in size-2 shrink-0 rounded-full',
+                LEVEL_COLORS[level],
+              ]}
+            ></span>
+            <span class="min-w-0 truncate">
+              {charText}{skill ? `: ${skill}` : ''}
+              <span class="text-sm opacity-70">
+                is now {LEVEL_NAMES[level]}
+              </span>
+            </span>
+          </WordPopup>
         </li>
       {/each}
       {#if moved.length > SHOWN}
@@ -65,8 +80,14 @@
       <p class="text-sm opacity-70">Forgotten: {forgotten.length}</p>
       <ul class="divide-y divide-surface-500/20 rounded-lg bg-surface-500/10">
         {#each showsAll ? forgotten : forgotten.slice(0, SHOWN) as { id, phrase } (id)}
-          <li class="px-3 py-1.5">
-            <WordLines word={withCorrection(phrase)} />
+          <li>
+            <WordPopup
+              {phrase}
+              enableAddToLibrary={false}
+              class="flex w-full px-3 py-1.5 transition-colors active:bg-surface-500/20"
+            >
+              <WordLines word={withCorrection(phrase)} />
+            </WordPopup>
           </li>
         {/each}
       </ul>

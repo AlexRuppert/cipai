@@ -1,18 +1,21 @@
-<!-- Where a text is pasted or changed. -->
+<!-- Where a new text is pasted, or one is changed. -->
 <script lang="ts">
   import { readClipboard } from '@/lib/clipboard'
   import { MAX_TEXT_LENGTH } from '@/lib/reader/reading'
   import { ClipboardPaste } from '@lucide/svelte'
 
   interface Props {
-    /** The text that is open, or empty. */
+    /** The text to change, or empty for a new one. */
     initialText: string
     onRead: (text: string) => void
-    /** Goes back to the text that is open. */
+    isSaving?: boolean
+    /** Goes back to where the user came from. */
     onCancel?: () => void
   }
-  let { initialText, onRead, onCancel }: Props = $props()
+  let { initialText, onRead, isSaving = false, onCancel }: Props = $props()
 
+  // svelte-ignore state_referenced_locally -- the same for as long as this is open
+  const isNew = !initialText
   // svelte-ignore state_referenced_locally -- edited here until it is read
   let text = $state<string>(initialText)
   let field = $state<HTMLTextAreaElement>()
@@ -30,15 +33,19 @@
   class="animate-rise-in mx-auto flex h-full w-full max-w-2xl flex-col gap-3 p-3"
   onsubmit={(event) => {
     event.preventDefault()
-    if (length) onRead(text)
+    if (length && !isSaving) onRead(text)
   }}
 >
   <div>
-    <h1 class="text-lg font-medium">Read a Chinese text</h1>
-    <p class="text-sm opacity-70">
-      A message, menu, song or article. You see which words you know, and can
-      tap or add the others.
-    </p>
+    <h1 class="text-lg font-medium">
+      {isNew ? 'Read a Chinese text' : 'Change this text'}
+    </h1>
+    {#if isNew}
+      <p class="text-sm opacity-70">
+        A message, menu, song or article. You see which words you know, and can
+        tap or add the others.
+      </p>
+    {/if}
   </div>
   <textarea
     bind:this={field}
@@ -52,7 +59,8 @@
     spellcheck="false"></textarea>
   {#if length > MAX_TEXT_LENGTH}
     <p class="text-sm text-amber-300" role="status">
-      {format(length)} characters. Only the first {format(MAX_TEXT_LENGTH)} are read.
+      {format(length)} characters. Only the first {format(MAX_TEXT_LENGTH)} are read
+      and saved.
     </p>
   {/if}
   <div class="flex gap-2">
@@ -72,8 +80,12 @@
       >
         Clear
       </button>
-      <button type="submit" class="btn preset-filled-primary-500 h-11 flex-1">
-        Read
+      <button
+        type="submit"
+        class="btn preset-filled-primary-500 h-11 flex-1"
+        disabled={isSaving}
+      >
+        {isNew ? 'Read' : 'Save'}
       </button>
     {:else}
       <button

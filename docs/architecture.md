@@ -36,7 +36,6 @@ and validation instructions.
 | Search and dictionary | [searchDictionary.ts](../src/views/searchDictionary.ts), [dictionary service](../src/server/api/dictionary/phrases/phrases.service.ts), [dictionary helpers](../src/lib/dictionary) |
 | Correcting entries | [what may change](../src/lib/dictionary/entry-content.ts), [form](../src/components/CorrectionDialog.svelte), [showing it everywhere](../src/lib/dictionary/corrections.ts), [server](../src/server/api/dictionary/phrases/phraseMaintenance.ts), [CLI](../src/server/admin/entries.ts) |
 | AI lookup | [DeepSeek request](../src/lib/llm/deepseek.ts), [lookup mapping](../src/lib/llm/dictionaryLookup.ts), [prompt](../llm/system-prompts/lookup-dictionary.md) |
-| Stroke order | [StrokeOrder.svelte](../src/components/StrokeOrder.svelte), [strokes service](../src/server/api/dictionary/strokes/strokes.service.ts) |
 | Library and review | [flashcard service](../src/server/api/flashcards/flashcards.service.ts), [FSRS service](../src/server/api/fsrs/fsrs.service.ts), [review view](../src/views/Review.svelte) |
 | Answers not saved yet | [unsent answers](../src/lib/flashcard/unsent-answers.ts), [flashcards client](../src/lib/api/flashcards.ts) |
 | Limited sessions and practice | [session plan](../src/lib/flashcard/session-plan.ts), [practice](../src/lib/flashcard/practice.ts), [practice service](../src/server/api/flashcards/practice.service.ts), [end of a session](../src/lib/flashcard/next-steps.ts) |
@@ -44,7 +43,7 @@ and validation instructions.
 | Library filters and order | [filter rules](../src/lib/flashcard/filter.ts), used by `FlashcardsService.find`; [library view](../src/views/Library.svelte), [its state](../src/stores/library.ts) |
 | Statistics | [calculation](../src/lib/statistics/statistics.ts), [days in a time zone](../src/lib/statistics/days.ts), [service](../src/server/api/statistics/statistics.service.ts), [charts](../src/lib/charts/options.ts), [view](../src/views/Statistics.svelte) |
 | Motivation | [end of a session](../src/lib/flashcard/highlights.ts), [milestones](../src/lib/statistics/progress.ts), [service](../src/server/api/statistics/progress.service.ts), [in the statistics](../src/components/Achievements.svelte) |
-| Reader for texts | [word splitting and counting](../src/lib/reader), [reader service](../src/server/api/reader/reader.service.ts), [reader view](../src/views/Reader.svelte) |
+| Reader for texts | [word splitting and counting](../src/lib/reader), [reader service](../src/server/api/reader/reader.service.ts), [saved texts](../src/server/api/reader/reader-texts.service.ts), [reader view](../src/views/Reader.svelte) |
 | Suggested words, words with a character | [rules](../src/lib/suggestions), [service](../src/server/api/suggestions/suggestions.service.ts), [on the screens](../src/components/Suggestions.svelte), [in the character card](../src/components/CharacterWords.svelte) |
 | Import and export | [lists, Anki format, saving files](../src/lib/transfer), [export service](../src/server/api/flashcards/export.service.ts), [import view](../src/views/ImportWords.svelte) |
 | Tone training | [spoken tones](../src/lib/tones/tones.ts), [rounds and progress](../src/lib/tones/training.ts), [service](../src/server/api/tones/tones.service.ts), [view](../src/views/ToneTrainer.svelte) |
@@ -70,7 +69,8 @@ Better Auth owns users, sessions and accounts. Application tables include:
   which is deliberately not offered to users.
 - **User settings:** one JSON value per user with only what the user changed; see
   [user-settings.ts](../src/lib/settings/user-settings.ts) for the defaults.
-- **Known phrases:** words a user knows without a flashcard; used by the reader and the suggestions.
+- **Known phrases:** words the user said they know, which have a flashcard too; used by the reader and the suggestions.
+- **Reader texts:** up to 50 texts per user.
 - **Skipped phrases:** suggestions a user does not want now, with the time until which they stay hidden.
 - **Tags:** user-owned records joined many-to-many with flashcards.
 

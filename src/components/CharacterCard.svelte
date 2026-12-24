@@ -1,14 +1,13 @@
 <script lang="ts">
   import type { CustomElement } from '@/lib/svelte.svelte'
   import type { CharacterDto } from '@/server/api/dictionary/characters/characters.schema'
-  import { ChevronRight, PenLine } from '@lucide/svelte'
+  import { ChevronRight } from '@lucide/svelte'
   import {
     TreeView,
     createTreeViewCollection,
   } from '@skeletonlabs/skeleton-svelte'
   import CharacterDisplay from './CharacterDisplay.svelte'
   import CharacterWords from './CharacterWords.svelte'
-  import StrokeOrder from './StrokeOrder.svelte'
 
   import { readAloud } from '@/lib/speech/tts'
   import { definitionsElement, wordFooterElement } from './InfoCard.svelte'
@@ -17,8 +16,6 @@
     character: CharacterDto.Output.Get
   }
   let { character, class: className, ...rest }: Props = $props()
-
-  let showsStrokes = $state<boolean>(false)
 
   type CharacterComponentNode = {
     char: string
@@ -93,45 +90,23 @@
 >
   <div class="flex flex-col" {...rest}>
     <div class="flex gap-2">
-      <div class="flex shrink-0 flex-col items-center">
-        <CharacterDisplay
-          class="text-5xl! p-2 cursor-pointer "
-          char={character.char}
-          pinyin={character.pinyin}
-          viewOptions={{
-            showColor: true,
-            showPinyin: true,
-          }}
-          onclick={() => {
-            readAloud(character.char, character.pinyin)
-          }}
-        />
-        <button
-          type="button"
-          class={[
-            'btn-icon mb-1 size-11',
-            showsStrokes ? 'preset-filled-primary-100-900' : 'preset-tonal',
-          ]}
-          title="Stroke order"
-          aria-label="Stroke order"
-          aria-pressed={showsStrokes}
-          onclick={() => (showsStrokes = !showsStrokes)}
-        >
-          <PenLine class="size-5" />
-        </button>
-      </div>
+      <CharacterDisplay
+        class="text-5xl! p-2 cursor-pointer "
+        char={character.char}
+        pinyin={character.pinyin}
+        viewOptions={{
+          showColor: true,
+          showPinyin: true,
+        }}
+        onclick={() => {
+          readAloud(character.char, character.pinyin)
+        }}
+      />
 
       <div class="flex w-full">
         <span class="vr mr-2"></span>
         <div class="grow">
-          {#if showsStrokes}
-            <div class="animate-rise-in">
-              <StrokeOrder char={character.char} trad={character.trad} />
-            </div>
-          {/if}
-          <div
-            class={['max-h-48 overflow-auto pr-1', showsStrokes && 'hidden']}
-          >
+          <div class="max-h-48 overflow-auto pr-1">
             {#if character.decompositionTree}
               <TreeView {collection} class="pt-1">
                 <TreeView.Tree>
@@ -146,7 +121,7 @@
         <div
           class={[
             'text-5xl! p-2 opacity-60 place-self-start',
-            (character.trad === character.char || showsStrokes) && 'hidden',
+            character.trad === character.char && 'hidden',
           ]}
         >
           {character.trad}
@@ -156,10 +131,7 @@
     <hr class="hr" />
 
     {@render definitionsElement(character.definitions)}
-    <!-- hidden while tracing, so that the card stays short -->
-    <div class={[showsStrokes && 'hidden']}>
-      <CharacterWords char={character.char} pinyin={character.pinyin} />
-    </div>
+    <CharacterWords char={character.char} pinyin={character.pinyin} />
   </div>
   {@render wordFooterElement(character)}
 </div>

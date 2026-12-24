@@ -14,6 +14,7 @@ import {
   PhrasesService,
   withSegments,
 } from '../dictionary/phrases/phrases.service'
+import { FlashcardsService } from '../flashcards/flashcards.service'
 import type { ReaderDto } from './reader.schema'
 
 /** One parameter for any number of values. */
@@ -91,21 +92,7 @@ export abstract class ReaderService {
       where: { id: { in: ids } },
       with: withSegments,
     })
-    const cards = await db.query.flashcardsTable.findMany({
-      where: { userId, phraseId: { in: ids } },
-      columns: { phraseId: true },
-      with: { flashcardDirectionsTable: true },
-    })
-    const levels = new Map(
-      cards.map(({ phraseId, flashcardDirectionsTable: directions }) => {
-        const reading = inPractice(directions, 'Read')
-        // someone who turned Read off may still know the word from listening
-        return [
-          phraseId,
-          levelOf(reading.length ? reading : inPractice(directions)),
-        ]
-      }),
-    )
+    const levels = await ReaderService.levels(ids, userId)
     const known = new Set(
       mapProp(
         db
@@ -129,19 +116,60 @@ export abstract class ReaderService {
     }))
   }
 
-  /** Remembers that the user knows these words, or forgets it. Unknown ids are ignored. */
-  static setKnown(phraseIds: number[], isKnown: boolean, userId: string) {
-    if (!isKnown) {
-      db.delete(knownPhrasesTable)
+  /** How well the user can read each of these words that is in their library. */
+  private static async levels(
+    ids: number[],
+    userId: string,
+  ): Promise<Map<number, number>> {
+    const cards = await db.query.flashcardsTable.findMany({
+      where: { userId, phraseId: { in: ids } },
+      columns: { phraseId: true },
+      with: { flashcardDirectionsTable: true },
+    })
+    return new Map(
+      cards.map(({ phraseId, flashcardDirectionsTable: directions }) => {
+        const reading = inPractice(directions, 'Read')
+        // someone who turned Read off may still know the word from listening
+        return [
+          phraseId,
+          levelOf(reading.length ? reading : inPractice(directions)),
+        ]
+      }),
+    )
+  }
+
+  /**
+   * Remembers that the user knows these words and adds them to the library, or takes both
+   * back. Unknown ids are ignored. Returns how well each word is known afterwards.
+   */
+  static async setKnown(
+    phraseIds: number[],
+    isKnown: boolean,
+    userId: string,
+  ): Promise<ReaderDto.Levels> {
+    if (isKnown) ReaderService.markKnown(phraseIds, userId)
+    else ReaderService.unmarkKnown(phraseIds, userId)
+    const levels = await ReaderService.levels(phraseIds, userId)
+    return phraseIds.map((id) => ({ id, level: levels.get(id) ?? null }))
+  }
+
+  private static unmarkKnown(phraseIds: number[], userId: string) {
+    db.transaction((tx) => {
+      const marked = tx
+        .delete(knownPhrasesTable)
         .where(
           and(
             eq(knownPhrasesTable.userId, userId),
             inArray(knownPhrasesTable.phraseId, phraseIds),
           ),
         )
-        .run()
-      return
-    }
+        .returning({ id: knownPhrasesTable.phraseId })
+        .all()
+      FlashcardsService.removeUntouchedKnown(mapProp(marked, 'id'), userId)
+    })
+  }
+
+  private static markKnown(phraseIds: number[], userId: string) {
     db.transaction((tx) => {
       const existing = tx
         .select({ phraseId: phrasesTable.id })
@@ -153,6 +181,11 @@ export abstract class ReaderService {
         .values(existing.map(({ phraseId }) => ({ userId, phraseId })))
         .onConflictDoNothing()
         .run()
+      const isExisting = new Set(mapProp(existing, 'phraseId'))
+      FlashcardsService.addKnown(
+        [...new Set(phraseIds)].filter((id) => isExisting.has(id)),
+        userId,
+      )
     })
   }
 }

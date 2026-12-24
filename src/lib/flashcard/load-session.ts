@@ -49,7 +49,7 @@ export async function loadDue(
     ? { dueOverall: 0, toPractice: 0 }
     : await (early ?? loadOthers(!!only))
   return {
-    session: createSession(items),
+    session: createSession(items, limit),
     waiting,
     ...others,
     // a word that was never answered is due at once

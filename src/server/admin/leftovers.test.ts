@@ -135,6 +135,7 @@ test('nothing is left behind after deletions in any order', async () => {
         phraseIds: ids,
         isKnown: true,
       })
+      await send(user, 'POST', '/reader/texts', { content: '仨俩' })
       await send(user, 'PUT', '/suggestions/skipped', {
         phraseId: pick(ids),
         isSkipped: true,
