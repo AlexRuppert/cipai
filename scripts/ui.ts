@@ -9,7 +9,7 @@ import tailwindcss from '@tailwindcss/vite'
 import { build, createServer, preview, type InlineConfig } from 'vite'
 
 const HELP = `Usage: bun run ui [route] [actions...] [--width 375] [--height 720] [--serve] [--test-library]
-                          [--dictionary] [--slow] [--build]
+                          [--dictionary] [--slow] [--build] [--reduced-motion]
 
   click=Text      click the first visible control with this exact text or label
   click=Text#2    the second one, and so on
@@ -24,6 +24,7 @@ const HELP = `Usage: bun run ui [route] [actions...] [--width 375] [--height 720
 --test-library uses its 150 words instead of four.
 --dictionary also loads the full dictionary from dist/seeds (four seconds more).
 --slow behaves like a phone on a mobile network.
+--reduced-motion behaves like a device with that setting.
 --build uses the optimized code, for measuring speed: development code is slower.`
 
 const { values, positionals } = parseArgs({
@@ -37,6 +38,7 @@ const { values, positionals } = parseArgs({
     dictionary: { type: 'boolean', default: false },
     slow: { type: 'boolean', default: false },
     build: { type: 'boolean', default: false },
+    'reduced-motion': { type: 'boolean', default: false },
     help: { type: 'boolean', default: false },
   },
 })
@@ -105,6 +107,12 @@ async function startApp() {
     return handle
   }
 
+  const { CharactersService } =
+    await import('@/server/api/dictionary/characters/characters.service')
+  // for the card that opens on tapping a character
+  await CharactersService.addCharacters([
+    { char: '学', trad: '學', pinyin: 'xue2', definitions: ['to study'] },
+  ])
   const { PhrasesService } =
     await import('@/server/api/dictionary/phrases/phrases.service')
   const phrases = await PhrasesService.addPhrases([
@@ -283,7 +291,12 @@ async function tryInBrowser() {
   })
   // The app must be dark even on a device that prefers light.
   await view.cdp('Emulation.setEmulatedMedia', {
-    features: [{ name: 'prefers-color-scheme', value: 'light' }],
+    features: [
+      { name: 'prefers-color-scheme', value: 'light' },
+      ...(values['reduced-motion']
+        ? [{ name: 'prefers-reduced-motion', value: 'reduce' }]
+        : []),
+    ],
   })
   view.addEventListener('Runtime.exceptionThrown', (event) => {
     const { exceptionDetails: details } = (event as MessageEvent).data

@@ -1,6 +1,7 @@
 import type { Correction, EntryContent } from '@/lib/dictionary/entry-content'
 import { createResultCache } from '@/lib/search/result-cache'
 import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
+import type { StrokesDto } from '@/server/api/dictionary/strokes/strokes.schema'
 import { client } from './client'
 import { errorHandler } from './error-handler'
 import { cachedBatch } from './item-cache'
@@ -10,6 +11,7 @@ const TTL = {
   charactersPinyin: 5 * 60 * 1000,
   search: 5 * 60 * 1000,
   phrases: 5 * 60 * 1000,
+  strokes: 365 * 24 * 60 * 60 * 1000, // they never change
 }
 
 const searches = createResultCache<PhraseDto.Output.Get[]>({
@@ -46,6 +48,30 @@ export class LocalDictionaryApi {
       },
       (item, key) => item.char === key,
     )
+  }
+  /**
+   * How a character is written. Seen characters stay on the device.
+   * Null if there is no data for it, undefined if the request failed.
+   */
+  static async getStrokes(
+    char: string,
+  ): Promise<StrokesDto.Strokes | null | undefined> {
+    let hasFailed = false
+    const [strokes] = await cachedBatch(
+      'dict/strokes',
+      TTL.strokes,
+      [char],
+      async () => {
+        const { data, error } = await client.api.dictionary.strokes.get({
+          query: { char },
+        })
+        hasFailed = !!error
+        const { character } = errorHandler({ character: null }, data, error)
+        return character ? [character] : []
+      },
+      (item, key) => item.char === key,
+    )
+    return strokes ?? (hasFailed ? undefined : null)
   }
   /** Null if the search failed, unlike one that finds nothing. */
   static async search(query: string) {

@@ -23,6 +23,12 @@ definitions. Entries may also have examples, measure words and ordered
 segments; character data includes decomposition information. A phrase's
 identity key combines normalized Hanzi and normalized pinyin.
 
+Tapping a character opens its card. The pen button there shows how the character is written,
+stroke by stroke. "Trace" lets the user draw the strokes with a finger: a wrong stroke gets a
+short hint, and after two the right one is shown. Nothing is rated or saved. If the
+traditional form differs, a button switches to it. With reduced motion, each tap shows one more
+stroke. About 9,500 characters have this data; for the others, which are rare, the card says so.
+
 Dictionary search looks for Hanzi, pinyin (including toneless forms), or
 definition text. Pinyin is searched in its [stored form](concepts.md#pinyin). It returns up to 50 results. Their
 order weighs how well a word fits against how often it is used: an exact match

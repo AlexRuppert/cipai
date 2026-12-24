@@ -28,6 +28,8 @@ export default defineConfig({
           purpose: 'maskable' as const,
         })),
       },
+      // the app itself answers all other addresses, also without a connection
+      workbox: { navigateFallbackDenylist: [/\.txt$/] },
       devOptions: {
         enabled: true,
       },

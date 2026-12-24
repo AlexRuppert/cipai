@@ -208,6 +208,12 @@ of a single device in [app.ts](../src/stores/app.ts).
   [directions.ts](../src/lib/flashcard/directions.ts) wherever due dates are read. To test schedules without waiting, see
   [development](development.md#testing-spaced-repetition). The `hard` rating exists
   in the schema but is deliberately not offered in the UI.
+- **Stroke order:** [StrokeBoard.svelte](../src/components/StrokeBoard.svelte) uses
+  `hanzi-writer`, loaded on the first use. By default that library asks a public server for its data, which
+  our content policy forbids, so always pass `charDataLoader`. Our server reads the data from
+  `node_modules/hanzi-writer-data`, or, where that is missing (production), from
+  `dist/strokes/strokes.sqlite`, a read-only file made by `bun run strokes:generate`. It is not
+  part of the app's database.
 - **AI:** [systemPrompts.ts](../src/lib/llm/systemPrompts.ts) imports both
   [prompt text](../llm/system-prompts/lookup-dictionary.md) and
   [response types](../llm/system-prompts/lookup-dictionary.ts) as raw text.

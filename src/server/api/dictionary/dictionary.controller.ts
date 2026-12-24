@@ -8,6 +8,8 @@ import { CharacterDto } from './characters/characters.schema'
 import { PhraseDto } from './phrases/phrases.schema'
 import { deriveUserHelper } from '../context'
 import { AI_SOURCE } from '@/server/db/schema'
+import { StrokesDto } from './strokes/strokes.schema'
+import { StrokesService } from './strokes/strokes.service'
 
 // constants, because stripToSchema compiles each schema object once
 const characterList = t.Array(CharacterDto.output.get)
@@ -42,6 +44,14 @@ export const dictionaryController = new Elysia({ prefix: '/dictionary' })
         chars: t.Array(t.String()),
       }),
     },
+  )
+  .get(
+    '/strokes',
+    ({ query }) =>
+      stripToSchema(StrokesDto.output, {
+        character: StrokesService.get(query.char),
+      }),
+    { query: t.Object(StrokesDto.input) },
   )
   .get(
     '/phrases/ids',

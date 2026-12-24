@@ -155,6 +155,16 @@ test('all readings of a character are returned', async () => {
   expect(readings.map((r) => r.pinyin).sort()).toEqual(['hang2', 'xing2'])
 })
 
+test('strokes are kept on the device, and missing ones differ from a failure', async () => {
+  const { LocalDictionaryApi } = await import('./dictionary')
+  expect((await LocalDictionaryApi.getStrokes('大'))?.strokes).toHaveLength(3)
+  expect(await LocalDictionaryApi.getStrokes('㐄')).toBeNull()
+  await withFetch(offline, async () => {
+    expect((await LocalDictionaryApi.getStrokes('大'))?.strokes).toHaveLength(3)
+    expect(await LocalDictionaryApi.getStrokes('小')).toBeUndefined()
+  })
+})
+
 test('an error with details is shown as text', async () => {
   const { TagsApi } = await import('./tags')
   await TagsApi.create({ name: 'one' })

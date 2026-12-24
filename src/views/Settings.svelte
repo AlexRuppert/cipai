@@ -371,5 +371,16 @@
         </div>
       </article>
     </div>
+    <p class="mt-4 text-xs opacity-60">
+      Stroke order: Hanzi Writer and Make Me a Hanzi, © 1999 Arphic Technology,
+      <a
+        class="underline"
+        href="/stroke-data-license.txt"
+        target="_blank"
+        rel="noopener"
+      >
+        license
+      </a>.
+    </p>
   </Card>
 </section>

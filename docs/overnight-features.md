@@ -445,6 +445,45 @@ recorded who made one. A new AI answer can be corrected only after adding it. Th
 
 **Remove.** Revert the commit. Corrections already made stay.
 
+### Stroke order and tracing
+
+**What and why.** See how a character is written, stroke by stroke, and trace it with a
+finger. Writing a character helps to remember it and to tell similar ones apart.
+
+**Where.** Tap a character anywhere, also in the answer of a review, then the pen button below it. The
+animation starts at once. "Watch" repeats it, "Trace" starts drawing, and a third button switches
+between simplified and traditional if they differ.
+
+**Main files.** Screen: `StrokeOrder.svelte`, `StrokeBoard.svelte` and the button in
+`CharacterCard.svelte`. Server: `src/server/api/dictionary/strokes`. Production file:
+`scripts/generate-strokes.ts`.
+
+**Dependencies, migrations.** `hanzi-writer` 3.7.3 (MIT, about 35 kB, kept out of the start) and, for
+building only, `hanzi-writer-data` 2.0.1. `bun audit` reports nothing for either. The data package
+was last changed in 2022; it is finished rather than maintained. No migration. Run `bun install`
+after merging.
+
+**Decisions.**
+
+- The data comes from our own server, one character at a time. Seen characters stay on the
+  device, so their strokes are not requested again.
+- For production, all characters are packed into one file of 15 MB, which makes the image that much
+  larger. `bun run build` makes it, so a deployment needs no extra step.
+- Tracing is not a review. It changes no schedule, and mistakes are not counted.
+- A wrong stroke says "Not quite, try again", or that only the direction is wrong. After two, the
+  right stroke is shown.
+- With reduced motion, nothing moves: each tap on "Next" shows one more stroke.
+- The license of the data requires its text to be passed on. It is linked at the end of Settings
+  and in the README.
+- Reviews have no button of their own, because tapping a character already leads there.
+
+**Limits.** About 9,500 characters have data. Of the 3,795 in the 20,000 most frequent
+words, 8 are missing. Of their traditional forms, about 5% are, mostly unusual variants such as 綫. The
+card then says that there is none. The order can differ from what is taught in Taiwan or Hong Kong. Tracing was tried with simulated touches, not
+on an iPhone.
+
+**Remove.** Revert the commit and run `bun install`.
+
 ## Fixes
 
 ### Review of the "ux" commit
