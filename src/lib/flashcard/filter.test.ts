@@ -3,10 +3,12 @@ import { describe, expect, test } from 'bun:test'
 import {
   changeFilter,
   describeConditions,
+  describeTags,
   isFiltered,
   keepKnownTags,
   matchesFilter,
   sortCards,
+  toggleHsk,
   toggleLevel,
   toggleTag,
   toggleUntagged,
@@ -34,6 +36,7 @@ function card(
     createdAt: new Date(2026, 0, id),
     pinyin: 'yi1',
     isAi: false,
+    hsk: 1,
     tagIds: [],
     directions: CardDirectionEnum.map((direction) => ({
       direction,
@@ -64,6 +67,18 @@ describe('filter', () => {
     expect(matching(cards, { tagIds: [1, 2] })).toEqual([1, 2, 3])
     expect(matching(cards, { tagIds: [1, 2], allTags: true })).toEqual([2])
     expect(matching(cards, { untagged: true })).toEqual([4])
+  })
+
+  test('HSK: any of the chosen levels', () => {
+    const cards = [1, 2, 3, 0].map((hsk, i) => card(i + 1, {}, { hsk }))
+    expect(matching(cards, { hsk: [1, 3] })).toEqual([1, 3])
+    expect(matching(cards, { hsk: [7] })).toEqual([])
+    const filter = toggleHsk({ hsk: [2] }, 1)
+    expect(filter).toEqual({ hsk: [1, 2] })
+    expect(describeConditions(filter)).toEqual([
+      { label: 'HSK 1', without: { hsk: [2] } },
+      { label: 'HSK 2', without: { hsk: [1] } },
+    ])
   })
 
   test('a word is known as well as its weakest answer that was reviewed', () => {
@@ -181,6 +196,15 @@ describe('choosing', () => {
       ai: true,
     })
     expect(keepKnownTags({ tagIds: [3] }, [])).toEqual({})
+  })
+
+  test('tags say whether any or all are needed', () => {
+    const tags = [3, 5, 7].map((id) => ({ id, name: `t${id}` }))
+    const tagIds = [3, 7]
+    expect(describeTags({}, tags)).toEqual([])
+    expect(describeTags({ tagIds: [5] }, tags)).toEqual(['t5'])
+    expect(describeTags({ tagIds }, tags)).toEqual(['t3 or t7'])
+    expect(describeTags({ tagIds, allTags: true }, tags)).toEqual(['t3 and t7'])
   })
 
   test('every condition besides tags can be taken back alone', () => {

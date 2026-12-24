@@ -10,6 +10,8 @@ const settings = {
   retention: oneOf(RetentionLevels),
   sessionMinutes: t.Integer({ minimum: 1, maximum: 120 }),
   listenWithPinyin: t.Boolean(),
+  confirmRatings: t.Boolean(),
+  leftHanded: t.Boolean(),
   newWordSkills: skillsOn,
   encouragement: t.Boolean(),
   weeklyDays: t.Integer({ minimum: 0, maximum: 7 }),

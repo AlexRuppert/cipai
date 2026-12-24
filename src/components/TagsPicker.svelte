@@ -1,10 +1,12 @@
 <script lang="ts">
   import type { CustomElement } from '@/lib/svelte.svelte'
   import type { TagDto } from '@/server/api/tags/tags.schema'
-  import { Check, Pencil, Search, Trash2 } from '@lucide/svelte'
+  import { Check, Pencil, Search, Trash2, Undo2 } from '@lucide/svelte'
   import { Popover } from '@skeletonlabs/skeleton-svelte'
+  import FilterChip from './FilterChip.svelte'
   import LazyPopup from './LazyPopup.svelte'
   import { TagsApi } from '@/lib/api/tags'
+  import { findTags } from '@/lib/tags/arrange-tags'
   import { countVisibleTags } from '@/lib/tags/visible-tags'
 
   type Tag = Pick<TagDto.Output.Get, 'id' | 'name' | 'color' | 'emoji'>
@@ -15,6 +17,11 @@
     editable?: boolean
     /** Shows the search and selection directly, without a button to open them. */
     inline?: boolean
+    /**
+     * For filters: offers only these tags and creates none. The parent shows the ones
+     * that are chosen.
+     */
+    options?: (Tag & { count?: number })[]
 
     // Each changes `tags` and says whether that worked.
     onAssignTags?: (tags: Tag[]) => boolean | Promise<boolean>
@@ -26,6 +33,7 @@
     tags = [],
     editable = false,
     inline = false,
+    options,
 
     onAssignTags,
     onRemoveTags,
@@ -45,18 +53,26 @@
   let isSearching = $state(false)
   let isSaving = $state(false)
   let isPickerOpen = $state(false)
+  let lastRemoved = $state.raw<Tag | null>(null)
 
   const trimmedSearchQuery = $derived(searchQuery.trim())
+  const offeredTags = $derived<(Tag & { count?: number })[]>(
+    options ? findTags(options, trimmedSearchQuery) : searchResults,
+  )
   const assignableSearchResults = $derived(
-    searchResults.filter(
+    offeredTags.filter(
       (tag) => !tags.some((assignedTag) => assignedTag.id === tag.id),
     ),
   )
   const exactMatch = $derived(
-    [...tags, ...searchResults].find(
+    [...tags, ...offeredTags].find(
       (tag) =>
         tag.name.toLocaleLowerCase() === trimmedSearchQuery.toLocaleLowerCase(),
     ),
+  )
+  /** Not if the tag was added again in another way. */
+  const undoable = $derived(
+    tags.some(({ id }) => id === lastRemoved?.id) ? null : lastRemoved,
   )
   const hiddenTagCount = $derived(Math.max(0, tags.length - visibleTagCount))
 
@@ -69,11 +85,12 @@
     return results !== null
   }
 
-  /** Enter takes the tag with this name, or creates it. */
+  /** Enter takes the tag with this name, or creates it; a filter takes the first match. */
   async function submitTag() {
     if (!trimmedSearchQuery || isSaving) return
     if (isSearching && !(await searchTags(trimmedSearchQuery))) return
-    if (exactMatch) await assignTag(exactMatch)
+    const match = exactMatch ?? (options && assignableSearchResults[0])
+    if (match) await assignTag(match)
     else await createTag()
   }
 
@@ -97,7 +114,18 @@
 
     isSaving = true
     try {
-      await onRemoveTags?.([tag])
+      if (await onRemoveTags?.([tag])) lastRemoved = tag
+    } finally {
+      isSaving = false
+    }
+  }
+
+  async function undoRemove(tag: Tag) {
+    if (isSaving) return
+
+    isSaving = true
+    try {
+      if (await onAssignTags?.([tag])) lastRemoved = null
     } finally {
       isSaving = false
     }
@@ -125,7 +153,7 @@
   }
 
   function scheduleSearch(query: string) {
-    if (!editable || !(inline || isPickerOpen)) return
+    if (options || !editable || !(inline || isPickerOpen)) return
 
     isSearching = true
     // wait for a pause in typing, but show all tags at once
@@ -186,7 +214,7 @@
       void submitTag()
     }}
   >
-    {#if tags.length}
+    {#if (tags.length || undoable) && !options}
       <div class="max-h-36 overflow-y-auto">
         <p class="px-2 py-1 text-xs font-medium opacity-60">Assigned tags</p>
         {#each tags as tag (tag.id)}
@@ -200,7 +228,7 @@
               {tag.emoji ? `${tag.emoji} ` : ''}{tag.name}
             </span>
             <button
-              class="btn-icon preset-tonal-error size-11 shrink-0"
+              class="btn-icon size-11 shrink-0 opacity-60 hover:opacity-100"
               type="button"
               onclick={() => void removeTag(tag)}
               disabled={isSaving}
@@ -212,6 +240,23 @@
           </div>
         {/each}
       </div>
+      <div role="status">
+        {#if undoable}
+          {const tag = $derived(undoable)}
+          <div class="animate-rise-in flex items-center gap-2 pl-2 text-sm">
+            <span class="min-w-0 flex-1 truncate opacity-60">
+              Removed “{tag.name}”
+            </span>
+            <FilterChip
+              label={`Undo removing ${tag.name}`}
+              onclick={() => void undoRemove(tag)}
+            >
+              <Undo2 class="size-4" />
+              Undo
+            </FilterChip>
+          </div>
+        {/if}
+      </div>
       <hr class="hr py-1" />
     {/if}
     <div class="flex min-w-0 items-center gap-2">
@@ -219,7 +264,7 @@
       <input
         class="input h-11 min-w-0 flex-1"
         bind:value={searchQuery}
-        placeholder="Search or create a tag"
+        placeholder={options ? 'Search tags' : 'Search or create a tag'}
         maxlength="100"
         aria-label="Search tags"
         autocomplete="off"
@@ -228,7 +273,7 @@
     </div>
     <!-- a fixed height keeps what is below in place while tags load -->
     <div class={[inline && 'h-48 overflow-y-auto']}>
-      {#if !trimmedSearchQuery}
+      {#if !trimmedSearchQuery && !options}
         <p class="px-2 py-1 text-xs font-medium opacity-60">All tags</p>
       {/if}
       {#if isSearching}
@@ -255,11 +300,16 @@
               <span class="truncate">
                 {tag.emoji ? `${tag.emoji} ` : ''}{tag.name}
               </span>
+              {#if tag.count !== undefined}
+                <span class="ml-auto text-sm tabular-nums opacity-60">
+                  {tag.count}
+                </span>
+              {/if}
             </button>
           {/each}
         </div>
       {/if}
-      {#if trimmedSearchQuery && !exactMatch}
+      {#if trimmedSearchQuery && !exactMatch && !options}
         <div class="mt-2 grid gap-2 border-t border-surface-300-700 pt-2">
           <div class="flex items-center gap-2">
             <!-- loaded when needed, because it is large -->
@@ -332,7 +382,7 @@
           {/snippet}
 
           <Popover.Content
-            class="z-50 max-h-64 w-[min(20rem,calc(100vw-2rem))] overflow-y-auto rounded-md border border-surface-300-700 bg-surface-50-950 p-2 shadow-lg"
+            class="max-h-64 w-[min(20rem,calc(100vw-2rem))] overflow-y-auto rounded-md border border-surface-300-700 bg-surface-50-950 p-2 shadow-lg"
           >
             <div class="flex flex-wrap gap-1.5">
               {#each tags as tag (tag.id)}
@@ -351,15 +401,11 @@
           title="Edit tags"
         >
           {#snippet trigger()}
-            <span
-              class="flex size-7 items-center justify-center rounded preset-tonal group-hover:brightness-125"
-            >
-              <Pencil class="size-4" />
-            </span>
+            <Pencil class="size-4 opacity-50 group-hover:opacity-100" />
           {/snippet}
 
           <Popover.Content
-            class="z-50 w-[min(20rem,calc(100vw-2rem))] rounded-md border border-surface-300-700 bg-surface-50-950 p-3 shadow-lg"
+            class="w-[min(20rem,calc(100vw-2rem))] rounded-md border border-surface-300-700 bg-surface-50-950 p-3 shadow-lg"
           >
             {@render pickerForm()}
           </Popover.Content>

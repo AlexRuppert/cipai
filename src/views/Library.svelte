@@ -11,8 +11,8 @@
   import { TagsApi } from '@/lib/api/tags'
   import { CardList } from '@/lib/flashcard/card-list.svelte'
   import {
-    changeFilter,
     describeConditions,
+    describeTags,
     isFiltered,
     keepKnownTags,
     SORT_LABELS,
@@ -62,7 +62,6 @@
 
   let isPanelOpen = $state<boolean>(false)
   let isChoosingSkills = $state<boolean>(false)
-  /** In the order of the chips, which changes only while nobody looks at them. */
   let tags = $state.raw<TagDto.Output.Get[]>([])
 
   /** Set anew when the user returns, because the day headings depend on the time. */
@@ -79,7 +78,7 @@
   const hasFilter = $derived(isFiltered(filter))
   const filterNames = $derived([
     ...describeConditions(filter).map(({ label }) => label),
-    ...tags.filter((t) => filter.tagIds?.includes(t.id)).map((t) => t.name),
+    ...describeTags(filter, tags),
   ])
   const list = $derived(lists[mode])
   const total = $derived(list.page?.total ?? 0)
@@ -151,22 +150,12 @@
     load()
   }
 
-  const sortTags = () => {
-    tags = arrangeTags(tags, filter.tagIds ?? [])
-  }
-
   async function loadTags() {
     const loaded = await TagsApi.load()
     if (!loaded || isGone) return
-    tags = loaded
+    tags = arrangeTags(loaded)
     const known = keepKnownTags(filter, loaded)
     if (known !== filter) applyFilter(known)
-    sortTags()
-  }
-
-  function closePanel() {
-    isPanelOpen = false
-    sortTags()
   }
 
   async function applySkills(skills: Skill[]) {
@@ -179,7 +168,7 @@
   function replaceFlashcard(updated: FlashcardDto.Output.Get) {
     lists.all.replace(updated)
     lists.scheduled.replace(updated)
-    tags = mergeTags(tags, updated.tags)
+    tags = arrangeTags(mergeTags(tags, updated.tags))
   }
 
   function dropFlashcard(id: number) {
@@ -275,19 +264,6 @@
             : 'words'}{#if list.shown.sort && list.shown.sort !== 'added'},
             {SORT_LABELS[list.shown.sort].toLowerCase()}{/if}
         </p>
-        {#if (filter.tagIds?.length ?? 0) > 1}
-          <button
-            type="button"
-            class="animate-rise-in h-11 px-2 text-primary-400"
-            aria-label={filter.allTags
-              ? 'Words with all chosen tags. Show those with any'
-              : 'Words with any chosen tag. Show only those with all'}
-            onclick={() =>
-              applyFilter(changeFilter(filter, { allTags: !filter.allTags }))}
-          >
-            {filter.allTags ? 'All' : 'Any'} of {filter.tagIds?.length} tags
-          </button>
-        {/if}
         {#if hasFilter && total > 0}
           <button
             type="button"
@@ -390,12 +366,12 @@
     onSort={changeSort}
     onChooseSkills={mode === 'all'
       ? () => {
-          closePanel()
+          isPanelOpen = false
           isChoosingSkills = true
         }
       : undefined}
     onLoadFile={mode === 'all' ? () => loadAnkiFile(list.shown) : undefined}
-    onClose={closePanel}
+    onClose={() => (isPanelOpen = false)}
   />
 {/if}
 

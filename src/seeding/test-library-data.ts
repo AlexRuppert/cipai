@@ -13,7 +13,7 @@ interface WordList {
  */
 export const WORD_LISTS: WordList[] = [
   {
-    tags: ['HSK 1', 'people'],
+    tags: ['people'],
     words: `
       我 wo3 I; me
       你 ni3 you
@@ -29,7 +29,7 @@ export const WORD_LISTS: WordList[] = [
       医生 yi1sheng1 doctor`,
   },
   {
-    tags: ['HSK 1', 'food'],
+    tags: ['food'],
     words: `
       茶 cha2 tea
       水 shui3 water
@@ -42,7 +42,7 @@ export const WORD_LISTS: WordList[] = [
       喝 he1 to drink`,
   },
   {
-    tags: ['HSK 1', 'time'],
+    tags: ['time'],
     words: `
       今天 jin1tian1 today
       明天 ming2tian1 tomorrow
@@ -56,7 +56,7 @@ export const WORD_LISTS: WordList[] = [
       时候 shi2hou5 time; moment`,
   },
   {
-    tags: ['HSK 1', 'places'],
+    tags: ['places'],
     words: `
       家 jia1 home; family
       学校 xue2xiao4 school
@@ -67,14 +67,14 @@ export const WORD_LISTS: WordList[] = [
       北京 bei3jing1 Beijing`,
   },
   {
-    tags: ['HSK 1', 'travel'],
+    tags: ['travel'],
     words: `
       飞机 fei1ji1 airplane
       出租车 chu1zu1che1 taxi
       火车站 huo3che1zhan4 train station`,
   },
   {
-    tags: ['HSK 1', 'work&study'],
+    tags: ['work&study'],
     words: `
       书 shu1 book
       字 zi4 character
@@ -86,7 +86,7 @@ export const WORD_LISTS: WordList[] = [
       写 xie3 to write`,
   },
   {
-    tags: ['HSK 1', 'verbs'],
+    tags: ['verbs'],
     words: `
       看 kan4 to look
       听 ting1 to listen
@@ -103,7 +103,7 @@ export const WORD_LISTS: WordList[] = [
       认识 ren4shi5 to know`,
   },
   {
-    tags: ['HSK 1', 'descriptions'],
+    tags: ['descriptions'],
     words: `
       大 da4 big
       小 xiao3 small
@@ -114,7 +114,7 @@ export const WORD_LISTS: WordList[] = [
       漂亮 piao4liang5 pretty`,
   },
   {
-    tags: ['HSK 1', 'colloquial'],
+    tags: ['colloquial'],
     words: `
       什么 shen2me5 what
       怎么样 zen3me5yang4 how about
@@ -124,7 +124,7 @@ export const WORD_LISTS: WordList[] = [
       没关系 mei2guan1xi5 it does not matter`,
   },
   {
-    tags: ['HSK 2', 'people'],
+    tags: ['people'],
     words: `
       哥哥 ge1ge5 older brother
       姐姐 jie3jie5 older sister
@@ -136,7 +136,7 @@ export const WORD_LISTS: WordList[] = [
       服务员 fu2wu4yuan2 waiter`,
   },
   {
-    tags: ['HSK 2', 'food'],
+    tags: ['food'],
     words: `
       鸡蛋 ji1dan4 egg
       牛奶 niu2nai3 milk
@@ -148,7 +148,7 @@ export const WORD_LISTS: WordList[] = [
       好吃 hao3chi1 tasty`,
   },
   {
-    tags: ['HSK 2', 'time'],
+    tags: ['time'],
     words: `
       早上 zao3shang5 early morning
       晚上 wan3shang5 evening
@@ -158,7 +158,7 @@ export const WORD_LISTS: WordList[] = [
       小时 xiao3shi2 hour`,
   },
   {
-    tags: ['HSK 2', 'places'],
+    tags: ['places'],
     words: `
       公司 gong1si1 company
       教室 jiao4shi4 classroom
@@ -168,7 +168,7 @@ export const WORD_LISTS: WordList[] = [
       右边 you4bian5 right side`,
   },
   {
-    tags: ['HSK 2', 'travel'],
+    tags: ['travel'],
     words: `
       机场 ji1chang3 airport
       宾馆 bin1guan3 hotel
@@ -179,7 +179,7 @@ export const WORD_LISTS: WordList[] = [
       自行车 zi4xing2che1 bicycle`,
   },
   {
-    tags: ['HSK 2', 'hobbies'],
+    tags: ['hobbies'],
     words: `
       运动 yun4dong4 sport
       游泳 you2yong3 to swim
@@ -189,7 +189,7 @@ export const WORD_LISTS: WordList[] = [
       电影 dian4ying3 movie`,
   },
   {
-    tags: ['HSK 2', 'work&study'],
+    tags: ['work&study'],
     words: `
       考试 kao3shi4 exam
       问题 wen4ti2 question; problem
@@ -199,7 +199,7 @@ export const WORD_LISTS: WordList[] = [
       上班 shang4ban1 to go to work`,
   },
   {
-    tags: ['HSK 2', 'verbs'],
+    tags: ['verbs'],
     words: `
       帮助 bang1zhu4 to help
       准备 zhun3bei4 to prepare
@@ -219,7 +219,7 @@ export const WORD_LISTS: WordList[] = [
       穿 chuan1 to wear`,
   },
   {
-    tags: ['HSK 2', 'descriptions'],
+    tags: ['descriptions'],
     words: `
       便宜 pian2yi5 cheap
       贵 gui4 expensive

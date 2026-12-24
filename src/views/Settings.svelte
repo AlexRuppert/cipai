@@ -142,6 +142,30 @@
             })}
         />
       </label>
+      <label
+        class="mt-3 flex items-center justify-between gap-2 rounded-lg border border-surface-300-700 p-3"
+      >
+        <span class="text-sm">Confirm ratings with a button</span>
+        <input
+          class="checkbox"
+          type="checkbox"
+          checked={userSettings.value.confirmRatings}
+          onchange={(event) =>
+            updateUserSettings({ confirmRatings: event.currentTarget.checked })}
+        />
+      </label>
+      <label
+        class="mt-3 flex items-center justify-between gap-2 rounded-lg border border-surface-300-700 p-3"
+      >
+        <span class="text-sm">Left-handed: ratings in the left corner</span>
+        <input
+          class="checkbox"
+          type="checkbox"
+          checked={userSettings.value.leftHanded}
+          onchange={(event) =>
+            updateUserSettings({ leftHanded: event.currentTarget.checked })}
+        />
+      </label>
       <div class="mt-3 rounded-lg border border-surface-300-700 p-3">
         <p class="text-sm">Skills for new words</p>
         <SkillChips

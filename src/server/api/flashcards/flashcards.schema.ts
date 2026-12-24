@@ -1,6 +1,6 @@
 import { MAX_AGE_SECONDS } from '@/lib/flashcard/unsent-answers'
 import { SKILL_NAMES } from '@/lib/flashcard/directions'
-import { SORTS } from '@/lib/flashcard/filter'
+import { HSK_LEVELS, SORTS } from '@/lib/flashcard/filter'
 import { MAX_NOTE_LENGTH } from '@/lib/flashcard/notes'
 import { MAX_WORDS_AT_ONCE } from '@/lib/reader/reading'
 import { LEVEL_NAMES } from '@/lib/flashcard/knowledge'
@@ -30,6 +30,9 @@ const cardsQuery = {
   skill: t.Optional(oneOf(SKILL_NAMES)),
   levels: t.Optional(
     t.Array(t.Integer({ minimum: 0, maximum: LEVEL_NAMES.length - 1 })),
+  ),
+  hsk: t.Optional(
+    t.Array(t.Integer({ minimum: 1, maximum: HSK_LEVELS.length })),
   ),
   oftenForgotten: t.Optional(t.Boolean()),
   ai: t.Optional(t.Boolean()),

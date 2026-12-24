@@ -24,7 +24,7 @@ const HELP = `Usage: bun run ui [route] [actions...] [--width 375] [--height 720
   goto=/library   change the route
 
 --serve keeps the app open for your own browser, already signed in.
---test-library uses its 150 words instead of four.
+--test-library uses its 150 words instead of four; they have HSK levels only with --dictionary.
 --empty starts with an empty library.
 --dictionary also loads the full dictionary from dist/seeds (four seconds more).
 --slow behaves like a phone on a mobile network.
@@ -123,7 +123,12 @@ async function startApp() {
     await import('@/server/api/dictionary/phrases/phrases.service')
   const phrases = await PhrasesService.addPhrases([
     phraseInput('猫', 'mao1', 'cat'),
-    phraseInput('学习', 'xue2 xi2', 'to study; to learn'),
+    // too long for one line, as many real ones are
+    phraseInput(
+      '学习',
+      'xue2 xi2',
+      'to study; to learn; to acquire knowledge or a skill; to follow the example of somebody',
+    ),
     // one with a measure word, one without
     {
       ...phraseInput('图书馆', 'tu2 shu1 guan3', 'library'),
@@ -226,7 +231,9 @@ async function tryInBrowser() {
       const all = [...document.querySelectorAll(${isControl} ? controls : 'body *')]
       const found = all.filter((e) => {
         const box = e.getBoundingClientRect()
-        const names = [e.innerText?.trim(), e.ariaLabel, e.title, e.placeholder,
+        const names = [e.innerText?.trim(),
+          e.innerText?.trim().replace(/\\s+/g, ' '), // as the action text prints it
+          e.ariaLabel, e.title, e.placeholder,
           ...(e.innerText ?? '').split('\\n').map((line) => line.trim())]
         return box.width > 0 && box.height > 0 && (${isControl}
           ? names.includes(${JSON.stringify(name)})
@@ -283,6 +290,16 @@ async function tryInBrowser() {
         })
         .map((e) => e.ariaLabel || e.innerText || e.placeholder || e.className)`)
     for (const name of outside) problems.push(`outside the screen: ${name}`)
+    // the newest popup is the last one in the page
+    const covered = await view.evaluate<string | null>(`(() => {
+      const open = [...document.querySelectorAll('[data-part=content][data-state=open]')]
+        .filter((e) => e.matches('[role=dialog], [role=alertdialog], [role=menu]')).at(-1)
+      if (!open) return null
+      const { x, y, width, height } = open.getBoundingClientRect()
+      const top = document.elementFromPoint(x + width / 2, y + height / 2)
+      return !top || open.contains(top) ? null : open.innerText.slice(0, 60)
+    })()`)
+    if (covered) problems.push(`popup behind something else: ${covered}`)
   }
   /** The controls and texts of the page, or of the dialog or popup that is open. */
   const readScreen = () =>

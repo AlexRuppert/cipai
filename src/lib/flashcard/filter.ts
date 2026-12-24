@@ -14,9 +14,14 @@ export interface CardFilter {
   skill?: Skill
   /** Indexes of `LEVEL_NAMES`, any of them. */
   levels?: number[]
+  /** HSK levels of the dictionary entry, any of them. */
+  hsk?: number[]
   oftenForgotten?: boolean
   ai?: boolean
 }
+
+/** The levels in the dictionary. Entries without one have another number. */
+export const HSK_LEVELS = [1, 2, 3, 4, 5, 6, 7]
 
 export const SORTS = ['added', 'due', 'known', 'forgotten', 'pinyin'] as const
 export type Sort = (typeof SORTS)[number]
@@ -44,6 +49,7 @@ export interface CardOutline {
   createdAt: Date
   pinyin: string
   isAi: boolean
+  hsk: number
   tagIds: number[]
   directions: (Progress & {
     lapses: number
@@ -74,7 +80,7 @@ export function levelOf(practiced: Directions): number {
 export const timesForgotten = (practiced: Directions) =>
   Math.max(0, ...practiced.map(({ lapses }) => lapses))
 
-function matchesTags(tagIds: number[], filter: CardFilter): boolean {
+export function matchesTags(tagIds: number[], filter: CardFilter): boolean {
   if (filter.untagged && tagIds.length) return false
   if (!filter.tagIds?.length) return true
   const hasTag = (id: number) => tagIds.includes(id)
@@ -83,8 +89,12 @@ function matchesTags(tagIds: number[], filter: CardFilter): boolean {
     : filter.tagIds.some(hasTag)
 }
 
+export const matchesHsk = (level: number, filter: CardFilter) =>
+  !filter.hsk?.length || filter.hsk.includes(level)
+
 export function matchesFilter(card: CardOutline, filter: CardFilter): boolean {
   if (filter.ai && !card.isAi) return false
+  if (!matchesHsk(card.hsk, filter)) return false
   if (!matchesTags(card.tagIds, filter)) return false
   if (!filter.skill && !filter.levels?.length && !filter.oftenForgotten)
     return true
@@ -168,6 +178,9 @@ export const toggleUntagged = (filter: CardFilter) =>
 export const toggleLevel = (filter: CardFilter, level: number) =>
   changeFilter(filter, { levels: toggled(filter.levels, level) })
 
+export const toggleHsk = (filter: CardFilter, level: number) =>
+  changeFilter(filter, { hsk: toggled(filter.hsk, level) })
+
 export const isFiltered = (filter: CardFilter) =>
   Object.values(filter).some(isOn)
 
@@ -180,6 +193,17 @@ export function keepKnownTags(
   return tagIds?.length === filter.tagIds?.length
     ? filter
     : changeFilter(filter, { tagIds })
+}
+
+/** The chosen tags as one condition, such as "food or travel"; empty without any. */
+export function describeTags(
+  filter: CardFilter,
+  tags: { id: number; name: string }[],
+): string[] {
+  const names = tags
+    .filter(({ id }) => filter.tagIds?.includes(id))
+    .map(({ name }) => name)
+  return names.length ? [names.join(filter.allTags ? ' and ' : ' or ')] : []
 }
 
 /** The conditions apart from tags, each with what is left without it. */
@@ -195,6 +219,10 @@ export function describeConditions(
     ...(filter.levels ?? []).map((level) => ({
       label: LEVEL_NAMES[level] ?? '',
       without: toggleLevel(filter, level),
+    })),
+    ...(filter.hsk ?? []).map((level) => ({
+      label: `HSK ${level}`,
+      without: toggleHsk(filter, level),
     })),
     ...(filter.oftenForgotten
       ? [condition('Often forgotten', { oftenForgotten: false })]

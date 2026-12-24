@@ -3,12 +3,13 @@
   import ConfirmDialog, {
     type Confirmation,
   } from '@/components/ConfirmDialog.svelte'
+  import FilterChip from '@/components/FilterChip.svelte'
   import LoadingBar from '@/components/LoadingBar.svelte'
   import Notice from '@/components/Notice.svelte'
   import ColorPickerBlossom from '@/components/ColorPickerBlossom.svelte'
   import { TagsApi } from '@/lib/api/tags'
   import type { TagDto } from '@/server/api/tags/tags.schema'
-  import { Check, Pencil, Plus, Search, Trash2, X } from '@lucide/svelte'
+  import { Check, Pencil, Plus, Search, Trash2, Undo2, X } from '@lucide/svelte'
   import { takeFocus } from '@/lib/focus'
   import { createLatest } from '@/lib/search/search-state'
   import { toaster } from '@/components/Toaster.svelte'
@@ -35,6 +36,9 @@
   let editColor = $state('#000000')
   let isSavingEdit = $state(false)
   let confirmation = $state.raw<Confirmation | null>(null)
+  /** The tags of the last deletion, until they are restored. */
+  let lastDeleted = $state.raw<TagDto.Input.Restore['tags']>([])
+  let isRestoring = $state<boolean>(false)
 
   const latestLoad = createLatest()
 
@@ -114,20 +118,37 @@
     await loadTags(query.trim() || undefined)
   }
 
+  const describe = (chosen: { name: string }[]) =>
+    chosen.length === 1 ? `“${chosen[0]!.name}”` : `${chosen.length} tags`
+
+  async function undoDelete() {
+    if (isRestoring) return
+    isRestoring = true
+    if (await TagsApi.restore(lastDeleted)) {
+      lastDeleted = []
+      await loadTags(query.trim() || undefined)
+    }
+    isRestoring = false
+  }
+
   function confirmDelete(chosen: TagDto.Output.Get[]) {
-    const what =
-      chosen.length === 1 ? `“${chosen[0]!.name}”` : `${chosen.length} tags`
     confirmation = {
-      title: `Delete ${what}?`,
-      description: 'Your words stay, without the tag. This cannot be undone.',
+      title: `Delete ${describe(chosen)}?`,
+      description:
+        'Your words stay, without the tag. You can undo this until you leave this screen.',
       confirmLabel: 'Delete',
       onConfirm: async () => {
         const deleted = await Promise.all(
-          chosen.map((tag) => TagsApi.remove(tag.id)),
+          chosen.map(async ({ id, name, color, emoji }) => {
+            const flashcardIds = await TagsApi.remove(id)
+            return flashcardIds ? [{ name, color, emoji, flashcardIds }] : []
+          }),
         )
+        const gone = deleted.flat()
+        if (gone.length) lastDeleted = gone
         // also if some failed, because the others are gone
         await loadTags(query.trim() || undefined)
-        return deleted.some(Boolean)
+        return gone.length > 0
       },
     }
   }
@@ -174,6 +195,22 @@
     </div>
     <hr class="hr" />
     <div class=" space-y-2 p-4">
+      <div role="status">
+        {#if lastDeleted.length}
+          <div class="animate-rise-in flex items-center gap-2 text-sm">
+            <span class="min-w-0 truncate opacity-70">
+              Deleted {describe(lastDeleted)}
+            </span>
+            <FilterChip
+              label={`Undo deleting ${describe(lastDeleted)}`}
+              onclick={undoDelete}
+            >
+              <Undo2 class="size-4" />
+              Undo
+            </FilterChip>
+          </div>
+        {/if}
+      </div>
       {#if hasFailed}
         <Notice
           text="Your tags could not be loaded."
@@ -266,7 +303,7 @@
                 <Pencil class="size-4" />
               </button>
               <button
-                class="btn preset-tonal-error size-11 p-0"
+                class="btn size-11 p-0 opacity-60 hover:opacity-100"
                 type="button"
                 onclick={() => confirmDelete([tag])}
                 title="Delete tag"

@@ -14,12 +14,16 @@ test('start with defaults and keep only what the user changed', async () => {
   await user.request('PATCH', '/settings', { sessionMinutes: 10 })
   const { status, body } = await user.request('PATCH', '/settings', {
     listenWithPinyin: true,
+    confirmRatings: true,
+    leftHanded: true,
   })
   expect(status).toBe(200)
   expect(body).toEqual({
     ...DEFAULT_USER_SETTINGS,
     sessionMinutes: 10,
     listenWithPinyin: true,
+    confirmRatings: true,
+    leftHanded: true,
   })
   expect((await user.request('GET', '/settings')).body).toEqual(body)
   expect((await other.request('GET', '/settings')).body).toEqual(
@@ -41,6 +45,8 @@ test('refuse invalid values', async () => {
     { sessionMinutes: 0 },
     { retention: 0.8 },
     { listenWithPinyin: 'yes' },
+    { confirmRatings: 1 },
+    { leftHanded: 'left' },
     { weeklyDays: 8 },
   ]) {
     expect((await user.request('PATCH', '/settings', body)).status).toBe(422)

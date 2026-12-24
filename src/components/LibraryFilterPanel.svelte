@@ -3,10 +3,12 @@
   import { SKILLS } from '@/lib/flashcard/directions'
   import {
     changeFilter,
+    HSK_LEVELS,
     isFiltered,
     OFTEN_FORGOTTEN,
     SORT_LABELS,
     SORTS,
+    toggleHsk,
     toggleLevel,
     toggleUntagged,
     type CardFilter,
@@ -21,7 +23,7 @@
   import BottomSheet from './BottomSheet.svelte'
   import FilterChip from './FilterChip.svelte'
   import SaveFileButton from './SaveFileButton.svelte'
-  import TagChips from './TagChips.svelte'
+  import TagFilter from './TagFilter.svelte'
 
   interface Props {
     filter: CardFilter
@@ -105,6 +107,19 @@
     {/snippet}
     {@render section('Skill', 'Looks only at this skill.', skills)}
 
+    {#snippet hsk()}
+      {#each HSK_LEVELS as level (level)}
+        <FilterChip
+          isOn={filter.hsk?.includes(level) ?? false}
+          label={`HSK ${level}`}
+          onclick={() => onChange(toggleHsk(filter, level))}
+        >
+          {level}
+        </FilterChip>
+      {/each}
+    {/snippet}
+    {@render section('HSK level', '', hsk)}
+
     {#snippet more()}
       <FilterChip
         isOn={filter.oftenForgotten ?? false}
@@ -141,10 +156,10 @@
     {/if}
 
     {#if tags.length}
-      {#snippet tagChips()}
-        <TagChips {tags} {filter} {onChange} />
+      {#snippet tagFilter()}
+        <TagFilter inline {tags} {filter} {onChange} />
       {/snippet}
-      {@render section('Tags', '', tagChips)}
+      {@render section('Tags', '', tagFilter)}
     {/if}
 
     {#if onChooseSkills && onLoadFile}

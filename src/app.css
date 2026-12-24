@@ -10,6 +10,9 @@
 @custom-variant dark (&:where([data-mode=dark], [data-mode=dark] *));
 
 [data-theme='rosepine'] {
+  /* Dialogs and text areas, as round as cards (rounded-lg). The theme has three times as much. */
+  --radius-container: 0.5rem;
+
   --color-error-50: oklch(79.24% 0.12 29.97deg);
   --color-error-100: oklch(72.28% 0.13 27.67deg);
   --color-error-200: oklch(65.3% 0.14 26.95deg);
@@ -69,6 +72,20 @@
    and reloads the page or goes back. */
 html {
   overscroll-behavior: none;
+}
+
+@layer base {
+  /* A popup is above everything that was there before it, also above the popup or dialog it was
+     opened from: with the same number, the one that comes later in the page wins. Do not set
+     a z-index on a popup itself. */
+  [data-part='positioner'] {
+    z-index: 50;
+  }
+
+  /* Without columns, a grid is as wide as its longest line, and `truncate` has no effect. */
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* For popups and content that appears. With reduced motion they only fade. */

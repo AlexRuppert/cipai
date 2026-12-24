@@ -175,7 +175,8 @@ bun run ui --serve   # stay open, for your own browser
 ```
 
 It saves screenshots in `node_modules/.cache/ui` and fails on page errors, warnings and
-controls that reach outside the screen. `bun run ui --help` lists all actions. Two reviewed
+controls that reach outside the screen. In `eval=`, look for an open popup
+with `[data-part=content][data-state=open]`: the closed "More" menu is in the page too. `bun run ui --help` lists all actions. Two reviewed
 words are due and two are new; the test data is in [ui.ts](../scripts/ui.ts).
 
 There are no browser tests that run by themselves. When some are added:

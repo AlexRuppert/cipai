@@ -15,8 +15,6 @@ const TAGS: [name: string, emoji: string | null][] = [
   ['verbs', '🏃'],
   ['descriptions', '🎨'],
   ['difficult', '🔥'],
-  ['HSK 1', null],
-  ['HSK 2', null],
   ['words for the next trip', '🧳'],
 ]
 

@@ -69,8 +69,9 @@ direction is scheduled independently.
 2. The user recalls the answers, then reveals them. Rating without looking is not possible.
 3. The user rates every answer that shares the prompt. Each rating updates
    its own direction, even if that direction was not due yet: the user did
-   recall it, so the early review counts. One tap rates all of them Good, and the last
-   rating moves on by itself, so a known card takes two taps.
+   recall it, so the early review counts. No button rates several answers at once,
+   because that invites careless ratings. The last rating moves on by itself, or, if the
+   user prefers, a button confirms the ratings.
 
 There are three ratings. The scheduling library's fourth rating, Hard, is deliberately
 not offered.
@@ -79,6 +80,9 @@ not offered.
 - **Good:** recalled. This is the normal answer.
 - **Easy:** recalled without any effort. This is meant to be rare, and its smaller
   button shows that.
+
+The ratings are in the corner of the right thumb, or of the left one as a setting. Each
+answer has its own ring and color, so that Hanzi, pinyin and meaning are not mixed up.
 
 Each rating shows when the answer would come back. The last answer can be undone, also
 at the end of a session.
@@ -140,7 +144,7 @@ may continue with prompts due in the next one to two days. The library's seven-d
 scheduled view is a forecast, not the contents of a session.
 
 A session covers all of the user's cards by default. The user may limit it to
-chosen tags.
+chosen HSK levels and tags, to words with any or with all of the tags.
 
 ### Controlling the library
 
@@ -150,7 +154,7 @@ Users can:
   deleted, while the flashcard and its tags stay;
 - remove a flashcard together with its learning history;
 - turn Read, Speak or Listen on or off for each flashcard;
-- filter the library by tag.
+- filter the library by tags, for words with any or with all of them, and by HSK level.
 
 ## Pinyin
 
@@ -244,7 +248,7 @@ entries as AI-generated.
 | 2026-12-23 | The empty search screen shows the last 10 searches, kept on the device. |
 | 2026-12-23 | Library cards show at a glance how well each direction is known, without opening anything. Reset and Remove are in a menu. |
 | 2026-12-23 | The scheduled view is grouped by day and can be searched like the whole library. |
-| 2026-12-23 | Ratings appear only with the answer. One button rates everything Good, and the last rating moves on without a further tap. |
+| 2026-12-23 | Ratings appear only with the answer, and the last rating moves on without a further tap. |
 | 2026-12-23 | Listen prompts play by themselves. |
 | 2026-12-23 | The next card does not wait for saving; a card that could not be saved comes back. |
 | 2026-12-23 | A finished session lists the forgotten words. |
@@ -259,6 +263,12 @@ entries as AI-generated.
 | 2026-12-24 | The reader starts with the list of texts, and returns to the open text from other screens. The list shows the known share, a rough level and the date added, and can be filtered by them. |
 | 2026-12-24 | The footer has a button for each main screen that fits: search, library, review and reader, in this order. What does not fit is in More. |
 | 2026-12-24 | Surprises in the bamboo picture of the statistics appear by luck, more likely with more known words. They are not rewards to unlock. |
+| 2026-12-24 | No button rates all answers at once: it invites dishonest ratings and loses the detail per direction. Space rates nothing either; it only shows the answer and confirms. |
+| 2026-12-24 | Ratings are a quarter circle in the corner of the thumb, with one ring per answer and icons instead of words. Wide screens have rectangular panels. Left-handed use is a setting. |
+| 2026-12-24 | The user chooses whether the last rating moves on by itself (default) or a button confirms. |
+| 2026-12-24 | Tags to filter by are searched in the tag picker, not listed as a row of chips. Wherever words are filtered by tags, the user chooses between any and all of them. |
+| 2026-12-24 | The HSK level is a property of the dictionary entry with its own filter in the library and for sessions, never a tag. The test library has no HSK tags. |
+| 2026-12-24 | The last deletion of tags, and the last removal of a tag from a word, can be undone. Only the last one. |
 
 Add a row when a product decision is made or reversed, and update the rules
 above to match.

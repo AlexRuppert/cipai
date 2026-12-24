@@ -210,6 +210,7 @@ export abstract class FlashcardsService {
           createdAt: flashcardsTable.createdAt,
           pinyin: phrasesTable.pinyinText,
           source: phrasesTable.source,
+          hsk: phrasesTable.hsk,
         })
         .from(flashcardsTable)
         .innerJoin(phrasesTable, eq(flashcardsTable.phraseId, phrasesTable.id))

@@ -47,7 +47,7 @@ beforeAll(async () => {
   bobTag = await createTag(bob, 'food')
   const words = [
     {
-      phrase: phraseInput('蕨', 'jue2', 'filtertest fern'),
+      phrase: { ...phraseInput('蕨', 'jue2', 'filtertest fern'), hsk: 5 },
       tags: ['food'],
     },
     {
@@ -58,7 +58,7 @@ beforeAll(async () => {
       tags: ['food', 'travel'],
     },
     {
-      phrase: phraseInput('狍', 'pao2', 'filtertest deer'),
+      phrase: { ...phraseInput('狍', 'pao2', 'filtertest deer'), hsk: 7 },
       tags: ['travel'],
     },
     { phrase: phraseInput('菘', 'song1', 'cabbage'), tags: [] },
@@ -108,6 +108,8 @@ test('cards are filtered by tags and other conditions, before paging', async () 
   expect((await list(alice, 'ai=true')).words).toBe('鲟')
   expect((await list(alice, 'oftenForgotten=true')).words).toBe('蕨')
   expect((await list(alice, 'levels=3')).words).toBe('蕨')
+  expect((await list(alice, 'hsk=7')).words).toBe('狍')
+  expect((await list(alice, 'hsk=5&hsk=7')).words).toBe('狍蕨')
   expect((await list(alice, 'levels=0&levels=3')).total).toBe(4)
   expect((await list(alice, 'sort=pinyin')).words).toBe('蕨狍菘鲟')
 })
@@ -154,7 +156,13 @@ test('tags of others find nothing and reveal nothing', async () => {
 })
 
 test('unknown choices are refused', async () => {
-  for (const query of ['levels=9', 'skill=Sing', 'sort=random', 'tagIds=x']) {
+  for (const query of [
+    'levels=9',
+    'hsk=8',
+    'skill=Sing',
+    'sort=random',
+    'tagIds=x',
+  ]) {
     const { status } = await alice.request('GET', `/flashcards?${query}`)
     expect(status, query).toBe(422)
   }

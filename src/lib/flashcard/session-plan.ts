@@ -1,4 +1,4 @@
-import type { CardFilter } from './filter'
+import { HSK_LEVELS, type CardFilter } from './filter'
 
 /** What a session is about, kept in the address so that a reload does not lose it. */
 export interface SessionPlan {
@@ -29,6 +29,16 @@ export function parsePlan(querystring = ''): SessionPlan {
 interface Tag {
   id: number
   name: string
+}
+
+/** The HSK levels that cards have, with the number of cards of each, lowest first. */
+export function countHsk(
+  cards: { phrase: { hsk: number } }[],
+): { level: number; count: number }[] {
+  return HSK_LEVELS.map((level) => ({
+    level,
+    count: cards.filter(({ phrase }) => phrase.hsk === level).length,
+  })).filter(({ count }) => count > 0)
 }
 
 /** The tags of cards, with the number of cards that have each, most first. */

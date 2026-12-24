@@ -25,6 +25,13 @@ const dto = {
   input: {
     post: t.Object(texts),
     put: t.Partial(t.Object(texts)),
+    /** Deleted tags, with the cards that had them. */
+    restore: t.Object({
+      tags: t.Array(
+        t.Object({ ...texts, flashcardIds: t.Array(t.Integer()) }),
+        { minItems: 1 },
+      ),
+    }),
     query: t.Object({
       name: t.Optional(t.String()),
     }),
@@ -47,6 +54,7 @@ export namespace TagDto {
   export namespace Input {
     export type Post = Static<typeof dto.input.post>
     export type Put = Static<typeof dto.input.put>
+    export type Restore = Static<typeof dto.input.restore>
     export type Query = Static<typeof dto.input.query>
   }
 

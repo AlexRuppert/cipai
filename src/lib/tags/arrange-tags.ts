@@ -3,13 +3,17 @@ interface Tag {
   name: string
 }
 
-/** Alphabetical, with the chosen ones first so that they are seen without scrolling. */
-export function arrangeTags<T extends Tag>(tags: T[], chosen: number[]): T[] {
-  return tags.toSorted(
-    (a, b) =>
-      Number(chosen.includes(b.id)) - Number(chosen.includes(a.id)) ||
-      a.name.localeCompare(b.name, undefined, { numeric: true }),
+/** Alphabetical, with numbers by their value. */
+export function arrangeTags<T extends Tag>(tags: T[]): T[] {
+  return tags.toSorted((a, b) =>
+    a.name.localeCompare(b.name, undefined, { numeric: true }),
   )
+}
+
+/** The tags whose name contains the text, in any case. */
+export function findTags<T extends Tag>(tags: T[], text: string): T[] {
+  const wanted = text.toLocaleLowerCase()
+  return tags.filter(({ name }) => name.toLocaleLowerCase().includes(wanted))
 }
 
 /** Brings the tags of a changed card into the list, in case one was just created. */

@@ -62,7 +62,7 @@ open only the page you need. Existing examples:
 | Menu in a list | [CopyButton.svelte](../../src/components/CopyButton.svelte) |
 | Popover in a list | [AddToLibraryButton.svelte](../../src/components/AddToLibraryButton.svelte) |
 | Single popover | [App.svelte](../../src/App.svelte) |
-| Segmented control | [ReviewControl.svelte](../../src/components/ReviewControl.svelte) |
+| Segmented control | [SearchModeSwitch.svelte](../../src/components/SearchModeSwitch.svelte) |
 | Toast | `toaster` from [Toaster.svelte](../../src/components/Toaster.svelte) |
 
 Popovers and menus in lists must use
@@ -83,9 +83,19 @@ Shared parts, so that the same thing looks the same on every screen:
 | [WordLines](../../src/components/WordLines.svelte) | A word in a list |
 | [AddableWord](../../src/components/AddableWord.svelte) | A word in a list that can be added |
 | [FilterChip](../../src/components/FilterChip.svelte) | A choice that is on or off; not for switching views |
+| [TagFilter](../../src/components/TagFilter.svelte) | Limits words to any or all of some tags |
 | [SearchModeSwitch](../../src/components/SearchModeSwitch.svelte) | Switches between two views of a screen |
 | [BottomSheet](../../src/components/BottomSheet.svelte) | A dialog with choices |
 | [FormDialog](../../src/components/FormDialog.svelte) | A dialog to type in; the only one that a menu may open besides ConfirmDialog, because a menu closes other dialogs that it opens |
+
+## Look
+
+- Secondary actions inside cards and lists, such as edit, remove or "More actions", are plain
+  icons (`btn-icon size-11` with a faded icon): no box, circle or red behind them. Filled red
+  is only for the button that finally deletes.
+- Corners are `rounded-lg` like the cards. The theme's own radii are far rounder; change them in
+  [app.css](../../src/app.css), not in each component.
+- Next to text, align an icon by its visual weight, not only by its box.
 
 ## Size
 

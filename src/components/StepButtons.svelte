@@ -33,7 +33,7 @@
 <button
   type="button"
   class={[
-    'btn h-14 w-full rounded-full preset-tonal text-base',
+    'btn h-14 w-full max-w-sm rounded-full preset-tonal text-base',
     !second && 'invisible',
   ]}
   disabled={isDisabled}
@@ -43,7 +43,7 @@
 </button>
 <button
   type="button"
-  class="btn h-14 w-full rounded-full preset-filled-primary-500 text-base"
+  class="btn h-14 w-full max-w-sm rounded-full preset-filled-primary-500 text-base"
   disabled={isDisabled}
   onclick={() => handleTap(onMain)}
 >

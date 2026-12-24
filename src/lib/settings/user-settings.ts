@@ -20,6 +20,10 @@ export interface UserSettings {
   sessionMinutes: number
   /** Listen reviews show pinyin instead of playing audio. */
   listenWithPinyin: boolean
+  /** Ratings count only after a tap on a button, instead of with the last rating. */
+  confirmRatings: boolean
+  /** The ratings are in the left corner instead of the right. */
+  leftHanded: boolean
   /** What a word practices when it is added; can be changed on each card. */
   newWordSkills: Skill[]
   /** Shows what got better, milestones and the week. Off hides all of it. */
@@ -32,6 +36,8 @@ export const DEFAULT_USER_SETTINGS: Readonly<UserSettings> = {
   retention: 'normal',
   sessionMinutes: 5,
   listenWithPinyin: false,
+  confirmRatings: false,
+  leftHanded: false,
   newWordSkills: [...SKILL_NAMES],
   encouragement: true,
   weeklyDays: 0,

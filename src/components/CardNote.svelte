@@ -1,8 +1,8 @@
-<!-- The user's own note on a card. A tap opens the form to change it; see App.svelte. -->
+<!-- The user's own note on a card, as one line. A tap shows all of it and the way to change it. -->
 <script lang="ts">
   import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
   import { editNote } from '@/stores/notes'
-  import { Lightbulb } from '@lucide/svelte'
+  import { Lightbulb, Pencil } from '@lucide/svelte'
 
   interface Props {
     flashcard: FlashcardDto.Output.Get
@@ -11,23 +11,55 @@
     class?: string
   }
   let { flashcard, note, class: className }: Props = $props()
+
+  let isExpanded = $state<boolean>(false)
 </script>
 
-<button
-  type="button"
-  class={[
-    'animate-rise-in flex min-h-11 w-full items-center gap-2 py-2 text-left text-sm',
-    !note && 'opacity-60',
-    className,
-  ]}
-  aria-haspopup="dialog"
-  onclick={() => editNote(flashcard)}
->
-  <Lightbulb class="mt-0.5 size-4 shrink-0 self-start text-amber-200/70" />
+{#snippet bulb()}
+  <!-- lower than centered, because the bulb is heavier at the top -->
+  <Lightbulb class="mt-1 size-4 shrink-0 text-amber-200/70" />
+{/snippet}
+
+<div class={['animate-rise-in flex items-start text-sm', className]}>
   {#if note}
-    <span class="sr-only">Change your note:</span>
-    <span class="min-w-0 whitespace-pre-wrap wrap-anywhere">{note}</span>
+    <button
+      type="button"
+      class="flex min-h-11 min-w-0 flex-1 items-start gap-2 py-3 text-left"
+      aria-expanded={isExpanded}
+      onclick={() => (isExpanded = !isExpanded)}
+    >
+      {@render bulb()}
+      <span class="sr-only">Your note:</span>
+      <span
+        class={[
+          'min-w-0',
+          isExpanded ? 'whitespace-pre-wrap wrap-anywhere' : 'truncate',
+        ]}
+      >
+        {note}
+      </span>
+    </button>
+    {#if isExpanded}
+      <button
+        type="button"
+        class="btn-icon animate-rise-in size-11 shrink-0"
+        aria-label="Change note"
+        title="Change note"
+        aria-haspopup="dialog"
+        onclick={() => editNote(flashcard)}
+      >
+        <Pencil class="size-4 opacity-60" />
+      </button>
+    {/if}
   {:else}
-    Add a note that helps you remember
+    <button
+      type="button"
+      class="flex min-h-11 w-full items-start gap-2 py-3 text-left opacity-60"
+      aria-haspopup="dialog"
+      onclick={() => editNote(flashcard)}
+    >
+      {@render bulb()}
+      Add a note that helps you remember
+    </button>
   {/if}
-</button>
+</div>

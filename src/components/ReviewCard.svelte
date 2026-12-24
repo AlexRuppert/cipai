@@ -4,6 +4,7 @@
   import { OFTEN_FORGOTTEN, timesForgotten } from '@/lib/flashcard/filter'
   import type { ReviewItem } from '@/lib/flashcard/review'
   import { SKILL_ICONS } from '@/lib/flashcard/skill-icons'
+  import { shortcutKey } from '@/lib/shortcuts'
   import { hasChineseVoice, readAloud } from '@/lib/speech/tts'
   import type { CustomElement } from '@/lib/svelte.svelte'
   import { withCorrections } from '@/stores/corrections'
@@ -61,7 +62,17 @@
   function play() {
     readAloud(phrase.charText, phrase.pinyinText)
   }
+
+  function handleKey(event: KeyboardEvent) {
+    if (shortcutKey(event)?.toLowerCase() !== 'p') return
+    // the sound must not give the answer away
+    const isPrompt =
+      item.skill === 'Listen' && !userSettings.value.listenWithPinyin
+    if (isRevealed || isPrompt) play()
+  }
 </script>
+
+<svelte:window onkeydown={handleKey} />
 
 {#snippet hanzi()}
   <!-- a tap on a character opens its details, which must not give the answer away -->

@@ -14,7 +14,7 @@
 | Filter and sort words, change skills for many | Library, "Filter" |
 | Read, Speak and Listen on or off per word | Library, tap the bars on a card |
 | Own notes | Library card, "More actions"; review, for words often forgotten |
-| Sessions limited to tags | Review, tag icon |
+| Sessions limited to HSK levels or tags | Review, filter icon |
 | Practice of words often forgotten | End of a session |
 | Weekly rhythm, off until chosen | Settings, "Motivation" |
 | Own words with a character | Tap a character |
@@ -72,7 +72,7 @@ due this week"), often forgotten ones, AI entries and words without tags. The li
 also be sorted by next review, least known, most forgotten or pinyin. Until now there was
 only the text search.
 
-**Where.** Library, the row below the search. One tap on a tag filters. "Filter" opens a
+**Where.** Library, the row below the search. "Tag" opens the tag picker. "Filter" opens a
 panel with everything else. The number of words follows the filter, and "Clear filters" is
 next to it. At the end of the panel, "With these words" chooses skills for all of them or exports them.
 
@@ -85,7 +85,7 @@ is gone.
 
 **Decisions.**
 
-- Several tags show words with any of them. A switch next to the number changes this to all.
+- Several tags show words with any of them. A switch in front of them changes this to all.
 - A word is as well known as its weakest answer reviewed so far. New means never reviewed.
 - Often forgotten means that one answer was forgotten at least twice.
 - The scheduled view keeps its order by day and has no other.
@@ -107,18 +107,18 @@ words use `find` too, so remove those first.
 for example the words for the next trip. Reviewing everything stays the default and takes no extra
 tap.
 
-**Where.** The tag icon at the top of a review before the first answer, if a due word has a tag. Or filter or search the
+**Where.** The filter icon at the top of a review before the first answer, if a due word has an HSK level or a tag. Or filter or search the
 library and tap "Review these". The top of the review shows what it is limited to;
 "All words" next to it goes back.
 
 **Main files.** `session-plan.ts`, `load-session.ts` and `next-steps.ts` in `src/lib/flashcard`,
-`Review.svelte`, `ReviewTagsDialog.svelte`, `Library.svelte`.
+`Review.svelte`, `ReviewFilterDialog.svelte`, `Library.svelte`.
 
 **Dependencies, migrations.** None.
 
 **Decisions.**
 
-- Several tags mean words with any of them, as in the library.
+- Several tags mean words with any of them, or all after a switch, as in the library.
 - The limit lasts for this visit only. A forgotten limit would hide due words.
 - The end screen counts the chosen words and all words separately.
 - With the library filter "Skill", only that skill is asked.
@@ -691,7 +691,7 @@ removed, but some things are quieter.
   forgotten words ("Show all" has the rest). While something is due, only the next session is offered. "Next 2
   days", practice and one suggested word appear once nothing is due.
 - **Library card.** The light bulb is gone; "Add a note" is in the "More actions" menu.
-- **Review.** No light bulb with the answer. The tag icon goes away after the first answer.
+- **Review.** No light bulb with the answer. The filter icon goes away after the first answer.
 - **Suggested words** take half the height: a plus, and a menu for "I know it" and "Not now".
 - **More menu.** Three groups: learn, look back and organize, settings.
 - **Settings.** Reviews and motivation first, shorter explanations, no introduction.
@@ -710,7 +710,7 @@ night. Adding a note takes one more than it did in the first version of that fea
 
 **Main files.** `next-steps.ts`, `highlights.ts` and `SessionSummary.svelte`; `App.svelte`, `Settings.svelte`,
 `Statistics.svelte`, `Tags.svelte`. Shared parts that replace copies in several features: `Notice.svelte`,
-`WordLines.svelte`, `AddableWord.svelte`, `BottomSheet.svelte`, `TagChips.svelte`, `NewWordTags.svelte`,
+`WordLines.svelte`, `AddableWord.svelte`, `BottomSheet.svelte`, `TagFilter.svelte`, `NewWordTags.svelte`,
 `src/lib/clipboard.ts`. For later checks, `bun run ui` has `text`, which prints a screen as text, and `--empty`.
 
 **Dependencies, migrations.** None.

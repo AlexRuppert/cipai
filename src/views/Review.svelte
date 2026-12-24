@@ -2,7 +2,8 @@
   import LoadingBar from '@/components/LoadingBar.svelte'
   import ReviewCard from '@/components/ReviewCard.svelte'
   import ReviewControl from '@/components/ReviewControl.svelte'
-  import ReviewTagsDialog from '@/components/ReviewTagsDialog.svelte'
+  import ReviewHelp from '@/components/ReviewHelp.svelte'
+  import ReviewFilterDialog from '@/components/ReviewFilterDialog.svelte'
   import SessionSummary from '@/components/SessionSummary.svelte'
   import Suggestions from '@/components/Suggestions.svelte'
   import StepButtons from '@/components/StepButtons.svelte'
@@ -34,11 +35,13 @@
     type LoadedSession,
   } from '@/lib/flashcard/load-session'
   import {
+    countHsk,
+    countTags,
     parsePlan,
     planPath,
     type SessionPlan,
   } from '@/lib/flashcard/session-plan'
-  import { userSettings } from '@/stores/user-settings'
+  import { updateUserSettings, userSettings } from '@/stores/user-settings'
   import { createLatest } from '@/lib/search/search-state'
   import { takeFocus } from '@/lib/focus'
   import { shortcutKey } from '@/lib/shortcuts'
@@ -46,7 +49,13 @@
   import { goRoute } from '@/routes'
   import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
   import type { ProgressDto } from '@/server/api/statistics/statistics.schema'
-  import { Tags, Undo2, X } from '@lucide/svelte'
+  import {
+    CircleCheckBig,
+    CircleQuestionMark,
+    SlidersHorizontal,
+    Undo2,
+    X,
+  } from '@lucide/svelte'
   import { Progress } from '@skeletonlabs/skeleton-svelte'
   import { replace, router } from 'svelte-spa-router'
 
@@ -75,9 +84,10 @@
   let practicedCount = 0
   /** Loaded only once the end screen is complete, which never waits for it. */
   let progress = $state.raw<ProgressDto.Output['progress']>(null)
-  /** Everything due, as last loaded, to choose tags from. */
+  /** Everything due, as last loaded, to choose words from. */
   let dueCards = $state.raw<FlashcardDto.Output.Get[]>([])
-  let isChoosingTags = $state<boolean>(false)
+  let isChoosingWords = $state<boolean>(false)
+  let isShowingHelp = $state<boolean>(false)
   /** The session before the last step, to return to. */
   let previous = $state.raw<{
     session: Session
@@ -215,13 +225,13 @@
   function changePlan(next: SessionPlan) {
     plan = next
     practicedCount = 0
-    isChoosingTags = false
+    isChoosingWords = false
     replace(planPath(next))
     startSession()
   }
 
-  async function chooseTags() {
-    isChoosingTags = true
+  async function chooseWords() {
+    isChoosingWords = true
     await saving
     const due = await FlashcardsApi.getScheduledFlashcards(0, {
       intervals: false,
@@ -326,15 +336,23 @@
     if (retry) retry()
     else if (
       !plan.isPractice &&
-      !isChoosingTags &&
+      !isChoosingWords &&
       (!currentStep || doneCount === 0) &&
       isOutdated(loadedAt)
     )
       startSession()
   }
 
+  function toggleConfirm() {
+    updateUserSettings({ confirmRatings: !userSettings.value.confirmRatings })
+  }
+
   function handleKey(event: KeyboardEvent) {
-    if (shortcutKey(event)?.toLowerCase() === 'z') handleUndo()
+    const key = shortcutKey(event)?.toLowerCase()
+    if (key === 'z') handleUndo()
+    else if (key === '?') isShowingHelp = true
+    else if (key === 'c' && currentStep && !plan.isPractice) toggleConfirm()
+    else if (key === 's' && currentStep?.isRepeat && !buttons) skipRepeat()
   }
 </script>
 
@@ -349,7 +367,7 @@
   {...rest}
 >
   {#if currentStep || doneCount > 0}
-    <div class="flex items-center gap-2 p-2">
+    <div class="flex items-center gap-1 p-2 sm:gap-2">
       <button
         type="button"
         class="btn-icon size-11 shrink-0 hover:preset-tonal rounded-full"
@@ -371,17 +389,43 @@
         {doneCount}/{total}
       </p>
       <!-- a choice for the start; later it would only be in the way -->
-      {#if doneCount === 0 && !plan.isPractice && !plan.only && dueCards.some(({ tags }) => tags.length)}
+      {#if doneCount === 0 && !plan.isPractice && !plan.only && (countHsk(dueCards).length || countTags(dueCards).length)}
         <button
           type="button"
           class="btn-icon size-11 shrink-0 hover:preset-tonal rounded-full"
-          aria-label="Review only some tags"
-          title="Review only some tags"
-          onclick={chooseTags}
+          aria-label="Review only some words"
+          title="Review only some words"
+          onclick={chooseWords}
         >
-          <Tags class="size-5" />
+          <SlidersHorizontal class="size-5" />
         </button>
       {/if}
+      {#if currentStep && !plan.isPractice}
+        <button
+          type="button"
+          class={[
+            'btn-icon size-11 shrink-0 rounded-full transition-colors',
+            userSettings.value.confirmRatings
+              ? 'preset-tonal-primary'
+              : 'opacity-60 hover:preset-tonal',
+          ]}
+          aria-label="Confirm ratings with a button"
+          aria-pressed={userSettings.value.confirmRatings}
+          title="Confirm ratings with a button"
+          onclick={toggleConfirm}
+        >
+          <CircleCheckBig class="size-5" />
+        </button>
+      {/if}
+      <button
+        type="button"
+        class="btn-icon size-11 shrink-0 rounded-full hover:preset-tonal"
+        aria-label="Help"
+        title="Help and keyboard shortcuts (?)"
+        onclick={() => (isShowingHelp = true)}
+      >
+        <CircleQuestionMark class="size-5" />
+      </button>
       <button
         type="button"
         class="btn-icon size-11 shrink-0 hover:preset-tonal rounded-full"
@@ -421,8 +465,10 @@
   {/if}
 
   {#if currentStep && !isLoading}
-    <!-- on large screens the buttons stay near the card -->
-    <div class="flex min-h-0 grow flex-col sm:max-h-160">
+    <!-- on a wide screen the buttons stay near the card, otherwise near the thumb -->
+    <div
+      class="flex min-h-0 grow flex-col md:mx-auto md:max-h-160 md:w-full md:max-w-lg"
+    >
       {#key currentStep.id}
         <div
           class="flex min-h-0 grow flex-col overflow-y-auto p-2 outline-none"
@@ -442,9 +488,9 @@
             onReveal={() => (revealedStepId = currentStep.id)}
           />
         </div>
-        <!-- as high as two ratings, so that the main button never moves -->
+        <!-- always as high as the ratings, so that nothing moves -->
         <div
-          class="mx-auto flex min-h-54 w-full max-w-sm shrink-0 flex-col items-center justify-end gap-3 px-2 pt-2 pb-[calc(--spacing(5)+env(safe-area-inset-bottom))]"
+          class="relative flex h-[calc(--spacing(66)+env(safe-area-inset-bottom))] md:h-[calc(--spacing(62)+env(safe-area-inset-bottom))] w-full shrink-0 flex-col items-center justify-end gap-3 px-2 pb-[calc(--spacing(5)+env(safe-area-inset-bottom))]"
         >
           {#if buttons}
             <StepButtons {...buttons} isDisabled={isUndoing} />
@@ -452,7 +498,10 @@
             {#if currentStep.isRepeat}
               <button
                 type="button"
-                class="btn h-11 shrink-0 text-sm text-primary-400"
+                class={[
+                  'btn absolute top-0 h-11 text-sm text-primary-400',
+                  userSettings.value.leftHanded ? 'right-0' : 'left-0',
+                ]}
                 disabled={isUndoing}
                 onclick={skipRepeat}
               >
@@ -529,14 +578,14 @@
   {/if}
 </div>
 
-{#if isChoosingTags}
-  <ReviewTagsDialog
+{#if isShowingHelp}
+  <ReviewHelp onClose={() => (isShowingHelp = false)} />
+{/if}
+
+{#if isChoosingWords}
+  <ReviewFilterDialog
     cards={dueCards}
-    onChoose={(tags) =>
-      changePlan({
-        only: { tagIds: tags.map(({ id }) => id) },
-        names: tags.map(({ name }) => name),
-      })}
-    onClose={() => (isChoosingTags = false)}
+    onChoose={(only, names) => changePlan({ only, names })}
+    onClose={() => (isChoosingWords = false)}
   />
 {/if}

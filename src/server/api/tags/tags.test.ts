@@ -71,6 +71,50 @@ test('deleting a tag keeps the cards that had it', async () => {
   expect(findOrphans()).toEqual([])
 })
 
+test('a deleted tag can be restored, only to own cards that still exist', async () => {
+  const { body: phrases } = await alice.request<{ id: number }[]>(
+    'POST',
+    '/dictionary/phrases',
+    {
+      phrases: [
+        phraseInput('桃', 'tao2', 'peach'),
+        phraseInput('梨', 'li2', 'pear'),
+      ],
+    },
+  )
+  const look = { name: 'fruit', color: '#123456', emoji: '🍐' }
+  const { body: fruit } = await alice.request<Tag>('POST', '/tags', look)
+  const add = async (user: TestUser, index: number, tagNames: string[]) =>
+    (
+      await user.request<{ id: number }>('POST', '/flashcards', {
+        phraseId: phrases[index]!.id,
+        tagNames,
+      })
+    ).body.id
+  const kept = await add(alice, 0, ['fruit'])
+  const removed = await add(alice, 1, ['fruit'])
+  const bobs = await add(bob, 0, [])
+
+  const { body } = await alice.request<{ flashcardIds: number[] }>(
+    'DELETE',
+    `/tags/${fruit.id}`,
+  )
+  expect(body.flashcardIds.toSorted()).toEqual([kept, removed].toSorted())
+  await alice.request('DELETE', `/flashcards/${removed}`)
+
+  const restore = () =>
+    alice.request('POST', '/tags/restore', {
+      tags: [{ ...look, flashcardIds: [...body.flashcardIds, bobs] }],
+    })
+  expect((await restore()).status).toBe(204)
+  expect((await restore()).status).toBe(204) // twice changes nothing
+  const tagsOf = async (user: TestUser, id: number) =>
+    (await user.request<{ tags: Tag[] }>('GET', `/flashcards/${id}`)).body.tags
+  expect(await tagsOf(alice, kept)).toMatchObject([look])
+  expect(await tagsOf(bob, bobs)).toEqual([])
+  expect(findOrphans()).toEqual([])
+})
+
 test('an emoji can be removed again', async () => {
   const { body } = await alice.request<Tag>('POST', '/tags', {
     name: 'animals',

@@ -149,7 +149,8 @@ then creates or reuses the user's flashcard. The Add button opens a popup with t
 selection; adding without tags needs no further choice. Existing user tags may be attached;
 the picker can also create tags. Tags have a name of up to 100 characters, color and optional emoji,
 and can be assigned to or removed from cards. Deleting a tag removes its card
-associations.
+associations. The last deletion on the Tags screen, of one or several tags, can be undone until the
+screen is left; the tags return to their cards. The tag picker can undo the last removal from a word.
 
 Each library card looks like a search result, with one line below it that shows how well
 the word is known: for Read, Speak and Listen, a small bar under each answer (M meaning, à
@@ -175,7 +176,8 @@ files are handed to the share sheet; elsewhere they are downloaded.
 
 Each card can have a note of the user's own, for example a memory aid: plain text with line breaks,
 up to 500 characters, visible to this user only. The library shows it on the card and a review
-shows it with the answer, never with the prompt. A tap on it opens the form to change it. For a card
+shows it with the answer, never with the prompt. It takes one line; a tap shows
+all of it, with a button to change it. For a card
 without one, the "More actions" menu in the library has "Add a note"; in a review, only a word forgotten at least twice
 offers it. An empty text removes the note.
 
@@ -223,8 +225,9 @@ Both load 500 cards at a time, more while scrolling, and show the total. A revie
 session loads all due cards.
 
 Both views can be filtered, together with the text search. A row of chips below the search
-has all tags; a tap adds or removes one, and with several, a switch chooses between words
-with any and with all of them. "Filter" opens a panel with everything else. All conditions
+shows the filters that are on; a tap removes one. "Tag" opens the tag picker, with a search, to
+add tags. With several, "Any of" in front of them switches to "All of": words with any or with
+all of the tags. "Filter" opens a panel with everything, tags included. All conditions
 that are set must be met:
 
 - **How well known:** the levels of the bars on the card. A word counts as its weakest
@@ -232,6 +235,8 @@ that are set must be met:
 - **Skill:** words in which Read, Speak or Listen is turned on and no longer locked. The
   other conditions and the order then look at this skill only. In the scheduled view, the
   skill itself must be due within the seven days, and the words are grouped by its date.
+- **HSK level:** 1 to 7, one or more, as stored in the dictionary entry and shown on its card. Common words
+  fit well; for rarer ones the dictionary's level is only rough, and AI entries have none.
 - **Often forgotten:** one answer was forgotten at least twice, as counted on the card.
 - **AI entries** and **untagged** words.
 
@@ -282,9 +287,12 @@ the device has no Chinese voice. The browser may block the sound until the first
 
 "Show answer" or a tap on the card reveals the answer, and only then the ratings appear.
 The user rates (Again, Good or Easy) every active answer that shares the prompt,
-including those not due yet; one button rates all that are left as Good. The last rating
-moves on by itself. With a keyboard, Space shows the answer and then rates the rest Good,
-1 to 3 rate the next answer and Z undoes.
+including those not due yet, each in its own ring of a quarter circle in the bottom right corner, or
+bottom left with the left-handed setting. The dial shows icons and intervals; "?" at the top explains them.
+Screens at least 768 pixels wide have a rectangular panel per answer below the card instead. The last rating moves on by itself. With "Confirm ratings with a button",
+at the top of a review and in the settings, ratings can be changed until the button in the corner is tapped;
+leaving before that saves nothing. With a keyboard, Space shows the answer and later confirms, but never rates,
+1 to 3 rate the outlined answer, the left and right arrows outline another one and Enter also confirms. "?" also lists all shortcuts.
 
 The server reschedules each rated direction and adds the rating to its history, all
 or nothing. The next card is shown while the answer is saved. If saving fails, the card
@@ -314,9 +322,10 @@ rating button shows its interval, calculated by the server when the card was loa
 
 ### Limited sessions
 
-A session covers all words unless the user limits it. The tag icon at the top of a review
-lists the tags that have due words, with their number, and starts a session with words that
-have any of the chosen ones. It is only there before the first answer and if a due word has a tag. In the library, "Review
+A session covers all words unless the user limits it. The filter icon at the top of a review
+lists the HSK levels and tags that have due words, with their number, and starts a session with
+words that have one of the chosen levels and any or, after a switch, all of the chosen tags. It is
+only there before the first answer and if a due word has a level or a tag. In the library, "Review
 these" starts a session with the words that fit the filter and text search, if one of them is due; with the
 filter "Skill", only that skill is asked.
 
@@ -415,7 +424,7 @@ the schedule nor the history. The last eight answers for each tone or pair and t
 
 ## Settings and speech
 
-Session length, retention (Relaxed, Normal or Thorough), pinyin for Listen, the skills for new words, motivation and the weekly rhythm are stored with the account and apply on all
+Session length, retention (Relaxed, Normal or Thorough), pinyin for Listen, confirming ratings, the left-handed layout, the skills for new words, motivation and the weekly rhythm are stored with the account and apply on all
 devices. Character display preferences and the optional DeepSeek API key are stored in
 browser local storage on that device, not in the user's server account. The
 key is accessible to scripts running in that browser origin and is sent

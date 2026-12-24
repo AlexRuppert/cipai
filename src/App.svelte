@@ -131,7 +131,7 @@
     <Portal>
       <Popover.Positioner>
         <Popover.Content
-          class="animate-rise-in z-50 flex max-h-[70svh] w-72 flex-col gap-1 overflow-auto rounded-xl border border-surface-300-700 bg-surface-50-950 p-2 shadow-lg"
+          class="animate-rise-in flex max-h-[70svh] w-72 flex-col gap-1 overflow-auto rounded-xl border border-surface-300-700 bg-surface-50-950 p-2 shadow-lg"
         >
           <nav class="flex flex-col gap-1" aria-label="More">
             {#each moreGroups as group, index}

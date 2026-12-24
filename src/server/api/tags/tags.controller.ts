@@ -64,10 +64,20 @@ export const tagsController = new Elysia({ prefix: '/tags' })
   .delete(
     ':id',
     async ({ params, user, status }) => {
-      await TagsService.delete(params.id, user.id)
-      return status(204)
+      const deleted = TagsService.delete(params.id, user.id)
+      return deleted ?? status(204)
     },
     {
       params: idColumn,
+    },
+  )
+  .post(
+    'restore',
+    ({ body, user, status }) => {
+      TagsService.restore(body, user.id)
+      return status(204)
+    },
+    {
+      body: TagDto.input.restore,
     },
   )

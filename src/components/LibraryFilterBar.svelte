@@ -1,10 +1,10 @@
-<!-- One row: all filters that are on, and the tags, each one tap away. -->
+<!-- One row: ways to add filters, then all that are on, each removed with one tap. -->
 <script lang="ts">
   import { describeConditions, type CardFilter } from '@/lib/flashcard/filter'
   import type { TagDto } from '@/server/api/tags/tags.schema'
   import { SlidersHorizontal, X } from '@lucide/svelte'
   import FilterChip from './FilterChip.svelte'
-  import TagChips from './TagChips.svelte'
+  import TagFilter from './TagFilter.svelte'
 
   interface Props {
     filter: CardFilter
@@ -24,6 +24,7 @@
     <SlidersHorizontal class="size-4" />
     Filter
   </FilterChip>
+  <TagFilter {tags} {filter} {onChange} />
   {#each describeConditions(filter) as { label, without } (label)}
     <FilterChip
       isOn
@@ -34,5 +35,4 @@
       <X class="size-3.5" />
     </FilterChip>
   {/each}
-  <TagChips {tags} {filter} {onChange} />
 </div>

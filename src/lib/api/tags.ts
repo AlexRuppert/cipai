@@ -30,12 +30,17 @@ export class TagsApi {
     return data
   }
 
-  static async remove(id: number): Promise<boolean> {
-    const { error } = await client.api.tags({ id }).delete()
-    if (error) {
-      errorHandler(false, null, error)
-      return false
-    }
-    return true
+  /** The cards that had the tag, for `restore`. Null if it failed. */
+  static async remove(id: number): Promise<number[] | null> {
+    const { data, error } = await client.api.tags({ id }).delete()
+    if (error) return errorHandler(null, null, error)
+    // no content if the tag was gone already
+    return data && typeof data === 'object' ? data.flashcardIds : []
+  }
+
+  static async restore(tags: TagDto.Input.Restore['tags']): Promise<boolean> {
+    const { error } = await client.api.tags.restore.post({ tags })
+    if (error) errorHandler(null, null, error)
+    return !error
   }
 }

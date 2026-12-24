@@ -2,10 +2,14 @@ import { and, eq, inArray } from 'drizzle-orm/sqlite-core/expressions'
 
 import db, { type DbExecutor } from '../../db/connection'
 import { contains } from '../../db/contains'
-import { flashcardsToTagsTable, tagsTable } from '../../db/schema'
+import {
+  flashcardsTable,
+  flashcardsToTagsTable,
+  tagsTable,
+} from '../../db/schema'
 import { stripToSchema } from '../response'
 import { TagDto } from './tags.schema'
-import { pick, unique } from 'radashi'
+import { cluster, pick, unique } from 'radashi'
 import { mapProp } from '../collection'
 import type { FindManyWhere } from '@/server/db/query-types'
 
@@ -92,15 +96,62 @@ export abstract class TagsService {
     return TagsService.get(id, userId)
   }
 
-  static async delete(id: number, userId: string): Promise<void> {
-    const tag = await TagsService.get(id, userId)
-    if (!tag) return
-    await db
-      .delete(flashcardsToTagsTable)
-      .where(eq(flashcardsToTagsTable.tagId, id))
-    await db
-      .delete(tagsTable)
-      .where(and(eq(tagsTable.id, id), eq(tagsTable.userId, userId)))
+  /** Returns the cards that had the tag, which `restore` needs. */
+  static delete(
+    id: number,
+    userId: string,
+  ): { flashcardIds: number[] } | undefined {
+    const isTag = and(eq(tagsTable.id, id), eq(tagsTable.userId, userId))
+    return db.transaction((tx) => {
+      if (!tx.select().from(tagsTable).where(isTag).get()) return undefined
+      const links = tx
+        .delete(flashcardsToTagsTable)
+        .where(eq(flashcardsToTagsTable.tagId, id))
+        .returning({ flashcardId: flashcardsToTagsTable.flashcardId })
+        .all()
+      tx.delete(tagsTable).where(isTag).run()
+      return { flashcardIds: mapProp(links, 'flashcardId') }
+    })
+  }
+
+  /**
+   * Brings deleted tags back to the cards that still exist. If the user has created a tag
+   * with the same name meanwhile, that one is used.
+   */
+  static restore({ tags }: TagDto.Input.Restore, userId: string): void {
+    db.transaction((tx) => {
+      const own = new Set(
+        tx
+          .select({ id: flashcardsTable.id })
+          .from(flashcardsTable)
+          .where(eq(flashcardsTable.userId, userId))
+          .all()
+          .map(({ id }) => id),
+      )
+      for (const { flashcardIds, ...tag } of tags) {
+        tx.insert(tagsTable)
+          .values({ ...tag, userId })
+          .onConflictDoNothing()
+          .run()
+        const { id: tagId } = tx
+          .select({ id: tagsTable.id })
+          .from(tagsTable)
+          .where(
+            and(eq(tagsTable.userId, userId), eq(tagsTable.name, tag.name)),
+          )
+          .get()!
+        const links = unique(flashcardIds)
+          .filter((id) => own.has(id))
+          .map((flashcardId) => ({ flashcardId, tagId }))
+        // a statement can have only so many values
+        for (const some of cluster(links, 1000)) {
+          tx.insert(flashcardsToTagsTable)
+            .values(some)
+            .onConflictDoNothing()
+            .run()
+        }
+      }
+    })
   }
 
   /** Tags must belong to the user already. Synchronous, for use in transactions. */
