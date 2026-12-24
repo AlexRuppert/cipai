@@ -1,5 +1,8 @@
 import type { Day } from '@/lib/statistics/days'
-import type { StatisticsDto } from '@/server/api/statistics/statistics.schema'
+import type {
+  ProgressDto,
+  StatisticsDto,
+} from '@/server/api/statistics/statistics.schema'
 import { client } from './client'
 import { errorHandler } from './error-handler'
 
@@ -10,10 +13,19 @@ const asText = <T extends { day: Day }>(items: T[]): T[] =>
     day: new Date(item.day).toISOString().slice(0, 10),
   }))
 
+const { timeZone } = Intl.DateTimeFormat().resolvedOptions()
+
 export class StatisticsApi {
+  /** Null if the user turned it off, or if it failed: it is never worth a message. */
+  static async getProgress(): Promise<ProgressDto.Output['progress']> {
+    const { data } = await client.api.statistics.progress
+      .get({ query: { timeZone } })
+      .catch(() => ({ data: null }))
+    return data?.progress ?? null
+  }
+
   /** Days are those of the time zone of this device. Null if it failed. */
   static async get(): Promise<StatisticsDto.Output | null> {
-    const { timeZone } = Intl.DateTimeFormat().resolvedOptions()
     const { data, error } = await client.api.statistics.get({
       query: { timeZone },
     })

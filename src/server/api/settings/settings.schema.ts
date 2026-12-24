@@ -11,6 +11,8 @@ const settings = {
   sessionMinutes: t.Integer({ minimum: 1, maximum: 120 }),
   listenWithPinyin: t.Boolean(),
   newWordSkills: skillsOn,
+  encouragement: t.Boolean(),
+  weeklyDays: t.Integer({ minimum: 0, maximum: 7 }),
 } as const satisfies Record<keyof UserSettings, TSchema>
 
 export const UserSettingsDto = {

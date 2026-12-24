@@ -12,6 +12,7 @@
     RetentionLevels,
     type RetentionLevel,
   } from '@/lib/settings/user-settings'
+  import { count } from '@/lib/statistics/texts'
   import {
     loadUserSettings,
     updateUserSettings,
@@ -28,6 +29,7 @@
     Save,
     ShieldCheck,
     Sparkles,
+    Sprout,
     Trash2,
   } from '@lucide/svelte'
 
@@ -247,6 +249,55 @@
             the bars on a library card, or “Filter” for many at once.
           </p>
         </div>
+      </article>
+
+      <article class="card preset-filled-surface-100-900 rounded-xl p-4">
+        <header class="mb-3 flex items-center gap-2">
+          <Sprout class="size-5 text-primary-500" />
+          <h3 class="font-medium">Motivation</h3>
+        </header>
+        <label
+          class="grid grid-cols-[1fr_auto] items-center gap-2 rounded-lg border border-surface-300-700 p-3"
+        >
+          <span class="text-sm">Show what I achieved</span>
+          <input
+            class="checkbox"
+            type="checkbox"
+            checked={userSettings.value.encouragement}
+            onchange={(event) =>
+              updateUserSettings({
+                encouragement: event.currentTarget.checked,
+              })}
+          />
+          <span class="col-span-2 text-xs opacity-70">
+            After a session and in the statistics: words you know better now,
+            milestones and your week. There are never reminders.
+          </span>
+        </label>
+        {#if userSettings.value.encouragement}
+          <label
+            class="animate-rise-in mt-3 grid grid-cols-[1fr_auto] items-center gap-2 rounded-lg border border-surface-300-700 p-3"
+          >
+            <span class="text-sm">My weekly rhythm</span>
+            <select
+              class="select w-auto text-base"
+              value={userSettings.value.weeklyDays}
+              onchange={(event) =>
+                updateUserSettings({
+                  weeklyDays: Number(event.currentTarget.value),
+                })}
+            >
+              <option value={0}>No plan</option>
+              {#each [1, 2, 3, 4, 5, 6, 7] as days (days)}
+                <option value={days}>{count(days, 'day')} a week</option>
+              {/each}
+            </select>
+            <span class="col-span-2 text-xs opacity-70">
+              Any days you like. Every Monday starts fresh, and earlier weeks
+              are not compared.
+            </span>
+          </label>
+        {/if}
       </article>
 
       <article class="card preset-filled-surface-100-900 rounded-xl p-4">

@@ -117,7 +117,7 @@ export abstract class StatisticsService {
     )
   }
 
-  private static reviewedDirections(userId: string) {
+  static reviewedDirections(userId: string) {
     return db
       .select({
         id: flashcardDirectionsTable.id,

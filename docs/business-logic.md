@@ -233,9 +233,31 @@ Undoing an answer, resetting or removing a word therefore changes past days too.
 
 Without words or reviews, the screen says so and offers the next step instead of empty charts.
 
+## Motivation
+
+The app shows what the user achieved. It has no reminders, streaks, points or
+comparisons, and never says what was missed. One switch in the settings, on by default, hides all of
+it. Everything is calculated from the cards and the history, so undo, reset and removal
+change it too.
+
+- **Welcome.** If the last answer to any word is 14 days old or older, the first card of a session has
+  a line that welcomes the user back.
+- **End of a session.** Up to four words that reached a higher level, or else the skill that did; the
+  first review of a word does not count. Also at most one word that was forgotten twice or more and was
+  known now, and what was still known after 30 days or longer. Both count only answers that were
+  learned and due, and words not forgotten in the session. The app takes this from the
+  answers it just saved. Practice shows none of it.
+- **Milestones** count words that are known (Familiar or better), different characters in them, and words at Strong.
+  The highest number so far counts, so forgetting takes nothing away. One reached in the session
+  appears below the buttons of the end screen, loaded after them.
+- **Weekly rhythm.** The user may choose 1 to 7 days a week; the default is no plan. A day counts with one review,
+  weeks start on Monday, and past weeks are not shown.
+- **In the statistics:** bamboo with a segment for every five words known at the best time, the milestones with
+  their dates, the days learned, and a character that at least three words of the library share, another one each day.
+
 ## Settings and speech
 
-Session length, retention (Relaxed, Normal or Thorough), pinyin for Listen and the skills for new words are stored with the account and apply on all
+Session length, retention (Relaxed, Normal or Thorough), pinyin for Listen, the skills for new words, motivation and the weekly rhythm are stored with the account and apply on all
 devices. Character display preferences and the optional DeepSeek API key are stored in
 browser local storage on that device, not in the user's server account. The
 key is accessible to scripts running in that browser origin and is sent

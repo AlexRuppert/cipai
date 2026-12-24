@@ -151,7 +151,7 @@ and next seven days), then
 - how the library and the known words grew;
 - the five words you forget most, with a button to practice them.
 
-It only reports. It has no goals, grades or streaks.
+It only reports. It has no grades or streaks.
 
 **Where.** More, "Statistics". Tap or drag along a chart for the values of a day. "Numbers" below a
 chart opens them as a table, which is also what screen readers get.
@@ -184,6 +184,53 @@ saved schedule (older ones, or after skipping time), growth of the known words i
 intervals and may be too low. With 100,000 answers the server took about 0.3 seconds on this computer.
 
 **Remove.** Revert the commit, then run `bun install`.
+
+### Gentle motivation
+
+**What and why.** Shows what truly got better, and leaves you alone otherwise.
+
+- **End of a session:** words that moved up ("学习 is now Solid"), a hard word you finally knew ("You
+  forgot 学习 3 times before. This time you knew it."), and words you kept for a month or longer.
+- **Milestones** say what you can do: words you know, different characters in them, words at Strong. A new one
+  appears at the end of the session that reached it.
+- **Weekly rhythm:** choose how many days a week suit you. Dots show the days of this week. Every Monday
+  starts fresh, and nothing says that you missed something.
+- **Bamboo** in the statistics grows a segment with every five words you know.
+- **Something to notice:** a character that several of your words share, another one each day.
+- **After two weeks or more away,** the first card says "Welcome back! One session is enough for
+  today."
+
+**Where.** The end of a review; More, "Statistics", "What you have achieved"; More, "Settings",
+"Motivation", with one switch for all of it and the weekly rhythm.
+
+**Main files.** Session: `src/lib/flashcard/highlights.ts`, `SessionSummary.svelte`,
+`SessionProgress.svelte`, `Review.svelte`. Milestones: `src/lib/statistics/progress.ts`,
+`progress-texts.ts`, `bamboo.ts`, `progress.service.ts` (`GET /api/statistics/progress`). Screen:
+`Achievements.svelte`, `Bamboo.svelte`, `WeekDots.svelte`.
+
+**Dependencies, migrations.** None. Two new settings: `encouragement` (on) and `weeklyDays` (0, no
+plan).
+
+**Decisions.**
+
+- No points, streaks, reminders, sounds or popups, and no extra tap.
+- Nothing rewards speed: the first review of a word is never praised, and milestones count only words that last for a
+  week or longer.
+- Milestones and bamboo use your best time so far. Forgetting a word takes nothing away.
+- If only one skill moved up, it is named ("猫: Read is now Familiar"), because the weakest skill
+  decides the level of the word and would often hide the progress.
+- Nothing is stored. After an undo, the milestone it caused is gone as well.
+- The end screen does not wait: the words come from answers already saved, and milestones are loaded
+  after the buttons are there. They appear below, so that they normally move no button.
+- The rhythm is off until you choose one. More days than planned are welcome but not praised.
+
+**Limits.** Removing or resetting a word, or turning a skill off, can take back a milestone and some
+bamboo. Dates of milestones before this version can be a little off where old answers have
+no saved schedule. If the end screen is longer than the phone, a new milestone is below the
+buttons and needs scrolling.
+
+**Remove.** Revert the commit. To only hide it for everyone, set `encouragement` to `false` in
+`src/lib/settings/user-settings.ts`.
 
 ## Fixes
 

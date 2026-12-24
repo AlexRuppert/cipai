@@ -41,6 +41,7 @@ test('refuse invalid values', async () => {
     { sessionMinutes: 0 },
     { retention: 0.8 },
     { listenWithPinyin: 'yes' },
+    { weeklyDays: 8 },
   ]) {
     expect((await user.request('PATCH', '/settings', body)).status).toBe(422)
   }

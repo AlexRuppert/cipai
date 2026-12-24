@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Achievements from '@/components/Achievements.svelte'
   import ChartSection from '@/components/ChartSection.svelte'
   import LevelBars from '@/components/LevelBars.svelte'
   import LoadingBar from '@/components/LoadingBar.svelte'
@@ -18,7 +19,10 @@
     sumReviews,
   } from '@/lib/statistics/texts'
   import { goRoute } from '@/routes'
-  import type { StatisticsDto } from '@/server/api/statistics/statistics.schema'
+  import type {
+    ProgressDto,
+    StatisticsDto,
+  } from '@/server/api/statistics/statistics.schema'
   import { library } from '@/stores/library'
   import { Dumbbell } from '@lucide/svelte'
   import { SegmentedControl } from '@skeletonlabs/skeleton-svelte'
@@ -30,6 +34,7 @@
   const GROWTH_DAYS = 3
 
   let data = $state.raw<StatisticsDto.Output | null>(null)
+  let progress = $state.raw<ProgressDto.Output['progress']>(null)
   let isLoading = $state<boolean>(true)
   let range = $state<Range>('month')
 
@@ -45,7 +50,10 @@
 
   async function load() {
     isLoading = true
-    data = await StatisticsApi.get()
+    ;[data, progress] = await Promise.all([
+      StatisticsApi.get(),
+      StatisticsApi.getProgress(),
+    ])
     isLoading = false
   }
 
@@ -121,6 +129,10 @@
           {@render tile('Last 7 days', numbers.lastWeek, 'reviews')}
           {@render tile('Next 7 days', numbers.nextWeek, 'reviews')}
         </dl>
+
+        {#if progress}
+          <Achievements {progress} />
+        {/if}
 
         {#if numbers.hasReviews}
           <ChartSection

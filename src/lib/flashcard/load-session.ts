@@ -2,6 +2,7 @@ import { FlashcardsApi } from '@/lib/api/flashcards'
 import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
 import { loadUserSettings, userSettings } from '@/stores/user-settings'
 import { DIFFICULT } from './filter'
+import { isBackAfterPause } from './highlights'
 import { createPractice, wordsPerPractice } from './practice'
 import { buildSession, promptsPerSession } from './review'
 import { createSession, type Session } from './session'
@@ -16,6 +17,8 @@ export interface LoadedSession {
   toPractice: number
   /** All cards with something due, if they were loaded. */
   dueCards?: FlashcardDto.Output.Get[]
+  /** The user has not learned for a while. */
+  isBack?: boolean
 }
 
 /** What is due within the given days, or only how much. Null if it could not be loaded. */
@@ -47,6 +50,7 @@ export async function loadDue(
     session: createSession(items),
     waiting,
     ...others,
+    isBack: isBackAfterPause(due.lastAnswer, due.now),
     ...(!only && days === 0 && { dueCards: due.items }),
   }
 }

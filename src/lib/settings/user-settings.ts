@@ -22,6 +22,10 @@ export interface UserSettings {
   listenWithPinyin: boolean
   /** What a word practices when it is added; can be changed on each card. */
   newWordSkills: Skill[]
+  /** Shows what got better, milestones and the week. Off hides all of it. */
+  encouragement: boolean
+  /** How many days a week the user wants to learn; 0 without a plan. */
+  weeklyDays: number
 }
 
 export const DEFAULT_USER_SETTINGS: Readonly<UserSettings> = {
@@ -29,4 +33,6 @@ export const DEFAULT_USER_SETTINGS: Readonly<UserSettings> = {
   sessionMinutes: 5,
   listenWithPinyin: false,
   newWordSkills: [...SKILL_NAMES],
+  encouragement: true,
+  weeklyDays: 0,
 }

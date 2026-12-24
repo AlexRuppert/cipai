@@ -297,6 +297,18 @@ test('settings are saved, and test tools are off by default', async () => {
   expect(toastError).not.toHaveBeenCalled()
 })
 
+test('progress has real dates and fails without a message', async () => {
+  const { StatisticsApi } = await import('./statistics')
+  const progress = await StatisticsApi.getProgress()
+  expect(progress!.milestones.length).toBeGreaterThan(0)
+
+  const { cookie } = user
+  user.cookie = ''
+  expect(await StatisticsApi.getProgress()).toBeNull()
+  user.cookie = cookie
+  expect(toastError).not.toHaveBeenCalled()
+})
+
 test('the days of the statistics stay texts', async () => {
   const { StatisticsApi } = await import('./statistics')
   const statistics = await StatisticsApi.get()

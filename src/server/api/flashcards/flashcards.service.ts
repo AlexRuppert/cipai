@@ -22,7 +22,7 @@ import type { FlashcardDirectionsDto } from '../fsrs/fsrs.schema'
 import { PAGE_SIZE } from '@/lib/flashcard/pages'
 import type { FlashcardDto } from './flashcards.schema'
 import { and, desc, eq, isNull } from 'drizzle-orm/sqlite-core/expressions'
-import { getColumns } from 'drizzle-orm'
+import { getColumns, max } from 'drizzle-orm'
 import { isLocked, type Skill } from '@/lib/flashcard/directions'
 import {
   isFiltered,
@@ -144,6 +144,19 @@ export abstract class FlashcardsService {
       const due = nextDue(directions, skill)
       return due && due <= until
     })
+  }
+
+  private static lastAnswer(userId: string): Date | null {
+    const row = db
+      .select({ at: max(flashcardDirectionsTable.lastReview) })
+      .from(flashcardDirectionsTable)
+      .innerJoin(
+        flashcardsTable,
+        eq(flashcardDirectionsTable.flashcardId, flashcardsTable.id),
+      )
+      .where(eq(flashcardsTable.userId, userId))
+      .get()
+    return row?.at ?? null
   }
 
   private static outlines(userId: string) {
@@ -557,6 +570,7 @@ export abstract class FlashcardsService {
       total: scheduled.length,
       due: FlashcardsService.dueBy(scheduled, now, filter.skill).length,
       now,
+      lastAnswer: FlashcardsService.lastAnswer(userId),
     }
   }
 }

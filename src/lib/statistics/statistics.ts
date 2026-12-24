@@ -37,7 +37,7 @@ export const KNOWN_LEVEL = 2
 
 export const isKnownLevel = (level: number) => level >= KNOWN_LEVEL
 
-const isKnown = (stability: number) =>
+export const isKnown = (stability: number) =>
   isKnownLevel(knowledgeLevel({ reps: 1, stability }))
 
 export interface DayCount {
@@ -152,19 +152,21 @@ export interface GrowthPoint {
   known: number
 }
 
+/** A direction that is turned on and was reviewed, as it is now. */
+export interface ReviewedDirection {
+  id: number
+  cardId: number
+  stability: number
+  lastReview: Date | null
+}
+
 /**
  * How many of the words of today were in the library, and known, at the end of each day
  * since the first one was added. Long times are thinned out evenly, but keep today.
  */
 export function growth(
   cards: Pick<CardOutline, 'id' | 'createdAt'>[],
-  /** Directions that are turned on and were reviewed, as they are now. */
-  directions: {
-    id: number
-    cardId: number
-    stability: number
-    lastReview: Date | null
-  }[],
+  directions: ReviewedDirection[],
   answers: Answer[],
   { dayOf, days: listDays }: Calendar,
   today: Day,
@@ -173,9 +175,8 @@ export function growth(
   if (!added.length) return []
   // one more, to know when today ends
   const days = listDays(dayOf(new Date(added[0]!)), shiftDay(today, 1))
-  const changes = knownChanges(directions, answers)
-  const unknownOf = new Map<number, number>()
-  const wasKnown = new Map<number, boolean>()
+  const changes = knownChanges(directions, answers, isKnown)
+  const follow = followKnownWords()
   let [words, known, change] = [0, 0, 0]
 
   const step = Math.ceil((days.length - 1) / MAX_POINTS)
@@ -184,17 +185,34 @@ export function growth(
     const end = days[i + 1]!.start.toISOString()
     while (words < added.length && added[words]! < end) words++
     for (; change < changes.length && changes[change]!.at < end; change++) {
-      const { cardId, id, isKnown } = changes[change]!
-      const before = unknownOf.get(cardId)
-      const difference = Number(!isKnown) - Number(wasKnown.get(id) === false)
-      const after = (before ?? 0) + difference
-      wasKnown.set(id, isKnown)
-      unknownOf.set(cardId, after)
-      // a word is known if all answers reviewed so far are
-      known += Number(after === 0) - Number(before === 0)
+      known += follow(changes[change]!)
     }
     return [{ day, words, known }]
   })
+}
+
+interface KnownChange {
+  id: number
+  cardId: number
+  at: string
+  isKnown: boolean
+}
+
+/**
+ * Takes the changes in order and returns for each how many words more, or fewer, are known
+ * with it. A word is known if all its answers reviewed so far are.
+ */
+export function followKnownWords() {
+  const unknownOf = new Map<number, number>()
+  const wasKnown = new Map<number, boolean>()
+  return ({ id, cardId, isKnown }: KnownChange): number => {
+    const before = unknownOf.get(cardId)
+    const difference = Number(!isKnown) - Number(wasKnown.get(id) === false)
+    const after = (before ?? 0) + difference
+    wasKnown.set(id, isKnown)
+    unknownOf.set(cardId, after)
+    return Number(after === 0) - Number(before === 0)
+  }
 }
 
 /** Skipping time for tests moves the reviews of a word before the day it was added. */
@@ -216,18 +234,15 @@ function addedAt(
  * each answer, so the one after it comes from the next answer or from the present. Where
  * it is missing, the interval stands in: it is close to the stability, or shorter.
  */
-function knownChanges(
-  directions: Parameters<typeof growth>[1],
+export function knownChanges(
+  directions: ReviewedDirection[],
   answers: Answer[],
-) {
-  const changes: {
-    id: number
-    cardId: number
-    at: string
-    isKnown: boolean
-  }[] = []
+  /** What counts as known. */
+  reaches: (stability: number) => boolean,
+): KnownChange[] {
+  const changes: KnownChange[] = []
   const latest = new Map<number, boolean>()
-  const add = (change: (typeof changes)[number]) => {
+  const add = (change: KnownChange) => {
     if (latest.get(change.id) === change.isKnown) return
     latest.set(change.id, change.isKnown)
     changes.push(change)
@@ -238,12 +253,12 @@ function knownChanges(
     const next = answers[i + 1]!
     if (next.directionId !== id || !current.has(id)) continue
     const stability = next.stabilityBefore ?? next.scheduledDays
-    add({ id, cardId, at: reviewedAt, isKnown: isKnown(stability) })
+    add({ id, cardId, at: reviewedAt, isKnown: reaches(stability) })
   }
   for (const { id, cardId, stability, lastReview } of directions) {
     if (!lastReview) continue
     const at = lastReview.toISOString()
-    add({ id, cardId, at, isKnown: isKnown(stability) })
+    add({ id, cardId, at, isKnown: reaches(stability) })
   }
   return changes.toSorted((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0))
 }

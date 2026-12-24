@@ -1,4 +1,5 @@
 import { SKILL_NAMES } from '@/lib/flashcard/directions'
+import { MILESTONE_KINDS } from '@/lib/statistics/progress'
 import { t, type Static } from 'elysia'
 import { oneOf } from '../schema'
 
@@ -48,6 +49,41 @@ export const StatisticsDto = {
     }),
   }),
 } as const
+
+export const ProgressDto = {
+  output: t.Object({
+    /** Null if the user turned encouragement off. */
+    progress: t.Nullable(
+      t.Object({
+        milestones: t.Array(
+          t.Object({
+            kind: oneOf(MILESTONE_KINDS),
+            /** The most so far; it does not fall when a word is forgotten. */
+            best: t.Integer(),
+            reached: t.Nullable(t.Object({ count: t.Integer(), at: t.Date() })),
+            next: t.Nullable(t.Integer()),
+          }),
+        ),
+        /** Days with a review, since Monday and ever. */
+        daysLearned: t.Object({ thisWeek: t.Integer(), ever: t.Integer() }),
+        /** The days a week that the user chose, or 0. */
+        weeklyDays: t.Integer(),
+        /** A character that several words of the library have, another one each day. */
+        shared: t.Nullable(
+          t.Object({
+            char: t.String(),
+            words: t.Array(t.String()),
+            count: t.Integer(),
+          }),
+        ),
+      }),
+    ),
+  }),
+} as const
+export namespace ProgressDto {
+  export type Output = Static<typeof ProgressDto.output>
+}
+
 export namespace StatisticsDto {
   export type Output = Static<typeof StatisticsDto.output>
 }

@@ -22,7 +22,12 @@ export interface Session {
   /** The current step and those after it. */
   steps: SessionStep[]
   /** What was done, in order. A first look has no ratings. */
-  done: { step: SessionStep; ratings: SelectedRatings }[]
+  done: {
+    step: SessionStep
+    ratings: SelectedRatings
+    /** The card with this answer, once it is saved. */
+    saved?: Card
+  }[]
 }
 
 /** How many other steps come before a word is asked again. */
@@ -96,7 +101,11 @@ export function afterSave(
   flashcard: Card | null,
 ): Session {
   return {
-    ...session,
+    done: session.done.map((entry) =>
+      flashcard && entry.step.id === stepId
+        ? { ...entry, saved: flashcard }
+        : entry,
+    ),
     steps: session.steps.flatMap((step) => {
       if (step.waitsFor !== stepId) return step
       if (!flashcard) return []

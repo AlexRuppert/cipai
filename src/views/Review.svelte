@@ -5,7 +5,9 @@
   import ReviewTagsDialog from '@/components/ReviewTagsDialog.svelte'
   import SessionSummary from '@/components/SessionSummary.svelte'
   import StepButtons from '@/components/StepButtons.svelte'
+  import SessionProgress from '@/components/SessionProgress.svelte'
   import { FlashcardsApi } from '@/lib/api/flashcards'
+  import { StatisticsApi } from '@/lib/api/statistics'
   import {
     CONTINUE_DAYS,
     nextSteps,
@@ -33,11 +35,13 @@
     planPath,
     type SessionPlan,
   } from '@/lib/flashcard/session-plan'
+  import { userSettings } from '@/stores/user-settings'
   import { createLatest } from '@/lib/search/search-state'
   import { shortcutKey } from '@/lib/shortcuts'
   import type { CustomElement } from '@/lib/svelte.svelte'
   import { goRoute } from '@/routes'
   import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
+  import type { ProgressDto } from '@/server/api/statistics/statistics.schema'
   import { Tags, Undo2, X } from '@lucide/svelte'
   import { Progress } from '@skeletonlabs/skeleton-svelte'
   import { replace, router } from 'svelte-spa-router'
@@ -64,6 +68,8 @@
   })
   /** Words of earlier rounds of this practice, for the next round to skip. */
   let practicedCount = 0
+  /** Loaded only once the end screen is complete, which never waits for it. */
+  let progress = $state.raw<ProgressDto.Output['progress']>(null)
   /** Everything due, as last loaded, to choose tags from. */
   let dueCards = $state.raw<FlashcardDto.Output.Get[]>([])
   let isChoosingTags = $state<boolean>(false)
@@ -97,6 +103,9 @@
     }),
   )
 
+  const isEncouraging = $derived(
+    userSettings.value.encouragement && !plan.isPractice,
+  )
   const isPracticeLook = $derived(
     !!plan.isPractice && currentStep?.kind === 'look',
   )
@@ -161,6 +170,7 @@
     const isCurrent = latest.start()
     isLoading = true
     retry = null
+    progress = null
     await saving
     // a card that could not be saved has come back
     const next = currentStep ? null : await loadDue(plan, 0, true)
@@ -174,6 +184,9 @@
     left = next
     dueCards = next.dueCards ?? dueCards
     loadedDays = 0
+    if (!isEncouraging) return
+    const loaded = await StatisticsApi.getProgress()
+    if (isCurrent()) progress = loaded
   }
 
   function changePlan(next: SessionPlan) {
@@ -327,6 +340,12 @@
     </div>
   {/if}
 
+  {#if left.isBack && isEncouraging && currentStep && doneCount === 0}
+    <p class="animate-rise-in px-4 pb-1 text-center text-sm">
+      Welcome back! One session is enough for today.
+    </p>
+  {/if}
+
   {#if plan.isPractice}
     <p class="px-4 text-center text-sm opacity-70">
       Practice only: your schedule stays the same
@@ -385,9 +404,15 @@
       {#if isLoading}
         <LoadingBar />
       {/if}
-      <div class="m-auto flex w-full flex-col items-center gap-4">
+      <!-- the same space above and below, so that what comes later moves no button -->
+      <div class="flex-1"></div>
+      <div class="flex w-full flex-col items-center gap-4">
         {#if doneCount > 0}
-          <SessionSummary {session} isPractice={plan.isPractice} />
+          <SessionSummary
+            {session}
+            isPractice={plan.isPractice}
+            {isEncouraging}
+          />
         {/if}
         {#if !isLoading}
           <p class="text-center text-sm opacity-70">{end.text}</p>
@@ -405,6 +430,11 @@
               {label}
             </button>
           {/each}
+        {/if}
+      </div>
+      <div class="flex-1" aria-live="polite">
+        {#if progress && doneCount > 0 && !isLoading}
+          <SessionProgress {progress} {session} />
         {/if}
       </div>
     </div>

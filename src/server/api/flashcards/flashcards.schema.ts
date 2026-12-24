@@ -99,6 +99,8 @@ export const ScheduledPageDto = t.Composite([
   t.Object({
     /** The server's time, to tell what is due if the clock of the device differs. */
     now: t.Date(),
+    /** The last answer to any word of the user. */
+    lastAnswer: t.Nullable(t.Date()),
   }),
 ])
 export const PracticePageDto = t.Object({
