@@ -44,6 +44,8 @@ export const charactersTable = snakeCase.table(
     hsk: integer().notNull().default(999999),
     rank: integer().notNull().default(999999),
     definitions: text({ mode: 'json' }).$type<string[]>().notNull(),
+    /** Written by AI and shared by everyone. Seeding must not touch it. */
+    memoryAid: text(),
   },
   (table) => [
     uniqueIndex('characters_key_idx').on(table.key),

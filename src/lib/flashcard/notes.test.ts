@@ -1,5 +1,12 @@
 import { expect, test } from 'bun:test'
-import { cleanNote, matchesNote, newerNote } from './notes'
+import {
+  cleanNote,
+  hasMemoryAid,
+  linesOf,
+  matchesNote,
+  newerNote,
+  withMemoryAid,
+} from './notes'
 
 test('a note is plain text with line breaks', () => {
   expect(cleanNote('  hand 手\r\nover eye 目 \n')).toBe('hand 手\nover eye 目')
@@ -31,4 +38,21 @@ test('a note saved here replaces only an older one', () => {
   expect(newerNote(at(1, 'old'), at(2, null))).toBeNull()
   // deleted on another device and loaded again since
   expect(newerNote(at(3, null), at(2, 'new'))).toBeNull()
+})
+
+test('a memory aid of AI never replaces what the user wrote', () => {
+  expect(withMemoryAid('', 'a')).toBe('🤖 a')
+  expect(withMemoryAid('mine\n', 'a')).toBe('mine\n🤖 a')
+  expect(withMemoryAid('mine\n🤖 old\nmore', 'new')).toBe('mine\n🤖 new\nmore')
+  // without the mark the line is the user's own
+  expect(withMemoryAid('old', 'new')).toBe('old\n🤖 new')
+})
+
+test('knows the line that AI wrote', () => {
+  expect(hasMemoryAid('mine 🤖')).toBe(false)
+  expect(hasMemoryAid('mine\n🤖 aid')).toBe(true)
+  expect(linesOf('mine\n🤖 aid')).toEqual([
+    { text: 'mine', isAi: false },
+    { text: 'aid', isAi: true },
+  ])
 })

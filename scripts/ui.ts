@@ -118,7 +118,10 @@ async function startApp() {
   ])
   if (!values.dictionary)
     await CharactersService.addCharacterComponents(
-      ['银', '很', '跟', '眼'].map((char) => ({ char, decomposition: ['艮'] })),
+      ['银', '很', '跟', '眼'].map((char) => ({
+        char,
+        decomposition: char === '银' ? ['钅', '艮'] : ['艮'],
+      })),
     )
   // Adds the session itself, so nobody has to sign in.
   const handle = (request: Request) => {

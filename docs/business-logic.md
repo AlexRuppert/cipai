@@ -103,6 +103,17 @@ saved. While the app is open, the same words in any order are not asked again, e
 An answer that is still loading goes on when its card or sheet is left. Without a key, a tap explains that one
 is needed and leads to the settings.
 
+### Memory aids for characters
+
+"Memory aid" in the last line of a character's card asks DeepSeek for one sentence made from the character's parts, such as
+亻 and 木 for 休, with a hint if a part gives the sound. It is saved with this reading of the character and seen by everyone, with the
+robot icon. The line folds out to "Suggest another", which replaces it for everyone, and "Delete memory aid". Sent are the
+character, its pinyin and meanings, its parts with theirs, and the memory aid to be replaced; nothing about the user.
+
+The button is missing if the dictionary knows fewer than two parts that are more than a stroke, as for 人 or 日. Seeding never
+changes memory aids, also with `--update`. Another user may see a change up to five minutes later, because devices keep
+characters that long. Memory aids for words are different: they are private, see [notes](#notes).
+
 ### Suggested words
 
 "New words for you" is on the empty search screen and at the end of a session when nothing is due. It
@@ -213,6 +224,13 @@ shows it with the answer, never with the prompt. It takes one line; a tap shows
 all of it, with a button to change it. For a card
 without one, the "More actions" menu in the library has "Add a note"; in a review, only a word forgotten at least twice
 offers it. An empty text removes the note.
+
+"Suggest a memory aid" in the form asks DeepSeek for one sentence and adds it to the text as a line that starts
+with 🤖, shown as the robot icon on cards. "Suggest another" replaces only that line; without the 🤖 it counts
+as the user's own and stays. Nothing is kept until the note is saved. If the form is closed before the answer
+arrives, the next tap uses that answer, as long as the app stays open. Sent are the word with its meanings, for each
+character a word from which the user knows it or else its parts, a rough level from the number of
+known characters (from 150 intermediate, from 800 advanced) and the last suggestion, but never the note.
 
 If saving fails, the form keeps the text. The server refuses to replace a note that was changed
 on another device since it was loaded; the form then shows that version and lets the user choose.

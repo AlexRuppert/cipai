@@ -5,7 +5,7 @@ import type { ExplainAnswer } from '@/lib/llm/parseExplanation'
 import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
 import { client } from './client'
 import { errorHandler } from './error-handler'
-import { cachedBatch } from './item-cache'
+import { cachedBatch, forgetCached } from './item-cache'
 
 const TTL = {
   characters: 5 * 60 * 1000,
@@ -33,6 +33,20 @@ export class LocalDictionaryApi {
       },
       (item, key) => item.char === key,
     )
+  }
+  /** For everyone; `null` deletes it. Returns whether it was saved. */
+  static async saveMemoryAid(
+    { key, char }: { key: string; char: string },
+    memoryAid: string | null,
+  ): Promise<boolean> {
+    const { data, error } = await client.api.dictionary.characters[
+      'memory-aid'
+    ].put({
+      key,
+      memoryAid,
+    })
+    await forgetCached('dict/characters', char)
+    return errorHandler(null, data, error) !== null
   }
   static async getCharactersPinyin(chars: string[]) {
     return cachedBatch(

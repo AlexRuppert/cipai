@@ -6,7 +6,7 @@ import type { CharacterComponentDto, CharacterDto } from './characters.schema'
 import { normalizeHanzi } from '@/lib/dictionary/dictionary'
 import { characterComponentsTable, charactersTable } from '@/server/db/schema'
 import { conflictUpdateAllColumns } from '@/server/db/updates'
-import { sql } from 'drizzle-orm'
+import { eq, sql } from 'drizzle-orm'
 import { EmptyFilter } from 'drizzle-orm/relations'
 import { doInChunks, normalizeQueryStringArray } from '../../collection'
 
@@ -47,6 +47,7 @@ export abstract class CharactersService {
             .onConflictDoUpdate({
               target: charactersTable.key,
               set: conflictUpdateAllColumns(charactersTable, [
+                'memoryAid', // not in the seeds, so it would be cleared
                 'char',
                 'pinyin',
               ]),
@@ -90,6 +91,17 @@ export abstract class CharactersService {
     )
     return chunkedResult.reduce((acc, count) => acc + count, 0)
   }
+  /** For everyone; `null` deletes it. Returns false if there is no such character. */
+  static saveMemoryAid(key: string, memoryAid: string | null): boolean {
+    const saved = db
+      .update(charactersTable)
+      .set({ memoryAid })
+      .where(eq(charactersTable.key, key))
+      .returning({ id: charactersTable.id })
+      .all()
+    return saved.length > 0
+  }
+
   static async getCharacters(
     queryItems: string[],
   ): Promise<CharacterDto.Output.Get[]> {

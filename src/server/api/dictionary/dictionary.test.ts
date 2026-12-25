@@ -131,3 +131,44 @@ test('adding characters reports how many were processed', async () => {
   }))
   expect(await CharactersService.addCharacters(characters)).toBe(150)
 })
+
+describe('the memory aid of a character', () => {
+  const read = async (user: TestUser) => {
+    const { body } = await user.request<
+      { key: string; memoryAid: string | null }[]
+    >('GET', `/dictionary/characters?q=${encodeURIComponent('休')}`)
+    return body.map(({ key, memoryAid }) => [key, memoryAid])
+  }
+  const save = (key: string, memoryAid: string | null) =>
+    alice.request('PUT', '/dictionary/characters/memory-aid', {
+      key,
+      memoryAid,
+    })
+  const seed = [
+    { char: '休', trad: '休', pinyin: 'xiu1', definitions: ['to rest'] },
+    { char: '休', trad: '休', pinyin: 'xu3', definitions: ['other reading'] },
+  ]
+  beforeAll(() => CharactersService.addCharacters(seed))
+
+  test('belongs to one reading, is seen by everyone and survives seeding', async () => {
+    expect((await save('休-xiu1', ' A person 亻\n at a tree. ')).status).toBe(
+      200,
+    )
+    const expected = [
+      ['休-xiu1', 'A person 亻 at a tree.'],
+      ['休-xu3', null],
+    ]
+    expect(await read(bob)).toEqual(expected)
+    await CharactersService.addCharacters(seed, true)
+    expect(await read(bob)).toEqual(expected)
+
+    await save('休-xiu1', null)
+    expect((await read(bob))[0]).toEqual(['休-xiu1', null])
+  })
+
+  test('is refused if unusable or without a character', async () => {
+    expect((await save('休-xiu1', ' ')).status).toBe(422)
+    expect((await save('休-xiu1', 'a'.repeat(201))).status).toBe(422)
+    expect((await save('没-mei2', 'aid')).status).toBe(404)
+  })
+})

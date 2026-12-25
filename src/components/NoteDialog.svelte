@@ -4,11 +4,25 @@
 -->
 <script lang="ts">
   import { FlashcardsApi } from '@/lib/api/flashcards'
-  import { cleanNote, MAX_NOTE_LENGTH } from '@/lib/flashcard/notes'
+  import {
+    cleanNote,
+    hasMemoryAid,
+    MAX_NOTE_LENGTH,
+    withMemoryAid,
+  } from '@/lib/flashcard/notes'
   import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
+  import { llmApiKey } from '@/stores/app'
+  import {
+    memoryAidState,
+    suggestMemoryAid,
+    takeMemoryAid,
+  } from '@/stores/memory-aids'
   import { noteOf, rememberNote } from '@/stores/notes'
+  import { Sparkles } from '@lucide/svelte'
   import { Dialog } from '@skeletonlabs/skeleton-svelte'
+  import AiKeyNeeded from './AiKeyNeeded.svelte'
   import FormDialog from './FormDialog.svelte'
+  import LoadingBar from './LoadingBar.svelte'
 
   interface Props {
     flashcard: FlashcardDto.Output.Get
@@ -32,6 +46,20 @@
   function takeFocus(element: HTMLTextAreaElement) {
     element.focus()
     element.setSelectionRange(element.value.length, element.value.length)
+  }
+
+  const suggestion = $derived(memoryAidState(flashcard.id))
+  let isOpen = true
+  $effect(() => () => {
+    isOpen = false
+  })
+
+  /** Into the text as it is when the answer arrives, because the user may go on typing. */
+  async function suggest() {
+    await suggestMemoryAid(flashcard)
+    // if the form was closed, the next tap gets the answer without asking again
+    const aid = isOpen && takeMemoryAid(flashcard.id)
+    if (aid) text = withMemoryAid(text, aid)
   }
 
   /** If it fails, the form stays open with the text. */
@@ -83,6 +111,29 @@
       rows={5}
       placeholder="看 = a hand over an eye"></textarea>
   </label>
+  <div class="relative -my-1">
+    {#if suggestion?.isLoading}<LoadingBar />{/if}
+    <button
+      type="button"
+      class="flex h-11 items-center gap-1.5 text-violet-200 opacity-80 transition-opacity disabled:opacity-40"
+      disabled={suggestion?.isLoading}
+      onclick={suggest}
+    >
+      <Sparkles class="size-4" />
+      {#if suggestion?.isLoading}
+        Thinking of a memory aid…
+      {:else}
+        {hasMemoryAid(text) ? 'Suggest another' : 'Suggest a memory aid'}
+      {/if}
+    </button>
+    {#if suggestion?.needsKey && !llmApiKey.value}
+      <AiKeyNeeded onLeave={onClose} />
+    {:else if suggestion?.error}
+      <p class="animate-rise-in text-sm text-error-100" role="alert">
+        {suggestion.error}
+      </p>
+    {/if}
+  </div>
   <div class="flex gap-3 text-sm">
     <Dialog.Description class="flex-1 opacity-70">
       Only you see it, in the library and with the answer in a review.

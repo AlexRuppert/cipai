@@ -184,6 +184,13 @@ a toast may cover the button (`click=Dismiss notification`), or it came within t
 double tap (`"eval=new Promise((r) => setTimeout(r, 500))"`). Two reviewed
 words are due and two are new; the test data is in [ui.ts](../scripts/ui.ts).
 
+**Expected message:** "ResizeObserver loop completed with undelivered notifications" when the popup of a
+character opens, also in the production build. The popup library measures the free space and passes it on as
+`--available-height`, which [TextDisplay](../src/components/TextDisplay.svelte) uses as the maximum height, so
+the popup changes its size once more, one frame later. This is harmless and was left as it is on purpose: with a fixed height
+the popup could run off the screen, and hiding the message could hide a real endless loop. Look into it only if it
+repeats without a tap or appears elsewhere.
+
 There are no browser tests that run by themselves. When some are added:
 
 - Run them only on demand, through their own command. Keep them out of

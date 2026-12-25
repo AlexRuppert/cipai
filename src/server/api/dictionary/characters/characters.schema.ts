@@ -1,4 +1,5 @@
 import { characterComponentsTable, charactersTable } from '@/server/db/schema'
+import { MAX_AID_LENGTH } from '@/lib/dictionary/memory-aid'
 import { createInsertSchema, createSelectSchema } from 'drizzle-typebox'
 import { t, type Static } from 'elysia'
 
@@ -47,13 +48,21 @@ const characterDecompositionNode = t.Recursive((Self) =>
 export const CharacterDto = {
   row: characterRow,
   input: {
-    post: t.Omit(characterRow.create, ['id', 'key']),
+    post: t.Omit(characterRow.create, ['id', 'key', 'memoryAid']),
     query: t.Object({
       char: t.Optional(t.String()),
       pinyin: t.Optional(t.String()),
     }),
+    /** `null` deletes it. */
+    memoryAid: t.Object({
+      key: t.String(),
+      memoryAid: t.Nullable(
+        t.String({ minLength: 1, maxLength: MAX_AID_LENGTH }),
+      ),
+    }),
   },
   output: {
+    memoryAid: t.Object({ memoryAid: t.Nullable(t.String()) }),
     get: t.Composite([
       characterRow.select,
       t.Object({

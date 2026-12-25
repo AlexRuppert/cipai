@@ -4,6 +4,10 @@ import * as explainWordTs from '@/../llm/system-prompts/explain-word.ts?raw'
 import * as explainWord from '@/../llm/system-prompts/explain-word.md?raw'
 import * as compareWordsTs from '@/../llm/system-prompts/compare-words.ts?raw'
 import * as compareWords from '@/../llm/system-prompts/compare-words.md?raw'
+import * as memoryAidTs from "@/../llm/system-prompts/memory-aid.ts?raw"
+import * as memoryAid from "@/../llm/system-prompts/memory-aid.md?raw"
+import * as characterAidTs from '@/../llm/system-prompts/character-aid.ts?raw'
+import * as characterAid from '@/../llm/system-prompts/character-aid.md?raw'
 import { withTypes } from './with-types'
 
 export const systemPrompts = {
@@ -13,4 +17,6 @@ export const systemPrompts = {
   ),
   explainWord: withTypes(explainWordTs.default, explainWord.default),
   compareWords: withTypes(compareWordsTs.default, compareWords.default),
+  memoryAid: withTypes(memoryAidTs.default, memoryAid.default),
+  characterAid: withTypes(characterAidTs.default, characterAid.default),
 }

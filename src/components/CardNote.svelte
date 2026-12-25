@@ -1,8 +1,10 @@
 <!-- The user's own note on a card, as one line. A tap shows all of it and the way to change it. -->
 <script lang="ts">
+  import { linesOf } from '@/lib/flashcard/notes'
   import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
   import { editNote } from '@/stores/notes'
   import { Lightbulb, Pencil } from '@lucide/svelte'
+  import { aiBadge } from './InfoCard.svelte'
 
   interface Props {
     flashcard: FlashcardDto.Output.Get
@@ -36,7 +38,9 @@
           isExpanded ? 'whitespace-pre-wrap wrap-anywhere' : 'truncate',
         ]}
       >
-        {note}
+        {#each linesOf(note) as { text, isAi }, index (index)}
+          {index ? '\n' : ''}{#if isAi}{@render aiBadge()}{' '}{/if}{text}
+        {/each}
       </span>
     </button>
     {#if isExpanded}

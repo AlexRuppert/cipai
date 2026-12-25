@@ -264,6 +264,24 @@ An action that uses personal data therefore never saves a shared answer.
 
 Comparisons of words are an exception for now: they are not saved, only kept while the app is open.
 
+### Memory aids
+
+A memory aid is one short sentence that paints a picture in words. The parts of characters come from
+the dictionary, so that AI need not invent them.
+
+**For a word** it is fitted to the characters the user knows and roughly to their level. It is a
+suggestion for the user's private note:
+
+- It is added to the note as a line of its own and never replaces what the user wrote.
+- The user decides: it is kept only when the user saves the note. This is an exception to saving answers
+  by themselves.
+- It is marked as AI, but belongs to the user, who may edit it or remove the mark.
+
+**For a character** it is made from its parts, their meaning and, where it fits, their sound. It uses
+nothing about the user, so it is a shared answer: saved for everyone, one for each reading, and any
+user may delete it or have it generated again. It is offered only for characters with at least two
+real parts. For a simple shape such as 人, whose parts are mere strokes, AI would have to invent something.
+
 ### Filling gaps
 
 When AI explains or compares words, it may fill in an example or a measure word that the entry lacks, but never
@@ -291,7 +309,8 @@ as new. The app checks this itself instead of trusting the AI.
 An answer in an unexpected format is never shown or saved; the user sees an error and can try again.
 
 AI output can be wrong, so everything generated is marked as AI. Any user may delete a shared
-answer or have it generated again, which replaces it for everyone. Answers are not edited by hand;
+answer or have it generated again, which replaces it for everyone. Answers are not edited by hand,
+except the memory aid of a word, which is in the user's own [note](#memory-aids);
 AI entries can be corrected, see [maintaining shared entries](#maintaining-shared-entries).
 
 ### AI entries
@@ -390,6 +409,11 @@ any other phrase.
 | 2026-12-25 | An explanation has no example or Chinese sentence of its own: the example belongs to the entry and is shown there only. |
 | 2026-12-25 | What AI wrote is marked with the robot icon alone, without the label "AI". |
 | 2026-12-25 | An example written for a comparison is added to an entry that has none, so that it is not asked for again. |
+| 2026-12-25 | AI suggests memory aids in the form of the private note, as a marked line of its own that never replaces the user's text and is kept only on saving. The user may edit it. |
+| 2026-12-25 | Memory aids are one short sentence with a picture in words, fitted to known characters and a rough level. |
+| 2026-12-25 | Reviews still offer a note only for words forgotten at least twice, also with memory aids from AI. |
+| 2026-12-25 | Memory aids for single characters are made from their parts, without anything about the user, and are shared: one for each reading, shown on the card of the character. |
+| 2026-12-25 | Characters without two real parts get no memory aid. |
 
 Add a row when a product decision is made or reversed, and update the rules
 above to match.

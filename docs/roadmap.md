@@ -21,11 +21,11 @@ The order implies no priority.
 
 ### AI
 
-The rules are in [concepts](concepts.md#ai). Explaining and comparing words are built; the rest is not detailed yet.
+The rules are in [concepts](concepts.md#ai). Explaining and comparing words and memory aids are built; the rest is not detailed yet.
 
 | Intended | Today | Source |
 | --- | --- | --- |
-| AI explains sentences, also in the reader, and creates fitted examples, texts and memory aids. | AI searches, explains and compares words. An example is only added where the entry has none. | [llm](../src/lib/llm) |
+| AI explains sentences, also in the reader, and creates fitted examples and texts. | AI searches, explains and compares words and suggests memory aids for words and characters. An example is only added where the entry has none. | [llm](../src/lib/llm) |
 
 ### Technical improvements
 

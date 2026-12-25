@@ -1,4 +1,4 @@
-const CACHE_NAME = 'api-cache-v3' // bump when the shape of cached values changes
+const CACHE_NAME = 'api-cache-v4' // bump when the shape of cached values changes
 
 type Entry<T> = { v: T; exp: number }
 
@@ -62,6 +62,12 @@ export async function cachedBatch<V>(
   }
 
   return uniqueKeys.flatMap((key) => itemsByKey.get(key) ?? [])
+}
+
+/** For an item that was changed, so that the old one is not shown again. */
+export async function forgetCached(prefix: string, key: string) {
+  const cache = await caches.open(CACHE_NAME)
+  await cache.delete(toUrl(`${prefix}/${key}`))
 }
 
 export async function clearCache() {

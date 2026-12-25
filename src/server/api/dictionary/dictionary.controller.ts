@@ -1,4 +1,5 @@
 import { cleanCorrection, findProblem } from '@/lib/dictionary/entry-content'
+import { cleanMemoryAid } from '@/lib/dictionary/memory-aid'
 import { Elysia, t } from 'elysia'
 import { CharactersService } from './characters/characters.service'
 import { PhraseMaintenance } from './phrases/phraseMaintenance'
@@ -29,6 +30,20 @@ export const dictionaryController = new Elysia({ prefix: '/dictionary' })
       query: t.Object({
         q: t.Array(t.String()),
       }),
+    },
+  )
+  // Written by AI in the browser of a user, and seen by everyone.
+  .put(
+    '/characters/memory-aid',
+    ({ body, status }) => {
+      const memoryAid = body.memoryAid && cleanMemoryAid(body.memoryAid)
+      if (memoryAid === '') return status(422, 'The memory aid is empty.')
+      if (!CharactersService.saveMemoryAid(body.key, memoryAid))
+        return status(404, 'This character does not exist.')
+      return stripToSchema(CharacterDto.output.memoryAid, { memoryAid })
+    },
+    {
+      body: CharacterDto.input.memoryAid,
     },
   )
   .get(

@@ -35,7 +35,7 @@ and validation instructions.
 | API clients and browser state | [src/lib/api](../src/lib/api), [src/stores](../src/stores) |
 | Search and dictionary | [searchDictionary.ts](../src/views/searchDictionary.ts), [dictionary service](../src/server/api/dictionary/phrases/phrases.service.ts), [dictionary helpers](../src/lib/dictionary) |
 | Correcting entries | [what may change](../src/lib/dictionary/entry-content.ts), [form](../src/components/CorrectionDialog.svelte), [showing it everywhere](../src/lib/dictionary/corrections.ts), [server](../src/server/api/dictionary/phrases/phraseMaintenance.ts), [CLI](../src/server/admin/entries.ts) |
-| AI lookup | [DeepSeek request](../src/lib/llm/deepseek.ts), [lookup mapping](../src/lib/llm/dictionaryLookup.ts), [explain](../src/lib/llm/explainWord.ts), [compare](../src/lib/llm/compareWords.ts), [prompt](../llm/system-prompts/lookup-dictionary.md) |
+| AI lookup | [DeepSeek request](../src/lib/llm/deepseek.ts), [lookup mapping](../src/lib/llm/dictionaryLookup.ts), [explain](../src/lib/llm/explainWord.ts), [compare](../src/lib/llm/compareWords.ts), [memory aid for a word](../src/stores/memory-aids.ts), [for a character](../src/stores/character-aids.ts), [prompt](../llm/system-prompts/lookup-dictionary.md) |
 | Library and review | [flashcard service](../src/server/api/flashcards/flashcards.service.ts), [FSRS service](../src/server/api/fsrs/fsrs.service.ts), [review view](../src/views/Review.svelte) |
 | Answers not saved yet | [unsent answers](../src/lib/flashcard/unsent-answers.ts), [flashcards client](../src/lib/api/flashcards.ts) |
 | Limited sessions and practice | [session plan](../src/lib/flashcard/session-plan.ts), [practice](../src/lib/flashcard/practice.ts), [practice service](../src/server/api/flashcards/practice.service.ts), [end of a session](../src/lib/flashcard/next-steps.ts) |
@@ -58,7 +58,7 @@ and validation instructions.
 SQLite is accessed through Bun SQLite and Drizzle; the connection enables WAL.
 Better Auth owns users, sessions and accounts. Application tables include:
 
-- **Characters and components:** dictionary readings/definitions and character
+- **Characters and components:** dictionary readings/definitions, the shared memory aid of each reading, and character
   decompositions.
 - **Phrases:** shared word/phrase records, keyed by normalized Hanzi and
   pinyin. A self-referencing junction stores ordered segments and their parts

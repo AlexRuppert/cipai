@@ -271,6 +271,11 @@ Explanations in English. All ZH simplified. Strict JSON, omit nulls.
   say whether the pinyin can be trusted. Use
   [isFromDictionary](../src/server/db/from-dictionary.ts) for that; it relies on the rank, which only
   seeding may set.
+- **Seeding must spare what AI added.** `addCharacters` updates every column that is not excluded, and a
+  column that the seeds lack would be cleared, so `memoryAid` is excluded there. Do the same for a new one.
+- **Remove a changed item from the device cache** with `forgetCached` in
+  [item-cache.ts](../src/lib/api/item-cache.ts) if it is read through `cachedBatch`, as characters are.
+  Otherwise the app shows the old one after a restart and offers to pay again.
 - **Never call the AI in automated tests or checks.** Replace `fetch` as in
   [deepseek.test.ts](../src/lib/llm/deepseek.test.ts), or pass fixed answers to the parser. Real
   answers cost tokens and differ each time. [preload.ts](../src/test/preload.ts) removes a key

@@ -628,3 +628,18 @@ test('a word named by AI is found by its reading, or else by its Hanzi', async (
   expect(await find('寻找', 'xun2zhao5')).toBe('寻找-xun2zhao3')
   expect(await find('寻寻', 'xun2xun2')).toBeUndefined()
 })
+
+test('a memory aid that was just saved is not hidden by the cache', async () => {
+  const { CharactersService } =
+    await import('@/server/api/dictionary/characters/characters.service')
+  const { LocalDictionaryApi } = await import('./dictionary')
+  await CharactersService.addCharacters([
+    { char: '休', trad: '休', pinyin: 'xiu1', definitions: ['to rest'] },
+  ])
+  const read = async () =>
+    (await LocalDictionaryApi.getCharacters(['休']))[0]?.memoryAid
+  expect(await read()).toBeNull()
+  const character = { key: '休-xiu1', char: '休' }
+  expect(await LocalDictionaryApi.saveMemoryAid(character, 'aid')).toBe(true)
+  expect(await read()).toBe('aid')
+})

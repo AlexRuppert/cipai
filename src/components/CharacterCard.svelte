@@ -9,13 +9,19 @@
   import CharacterDisplay from './CharacterDisplay.svelte'
   import CharacterWords from './CharacterWords.svelte'
 
+  import { canHaveAid } from '@/lib/characters/parts'
   import { readAloud } from '@/lib/speech/tts'
+  import { withMemoryAid } from '@/stores/character-aids'
+  import CharacterAid from './CharacterAid.svelte'
+  import CharacterAidButton from './CharacterAidButton.svelte'
   import { definitionsElement, wordFooterElement } from './InfoCard.svelte'
 
   interface Props extends CustomElement {
     character: CharacterDto.Output.Get
   }
-  let { character, class: className, ...rest }: Props = $props()
+  let { character: loaded, class: className, ...rest }: Props = $props()
+
+  const character = $derived(withMemoryAid(loaded))
 
   type CharacterComponentNode = {
     char: string
@@ -131,7 +137,12 @@
     <hr class="hr" />
 
     {@render definitionsElement(character.definitions)}
+    <CharacterAid {character} />
     <CharacterWords char={character.char} pinyin={character.pinyin} />
   </div>
-  {@render wordFooterElement(character)}
+  {#snippet action()}<CharacterAidButton {character} />{/snippet}
+  {@render wordFooterElement(
+    character,
+    !character.memoryAid && canHaveAid(character) ? action : undefined,
+  )}
 </div>
