@@ -83,7 +83,7 @@
   style:transition-duration={`${FADE_MS}ms`}
   {...rest}
 >
-  <PhraseCard phrase={flashcard.phrase} enableAddToLibrary={false} />
+  <PhraseCard phrase={flashcard.phrase} enableAddToLibrary={false} canCompare />
   {#if note}
     <CardNote {flashcard} {note} class="px-3" />
   {/if}
@@ -105,6 +105,6 @@
       <span class="max-[359px]:sr-only">Added</span>
       {shortDate(flashcard.createdAt)}
     </span>
-    <FlashcardMenu {flashcard} onReset={onChanged} onRemoved={fadeOut} />
+    <FlashcardMenu {flashcard} {onChanged} onRemoved={fadeOut} />
   </div>
 </div>

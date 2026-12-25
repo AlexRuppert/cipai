@@ -40,7 +40,7 @@ change. Tests use an in-memory database and never touch real data.
 | --- | --- |
 | Find code | [Architecture](docs/architecture.md), "Where to start" |
 | Change product behavior | [Concepts](docs/concepts.md) (intent and decisions), [business logic](docs/business-logic.md) (today), [roadmap](docs/roadmap.md) (the difference) |
-| Resume earlier work | [Roadmap](docs/roadmap.md), "Milestone 1"; keep it current |
+| Resume earlier work | [Roadmap](docs/roadmap.md), "Open"; keep it current |
 | Change API, database, search, seeds, AI or speech | The matching section of the [technical guide](docs/technical-guide.md) |
 | Edit a `.svelte` file | [Svelte instructions](.github/instructions/svelte-components.instructions.md) |
 | Change CSS, browser APIs, speech, storage or PWA setup | [Safari on iOS](docs/technical-guide.md#safari-on-ios) |
@@ -65,8 +65,7 @@ change. Tests use an in-memory database and never touch real data.
 - When a change needs a manual step in production, add it to the
   [production to-do](docs/production-todo.md).
 - When a change closes a gap, update business logic and remove the gap from the
-  roadmap in the same change. Until milestone 1 is reached,
-  add only gaps that block it to the roadmap. Keep the other documents and the [README](README.md) current when they are affected.
+  roadmap in the same change. Keep the other documents and the [README](README.md) current when they are affected.
 - After a long or complex task, follow the
   [retrospective skill](.claude/skills/retrospective/SKILL.md) before the final answer.
 - The user commits. Do not commit, offer to, or mention commit status.

@@ -27,7 +27,8 @@ import {
   flashcardReviewLogsTable,
   flashcardsTable,
 } from '@/server/db/schema'
-import { and, eq, gt, sql } from 'drizzle-orm'
+import { and, eq, gt, notExists, or, sql } from 'drizzle-orm'
+import { alias } from 'drizzle-orm/sqlite-core'
 import { FlashcardsService } from '../flashcards/flashcards.service'
 import { PracticeService } from '../flashcards/practice.service'
 import { SettingsService } from '../settings/settings.service'
@@ -117,7 +118,18 @@ export abstract class StatisticsService {
     )
   }
 
+  /** Those turned on, and all of an excluded word, which keeps what was learned. */
   static reviewedDirections(userId: string) {
+    const others = alias(flashcardDirectionsTable, 'others')
+    const active = db
+      .select({ id: others.id })
+      .from(others)
+      .where(
+        and(
+          eq(others.flashcardId, flashcardDirectionsTable.flashcardId),
+          eq(others.isActive, true),
+        ),
+      )
     return db
       .select({
         id: flashcardDirectionsTable.id,
@@ -133,7 +145,7 @@ export abstract class StatisticsService {
       .where(
         and(
           eq(flashcardsTable.userId, userId),
-          eq(flashcardDirectionsTable.isActive, true),
+          or(eq(flashcardDirectionsTable.isActive, true), notExists(active)),
           gt(flashcardDirectionsTable.reps, 0),
         ),
       )

@@ -1,5 +1,7 @@
 import type { Correction, EntryContent } from '@/lib/dictionary/entry-content'
+import { getKey } from '@/lib/dictionary/dictionary'
 import { createResultCache } from '@/lib/search/result-cache'
+import type { ExplainAnswer } from '@/lib/llm/parseExplanation'
 import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
 import { client } from './client'
 import { errorHandler } from './error-handler'
@@ -56,6 +58,16 @@ export class LocalDictionaryApi {
       return errorHandler<PhraseDto.Output.Get[] | null>(null, data, error)
     })
   }
+  /** The entry of a word named by AI, whose pinyin may differ from the dictionary. */
+  static async findWord(word: { charText: string; pinyinText: string }) {
+    const key = getKey(word.charText, word.pinyinText)
+    const found = (await LocalDictionaryApi.search(word.charText)) ?? []
+    return (
+      found.find((phrase) => phrase.key === key) ??
+      found.find((phrase) => phrase.charText === word.charText) ??
+      null
+    )
+  }
   /** Call when results may differ now: they contain what is in the user's library. */
   static forgetSearches() {
     searches.clear()
@@ -100,6 +112,26 @@ export class LocalDictionaryApi {
     LocalDictionaryApi.forgetSearches()
     if (error?.status === 409)
       return { status: 'conflict', phrase: error.value }
+    const phrase = errorHandler<PhraseDto.Output.Get | null>(null, data, error)
+    return phrase ? { status: 'saved', phrase } : { status: 'failed' }
+  }
+  /**
+   * Saves what AI wrote for everyone. `null` deletes the explanation, `undefined` keeps it. `missing`
+   * means that the word is not in the dictionary, such as a new answer of AI search.
+   */
+  static async saveExplanation(
+    key: string,
+    explanation: ExplainAnswer['explanation'] | null | undefined,
+    additions: Omit<ExplainAnswer, 'explanation'> = {},
+  ): Promise<
+    | { status: 'saved'; phrase: PhraseDto.Output.Get }
+    | { status: 'missing' | 'failed' }
+  > {
+    const { data, error } = await client.api.dictionary.phrases.explanation.put(
+      { key, explanation, ...additions },
+    )
+    LocalDictionaryApi.forgetSearches()
+    if (error?.status === 404) return { status: 'missing' }
     const phrase = errorHandler<PhraseDto.Output.Get | null>(null, data, error)
     return phrase ? { status: 'saved', phrase } : { status: 'failed' }
   }

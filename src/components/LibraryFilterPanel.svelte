@@ -3,6 +3,7 @@
   import { SKILLS } from '@/lib/flashcard/directions'
   import {
     changeFilter,
+    chooseSkill,
     HSK_LEVELS,
     isFiltered,
     OFTEN_FORGOTTEN,
@@ -10,14 +11,17 @@
     SORTS,
     toggleHsk,
     toggleLevel,
+    toggleTurnedOff,
     toggleUntagged,
+    TURNED_OFF,
+    TURNED_OFF_LABELS,
     type CardFilter,
     type Sort,
   } from '@/lib/flashcard/filter'
   import { LEVEL_COLORS, LEVEL_NAMES } from '@/lib/flashcard/knowledge'
   import { SKILL_ICONS } from '@/lib/flashcard/skill-icons'
   import type { TagDto } from '@/server/api/tags/tags.schema'
-  import { SlidersHorizontal } from '@lucide/svelte'
+  import { CalendarOff, CalendarPlus, SlidersHorizontal } from '@lucide/svelte'
   import { Dialog } from '@skeletonlabs/skeleton-svelte'
   import type { Snippet } from 'svelte'
   import BottomSheet from './BottomSheet.svelte'
@@ -36,6 +40,8 @@
     onSort: (sort: Sort) => void
     /** Offers to change the skills of all words that are shown. */
     onChooseSkills?: () => void
+    /** Offers to exclude them from review, or to include them if they are excluded. */
+    onToggleReview?: () => void
     /** Offers all words that are shown as a file for Anki. */
     onLoadFile?: () => Promise<File | null>
     onClose: () => void
@@ -48,6 +54,7 @@
     onChange,
     onSort,
     onChooseSkills,
+    onToggleReview,
     onLoadFile,
     onClose,
   }: Props = $props()
@@ -90,7 +97,7 @@
     {#snippet skills()}
       <FilterChip
         isOn={!filter.skill}
-        onclick={() => set({ skill: undefined })}
+        onclick={() => onChange(chooseSkill(filter))}
       >
         Any
       </FilterChip>
@@ -98,7 +105,7 @@
         {const Icon = $derived(SKILL_ICONS[name])}
         <FilterChip
           isOn={filter.skill === name}
-          onclick={() => set({ skill: name })}
+          onclick={() => onChange(chooseSkill(filter, name))}
         >
           <Icon class="size-4" />
           {name}
@@ -106,6 +113,21 @@
       {/each}
     {/snippet}
     {@render section('Skill', 'Looks only at this skill.', skills)}
+
+    {#snippet turnedOff()}
+      {#each TURNED_OFF as value (value)}
+        <!-- nothing excluded is ever scheduled -->
+        {#if value !== 'all' || sort}
+          <FilterChip
+            isOn={filter.turnedOff === value}
+            onclick={() => onChange(toggleTurnedOff(filter, value))}
+          >
+            {TURNED_OFF_LABELS[value]}
+          </FilterChip>
+        {/if}
+      {/each}
+    {/snippet}
+    {@render section('Not reviewed', '', turnedOff)}
 
     {#snippet hsk()}
       {#each HSK_LEVELS as level (level)}
@@ -176,6 +198,20 @@
           >
             <SlidersHorizontal class="size-4" />
             Choose skills
+          </button>
+          <button
+            type="button"
+            class="btn preset-tonal h-11 text-sm"
+            disabled={!total}
+            onclick={onToggleReview}
+          >
+            {#if filter.turnedOff === 'all'}
+              <CalendarPlus class="size-4" />
+              Include in review
+            {:else}
+              <CalendarOff class="size-4" />
+              Exclude from review
+            {/if}
           </button>
           {#key filter}
             <SaveFileButton

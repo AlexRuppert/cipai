@@ -8,7 +8,7 @@ export interface SessionEnd {
   isLimited: boolean
   /** There was nothing to ask. */
   isEmpty: boolean
-  /** The user has no words at all. */
+  /** The user has no words, or all that were never reviewed are excluded. */
   hasNoWords?: boolean
   /** Prompts due within `days` in the chosen words, for the next session. */
   waiting: number
@@ -67,7 +67,7 @@ export function nextSteps(end: SessionEnd): {
   const { waiting, days, toPractice } = end
   if (end.hasNoWords && !end.hasFailed)
     return {
-      text: 'Your library is empty.',
+      text: 'You have no words to review.',
       steps: [{ kind: 'search', label: 'Find words to add' }],
       main: 'search',
     }

@@ -181,7 +181,6 @@ Each skill can be turned off for one word, for many at once, or for all words ad
 
 **Decisions.**
 
-- One skill always stays on. A word without any would never come up.
 - What you learned is kept while a skill is off. It continues when you turn it on again.
 - Turning off Read before it is learned starts Speak and Listen the day after the last review,
   because Read has just shown their answers. A word never reviewed starts with them at once.
@@ -190,7 +189,7 @@ Each skill can be turned off for one word, for many at once, or for all words ad
 - Undo takes back the answer, not the choice of skills.
 
 **Limits.** Changing many words cannot be undone in one step. If two devices change the same card,
-the last change wins for all three skills. There is no filter for words with a skill turned off.
+the last change wins for all three skills.
 
 **Remove.** Revert the commit. Skills that are off by then stay off, so first turn all of them on for
 the whole library.

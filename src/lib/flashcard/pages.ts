@@ -8,7 +8,12 @@ type Page<T> = {
   total: number
   /** How many of all cards are due, if the server counted them. */
   due?: number
+  /** How many words of the whole library are excluded from review. */
+  excluded?: number
 }
+
+/** Tells for one card whether each of the numbers includes it. */
+type Counted<T> = Record<'due' | 'excluded', (card: T) => boolean>
 
 /**
  * Adds the next page. Cards added elsewhere move the later ones back, so the
@@ -44,7 +49,7 @@ export function applyChange<T extends { id: number }>(
   list: Page<T>,
   id: number,
   updated: T | null,
-  isDue: (card: T) => boolean,
+  isCounted: Counted<T>,
 ): Page<T> {
   const old = list.items.find((item) => item.id === id)
   if (!old) return list
@@ -55,9 +60,12 @@ export function applyChange<T extends { id: number }>(
       : list.items.filter((item) => item !== old),
     total: list.total - (updated ? 0 : 1),
   }
-  if (list.due !== undefined) {
-    const change = Number(!!updated && isDue(updated)) - Number(isDue(old))
-    result.due = Math.max(0, list.due + change)
+  for (const name of ['due', 'excluded'] as const) {
+    const count = list[name]
+    if (count === undefined) continue
+    const counts = isCounted[name]
+    const change = Number(!!updated && counts(updated)) - Number(counts(old))
+    result[name] = Math.max(0, count + change)
   }
   return result
 }
@@ -66,11 +74,11 @@ export function applyChange<T extends { id: number }>(
 export function applyChanges<T extends { id: number }>(
   list: Page<T>,
   changes: ReadonlyMap<number, T | null>,
-  isDue: (card: T) => boolean,
+  isCounted: Counted<T>,
 ): Page<T> {
   let result = list
   for (const [id, updated] of changes) {
-    result = applyChange(result, id, updated, isDue)
+    result = applyChange(result, id, updated, isCounted)
   }
   return result
 }

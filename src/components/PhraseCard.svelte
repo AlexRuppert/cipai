@@ -15,19 +15,25 @@
   } from './InfoCard.svelte'
   import CopyButton from './CopyButton.svelte'
   import CorrectButton from './CorrectButton.svelte'
+  import Disclosure from './Disclosure.svelte'
   import ReadButton from './ReadButton.svelte'
   import { assign } from 'radashi'
   import Pronounce from './Pronounce.svelte'
-  import { Check, ChevronDown } from '@lucide/svelte'
+  import { Check } from '@lucide/svelte'
   import { convertPinyinToToneMarks } from '@/lib/dictionary/pinyin'
   import { characterDisplayOptions } from '@/stores/app'
   import { withCorrections } from '@/stores/corrections'
+  import { withExplanation } from '@/stores/explanations'
+  import WordActions from './WordActions.svelte'
+  import WordExplanation from './WordExplanation.svelte'
   interface Props extends CustomElement {
     phrase: PhraseDto.Output.Get
     enableAddToLibrary?: boolean
     /** Entries added to the library since the phrase was loaded. */
     addedKeys?: ReadonlySet<string>
     onAdded?: (key: string) => void
+    /** Whether the word can be selected to be compared with others. */
+    canCompare?: boolean
   }
   let {
     phrase: loadedPhrase,
@@ -35,10 +41,11 @@
     enableAddToLibrary = true,
     addedKeys,
     onAdded,
+    canCompare = false,
     ...rest
   }: Props = $props()
 
-  const phrase = $derived(withCorrections(loadedPhrase))
+  const phrase = $derived(withExplanation(withCorrections(loadedPhrase)))
   const isJustAdded = $derived(!!addedKeys?.has(phrase.key))
   const isInLibrary = $derived(!!phrase.hasFlashcards || isJustAdded)
 
@@ -48,9 +55,6 @@
   )
 
   let pronunciationAttempt = $state<RecognitionAttemptResult | null>(null)
-
-  /** The parts are built on first opening, and stay for the next one. */
-  let hasShownSegments = $state(false)
 
   function handlePronounciationAttempt(result: RecognitionAttemptResult) {
     // hide feedback pills entirely once the phrase is pronounced correctly
@@ -122,8 +126,8 @@
   </div>
 {/snippet}
 
-{#snippet correctButton()}
-  <CorrectButton entry={phrase} class="-mr-2" />
+{#snippet actions()}
+  <WordActions {phrase} {canCompare} {canCorrect} />
 {/snippet}
 
 <Card
@@ -211,25 +215,14 @@
     )}
     <hr class="hr" />
     {#if phrase.segments.length > 0}
-      <details
-        class="disclosure group"
-        ontoggle={() => (hasShownSegments = true)}
-      >
-        <summary
-          class="group-open:bg-primary-700/20 rounded-none! px-2! text-xl! cursor-pointer disclosure-summary flex flex-wrap gap-2"
-        >
+      <Disclosure class="flex flex-wrap gap-2">
+        {#snippet summary()}
           {#each phrase.segments as segment}
             {@render segmentChip(segment)}
           {/each}
-          <ChevronDown
-            class="ml-auto size-5 shrink-0 self-center opacity-60 transition-transform duration-150 group-open:rotate-180 motion-reduce:transition-none"
-          />
-        </summary>
-
-        {#if hasShownSegments}
-          {@render segmentList(phrase.segments)}
-        {/if}
-      </details>
+        {/snippet}
+        {@render segmentList(phrase.segments)}
+      </Disclosure>
     {/if}
     <hr class="hr" />
     {@render definitionsElement(phrase.definitions)}
@@ -241,7 +234,7 @@
         translation: phrase.example?.translation ?? '',
       })}
     {/if}
-    <hr class="hr" />
+    <WordExplanation {phrase} />
   </div>
-  {@render wordFooterElement(phrase, canCorrect ? correctButton : undefined)}
+  {@render wordFooterElement(phrase, actions)}
 </Card>

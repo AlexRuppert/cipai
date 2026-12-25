@@ -2,6 +2,7 @@ import { CardDirectionEnum } from '@/server/db/schema'
 import { describe, expect, test } from 'bun:test'
 import {
   changeFilter,
+  chooseSkill,
   describeConditions,
   describeTags,
   isFiltered,
@@ -11,6 +12,7 @@ import {
   toggleHsk,
   toggleLevel,
   toggleTag,
+  toggleTurnedOff,
   toggleUntagged,
   type CardFilter,
   type CardOutline,
@@ -54,6 +56,8 @@ function card(
     ...rest,
   }
 }
+
+const OFF = { isActive: false }
 
 const matching = (cards: CardOutline[], filter: CardFilter) =>
   cards.filter((c) => matchesFilter(c, filter)).map(({ id }) => id)
@@ -103,6 +107,38 @@ describe('filter', () => {
     expect(matching(cards, { skill: 'Listen', levels: [0] })).toEqual([2])
     expect(matching(cards, { skill: 'Listen', levels: [1] })).toEqual([3])
     expect(matching(cards, { skill: 'Read', levels: [3] })).toEqual([2, 3, 4])
+  })
+
+  test('excluded words keep their level, but are not new and have no skill', () => {
+    const off = { ...learned, ...OFF, lapses: 3 }
+    const cards = [
+      card(1, { Read: learned }),
+      card(2, { Read: learned, Listen: OFF }),
+      card(3, { Read: off, Speak: OFF, Listen: OFF }),
+      card(4, { Read: OFF, Speak: OFF, Listen: OFF }),
+    ]
+    expect(matching(cards, { turnedOff: 'all' })).toEqual([3, 4])
+    expect(matching(cards, { turnedOff: 'some' })).toEqual([2])
+    expect(matching(cards, { levels: [3] })).toEqual([1, 2, 3])
+    expect(matching(cards, { levels: [0] })).toEqual([])
+    expect(matching(cards, { skill: 'Read' })).toEqual([1, 2])
+    // leads to practice, which leaves them out
+    expect(matching(cards, { oftenForgotten: true })).toEqual([])
+  })
+
+  test('"Excluded" and a skill exclude each other', () => {
+    expect(toggleTurnedOff({ skill: 'Read' }, 'all')).toEqual({
+      turnedOff: 'all',
+    })
+    expect(toggleTurnedOff({ turnedOff: 'all' }, 'all')).toEqual({})
+    expect(chooseSkill({ turnedOff: 'all' }, 'Read')).toEqual({ skill: 'Read' })
+    expect(chooseSkill({ turnedOff: 'all' })).toEqual({ turnedOff: 'all' })
+    const both: CardFilter = { turnedOff: 'some', skill: 'Read' }
+    expect(toggleTurnedOff({ skill: 'Read' }, 'some')).toEqual(both)
+    expect(chooseSkill({ turnedOff: 'some' }, 'Read')).toEqual(both)
+    expect(describeConditions({ turnedOff: 'all' })).toEqual([
+      { label: 'Excluded', without: {} },
+    ])
   })
 
   test('often forgotten counts single answers, and conditions combine', () => {

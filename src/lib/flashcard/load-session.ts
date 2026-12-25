@@ -17,7 +17,7 @@ export interface LoadedSession {
   toPractice: number
   /** All cards with something due, if they were loaded. */
   dueCards?: FlashcardDto.Output.Get[]
-  /** The user has no words at all. */
+  /** The user has no words, or all that were never reviewed are excluded. */
   hasNoWords?: boolean
   /** The user has not learned for a while. */
   isBack?: boolean

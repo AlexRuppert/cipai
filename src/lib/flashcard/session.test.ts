@@ -2,6 +2,7 @@ import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
 import { describe, expect, test } from 'bun:test'
 import type { ReviewItem } from './review'
 import {
+  afterExclude,
   afterFailedSave,
   afterLook,
   afterRating,
@@ -87,6 +88,14 @@ describe('a session', () => {
     const skipped = afterSkip(session)
     expect(show(skipped)).toEqual([])
     expect(skipped.done).toEqual(session.done)
+  })
+
+  test('drops all that is left of an excluded word', () => {
+    const session = createSession([item(1), item(2), item(1, false, 'Speak')])
+    const excluded = afterExclude(session)
+    expect(show(excluded)).toEqual(['recall 2'])
+    expect(excluded.done).toEqual([])
+    expect(show(afterExclude(excluded))).toEqual([])
   })
 
   test('drops prompts not shown yet for repetitions once it is full', () => {

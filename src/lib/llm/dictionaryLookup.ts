@@ -6,12 +6,14 @@ import { parseLookupResponse } from './parseLookupResponse'
 import { systemPrompts } from './systemPrompts'
 import { getKey } from '../dictionary/dictionary'
 
+const MAX_TOKENS = 2000
+
 export async function lookupDictionary(
   query: string[],
 ): Promise<PhraseDto.Output.Get[]> {
   const systemPrompt = systemPrompts.lookupDictionary
   const result = parseLookupResponse(
-    await invoke(systemPrompt, JSON.stringify(query)),
+    await invoke(systemPrompt, JSON.stringify(query), MAX_TOKENS),
   )
 
   return result.flatMap((el) =>

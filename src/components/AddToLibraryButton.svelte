@@ -38,7 +38,8 @@
     stagedTags = []
   }
 
-  async function handleAdd() {
+  /** `isOnlySaved`: kept in the library, but never asked. */
+  async function handleAdd(isOnlySaved = false) {
     if (isAdding) return
 
     isAdding = true
@@ -46,10 +47,11 @@
       const result = await FlashcardsApi.createFlashcard(
         phrase,
         stagedTags.map((tag) => tag.name),
+        isOnlySaved ? [] : undefined,
       )
       if (result) {
         toaster.success({
-          title: 'Added to Library',
+          title: isOnlySaved ? 'Saved without review' : 'Added to Library',
           description: `Phrase "${phrase.charText}" added to your library.`,
         })
         isOpen = false
@@ -106,6 +108,14 @@
         onclick={() => void handleAdd()}
       >
         Add to Library
+      </button>
+      <button
+        type="button"
+        class="btn preset-tonal h-11"
+        disabled={isAdding}
+        onclick={() => void handleAdd(true)}
+      >
+        Only save, no review
       </button>
     </Popover.Content>
   </LazyPopup>

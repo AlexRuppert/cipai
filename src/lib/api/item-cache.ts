@@ -1,4 +1,4 @@
-const CACHE_NAME = 'api-cache-v2' // bump when the shape of cached values changes
+const CACHE_NAME = 'api-cache-v3' // bump when the shape of cached values changes
 
 type Entry<T> = { v: T; exp: number }
 

@@ -127,6 +127,30 @@ test('older reviews, forgotten words and only those of the user', async () => {
   expect(hers.levels).toEqual([1, 0, 0, 0, 0])
 })
 
+test('an excluded word keeps its level, and is not new if never reviewed', async () => {
+  const user = await createUser()
+  const id = await addCard(user)
+  const skills = (names: string[]) =>
+    user.request('PUT', `/flashcards/${id}/skills`, { skills: names })
+  await skills([])
+  expect((await statistics(user)).levels).toEqual([0, 0, 0, 0, 0])
+
+  await skills(['Read'])
+  await review(user, id, 'good')
+  rawDb.run(
+    'UPDATE flashcard_directions SET stability = 50 WHERE flashcard_id = ? AND reps > 0',
+    [id],
+  )
+  const before = await statistics(user)
+  expect(before.levels).toEqual([0, 0, 0, 1, 0])
+  await skills([])
+  const after = await statistics(user)
+  expect(after.levels).toEqual(before.levels)
+  expect(after.growth).toEqual(before.growth)
+  expect(after.growth.at(-1)).toMatchObject({ words: 1, known: 1 })
+  expect(after.forecast.days.every(({ reviews }) => reviews === 0)).toBe(true)
+})
+
 test('the past shows up to 52 weeks, from a Monday on', async () => {
   const user = await createUser()
   const id = await addCard(user)

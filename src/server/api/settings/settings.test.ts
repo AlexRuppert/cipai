@@ -16,6 +16,7 @@ test('start with defaults and keep only what the user changed', async () => {
     listenWithPinyin: true,
     confirmRatings: true,
     leftHanded: true,
+    readOnTap: false,
   })
   expect(status).toBe(200)
   expect(body).toEqual({
@@ -24,6 +25,7 @@ test('start with defaults and keep only what the user changed', async () => {
     listenWithPinyin: true,
     confirmRatings: true,
     leftHanded: true,
+    readOnTap: false,
   })
   expect((await user.request('GET', '/settings')).body).toEqual(body)
   expect((await other.request('GET', '/settings')).body).toEqual(
@@ -47,6 +49,7 @@ test('refuse invalid values', async () => {
     { listenWithPinyin: 'yes' },
     { confirmRatings: 1 },
     { leftHanded: 'left' },
+    { readOnTap: 'no' },
     { weeklyDays: 8 },
   ]) {
     expect((await user.request('PATCH', '/settings', body)).status).toBe(422)

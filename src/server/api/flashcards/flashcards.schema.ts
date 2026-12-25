@@ -1,6 +1,6 @@
 import { MAX_AGE_SECONDS } from '@/lib/flashcard/unsent-answers'
 import { SKILL_NAMES } from '@/lib/flashcard/directions'
-import { HSK_LEVELS, SORTS } from '@/lib/flashcard/filter'
+import { HSK_LEVELS, SORTS, TURNED_OFF } from '@/lib/flashcard/filter'
 import { MAX_NOTE_LENGTH } from '@/lib/flashcard/notes'
 import { MAX_WORDS_AT_ONCE } from '@/lib/reader/reading'
 import { LEVEL_NAMES } from '@/lib/flashcard/knowledge'
@@ -36,6 +36,7 @@ const cardsQuery = {
   ),
   oftenForgotten: t.Optional(t.Boolean()),
   ai: t.Optional(t.Boolean()),
+  turnedOff: t.Optional(oneOf(TURNED_OFF)),
 }
 
 const flashcardRow = {
@@ -51,6 +52,8 @@ export const FlashcardDto = {
     post: t.Object({
       phraseId: t.Number(),
       tagNames: t.Optional(t.Array(t.String())),
+      /** Instead of those for new words. A word already in the library keeps its own. */
+      skills: t.Optional(skillsOn),
     }),
     postMany: t.Object({
       phraseIds: t.Array(t.Integer(), {
@@ -115,6 +118,8 @@ const flashcardPage = t.Object({
   total: t.Number(),
   /** How many of them have something due now; only counted with a text or filter. */
   due: t.Optional(t.Number()),
+  /** How many words of the whole library are excluded from review. */
+  excluded: t.Optional(t.Number()),
 })
 export const FlashcardPageDto = flashcardPage
 export const ScheduledPageDto = t.Composite([

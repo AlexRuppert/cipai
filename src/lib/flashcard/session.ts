@@ -103,6 +103,15 @@ export const afterSkip = (session: Session): Session => ({
   steps: session.steps.slice(1),
 })
 
+/** Drops everything left of the current word, which is no longer reviewed. */
+export function afterExclude(session: Session): Session {
+  const { id } = session.steps[0].item.flashcard
+  return {
+    ...session,
+    steps: session.steps.filter(({ item }) => item.flashcard.id !== id),
+  }
+}
+
 /**
  * Moves on before the answer is saved; `afterSave` or `afterFailedSave` must follow.
  * Answers rated Again are asked again in the same session until they are right or skipped,

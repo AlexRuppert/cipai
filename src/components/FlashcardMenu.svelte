@@ -1,8 +1,12 @@
 <script lang="ts">
   import { FlashcardsApi } from '@/lib/api/flashcards'
+  import { isExcluded } from '@/lib/flashcard/directions'
   import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
   import { editNote, noteOf } from '@/stores/notes'
+  import { userSettings } from '@/stores/user-settings'
   import {
+    CalendarOff,
+    CalendarPlus,
     EllipsisVertical,
     Lightbulb,
     RotateCcw,
@@ -11,18 +15,36 @@
   import { Menu } from '@skeletonlabs/skeleton-svelte'
   import ConfirmDialog, { type Confirmation } from './ConfirmDialog.svelte'
   import LazyPopup from './LazyPopup.svelte'
+  import { toaster } from './Toaster.svelte'
 
   interface Props {
     flashcard: FlashcardDto.Output.Get
-    onReset?: (flashcard: FlashcardDto.Output.Get) => void
+    /** After a reset, or after the word was excluded from review or included again. */
+    onChanged?: (flashcard: FlashcardDto.Output.Get) => void
     onRemoved?: () => void
     class?: string
   }
-  let { flashcard, onReset, onRemoved, class: className }: Props = $props()
+  let { flashcard, onChanged, onRemoved, class: className }: Props = $props()
 
   const note = $derived(noteOf(flashcard))
   /** A new word has nothing to reset. */
   const canReset = $derived(flashcard.directions.some((d) => d.reps > 0))
+
+  const isOut = $derived(isExcluded(flashcard.directions))
+
+  /** Not confirmed first, because nothing is lost. */
+  async function toggleReview() {
+    const skills = isOut ? userSettings.value.newWordSkills : []
+    const updated = await FlashcardsApi.setSkills(flashcard.id, skills)
+    if (!updated) return
+    toaster.success({
+      title: skills.length ? 'Included in review' : 'Excluded from review',
+      description: skills.length
+        ? `${flashcard.phrase.charText} comes up again.`
+        : `${flashcard.phrase.charText} stays in your library, under "Excluded".`,
+    })
+    onChanged?.(updated)
+  }
 
   let confirmation = $state.raw<Confirmation | null>(null)
 
@@ -37,7 +59,7 @@
         updated = await FlashcardsApi.reset(flashcard.id)
         return updated !== null
       },
-      onDone: () => updated && onReset?.(updated),
+      onDone: () => updated && onChanged?.(updated),
     }
   }
 
@@ -53,6 +75,7 @@
 
   const ACTIONS: Record<string, () => void> = {
     note: () => editNote(flashcard),
+    review: toggleReview,
     reset: confirmReset,
     remove: confirmRemove,
   }
@@ -72,6 +95,16 @@
     <Menu.Item value="note" class="h-11">
       <Lightbulb class="size-4" />
       <Menu.ItemText>{note ? 'Change note…' : 'Add a note…'}</Menu.ItemText>
+    </Menu.Item>
+    <Menu.Item value="review" class="h-11">
+      {#if isOut}
+        <CalendarPlus class="size-4" />
+      {:else}
+        <CalendarOff class="size-4" />
+      {/if}
+      <Menu.ItemText>
+        {isOut ? 'Include in review' : 'Exclude from review'}
+      </Menu.ItemText>
     </Menu.Item>
     <Menu.Item value="reset" class="h-11" disabled={!canReset}>
       <RotateCcw class="size-4" />

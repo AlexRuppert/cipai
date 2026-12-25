@@ -227,6 +227,7 @@
               <div class="card preset-tonal rounded-lg overflow-hidden mb-2">
                 <PhraseCard
                   phrase={result}
+                  canCompare
                   {addedKeys}
                   onAdded={(key) => addedKeys.add(key)}
                 />

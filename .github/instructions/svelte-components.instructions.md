@@ -75,14 +75,21 @@ with an `{#each}`. Test it also with one or two cards that fit the screen and th
 grow. The list destroys rows that are scrolled away, so keep changes in the parent's
 data, not only in the row's state.
 
-Shared parts, so that the same thing looks the same on every screen:
+Shared parts, so that the same thing looks the same on every screen. Before writing markup for a
+word, sentence, list or fold-out, find where the app shows the same already and use that part. If it
+exists only as markup, extract it instead of writing a second version.
 
 | Component | Use |
 | --- | --- |
+| [TextDisplay](../../src/components/TextDisplay.svelte) | Hanzi with pinyin and tone colors; a tap opens the character |
+| `exampleElement`, `definitionsElement`, `wordDisplay`, `aiBadge` in [InfoCard](../../src/components/InfoCard.svelte) | Example sentence, meanings, headword and AI mark |
+| [WordPopup](../../src/components/WordPopup.svelte) | Makes a word open its card; every dictionary word named on a screen should |
+| [Disclosure](../../src/components/Disclosure.svelte) | A line of a card that folds out |
 | [Notice](../../src/components/Notice.svelte) | Nothing to show, or loading failed, with one way on |
 | [WordLines](../../src/components/WordLines.svelte) | A word in a list |
 | [AddableWord](../../src/components/AddableWord.svelte) | A word in a list that can be added |
 | [FilterChip](../../src/components/FilterChip.svelte) | A choice that is on or off; not for switching views |
+| [Dial](../../src/components/Dial.svelte) | Buttons in a quarter circle under the thumb, on phones; change its shapes for all screens in [dial.ts](../../src/lib/dial.ts) |
 | [TagFilter](../../src/components/TagFilter.svelte) | Limits words to any or all of some tags |
 | [SearchModeSwitch](../../src/components/SearchModeSwitch.svelte) | Switches between two views of a screen |
 | [BottomSheet](../../src/components/BottomSheet.svelte) | A dialog with choices |
@@ -90,6 +97,13 @@ Shared parts, so that the same thing looks the same on every screen:
 
 ## Look
 
+- Show the useful content without a tap. A fold-out line shows the content itself, shortened, never
+  just a title such as "Explanation"; only details are folded away.
+- Height is scarce on a phone. Do not give a single action a row of its own: put it in an existing
+  row, such as the last line of a card ([WordActions](../../src/components/WordActions.svelte)).
+- Icons at the right edge of a card share one vertical line: they are centered in a box of `size-11`
+  that touches the edge. Check it with the `icons` action of `bun run ui`, because screenshots
+  are not opened.
 - Secondary actions inside cards and lists, such as edit, remove or "More actions", are plain
   icons (`btn-icon size-11` with a faded icon): no box, circle or red behind them. Filled red
   is only for the button that finally deletes.

@@ -8,7 +8,7 @@ import {
   nextOffset,
 } from './pages'
 
-const never = () => false
+const never = { due: () => false, excluded: () => false }
 const page = (total: number, ...ids: number[]) => ({
   items: ids.map((id) => ({ id })),
   total,
@@ -41,12 +41,29 @@ test('the number of due cards follows removals and resets', () => {
   const card = (id: number, isDue: boolean) => ({ id, isDue })
   const list = { items: [card(1, true), card(2, false)], total: 9, due: 5 }
   const dueAfter = (id: number, updated: ReturnType<typeof card> | null) =>
-    applyChange(list, id, updated, (c) => c.isDue).due
+    applyChange(list, id, updated, {
+      due: (c) => c.isDue,
+      excluded: () => false,
+    }).due
   expect(dueAfter(1, null)).toBe(4)
   expect(dueAfter(1, card(1, true))).toBe(5)
   expect(dueAfter(2, card(2, true))).toBe(6)
   expect(dueAfter(2, null)).toBe(5)
   expect(dueAfter(3, null)).toBe(5)
+})
+
+test('the number of excluded words follows changes and removals', () => {
+  const card = (id: number, isOut: boolean) => ({ id, isOut })
+  const list = { items: [card(1, true), card(2, false)], total: 9, excluded: 3 }
+  const after = (id: number, updated: ReturnType<typeof card> | null) =>
+    applyChange(list, id, updated, {
+      due: () => true,
+      excluded: (c) => c.isOut,
+    })
+  expect(after(1, card(1, false)).excluded).toBe(2)
+  expect(after(2, card(2, true)).excluded).toBe(4)
+  expect(after(1, null).excluded).toBe(2)
+  expect(after(2, null)).not.toHaveProperty('due')
 })
 
 test('changes made while a page was on its way are not lost', () => {

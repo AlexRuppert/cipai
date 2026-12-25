@@ -112,9 +112,22 @@ if (mode === 'save') {
 } else {
   const before: Snapshot = await Bun.file(file).json()
   let changed = 0
+  // a field that is new everywhere says nothing about what is found
+  const fieldsBefore = new Set<string>()
+  const newFields = new Set<string>()
+  JSON.stringify(before, (field, value: unknown) => {
+    fieldsBefore.add(field)
+    return value
+  })
+  const withoutNew = (results: Result[]) =>
+    JSON.stringify(results, (field, value: unknown) => {
+      if (fieldsBefore.has(field)) return value
+      newFields.add(field)
+      return undefined
+    })
   for (const [name, { ms, results }] of Object.entries(snapshot)) {
     const old = before[name]
-    const same = JSON.stringify(old?.results) === JSON.stringify(results)
+    const same = JSON.stringify(old?.results) === withoutNew(results)
     if (!same) changed++
     console.log(
       `${same ? 'same   ' : 'CHANGED'} ${name}: ${old?.results.length} -> ${results.length} results, ${old?.ms} -> ${ms} ms`,
@@ -125,6 +138,8 @@ if (mode === 'save') {
       )
     }
   }
+  if (newFields.size)
+    console.log(`New fields, not compared: ${[...newFields].join(', ')}`)
   console.log(`${changed} of ${Object.keys(snapshot).length} queries changed.`)
   if (changed > 0) process.exitCode = 1
 }

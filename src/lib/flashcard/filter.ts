@@ -1,4 +1,10 @@
-import { inPractice, type Progress, type Skill } from './directions'
+import {
+  counted,
+  inPractice,
+  isExcluded,
+  type Progress,
+  type Skill,
+} from './directions'
 import { knowledgeLevel, LEVEL_NAMES, nextDue } from './knowledge'
 
 /** Every condition that is set must be met. `{}` lets all cards through. */
@@ -18,6 +24,16 @@ export interface CardFilter {
   hsk?: number[]
   oftenForgotten?: boolean
   ai?: boolean
+  /** Which skills are turned off: all, so that the word is excluded, or only some. */
+  turnedOff?: TurnedOff
+}
+
+export const TURNED_OFF = ['all', 'some'] as const
+export type TurnedOff = (typeof TURNED_OFF)[number]
+
+export const TURNED_OFF_LABELS: Record<TurnedOff, string> = {
+  all: 'Excluded',
+  some: 'Some skills off',
 }
 
 /** The levels in the dictionary. Entries without one have another number. */
@@ -72,10 +88,25 @@ function weakest<T extends Memory>(practiced: T[]): T | null {
     )
 }
 
-/** For the result of `inPractice`: a word is as well known as its weakest reviewed answer. */
+/** For the result of `counted`: a word is as well known as its weakest reviewed answer. */
 export function levelOf(practiced: Memory[]): number {
   const answer = weakest(practiced)
   return answer ? knowledgeLevel(answer) : 0
+}
+
+/** Null for an excluded word that was never reviewed: it is not waiting to be learned. */
+export function levelOfCard<T extends Memory & Progress>(
+  directions: T[],
+  skill?: Skill,
+): number | null {
+  const level = levelOf(counted(directions, skill))
+  return level === 0 && isExcluded(directions) ? null : level
+}
+
+function matchesTurnedOff(directions: Directions, wanted?: TurnedOff) {
+  if (!wanted) return true
+  if (wanted === 'all') return isExcluded(directions)
+  return !isExcluded(directions) && directions.some((d) => !d.isActive)
 }
 
 export const timesForgotten = (practiced: Directions) =>
@@ -97,13 +128,16 @@ export function matchesFilter(card: CardOutline, filter: CardFilter): boolean {
   if (filter.ai && !card.isAi) return false
   if (!matchesHsk(card.hsk, filter)) return false
   if (!matchesTags(card.tagIds, filter)) return false
+  if (!matchesTurnedOff(card.directions, filter.turnedOff)) return false
   if (!filter.skill && !filter.levels?.length && !filter.oftenForgotten)
     return true
 
   const practiced = inPractice(card.directions, filter.skill)
-  if (!practiced.length) return false
-  if (filter.levels?.length && !filter.levels.includes(levelOf(practiced)))
-    return false
+  if (filter.skill && !practiced.length) return false
+  if (filter.levels?.length) {
+    const level = levelOfCard(card.directions, filter.skill)
+    if (level === null || !filter.levels.includes(level)) return false
+  }
   return !filter.oftenForgotten || timesForgotten(practiced) >= OFTEN_FORGOTTEN
 }
 
@@ -125,7 +159,7 @@ function sortKeys(
   }
   if (sort === 'added') return newestFirst
 
-  const practiced = inPractice(card.directions, skill)
+  const practiced = counted(card.directions, skill)
   if (sort === 'known')
     return [weakest(practiced)?.stability ?? -1, ...newestFirst]
   const difficulty = Math.max(0, ...practiced.map((d) => d.difficulty))
@@ -175,6 +209,19 @@ export const toggleTag = (filter: CardFilter, tagId: number) =>
 
 export const toggleUntagged = (filter: CardFilter) =>
   changeFilter(filter, { tagIds: [], untagged: !filter.untagged })
+
+/** An excluded word has no skill turned on, so choosing one drops the other. */
+export const toggleTurnedOff = (filter: CardFilter, value: TurnedOff) =>
+  changeFilter(filter, {
+    turnedOff: filter.turnedOff === value ? undefined : value,
+    ...(value === 'all' && { skill: undefined }),
+  })
+
+export const chooseSkill = (filter: CardFilter, skill?: Skill) =>
+  changeFilter(filter, {
+    skill,
+    ...(skill && filter.turnedOff === 'all' && { turnedOff: undefined }),
+  })
 
 export const toggleLevel = (filter: CardFilter, level: number) =>
   changeFilter(filter, { levels: toggled(filter.levels, level) })
@@ -230,5 +277,12 @@ export function describeConditions(
       : []),
     ...(filter.untagged ? [condition('Untagged', { untagged: false })] : []),
     ...(filter.ai ? [condition('AI', { ai: false })] : []),
+    ...(filter.turnedOff
+      ? [
+          condition(TURNED_OFF_LABELS[filter.turnedOff], {
+            turnedOff: undefined,
+          }),
+        ]
+      : []),
   ]
 }

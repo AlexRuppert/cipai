@@ -48,6 +48,7 @@ export async function requestJson(
   apiKey: string,
   systemPrompt: string,
   userPrompt: string,
+  maxTokens: number,
 ): Promise<unknown> {
   const response = await send(apiKey, {
     messages: [
@@ -58,7 +59,7 @@ export async function requestJson(
     reasoning_effort: 'none',
     stream: false,
     thinking: { type: 'disabled' },
-    max_completion_tokens: 2000,
+    max_completion_tokens: maxTokens,
     response_format: { type: 'json_object' },
   })
   if (!response.ok) {

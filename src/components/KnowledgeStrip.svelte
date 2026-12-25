@@ -6,6 +6,7 @@
   import { SKILL_ICONS } from '@/lib/flashcard/skill-icons'
   import { skillsTurnedOn, toggleSkill } from '@/lib/flashcard/skills'
   import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
+  import { CalendarOff } from '@lucide/svelte'
   import { Popover } from '@skeletonlabs/skeleton-svelte'
   import KnowledgeMeter from './KnowledgeMeter.svelte'
   import LazyPopup from './LazyPopup.svelte'
@@ -40,18 +41,19 @@
     })),
   )
   const summary = $derived(
-    skills
-      .map(({ name, answers }) => {
-        const levels = answers.map(
-          (a) => `${a.answer.name} ${LEVEL_NAMES[a.level]}`,
-        )
-        return `${name}: ${levels.join(', ') || 'turned off'}`
-      })
-      .join('. '),
+    !skillsOn.length
+      ? 'Excluded from review'
+      : skills
+          .map(({ name, answers }) => {
+            const levels = answers.map(
+              (a) => `${a.answer.name} ${LEVEL_NAMES[a.level]}`,
+            )
+            return `${name}: ${levels.join(', ') || 'turned off'}`
+          })
+          .join('. '),
   )
 
-  function toggle(skill: Skill) {
-    const skills = toggleSkill(skillsOn, skill)
+  function choose(skills: Skill[]) {
     wanted = skills
     saving = saving.then(async () => {
       if (wanted !== skills) return // a later tap includes this one
@@ -85,7 +87,15 @@
   aria-label={`How well you know it, and skills. ${summary}`}
 >
   {#snippet trigger()}
-    {#each skills as { name, icon: Icon, answers } (name)}
+    {#if !skillsOn.length}
+      <span
+        class="flex h-7 items-center gap-1.5 rounded-md bg-surface-500/10 px-2 opacity-70"
+      >
+        <CalendarOff class="size-3.5" />
+        Excluded
+      </span>
+    {/if}
+    {#each skillsOn.length ? skills : [] as { name, icon: Icon, answers } (name)}
       <span
         class={[
           'relative flex h-7 items-center gap-1 rounded-md bg-surface-500/10 px-1',
@@ -113,6 +123,11 @@
   <Popover.Content
     class="animate-rise-in grid max-h-[70svh] w-[min(22rem,calc(100vw-1rem))] gap-3 overflow-y-auto rounded-xl border border-surface-300-700 bg-surface-50-950 p-3 text-sm shadow-lg"
   >
-    <SkillDetails flashcard={card} {skillsOn} onToggle={toggle} />
+    <SkillDetails
+      flashcard={card}
+      {skillsOn}
+      onToggle={(skill) => choose(toggleSkill(skillsOn, skill))}
+      onChoose={choose}
+    />
   </Popover.Content>
 </LazyPopup>

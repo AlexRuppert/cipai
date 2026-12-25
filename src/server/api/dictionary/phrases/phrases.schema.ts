@@ -4,6 +4,7 @@ import {
   phrasesToSegmentsTable,
   SegmentsTypeEnum,
 } from '@/server/db/schema'
+import { EXPLANATION_LIMITS } from '@/lib/dictionary/explanation'
 import { createInsertSchema, createSelectSchema } from 'drizzle-typebox'
 import { t, type Static } from 'elysia'
 
@@ -16,6 +17,7 @@ const phraseRemovedProperties = [
   // maintained by the server only
   'isRetired',
   'isCorrected',
+  'explanation',
 ] as const
 const phraseExample = t.Object({
   charText: t.String(),
@@ -30,11 +32,29 @@ const phraseRedefinedProperties = t.Object({
   example: t.Optional(phraseExample),
 })
 
-const phraseRowCreate = createInsertSchema(phrasesTable)
+const explanation = t.Object({
+  usage: t.String({ minLength: 1, maxLength: EXPLANATION_LIMITS.text }),
+  similar: t.Optional(
+    t.Array(
+      t.Object({
+        charText: t.String({ maxLength: EXPLANATION_LIMITS.word }),
+        pinyinText: t.String({ maxLength: EXPLANATION_LIMITS.pinyin }),
+        difference: t.String({ maxLength: EXPLANATION_LIMITS.text }),
+      }),
+      { maxItems: EXPLANATION_LIMITS.similar },
+    ),
+  ),
+})
+
+const phraseRowCreate = createInsertSchema(phrasesTable, {
+  explanation: t.Optional(t.Union([explanation, t.Null()])),
+})
 
 const phraseRow = {
   create: t.Omit(phraseRowCreate, ['id']),
-  select: createSelectSchema(phrasesTable),
+  select: createSelectSchema(phrasesTable, {
+    explanation: t.Union([explanation, t.Null()]),
+  }),
 } as const
 
 const phraseInputPostNoSegments = t.Intersect([
@@ -46,6 +66,7 @@ const phraseInputPostNoSegments = t.Intersect([
 const phraseOutputGetNoSegments = t.Composite([
   t.Omit(phraseRow.select, [...phraseRemovedProperties]),
   t.Partial(phraseRedefinedProperties),
+  t.Object({ explanation: t.Optional(t.Union([explanation, t.Null()])) }),
 ])
 
 const segmentInputPost = t.Intersect([
@@ -86,6 +107,13 @@ export const PhraseDto = {
       key: t.String(),
       from: t.Required(correction),
       changes: correction,
+    }),
+    /** `null` deletes the explanation, leaving it out keeps it. The rest fills only what the entry lacks. */
+    explanationRequest: t.Object({
+      key: t.String(),
+      explanation: t.Optional(t.Union([explanation, t.Null()])),
+      example: t.Optional(phraseExample),
+      measureWord: t.Optional(t.String()),
     }),
     query: t.Object({
       charText: t.Optional(t.String()),

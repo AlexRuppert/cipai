@@ -37,3 +37,11 @@ export function ratingKeyAction(
   const next = step && directions[directions.indexOf(marked) + step]
   return next ? { type: 'mark', direction: next } : null
 }
+
+/** Where each rating is in its ring of the dial, in degrees from the bottom. */
+export const RATING_ANGLES = {
+  again: [0, 28],
+  // the normal answer and the easiest to hit; Easy is meant to be rare
+  good: [28, 65],
+  easy: [65, 90],
+} as const satisfies Record<ReviewRating, readonly [number, number]>

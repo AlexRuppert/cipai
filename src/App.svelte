@@ -13,6 +13,8 @@
     UserRound,
   } from '@lucide/svelte'
 
+  import CompareBar from '@/components/CompareBar.svelte'
+  import ComparisonSheet from '@/components/ComparisonSheet.svelte'
   import CorrectionDialog from '@/components/CorrectionDialog.svelte'
   import DebugMenu from '@/components/DebugMenu.svelte'
   import NoteDialog from '@/components/NoteDialog.svelte'
@@ -22,8 +24,10 @@
   import Router, { router } from 'svelte-spa-router'
   import { FlashcardsApi } from '@/lib/api/flashcards'
   import { isFooterHidden } from '@/stores/app'
+  import { comparedWords } from '@/stores/comparison'
   import { entryToCorrect } from '@/stores/corrections'
   import { cardOfOpenNote } from '@/stores/notes'
+  import { loadUserSettings } from '@/stores/user-settings'
   import { fitButtons } from '@/lib/footer'
   import { innerWidth } from 'svelte/reactivity/window'
   import { goRoute, routes } from './routes'
@@ -34,6 +38,7 @@
   const props: Props = $props()
 
   FlashcardsApi.sendUnsent()
+  loadUserSettings(true)
 
   type ViewMode = keyof typeof routes
   interface Screen {
@@ -82,6 +87,8 @@
     '/': '/search',
     '/characters/train': '/characters',
   }
+  /** Where words can be selected to be compared. */
+  const WITH_COMPARISON = ['/search', '/library']
   /** Their own buttons are at the bottom, near the thumb. */
   const WITHOUT_FOOTER = ['/review', '/characters/train']
   /** Changing it reloads the current view. */
@@ -180,7 +187,7 @@
 {/snippet}
 
 <div
-  class="h-svh grid grid-rows-[1fr_auto] pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]"
+  class="h-svh installed:h-full grid grid-rows-[1fr_auto] pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]"
 >
   <main class="overflow-auto overscroll-contain">
     {#key viewVersion}
@@ -195,6 +202,7 @@
         'hidden',
     ]}
   >
+    {#if WITH_COMPARISON.includes(router.location)}<CompareBar />{/if}
     <nav
       aria-label="Main"
       class="flex w-full max-w-md justify-self-center justify-center"
@@ -212,6 +220,13 @@
   <CorrectionDialog
     entry={entryToCorrect.value}
     onClose={() => (entryToCorrect.value = null)}
+  />
+{/if}
+
+{#if comparedWords.value}
+  <ComparisonSheet
+    words={comparedWords.value}
+    onClose={() => (comparedWords.value = null)}
   />
 {/if}
 

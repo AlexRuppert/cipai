@@ -34,7 +34,6 @@ beforeAll(async () => {
     })),
     {
       ...phraseInput('蜘蛛', 'zhi1zhu1', 'spider, of AI'),
-      rank: 5006,
       source: 'LLM',
     },
   ])
@@ -51,6 +50,20 @@ async function words(user: TestUser) {
       .map(({ charText, isOwn }) => [charText, isOwn]),
   )
 }
+
+/** As after "Explain" on an entry without an example. */
+const fillByAi = (user: TestUser, key: string) =>
+  user.request('PUT', '/dictionary/phrases/explanation', {
+    key,
+    explanation: { usage: 'Explained.' },
+    example: { charText: '好', pinyinText: 'hao3', translation: 'good' },
+  })
+
+test('keeps an original word when AI fills in an example', async () => {
+  const { body } = await fillByAi(alice, '蜻蜓-qing1ting2')
+  expect(body).toMatchObject({ source: 'LLM' })
+  expect(await words(bob)).toEqual({ 蜻蜓: false })
+})
 
 test('gives words of the own library and frequent ones, if they can be asked fairly', async () => {
   // not: two readings, three syllables, a name, tones by AI, rare and not in the library

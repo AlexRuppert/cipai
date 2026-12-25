@@ -43,6 +43,8 @@ export class FlashcardsApi {
   static async createFlashcard(
     phrase: PhraseDto.Output.Get,
     tagNames?: string[],
+    /** Instead of those for new words; none excludes it from review. */
+    skills?: Skill[],
   ) {
     const phraseKey = getKey(phrase.charText, phrase.pinyinText)
     let phrasesIds = await LocalDictionaryApi.phrasesIdsByKeys([phraseKey])
@@ -69,6 +71,7 @@ export class FlashcardsApi {
     let { data, error } = await client.api.flashcards.post({
       phraseId,
       tagNames,
+      skills,
     })
     LocalDictionaryApi.forgetSearches()
     data = errorHandler(null, data, error)
@@ -210,7 +213,7 @@ export class FlashcardsApi {
     return errorHandler(null, data, error)
   }
 
-  /** Turns on exactly these skills. Null if it failed. */
+  /** Turns on exactly these skills; none excludes the word from review. Null if it failed. */
   static async setSkills(flashcardId: number, skills: Skill[]) {
     const { data, error } = await client.api
       .flashcards({ id: flashcardId })

@@ -1,4 +1,4 @@
-<!-- Every direction of a card with its schedule, and a switch for each skill. -->
+<!-- Every direction of a card with its schedule, a switch for each skill and one for all. -->
 <script lang="ts">
   import {
     DIRECTIONS,
@@ -12,8 +12,9 @@
     LEVEL_NAMES,
   } from '@/lib/flashcard/knowledge'
   import { SKILL_ICONS } from '@/lib/flashcard/skill-icons'
-  import { isLastOn } from '@/lib/flashcard/skills'
   import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
+  import { userSettings } from '@/stores/user-settings'
+  import { CalendarOff, CalendarPlus } from '@lucide/svelte'
   import { format } from 'date-fns'
   import KnowledgeMeter from './KnowledgeMeter.svelte'
 
@@ -21,13 +22,31 @@
     flashcard: FlashcardDto.Output.Get
     skillsOn: Skill[]
     onToggle: (skill: Skill) => void
+    /** Turns on exactly these. */
+    onChoose: (skills: Skill[]) => void
   }
-  let { flashcard, skillsOn, onToggle }: Props = $props()
+  let { flashcard, skillsOn, onToggle, onChoose }: Props = $props()
 
   const answersOf = (skill: (typeof SKILLS)[number]) =>
     flashcard.directions.filter((d) => skill.directions.includes(d.direction))
 </script>
 
+{#if !skillsOn.length}
+  <div class="grid gap-2">
+    <p>
+      <span class="font-medium">Excluded from review.</span>
+      It stays in your library, and what you learned is kept.
+    </p>
+    <button
+      type="button"
+      class="btn preset-tonal-primary h-11 text-sm"
+      onclick={() => onChoose(userSettings.value.newWordSkills)}
+    >
+      <CalendarPlus class="size-4" />
+      Include in review
+    </button>
+  </div>
+{/if}
 {#each SKILLS as skill (skill.name)}
   {const Icon = $derived(SKILL_ICONS[skill.name])}
   {const isOn = $derived(skillsOn.includes(skill.name))}
@@ -42,7 +61,6 @@
         type="checkbox"
         aria-label={`Ask ${skill.name}`}
         checked={isOn}
-        disabled={isLastOn(skillsOn, skill.name)}
         onchange={() => onToggle(skill.name)}
       />
     </label>
@@ -75,14 +93,21 @@
           </div>
         {/each}
       </div>
-    {:else if answersOf(skill).some(({ reps }) => reps > 0)}
+    {:else if skillsOn.length && answersOf(skill).some(({ reps }) => reps > 0)}
       <p class="pl-5.5 text-xs opacity-60">What you learned is kept.</p>
     {/if}
   </div>
 {/each}
+{#if skillsOn.length}
+  <button
+    type="button"
+    class="btn preset-tonal h-11 text-sm"
+    onclick={() => onChoose([])}
+  >
+    <CalendarOff class="size-4" />
+    Exclude from review
+  </button>
+{/if}
 <p class="border-t border-surface-300-700 pt-2 text-xs opacity-60">
-  {#if skillsOn.length === 1}
-    One skill always stays on.
-  {/if}
   Added {format(flashcard.createdAt, 'd MMM yyyy')}
 </p>

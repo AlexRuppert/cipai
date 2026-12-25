@@ -5,6 +5,7 @@
   import { rememberUser } from '@/lib/auth/user-change'
   import { LocalDictionaryApi } from '@/lib/api/dictionary'
   import { FlashcardsApi } from '@/lib/api/flashcards'
+  import { loadUserSettings } from '@/stores/user-settings'
   import {
     Eye,
     EyeOff,
@@ -54,6 +55,7 @@
       LocalDictionaryApi.forgetSearches()
       rememberUser(username)
       FlashcardsApi.sendUnsent()
+      loadUserSettings(true)
       onSuccess?.()
       push('/search')
     } catch (error) {

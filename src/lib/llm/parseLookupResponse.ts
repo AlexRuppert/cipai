@@ -1,4 +1,5 @@
 import type { Result } from '@/../llm/system-prompts/lookup-dictionary'
+import { isRecord, isText, parseExample, unexpectedFormat } from './checks'
 
 type Entry = Result['entries'][number]
 
@@ -17,22 +18,6 @@ const POS = {
   idiom: true,
   phrase: true,
 } satisfies Record<Entry['pos'], true>
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-function isText(value: unknown): value is string {
-  return typeof value === 'string' && value.trim().length > 0
-}
-
-function parseExample(value: unknown): Entry['example'] {
-  if (!isRecord(value)) return undefined
-  const { sentence, pinyinToneNumbersText, translation } = value
-  if (!isText(sentence) || !isText(pinyinToneNumbersText)) return undefined
-  if (!isText(translation)) return undefined
-  return { sentence, pinyinToneNumbersText, translation }
-}
 
 /** Returns undefined when a field that identifies or explains the entry is unusable. */
 function parseEntry(value: unknown): Entry | undefined {
@@ -93,7 +78,7 @@ export function parseLookupResponse(response: unknown): Result[] {
     (items.length > 0 && results.length === 0) ||
     (receivedEntries > 0 && !usable)
   ) {
-    throw new Error('The AI returned an answer in an unexpected format.')
+    throw unexpectedFormat()
   }
   return results
 }

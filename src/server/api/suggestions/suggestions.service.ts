@@ -14,11 +14,8 @@ import {
 } from '@/lib/suggestions/suggest'
 import db from '@/server/db/connection'
 import { contains } from '@/server/db/contains'
-import {
-  ORIGINAL_SOURCE,
-  phrasesTable,
-  skippedPhrasesTable,
-} from '@/server/db/schema'
+import { phrasesTable, skippedPhrasesTable } from '@/server/db/schema'
+import { isFromDictionary } from '@/server/db/from-dictionary'
 import { addDays } from 'date-fns'
 import { and, between, eq, gt, inArray, lte } from 'drizzle-orm'
 import { mapProp } from '../collection'
@@ -221,7 +218,7 @@ export abstract class SuggestionsService {
         and(
           inArray(phrasesTable.id, mapProp(words, 'id')),
           // not what other users added from AI search
-          eq(phrasesTable.source, ORIGINAL_SOURCE),
+          isFromDictionary,
         ),
       )
       .all()
@@ -259,10 +256,7 @@ export abstract class SuggestionsService {
       })
       .from(phrasesTable)
       .where(
-        and(
-          inArray(phrasesTable.id, mapProp(ids, 'id')),
-          eq(phrasesTable.source, ORIGINAL_SOURCE),
-        ),
+        and(inArray(phrasesTable.id, mapProp(ids, 'id')), isFromDictionary),
       )
       .orderBy(phrasesTable.rank)
       .all()

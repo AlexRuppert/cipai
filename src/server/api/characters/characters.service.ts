@@ -22,9 +22,9 @@ import { listed } from '@/server/db/listed'
 import {
   characterComponentsTable,
   charactersTable,
-  ORIGINAL_SOURCE,
   phrasesTable,
 } from '@/server/db/schema'
+import { isFromDictionary } from '@/server/db/from-dictionary'
 import { and, eq, inArray, lt, lte, min } from 'drizzle-orm'
 import { mapProp } from '../collection'
 import { ownTexts, ownWords } from '../flashcards/own-words'
@@ -272,7 +272,7 @@ export abstract class CharacterOverviewService {
         and(
           inArray(phrasesTable.id, listed(ids)),
           // the pinyin of AI entries may be wrong
-          eq(phrasesTable.source, ORIGINAL_SOURCE),
+          isFromDictionary,
         ),
       )
       .orderBy(phrasesTable.rank, phrasesTable.id)

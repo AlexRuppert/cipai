@@ -47,7 +47,7 @@ a word is added to or removed from the library.
 The number with # on an entry is the place of the word by how often films and books use it. The local dictionary is populated from generated seed files, not
 automatically downloaded at search time.
 
-Every user can correct the meanings, example and measure word of an AI entry with "Correct" on
+Every user can correct the meanings, example and measure word of an AI entry with the pencil on
 its card, also when its answer is shown in a review. Everyone sees the correction, and the form says so. If two
 people change the same field, the second one sees the other version and chooses; changes of
 different fields are both kept. Original and custom entries are refused. The owner can
@@ -67,12 +67,41 @@ are dropped, and an unusable response shows an error. AI output can be
 inaccurate. An AI entry is saved
 to the shared dictionary when it is added to a library if its key does not
 already exist. Saved AI entries keep the source `LLM`, and
-every card of an AI entry carries an "AI" badge.
+every card of an AI entry carries a robot icon.
 
 Switching between dictionary and AI repeats the search with the current text. A
 dictionary search without results offers to ask AI. The empty search screen lists the
 last 10 searches that found something, stored on the device only. A search made by typing counts
 once the user leaves the field or submits it. Below them are the suggested words.
+
+### Explaining and comparing words
+
+"Explain" on a card in search, library, reader and word popups asks DeepSeek when and how the word is
+used, including a typical mistake, and for up to two similar words. The explanation is saved with the
+entry and seen by everyone. The card shows how the word is used without a tap; the line folds out to the
+similar words, and starts open for a new explanation. A similar word opens its card and can be
+added, if the dictionary has it. Everyone can ask again, which replaces the explanation, or delete it. Review cards do not offer it yet.
+
+If the entry has no example or no measure word, the answer may add them to the entry. What is already there is
+never replaced, and deleting the explanation keeps the additions. The entry then counts as an AI entry:
+
+- it has the robot icon, and every user can correct it, including its meanings;
+- the library filter "AI entries" includes it;
+- seeding with `--update` no longer changes its meanings or rank;
+- the owner can delete it, and seeding brings the original back;
+- it stays in the suggested words, character training and tone training, unlike entries that AI wrote.
+
+An answer of AI search that is not in the dictionary yet can be explained too, but the explanation
+is kept only while the app is open.
+
+Two to four words can be compared: with the compare icon in the last line of cards in search and library, where the
+selection stays when searching again, or with the same icon next to a similar word in an explanation. The sheet
+gives the deciding difference in one line, and for each word when to use it and an example. The example is
+added to the entry if it has none, with the same effects as above. Comparisons themselves are not
+saved. While the app is open, the same words in any order are not asked again, except with "Ask again".
+
+An answer that is still loading goes on when its card or sheet is left. Without a key, a tap explains that one
+is needed and leads to the settings.
 
 ### Suggested words
 
@@ -150,7 +179,7 @@ it was reviewed or got a note or tag since.
 
 Adding a phrase to the library finds or creates its shared dictionary entry,
 then creates or reuses the user's flashcard. The Add button opens a popup with the tag
-selection; adding without tags needs no further choice. Existing user tags may be attached;
+selection; adding without tags needs no further choice. "Only save, no review" adds the word [excluded from review](#excluded-from-review). Existing user tags may be attached;
 the picker can also create tags. Tags have a name of up to 100 characters, color and optional emoji,
 and can be assigned to or removed from cards. Deleting a tag removes its card
 associations. The last deletion on the Tags screen, of one or several tags, can be undone until the
@@ -190,7 +219,7 @@ on another device since it was loaded; the form then shows that version and lets
 
 ### Skills that are turned off
 
-Read, Speak and Listen can be turned off for each word; one always stays on. The line on the
+Read, Speak and Listen can be turned off for each word. The line on the
 card then shows only the crossed-out icon of that skill. A skill that is off is left out of
 reviews, practice, due counts, the scheduled view and the skill filter. Its schedule and history
 are kept and continue when it is turned on again; by then it is often due. The server refuses an
@@ -210,7 +239,27 @@ given before can still be undone, which leaves the skill off.
 does not change existing words. To change many at once, "Filter" in the library has "Choose skills", which
 sets the same skills for all words shown there, not only those already loaded.
 
-The card's "More actions" menu also has Reset, which is disabled for a word never reviewed, and Remove. After a confirmation, Reset makes all directions new
+### Excluded from review
+
+A word with all three skills off is excluded: it stays in the library with its tags and note, but never
+comes up. Its card says "Excluded" instead of showing the bars. A word can be excluded
+
+- in the card's "More actions" menu, or in the details behind the bars;
+- for all words shown in the library, with "Filter", then "Exclude from review";
+- in a review, below the answer, but not in practice. The word leaves the session without a rating, and "Undo
+  last answer" brings it back with the skills it had;
+- when it is added, with "Only save, no review". A word already in the library keeps its choice.
+
+The first two also include words again, with the "Skills for new words" of the settings. The
+switches in the details turn on single skills instead. If there are excluded words, the row of filters
+in the library shows their number, and a tap lists them.
+
+An excluded word keeps its level, that of its weakest reviewed answer, in the statistics, milestones, characters
+and reader. One that was never reviewed is in no level.
+
+### Reset and remove
+
+The card's "More actions" menu also has "Exclude from review", Reset, which is disabled for a word never reviewed, and Remove. After a confirmation, Reset makes all directions new
 and due now and deletes the review history; tags and the note stay. Remove, also
 after a confirmation, deletes the card with its schedules, history, note and tag
 assignments. The phrase stays in the dictionary, unless it was retired and nothing
@@ -242,6 +291,8 @@ that are set must be met:
 - **HSK level:** 1 to 7, one or more, as stored in the dictionary entry and shown on its card. Common words
   fit well; for rarer ones the dictionary's level is only rough, and AI entries have none.
 - **Often forgotten:** one answer was forgotten at least twice, as counted on the card.
+- **Not reviewed:** "Excluded" words, or those with "Some skills off". "Excluded" and a skill cannot be combined, and
+  the scheduled view does not offer it.
 - **AI entries** and **untagged** words.
 
 All cards can be ordered by date added (the default), next review, least known, most
@@ -295,7 +346,8 @@ the device has no Chinese voice. The browser may block the sound until the first
 "Show answer" or a tap on the card reveals the answer, and only then the ratings appear.
 The user rates (Again, Good or Easy) every active answer that shares the prompt,
 including those not due yet, each in its own ring of a quarter circle in the bottom right corner, or
-bottom left with the left-handed setting. The dial shows icons and intervals; "?" at the top explains them.
+bottom left with the left-handed setting. A single answer has the inner ring. The buttons show icons and intervals, and each ring continues
+down to the edge of the screen with the symbol of its answer; "?" at the top explains them.
 Screens at least 768 pixels wide have a rectangular panel per answer below the card instead. The last rating moves on by itself. With "Confirm ratings with a button",
 at the top of a review and in the settings, ratings can be changed until the button in the corner is tapped;
 leaving before that saves nothing. With a keyboard, Space shows the answer and later confirms, but never rates,
@@ -346,7 +398,7 @@ tab always starts with all words.
 The end screen names the forgotten words, three at first. A tap on one of them, or on a word that reached a
 higher level, opens its dictionary card in place. The screen offers one next step: another session while
 something is due, or all words after a limited session. Only when nothing is due does it also offer the
-next two days, practice and a suggested word. Without any words in the library, the review leads to the search.
+next two days, practice and a suggested word. Without any words to review in the library, the review leads to the search.
 
 ### Practice
 
@@ -476,7 +528,7 @@ below are stored on the device only.
   again" too. This works as in the [character training](#character-training), but for a tone or pair, not for a word.
 - **Reason.** The answer says why the tones were picked. The question does not, because that could give them away.
 - **Screen.** A round has no footer and keeps its buttons in place. On a phone, the tones are a quarter circle in the corner of the thumb, as for the
-  [ratings](#review): read from left to right, with the first syllable in the outer ring for the right hand and in the inner one for the left, and the way on in the corner. The left-handed
+  [ratings](#review): read from left to right, with the first syllable in the outer ring for the right hand and in the inner one for the left, and the way on in the corner. It is the same circle, with the same sizes, as for ratings. The left-handed
   setting applies. Wide screens have rectangles. The buttons to hear the word again or slowly are centered above. A chosen tone is filled. The
   start screen stays, because Safari allows sound only after a tap.
 - **After a mistake** two buttons side by side play the word and a real word with the chosen tones, to go back and forth between them. It has the same
@@ -486,13 +538,15 @@ below are stored on the device only.
 
 ## Settings and speech
 
-Session length, retention (Relaxed, Normal or Thorough), pinyin for Listen, confirming ratings, the left-handed layout, the skills for new words, motivation and the weekly rhythm are stored with the account and apply on all
+Session length, retention (Relaxed, Normal or Thorough), pinyin for Listen, confirming ratings, the left-handed layout, reading aloud on tap, the skills for new words, motivation and the weekly rhythm are stored with the account and apply on all
 devices. Character display preferences and the optional DeepSeek API key are stored in
 browser local storage on that device, not in the user's server account. The
 key is accessible to scripts running in that browser origin and is sent
-directly to DeepSeek for AI searches.
+directly to DeepSeek for AI searches, explanations and comparisons.
 
-Phrases can be read aloud with browser speech synthesis. Users can also
+Phrases can be read aloud with browser speech synthesis. Tapping a character of a word or
+example sentence reads all of it and opens the character's details; "Read aloud when tapped" in the
+settings, on by default, turns the sound off. In a review this works only once the answer is shown. Users can also
 practice pronunciation: browser speech recognition transcribes the attempt,
 and the app compares the known readings of the recognized characters with the
 expected pinyin, syllable by syllable. This checks what the browser understood

@@ -1,5 +1,6 @@
 import { createLatest } from '@/lib/search/search-state'
 import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
+import { isExcluded } from './directions'
 import { nextDue } from './knowledge'
 import {
   appendPage,
@@ -67,10 +68,10 @@ export class CardList {
     this.#isCompleting = true
     this.#changes.clear()
 
-    const isDue = this.#isDueFor(query)
+    const isCounted = this.#countedFor(query)
     const show = (page: Page) => {
       if (!isCurrent()) return
-      this.page = applyChanges(page, this.#changes, isDue)
+      this.page = applyChanges(page, this.#changes, isCounted)
       this.shown = query
       this.loadedAt = new Date()
       this.isLoading = false
@@ -122,13 +123,17 @@ export class CardList {
   #change(id: number, card: Card | null) {
     this.#changes.set(id, card)
     if (!this.page) return
-    this.page = applyChange(this.page, id, card, this.#isDueFor(this.shown))
+    const isCounted = this.#countedFor(this.shown)
+    this.page = applyChange(this.page, id, card, isCounted)
   }
 
-  #isDueFor({ skill }: Query) {
-    return ({ directions }: Card) => {
-      const due = nextDue(directions, skill)
-      return !!due && due.getTime() <= Date.now() + CLOCK_TOLERANCE_MS
+  #countedFor({ skill }: Query) {
+    return {
+      due: ({ directions }: Card) => {
+        const due = nextDue(directions, skill)
+        return !!due && due.getTime() <= Date.now() + CLOCK_TOLERANCE_MS
+      },
+      excluded: ({ directions }: Card) => isExcluded(directions),
     }
   }
 }

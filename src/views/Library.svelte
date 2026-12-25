@@ -19,7 +19,11 @@
     type CardFilter,
     type Sort,
   } from '@/lib/flashcard/filter'
-  import type { Skill } from '@/lib/flashcard/directions'
+  import {
+    isExcluded,
+    SKILL_NAMES,
+    type Skill,
+  } from '@/lib/flashcard/directions'
   import { groupByDay } from '@/lib/flashcard/knowledge'
   import { isOutdated } from '@/lib/flashcard/outdated'
   import { PAGE_SIZE } from '@/lib/flashcard/pages'
@@ -31,6 +35,7 @@
   import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
   import type { TagDto } from '@/server/api/tags/tags.schema'
   import { library, saveSort } from '@/stores/library'
+  import { userSettings } from '@/stores/user-settings'
   import SvelteVirtualList from '@humanspeak/svelte-virtual-list'
   import { push } from 'svelte-spa-router'
   import {
@@ -61,7 +66,8 @@
   }
 
   let isPanelOpen = $state<boolean>(false)
-  let isChoosingSkills = $state<boolean>(false)
+  /** Those to start with while skills are chosen for many words. */
+  let skillsToChoose = $state.raw<Skill[] | null>(null)
   let tags = $state.raw<TagDto.Output.Get[]>([])
 
   /** Set anew when the user returns, because the day headings depend on the time. */
@@ -158,16 +164,25 @@
     if (known !== filter) applyFilter(known)
   }
 
+  function chooseSkills(initial: Skill[]) {
+    isPanelOpen = false
+    skillsToChoose = initial
+  }
+
   async function applySkills(skills: Skill[]) {
     const count = await FlashcardsApi.setSkillsOfMany(shownWords(), skills)
     if (count !== null && !isGone) list.reload()
     return count !== null
   }
 
-  /** The card stays, even if it no longer fits the filter, until the next load. */
+  /**
+   * The card stays, even if it no longer fits the filter, until the next load. Only an
+   * excluded word has no day to stay under in the scheduled view.
+   */
   function replaceFlashcard(updated: FlashcardDto.Output.Get) {
     lists.all.replace(updated)
-    lists.scheduled.replace(updated)
+    if (isExcluded(updated.directions)) lists.scheduled.remove(updated.id)
+    else lists.scheduled.replace(updated)
     tags = arrangeTags(mergeTags(tags, updated.tags))
   }
 
@@ -238,6 +253,7 @@
       <LibraryFilterBar
         {filter}
         {tags}
+        excluded={mode === 'all' ? list.page?.excluded : 0}
         onChange={applyFilter}
         onOpenPanel={() => (isPanelOpen = true)}
       />
@@ -365,20 +381,22 @@
     onChange={applyFilter}
     onSort={changeSort}
     onChooseSkills={mode === 'all'
-      ? () => {
-          isPanelOpen = false
-          isChoosingSkills = true
-        }
+      ? () => chooseSkills([...SKILL_NAMES])
       : undefined}
+    onToggleReview={() =>
+      chooseSkills(
+        filter.turnedOff === 'all' ? userSettings.value.newWordSkills : [],
+      )}
     onLoadFile={mode === 'all' ? () => loadAnkiFile(list.shown) : undefined}
     onClose={() => (isPanelOpen = false)}
   />
 {/if}
 
-{#if isChoosingSkills}
+{#if skillsToChoose}
   <SkillsDialog
     {total}
+    initial={skillsToChoose}
     onApply={applySkills}
-    onClose={() => (isChoosingSkills = false)}
+    onClose={() => (skillsToChoose = null)}
   />
 {/if}

@@ -1,28 +1,23 @@
 /**
- * The shapes of the rating dial: a quarter circle around a corner at the bottom of the
- * screen. Lengths are pixels from that corner, angles are degrees from the bottom edge.
+ * The shapes of the dial: a quarter circle around a corner near the bottom of the screen,
+ * with legs down to the edge. Lengths are pixels from that corner, angles are degrees from
+ * its bottom side.
  */
-import type { ReviewRating } from './review'
+import type { ClassValue } from 'svelte/elements'
 
-/** Good is the normal answer and the easiest to hit; Easy is meant to be rare. */
-const ANGLES = {
-  cap: [0, 14],
-  again: [14, 36],
-  good: [36, 70],
-  easy: [70, 90],
-} as const satisfies Record<ReviewRating | 'cap', readonly [number, number]>
-
-export type DialPart = keyof typeof ANGLES
-
-const HUB_RADIUS = 84
-const OUTER = { inner: 176, outer: 260 }
-const INNER = { inner: 88, outer: 172 }
-export const DIAL_SIZE = OUTER.outer + 2
+/** Far enough out that the thumb need not curl; its outer edge is the part that is tapped. */
+const HUB_RADIUS = 120
+const OUTER = { inner: 212, outer: 296 }
+const INNER = { inner: 124, outer: 208 }
 
 /** Space between two parts of a ring. */
 const GAP = 3
 /** How far the background of a ring reaches beyond its parts. */
-const RIM = 2
+export const RIM = 2
+export const DIAL_SIZE = OUTER.outer + RIM
+/** How far the corner of the circle is above the safe area; the legs fill the space. */
+export const DIAL_LIFT = 28
+export const DIAL_HEIGHT = DIAL_SIZE + DIAL_LIFT
 
 export interface DialShape {
   /** Distances of the box from the corner. */
@@ -35,6 +30,33 @@ export interface DialShape {
   /** The middle of the shape, from the top left of the box. */
   labelX: number
   labelY: number
+}
+
+/** A button in a ring. */
+export interface DialButton {
+  /** Also tells the buttons of a ring apart. */
+  label: string
+  from: number
+  to: number
+  class: ClassValue
+  isPressed: boolean
+  disabled?: boolean
+  onclick: () => void
+}
+
+export interface DialRing<Button extends DialButton = DialButton> {
+  label: string
+  parts: Button[]
+  /** The part of the ring below the circle. */
+  legClass: string
+  legText?: string
+  /** Outlined. */
+  isMarked?: boolean
+}
+
+/** The button in the corner. */
+export type DialHub = Pick<DialButton, 'label' | 'disabled' | 'onclick'> & {
+  class: string
 }
 
 export interface Radii {
@@ -50,7 +72,12 @@ interface Sector extends Radii {
 const toRadians = (degrees: number) => (degrees * Math.PI) / 180
 const round = (value: number) => Math.round(value * 100) / 100
 
-function shapeOf(sector: Sector, gap: number, isLeft: boolean): DialShape {
+function shapeOf(
+  sector: Sector,
+  gap: number,
+  isLeft: boolean,
+  labelRadius = (sector.inner + sector.outer) / 2,
+): DialShape {
   const { inner, outer, from, to } = sector
   /** The gap is equally wide at every radius; the edges of the dial have none. */
   const start = (radius: number) =>
@@ -72,10 +99,7 @@ function shapeOf(sector: Sector, gap: number, isLeft: boolean): DialShape {
   }
   const at = (radius: number, angle: number) => point(radius, angle).join(' ')
   const forward = isLeft ? 0 : 1
-  const [labelX, labelY] = point(
-    (inner + outer) / 2,
-    toRadians((from + to) / 2),
-  )
+  const [labelX, labelY] = point(labelRadius, toRadians((from + to) / 2))
   return {
     side: round(side),
     bottom: round(bottom),
@@ -93,26 +117,15 @@ function shapeOf(sector: Sector, gap: number, isLeft: boolean): DialShape {
   }
 }
 
-/** Ring 0 is the outer one. */
-const ringRadii = (ring: number) => (ring === 0 ? OUTER : INNER)
+/** Ring 0 is the outer one. A single ring is the inner one, which is nearer to the thumb. */
+export const ringRadii = (ring: number, count: number): Radii =>
+  ring === 0 && count > 1 ? OUTER : INNER
 
-export function dialPart(
-  ring: number,
-  part: DialPart,
-  isLeft = false,
-): DialShape {
-  const [from, to] = ANGLES[part]
-  return dialSector({ ...ringRadii(ring), from, to }, isLeft)
-}
-
-/** Any part of a ring, for dials that are divided in another way. */
+/** Any part of a ring. */
 export const dialSector = (sector: Sector, isLeft = false): DialShape =>
   shapeOf(sector, GAP, isLeft)
 
 /** The background of a whole ring, visible around its parts. */
-export const dialRing = (ring: number, isLeft = false): DialShape =>
-  dialBackground(ringRadii(ring), isLeft)
-
 export function dialBackground(
   { inner, outer }: Radii,
   isLeft = false,
@@ -121,5 +134,18 @@ export function dialBackground(
   return shapeOf(sector, 0, isLeft)
 }
 
-export const dialHub = (isLeft = false, radius = HUB_RADIUS): DialShape =>
-  shapeOf({ inner: 0.01, outer: radius, from: 0, to: 90 }, 0, isLeft)
+export const dialHub = (isLeft = false): DialShape =>
+  shapeOf(
+    { inner: 0.01, outer: HUB_RADIUS, from: 0, to: 90 },
+    0,
+    isLeft,
+    // out towards the edge that the thumb reaches
+    HUB_RADIUS * 0.68,
+  )
+
+/** Where a ring continues straight down to the edge of the screen. */
+export const dialLeg = ({ inner, outer }: Radii) => ({
+  side: inner - RIM,
+  width: outer - inner + 2 * RIM,
+})
+export const hubLeg = { side: 0, width: HUB_RADIUS }

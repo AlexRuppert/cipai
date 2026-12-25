@@ -21,15 +21,9 @@ export const skillsTurnedOn = (directions: Progress[]): Skill[] =>
     directions.some((d) => d.isActive && skillOf(d.direction) === name),
   )
 
-/** One skill always stays on, because a word without any would never come up. */
-export const isLastOn = (skills: Skill[], skill: Skill) =>
-  skills.length === 1 && skills[0] === skill
-
-/** In display order. */
+/** In display order. Without any, the word is excluded from review. */
 export const toggleSkill = (skills: Skill[], skill: Skill): Skill[] =>
-  isLastOn(skills, skill)
-    ? skills
-    : SKILL_NAMES.filter((name) => skills.includes(name) !== (name === skill))
+  SKILL_NAMES.filter((name) => skills.includes(name) !== (name === skill))
 
 /** Such as "Read, Speak and Listen". */
 export const listSkills = (skills: Skill[]) =>

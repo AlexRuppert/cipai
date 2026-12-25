@@ -6,6 +6,10 @@ import {
   type Correction,
   type EntryContent,
 } from '@/lib/dictionary/entry-content'
+import {
+  cleanExplanation,
+  type Explanation,
+} from '@/lib/dictionary/explanation'
 import db, { type DbExecutor } from '@/server/db/connection'
 import {
   AI_SOURCE,
@@ -96,6 +100,50 @@ export abstract class PhraseMaintenance {
         return 'conflict'
       if (changed.length) PhraseMaintenance.correctPhrase(key, wanted, tx)
       return 'corrected'
+    })
+  }
+
+  /**
+   * Replaces the explanation, deletes it with `null`, or keeps it with `undefined`. What AI adds fills only what the
+   * entry lacks; the entry then counts as an AI entry, so that every user can correct it.
+   * Returns false if there is no such phrase.
+   */
+  static saveExplanation(
+    key: string,
+    explanation: Explanation | null | undefined,
+    additions: Pick<Correction, 'example' | 'measureWord'> = {},
+  ): boolean {
+    const { example, measureWord } = cleanCorrection(additions)
+    return db.transaction((tx) => {
+      const phrase = tx
+        .select({
+          exampleCharText: phrasesTable.exampleCharText,
+          measureWord: phrasesTable.measureWord,
+        })
+        .from(phrasesTable)
+        .where(eq(phrasesTable.key, key))
+        .get()
+      if (!phrase) return false
+
+      const filled: Partial<PhraseDto.Row.Create> = {
+        ...(example &&
+          !phrase.exampleCharText && {
+            exampleCharText: example.charText,
+            examplePinyinText: example.pinyinText,
+            exampleTranslation: example.translation,
+          }),
+        ...(measureWord && !phrase.measureWord && { measureWord }),
+      }
+      if (explanation === undefined && !Object.keys(filled).length) return true
+      tx.update(phrasesTable)
+        .set({
+          explanation: explanation && cleanExplanation(explanation),
+          ...filled,
+          ...(Object.keys(filled).length > 0 && { source: AI_SOURCE }),
+        })
+        .where(eq(phrasesTable.key, key))
+        .run()
+      return true
     })
   }
 

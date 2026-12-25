@@ -7,6 +7,7 @@ import { stripToSchema } from '../response'
 import { CharacterDto } from './characters/characters.schema'
 import { PhraseDto } from './phrases/phrases.schema'
 import { deriveUserHelper } from '../context'
+import { UNRANKED } from '@/server/db/from-dictionary'
 import { AI_SOURCE } from '@/server/db/schema'
 
 // constants, because stripToSchema compiles each schema object once
@@ -70,13 +71,15 @@ export const dictionaryController = new Elysia({ prefix: '/dictionary' })
   .post(
     '/phrases',
     async ({ body }) => {
-      // entries of the source dictionary come from the seeds only
+      // entries of the source dictionary, and frequency ranks, come from the seeds only
       const phrases = body.phrases.map((phrase) => ({
         ...phrase,
         source: AI_SOURCE,
+        rank: UNRANKED,
         segments: phrase.segments?.map((segment) => ({
           ...segment,
           source: AI_SOURCE,
+          rank: UNRANKED,
         })),
       }))
       const result = await PhrasesService.addPhrases(phrases)
@@ -114,6 +117,27 @@ export const dictionaryController = new Elysia({ prefix: '/dictionary' })
     },
     {
       body: PhraseDto.input.correctionRequest,
+    },
+  )
+  // Written by AI in the browser of a user, and seen by everyone.
+  .put(
+    '/phrases/explanation',
+    async ({ body, status }) => {
+      const { key, explanation, ...additions } = body
+      const problem = findProblem(cleanCorrection(additions))
+      if (problem) return status(422, problem)
+
+      const isSaved = PhraseMaintenance.saveExplanation(
+        key,
+        explanation,
+        additions,
+      )
+      const [phrase] = isSaved ? await PhrasesService.getPhrases([key]) : []
+      if (!phrase) return status(404, 'This entry does not exist.')
+      return stripToSchema(PhraseDto.output.get, phrase)
+    },
+    {
+      body: PhraseDto.input.explanationRequest,
     },
   )
   .get(

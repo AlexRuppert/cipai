@@ -66,16 +66,18 @@ const isRead = inArray(
   SKILLS.find(({ name }) => name === 'Read')!.directions,
 )
 const weakest = (where?: SQL) =>
-  sql`min(${directions.stability}) FILTER (WHERE ${and(directions.isActive, gt(directions.reps, 0), where)})`
+  sql`min(${directions.stability}) FILTER (WHERE ${and(gt(directions.reps, 0), where)})`
 
 /**
  * The `levelOf` a word as a column for `toLevel`, in a query grouped by word: the stability
  * of its weakest reviewed answer in Read. Someone who turned Read off may still know the
- * word from listening. In SQL, as a library has tens of thousands of answers.
+ * word from listening. An excluded word keeps its level. In SQL, as a library has tens of thousands of answers.
  */
 export const readStability = sql<number | null>`
   CASE WHEN max(${and(directions.isActive, isRead)})
-    THEN ${weakest(isRead)} ELSE ${weakest()} END`
+    THEN ${weakest(and(directions.isActive, isRead))}
+    WHEN max(${directions.isActive}) THEN ${weakest(eq(directions.isActive, true))}
+    ELSE coalesce(${weakest(isRead)}, ${weakest()}) END`
 
 export const toLevel = (stability: number | null) =>
   stability === null ? 0 : knowledgeLevel({ reps: 1, stability })

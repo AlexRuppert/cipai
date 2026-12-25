@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
-import { DIAL_SIZE, dialSector, type DialShape } from '../flashcard/rating-dial'
-import { ringsFor, splitRing, stateOf } from './answers'
+import { DIAL_SIZE, dialSector, ringRadii, type DialShape } from '../dial'
+import { ringOrder, splitRing, stateOf } from './answers'
 
 test('a choice is marked at once, and as right or wrong after the answer', () => {
   const states = (chosen: 2 | null, right: 2 | 3 | null) =>
@@ -11,12 +11,15 @@ test('a choice is marked at once, and as right or wrong after the answer', () =>
   expect(states(2, 3)).toEqual(['wrong', 'right', 'other'])
 })
 
-const shapesOf = (isLeft: boolean) =>
-  ringsFor(2, isLeft).map((radii, index) =>
-    splitRing(4 + index, isLeft).map((part) =>
-      dialSector({ ...radii, ...part }, isLeft),
+/** By syllable, with four tones for the first and five for the second. */
+const shapesOf = (isLeft: boolean) => {
+  const order = ringOrder(2, isLeft)
+  return [0, 1].map((syllable) =>
+    splitRing(4 + syllable, isLeft).map((part) =>
+      dialSector({ ...ringRadii(order.indexOf(syllable), 2), ...part }, isLeft),
     ),
   )
+}
 /** From the left edge of the dial. */
 const xOf = ({ side, width, labelX }: DialShape, isLeft: boolean) =>
   isLeft ? side + labelX : DIAL_SIZE - side - width + labelX
@@ -35,11 +38,12 @@ test.each([false, true])('the order is from left to right (%p)', (isLeft) => {
 })
 
 test('every tone is large enough for a thumb', () => {
-  for (const isLeft of [false, true])
-    for (const [index, { inner, outer }] of ringsFor(2, isLeft).entries())
-      for (const { from, to } of splitRing(4 + index, isLeft)) {
+  for (const ring of [0, 1])
+    for (const count of [4, 5])
+      for (const { from, to } of splitRing(count, false)) {
+        const { inner, outer } = ringRadii(ring, 2)
         expect(outer - inner).toBeGreaterThan(44)
         const arc = (((to - from) * Math.PI) / 180) * ((inner + outer) / 2)
-        expect(arc).toBeGreaterThan(44)
+        expect(arc).toBeGreaterThan(50)
       }
 })

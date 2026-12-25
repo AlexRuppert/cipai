@@ -236,6 +236,9 @@ test('skills can be turned off for one card and for many', async () => {
   expect(await FlashcardsApi.setSkillsOfMany(only, ['Listen'])).toBe(1)
   const page = await FlashcardsApi.getFlashcards(only)
   expect(skillsTurnedOn(page!.items[0]!.directions)).toEqual(['Listen'])
+  expect(await FlashcardsApi.setSkillsOfMany(only, [])).toBe(1)
+  const excluded = await FlashcardsApi.getFlashcards({ turnedOff: 'all' })
+  expect(excluded).toMatchObject({ total: 1, excluded: 1 })
 })
 
 test('a note has real dates, and a failure can be told from a conflict', async () => {
@@ -608,4 +611,20 @@ test('a correction returns the entry, also when somebody else was faster', async
     status: 'failed',
   })
   expect(toastError).toHaveBeenCalledTimes(1)
+})
+
+test('a word named by AI is found by its reading, or else by its Hanzi', async () => {
+  const { LocalDictionaryApi } = await import('./dictionary')
+  await user.request('POST', '/dictionary/phrases', {
+    phrases: [
+      phraseInput('寻', 'xun2', 'to seek'),
+      phraseInput('寻', 'xin2', 'to beg'),
+      phraseInput('寻找', 'xun2 zhao3', 'to look for'),
+    ],
+  })
+  const find = async (charText: string, pinyinText: string) =>
+    (await LocalDictionaryApi.findWord({ charText, pinyinText }))?.key
+  expect(await find('寻', 'xin2')).toBe('寻-xin2')
+  expect(await find('寻找', 'xun2zhao5')).toBe('寻找-xun2zhao3')
+  expect(await find('寻寻', 'xun2xun2')).toBeUndefined()
 })

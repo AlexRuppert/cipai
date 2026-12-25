@@ -1,16 +1,28 @@
 import { expect, test } from 'bun:test'
 import {
-  dialHub,
-  dialPart,
-  dialRing,
+  DIAL_HEIGHT,
+  DIAL_LIFT,
   DIAL_SIZE,
-  type DialPart,
+  dialBackground,
+  dialHub,
+  dialLeg,
+  dialSector,
+  hubLeg,
+  ringRadii,
   type DialShape,
-} from './rating-dial'
+} from './dial'
+import { RATING_ANGLES, RATINGS } from './flashcard/rating-keys'
 
-const PARTS: DialPart[] = ['cap', 'again', 'good', 'easy']
+const partOf = (
+  ring: number,
+  rating: (typeof RATINGS)[number],
+  isLeft = false,
+) => {
+  const [from, to] = RATING_ANGLES[rating]
+  return dialSector({ ...ringRadii(ring, 2), from, to }, isLeft)
+}
 const all = [0, 1].flatMap((ring) =>
-  PARTS.map((part) => ({ ring, part, shape: dialPart(ring, part) })),
+  RATINGS.map((rating) => ({ ring, rating, shape: partOf(ring, rating) })),
 )
 
 /** Radius and angle of a point given from the top left of a box. */
@@ -64,42 +76,57 @@ test('the middle of the box and the label are inside each part', () => {
 
 test('parts do not overlap and stay outside the hub', () => {
   for (const ring of [0, 1]) {
-    const parts = PARTS.map((part) => limits(dialPart(ring, part)))
+    const parts = RATINGS.map((rating) => limits(partOf(ring, rating)))
     for (const [index, part] of parts.slice(1).entries())
-      expect(part.from).toBeGreaterThan(parts[index].to)
+      expect(part.from).toBeGreaterThan(parts[index]!.to)
   }
-  expect(limits(dialPart(1, 'good')).outer).toBeLessThan(
-    limits(dialPart(0, 'good')).inner,
+  expect(limits(partOf(1, 'good')).outer).toBeLessThan(
+    limits(partOf(0, 'good')).inner,
   )
-  expect(limits(dialHub()).outer).toBeLessThan(
-    limits(dialPart(1, 'good')).inner,
-  )
+  expect(limits(dialHub()).outer).toBeLessThan(limits(partOf(1, 'good')).inner)
 })
 
 test('every rating is large enough for a thumb, and Good is the largest', () => {
   for (const ring of [0, 1]) {
-    const arc = (part: DialPart) => {
-      const { inner, outer, from, to } = limits(dialPart(ring, part))
+    const arc = (rating: (typeof RATINGS)[number]) => {
+      const { inner, outer, from, to } = limits(partOf(ring, rating))
       expect(outer - inner).toBeGreaterThan(44)
       return (((to - from) * Math.PI) / 180) * ((inner + outer) / 2)
     }
-    // the gap also reacts to nothing, so it counts half for each side
-    expect(arc('easy') + 1.5).toBeGreaterThan(43.5)
-    expect(arc('again')).toBeGreaterThan(arc('easy'))
+    for (const rating of RATINGS) expect(arc(rating)).toBeGreaterThan(64)
     expect(arc('good')).toBeGreaterThan(arc('again'))
+    expect(arc('good')).toBeGreaterThan(arc('easy'))
   }
 })
 
+test('a single ring is the inner one, which is nearer to the thumb', () => {
+  expect(ringRadii(0, 1)).toEqual(ringRadii(1, 2))
+  expect(ringRadii(0, 2).inner).toBeGreaterThan(ringRadii(1, 2).outer)
+})
+
+test('the legs are as wide as what they continue', () => {
+  for (const ring of [0, 1]) {
+    const radii = ringRadii(ring, 2)
+    const background = dialBackground(radii)
+    const leg = dialLeg(radii)
+    expect(leg.side + leg.width).toBe(background.side + background.width)
+    expect(leg.side).toBe(radii.inner - 2)
+  }
+  const hub = dialHub()
+  expect(hubLeg.side).toBe(0)
+  expect(hubLeg.width).toBeCloseTo(hub.side + hub.width, 1)
+})
+
 test('the dial fits a narrow phone', () => {
-  const { side, width, bottom, height } = dialRing(0)
+  const { side, width, bottom, height } = dialBackground(ringRadii(0, 2))
   expect(side + width).toBeLessThanOrEqual(DIAL_SIZE)
-  expect(bottom + height).toBeLessThanOrEqual(DIAL_SIZE)
+  expect(bottom + height + DIAL_LIFT).toBeLessThanOrEqual(DIAL_HEIGHT)
   expect(DIAL_SIZE).toBeLessThan(320)
 })
 
 test('the left hand gets the mirror image', () => {
-  for (const { ring, part, shape } of all) {
-    const left = dialPart(ring, part, true)
+  for (const { ring, rating, shape } of all) {
+    const left = partOf(ring, rating, true)
     expect(left).toMatchObject({
       side: shape.side,
       bottom: shape.bottom,

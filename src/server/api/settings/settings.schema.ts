@@ -2,7 +2,7 @@ import {
   RetentionLevels,
   type UserSettings,
 } from '@/lib/settings/user-settings'
-import { oneOf, skillsOn } from '../schema'
+import { oneOf, oneOrMoreSkills } from '../schema'
 import { t, type Static, type TSchema } from 'elysia'
 
 // Defaults are in DEFAULT_USER_SETTINGS. Set here, they would be added to every change.
@@ -12,7 +12,8 @@ const settings = {
   listenWithPinyin: t.Boolean(),
   confirmRatings: t.Boolean(),
   leftHanded: t.Boolean(),
-  newWordSkills: skillsOn,
+  readOnTap: t.Boolean(),
+  newWordSkills: oneOrMoreSkills,
   encouragement: t.Boolean(),
   weeklyDays: t.Integer({ minimum: 0, maximum: 7 }),
 } as const satisfies Record<keyof UserSettings, TSchema>

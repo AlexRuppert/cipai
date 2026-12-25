@@ -6,19 +6,22 @@ import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { svelte } from '@sveltejs/vite-plugin-svelte'
 import tailwindcss from '@tailwindcss/vite'
+import { FAKE_AI } from './fake-ai'
 import { build, createServer, preview, type InlineConfig } from 'vite'
 
 const HELP = `Usage: bun run ui [route] [actions...] [--width 375] [--height 720] [--serve] [--test-library]
-                          [--large-library] [--empty] [--dictionary] [--slow] [--build] [--reduced-motion]
+                          [--large-library] [--empty] [--dictionary] [--slow] [--build] [--reduced-motion] [--ai]
 
   click=Text      click the first visible control with this exact text or label
-  click=Text#2    the second one, and so on
+  click=Text#2    the second one, and so on; those in the open dialog or popup come first
   type=Text       type into the focused field
   press=Enter     press a key and wait for the result
   wait=Text       wait until the screen shows this text, also as part of a longer one;
                   words in color have a line per Hanzi, so wait for a single one
   text            print the texts and [controls] of the screen, or of the open dialog or
                   popup, with the size of controls below 44 pixels and how much is cut off
+  icons           print where the icons of buttons and fold-out lines are: the horizontal center,
+                  and how far each is off the vertical center of its control
   eval=code       print the result of a JavaScript expression
   shot            save a screenshot (also done at the end)
   goto=/library   change the route
@@ -30,6 +33,7 @@ const HELP = `Usage: bun run ui [route] [actions...] [--width 375] [--height 720
 --dictionary also loads the full dictionary from dist/seeds (four seconds more).
 --slow behaves like a phone on a mobile network.
 --reduced-motion behaves like a device with that setting.
+--ai sets a key and fakes the answers of AI, which cost nothing; "eval=calls" shows what was asked.
 --build uses the optimized code, for measuring speed: development code is slower.`
 
 const { values, positionals } = parseArgs({
@@ -45,6 +49,7 @@ const { values, positionals } = parseArgs({
     dictionary: { type: 'boolean', default: false },
     slow: { type: 'boolean', default: false },
     build: { type: 'boolean', default: false },
+    ai: { type: 'boolean', default: false },
     'reduced-motion': { type: 'boolean', default: false },
     help: { type: 'boolean', default: false },
   },
@@ -57,7 +62,7 @@ if (values.help) {
 const toRoute = (text: string) =>
   `/${text.replace(/^[A-Z]:\/.*\//i, '').replace(/^\//, '')}`
 const isAction = (text: string) =>
-  text === 'shot' || text === 'text' || /^[a-z]+=/.test(text)
+  ['shot', 'text', 'icons'].includes(text) || /^[a-z]+=/.test(text)
 const route = toRoute(
   positionals[0] && !isAction(positionals[0]) ? positionals.shift()! : 'review',
 )
@@ -253,8 +258,11 @@ async function tryInBrowser() {
   const find = (text: string, isControl: boolean) => {
     const [, name, index = '1'] = text.match(/^(.*?)(?:#(\d+))?$/)!
     return view.evaluate<{ x: number; y: number } | null>(`(() => {
-      const controls = 'button, a, label, input, select, [role=button], [role=menuitem]'
-      const all = [...document.querySelectorAll(${isControl} ? controls : 'body *')]
+      const controls = 'button, a, label, input, select, summary, [role=button], [role=menuitem]'
+      const open = [...document.querySelectorAll('[data-part=content][data-state=open]')]
+        .filter((e) => e.matches('[role=dialog], [role=alertdialog], [role=menu]')).at(-1)
+      const page = [...document.querySelectorAll(${isControl} ? controls : 'body *')]
+      const all = [...page.filter((e) => open?.contains(e)), ...page.filter((e) => !open?.contains(e))]
       const found = all.filter((e) => {
         const box = e.getBoundingClientRect()
         const names = [e.innerText?.trim(),
@@ -362,6 +370,17 @@ async function tryInBrowser() {
       }
       return lines.join('\\n')
     })()`)
+  const readIcons = () =>
+    view.evaluate<string>(`[...document.querySelectorAll('button svg, summary svg')]
+      .filter((e) => e.checkVisibility())
+      .map((e) => {
+        const control = e.closest('button, summary')
+        const [icon, box] = [e, control].map((x) => x.getBoundingClientRect())
+        const offset = icon.y + icon.height / 2 - box.y - box.height / 2
+        const name = control.ariaLabel || control.innerText.trim().replace(/\\s+/g, ' ')
+        return 'x ' + Math.round(icon.x + icon.width / 2) + '  off ' + Math.round(offset) +
+          '  ' + name.slice(0, 50)
+      }).join('\\n')`)
   const goto = async (path: string) => {
     await view.evaluate(`void (location.hash = ${JSON.stringify(path)})`)
     await settle()
@@ -390,6 +409,10 @@ async function tryInBrowser() {
     problems.push(`error: ${details.exception?.description ?? details.text}`)
   })
   await view.cdp('Runtime.enable')
+  if (values.ai) {
+    await view.cdp('Page.enable')
+    await view.cdp('Page.addScriptToEvaluateOnNewDocument', { source: FAKE_AI })
+  }
   const { origin } = await web
   await app
   await view.navigate(`${origin}/#${route}`)
@@ -416,7 +439,10 @@ async function tryInBrowser() {
       const [name, ...rest] = action.split('=')
       const value = rest.join('=')
       if (name === 'shot') await shoot()
-      else if (name === 'text') console.log(await readScreen())
+      else if (name === 'text') {
+        await settle() // `wait` ends before the rest has loaded
+        console.log(await readScreen())
+      } else if (name === 'icons') console.log(await readIcons())
       else if (name === 'goto') await goto(toRoute(value))
       else if (name === 'wait') await waitFor(value, false)
       else if (name === 'type') await view.type(value)

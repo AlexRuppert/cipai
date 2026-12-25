@@ -52,7 +52,7 @@ test('a limited session tells the chosen words from all', () => {
 
 test('an empty library leads to the search', () => {
   expect(end({ hasNoWords: true })).toEqual([
-    'Your library is empty.',
+    'You have no words to review.',
     '*search',
   ])
   expect(end({ hasNoWords: true, hasFailed: true })).toContain('*retry')

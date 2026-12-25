@@ -100,6 +100,7 @@ export abstract class PhrasesService {
           // never from the client, whose extra fields may get this far
           isRetired: false,
           isCorrected: false,
+          explanation: null,
         }
       }
       let phraseItems: PhraseDto.Row.Create[] = []

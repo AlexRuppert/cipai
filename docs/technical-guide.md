@@ -219,7 +219,8 @@ of a single device in [app.ts](../src/stores/app.ts).
   [parseLookupResponse.ts](../src/lib/llm/parseLookupResponse.ts) validates it at
   the boundary, and must change together with the response types. The current key is stored in browser local storage
   and requests go to DeepSeek directly: don't log keys, commit them, or
-  silently introduce another recipient for user input.
+  silently introduce another recipient for user input. For new actions, see
+  [adding an AI action](#adding-an-ai-action).
 - **Speech:** [speech-recognition.ts](../src/lib/speech/speech-recognition.ts)
   manages a shared browser recognition instance; [tts.ts](../src/lib/speech/tts.ts)
   uses browser speech synthesis. Browser support, permissions, voices and
@@ -227,6 +228,58 @@ of a single device in [app.ts](../src/stores/app.ts).
   do not assume microphone input is always processed locally. Voices change tones as
   speakers do (nǐ hǎo sounds like ní hǎo), so anything about what is heard must use `heardTones` in
   [tones.ts](../src/lib/tones/tones.ts), not the stored pinyin.
+
+### Adding an AI action
+
+The product rules are in [concepts](concepts.md#ai). Every action is built from the same parts:
+
+| Part | Where | Purpose |
+| --- | --- | --- |
+| Response type | `llm/system-prompts/<action>.ts` | The JSON format, sent as part of the prompt. |
+| Prompt | `llm/system-prompts/<action>.md` | Fixed instructions, written from the template below. |
+| Parser | `src/lib/llm/parse<Action>.ts` | Checks the answer before anything uses it. |
+| Request | `src/lib/llm/<action>.ts` | Sends the prompt. Apart from the parser, because `bun test` cannot load the store with the key. |
+| Tests | Next to the parser | Fixed answers: good, partly unusable and invalid. |
+
+Prompt template:
+
+```text
+You are a <role>. Use prepended TS types. In: JSON <input>. Out: JSON <type> only.
+
+- <one short rule per line: content, limits, special cases>
+- Cannot answer: <the empty form of the type>.
+
+Explanations in English. All ZH simplified. Strict JSON, omit nulls.
+```
+
+- **Always JSON, always checked.** Drop malformed optional parts and reject the answer if a
+  required part is unusable. Show an error then, never save it, and do not ask again automatically:
+  that costs tokens without a tap.
+- **Keep it small.** Tokens cost the user money and time:
+  - Send only the fields that the action needs, and of the learning data only a limited
+    selection, never the whole library.
+  - Limit each text in words, and say which field holds what, or the summary repeats the details.
+  - Ask only for what is shown, with a limit on items and length, and nothing that the app
+    already knows. Give each action its own low `max_completion_tokens`.
+  - Keep instructions short and use an example only if results are worse without it.
+  - Keep the system prompt identical in every call and put what varies in the user
+    message, so that the provider can reuse the unchanged start from its cache.
+  - Look for a saved answer before asking.
+- **Requests live in a store,** such as [explanations.ts](../src/stores/explanations.ts), never in a card:
+  lists destroy the cards that are scrolled away, and a paid answer with them.
+- **Source and trust.** An original entry gets the source `LLM` when AI fills in a gap, so the source does not
+  say whether the pinyin can be trusted. Use
+  [isFromDictionary](../src/server/db/from-dictionary.ts) for that; it relies on the rank, which only
+  seeding may set.
+- **Never call the AI in automated tests or checks.** Replace `fetch` as in
+  [deepseek.test.ts](../src/lib/llm/deepseek.test.ts), or pass fixed answers to the parser. Real
+  answers cost tokens and differ each time. [preload.ts](../src/test/preload.ts) removes a key
+  from `.env` for tests.
+- **Real calls are allowed for exploring,** such as trying out a prompt, also by coding agents. Use
+  them sparingly: a few single calls started on purpose, never in a loop, with automatic retries
+  or in a script that others run routinely. `bun run ai:try` sends one request with a prompt and
+  saves the answer in `node_modules/.cache/ai`; reuse it, also as a fixed answer for tests. Never
+  print the key.
 
 ## Safari on iOS
 
@@ -254,7 +307,15 @@ has to be done by hand. Working in desktop Chrome proves little.
   [typed-text.ts](../src/lib/search/typed-text.ts), which waits for the chosen text.
 - **Layout.** Use `svh` or `dvh`, not `vh`. Keep controls clear of the notch and home
   indicator with `env(safe-area-inset-*)`. The page covers the whole screen
-  (`viewport-fit=cover`), so anything at an edge needs this.
+  (`viewport-fit=cover`), so anything at an edge needs this. In the installed app, size
+  the page with `height: 100%` (variant `installed:`): viewport units can include the
+  status bar there, although the page starts below it.
+- **Colors of the bars.** Safari ignores `theme-color`. It takes the color from fixed
+  elements at the edges of the screen, and in the installed app it blurs the top of the
+  page if there is none. The invisible `top-edge` and `bottom-edge` in
+  [app.css](../src/app.css) provide it. Do not set the status bar style
+  `black-translucent`: it brings the blur back
+  ([how WebKit decides](https://github.com/rexdotsh/ios-pwa-top-blur)).
 - **Saving files.** Download links are unreliable in the installed app. Use
   [SaveFileButton.svelte](../src/components/SaveFileButton.svelte), which opens the share sheet and asks for a second tap if
   the first one is too long ago for Safari.

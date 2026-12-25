@@ -1,5 +1,6 @@
 <script lang="ts">
   import { convertPinyinToToneMarks } from '@/lib/dictionary/pinyin'
+  import { createDoubleTapGuard } from '@/lib/double-tap'
   import { inPractice } from '@/lib/flashcard/directions'
   import { OFTEN_FORGOTTEN, timesForgotten } from '@/lib/flashcard/filter'
   import type { ReviewItem } from '@/lib/flashcard/review'
@@ -10,7 +11,7 @@
   import { withCorrections } from '@/stores/corrections'
   import { noteOf } from '@/stores/notes'
   import { userSettings } from '@/stores/user-settings'
-  import { AudioLines } from '@lucide/svelte'
+  import { AudioLines, CalendarOff } from '@lucide/svelte'
   import Card from './Card.svelte'
   import CardNote from './CardNote.svelte'
   import CorrectButton from './CorrectButton.svelte'
@@ -25,6 +26,9 @@
     /** Shown at the top instead of the skill. */
     label?: string
     onReveal?: () => void
+    /** Offers, with the answer, to never ask this word again. */
+    onExclude?: () => void
+    isDisabled?: boolean
   }
 
   let {
@@ -32,6 +36,8 @@
     isRevealed = false,
     label,
     onReveal,
+    onExclude,
+    isDisabled = false,
     class: className,
     ...rest
   }: Props = $props()
@@ -44,6 +50,13 @@
   )
   let hasVoice = $state<boolean>(true)
   const SkillIcon = $derived(SKILL_ICONS[item.skill])
+
+  /** The second tap of a double tap on the card must not exclude the word. */
+  const isSecondTap = createDoubleTapGuard()
+  function handleReveal() {
+    isSecondTap()
+    onReveal?.()
+  }
 
   let isShown = true
   $effect(() => () => {
@@ -121,7 +134,7 @@
     className,
   ]}
   border
-  onclick={isRevealed ? undefined : onReveal}
+  onclick={isRevealed ? undefined : handleReveal}
   {...rest}
 >
   <p class="flex h-10 items-center gap-1.5 px-4 text-sm opacity-60">
@@ -162,6 +175,19 @@
           {/if}
           {#if note || isNoteOffered}
             <CardNote flashcard={item.flashcard} {note} />
+          {/if}
+          {#if onExclude}
+            <button
+              type="button"
+              class="flex h-11 items-center gap-2 text-sm opacity-60"
+              disabled={isDisabled}
+              onclick={() => {
+                if (!isSecondTap()) onExclude()
+              }}
+            >
+              <CalendarOff class="size-4" />
+              Exclude from review
+            </button>
           {/if}
           {#if phrase.source === 'LLM'}
             <div class="-mr-2 -mb-2 flex items-center justify-between">

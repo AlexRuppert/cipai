@@ -31,7 +31,7 @@ import {
   isNotNull,
   isNull,
 } from 'drizzle-orm/sqlite-core/expressions'
-import { getColumns, max } from 'drizzle-orm'
+import { count, getColumns, max, notExists } from 'drizzle-orm'
 import { inPractice, isLocked, type Skill } from '@/lib/flashcard/directions'
 import {
   isFiltered,
@@ -115,6 +115,7 @@ export abstract class FlashcardsService {
         userId,
       ),
       total: cards.length,
+      excluded: FlashcardsService.countExcluded(userId),
     })
     if (isWholeLibrary) return page(FlashcardsService.newestFirst(userId))
     const found = await FlashcardsService.find(
@@ -136,6 +137,24 @@ export abstract class FlashcardsService {
       .where(eq(flashcardsTable.userId, userId))
       .orderBy(desc(flashcardsTable.createdAt), desc(flashcardsTable.id))
       .all()
+  }
+
+  private static countExcluded(userId: string): number {
+    const active = db
+      .select({ id: flashcardDirectionsTable.id })
+      .from(flashcardDirectionsTable)
+      .where(
+        and(
+          eq(flashcardDirectionsTable.flashcardId, flashcardsTable.id),
+          eq(flashcardDirectionsTable.isActive, true),
+        ),
+      )
+    const row = db
+      .select({ words: count() })
+      .from(flashcardsTable)
+      .where(and(eq(flashcardsTable.userId, userId), notExists(active)))
+      .get()
+    return row?.words ?? 0
   }
 
   /**
@@ -360,6 +379,7 @@ export abstract class FlashcardsService {
       [phrase.id],
       payload.tagNames,
       userId,
+      payload.skills,
     )
     return FlashcardsService.get(flashcardId!, userId)
   }
@@ -387,6 +407,8 @@ export abstract class FlashcardsService {
     phraseIds: number[],
     tagNames: string[] | undefined,
     userId: string,
+    /** Those for new words by default. */
+    skills?: Skill[],
   ): Promise<number[]> {
     const now = new Date()
     const tagIds = tagNames?.length
@@ -399,7 +421,7 @@ export abstract class FlashcardsService {
         const id = FlashcardsService.addCard(
           phraseId,
           userId,
-          newWordSkills,
+          skills ?? newWordSkills,
           now,
           tx,
         )
@@ -657,7 +679,7 @@ export abstract class FlashcardsService {
   }
 
   /**
-   * Turns on exactly these skills. Schedules and history of the others are kept for when
+   * Turns on exactly these skills; without any, the words are excluded from review. Schedules and history of the others are kept for when
    * they are turned on again. Returns how many of the cards are the user's.
    */
   static setSkills(

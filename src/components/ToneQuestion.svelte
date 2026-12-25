@@ -250,7 +250,7 @@
       <TonePanels {...answers} />
     {:else}
       <!-- the room for the dial, which lies in the corner -->
-      <div class="h-60 shrink-0"></div>
+      <div class="h-76 shrink-0"></div>
       <ToneDial {...answers} isLeft={userSettings.value.leftHanded} />
     {/if}
   {/snippet}

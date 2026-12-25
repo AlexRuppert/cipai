@@ -7,6 +7,8 @@
 
   import { LocalDictionaryApi } from '@/lib/api/dictionary'
   import { type CharacterViewOptions } from '@/lib/dictionary/character'
+  import { readAloud } from '@/lib/speech/tts'
+  import { userSettings } from '@/stores/user-settings'
   import CharacterDisplay from './CharacterDisplay.svelte'
   import LazyPopup from './LazyPopup.svelte'
   import type { CharacterDto } from '@/server/api/dictionary/characters/characters.schema'
@@ -51,7 +53,9 @@
       kind="popover"
       class="inline-flex flex-col items-center"
       onOpenChange={(open) => {
-        if (open) loadPopoverContent(char, pinyin ?? '')
+        if (!open) return
+        if (userSettings.value.readOnTap) readAloud(charText, pinyinText)
+        loadPopoverContent(char, pinyin ?? '')
       }}
     >
       {#snippet trigger()}

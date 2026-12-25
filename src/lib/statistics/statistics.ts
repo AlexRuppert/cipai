@@ -1,11 +1,6 @@
 import type { CardDirection, FsrsRating, FsrsState } from '@/server/db/schema'
-import {
-  inPractice,
-  SKILL_NAMES,
-  skillOf,
-  type Skill,
-} from '../flashcard/directions'
-import { levelOf, type CardOutline } from '../flashcard/filter'
+import { SKILL_NAMES, skillOf, type Skill } from '../flashcard/directions'
+import { levelOfCard, type CardOutline } from '../flashcard/filter'
 import {
   KNOWN_LEVEL,
   knowledgeLevel,
@@ -104,7 +99,10 @@ export function countLevels(
   cards: Pick<CardOutline, 'directions'>[],
 ): number[] {
   const counts = LEVEL_NAMES.map(() => 0)
-  for (const { directions } of cards) counts[levelOf(inPractice(directions))]!++
+  for (const { directions } of cards) {
+    const level = levelOfCard(directions)
+    if (level !== null) counts[level]!++
+  }
   return counts
 }
 
@@ -152,7 +150,7 @@ export interface GrowthPoint {
   known: number
 }
 
-/** A direction that is turned on and was reviewed, as it is now. */
+/** A direction that was reviewed, as it is now: turned on, or of an excluded word. */
 export interface ReviewedDirection {
   id: number
   cardId: number

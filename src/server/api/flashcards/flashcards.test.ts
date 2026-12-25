@@ -65,6 +65,7 @@ describe('flashcards', () => {
     expect((await user.request('GET', '/flashcards')).body).toEqual({
       items: [],
       total: 0,
+      excluded: 0,
     })
   })
 

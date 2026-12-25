@@ -18,7 +18,7 @@ const completion = (content: string) =>
 
 test('sends the prompts with the key and returns the parsed answer', async () => {
   const fake = answerWith(async () => completion('[{"input":"a"}]'))
-  expect(await requestJson('key', 'system', 'user')).toEqual([{ input: 'a' }])
+  expect(await requestJson('key', 'system', 'user', 600)).toEqual([{ input: 'a' }])
 
   const [url, init] = fake.mock.calls[0]
   expect(url).toBe('https://api.deepseek.com/chat/completions')
@@ -29,6 +29,7 @@ test('sends the prompts with the key and returns the parsed answer', async () =>
       { role: 'user', content: 'user' },
     ],
     response_format: { type: 'json_object' },
+    max_completion_tokens: 600,
   })
 })
 
@@ -39,16 +40,16 @@ test.each([
   [500, '500'],
 ])('explains status %i', async (status, text) => {
   answerWith(async () => new Response('{}', { status }))
-  expect(requestJson('key', '', '')).rejects.toThrow(text)
+  expect(requestJson('key', '', '', 600)).rejects.toThrow(text)
 })
 
 test('explains a missing connection, a timeout and an unreadable answer', async () => {
   answerWith(() => Promise.reject(new TypeError('Load failed')))
-  expect(requestJson('key', '', '')).rejects.toThrow('could not be reached')
+  expect(requestJson('key', '', '', 600)).rejects.toThrow('could not be reached')
 
   answerWith(() => Promise.reject(new DOMException('', 'TimeoutError')))
-  expect(requestJson('key', '', '')).rejects.toThrow('too long')
+  expect(requestJson('key', '', '', 600)).rejects.toThrow('too long')
 
   answerWith(async () => completion('{"cut": of'))
-  expect(requestJson('key', '', '')).rejects.toThrow('unexpected format')
+  expect(requestJson('key', '', '', 600)).rejects.toThrow('unexpected format')
 })

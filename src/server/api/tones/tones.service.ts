@@ -6,9 +6,9 @@ import db from '@/server/db/connection'
 import {
   charactersTable,
   flashcardsTable,
-  ORIGINAL_SOURCE,
   phrasesTable,
 } from '@/server/db/schema'
+import { isFromDictionary } from '@/server/db/from-dictionary'
 import { and, eq, inArray, lt, lte, sql } from 'drizzle-orm'
 import { mapProp } from '../collection'
 import type { TonesDto } from './tones.schema'
@@ -180,7 +180,7 @@ export abstract class TonesService {
         and(
           inArray(phrasesTable.id, mapProp(words, 'id')),
           // the tones of AI entries may be wrong
-          eq(phrasesTable.source, ORIGINAL_SOURCE),
+          isFromDictionary,
         ),
       )
       .all()

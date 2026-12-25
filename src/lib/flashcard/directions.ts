@@ -59,6 +59,10 @@ export function isLocked(direction: Progress, all: Progress[]): boolean {
   )
 }
 
+/** All skills are turned off: the word stays in the library but never comes up. */
+export const isExcluded = (all: Pick<Progress, 'isActive'>[]) =>
+  !all.some(({ isActive }) => isActive)
+
 /** The directions of a card that come up in reviews, of one skill or of all. */
 export function inPractice<T extends Progress>(all: T[], skill?: Skill): T[] {
   const wanted = SKILLS.find(({ name }) => name === skill)?.directions
@@ -69,3 +73,7 @@ export function inPractice<T extends Progress>(all: T[], skill?: Skill): T[] {
       !isLocked(d, all),
   )
 }
+
+/** Those that say how well the word is known: an excluded word keeps what was learned. */
+export const counted = <T extends Progress>(all: T[], skill?: Skill): T[] =>
+  !skill && isExcluded(all) ? all : inPractice(all, skill)

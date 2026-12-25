@@ -59,6 +59,7 @@ configure the browser.
 | `bun run ui` | Try a screen in a real browser with test data; see [browser tests](#browser-tests). |
 | `bun run smoke` | Try the built server, UI and CLI as the Docker image runs them, on an empty temporary database. Build first. |
 | `bun run search:snapshot save`, then `compare` | Show whether a change alters dictionary results or their speed, and which examples do not find the expected word first. Reads a copy of the local database. |
+| `bun run ai:try <prompt> '<json>'` | Send one real request to the AI to judge a prompt. Costs tokens; the same request again shows the saved answer. |
 | `bun run api:timing [path]` | Time API requests on the test library, in memory. `--dictionary` adds the full dictionary, `--large-library` also 4,000 known words. |
 | `bun run test:server` | Run Bun tests on an in-memory database. |
 | `bun run lint`, `bun run format` | Run oxlint; format with Prettier. |
@@ -172,12 +173,15 @@ bun run ui library --test-library   # the 150 words of the test library
 bun run ui characters --large-library --slow text   # 4,000 known words of the full dictionary
 bun run ui search --empty text      # an empty library; prints the screen as text
 bun run ui search --dictionary --slow --build # full dictionary, slow phone, optimized code
+bun run ui library --ai "click=Explain" text   # answers of AI are faked and cost nothing
 bun run ui --serve   # stay open, for your own browser
 ```
 
 It saves screenshots in `node_modules/.cache/ui` and fails on page errors, warnings and
 controls that reach outside the screen. In `eval=`, look for an open popup
-with `[data-part=content][data-state=open]`: the closed "More" menu is in the page too. `bun run ui --help` lists all actions. Two reviewed
+with `[data-part=content][data-state=open]`: the closed "More" menu is in the page too. `bun run ui --help` lists all actions. If a click has no effect,
+a toast may cover the button (`click=Dismiss notification`), or it came within the 300 ms in which reviews ignore a
+double tap (`"eval=new Promise((r) => setTimeout(r, 500))"`). Two reviewed
 words are due and two are new; the test data is in [ui.ts](../scripts/ui.ts).
 
 There are no browser tests that run by themselves. When some are added:
@@ -194,8 +198,12 @@ There are no browser tests that run by themselves. When some are added:
 ### Checking on an iPhone
 
 For changes to layout, speech, storage or the PWA setup, open the deployed app
-from the home screen and try the affected flow. The development server is only set
-up for `localhost`, not for access from a phone.
+from the home screen and try the affected flow. To try a change
+before deploying, run `bun run dev:server` and `bun run dev:ui --host`, and open the
+network address that Vite prints on the phone. The first load takes seconds with a black screen, because the
+development server sends about 20 MB of unoptimized code. To test at real speed, stop it and
+run `bun run build:ui` and `bun run preview:ui --host --port 5173` instead; the login only
+accepts that port.
 
 ## Upgrading dependencies
 

@@ -60,10 +60,11 @@ beforeEach(async () => {
   card = await add(phraseIds[0]!)
 })
 
-test('can be changed by the owner only, and one stays on', async () => {
+test('can be changed by the owner only', async () => {
   const other = await createUser()
   expect((await setSkills(['Read'], other)).status).toBe(404)
-  for (const invalid of [[], ['Write'], ['Read', 'Read']]) {
+  expect((await setSkills([], other)).status).toBe(404)
+  for (const invalid of [['Write'], ['Read', 'Read']]) {
     expect((await setSkills(invalid)).status).toBe(422)
   }
   expect(skillsTurnedOn((await get()).directions)).toHaveLength(3)
@@ -86,6 +87,61 @@ test('a skill turned off is not asked, and continues when turned on again', asyn
 
   const { body } = await setSkills(['Read', 'Speak', 'Listen'])
   expect(body).toEqual(before)
+})
+
+test('an excluded word never comes up, and continues when included again', async () => {
+  await rate('Read', 'good')
+  advanceSchedules(owner.id, 5)
+  const before = await get()
+  const { status, body } = await setSkills([])
+  expect(status).toBe(200)
+  expect(skillsTurnedOn(body.directions)).toEqual([])
+
+  expect(await asked(30)).toEqual([])
+  const total = async (path: string) =>
+    (await owner.request<{ total: number }>('GET', `/flashcards${path}`)).body
+      .total
+  expect(await total('/scheduled?dueInDays=30')).toBe(0)
+  expect(await total('/practice')).toBe(0)
+  expect(await total('')).toBe(1)
+  // a session that began before, on another device
+  expect((await rate('Read', 'good', before)).status).toBe(409)
+
+  expect((await setSkills(['Read', 'Speak', 'Listen'])).body).toEqual(before)
+})
+
+test('a word can be saved without review, and stays so when added again', async () => {
+  const phraseId = phraseIds[1]!
+  const { body } = await owner.request<Card>('POST', '/flashcards', {
+    phraseId,
+    skills: [],
+  })
+  expect(skillsTurnedOn(body.directions)).toEqual([])
+  expect(await asked()).toEqual(['Read'])
+  expect(skillsTurnedOn((await add(phraseId)).directions)).toEqual([])
+})
+
+test('the library counts all excluded words of the user, and finds them', async () => {
+  const other = await createUser()
+  const second = await add(phraseIds[1]!)
+  await add(phraseIds[1]!, other)
+  await setSkills([])
+  await owner.request('PUT', `/flashcards/${second.id}/skills`, {
+    skills: ['Read'],
+  })
+  const page = async (query: string, user = owner) =>
+    (
+      await user.request<{ items: Card[]; excluded: number }>(
+        'GET',
+        `/flashcards${query}`,
+      )
+    ).body
+  const ids = ({ items }: { items: Card[] }) => items.map(({ id }) => id)
+  expect((await page('')).excluded).toBe(1)
+  expect((await page('?phraseQuery=speak')).excluded).toBe(1)
+  expect((await page('', other)).excluded).toBe(0)
+  expect(ids(await page('?turnedOff=all'))).toEqual([card.id])
+  expect(ids(await page('?turnedOff=some'))).toEqual([second.id])
 })
 
 test('the scheduled view and the due count leave out what is turned off', async () => {
@@ -193,7 +249,6 @@ test('many words can be changed at once, but only the own ones that fit', async 
   const skillsOf = async (id: number) =>
     skillsTurnedOn((await get(id)).directions)
 
-  expect((await setAll({}, [])).status).toBe(422)
   expect((await setAll({ phraseQuery: 'speak' }, ['Listen'])).body).toEqual({
     count: 1,
   })
@@ -205,6 +260,10 @@ test('many words can be changed at once, but only the own ones that fit', async 
   expect(await skillsOf(card.id)).toHaveLength(3)
   expect(await skillsOf(second.id)).toEqual(['Read'])
   expect((await setAll({}, ['Speak'])).body).toEqual({ count: 3 })
+  expect((await setAll({ phraseQuery: 'speak' }, [])).body.count).toBe(1)
+  expect(await skillsOf(second.id)).toEqual([])
+  expect((await setAll({ turnedOff: 'all' }, ['Read'])).body.count).toBe(1)
+  expect(await skillsOf(second.id)).toEqual(['Read'])
 
   const untouched = rawDb
     .query<{ n: number }, [number]>(

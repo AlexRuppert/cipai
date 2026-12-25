@@ -9,6 +9,9 @@
 /* Always dark, whatever the device prefers; see data-mode in index.html. */
 @custom-variant dark (&:where([data-mode=dark], [data-mode=dark] *));
 
+/* Opened from the home screen. */
+@custom-variant installed (@media (display-mode: standalone));
+
 [data-theme='rosepine'] {
   /* Dialogs and text areas, as round as cards (rounded-lg). The theme has three times as much. */
   --radius-container: 0.5rem;
@@ -72,6 +75,54 @@
    and reloads the page or goes back. */
 html {
   overscroll-behavior: none;
+}
+
+/* In the installed app on iOS, viewport units can include the status bar although the page
+   starts below it. The page would then be too tall and scroll. */
+@media (display-mode: standalone) {
+  html,
+  body,
+  #app {
+    height: 100%;
+  }
+}
+
+/* The theme colors only html; the edges below inherit it from here. */
+body {
+  background-color: inherit;
+}
+
+/* Safari takes the color of its bars from the topmost fixed element at that edge of the
+   screen. These two give it the color of the page and paint nothing themselves. Safari ignores
+   elements that are narrower than the screen or at most 10px tall. */
+.top-edge,
+.bottom-edge {
+  position: fixed;
+  right: 0;
+  left: 0;
+  z-index: 2147483647; /* as the toasts, which come earlier in the page */
+  height: 12px;
+  background-color: inherit;
+  background-clip: text;
+  pointer-events: none;
+}
+
+/* Without it, iOS blurs the top of the installed app. */
+.top-edge {
+  top: 0;
+
+  @media not (display-mode: standalone) {
+    display: none;
+  }
+}
+
+/* Without it, the address bar takes the color of a toast that slides in. */
+.bottom-edge {
+  bottom: 0;
+
+  @media (display-mode: standalone) {
+    display: none;
+  }
 }
 
 @layer base {

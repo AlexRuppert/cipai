@@ -13,14 +13,11 @@
 
 <button
   type="button"
-  class={[
-    'flex h-11 shrink-0 items-center gap-1.5 px-2 text-sm text-violet-200 opacity-80',
-    className,
-  ]}
+  class={['btn-icon size-11 shrink-0', className]}
+  title="Correct"
   aria-label={`Correct ${entry.charText}`}
   aria-haspopup="dialog"
   onclick={() => (entryToCorrect.value = entry)}
 >
-  <Pencil class="size-3.5" />
-  Correct
+  <Pencil class="size-4 opacity-60" />
 </button>

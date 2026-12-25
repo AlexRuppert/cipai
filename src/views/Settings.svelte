@@ -34,6 +34,7 @@
     ShieldCheck,
     Sprout,
     Trash2,
+    Volume2,
   } from '@lucide/svelte'
 
   let apiKeyInput = $state(llmApiKey.value)
@@ -285,6 +286,24 @@
                 (event.currentTarget as HTMLInputElement).checked,
               )}
           />
+        </label>
+
+        <label
+          class="grid grid-cols-[1fr_auto] items-center gap-2 rounded-lg border border-surface-300-700 p-3"
+        >
+          <span class="inline-flex items-center gap-2 text-sm">
+            <Volume2 class="size-4" /> Read aloud when tapped
+          </span>
+          <input
+            class="checkbox"
+            type="checkbox"
+            checked={userSettings.value.readOnTap}
+            onchange={(event) =>
+              updateUserSettings({ readOnTap: event.currentTarget.checked })}
+          />
+          <span class="col-span-2 text-xs opacity-70">
+            Reads the whole word or sentence and opens the character's details.
+          </span>
         </label>
       </div>
 

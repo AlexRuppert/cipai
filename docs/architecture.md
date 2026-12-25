@@ -17,7 +17,7 @@ lookups use browser Cache Storage with a time-to-live.
 
 ```text
 Browser: Svelte views -> src/lib/api -> /api -> Elysia controllers/services
-                     -> DeepSeek API (AI search only)          |
+                     -> DeepSeek API (AI only)                 |
                                                        Drizzle -> SQLite
 ```
 
@@ -35,7 +35,7 @@ and validation instructions.
 | API clients and browser state | [src/lib/api](../src/lib/api), [src/stores](../src/stores) |
 | Search and dictionary | [searchDictionary.ts](../src/views/searchDictionary.ts), [dictionary service](../src/server/api/dictionary/phrases/phrases.service.ts), [dictionary helpers](../src/lib/dictionary) |
 | Correcting entries | [what may change](../src/lib/dictionary/entry-content.ts), [form](../src/components/CorrectionDialog.svelte), [showing it everywhere](../src/lib/dictionary/corrections.ts), [server](../src/server/api/dictionary/phrases/phraseMaintenance.ts), [CLI](../src/server/admin/entries.ts) |
-| AI lookup | [DeepSeek request](../src/lib/llm/deepseek.ts), [lookup mapping](../src/lib/llm/dictionaryLookup.ts), [prompt](../llm/system-prompts/lookup-dictionary.md) |
+| AI lookup | [DeepSeek request](../src/lib/llm/deepseek.ts), [lookup mapping](../src/lib/llm/dictionaryLookup.ts), [explain](../src/lib/llm/explainWord.ts), [compare](../src/lib/llm/compareWords.ts), [prompt](../llm/system-prompts/lookup-dictionary.md) |
 | Library and review | [flashcard service](../src/server/api/flashcards/flashcards.service.ts), [FSRS service](../src/server/api/fsrs/fsrs.service.ts), [review view](../src/views/Review.svelte) |
 | Answers not saved yet | [unsent answers](../src/lib/flashcard/unsent-answers.ts), [flashcards client](../src/lib/api/flashcards.ts) |
 | Limited sessions and practice | [session plan](../src/lib/flashcard/session-plan.ts), [practice](../src/lib/flashcard/practice.ts), [practice service](../src/server/api/flashcards/practice.service.ts), [end of a session](../src/lib/flashcard/next-steps.ts) |
@@ -90,6 +90,6 @@ perform database operations. Main API groups are `/api/dictionary`, `/api/charac
 the Better Auth session for application API calls; user-owned operations use
 the resolved user. Public sign-up is explicitly disabled by the server.
 
-AI search is different: the browser calls DeepSeek directly with a key stored
+AI is different: the browser calls DeepSeek directly with a key stored
 in local storage. Browser preferences and the current review session are not server
 data. See [development](development.md) for setup and operational details.

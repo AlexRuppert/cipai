@@ -1,18 +1,25 @@
 <!-- One row: ways to add filters, then all that are on, each removed with one tap. -->
 <script lang="ts">
-  import { describeConditions, type CardFilter } from '@/lib/flashcard/filter'
+  import {
+    describeConditions,
+    toggleTurnedOff,
+    TURNED_OFF_LABELS,
+    type CardFilter,
+  } from '@/lib/flashcard/filter'
   import type { TagDto } from '@/server/api/tags/tags.schema'
-  import { SlidersHorizontal, X } from '@lucide/svelte'
+  import { CalendarOff, SlidersHorizontal, X } from '@lucide/svelte'
   import FilterChip from './FilterChip.svelte'
   import TagFilter from './TagFilter.svelte'
 
   interface Props {
     filter: CardFilter
     tags: TagDto.Output.Get[]
+    /** How many words are excluded from review; offers to show them if there are any. */
+    excluded?: number
     onChange: (filter: CardFilter) => void
     onOpenPanel: () => void
   }
-  let { filter, tags, onChange, onOpenPanel }: Props = $props()
+  let { filter, tags, excluded = 0, onChange, onOpenPanel }: Props = $props()
 </script>
 
 <div
@@ -25,6 +32,16 @@
     Filter
   </FilterChip>
   <TagFilter {tags} {filter} {onChange} />
+  {#if excluded > 0 && filter.turnedOff !== 'all'}
+    <FilterChip
+      label={`Show words excluded from review: ${excluded}`}
+      onclick={() => onChange(toggleTurnedOff(filter, 'all'))}
+    >
+      <CalendarOff class="size-4" />
+      {TURNED_OFF_LABELS.all}
+      <span class="opacity-60">{excluded}</span>
+    </FilterChip>
+  {/if}
   {#each describeConditions(filter) as { label, without } (label)}
     <FilterChip
       isOn

@@ -24,6 +24,8 @@ export interface UserSettings {
   confirmRatings: boolean
   /** The ratings are in the left corner instead of the right. */
   leftHanded: boolean
+  /** A tap on a character of a word or sentence also reads all of it aloud. */
+  readOnTap: boolean
   /** What a word practices when it is added; can be changed on each card. */
   newWordSkills: Skill[]
   /** Shows what got better, milestones and the week. Off hides all of it. */
@@ -38,6 +40,7 @@ export const DEFAULT_USER_SETTINGS: Readonly<UserSettings> = {
   listenWithPinyin: false,
   confirmRatings: false,
   leftHanded: false,
+  readOnTap: true,
   newWordSkills: [...SKILL_NAMES],
   encouragement: true,
   weeklyDays: 0,

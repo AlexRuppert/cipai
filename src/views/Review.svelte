@@ -17,8 +17,11 @@
   } from '@/lib/flashcard/next-steps'
   import { isOutdated } from '@/lib/flashcard/outdated'
   import { afterPractice, countPracticeSteps } from '@/lib/flashcard/practice'
+  import type { Skill } from '@/lib/flashcard/directions'
   import { buildUndo } from '@/lib/flashcard/review'
+  import { skillsTurnedOn } from '@/lib/flashcard/skills'
   import {
+    afterExclude,
     afterFailedSave,
     afterLook,
     afterRating,
@@ -71,6 +74,7 @@
   let revealedStepId = $state<number | null>(null)
   let isLoading = $state<boolean>(false)
   let isUndoing = $state<boolean>(false)
+  let isExcluding = $state<boolean>(false)
   /** Repeats what could not be loaded. */
   let retry = $state.raw<(() => void) | null>(null)
   let session = $state.raw<Session>(createSession([]))
@@ -94,6 +98,8 @@
     session: Session
     /** What to take back on the server; empty after a first look and until it is saved. */
     answers: Parameters<typeof FlashcardsApi.undoReview>[1]
+    /** The skills to turn on again if the step excluded the word. */
+    skills?: Skill[]
   } | null>(null)
   /** Answers are saved one after the other while the user goes on. */
   let saving: Promise<void> = Promise.resolve()
@@ -112,7 +118,8 @@
     doneCount +
       (plan.isPractice ? countPracticeSteps : countSteps)(session.steps),
   )
-  const canUndo = $derived(!!previous && !isLoading && !isUndoing)
+  const isBusy = $derived(isUndoing || isExcluding)
+  const canUndo = $derived(!!previous && !isLoading && !isBusy)
   const end = $derived(
     nextSteps({
       ...left,
@@ -267,7 +274,7 @@
         FlashcardsApi.review(step.item.flashcard.id, ratings)
         return
       }
-      if (isUndoing) return
+      if (isBusy) return
       const selected = Object.fromEntries(
         ratings.map(({ direction, rating }) => [direction, rating]),
       )
@@ -277,9 +284,39 @@
     }
 
   function skipRepeat() {
-    if (isUndoing) return
+    if (isBusy) return
     showNext(afterSkip(session))
     if (!currentStep) finishSession()
+  }
+
+  /** Saved before the next card is shown, so that the word stays if it fails. */
+  async function excludeWord({ id, item: { flashcard } }: SessionStep) {
+    if (isBusy) return
+    isExcluding = true
+    await saving
+    // a repetition disappears if its answer turns out to be saved elsewhere
+    const isStillShown = () => !isGone && currentStep?.id === id
+    const saved = isStillShown()
+      ? await FlashcardsApi.setSkills(flashcard.id, []).catch(() => null)
+      : null
+    isExcluding = false
+    if (!saved || !isStillShown()) return
+    showNext(afterExclude(session))
+    previous = { ...previous!, skills: skillsTurnedOn(flashcard.directions) }
+    if (!currentStep) finishSession()
+  }
+
+  async function takeBack({
+    session,
+    answers,
+    skills,
+  }: NonNullable<typeof previous>) {
+    const { id } = session.steps[0].item.flashcard
+    if (skills) {
+      const saved = await FlashcardsApi.setSkills(id, skills).catch(() => null)
+      return saved ? 'undone' : 'failed'
+    }
+    return answers.length ? FlashcardsApi.undoReview(id, answers) : 'undone'
   }
 
   async function save(step: SessionStep, ratings: Ratings) {
@@ -316,12 +353,7 @@
     if (!canUndo) return
     isUndoing = true
     await saving
-    const status = previous?.answers.length
-      ? await FlashcardsApi.undoReview(
-          previous.session.steps[0].item.flashcard.id,
-          previous.answers,
-        )
-      : 'undone'
+    const status = previous ? await takeBack(previous) : 'undone'
     isUndoing = false
     if (status === 'failed' || !previous) return
     if (status === 'undone') {
@@ -368,7 +400,7 @@
   ]}
   {...rest}
 >
-  {#if currentStep || doneCount > 0}
+  {#if currentStep || doneCount > 0 || previous}
     <div class="flex items-center gap-1 p-2 sm:gap-2">
       <button
         type="button"
@@ -488,14 +520,18 @@
                 : 'New word'}
             isRevealed={isRevealed || isPracticeLook}
             onReveal={() => (revealedStepId = currentStep.id)}
+            onExclude={plan.isPractice
+              ? undefined
+              : () => excludeWord(currentStep)}
+            isDisabled={isBusy}
           />
         </div>
         <!-- always as high as the ratings, so that nothing moves -->
         <div
-          class="relative flex h-[calc(--spacing(66)+env(safe-area-inset-bottom))] md:h-[calc(--spacing(62)+env(safe-area-inset-bottom))] w-full shrink-0 flex-col items-center justify-end gap-3 px-2 pb-[calc(--spacing(5)+env(safe-area-inset-bottom))]"
+          class="relative flex h-[calc(--spacing(82)+env(safe-area-inset-bottom))] md:h-[calc(--spacing(62)+env(safe-area-inset-bottom))] w-full shrink-0 flex-col items-center justify-end gap-3 px-2 pb-[calc(--spacing(5)+env(safe-area-inset-bottom))]"
         >
           {#if buttons}
-            <StepButtons {...buttons} isDisabled={isUndoing} />
+            <StepButtons {...buttons} isDisabled={isBusy} />
           {:else}
             {#if currentStep.isRepeat}
               <button
@@ -504,7 +540,7 @@
                   'btn absolute top-0 h-11 text-sm text-primary-400',
                   userSettings.value.leftHanded ? 'right-0' : 'left-0',
                 ]}
-                disabled={isUndoing}
+                disabled={isBusy}
                 onclick={skipRepeat}
               >
                 Skip for now
@@ -513,7 +549,7 @@
             <ReviewControl
               directions={currentStep.item.directions}
               {isRevealed}
-              isDisabled={isUndoing || currentStep.waitsFor !== undefined}
+              isDisabled={isBusy || currentStep.waitsFor !== undefined}
               onReveal={() => (revealedStepId = currentStep.id)}
               onSubmitRating={submitFor(currentStep)}
             />

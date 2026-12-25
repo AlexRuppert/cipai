@@ -65,6 +65,133 @@ async function found(query: string) {
 const exists = async (key: string) =>
   (await PhrasesService.getPhraseIdsFromKeys([key])).length > 0
 
+describe('an explanation by AI', () => {
+  const explanation = {
+    usage: 'For facts.',
+    similar: [
+      { charText: '认识', pinyinText: 'ren4shi5', difference: 'For people.' },
+    ],
+  }
+  const example = { charText: '好', pinyinText: 'hǎo', translation: 'good' }
+  const save = (user: TestUser, body: object) =>
+    user.request<Phrase>('PUT', '/dictionary/phrases/explanation', body)
+  async function load(key: string) {
+    const { body } = await bob.request<Phrase[]>(
+      'GET',
+      `/dictionary/phrases?q=${encodeURIComponent(key)}`,
+    )
+    return body[0]
+  }
+
+  test('is seen by everyone, who can replace and delete it', async () => {
+    const { key } = await addPhrase(phraseInput('释一', 'shi4 yi1', 'x'))
+    expect((await load(key)).explanation).toBeNull()
+    expect((await save(alice, { key, explanation })).body).toMatchObject({
+      explanation,
+    })
+    // an explanation alone does not make an original entry one of AI
+    expect(await load(key)).toMatchObject({ explanation, source: 'CC-CEDICT' })
+
+    await save(bob, { key, explanation: { usage: 'Other.' } })
+    expect((await load(key)).explanation).toEqual({ usage: 'Other.' })
+    await save(bob, { key, explanation: null })
+    expect((await load(key)).explanation).toBeNull()
+  })
+
+  test('fills only what the entry lacks, which can then be corrected', async () => {
+    const { key } = await addPhrase(phraseInput('释二', 'shi4 er4', 'x'))
+    const { body } = await save(alice, {
+      key,
+      explanation,
+      example,
+      measureWord: '个',
+    })
+    const filled = {
+      source: 'LLM',
+      measureWord: '个',
+      example: { ...example, pinyinText: 'hao3' },
+    }
+    expect(body).toMatchObject(filled)
+
+    await save(bob, {
+      key,
+      explanation,
+      example: { ...example, translation: 'changed' },
+      measureWord: '只',
+    })
+    expect(await load(key)).toMatchObject(filled)
+
+    const from = { definitions: ['x'], ...body, measureWord: '个' }
+    const { status } = await bob.request(
+      'PUT',
+      '/dictionary/phrases/correction',
+      {
+        key,
+        from: {
+          definitions: from.definitions,
+          example: from.example,
+          measureWord: '个',
+        },
+        changes: { measureWord: '只' },
+      },
+    )
+    expect(status).toBe(200)
+  })
+
+  test('stays when only an example is added', async () => {
+    const { key } = await addPhrase(phraseInput('释六', 'shi4 liu4', 'x'))
+    await save(alice, { key, explanation })
+    expect((await save(bob, { key, example })).body).toMatchObject({
+      explanation,
+      example: { charText: '好' },
+      source: 'LLM',
+    })
+    const other = { ...example, translation: 'changed' }
+    expect((await save(bob, { key, example: other })).body).toMatchObject({
+      explanation,
+      example: { translation: 'good' },
+    })
+  })
+
+  test('keeps the source if the entry has everything', async () => {
+    const { key } = await addPhrase({
+      ...phraseInput('释三', 'shi4 san1', 'x'),
+      example,
+      measureWord: '个',
+    })
+    await save(alice, { key, explanation, example, measureWord: '只' })
+    expect(await load(key)).toMatchObject({
+      source: 'CC-CEDICT',
+      measureWord: '个',
+    })
+  })
+
+  test('is refused for missing entries and unusable contents', async () => {
+    const { key } = await addPhrase(phraseInput('释四', 'shi4 si4', 'x'))
+    expect((await save(alice, { key: 'none', explanation })).status).toBe(404)
+    for (const body of [
+      { explanation: { usage: '' } },
+      { explanation: { usage: 'x'.repeat(10_000) } },
+      { explanation: { ...explanation, similar: 'text' } },
+      { explanation, example: { ...example, translation: '' } },
+      { explanation, measureWord: 'x'.repeat(1000) },
+    ]) {
+      expect((await save(alice, { key, ...body })).status).toBe(422)
+    }
+    expect((await load(key)).explanation).toBeNull()
+  })
+
+  test('cannot be set when an entry is added', async () => {
+    await alice.request('POST', '/dictionary/phrases', {
+      phrases: [{ ...ai('释五', 'shi4 wu3', 'x'), rank: 1, explanation }],
+    })
+    expect(await load('释五-shi4wu3')).toMatchObject({
+      explanation: null,
+      rank: 999_999,
+    })
+  })
+})
+
 describe('deleting a phrase', () => {
   test('removes it completely when nothing uses it', async () => {
     const { key } = await addPhrase(ai('甲甲', 'jia3 jia3', 'unusedword'))
@@ -85,8 +212,14 @@ describe('deleting a phrase', () => {
       items: Flashcard[]
       total: number
       due: number
+      excluded: number
     }>('GET', '/flashcards?phraseQuery=cardword')
-    expect(library.body).toEqual({ items: [card], total: 1, due: 1 })
+    expect(library.body).toEqual({
+      items: [card],
+      total: 1,
+      due: 1,
+      excluded: 0,
+    })
   })
 
   test('is refused for original entries', async () => {

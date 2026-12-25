@@ -33,7 +33,6 @@ beforeAll(async () => {
     })),
     {
       ...phraseInput('鲸船', 'jing1chuan2', 'of AI'),
-      rank: 7007,
       source: 'LLM',
     },
   ])
@@ -49,6 +48,14 @@ async function learn(user: TestUser, name: string) {
     ratings: [{ direction: 'hanzi_to_meaning', rating: 'good', reps: 0 }],
   })
 }
+
+/** As after "Explain" on an entry without an example. */
+const fillByAi = (user: TestUser, key: string) =>
+  user.request('PUT', '/dictionary/phrases/explanation', {
+    key,
+    explanation: { usage: 'Explained.' },
+    example: { charText: '好', pinyinText: 'hao3', translation: 'good' },
+  })
 
 const list = async (user: TestUser) =>
   (await user.request<SuggestionsDto.List>('GET', '/suggestions')).body
@@ -69,6 +76,17 @@ const wordsWith = async (
   const texts = (words: { charText: string }[]) => words.map((w) => w.charText)
   return { ...body, own: texts(body.own), others: texts(body.others) }
 }
+
+test('an original word stays suggested when AI fills in an example', async () => {
+  const before = [await names(alice), await wordsWith(alice, '鲸', 'jing1')]
+  const { status, body } = await fillByAi(alice, '鲸吞-jing1tun1')
+  expect(status).toBe(200)
+  expect(body).toMatchObject({ source: 'LLM' })
+  expect([await names(alice), await wordsWith(alice, '鲸', 'jing1')]).toEqual(
+    before,
+  )
+  expect(before[0]).toContain('鲸吞')
+})
 
 describe('suggested words', () => {
   test('are made of the characters this user knows, and say why', async () => {

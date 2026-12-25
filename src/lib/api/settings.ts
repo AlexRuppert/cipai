@@ -3,8 +3,10 @@ import { client } from './client'
 import { errorHandler } from './error-handler'
 
 export class SettingsApi {
-  static async get(): Promise<UserSettings | null> {
+  /** Quiet for loading in the background, where being signed out is no error. */
+  static async get(isQuiet = false): Promise<UserSettings | null> {
     const { data, error } = await client.api.settings.get()
+    if (error && isQuiet) return null
     return errorHandler<UserSettings | null>(null, data, error)
   }
 

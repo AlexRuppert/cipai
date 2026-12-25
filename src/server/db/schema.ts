@@ -1,3 +1,4 @@
+import type { Explanation } from '@/lib/dictionary/explanation'
 import { sql } from 'drizzle-orm'
 import {
   customType,
@@ -122,6 +123,8 @@ export const phrasesTable = snakeCase.table(
     exampleCharText: text(),
     examplePinyinText: text(),
     exampleTranslation: text(),
+    /** Written by AI and shared. It says nothing about the source of the entry itself. */
+    explanation: text({ mode: 'json' }).$type<Explanation>(),
   },
   (table) => [
     uniqueIndex('phrases_key_idx').on(table.key),

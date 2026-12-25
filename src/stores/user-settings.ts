@@ -6,13 +6,13 @@ import {
 import { onOtherUser } from '@/lib/auth/user-change'
 import { writable } from '@/lib/svelte.svelte'
 
-/** Settings of the account; views that use them load them first. */
+/** Settings of the account, loaded at the start; views that depend on them load them again. */
 export let userSettings = writable<UserSettings>({ ...DEFAULT_USER_SETTINGS })
 
 onOtherUser(() => (userSettings.value = { ...DEFAULT_USER_SETTINGS }))
 
-export async function loadUserSettings() {
-  userSettings.value = (await SettingsApi.get()) ?? userSettings.value
+export async function loadUserSettings(isQuiet = false) {
+  userSettings.value = (await SettingsApi.get(isQuiet)) ?? userSettings.value
 }
 
 export async function updateUserSettings(patch: Partial<UserSettings>) {

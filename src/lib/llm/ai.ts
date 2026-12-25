@@ -10,12 +10,13 @@ function getApiKey(): string {
 export async function invoke(
   systemPrompt: string,
   userPrompt: string,
+  maxTokens: number,
 ): Promise<unknown> {
   const apiKey = getApiKey()
   if (!apiKey) {
     throw new Error(
-      'Missing API key. Set it in Settings before using AI search.',
+      'Missing API key. Set it in Settings before using AI.',
     )
   }
-  return requestJson(apiKey, systemPrompt, userPrompt)
+  return requestJson(apiKey, systemPrompt, userPrompt, maxTokens)
 }

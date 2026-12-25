@@ -6,26 +6,26 @@ same change.
 
 ## Milestone 1: working flashcards and reviews
 
-Add words to the library, review them and keep them under control, reliably enough
-for daily use. Everything else waits.
+Complete since 2026-12-25: adding words, sessions, ratings and rescheduling, undo, and
+resetting or removing a word. See [testing spaced repetition](development.md#testing-spaced-repetition).
 
-Until this milestone is reached, do not add features or ideas to this roadmap. Only
-bugs and gaps that stop flashcards or reviews from working are added, here.
+## Open
 
-Already built: adding words, sessions, ratings and rescheduling, undo, and resetting
-or removing a word. See [testing spaced repetition](development.md#testing-spaced-repetition).
-
-No known gaps are left. What remains is to use it for real and fix what does not work.
-
-## Later
-
-Not started before milestone 1 is reached. The order implies no priority.
+The order implies no priority.
 
 ### iPhone app
 
 | Intended | Today | Source |
 | --- | --- | --- |
 | Pronunciation practice works in the installed app. | iOS may refuse speech recognition in home-screen apps. The app then says so and suggests the browser. | [recognition-errors.ts](../src/lib/speech/recognition-errors.ts) |
+
+### AI
+
+The rules are in [concepts](concepts.md#ai). Explaining and comparing words are built; the rest is not detailed yet.
+
+| Intended | Today | Source |
+| --- | --- | --- |
+| AI explains sentences, also in the reader, and creates fitted examples, texts and memory aids. | AI searches, explains and compares words. An example is only added where the entry has none. | [llm](../src/lib/llm) |
 
 ### Technical improvements
 
@@ -38,8 +38,6 @@ None of these blocks the product work.
 - **Login rate limiting:** Better Auth warns when it cannot determine the client's
   address, and then counts all users together. Check the Fly logs for this
   warning; if it appears, configure the header that Fly sends.
-- **Tapping a phrase** was coded to read it aloud, but never did; tapping opens the
-  character card instead. The unused code is removed. Decide if it is wanted.
 
 ### Possible optimizations
 
@@ -65,7 +63,8 @@ Times are from December 2026, in Edge with the CPU slowed down four times.
   has no screen for this today. If so, who may correct them?
 - **Dictionary quality and seeding:** which sources to use, and how good the
   definitions, examples and ranking need to be.
-- **AI search:** what a good result looks like, how to handle wrong or invalid
-  results, and whether each user keeps bringing their own API key.
+- **AI features:** which action comes next; "Explain" in reviews after the answer; whether and where to save comparisons; how many new words
+  created material may have; where fitted examples go for a word that is not in the library.
+- **AI search:** what a good result looks like, and how to handle wrong or invalid results.
 - **Pronunciation practice:** whether it stays separate or becomes part of
   Speak reviews.

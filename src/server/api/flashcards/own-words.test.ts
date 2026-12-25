@@ -1,4 +1,4 @@
-import { inPractice, SKILLS } from '@/lib/flashcard/directions'
+import { inPractice, isExcluded, SKILLS } from '@/lib/flashcard/directions'
 import { levelOf } from '@/lib/flashcard/filter'
 import db from '@/server/db/connection'
 import {
@@ -45,7 +45,8 @@ test('the database finds the same levels as the rule for the screens', async () 
   for (const { flashcard_directions: direction } of read())
     db.update(flashcardDirectionsTable)
       .set({
-        isActive: random(3) > 0,
+        // every fifth word is excluded
+        isActive: direction.flashcardId % 5 > 0 && random(3) > 0,
         reps: random(3),
         state: (['new', 'learning', 'reviewing', 'relearning'] as const)[
           random(4)
@@ -59,6 +60,11 @@ test('the database finds the same levels as the rule for the screens', async () 
   const expected = new Map(
     [...cards].map(([id, rows]) => {
       const all = rows.map((row) => row.flashcard_directions)
+      if (isExcluded(all)) {
+        const reviewed = all.filter(({ reps }) => reps > 0)
+        const read = reviewed.filter((d) => d.direction.startsWith('hanzi'))
+        return [id, levelOf(read.length ? read : reviewed)]
+      }
       const reading = inPractice(all, SKILLS[0]!.name)
       return [id, levelOf(reading.length ? reading : inPractice(all))]
     }),

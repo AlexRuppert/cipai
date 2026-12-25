@@ -17,8 +17,11 @@ export const oneOf = <
   // oxlint-disable-next-line no-restricted-properties
   t.UnionEnum(values, { default: undefined })
 
-/** The skills that are turned on; at least one always is. */
-export const skillsOn = t.Array(oneOf(SKILL_NAMES), {
-  minItems: 1,
-  uniqueItems: true,
-})
+const skills = (minItems: number) =>
+  t.Array(oneOf(SKILL_NAMES), { minItems, uniqueItems: true })
+
+/** The skills that are turned on for a card; without any, it is excluded from review. */
+export const skillsOn = skills(0)
+
+/** For what must not exclude every word. */
+export const oneOrMoreSkills = skills(1)

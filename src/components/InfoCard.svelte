@@ -5,7 +5,6 @@
     BookOpen,
     Bot,
     Calculator,
-    ChevronDown,
     CircleEllipsis,
     Hand,
     Link,
@@ -17,6 +16,7 @@
   } from '@lucide/svelte'
   import type { Snippet } from 'svelte'
   import CopyButton from './CopyButton.svelte'
+  import Disclosure from './Disclosure.svelte'
   import ReadButton from './ReadButton.svelte'
   import TextDisplay from './TextDisplay.svelte'
 
@@ -141,11 +141,12 @@
 
 {#snippet aiBadge()}
   <span
-    class="inline-flex items-center gap-1 rounded-full bg-violet-500/15 px-2 py-0.5 text-xs font-medium text-violet-200 ring-1 ring-violet-400/30"
+    class="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-violet-500/15 align-text-bottom text-violet-200 ring-1 ring-violet-400/30"
+    role="img"
+    aria-label="Written by AI"
     title="Written by AI, so it may be wrong"
   >
-    <Bot class="size-3" />
-    AI
+    <Bot class="size-3.5" />
   </span>
 {/snippet}
 
@@ -160,14 +161,21 @@
   {const hasRank = $derived(!hideUnknownValues(word.rank))}
   {#if isAi || hasHsk || hasRank || word.measureWord || action}
     <div
-      class="flex min-h-7 items-center bg-secondary-50-950/50 justify-between text-sm px-2"
+      class="flex min-h-7 items-center gap-2 bg-secondary-50-950/50 justify-between text-sm px-2"
     >
       {#if isAi}{@render aiBadge()}{/if}
-      <div class={['flex gap-1 place-items-baseline', !hasHsk && 'hidden']}>
+      <div
+        class={[
+          'flex shrink-0 gap-1 place-items-baseline',
+          !hasHsk && 'hidden',
+        ]}
+      >
         <span class="w-[1ch]">{word.hsk}</span>
         <span class="text-xs opacity-50 mr-1 tracking-tighter">HSK</span>
       </div>
-      <div class={['flex gap-2 place-items-center w-full justify-center']}>
+      <div
+        class={['flex min-w-0 grow gap-2 place-items-center justify-center']}
+      >
         <span class={[!word.measureWord && 'hidden']}>
           <TextDisplay
             class="text-xs!"
@@ -177,7 +185,7 @@
         </span>
       </div>
       {#if hasRank}
-        <div>
+        <div class="shrink-0">
           <span class="opacity-50 mr-0.5">#</span>{word.rank}
         </div>
       {/if}
@@ -191,17 +199,9 @@
   pinyinText: string
   translation: string
 })}
-  <details class="disclosure group">
-    <summary
-      class="rounded-none! flex text-xl! cursor-pointer disclosure-summary"
-    >
-      {example.charText}
-      <ChevronDown
-        class="ml-auto size-5 shrink-0 self-center opacity-60 transition-transform duration-150 group-open:rotate-180 motion-reduce:transition-none"
-      />
-    </summary>
-
-    <div class="flex flex-col gap-1 pl-3 pr-0 disclosure-content">
+  <Disclosure class="text-xl leading-snug">
+    {#snippet summary()}<span lang="zh">{example.charText}</span>{/snippet}
+    <div class="flex flex-col gap-1 pb-2 pl-2">
       <div class="flex gap-2 justify-between">
         <TextDisplay
           charText={example.charText}
@@ -226,7 +226,7 @@
       </div>
       <p class="text-primary-50 text-lg">{example.translation}</p>
     </div>
-  </details>
+  </Disclosure>
 {/snippet}
 
 {#snippet wordDisplay(

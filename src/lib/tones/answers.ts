@@ -1,4 +1,3 @@
-import type { Radii } from '../flashcard/rating-dial'
 import type { Tone } from './tones'
 
 /** One syllable to answer. */
@@ -30,18 +29,13 @@ export const TONE_LOOKS: Record<ToneState, string> = {
   other: 'bg-surface-200-800 opacity-50',
 }
 
-export const TONE_HUB_RADIUS = 96
-/** The inner one is wider than for ratings, because it can have five parts. */
-const INNER: Radii = { inner: 100, outer: 188 }
-const OUTER: Radii = { inner: 192, outer: 260 }
-
 /**
- * The rings from the first syllable to the last. They are read from left to right: from the
- * right corner, the outer one is further left.
+ * The syllables from the outer ring of the dial to the inner one. The rings are read from left
+ * to right: from the right corner, the outer one is further left.
  */
-export function ringsFor(count: number, isLeft: boolean): Radii[] {
-  if (count === 1) return [INNER]
-  return isLeft ? [INNER, OUTER] : [OUTER, INNER]
+export function ringOrder(count: number, isLeft: boolean): number[] {
+  const order = Array.from({ length: count }, (_, index) => index)
+  return isLeft ? order.toReversed() : order
 }
 
 /** Where the parts of a ring begin and end, so that the first is on the left. */

@@ -21,6 +21,7 @@
     "intervals": "bun run scripts/intervals.ts",
     "ui": "bun run scripts/ui.ts",
     "smoke": "bun run scripts/smoke.ts",
+    "ai:try": "bun run scripts/try-prompt.ts",
     "search:snapshot": "bun run scripts/search-snapshot.ts",
     "api:timing": "bun run scripts/api-timing.ts",
     "cli": "bun cli.ts",

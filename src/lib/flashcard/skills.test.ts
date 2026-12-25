@@ -2,13 +2,7 @@ import { CardDirectionEnum, type FsrsState } from '@/server/db/schema'
 import { addDays } from 'date-fns'
 import { describe, expect, test } from 'bun:test'
 import { skillOf, type Skill } from './directions'
-import {
-  changeSkills,
-  isLastOn,
-  listSkills,
-  skillsTurnedOn,
-  toggleSkill,
-} from './skills'
+import { changeSkills, listSkills, skillsTurnedOn, toggleSkill } from './skills'
 
 const now = new Date(2026, 11, 24, 12)
 const added = addDays(now, -3)
@@ -44,12 +38,11 @@ const change = (rows: Card, skills: Skill[]) => {
 const dueOf = (rows: Card, skill: Skill) =>
   rows.find(({ direction }) => skillOf(direction) === skill)!.due
 
-test('one skill always stays on', () => {
+test('skills are turned on and off in display order, down to none', () => {
   expect(toggleSkill(ALL, 'Read')).toEqual(['Speak', 'Listen'])
   expect(toggleSkill(['Listen'], 'Read')).toEqual(['Read', 'Listen'])
-  expect(toggleSkill(['Read'], 'Read')).toEqual(['Read'])
-  expect(isLastOn(['Read'], 'Read')).toBe(true)
-  expect(isLastOn(['Read'], 'Speak')).toBe(false)
+  expect(toggleSkill(['Read'], 'Read')).toEqual([])
+  expect(toggleSkill([], 'Speak')).toEqual(['Speak'])
 })
 
 test('skills are listed as in a sentence', () => {
@@ -69,6 +62,7 @@ describe('changeSkills', () => {
     const off = change(before, ['Read', 'Listen'])
     expect(skillsTurnedOn(off)).toEqual(['Read', 'Listen'])
     expect(change(off, ALL)).toEqual(before)
+    expect(change(change(before, []), ALL)).toEqual(before)
     expect(changeSkills(before, ALL, now)).toEqual([])
   })
 
