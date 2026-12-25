@@ -77,8 +77,13 @@ async function clearDictionary(force = false) {
 
 /** Changes entries in place, so flashcards keep their word. */
 function repairPinyin() {
-  const { repaired, skipped } = repairUmlautPinyin()
+  const { repaired, removed, skipped } = repairUmlautPinyin()
   console.log(`Corrected ü in ${repaired} dictionary rows.`)
+  if (removed.length) {
+    console.log(
+      `Removed, because nothing used them and the correct entry exists: ${removed.join(', ')}`,
+    )
+  }
   if (skipped.length) {
     console.log(
       `Unchanged, because the correct entry exists too: ${skipped.join(', ')}`,

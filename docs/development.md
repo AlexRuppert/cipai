@@ -68,7 +68,7 @@ configure the browser.
 | `bun run cli flashcards advance` | Let days pass for one user; see [testing spaced repetition](#testing-spaced-repetition). |
 | `bun run cli entries show <hanzi>` | Show a dictionary entry; see [correcting and deleting entries](#correcting-and-deleting-entries). |
 | `bun run cli test-library restore` | Put the test account back to its original state; see [test library](#test-library). |
-| `bun run cli repair pinyin` | Once, for a database seeded before ü was fixed: corrects stored pinyin and keeps flashcards. |
+| `bun run cli repair pinyin` | Once, for a database seeded before ü was fixed: corrects stored pinyin, keeps flashcards and removes unused duplicates. |
 | `bun run db:init` | Apply migrations, seed an empty dictionary and create the test account. |
 | `bun run migration:generate` | Generate migrations from the Drizzle schema. |
 | `bun run migration:migrate` | Apply generated migrations using drizzle-kit. |

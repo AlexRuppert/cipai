@@ -1,9 +1,11 @@
 import '@/test/api'
 import db from '@/server/db/connection'
 import {
+  AI_SOURCE,
   characterComponentsTable,
   charactersTable,
   phrasesTable,
+  phrasesToSegmentsTable,
 } from '@/server/db/schema'
 import { eq } from 'drizzle-orm'
 import { expect, test } from 'bun:test'
@@ -64,10 +66,59 @@ test('corrects stored pinyin in place, once, and leaves the rest alone', () => {
   expect(repairUmlautPinyin()).toMatchObject({ repaired: 0 })
 })
 
-test('reports an entry whose correct form already exists', () => {
+test('removes an unused original entry whose correct form already exists', () => {
   const wrong = addPhrase('膂', 'lu53', 'lu')
-  addPhrase('膂', 'lv3', 'lv')
+  const correct = addPhrase('膂', 'lv3', 'lv')
+  const character = { char: '膂', trad: '膂', definitions: ['spine'] }
+  db.insert(charactersTable)
+    .values([
+      { ...character, key: '膂-lu53', pinyin: 'lu53' },
+      { ...character, key: '膂-lv3', pinyin: 'lv3' },
+    ])
+    .run()
 
-  expect(repairUmlautPinyin()).toEqual({ repaired: 0, skipped: ['膂-lu53'] })
-  expect(phrase(wrong.id)).toEqual(wrong)
+  expect(repairUmlautPinyin()).toEqual({
+    repaired: 0,
+    removed: ['膂-lu53', '膂-lu53'],
+    skipped: [],
+  })
+  expect(phrase(wrong.id)).toBeUndefined()
+  expect(phrase(correct.id)).toEqual(correct)
+  expect(
+    db
+      .select({ key: charactersTable.key })
+      .from(charactersTable)
+      .where(eq(charactersTable.char, '膂'))
+      .all(),
+  ).toEqual([{ key: '膂-lv3' }])
+})
+
+test('keeps and reports a duplicate that is in use, corrected or not original', () => {
+  const used = addPhrase('履', 'lu53', 'lu')
+  const longer = addPhrase('履历', 'lv3li4', 'lvli')
+  db.insert(phrasesToSegmentsTable)
+    .values({ phraseId: longer.id, segmentId: used.id, order: 0 })
+    .run()
+  const corrected = addPhrase('铝', 'lu53', 'lu')
+  db.update(phrasesTable)
+    .set({ isCorrected: true })
+    .where(eq(phrasesTable.id, corrected.id))
+    .run()
+  const fromAi = addPhrase('缕', 'lu53', 'lu')
+  db.update(phrasesTable)
+    .set({ source: AI_SOURCE })
+    .where(eq(phrasesTable.id, fromAi.id))
+    .run()
+  for (const { charText } of [used, corrected, fromAi]) {
+    addPhrase(charText, 'lv3', 'lv')
+  }
+
+  expect(repairUmlautPinyin()).toEqual({
+    repaired: 0,
+    removed: [],
+    skipped: ['履-lu53', '铝-lu53', '缕-lu53'],
+  })
+  for (const { id } of [used, corrected, fromAi]) {
+    expect(phrase(id)).toBeDefined()
+  }
 })
