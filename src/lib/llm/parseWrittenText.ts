@@ -1,0 +1,58 @@
+import { MAX_TEXT_LENGTH } from '@/lib/reader/reading'
+import { MAX_TITLE_LENGTH } from '@/lib/reader/saved-text'
+import type { TextWishes } from '@/lib/reader/text-wishes'
+import type { ReaderDto } from '@/server/api/reader/reader.schema'
+import { isRecord, isText, unexpectedFormat } from './checks'
+import { levelOf } from './parseMemoryAid'
+
+/** Only what the AI needs: tokens cost the user money. */
+export function writtenTextRequest(
+  { length, newWords, kind }: Pick<TextWishes, 'length' | 'newWords' | 'kind'>,
+  {
+    known,
+    knownWords,
+    knownCharacters,
+    learning,
+    hints,
+  }: Pick<
+    ReaderDto.Material,
+    'known' | 'knownWords' | 'knownCharacters' | 'learning' | 'hints'
+  >,
+  topic: string,
+) {
+  return {
+    kind,
+    ...(topic.trim() && { topic: topic.trim() }),
+    length,
+    level: levelOf(knownCharacters),
+    // shorter than a list in JSON
+    known: known.join(' '),
+    // otherwise AI takes them for examples of what a beginner knows
+    ...(knownWords <= known.length && { knownIsAll: true }),
+    ...(learning.length && { learning }),
+    ...(newWords && { newWords, hints: hints.join(' ') }),
+  }
+}
+
+/** Enough for a text twice as long as wanted; a character is about one token. */
+export const maxTokensFor = (length: number) => 100 + length * 2
+
+/** At least this share must be Hanzi, or it is not a Chinese text. */
+const MIN_HANZI = 0.5
+
+export interface WrittenText {
+  title: string
+  content: string
+}
+
+export function parseWrittenText(response: unknown): WrittenText {
+  if (!isRecord(response) || !isText(response.text)) throw unexpectedFormat()
+  const content = response.text.replaceAll(/\r\n?/g, '\n').trim()
+  const hanzi = content.match(/\p{Script=Han}/gu)?.length ?? 0
+  const length = content.replaceAll(/\s/g, '').length
+  if (hanzi < length * MIN_HANZI || content.length > MAX_TEXT_LENGTH)
+    throw unexpectedFormat()
+  // the list shows the start of a text without a title
+  const title = isText(response.title) ? response.title.trim() : ''
+  return { title: title.length <= MAX_TITLE_LENGTH ? title : '', content }
+}

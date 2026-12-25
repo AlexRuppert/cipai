@@ -2,6 +2,15 @@ import {
   RetentionLevels,
   type UserSettings,
 } from '@/lib/settings/user-settings'
+import {
+  MAX_LEARNING_WORDS,
+  MAX_NEW_WORDS,
+  MAX_WISHED_TAGS,
+  TEXT_LENGTHS,
+  TextKinds,
+  WordSources,
+} from '@/lib/reader/text-wishes'
+import { Strictnesses } from '@/lib/tones/strictness'
 import { oneOf, oneOrMoreSkills } from '../schema'
 import { t, type Static, type TSchema } from 'elysia'
 
@@ -16,6 +25,18 @@ const settings = {
   newWordSkills: oneOrMoreSkills,
   encouragement: t.Boolean(),
   weeklyDays: t.Integer({ minimum: 0, maximum: 7 }),
+  toneStrictness: oneOf(Strictnesses),
+  textWishes: t.Object({
+    length: t.Integer({
+      minimum: Math.min(...TEXT_LENGTHS),
+      maximum: Math.max(...TEXT_LENGTHS),
+    }),
+    learning: t.Integer({ minimum: 0, maximum: MAX_LEARNING_WORDS }),
+    newWords: t.Integer({ minimum: 0, maximum: MAX_NEW_WORDS }),
+    source: oneOf(WordSources),
+    tagIds: t.Array(t.Integer(), { maxItems: MAX_WISHED_TAGS }),
+    kind: oneOf(TextKinds),
+  }),
 } as const satisfies Record<keyof UserSettings, TSchema>
 
 export const UserSettingsDto = {

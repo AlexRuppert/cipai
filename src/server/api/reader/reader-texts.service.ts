@@ -1,6 +1,6 @@
 import { tokenizeChinese } from '@/lib/dictionary/pinyin'
 import { countWords, levelOfText, statusOf } from '@/lib/reader/reading'
-import { MAX_SAVED_TEXTS } from '@/lib/reader/saved-text'
+import { findTexts, MAX_SAVED_TEXTS } from '@/lib/reader/saved-text'
 import db from '@/server/db/connection'
 import {
   flashcardsTable,
@@ -8,13 +8,18 @@ import {
   readerTextsTable,
   readerTextWordsTable,
 } from '@/server/db/schema'
-import { and, desc, eq, isNull } from 'drizzle-orm'
+import { listed } from '@/server/db/listed'
+import { and, count, desc, eq, inArray, isNull, sql } from 'drizzle-orm'
+import { omit } from 'radashi'
 import { mapProp } from '../collection'
 import type { ReaderDto } from './reader.schema'
 import { ReaderService } from './reader.service'
 
 const isOwn = (id: number, userId: string) =>
   and(eq(readerTextsTable.id, id), eq(readerTextsTable.userId, userId))
+
+/** Enough of the content for the heading and excerpt of a text in the list. */
+const START_LENGTH = 400
 
 /** What only depends on the text and the dictionary, so it is stored with the text. */
 function analyze({ tokens, words }: ReturnType<typeof ReaderService.split>) {
@@ -33,46 +38,112 @@ function analyze({ tokens, words }: ReturnType<typeof ReaderService.split>) {
   }
 }
 
-/** The texts that a user keeps to read. */
+const newestFirst = [
+  desc(readerTextsTable.updatedAt),
+  desc(readerTextsTable.id),
+]
+
+/** The texts that a user keeps to read, and the text of the day. */
 export abstract class ReaderTextsService {
-  /** The last added or changed first. */
+  /** All that the user stored, the last added or changed first. For the backup. */
   static contents(userId: string) {
     return db
       .select({
-        id: readerTextsTable.id,
         title: readerTextsTable.title,
         content: readerTextsTable.content,
+        origin: readerTextsTable.origin,
+        isDaily: readerTextsTable.isDaily,
+        finishedAt: readerTextsTable.finishedAt,
         createdAt: readerTextsTable.createdAt,
         updatedAt: readerTextsTable.updatedAt,
       })
       .from(readerTextsTable)
       .where(eq(readerTextsTable.userId, userId))
-      .orderBy(desc(readerTextsTable.updatedAt), desc(readerTextsTable.id))
+      .orderBy(...newestFirst)
       .all()
   }
 
-  /** The texts with how hard they are and how much of them the user knows now. */
+  /**
+   * The texts with how hard they are and how much of them the user knows now. Without the
+   * contents, as 500 of them would be too much to send.
+   */
   static async all(userId: string): Promise<ReaderDto.SavedText[]> {
     ReaderTextsService.analyzeOld(userId)
-    const analyses = new Map(
-      db
-        .select({
-          id: readerTextsTable.id,
-          pinyin: readerTextsTable.pinyin,
-          level: readerTextsTable.level,
-        })
-        .from(readerTextsTable)
-        .where(eq(readerTextsTable.userId, userId))
-        .all()
-        .map((analysis) => [analysis.id, analysis]),
-    )
     const amounts = await ReaderTextsService.measure(userId)
-    return ReaderTextsService.contents(userId).map((text) => ({
-      ...text,
-      pinyin: analyses.get(text.id)?.pinyin ?? '',
-      level: analyses.get(text.id)?.level ?? null,
+    const texts = db
+      .select({
+        id: readerTextsTable.id,
+        title: readerTextsTable.title,
+        content: sql<string>`substr(${readerTextsTable.content}, 1, ${START_LENGTH})`,
+        level: readerTextsTable.level,
+        origin: readerTextsTable.origin,
+        isDaily: readerTextsTable.isDaily,
+        finishedAt: readerTextsTable.finishedAt,
+        createdAt: readerTextsTable.createdAt,
+        updatedAt: readerTextsTable.updatedAt,
+      })
+      .from(readerTextsTable)
+      .where(eq(readerTextsTable.userId, userId))
+      .orderBy(...newestFirst)
+      .all()
+    return findTexts(texts, '').map((text): ReaderDto.SavedText => ({
+      ...omit(text, ['content', 'finishedAt']),
+      isFinished: text.finishedAt !== null,
       amounts: amounts.get(text.id) ?? { known: 0, learning: 0, new: 0 },
     }))
+  }
+
+  /** The texts that have this, each with the place where it is. */
+  static search(query: string, userId: string): ReaderDto.FoundText[] {
+    ReaderTextsService.analyzeOld(userId)
+    const texts = db
+      .select({
+        id: readerTextsTable.id,
+        title: readerTextsTable.title,
+        content: readerTextsTable.content,
+        pinyin: readerTextsTable.pinyin,
+      })
+      .from(readerTextsTable)
+      .where(eq(readerTextsTable.userId, userId))
+      .all()
+      .map((text) => ({ ...text, pinyin: text.pinyin ?? '' }))
+    return findTexts(texts, query).map(({ id, heading, excerpt }) => ({
+      id,
+      heading,
+      excerpt,
+    }))
+  }
+
+  /** What is needed to read it. */
+  static get(id: number, userId: string): ReaderDto.FullText | undefined {
+    const text = db
+      .select({
+        title: readerTextsTable.title,
+        content: readerTextsTable.content,
+        origin: readerTextsTable.origin,
+        finishedAt: readerTextsTable.finishedAt,
+      })
+      .from(readerTextsTable)
+      .where(isOwn(id, userId))
+      .get()
+    if (!text) return undefined
+    const { finishedAt, ...rest } = text
+    return { ...rest, isFinished: finishedAt !== null }
+  }
+
+  /** The text of the day does not count, because it is only there until the next one. */
+  static hasRoom(userId: string): boolean {
+    const kept = db
+      .select({ count: count() })
+      .from(readerTextsTable)
+      .where(
+        and(
+          eq(readerTextsTable.userId, userId),
+          eq(readerTextsTable.isDaily, false),
+        ),
+      )
+      .get()
+    return (kept?.count ?? 0) < MAX_SAVED_TEXTS
   }
 
   /** How many running words of each text have each status. */
@@ -216,13 +287,29 @@ export abstract class ReaderTextsService {
    * if there is no room.
    */
   static create(
-    { content, title }: ReaderDto.Content,
+    { content, title, origin = 'user', isDaily = false }: ReaderDto.NewText,
     userId: string,
   ): { id: number } | undefined {
     return db.transaction((tx) => {
-      const texts = ReaderTextsService.contents(userId)
-      const same = texts.find((text) => text.content === content)
+      const same = tx
+        .select({
+          id: readerTextsTable.id,
+          isDaily: readerTextsTable.isDaily,
+        })
+        .from(readerTextsTable)
+        .where(
+          and(
+            eq(readerTextsTable.userId, userId),
+            eq(readerTextsTable.content, content),
+          ),
+        )
+        .get()
       if (same) {
+        // the user saves it, so it must not disappear tomorrow
+        if (same.isDaily && !isDaily) {
+          const kept = ReaderTextsService.keep(same.id, userId)
+          if (kept === 'full') return undefined
+        }
         if (title?.trim())
           tx.update(readerTextsTable)
             .set({ title: title.trim() })
@@ -230,7 +317,16 @@ export abstract class ReaderTextsService {
             .run()
         return { id: same.id }
       }
-      if (texts.length >= MAX_SAVED_TEXTS) return undefined
+      if (isDaily)
+        tx.delete(readerTextsTable)
+          .where(
+            and(
+              eq(readerTextsTable.userId, userId),
+              eq(readerTextsTable.isDaily, true),
+            ),
+          )
+          .run()
+      else if (!ReaderTextsService.hasRoom(userId)) return undefined
       const { columns, counts } = analyze(ReaderService.split(content))
       const now = new Date()
       const { id } = tx
@@ -239,6 +335,8 @@ export abstract class ReaderTextsService {
           userId,
           content,
           title: title?.trim() || null,
+          origin,
+          isDaily,
           ...columns,
           createdAt: now,
           updatedAt: now,
@@ -278,12 +376,47 @@ export abstract class ReaderTextsService {
     })
   }
 
-  static delete(id: number, userId: string): boolean {
-    const removed = db
-      .delete(readerTextsTable)
+  /** Makes the text of the day one that stays. */
+  static keep(id: number, userId: string): 'kept' | 'full' | 'missing' {
+    return db.transaction((tx) => {
+      const text = tx
+        .select({ isDaily: readerTextsTable.isDaily })
+        .from(readerTextsTable)
+        .where(isOwn(id, userId))
+        .get()
+      if (!text) return 'missing'
+      if (!text.isDaily) return 'kept'
+      if (!ReaderTextsService.hasRoom(userId)) return 'full'
+      tx.update(readerTextsTable)
+        .set({ isDaily: false })
+        .where(isOwn(id, userId))
+        .run()
+      return 'kept'
+    })
+  }
+
+  /** False if there is no such text. */
+  static setFinished(id: number, isFinished: boolean, userId: string): boolean {
+    const changed = db
+      .update(readerTextsTable)
+      .set({ finishedAt: isFinished ? new Date() : null })
       .where(isOwn(id, userId))
       .returning({ id: readerTextsTable.id })
       .all()
-    return removed.length > 0
+    return changed.length > 0
+  }
+
+  /** Returns how many there were. */
+  static delete(ids: number[], userId: string): number {
+    return db
+      .delete(readerTextsTable)
+      .where(
+        and(
+          inArray(readerTextsTable.id, listed(ids)),
+          eq(readerTextsTable.userId, userId),
+        ),
+      )
+      .returning({ id: readerTextsTable.id })
+      .all().length
   }
 }

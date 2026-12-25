@@ -8,6 +8,8 @@ import * as memoryAidTs from "@/../llm/system-prompts/memory-aid.ts?raw"
 import * as memoryAid from "@/../llm/system-prompts/memory-aid.md?raw"
 import * as characterAidTs from '@/../llm/system-prompts/character-aid.ts?raw'
 import * as characterAid from '@/../llm/system-prompts/character-aid.md?raw'
+import * as writeTextTs from '@/../llm/system-prompts/write-text.ts?raw'
+import * as writeText from '@/../llm/system-prompts/write-text.md?raw'
 import { withTypes } from './with-types'
 
 export const systemPrompts = {
@@ -19,4 +21,5 @@ export const systemPrompts = {
   compareWords: withTypes(compareWordsTs.default, compareWords.default),
   memoryAid: withTypes(memoryAidTs.default, memoryAid.default),
   characterAid: withTypes(characterAidTs.default, characterAid.default),
+  writeText: withTypes(writeTextTs.default, writeText.default),
 }

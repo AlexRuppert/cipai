@@ -173,6 +173,19 @@ group, ask for one character soon, or leave one out.
 When a new word has a character that is known with another reading, the app says so, because that
 makes the word easier to remember.
 
+## Tones
+
+Tones are trained apart from words, in two ways: hearing them and speaking them. Each has its own progress, because
+who hears a tone well may not speak it well. Like character training, this changes no schedule.
+
+When speaking, the user sees Hanzi and pinyin with tones, so that only the pronunciation is practiced, not the memory.
+The app alone decides whether the tones were right, and the user can try again as often as they want. The best of the first
+two attempts counts, as the first one can fail by accident; everything after that is practice. A recording that is not
+clear does not count.
+
+The app checks the pitch of the voice, or what speech recognition understands if the user prefers that and the
+browser offers it. How strictly the pitch is checked is up to the user, because voices differ and only real use shows what is fair.
+
 ## Pinyin
 
 Pinyin is stored in one form: lowercase, tone numbers, no spaces, and ü written as `v`.
@@ -235,7 +248,7 @@ These rules apply to every AI feature.
 
 - **Only on a tap.** Nothing calls AI by itself or prepares answers ahead.
 - **Fixed actions.** AI is asked with buttons such as "Explain", placed where the word or
-  sentence is shown. There is no field for free questions.
+  sentence is shown. Fields are avoided to keep it simple, not forbidden: the topic of a text can be typed.
 - **In place.** The answer appears where the user tapped and never blocks the app. If the user
   moves on, it is still finished and saved, as long as the app stays open.
 - **In a review only with the answer.** Before that, AI could give the answer away. AI never
@@ -249,7 +262,10 @@ settings. Saved answers are visible to everyone who may see them, with or withou
 
 | May be sent to the AI provider | Never sent |
 | --- | --- |
-| The word or sentence, the user's known and learning words, tags | Names, account data, notes, saved texts |
+| The word or sentence, the user's known and learning words, tags, the topic of a text | Names, account data, notes, saved texts as a whole |
+
+A single sentence of a saved text may be sent when the user taps an AI action for it. It must be obvious
+that this sentence goes to AI; nothing is sent secretly in the background.
 
 ### Keeping and sharing
 
@@ -298,6 +314,18 @@ with the dictionary.
 
 Every call costs the user money, so AI features send and ask for as little as possible. A
 shorter answer that is good enough is better than a complete one.
+
+### Texts for the user
+
+AI writes texts from the user's words. The user chooses the length, the kind, how many learning and new words there are, and
+which learning words. The defaults are sensible and the last choices are kept, so one tap is enough. A short
+topic is optional and has suggestions.
+
+- **New words** are chosen by AI, so that they fit the text. The app gives hints that AI may ignore.
+- **Saved at once,** like the user's own texts, but always recognizable as written by AI, also after the user changed it.
+- **Common words** such as 的 are treated as in every other text: new, until the user knows them.
+- **Text of the day:** a temporary text, also only on a tap. The next one replaces it unless the user keeps it.
+- **No translation** for now.
 
 ### Fitting the user
 
@@ -414,6 +442,18 @@ any other phrase.
 | 2026-12-25 | Reviews still offer a note only for words forgotten at least twice, also with memory aids from AI. |
 | 2026-12-25 | Memory aids for single characters are made from their parts, without anything about the user, and are shared: one for each reading, shown on the card of the character. |
 | 2026-12-25 | Characters without two real parts get no memory aid. |
+| 2026-12-25 | A single sentence of a saved text may be sent to AI, but only when the user triggers it and it is obvious that it is sent. This relaxes the rule that saved texts are never sent. |
+| 2026-12-25 | Users can keep up to 500 texts instead of 50. Filters, sorting and selecting several are enough to manage them; there are no tags or folders. |
+| 2026-12-25 | AI texts use mostly known words. How many learning words and related new words they have can be set, with sensible defaults. |
+| 2026-12-25 | AI texts are saved at once and clearly marked. AI chooses the new words, with hints from the app. They have no translation for now. |
+| 2026-12-25 | The topic of an AI text can be typed. Having no free fields was a simplification, not a ban. |
+| 2026-12-25 | The text of the day is temporary: the next one replaces it unless the user keeps it. It is written on a tap. |
+| 2026-12-25 | Words that were never added, such as 的, count as new in AI texts as in all others. |
+| 2026-12-25 | A button at the end of a text marks it as finished, which can be taken back. |
+| 2026-12-25 | Tones can be practiced by speaking too, with a switch between hearing and speaking and separate progress. It is fine if this does not work on the iPhone. |
+| 2026-12-25 | Spoken tones are checked by pitch or by speech recognition, as the user chooses. Without speech recognition, pitch is used. |
+| 2026-12-25 | The app alone judges spoken tones. The best of the first two attempts counts; further ones are practice. |
+| 2026-12-25 | How strictly the pitch of spoken tones is checked is a setting, so that it can be tried with real voices. |
 
 Add a row when a product decision is made or reversed, and update the rules
 above to match.

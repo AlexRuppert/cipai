@@ -1,4 +1,6 @@
 import { SKILL_NAMES, type Skill } from '../flashcard/directions'
+import type { Strictness } from '../tones/strictness'
+import { DEFAULT_TEXT_WISHES, type TextWishes } from '../reader/text-wishes'
 
 /**
  * How likely a word should still be known when it comes up again. Small differences
@@ -32,6 +34,10 @@ export interface UserSettings {
   encouragement: boolean
   /** How many days a week the user wants to learn; 0 without a plan. */
   weeklyDays: number
+  /** How exactly spoken tones must fit when their pitch is checked. */
+  toneStrictness: Strictness
+  /** What was chosen for the last text by AI; also used for the text of the day. */
+  textWishes: Readonly<TextWishes>
 }
 
 export const DEFAULT_USER_SETTINGS: Readonly<UserSettings> = {
@@ -44,4 +50,6 @@ export const DEFAULT_USER_SETTINGS: Readonly<UserSettings> = {
   newWordSkills: [...SKILL_NAMES],
   encouragement: true,
   weeklyDays: 0,
+  toneStrictness: 'normal',
+  textWishes: DEFAULT_TEXT_WISHES,
 }

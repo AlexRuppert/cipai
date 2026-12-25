@@ -14,6 +14,9 @@ const speechRecognitionInstance =
     ? window.SpeechRecognition || window.webkitSpeechRecognition
     : undefined
 
+/** It can still be refused, as in the installed app on iOS. */
+export const hasRecognition = () => speechRecognitionInstance !== undefined
+
 // undefined = not yet created, null = unsupported
 let recognitionInstance: SpeechRecognition | null | undefined
 let currentOnResult:

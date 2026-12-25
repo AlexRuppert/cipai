@@ -643,3 +643,43 @@ test('a memory aid that was just saved is not hidden by the cache', async () => 
   expect(await LocalDictionaryApi.saveMemoryAid(character, 'aid')).toBe(true)
   expect(await read()).toBe('aid')
 })
+
+test('texts of the reader can be saved, found, kept and deleted', async () => {
+  const { ReaderApi } = await import('./reader')
+  const id = await ReaderApi.addText({
+    content: '骆驼在沙漠里。',
+    title: '骆驼',
+    origin: 'ai',
+    isDaily: true,
+  })
+  if (typeof id !== 'number') throw new Error(id)
+  expect(await ReaderApi.searchTexts('沙漠')).toMatchObject([{ id }])
+  expect(await ReaderApi.keepText(id)).toBe('kept')
+  expect(await ReaderApi.setFinished(id, true)).toBe(true)
+  expect(await ReaderApi.getText(id)).toEqual({
+    title: '骆驼',
+    content: '骆驼在沙漠里。',
+    origin: 'ai',
+    isFinished: true,
+  })
+  const [text] = (await ReaderApi.getTexts())!
+  expect(text).toMatchObject({ id, isDaily: false })
+  expect(text!.updatedAt).toBeInstanceOf(Date)
+  expect(await ReaderApi.removeTexts([id])).toBe(true)
+  expect(toastError).not.toHaveBeenCalled()
+  expect(await ReaderApi.keepText(id)).toBe('failed')
+  expect(toastError).toHaveBeenCalledTimes(1)
+})
+
+test('words for a text come from the server', async () => {
+  const { ReaderApi } = await import('./reader')
+  expect(
+    await ReaderApi.getMaterial({
+      learning: 3,
+      source: 'tags',
+      tagIds: [],
+      withNewWords: true,
+      isDaily: false,
+    }),
+  ).toMatchObject({ hasRoom: true, learning: [] })
+})

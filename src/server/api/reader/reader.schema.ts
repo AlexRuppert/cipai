@@ -1,8 +1,15 @@
 import { MAX_TEXT_LENGTH, MAX_WORDS_AT_ONCE } from '@/lib/reader/reading'
-import { MAX_TITLE_LENGTH } from '@/lib/reader/saved-text'
+import { MAX_SAVED_TEXTS, MAX_TITLE_LENGTH } from '@/lib/reader/saved-text'
+import { TextOrigins } from '@/lib/reader/text-origin'
+import {
+  MAX_LEARNING_WORDS,
+  MAX_WISHED_TAGS,
+  WordSources,
+} from '@/lib/reader/text-wishes'
 import { MAX_WORD_LENGTH } from '@/lib/transfer/word-list'
 import { t, type Static } from 'elysia'
 import { PhraseDto } from '../dictionary/phrases/phrases.schema'
+import { oneOf } from '../schema'
 
 const word = t.Composite([
   PhraseDto.output.get,
@@ -13,6 +20,12 @@ const word = t.Composite([
     isKnown: t.Boolean(),
   }),
 ])
+
+const content = {
+  // something to see
+  content: t.String({ pattern: '\\S', maxLength: MAX_TEXT_LENGTH }),
+  title: t.Optional(t.String({ maxLength: MAX_TITLE_LENGTH })),
+}
 
 export const ReaderDto = {
   input: {
@@ -25,10 +38,25 @@ export const ReaderDto = {
         maxItems: MAX_WORDS_AT_ONCE,
       }),
     }),
-    content: t.Object({
-      // something to see
-      content: t.String({ pattern: '\\S', maxLength: MAX_TEXT_LENGTH }),
-      title: t.Optional(t.String({ maxLength: MAX_TITLE_LENGTH })),
+    content: t.Object(content),
+    newText: t.Object({
+      ...content,
+      origin: t.Optional(oneOf(TextOrigins)),
+      /** Replaces the text of the day. */
+      isDaily: t.Optional(t.Boolean()),
+    }),
+    search: t.Object({ query: t.String({ minLength: 1, maxLength: 200 }) }),
+    finished: t.Object({ isFinished: t.Boolean() }),
+    texts: t.Object({
+      // and the text of the day
+      ids: t.Array(t.Integer(), { minItems: 1, maxItems: MAX_SAVED_TEXTS + 1 }),
+    }),
+    material: t.Object({
+      learning: t.Integer({ minimum: 0, maximum: MAX_LEARNING_WORDS }),
+      source: oneOf(WordSources),
+      tagIds: t.Array(t.Integer(), { maxItems: MAX_WISHED_TAGS }),
+      withNewWords: t.Boolean(),
+      isDaily: t.Boolean(),
     }),
     known: t.Object({
       phraseIds: t.Array(t.Integer(), {
@@ -61,12 +89,16 @@ export const ReaderDto = {
     id: t.Integer(),
     /** Null if the user gave none. */
     title: t.Nullable(t.String()),
-    content: t.String(),
+    /** The title or how the text starts, and what follows. */
+    heading: t.String(),
+    excerpt: t.String(),
+    origin: oneOf(TextOrigins),
+    /** The text of the day, which the next one replaces. */
+    isDaily: t.Boolean(),
+    isFinished: t.Boolean(),
     /** Null for texts from before this was stored. */
     createdAt: t.Nullable(t.Date()),
     updatedAt: t.Date(),
-    /** A syllable for each UTF-16 unit of the content, joined by spaces. */
-    pinyin: t.String(),
     /** As in `levelOfText`. */
     level: t.Nullable(t.Integer()),
     /** Running words, by how well the user knows them. */
@@ -76,10 +108,45 @@ export const ReaderDto = {
       new: t.Integer(),
     }),
   }),
+  foundText: t.Object({
+    id: t.Integer(),
+    heading: t.String(),
+    /** Around what was searched. */
+    excerpt: t.String(),
+  }),
+  fullText: t.Object({
+    title: t.Nullable(t.String()),
+    content: t.String(),
+    origin: oneOf(TextOrigins),
+    isFinished: t.Boolean(),
+  }),
+  /** Words of the user from which AI writes a text. */
+  material: t.Object({
+    /** Whether another text can be saved. */
+    hasRoom: t.Boolean(),
+    /** How many words the user knows, of which `known` is a sample. */
+    knownWords: t.Integer(),
+    knownCharacters: t.Integer(),
+    known: t.Array(t.String()),
+    learning: t.Array(
+      t.Object({
+        word: t.String(),
+        pinyin: t.String(),
+        meaning: t.String(),
+      }),
+    ),
+    /** New words that would be useful. */
+    hints: t.Array(t.String()),
+  }),
 } as const
 
 export namespace ReaderDto {
   export type Content = Static<typeof ReaderDto.input.content>
+  export type NewText = Static<typeof ReaderDto.input.newText>
+  export type MaterialInput = Static<typeof ReaderDto.input.material>
+  export type Material = Static<typeof ReaderDto.material>
+  export type FoundText = Static<typeof ReaderDto.foundText>
+  export type FullText = Static<typeof ReaderDto.fullText>
   export type Output = Static<typeof ReaderDto.output>
   export type Found = Static<typeof ReaderDto.found>
   export type Levels = Static<typeof ReaderDto.levels>

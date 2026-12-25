@@ -1,5 +1,14 @@
 export type RecognitionError = SpeechRecognitionErrorCode | 'unsupported'
 
+/** Whether trying again is no use for now, so that something else has to do. */
+export const isUnavailable = (error: RecognitionError): boolean =>
+  [
+    'unsupported',
+    'service-not-allowed',
+    'language-not-supported',
+    'network',
+  ].includes(error)
+
 /**
  * Text to show for a failed pronunciation attempt, or null when the user stopped
  * it or said nothing. `isInstalled` is whether the app runs from the home screen,

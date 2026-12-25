@@ -191,6 +191,15 @@ describe('saved texts', () => {
     user.request<{ id: number }>('POST', '/reader/texts', { content })
   const all = async (user: TestUser) =>
     (await user.request<ReaderDto.SavedText[]>('GET', '/reader/texts')).body
+  const search = async (user: TestUser, query: string) =>
+    (
+      await user.request<ReaderDto.FoundText[]>(
+        'GET',
+        `/reader/texts/search?query=${encodeURIComponent(query)}`,
+      )
+    ).body
+  const headings = async (user: TestUser) =>
+    (await all(user)).map(({ heading }) => heading)
 
   test('can be added, changed and deleted, by their user only', async () => {
     const user = await createUser()
@@ -200,9 +209,16 @@ describe('saved texts', () => {
     const path = `/reader/texts/${body.id}`
     await Bun.sleep(2)
     await user.request('PUT', path, { content: '狐狸。' })
-    expect((await all(user)).map((t) => t.content)).toEqual(['狐狸。', '松鼠'])
+    expect(await headings(user)).toEqual(['狐狸。', '松鼠'])
+    expect((await user.request('GET', path)).body).toEqual({
+      title: null,
+      content: '狐狸。',
+      origin: 'user',
+      isFinished: false,
+    })
+    expect((await bob.request('GET', path)).status).toBe(404)
     expect((await user.request('DELETE', path)).status).toBeLessThan(300)
-    expect((await all(user)).map((t) => t.content)).toEqual(['松鼠'])
+    expect(await headings(user)).toEqual(['松鼠'])
     expect((await user.request('DELETE', path)).status).toBe(404)
   })
 
@@ -243,7 +259,6 @@ describe('saved texts', () => {
     await user.request('PUT', `/reader/texts/${id}`, { content: '狐狸，嗯' })
     expect((await all(user))[0]).toMatchObject({
       amounts: { known: 1, learning: 0, new: 0 },
-      pinyin: 'hu2 li5  ',
       level: null,
     })
   })
@@ -294,9 +309,9 @@ describe('saved texts', () => {
     const [after] = await all(user)
     expect(after).toMatchObject({
       amounts: { known: 0, learning: 0, new: 2 },
-      pinyin: 'huan1 hu2 li5',
       updatedAt: before!.updatedAt,
     })
+    expect(await search(user, 'huan1hu2li5')).toHaveLength(1)
   })
 
   test('need something to read that is not too long', async () => {
@@ -305,14 +320,201 @@ describe('saved texts', () => {
     }
   })
 
-  test('are at most fifty, each once', async () => {
+  /** Directly in the database, which is much faster. */
+  const fill = (user: TestUser, count: number) => {
+    const insert = rawDb.prepare(
+      `INSERT INTO reader_texts (user_id, content, pinyin, updated_at)
+       VALUES (?, ?, '', '2026-01-01T00:00:00.000Z')`,
+    )
+    rawDb.transaction(() => {
+      for (let i = 0; i < count; i++) insert.run(user.id, `狐狸 ${i}`)
+    })()
+  }
+
+  test('have a limit, but are there already only once', async () => {
     const user = await createUser()
-    for (let i = 0; i < MAX_SAVED_TEXTS; i++) await add(user, `狐狸 ${i}`)
+    fill(user, MAX_SAVED_TEXTS)
     expect((await add(user, '松鼠')).status).toBe(409)
-    // there already
     expect((await add(user, '狐狸 0')).status).toBe(200)
     expect(await all(user)).toHaveLength(MAX_SAVED_TEXTS)
     expect((await add(alice, '松鼠')).status).toBe(200)
+  })
+
+  test('are found by title, Hanzi and pinyin, for their user only', async () => {
+    const user = await createUser()
+    await add(user, '早上有一只很小的狐狸')
+    await user.request('POST', '/reader/texts', {
+      content: '松鼠',
+      title: 'Squirrel',
+    })
+    for (const query of ['狐狸', 'huli', 'hu2 li5'])
+      expect(await search(user, query)).toMatchObject([
+        { heading: '早上有一只很小的狐狸' },
+      ])
+    expect(await search(user, 'squirr')).toMatchObject([
+      { heading: 'Squirrel', excerpt: '松鼠' },
+    ])
+    expect(await search(await createUser(), '狐狸')).toEqual([])
+  })
+
+  test('can be finished and taken back, by their user only', async () => {
+    const user = await createUser()
+    const { id } = (await add(user, '狐狸')).body
+    const finish = (by: TestUser, isFinished: boolean) =>
+      by.request('PUT', `/reader/texts/${id}/finished`, { isFinished })
+    expect((await finish(bob, true)).status).toBe(404)
+    expect((await all(user))[0]!.isFinished).toBe(false)
+    await finish(user, true)
+    expect((await all(user))[0]!.isFinished).toBe(true)
+    await finish(user, false)
+    expect((await all(user))[0]!.isFinished).toBe(false)
+  })
+
+  test('can be deleted together, by their user only', async () => {
+    const user = await createUser()
+    const texts = ['狐狸', '松鼠', '追赶']
+    const [first, second] = await Promise.all(
+      texts.map(async (text) => (await add(user, text)).body.id),
+    )
+    const remove = (by: TestUser) =>
+      by.request<{ count: number }>('POST', '/reader/texts/delete', {
+        ids: [first, second],
+      })
+    expect((await remove(bob)).body.count).toBe(0)
+    expect((await remove(user)).body.count).toBe(2)
+    expect(await headings(user)).toEqual(['追赶'])
+  })
+
+  describe('of the day', () => {
+    const addDaily = (user: TestUser, content: string) =>
+      user.request<{ id: number }>('POST', '/reader/texts', {
+        content,
+        origin: 'ai',
+        isDaily: true,
+      })
+    const keep = (user: TestUser, id: number) =>
+      user.request('PUT', `/reader/texts/${id}/keep`)
+
+    test('are replaced by the next one unless they are kept', async () => {
+      const user = await createUser()
+      await add(user, '追赶')
+      await addDaily(bob, '狐狸')
+      await addDaily(user, '狐狸')
+      const { id } = (await addDaily(user, '松鼠')).body
+      expect((await all(user)).filter((t) => t.isDaily)).toMatchObject([
+        { id, heading: '松鼠', origin: 'ai' },
+      ])
+      expect((await all(bob)).some((t) => t.isDaily)).toBe(true)
+      expect((await keep(bob, id)).status).toBe(404)
+      expect((await keep(user, id)).status).toBe(200)
+      await addDaily(user, '狐狸')
+      expect((await headings(user)).toSorted()).toEqual(
+        ['追赶', '松鼠', '狐狸'].toSorted(),
+      )
+    })
+
+    test('need no room until they are kept', async () => {
+      const user = await createUser()
+      fill(user, MAX_SAVED_TEXTS)
+      const { status, body } = await addDaily(user, '松鼠')
+      expect(status).toBe(200)
+      expect((await keep(user, body.id)).status).toBe(409)
+      expect((await add(user, '松鼠')).status).toBe(409)
+      await user.request('DELETE', `/reader/texts/${(await all(user))[1]!.id}`)
+      // saving the same text also keeps it
+      expect((await add(user, '松鼠')).body.id).toBe(body.id)
+      expect((await all(user)).some((t) => t.isDaily)).toBe(false)
+    })
+  })
+})
+
+describe('words for a text by AI', () => {
+  const choose = async (user: TestUser, wishes: object = {}) =>
+    (
+      await user.request<ReaderDto.Material>('POST', '/reader/material', {
+        learning: 3,
+        source: 'shaky',
+        tagIds: [],
+        withNewWords: false,
+        isDaily: false,
+        ...wishes,
+      })
+    ).body
+  const chosen = async (user: TestUser, wishes?: object) =>
+    (await choose(user, wishes)).learning.map(({ word }) => word).toSorted()
+
+  test('are those of this user, and only as many as wanted', async () => {
+    const user = await createUser()
+    await user.request('PUT', '/reader/known', {
+      phraseIds: [ids['追赶']],
+      isKnown: true,
+    })
+    await user.request('POST', '/flashcards', { phraseId: ids['狐狸'] })
+    await user.request('POST', '/flashcards', { phraseId: ids['松鼠'] })
+    expect(await choose(user)).toMatchObject({
+      hasRoom: true,
+      knownWords: 1,
+      knownCharacters: 2,
+      known: ['追赶'],
+      hints: [],
+    })
+    expect(await chosen(user)).toEqual(['松鼠', '狐狸'])
+    expect(await chosen(user, { learning: 1 })).toHaveLength(1)
+    expect(await chosen(user, { learning: 0 })).toEqual([])
+    expect((await choose(user)).learning).toContainEqual({
+      word: '狐狸',
+      pinyin: 'hu2li5',
+      meaning: 'fox',
+    })
+    expect(await choose(await createUser())).toMatchObject({
+      knownWords: 0,
+      known: [],
+      learning: [],
+    })
+  })
+
+  test('come from the wanted source, without excluded words', async () => {
+    const user = await createUser()
+    const card = async (word: string) =>
+      (
+        await user.request<{ id: number }>('POST', '/flashcards', {
+          phraseId: ids[word],
+        })
+      ).body.id
+    const fox = await card('狐狸')
+    const squirrel = await card('松鼠')
+    const { id: tag } = (
+      await user.request<{ id: number }>('POST', '/tags', { name: 'forest' })
+    ).body
+    await user.request('POST', `/flashcards/${squirrel}/tags`, {
+      tagIds: [tag],
+    })
+    const answer = (reps: number) =>
+      user.request('POST', `/flashcards/${fox}/reviews`, {
+        ratings: ['hanzi_to_meaning', 'hanzi_to_pinyin'].map((direction) => ({
+          direction,
+          rating: 'again',
+          reps,
+        })),
+      })
+    expect(await chosen(user, { source: 'recent' })).toEqual([])
+    // for the text of the day nobody can choose again
+    expect(
+      await chosen(user, { source: 'recent', isDaily: true }),
+    ).toHaveLength(2)
+    expect((await answer(0)).status).toBe(200)
+    expect(await chosen(user, { source: 'recent' })).toEqual(['狐狸'])
+    expect(await chosen(user, { source: 'forgotten' })).toEqual([])
+    rawDb.run(
+      'UPDATE flashcard_directions SET lapses = 2 WHERE flashcard_id = ?',
+      [fox],
+    )
+    expect(await chosen(user, { source: 'forgotten' })).toEqual(['狐狸'])
+    expect(await chosen(user, { source: 'tags', tagIds: [tag] })).toEqual([
+      '松鼠',
+    ])
+    await user.request('PUT', `/flashcards/${fox}/skills`, { skills: [] })
+    expect(await chosen(user)).toEqual(['松鼠'])
   })
 })
 

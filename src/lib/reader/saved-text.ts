@@ -1,8 +1,9 @@
 import { isHanzi, toSearchPinyin } from '../dictionary/pinyin'
-import { cutText, type ChosenReadings } from './reading'
+import type { ChosenReadings } from './reading'
+import type { TextOrigin } from './text-origin'
 
 /** That a user can keep. */
-export const MAX_SAVED_TEXTS = 50
+export const MAX_SAVED_TEXTS = 500
 export const MAX_TITLE_LENGTH = 100
 
 export const PINYIN_MODES = ['all', 'unknown', 'none'] as const
@@ -33,6 +34,8 @@ export interface SavedText extends Place, Display {
   /** Empty if the user gave none. */
   title: string
   text: string
+  origin: TextOrigin
+  isFinished: boolean
   /** Of the other texts, by their id. */
   places: Record<number, Place>
 }
@@ -43,6 +46,8 @@ export const EMPTY_TEXT: SavedText = {
   id: null,
   title: '',
   text: '',
+  origin: 'user',
+  isFinished: false,
   ...NEW_PLACE,
   places: {},
   pinyin: 'unknown',
@@ -77,6 +82,8 @@ export function parseSavedText(stored: string | null): SavedText {
       id: typeof saved.id === 'number' ? saved.id : null,
       title: typeof saved.title === 'string' ? saved.title : '',
       text: saved.text,
+      origin: saved.origin === 'ai' ? 'ai' : 'user',
+      isFinished: saved.isFinished === true,
       ...parsePlace(saved),
       places: Object.fromEntries(places),
       pinyin: PINYIN_MODES.find((m) => m === saved.pinyin) ?? EMPTY_TEXT.pinyin,
@@ -92,7 +99,14 @@ export function parseSavedText(stored: string | null): SavedText {
 /** Opens another text where the user left it, and remembers the place in this one. */
 export function switchText(
   saved: SavedText,
-  { id, title, text }: Pick<SavedText, 'id' | 'title' | 'text'>,
+  {
+    id,
+    title,
+    text,
+    origin = 'user',
+    isFinished = false,
+  }: Pick<SavedText, 'id' | 'title' | 'text'> &
+    Partial<Pick<SavedText, 'origin' | 'isFinished'>>,
 ): SavedText {
   const { readings, position } = saved
   const places =
@@ -100,16 +114,20 @@ export function switchText(
       ? saved.places
       : { ...saved.places, [saved.id]: { readings, position } }
   const place = (id !== null && places[id]) || NEW_PLACE
-  return { ...saved, id, title, text, ...place, places }
+  return { ...saved, id, title, text, origin, isFinished, ...place, places }
 }
 
 interface KeptText {
   id: number
   title: string | null
-  content: string
+  origin: TextOrigin
+  isFinished: boolean
 }
 
-/** Follows what was changed or deleted on another device. */
+/**
+ * Follows what was changed or deleted on another device. A changed content arrives when
+ * the text is opened again.
+ */
 export function followTexts(saved: SavedText, texts: KeptText[]): SavedText {
   const isKept = new Set(texts.map(({ id }) => String(id)))
   const places = Object.fromEntries(
@@ -118,13 +136,8 @@ export function followTexts(saved: SavedText, texts: KeptText[]): SavedText {
   if (saved.id === null) return { ...saved, places }
   const current = texts.find(({ id }) => id === saved.id)
   if (!current) return { ...saved, places, id: null }
-  const isSame = cutText(saved.text) === current.content
-  return {
-    ...saved,
-    places,
-    title: current.title ?? '',
-    text: isSame ? saved.text : current.content,
-  }
+  const { title, origin, isFinished } = current
+  return { ...saved, places, title: title ?? '', origin, isFinished }
 }
 
 /** Characters before the found text that are still shown. */
@@ -154,6 +167,12 @@ function joinPinyin(pinyin: string, hasTones: boolean) {
   return { joined, starts }
 }
 
+/** Whether it is worth looking for the place, which takes many times longer. */
+function mayHavePinyin(pinyin: string, query: string, hasTones: boolean) {
+  const joined = pinyin.replaceAll(/ {2,}/g, '|').replaceAll(' ', '')
+  return (hasTones ? joined : joined.replaceAll(/\d/g, '')).includes(query)
+}
+
 type JoinedPinyin = Record<'tones' | 'noTones', ReturnType<typeof joinPinyin>>
 /** Searching while typing would otherwise join all texts again for each letter. */
 const joinedPinyin = new WeakMap<SearchableText, JoinedPinyin>()
@@ -164,6 +183,7 @@ function findPinyin(text: SearchableText, query: string): number {
   // one letter would find nearly every text
   if (!text.pinyin || pinyin.length < 2) return -1
   let both = joinedPinyin.get(text)
+  if (!both && !mayHavePinyin(text.pinyin, pinyin, hasTones)) return -1
   if (!both) {
     both = {
       tones: joinPinyin(text.pinyin, true),

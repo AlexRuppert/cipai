@@ -8,6 +8,7 @@ export const FAKE_AI = `(() => {
   window.calls = []
   const example = { sentence: '这是例子。', pinyinToneNumbersText: 'zhe4 shi4 li4zi5.', translation: 'Fake example.' }
   const answer = (input) => {
+    if (input.kind) return { title: '假的故事', text: '我喜欢学习。\\n我去图书馆' + calls.length + '。' }
     if (input.parts) return { aid: (input.not ? 'Another' : 'A') + ' fake picture of ' + input.char + '.' }
     if (input.chars) return { aid: (input.not ? "Another" : "A") + " fake picture of " + input.word + "." }
     if (input.word) return {

@@ -4,13 +4,20 @@
     changeTextFilter,
     isTextFiltered,
     LEVELS,
+    ORIGIN_LABELS,
     PERIODS,
+    PROGRESS_LABELS,
+    Progresses,
     SHARES,
     startOfPeriod,
+    TEXT_SORT_LABELS,
+    TextSorts,
     toggleIn,
     type TextFilter,
+    type TextSort,
   } from '@/lib/reader/text-filter'
   import { describeLevel } from '@/lib/reader/reading'
+  import { TextOrigins } from '@/lib/reader/text-origin'
   import { Dialog } from '@skeletonlabs/skeleton-svelte'
   import type { Snippet } from 'svelte'
   import BottomSheet from './BottomSheet.svelte'
@@ -18,12 +25,14 @@
 
   interface Props {
     filter: TextFilter
+    sort: TextSort
     /** How many texts are shown. */
     total: number
     onChange: (filter: TextFilter) => void
+    onSort: (sort: TextSort) => void
     onClose: () => void
   }
-  let { filter, total, onChange, onClose }: Props = $props()
+  let { filter, sort, total, onChange, onSort, onClose }: Props = $props()
 
   const set = (patch: TextFilter) => onChange(changeTextFilter(filter, patch))
 </script>
@@ -54,8 +63,39 @@
   </label>
 {/snippet}
 
-<BottomSheet title="Filter" {onClose}>
+<BottomSheet title="Filter and sort" {onClose}>
   <div class="grid grid-cols-[minmax(0,1fr)] gap-2">
+    {#snippet sorts()}
+      {#each TextSorts as option (option)}
+        <FilterChip isOn={sort === option} onclick={() => onSort(option)}>
+          {TEXT_SORT_LABELS[option]}
+        </FilterChip>
+      {/each}
+    {/snippet}
+    {@render section('Order', '', sorts)}
+
+    {#snippet kinds()}
+      {#each TextOrigins as origin (origin)}
+        {const isOn = $derived(filter.origin === origin)}
+        <FilterChip
+          {isOn}
+          onclick={() => set({ origin: isOn ? undefined : origin })}
+        >
+          {ORIGIN_LABELS[origin]}
+        </FilterChip>
+      {/each}
+      {#each Progresses as progress (progress)}
+        {const isOn = $derived(filter.progress === progress)}
+        <FilterChip
+          {isOn}
+          onclick={() => set({ progress: isOn ? undefined : progress })}
+        >
+          {PROGRESS_LABELS[progress]}
+        </FilterChip>
+      {/each}
+    {/snippet}
+    {@render section('Texts', '', kinds)}
+
     {#snippet levels()}
       {#each LEVELS as level (level)}
         <FilterChip

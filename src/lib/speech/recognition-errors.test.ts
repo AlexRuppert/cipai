@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'bun:test'
 
-import { describeRecognitionError } from '@/lib/speech/recognition-errors'
+import {
+  describeRecognitionError,
+  isUnavailable,
+} from '@/lib/speech/recognition-errors'
+
+it('another way is needed only if trying again is no use', () => {
+  expect(isUnavailable('service-not-allowed')).toBeTrue()
+  expect(isUnavailable('unsupported')).toBeTrue()
+  expect(isUnavailable('no-speech')).toBeFalse()
+  expect(isUnavailable('not-allowed')).toBeFalse()
+})
 
 describe('describeRecognitionError', () => {
   it('points users of the installed app to the browser', () => {

@@ -69,7 +69,10 @@ const BODIES: Record<string, unknown> = {
   'GET /tags/:id': undefined,
   'PUT /tags/:id': { name: 'stolen' },
   'DELETE /tags/:id': undefined,
+  'GET /reader/texts/:id': undefined,
   'PUT /reader/texts/:id': { content: 'stolen' },
+  'PUT /reader/texts/:id/finished': { isFinished: true },
+  'PUT /reader/texts/:id/keep': undefined,
   'DELETE /reader/texts/:id': undefined,
 }
 

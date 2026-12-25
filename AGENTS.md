@@ -25,7 +25,7 @@ change. Tests use an in-memory database and never touch real data.
 - Test logic without a browser: move it out of the component into `src/lib` and use
   `bun test`. Keep these tests fast, with no setup, network or running server.
 - After changing a screen, run it once with `bun run ui <route> [actions]` (about five
-  seconds, no setup). Check its output and, if needed, the HTML with `eval=`. Do not open
+  seconds, no setup). Try all cases in that one run, separated by `restart`. Check its output and, if needed, the HTML with `eval=`. Do not open
   the screenshots: they cost too many tokens, and the user does the visual checks; see
   [browser tests](docs/development.md#browser-tests). Add automatic browser tests only
   when the user asks, never to `verify`.

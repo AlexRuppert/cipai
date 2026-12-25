@@ -145,9 +145,7 @@ export abstract class ExportService {
         )
         .where(eq(knownPhrasesTable.userId, userId))
         .all(),
-      texts: ReaderTextsService.contents(userId).map((text) =>
-        omit(text, ['id']),
-      ),
+      texts: ReaderTextsService.contents(userId),
       skippedSuggestions: db
         .select({
           charText: phrasesTable.charText,

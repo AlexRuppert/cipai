@@ -93,12 +93,16 @@ describe('several texts', () => {
 
   test('follow what happened on another device', () => {
     const next = switchText(saved, NEXT)
-    const texts = [{ id: 4, title: 'Ciao', content: '再见！' }]
+    const texts = [
+      { id: 4, title: 'Ciao', origin: 'ai' as const, isFinished: true },
+    ]
     const followed = followTexts(next, texts)
     expect(followed).toMatchObject({
       id: 4,
       title: 'Ciao',
-      text: '再见！',
+      text: '再见',
+      origin: 'ai',
+      isFinished: true,
       places: {},
     })
     // deleted there, so it is only here now

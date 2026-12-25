@@ -1,4 +1,5 @@
 import type { Explanation } from '@/lib/dictionary/explanation'
+import { TextOrigins } from '@/lib/reader/text-origin'
 import { sql } from 'drizzle-orm'
 import {
   customType,
@@ -366,11 +367,22 @@ export const readerTextsTable = snakeCase.table(
     pinyin: text(),
     /** As in `levelOfText`; null also for a short text. */
     level: integer(),
+    /** Who wrote it. A text of AI stays one when the user changes it. */
+    origin: text({ enum: TextOrigins }).notNull().default('user'),
+    /** The temporary text of the day, which the next one replaces. */
+    isDaily: integer({ mode: 'boolean' }).notNull().default(false),
+    /** When the user said that they have finished it. */
+    finishedAt: timestamp(),
     /** Null for texts from before this was stored. */
     createdAt: timestamp(),
     updatedAt: timestamp().notNull(),
   },
-  (table) => [index('reader_texts_user_id_idx').on(table.userId)],
+  (table) => [
+    index('reader_texts_user_id_idx').on(table.userId),
+    uniqueIndex('reader_texts_daily_idx')
+      .on(table.userId)
+      .where(sql`${table.isDaily} = 1`),
+  ],
 )
 
 /** The words of a saved text, so that it is split only when it changes. */

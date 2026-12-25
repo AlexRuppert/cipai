@@ -1,4 +1,4 @@
-<!-- Which tones and pairs of tones the user hears with certainty. -->
+<!-- Which tones and pairs of tones the user hears or says with certainty. -->
 <script lang="ts">
   import { TONE_NAMES, type Tone } from '@/lib/tones/tones'
   import {
@@ -14,17 +14,22 @@
 
   interface Props {
     training: Training
+    title: string
+    /** What to call tones that were never asked. */
+    unknown: string
     onSelect: (sound: Sound) => void
   }
 
-  let { training, onSelect }: Props = $props()
+  let { training, title, unknown, onSelect }: Props = $props()
 
   const FIRST: Tone[] = [1, 2, 3, 4]
   const SECOND: (Tone | null)[] = [null, 1, 2, 3, 4, 5]
-  const LEVELS: Record<
-    Certainty | 'leftOut',
-    { label: string; icon: Component; className: string }
-  > = {
+  const LEVELS = $derived<
+    Record<
+      Certainty | 'leftOut',
+      { label: string; icon: Component; className: string }
+    >
+  >({
     certain: {
       label: 'certain',
       icon: Check,
@@ -41,7 +46,7 @@
       className: 'bg-warning-500/25 text-warning-200',
     },
     new: {
-      label: 'not heard yet',
+      label: unknown.toLowerCase(),
       icon: Minus,
       className: 'bg-surface-500/10 text-surface-400',
     },
@@ -50,7 +55,7 @@
       icon: Ban,
       className: 'text-surface-400 ring-1 ring-inset ring-surface-500/30',
     },
-  }
+  })
 </script>
 
 {#snippet cell(sound: Sound)}
@@ -74,7 +79,7 @@
 {/snippet}
 
 <section class="grid gap-2">
-  <h2 class="text-lg font-medium">What you hear</h2>
+  <h2 class="text-lg font-medium">{title}</h2>
   <table class="w-full table-fixed border-separate border-spacing-1 text-xs">
     <caption class="pb-1 text-left text-sm opacity-70">
       Rows are the first syllable, columns the second. Tap a field to train it

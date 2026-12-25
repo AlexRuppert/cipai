@@ -5,7 +5,7 @@ import {
   switchText,
   type SavedText,
 } from '@/lib/reader/saved-text'
-import type { TextFilter } from '@/lib/reader/text-filter'
+import type { TextFilter, TextSort } from '@/lib/reader/text-filter'
 import { onOtherUser } from '@/lib/auth/user-change'
 import { writable } from '@/lib/svelte.svelte'
 
@@ -32,13 +32,14 @@ export function updateSavedText(changes: Partial<SavedText>) {
 export const isTextOpen = writable<boolean>(false)
 
 /** What the list of texts shows, as the user left it, until the app is closed. */
-export const textList = writable<{ query: string; filter: TextFilter }>({
-  query: '',
-  filter: {},
-})
+export const textList = writable<{
+  query: string
+  filter: TextFilter
+  sort: TextSort
+}>({ query: '', filter: {}, sort: 'date' })
 
 onOtherUser(() => {
-  textList.value = { query: '', filter: {} }
+  textList.value = { query: '', filter: {}, sort: 'date' }
   updateSavedText(EMPTY_TEXT)
   isTextOpen.value = false
 })
@@ -46,16 +47,31 @@ onOtherUser(() => {
 /** Without an id, the text is only on this device until it is saved. */
 export function openText(
   text: string,
-  id: number | null = null,
-  title: string | null = null,
+  {
+    id = null,
+    title,
+    origin,
+    isFinished,
+  }: {
+    id?: number | null
+    title?: string | null
+    origin?: SavedText['origin']
+    isFinished?: boolean
+  } = {},
 ) {
-  updateSavedText(switchText(savedText.value, { id, title: title ?? '', text }))
+  updateSavedText(
+    switchText(savedText.value, {
+      id,
+      title: title ?? '',
+      text,
+      origin,
+      isFinished,
+    }),
+  )
   isTextOpen.value = !!text
 }
 
 /** Call it with all texts that the server has. */
-export function followServer(
-  texts: { id: number; title: string | null; content: string }[],
-) {
+export function followServer(texts: Parameters<typeof followTexts>[1]) {
   updateSavedText(followTexts(savedText.value, texts))
 }

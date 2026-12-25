@@ -137,6 +137,9 @@ describe('backup', () => {
       {
         title: null,
         content: '骆驼很高。',
+        origin: 'user',
+        isDaily: false,
+        finishedAt: null,
         createdAt: expect.any(String),
         updatedAt: expect.any(String),
       } as never,

@@ -4,8 +4,11 @@
   import ReadButton from '@/components/ReadButton.svelte'
   import ToneOverview from '@/components/ToneOverview.svelte'
   import ToneGroups from '@/components/ToneGroups.svelte'
+  import SearchModeSwitch from '@/components/SearchModeSwitch.svelte'
+  import ToneMethod from '@/components/ToneMethod.svelte'
   import ToneQuestion from '@/components/ToneQuestion.svelte'
   import ToneSheet from '@/components/ToneSheet.svelte'
+  import ToneSpeaking from '@/components/ToneSpeaking.svelte'
   import ToneTrainingSheet from '@/components/ToneTrainingSheet.svelte'
   import TrainingHeader from '@/components/TrainingHeader.svelte'
   import TrainingStep from '@/components/TrainingStep.svelte'
@@ -13,6 +16,9 @@
   import WordLines from '@/components/WordLines.svelte'
   import { TonesApi } from '@/lib/api/tones'
   import { hasChineseVoice, readAloud, stopReading } from '@/lib/speech/tts'
+  import { isSettled, resultOf } from '@/lib/tones/attempts'
+  import type { Skill } from '@/lib/tones/settings'
+  import { WORDING } from '@/lib/tones/wording'
   import {
     chooseRound,
     countGroups,
@@ -23,20 +29,18 @@
   import type { Reason } from '@/lib/training/choices'
   import type { TonesDto } from '@/server/api/tones/tones.schema'
   import { isFooterHidden } from '@/stores/app'
-  import { saveToneAnswer, toneTraining } from '@/stores/tones'
+  import { saveToneSettings, toneProgress, toneSettings } from '@/stores/tones'
   import { loadUserSettings } from '@/stores/user-settings'
   import { SlidersHorizontal } from '@lucide/svelte'
 
-  const REASONS: Record<Reason, string> = {
-    chosen: 'you chose it',
-    missed: 'missed lately',
-    new: 'not heard yet',
-    learning: 'getting there',
-    refresh: 'to refresh',
-  }
+  const SKILLS: Skill[] = ['hear', 'speak']
+  const skill = $derived(toneSettings.value.skill)
+  const progress = $derived(toneProgress[skill])
+  const wording = $derived(WORDING[skill])
 
   let words = $state.raw<TonesDto.Word[] | null>(null)
   let hasVoice = $state<boolean>(true)
+  const canTrain = $derived(hasVoice || skill === 'speak')
   let isLoading = $state<boolean>(true)
 
   let round = $state.raw<TonesDto.Word[]>([])
@@ -48,15 +52,20 @@
   const comparable = $derived([...(words ?? []), ...alike.words])
   let missed = $state<TonesDto.Word[]>([])
   const current = $derived(round[position])
+  /** Whether each clear attempt to say the current word was right. */
+  let attempts = $state<boolean[]>([])
   /** As they were before the round, because the answers change them. */
   let reasons = $state.raw<ReadonlyMap<number, Reason>>(new Map())
   /** Whether the chosen group had no tones for this round. */
   let isFromAll = $state<boolean>(false)
   let isChoosing = $state<boolean>(false)
   let open = $state<Sound | null>(null)
-  const canStart = $derived(countGroups(toneTraining.value).all > 0)
+  const canStart = $derived(countGroups(progress.training).all > 0)
 
-  $effect(() => stopReading)
+  $effect(() => () => {
+    settle()
+    stopReading()
+  })
   $effect(() => {
     isFooterHidden.value = round.length > 0
     return () => (isFooterHidden.value = false)
@@ -75,7 +84,8 @@
 
   // Safari allows sound only during a tap, so both speak at once.
   function start() {
-    const training = toneTraining.value
+    settle()
+    const { training } = progress
     isChoosing = false
     round = chooseRound(words ?? [], training)
     reasons = new Map(
@@ -84,6 +94,7 @@
     isFromAll = countGroups(training)[training.group] === 0
     position = 0
     missed = []
+    if (skill === 'speak') return
     speak()
     loadAlike(round)
   }
@@ -97,11 +108,14 @@
   }
 
   function next() {
+    settle()
     position += 1
-    speak()
+    if (skill === 'hear') speak()
+    else stopReading()
   }
 
   function leave() {
+    settle()
     stopReading()
     round = []
   }
@@ -112,8 +126,21 @@
   }
 
   function answer(word: TonesDto.Word, isRight: boolean) {
-    saveToneAnswer({ id: word.id, sound: soundOf(word)!, isRight })
+    progress.saveAnswer({ id: word.id, sound: soundOf(word)!, isRight })
     if (!isRight) missed.push(word)
+  }
+
+  function attempt(word: TonesDto.Word, isRight: boolean) {
+    if (isSettled(attempts)) return
+    attempts.push(isRight)
+    if (isSettled(attempts)) answer(word, resultOf(attempts)!)
+  }
+
+  /** Call it before the word changes: without a second attempt, the first one counts. */
+  function settle() {
+    if (current && attempts.length && !isSettled(attempts))
+      answer(current, resultOf(attempts)!)
+    attempts = []
   }
 </script>
 
@@ -130,7 +157,9 @@
 
 {#snippet overview()}
   <ToneOverview
-    training={toneTraining.value}
+    title={wording.overview}
+    unknown={wording.unknown}
+    training={progress.training}
     onSelect={(sound) => (open = sound)}
   />
 {/snippet}
@@ -155,23 +184,35 @@
     {/if}
     {#if current}
       {#key current}
-        <ToneQuestion
-          word={current}
-          words={comparable}
-          sounds={alike}
-          reason={REASONS[reasons.get(current.id) ?? 'refresh']}
-          nextLabel={position + 1 < round.length ? 'Next word' : 'Finish'}
-          onAnswer={(isRight) => answer(current, isRight)}
-          onNext={next}
-        />
+        {const shared = $derived({
+          word: current,
+          reason: wording.reasons[reasons.get(current.id) ?? 'refresh'],
+          nextLabel: position + 1 < round.length ? 'Next word' : 'Finish',
+          onNext: next,
+        })}
+        {#if skill === 'speak'}
+          <ToneSpeaking
+            {...shared}
+            {hasVoice}
+            {attempts}
+            onAttempt={(isRight) => attempt(current, isRight)}
+          />
+        {:else}
+          <ToneQuestion
+            {...shared}
+            words={comparable}
+            sounds={alike}
+            onAnswer={(isRight) => answer(current, isRight)}
+          />
+        {/if}
       {/key}
     {:else}
       <TrainingStep label="Result">
         {#if missed.length === 0}
-          <p class="py-4 text-center text-lg">You heard every tone right.</p>
+          <p class="py-4 text-center text-lg">{wording.allRight}</p>
         {:else}
           <section class="grid grid-cols-[minmax(0,1fr)] gap-2">
-            <h2 class="text-lg font-medium">Worth hearing again</h2>
+            <h2 class="text-lg font-medium">{wording.missed}</h2>
             <ul
               class="divide-y divide-surface-500/20 rounded-lg bg-surface-500/10"
             >
@@ -189,7 +230,7 @@
         {/if}
         {@render overview()}
         {#snippet actions()}
-          <ToneGroups class="w-full max-w-sm" />
+          <ToneGroups {skill} class="w-full max-w-sm" />
           {@render startButton('Another round')}
         {/snippet}
       </TrainingStep>
@@ -199,7 +240,7 @@
       class="mx-auto flex w-full max-w-md shrink-0 items-center justify-between py-2 pr-2 pl-4"
     >
       <h1 class="text-2xl font-semibold">Train tones</h1>
-      {#if words?.length && hasVoice}
+      {#if words?.length && canTrain}
         <button
           type="button"
           class="btn-icon size-11 rounded-full hover:preset-tonal"
@@ -211,7 +252,17 @@
         </button>
       {/if}
     </div>
-    {#if words && !hasVoice}
+    <div class="mx-auto w-full max-w-md px-4 pb-3">
+      <SearchModeSwitch
+        value={skill}
+        options={SKILLS.map((value) => ({
+          value,
+          label: WORDING[value].label,
+        }))}
+        onChange={(chosen) => saveToneSettings({ skill: chosen })}
+      />
+    </div>
+    {#if words && !canTrain}
       <div class="animate-rise-in mx-auto grid max-w-md gap-4 p-4">
         <p>
           This device has no Chinese voice yet, so there is nothing to hear.
@@ -232,15 +283,15 @@
           class="animate-rise-in mx-auto grid max-w-md grid-cols-[minmax(0,1fr)] gap-6"
         >
           <p class="opacity-80">
-            Hear ten words and tap the tones you heard. The words come from your
-            library first.
+            {wording.intro} The words come from your library first.
           </p>
+          {#if skill === 'speak'}<ToneMethod />{/if}
           {@render overview()}
         </div>
       </div>
       <!-- near the thumb, above the footer -->
       <div class="flex shrink-0 flex-col items-center gap-3 px-2 pt-2 pb-4">
-        <ToneGroups class="w-full max-w-sm" />
+        <ToneGroups {skill} class="w-full max-w-sm" />
         {@render startButton('Start')}
       </div>
     {:else if words}
@@ -259,6 +310,7 @@
 
 {#if isChoosing}
   <ToneTrainingSheet
+    {skill}
     isInRound={!!current}
     onStart={start}
     onClose={() => (isChoosing = false)}
@@ -266,5 +318,5 @@
 {/if}
 
 {#if open}
-  <ToneSheet sound={open} onClose={() => (open = null)} />
+  <ToneSheet {skill} sound={open} onClose={() => (open = null)} />
 {/if}

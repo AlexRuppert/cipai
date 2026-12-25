@@ -2,6 +2,7 @@
   import CharacterDisplay from '@/components/CharacterDisplay.svelte'
   import SaveFileButton from '@/components/SaveFileButton.svelte'
   import SkillChips from '@/components/SkillChips.svelte'
+  import ToneStrictness from '@/components/ToneStrictness.svelte'
   import {
     characterDisplayOptions,
     llmApiKey,
@@ -178,6 +179,7 @@
           For words you already have, tap the bars on the card in the library.
         </p>
       </div>
+      <div class="mt-3"><ToneStrictness /></div>
     </article>
 
     <article class="card preset-filled-surface-100-900 rounded-lg p-4">

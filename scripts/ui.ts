@@ -7,10 +7,12 @@ import { parseArgs } from 'node:util'
 import { svelte } from '@sveltejs/vite-plugin-svelte'
 import tailwindcss from '@tailwindcss/vite'
 import { FAKE_AI } from './fake-ai'
+import { fakeMicrophone } from './fake-microphone'
 import { build, createServer, preview, type InlineConfig } from 'vite'
 
 const HELP = `Usage: bun run ui [route] [actions...] [--width 375] [--height 720] [--serve] [--test-library]
                           [--large-library] [--empty] [--dictionary] [--slow] [--build] [--reduced-motion] [--ai]
+                          [--mic 1,2-3,silence,refused]
 
   click=Text      click the first visible control with this exact text or label
   click=Text#2    the second one, and so on; those in the open dialog or popup come first
@@ -25,6 +27,8 @@ const HELP = `Usage: bun run ui [route] [actions...] [--width 375] [--height 720
   eval=code       print the result of a JavaScript expression
   shot            save a screenshot (also done at the end)
   goto=/library   change the route
+  restart         open the first route again with empty browser storage, to try another case
+                  without compiling again; what the server saved stays
 
 --serve keeps the app open for your own browser, already signed in.
 --test-library uses its 150 words instead of four; they have HSK levels only with --dictionary.
@@ -34,6 +38,7 @@ const HELP = `Usage: bun run ui [route] [actions...] [--width 375] [--height 720
 --slow behaves like a phone on a mobile network.
 --reduced-motion behaves like a device with that setting.
 --ai sets a key and fakes the answers of AI, which cost nothing; "eval=calls" shows what was asked.
+--mic fakes the microphone: each recording gets the next of these tones in a synthetic voice.
 --build uses the optimized code, for measuring speed: development code is slower.`
 
 const { values, positionals } = parseArgs({
@@ -50,6 +55,7 @@ const { values, positionals } = parseArgs({
     slow: { type: 'boolean', default: false },
     build: { type: 'boolean', default: false },
     ai: { type: 'boolean', default: false },
+    mic: { type: 'string' },
     'reduced-motion': { type: 'boolean', default: false },
     help: { type: 'boolean', default: false },
   },
@@ -62,7 +68,7 @@ if (values.help) {
 const toRoute = (text: string) =>
   `/${text.replace(/^[A-Z]:\/.*\//i, '').replace(/^\//, '')}`
 const isAction = (text: string) =>
-  ['shot', 'text', 'icons'].includes(text) || /^[a-z]+=/.test(text)
+  ['shot', 'text', 'icons', 'restart'].includes(text) || /^[a-z]+=/.test(text)
 const route = toRoute(
   positionals[0] && !isAction(positionals[0]) ? positionals.shift()! : 'review',
 )
@@ -91,8 +97,12 @@ if (values.serve) {
   Bun.WebView.closeAll()
   const { server } = await web
   await Promise.all([server.close(), api.stop(true)])
-  console.log(`${((performance.now() - start) / 1000).toFixed(1)}s`)
+  console.log(`${secondsSince(start)}s`)
   process.exit(isOk ? 0 : 1)
+}
+
+function secondsSince(begin: number) {
+  return ((performance.now() - begin) / 1000).toFixed(1)
 }
 
 async function startApp() {
@@ -412,20 +422,27 @@ async function tryInBrowser() {
     problems.push(`error: ${details.exception?.description ?? details.text}`)
   })
   await view.cdp('Runtime.enable')
-  if (values.ai) {
-    await view.cdp('Page.enable')
-    await view.cdp('Page.addScriptToEvaluateOnNewDocument', { source: FAKE_AI })
-  }
+  const fakes = [
+    ...(values.ai ? [FAKE_AI] : []),
+    ...(values.mic ? [fakeMicrophone(values.mic)] : []),
+  ]
+  if (fakes.length) await view.cdp('Page.enable')
+  for (const source of fakes)
+    await view.cdp('Page.addScriptToEvaluateOnNewDocument', { source })
   const { origin } = await web
   await app
-  await view.navigate(`${origin}/#${route}`)
-  // Vite sends the scripts after the page has loaded.
-  const end = Date.now() + 20_000
-  while (!(await view.evaluate('!!document.querySelector("main *")'))) {
-    if (Date.now() > end) throw new Error('The app did not start.')
-    await Bun.sleep(30)
+  const open = async () => {
+    await view.navigate(`${origin}/#${route}`)
+    // Vite sends the scripts after the page has loaded.
+    const end = Date.now() + 20_000
+    while (!(await view.evaluate('!!document.querySelector("main *")'))) {
+      if (Date.now() > end) throw new Error('The app did not start.')
+      await Bun.sleep(30)
+    }
+    await settle()
   }
-  await settle()
+  await open()
+  console.log(`ok    started (${secondsSince(start)}s)`)
   if (values.slow) {
     await view.cdp('Emulation.setCPUThrottlingRate', { rate: 4 })
     await view.cdp('Network.enable')
@@ -439,6 +456,7 @@ async function tryInBrowser() {
 
   try {
     for (const action of positionals) {
+      const begin = performance.now()
       const [name, ...rest] = action.split('=')
       const value = rest.join('=')
       if (name === 'shot') await shoot()
@@ -446,7 +464,11 @@ async function tryInBrowser() {
         await settle() // `wait` ends before the rest has loaded
         console.log(await readScreen())
       } else if (name === 'icons') console.log(await readIcons())
-      else if (name === 'goto') await goto(toRoute(value))
+      else if (name === 'restart') {
+        await view.evaluate('localStorage.clear()')
+        await view.navigate('about:blank') // or only the hash would change
+        await open()
+      } else if (name === 'goto') await goto(toRoute(value))
       else if (name === 'wait') await waitFor(value, false)
       else if (name === 'type') await view.type(value)
       else if (name === 'press') {
@@ -458,7 +480,7 @@ async function tryInBrowser() {
         await view.click(x, y)
         await settle()
       } else throw new Error(`Unknown action ${action}.\n\n${HELP}`)
-      console.log(`ok    ${action}`)
+      console.log(`ok    ${action} (${secondsSince(begin)}s)`)
     }
   } finally {
     await shoot()

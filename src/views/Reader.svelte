@@ -17,6 +17,8 @@
   import ReaderText from '@/components/ReaderText.svelte'
   import ReaderTexts from '@/components/ReaderTexts.svelte'
   import ReaderWord from '@/components/ReaderWord.svelte'
+  import WriteTextForm from '@/components/WriteTextForm.svelte'
+  import { aiBadge } from '@/components/InfoCard.svelte'
   import SearchModeSwitch from '@/components/SearchModeSwitch.svelte'
   import { toaster } from '@/components/Toaster.svelte'
   import { FlashcardsApi } from '@/lib/api/flashcards'
@@ -35,7 +37,7 @@
     withKnown,
     wordOf,
   } from '@/lib/reader/reading'
-  import { MAX_SAVED_TEXTS } from '@/lib/reader/saved-text'
+  import type { TextWishes } from '@/lib/reader/text-wishes'
   import { createLatest } from '@/lib/search/search-state'
   import { findOtherReadings } from '@/lib/characters/other-readings'
   import { readAloud } from '@/lib/speech/tts'
@@ -51,21 +53,38 @@
     textList,
     updateSavedText,
   } from '@/stores/reader'
-  import { ArrowLeft, BookmarkPlus, Pencil } from '@lucide/svelte'
+  import { updateUserSettings, userSettings } from '@/stores/user-settings'
+  import {
+    announceWriting,
+    NO_ROOM,
+    saveWrittenAgain,
+    writeText,
+    type SavedWrittenText,
+  } from '@/stores/written-text'
+  import {
+    ArrowLeft,
+    BookmarkPlus,
+    Check,
+    Circle,
+    Pencil,
+  } from '@lucide/svelte'
   import { tick, untrack } from 'svelte'
   import { SvelteSet } from 'svelte/reactivity'
 
   const text = $derived(cutText(savedText.value.text))
   const isCut = $derived(savedText.value.text.trim().length > MAX_TEXT_LENGTH)
   const latestLoad = createLatest()
+  const latestOpen = createLatest()
+  /** False once the user went to another screen. */
+  let isHere = true
 
   let result = $state.raw<ReaderDto.Output | null>(null)
   let isLoading = $state<boolean>(false)
   /** What is shown. It starts with the texts, and returns to one that was left open. */
-  let mode = $state<'text' | 'texts' | 'new' | 'edit'>(
+  let mode = $state<'text' | 'texts' | 'new' | 'write' | 'edit'>(
     isTextOpen.value && savedText.value.text.trim() ? 'text' : 'texts',
   )
-  let hasTexts = $state<boolean>(false)
+  let isOpening = $state<boolean>(false)
   let isSaving = $state<boolean>(false)
   let tab = $state<'text' | 'new'>('text')
   /** Index of the token whose details are open. */
@@ -131,27 +150,70 @@
     positionTimer = setTimeout(() => updateSavedText({ position }), 300)
   }
 
-  function open(input: string, id: number | null, title: string | null) {
+  /** The list has only the beginning of each text. */
+  async function openSaved(id: number) {
+    const isCurrent = latestOpen.start()
+    isOpening = true
+    const saved = await ReaderApi.getText(id)
+    if (!isCurrent()) return
+    isOpening = false
+    if (saved) open(saved.content, { ...saved, id })
+  }
+
+  function leaveTexts(next: 'new' | 'write') {
+    latestOpen.start()
+    isOpening = false
+    mode = next
+  }
+
+  function open(
+    input: string,
+    meta: NonNullable<Parameters<typeof openText>[1]>,
+  ) {
+    const { id = null, title } = meta
     clearTimeout(positionTimer)
     mode = 'text'
     selected = null
     tab = 'text'
     if (id === savedText.value.id && cutText(input) === text) {
-      updateSavedText({ title: title ?? '' })
+      const { origin = 'user', isFinished = false } = meta
+      updateSavedText({ title: title ?? '', origin, isFinished })
       isTextOpen.value = true
       restorePosition()
       return
     }
     addedKeys.clear()
-    openText(input, id, title)
+    openText(input, meta)
   }
 
   /** The text is shown at once and saved meanwhile. */
   function add(input: string, title: string) {
     // so that it is not hidden when the user returns to the list
-    textList.value = { query: '', filter: {} }
-    open(input, null, title)
+    textList.value = { ...textList.value, query: '', filter: {} }
+    open(input, { title })
     save()
+  }
+
+  function write(wishes: TextWishes, topic: string) {
+    updateUserSettings({ textWishes: wishes })
+    showWritten(writeText(wishes, { topic }))
+  }
+
+  /** Opens the text if the user still waits for it. The list loads it by itself. */
+  async function showWritten(request: Promise<SavedWrittenText | undefined>) {
+    const written = await request
+    if (!isHere || mode === 'text' || mode === 'edit' || mode === 'new')
+      announceWriting(written)
+    else if (written && mode === 'write')
+      open(written.content, { ...written, origin: 'ai' })
+  }
+
+  async function finish() {
+    const { id, isFinished } = savedText.value
+    if (id === null) return
+    updateSavedText({ isFinished: !isFinished })
+    const isSaved = await ReaderApi.setFinished(id, !isFinished)
+    if (!isSaved && savedText.value.id === id) updateSavedText({ isFinished })
   }
 
   async function save() {
@@ -161,12 +223,13 @@
     const id = await ReaderApi.addText({
       content: saving,
       title: savedText.value.title,
+      origin: savedText.value.origin,
     })
     isSaving = false
     if (id === 'full') {
       toaster.error({
         title: 'Not saved',
-        description: `You have ${MAX_SAVED_TEXTS} texts. Delete one to save this one.`,
+        description: NO_ROOM,
       })
     } else if (id !== 'failed' && text === saving) updateSavedText({ id })
   }
@@ -198,8 +261,6 @@
     // deleted here or on another device
     if (id !== null && !texts.some((text) => text.id === id)) openText('')
     followServer(texts)
-    hasTexts = texts.length > 0
-    if (!hasTexts && !text) mode = 'new'
   }
 
   function openTab(next: typeof tab) {
@@ -282,6 +343,11 @@
     const wanted = text
     untrack(() => load(wanted))
   })
+
+  $effect(() => () => {
+    isHere = false
+    latestOpen.start()
+  })
 </script>
 
 <svelte:window
@@ -302,7 +368,14 @@
     <ReaderInput
       initialText=""
       onRead={add}
-      onCancel={text || hasTexts ? () => (mode = 'texts') : undefined}
+      onCancel={() => (mode = 'texts')}
+    />
+  {:else if mode === 'write'}
+    <WriteTextForm
+      initialWishes={userSettings.value.textWishes}
+      onWrite={write}
+      onSaveAgain={() => showWritten(saveWrittenAgain())}
+      onCancel={() => (mode = 'texts')}
     />
   {:else if mode === 'edit'}
     <ReaderInput
@@ -318,8 +391,18 @@
   {:else if mode === 'texts' || !text}
     <ReaderTexts
       current={savedText.value}
-      onOpen={open}
-      onNew={() => (mode = 'new')}
+      {isOpening}
+      onOpen={(id) => {
+        if (id !== null) openSaved(id)
+        else open(savedText.value.text, savedText.value)
+      }}
+      onNew={() => leaveTexts('new')}
+      onWrite={() => leaveTexts('write')}
+      onWriteDaily={() =>
+        showWritten(
+          writeText(userSettings.value.textWishes, { isDaily: true }),
+        )}
+      onSaveAgain={() => showWritten(saveWrittenAgain())}
       onTexts={handleTexts}
     />
   {:else}
@@ -391,7 +474,10 @@
           class="min-h-0 flex-1 overflow-y-auto px-3 pb-6"
           onscroll={keepPosition}
         >
-          <h1 class="text-lg font-medium">{describeText(amounts)}</h1>
+          <h1 class="flex items-center gap-1.5 text-lg font-medium">
+            {#if savedText.value.origin === 'ai'}{@render aiBadge()}{/if}
+            {describeText(amounts)}
+          </h1>
           {#if amounts.total}
             <div class="my-1.5">
               <KnownBar {...amounts} />
@@ -437,6 +523,27 @@
             onSelect={select}
             {scroller}
           />
+          {#if savedText.value.id !== null}
+            {const { isFinished } = $derived(savedText.value)}
+            <div class="flex justify-center pt-6">
+              <button
+                type="button"
+                class={[
+                  'btn h-11 rounded-full px-6 transition-colors duration-150 motion-reduce:transition-none',
+                  isFinished ? 'preset-filled-primary-500' : 'preset-tonal',
+                ]}
+                aria-pressed={isFinished}
+                onclick={finish}
+              >
+                {#if isFinished}
+                  <Check class="size-4" />
+                {:else}
+                  <Circle class="size-4" />
+                {/if}
+                Finished
+              </button>
+            </div>
+          {/if}
         </div>
         {#if selected !== null && tokens[selected]}
           {const token = $derived(tokens[selected])}

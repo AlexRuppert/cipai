@@ -1,5 +1,6 @@
 import { format, subDays } from 'date-fns'
 import { describeLevel, HIGHEST_LEVEL, withShare } from './reading'
+import type { TextOrigin } from './text-origin'
 
 /** Every condition that is set must be met. `{}` lets all texts through. */
 export interface TextFilter {
@@ -7,9 +8,31 @@ export interface TextFilter {
   levels?: number[]
   /** Indexes of `SHARES`, any of them. */
   shares?: number[]
+  origin?: TextOrigin
+  progress?: Progress
   /** Days as `yyyy-MM-dd`, each included. */
   from?: string
   to?: string
+}
+
+export const Progresses = ['unfinished', 'finished'] as const
+type Progress = (typeof Progresses)[number]
+
+export const ORIGIN_LABELS: Record<TextOrigin, string> = {
+  user: 'My own',
+  ai: 'Written by AI',
+}
+export const PROGRESS_LABELS: Record<Progress, string> = {
+  unfinished: 'Not finished',
+  finished: 'Finished',
+}
+
+export const TextSorts = ['date', 'known', 'level'] as const
+export type TextSort = (typeof TextSorts)[number]
+export const TEXT_SORT_LABELS: Record<TextSort, string> = {
+  date: 'Newest first',
+  known: 'Most known first',
+  level: 'Lowest level first',
 }
 
 export const LEVELS = Array.from({ length: HIGHEST_LEVEL }, (_, i) => i + 1)
@@ -32,6 +55,8 @@ export const startOfPeriod = (days: number, now = new Date()) =>
 interface MeasuredText {
   level: number | null
   amounts: { known: number; learning: number; new: number }
+  origin: TextOrigin
+  isFinished: boolean
   createdAt: Date | null
   updatedAt: Date
 }
@@ -42,8 +67,10 @@ export const addedAt = (text: Pick<MeasuredText, 'createdAt' | 'updatedAt'>) =>
 
 export function matchesTextFilter(
   text: MeasuredText,
-  { levels, shares, from, to }: TextFilter,
+  { levels, shares, origin, progress, from, to }: TextFilter,
 ): boolean {
+  if (origin && text.origin !== origin) return false
+  if (progress && text.isFinished !== (progress === 'finished')) return false
   if (levels?.length && !levels.includes(text.level ?? 0)) return false
   if (shares?.length) {
     const { total, percent } = withShare(text.amounts)
@@ -53,6 +80,22 @@ export function matchesTextFilter(
   }
   const added = day(addedAt(text))
   return (!from || added >= from) && (!to || added <= to)
+}
+
+/** `texts` come with the newest first, which also decides between equal ones. */
+export function sortTexts<T extends Pick<MeasuredText, 'level' | 'amounts'>>(
+  texts: T[],
+  sort: TextSort,
+): T[] {
+  if (sort === 'date') return texts
+  const order =
+    sort === 'known'
+      ? (text: T) => -withShare(text.amounts).percent
+      : (text: T) => text.level ?? Infinity // too short to have one
+  return texts
+    .map((text) => ({ text, order: order(text) }))
+    .toSorted((a, b) => (a.order === b.order ? 0 : a.order - b.order))
+    .map(({ text }) => text)
 }
 
 /** The filter without conditions that are off, so that `{}` means none. */
@@ -88,7 +131,7 @@ const shortDay = (value: string) => format(`${value}T00:00`, 'd MMM yyyy')
 export function describeTextFilter(
   filter: TextFilter,
 ): { label: string; without: TextFilter }[] {
-  const { levels = [], shares = [], from, to } = filter
+  const { levels = [], shares = [], origin, progress, from, to } = filter
   const dates =
     from && to
       ? `${shortDay(from)} – ${shortDay(to)}`
@@ -96,6 +139,22 @@ export function describeTextFilter(
         ? `Since ${shortDay(from)}`
         : to && `Until ${shortDay(to)}`
   return [
+    ...(origin
+      ? [
+          {
+            label: ORIGIN_LABELS[origin],
+            without: changeTextFilter(filter, { origin: undefined }),
+          },
+        ]
+      : []),
+    ...(progress
+      ? [
+          {
+            label: PROGRESS_LABELS[progress],
+            without: changeTextFilter(filter, { progress: undefined }),
+          },
+        ]
+      : []),
     ...levels.map((level) => ({
       label: describeLevel(level),
       without: toggleIn(filter, 'levels', level),

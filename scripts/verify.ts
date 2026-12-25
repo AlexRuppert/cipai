@@ -17,7 +17,8 @@ const checks: Record<string, string[]> = {
   ],
   'types (vite config)': ['tsc', '--noEmit', '-p', 'tsconfig.node.json'],
   lint: ['oxlint', '--format', 'unix', '--deny-warnings'],
-  format: ['prettier', '--list-different', '.'],
+  // the cache is in node_modules/.cache/prettier, which is safe to delete
+  format: ['prettier', '--list-different', '--cache', '.'],
   tests: ['bun', 'test', '--only-failures'],
   migrations: ['bun', 'run', 'scripts/check-migrations.ts'],
 }

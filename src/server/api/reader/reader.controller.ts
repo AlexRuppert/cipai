@@ -5,7 +5,10 @@ import Elysia from 'elysia'
 import { stripToSchema } from '../response'
 import { ReaderDto } from './reader.schema'
 import { ReaderService } from './reader.service'
+import { ReaderMaterialService } from './reader-material.service'
 import { ReaderTextsService } from './reader-texts.service'
+
+const NO_ROOM = `There is room for ${MAX_SAVED_TEXTS} texts.`
 
 export const readerController = new Elysia({ prefix: '/reader' })
   .derive(deriveUserHelper)
@@ -38,12 +41,50 @@ export const readerController = new Elysia({ prefix: '/reader' })
     { body: ReaderDto.input.known },
   )
   .get('texts', ({ user }) => ReaderTextsService.all(user.id))
+  .get(
+    'texts/search',
+    ({ query, user }) => ReaderTextsService.search(query.query, user.id),
+    { query: ReaderDto.input.search },
+  )
+  .get(
+    'texts/:id',
+    ({ params, user, status }) =>
+      ReaderTextsService.get(params.id, user.id) ?? status(404),
+    { params: idColumn },
+  )
+  .post(
+    'material',
+    ({ body, user }) => ReaderMaterialService.choose(body, user.id),
+    { body: ReaderDto.input.material },
+  )
+  .post(
+    'texts/delete',
+    ({ body, user }) => ({
+      count: ReaderTextsService.delete(body.ids, user.id),
+    }),
+    { body: ReaderDto.input.texts },
+  )
+  .put(
+    'texts/:id/finished',
+    ({ params, body, user, status }) =>
+      ReaderTextsService.setFinished(params.id, body.isFinished, user.id) ||
+      status(404),
+    { params: idColumn, body: ReaderDto.input.finished },
+  )
+  .put(
+    'texts/:id/keep',
+    ({ params, user, status }) => {
+      const result = ReaderTextsService.keep(params.id, user.id)
+      if (result === 'missing') return status(404)
+      return result === 'kept' || status(409, NO_ROOM)
+    },
+    { params: idColumn },
+  )
   .post(
     'texts',
     ({ body, user, status }) =>
-      ReaderTextsService.create(body, user.id) ??
-      status(409, `There is room for ${MAX_SAVED_TEXTS} texts.`),
-    { body: ReaderDto.input.content },
+      ReaderTextsService.create(body, user.id) ?? status(409, NO_ROOM),
+    { body: ReaderDto.input.newText },
   )
   .put(
     'texts/:id',
@@ -54,7 +95,7 @@ export const readerController = new Elysia({ prefix: '/reader' })
   .delete(
     'texts/:id',
     ({ params, user, status }) => {
-      if (!ReaderTextsService.delete(params.id, user.id)) return status(404)
+      if (!ReaderTextsService.delete([params.id], user.id)) return status(404)
     },
     { params: idColumn },
   )

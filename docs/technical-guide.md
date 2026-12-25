@@ -228,6 +228,36 @@ of a single device in [app.ts](../src/stores/app.ts).
   do not assume microphone input is always processed locally. Voices change tones as
   speakers do (nǐ hǎo sounds like ní hǎo), so anything about what is heard must use `heardTones` in
   [tones.ts](../src/lib/tones/tones.ts), not the stored pinyin.
+- **Spoken tones** are checked by pitch without speech recognition; see [checking spoken tones](#checking-spoken-tones).
+
+### Checking spoken tones
+
+| Step | Where |
+| --- | --- |
+| Measure the melody of the recording | [pitch.ts](../src/lib/tones/pitch.ts) |
+| Compare it with typical shapes of all tones or pairs | `LIMITS` and `SHAPES` in [judge-tones.ts](../src/lib/tones/judge-tones.ts) |
+| Decide how much worse than the best tones the expected ones may fit | `MARGINS` in [strictness.ts](../src/lib/tones/strictness.ts), one entry for each level |
+
+The user chooses the level with the account setting `toneStrictness`. The default is in
+[user-settings.ts](../src/lib/settings/user-settings.ts). Pairs of tones, with 276 words in three Windows voices
+whose range was known (December 2026):
+
+| Level | Correct tones accepted | Correct tones called wrong | Other tones accepted by mistake |
+| --- | --- | --- | --- |
+| Very lenient | 96–98% | 0–1% | 22–29% |
+| Lenient | 94–96% | 1–2% | 15–19% |
+| Normal (default) | 88–93% | 4–5% | 10–13% |
+| Strict | 78–85% | 7% | 7–8% |
+| Very strict | 69–79% | 13–17% | 5–6% |
+
+The remaining recordings of correct tones were unclear. Normal is the default because Lenient accepts clearly more wrong
+tones for only a few more correct ones. The limits were set with these same voices and without recordings of learners, so
+expect worse results with real people.
+
+**To change limits or shapes,** compare `bun run tones:check` before and after (Windows only); it prints these numbers for every
+level. It also prints the melody of each failure. Look at those first: a melody with holes is a fault of the measurement
+that no limit can repair. Passing tests are not enough, because their voice in [voice.ts](../src/test/voice.ts) draws
+tones as textbooks do, which is much easier than real speech.
 
 ### Adding an AI action
 
@@ -267,6 +297,8 @@ Explanations in English. All ZH simplified. Strict JSON, omit nulls.
   - Look for a saved answer before asking.
 - **Requests live in a store,** such as [explanations.ts](../src/stores/explanations.ts), never in a card:
   lists destroy the cards that are scrolled away, and a paid answer with them.
+- **Save a paid answer even if the user leaves,** and check room or limits before asking. If saving fails, keep the answer for
+  another try, as in [written-text.ts](../src/stores/written-text.ts), which also drops an answer that arrives after another user signed in.
 - **Source and trust.** An original entry gets the source `LLM` when AI fills in a gap, so the source does not
   say whether the pinyin can be trusted. Use
   [isFromDictionary](../src/server/db/from-dictionary.ts) for that; it relies on the rank, which only
@@ -307,6 +339,10 @@ has to be done by hand. Working in desktop Chrome proves little.
 - **Start from a tap.** Call speech, audio, clipboard writes and microphone access
   directly in the event handler, before any `await`. The keyboard also opens only if a field takes
   the focus during the tap; see `editNote` in [notes.ts](../src/stores/notes.ts).
+- **Microphone.** Recording needs no speech recognition, so it should work in the installed app, but this was not tried yet.
+  [recorder.ts](../src/lib/speech/recorder.ts) turns the microphone off after each word, because iOS can play other sound quietly
+  while it is on. The content security policy allows neither `blob:` nor `data:` addresses, so sound is decoded and played with
+  the Web Audio API instead of an audio element or a worklet.
 - **Chinese keyboard.** While pinyin is typed, the field already contains it, and Safari empties the
   field before it inserts the Hanzi. React to typing through
   [typed-text.ts](../src/lib/search/typed-text.ts), which waits for the chosen text.

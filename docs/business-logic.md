@@ -138,7 +138,7 @@ Hanzi, or one with two or more that finds nothing, offers "Read this text".
 
 - **Start.** The reader starts with "My texts" each time the app starts. Coming back from another screen
   shows the text that was left open, or the list if the user had returned to it.
-- **My texts.** Up to 50 texts are saved in the account, changed and deleted.
+- **My texts.** Up to 500 texts are saved in the account, changed and deleted, also several at once with "Select".
   A new text is saved by itself; one from the search only with "Save this text". Without room, a text can
   still be read. A text can have a title, which is not part of what is read; without
   one, the list shows the start of the first line, at most 20 characters. How far each was read and the chosen readings stay on the device.
@@ -152,8 +152,10 @@ Hanzi, or one with two or more that finds nothing, offers "Read this text".
   entries added to the dictionary since then count in the list too.
 - **Search and filter.** The list is searched by title, by Hanzi or by pinyin, in every spelling that the dictionary
   search accepts. Pinyin starts with a whole syllable and is not found across punctuation; an unsaved text is
-  only searched as it is written. Filters are the HSK level, the known share and the days on which texts were
-  added. Search and filters are kept until the app is closed; a new text clears them.
+  only searched as it is written. Filters are who wrote a text (the user or AI), finished or not, the HSK level, the known share and the days
+  on which texts were added. The order is the newest, the most known or the lowest level first. All of this is kept until the
+  app is closed; a new text clears search and filters.
+- **Finished.** A button below a saved text marks it as finished, or takes that back. The list shows it.
 - **Display.** Characters have the colors of their tones, with pinyin below all, only the unknown or no words.
   New words have a dark blue background with a dashed line, words being learned or not reviewed yet a dark
   amber one with a solid line, and known words nothing. "Tones" and "Levels" in the row above the text turn
@@ -175,6 +177,27 @@ Hanzi, or one with two or more that finds nothing, offers "Read this text".
 - **New words** are listed by how frequent they are and how often they occur in the text. Several can
   be added at once, with tags and the skills for new words; nothing is chosen in advance.
 - **Length.** The first 5,000 characters are read and saved, up to the end of a sentence. The app says so.
+
+### Texts written by AI
+
+"Write" in the list of texts asks DeepSeek for a text made from the user's words. It is saved like any other text and has
+the robot icon in the list and above the text, also after the user changed it.
+
+- **Choices.** Kind (story, dialogue, message, facts), about 80, 150 or 300 characters, up to 10 words being learned, up to 6 new
+  words, and an optional topic. The defaults are a story of 150 characters with 5 and 2 words. The last choices are stored with the
+  account, except the topic.
+- **Words being learned** come from the least known, those forgotten at least twice, those reviewed within 12 hours before the last
+  answer, or those with any of the chosen tags. They are drawn from three times as many, so that texts differ. Words excluded from review
+  are left out. If none fits, the app says so before asking AI.
+- **What is sent.** The choices, the topic, up to 150 random known words, the chosen words with pinyin and meaning, a rough level
+  and up to ten [suggested words](#suggested-words) as hints for new ones. The form says so.
+- **Result.** The numbers are wishes: AI may use other words, or some only once. The app does not check them against the wishes or ask again; the text shows
+  what is known, being learned and new, as every text does.
+- **Conditions.** The user needs a key, 30 known words and room for another text. This is checked before anything is paid for.
+- **Waiting.** The user can go on. The text opens by itself only if the form is still open; otherwise it is in the list, and on other
+  screens a message says so. A text that could not be saved can be saved again until the app is closed.
+- **Text of the day.** The first entry of the list writes one with the last choices and any topic. If no word fits the choice of words, it takes the least
+  known. It does not count toward the 500. From the next day on, another one can be written, which replaces it. "Keep" makes it a normal text.
 
 ### Words the user knows already
 
@@ -526,7 +549,8 @@ The device therefore chooses the ten characters, and the server makes the questi
 
 ## Tone training
 
-More, "Train tones" plays words of one or two syllables, and the user taps the tones they heard. It changes neither
+More, "Train tones" has two sides, "Hear" and "Speak"; the last one used is remembered. Hearing plays words of one or two
+syllables, and the user taps the tones they heard. For speaking, see [below](#speaking-tones). It changes neither
 the schedule nor the history. The last eight answers for each tone or pair, the last 80 words and the choices
 below are stored on the device only.
 
@@ -554,13 +578,33 @@ below are stored on the device only.
   single reading, and the answer says that there is no such word. If that is impossible, as with a neutral tone, a less similar word is played.
 - **Without a Chinese voice** the screen explains how to install one.
 
+### Speaking tones
+
+Words, rounds, groups, "Train soon", leaving out and certainty work as for hearing, but with answers and choices of their own.
+
+- **Question.** Hanzi, pinyin and meaning, and why a word is spoken differently from how it is written. The word can be heard
+  first if there is a voice. The reason is shown at once, as it gives nothing away.
+- **Recording.** A tap starts it. It ends after a pause of 0.7 seconds, with a second tap, or after 4 seconds. The microphone is on only meanwhile.
+- **Pitch** (default). The app measures the melody on the device and compares it with all tones or pairs. It draws the
+  voice over the expected melody and names the tones it heard. It does not notice a wrong syllable. A neutral ending is judged leniently.
+  Pairs that sound nearly alike, such as 1 – 2 and 1 – 3, can be mistaken for each other. After five clear
+  recordings it also considers how high the user usually speaks; only that range is stored, never a recording.
+- **Strictness.** Five levels from very lenient to very strict, normal by default, in the settings and where tones are spoken. It is stored with the account,
+  applies from the next recording and only to pitch. Results already counted stay.
+- **Recognition.** The browser writes down what it understood, and the app compares the readings syllable by syllable, as in the
+  [pronunciation practice](#settings-and-speech). The choice is offered if the browser has speech recognition. If that is refused or
+  offline, the app says so and uses pitch until it is opened again.
+- **What counts.** The best of the first two clear attempts, saved once it is certain: a first right one at once, a first wrong one after
+  the second attempt or when moving on. An unclear recording is no attempt, and a word without any is not saved.
+- **Keys.** Space records, Enter goes on.
+
 ## Settings and speech
 
-Session length, retention (Relaxed, Normal or Thorough), pinyin for Listen, confirming ratings, the left-handed layout, reading aloud on tap, the skills for new words, motivation and the weekly rhythm are stored with the account and apply on all
+Session length, retention (Relaxed, Normal or Thorough), pinyin for Listen, confirming ratings, the left-handed layout, reading aloud on tap, the skills for new words, how strictly spoken tones are checked, motivation and the weekly rhythm are stored with the account and apply on all
 devices. Character display preferences and the optional DeepSeek API key are stored in
 browser local storage on that device, not in the user's server account. The
 key is accessible to scripts running in that browser origin and is sent
-directly to DeepSeek for AI searches, explanations and comparisons.
+directly to DeepSeek for every AI feature.
 
 Phrases can be read aloud with browser speech synthesis. Tapping a character of a word or
 example sentence reads all of it and opens the character's details; "Read aloud when tapped" in the

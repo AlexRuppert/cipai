@@ -32,15 +32,39 @@ export class ReaderApi {
     return errorHandler<ReaderDto.Levels | null>(null, data, error)
   }
 
-  /** The texts that the user keeps. Null if it failed. */
+  /** The texts that the user keeps, without their contents. Null if it failed. */
   static async getTexts(): Promise<ReaderDto.SavedText[] | null> {
     const { data, error } = await client.api.reader.texts.get()
     return errorHandler<ReaderDto.SavedText[] | null>(null, data, error)
   }
 
+  /** Those that have what is searched. Null if it failed. */
+  static async searchTexts(
+    query: string,
+  ): Promise<ReaderDto.FoundText[] | null> {
+    const { data, error } = await client.api.reader.texts.search.get({
+      query: { query },
+    })
+    return errorHandler<ReaderDto.FoundText[] | null>(null, data, error)
+  }
+
+  /** Null if it failed. */
+  static async getText(id: number): Promise<ReaderDto.FullText | null> {
+    const { data, error } = await client.api.reader.texts({ id }).get()
+    return errorHandler<ReaderDto.FullText | null>(null, data, error)
+  }
+
+  /** Words of the user from which AI can write a text. Null if it failed. */
+  static async getMaterial(
+    input: ReaderDto.MaterialInput,
+  ): Promise<ReaderDto.Material | null> {
+    const { data, error } = await client.api.reader.material.post(input)
+    return errorHandler<ReaderDto.Material | null>(null, data, error)
+  }
+
   /** The id of the text, which may have been there before, or why there is none. */
   static async addText(
-    text: ReaderDto.Content,
+    text: ReaderDto.NewText,
   ): Promise<number | 'full' | 'failed'> {
     const { data, error } = await client.api.reader.texts.post(text)
     if (error?.status === 409) return 'full'
@@ -53,6 +77,30 @@ export class ReaderApi {
     text: ReaderDto.Content,
   ): Promise<boolean> {
     const { error } = await client.api.reader.texts({ id }).put(text)
+    if (error) errorHandler(null, null, error)
+    return !error
+  }
+
+  /** Makes the text of the day one that stays. */
+  static async keepText(id: number): Promise<'kept' | 'full' | 'failed'> {
+    const { error } = await client.api.reader.texts({ id }).keep.put()
+    if (!error) return 'kept'
+    if (error.status === 409) return 'full'
+    return errorHandler<'failed'>('failed', null, error)
+  }
+
+  /** Whether it was saved. */
+  static async setFinished(id: number, isFinished: boolean): Promise<boolean> {
+    const { error } = await client.api.reader
+      .texts({ id })
+      .finished.put({ isFinished })
+    if (error) errorHandler(null, null, error)
+    return !error
+  }
+
+  /** Whether they are gone. */
+  static async removeTexts(ids: number[]): Promise<boolean> {
+    const { error } = await client.api.reader.texts.delete.post({ ids })
     if (error) errorHandler(null, null, error)
     return !error
   }

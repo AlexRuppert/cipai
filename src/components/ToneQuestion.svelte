@@ -19,7 +19,7 @@
     type Sounds,
   } from '@/lib/tones/training'
   import type { TonesDto } from '@/server/api/tones/tones.schema'
-  import { switchToneLeftOut, toneTraining } from '@/stores/tones'
+  import { toneProgress } from '@/stores/tones'
   import { userSettings } from '@/stores/user-settings'
   import { Turtle, Volume2 } from '@lucide/svelte'
   import { MediaQuery } from 'svelte/reactivity'
@@ -69,7 +69,7 @@
     })),
   )
   const isLeftOut = $derived(
-    toneTraining.value.leftOut.includes(toSound(right)),
+    toneProgress.hear.training.leftOut.includes(toSound(right)),
   )
   const change = $derived(explainChange(word))
   const example = $derived(
@@ -207,7 +207,7 @@
       <button
         type="button"
         class="h-11 justify-self-start text-sm text-primary-300"
-        onclick={() => switchToneLeftOut(toSound(right))}
+        onclick={() => toneProgress.hear.switchLeftOut(toSound(right))}
       >
         {isLeftOut
           ? 'Will not be asked again. Undo'

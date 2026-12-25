@@ -44,10 +44,11 @@ and validation instructions.
 | Statistics | [calculation](../src/lib/statistics/statistics.ts), [days in a time zone](../src/lib/statistics/days.ts), [service](../src/server/api/statistics/statistics.service.ts), [charts](../src/lib/charts/options.ts), [view](../src/views/Statistics.svelte) |
 | Motivation | [end of a session](../src/lib/flashcard/highlights.ts), [milestones](../src/lib/statistics/progress.ts), [service](../src/server/api/statistics/progress.service.ts), [in the statistics](../src/components/Achievements.svelte) |
 | Reader for texts | [word splitting and counting](../src/lib/reader), [reader service](../src/server/api/reader/reader.service.ts), [saved texts](../src/server/api/reader/reader-texts.service.ts), [reader view](../src/views/Reader.svelte) |
+| Texts by AI | [choices](../src/lib/reader/text-wishes.ts), [words for the request](../src/server/api/reader/reader-material.service.ts), [request and parser](../src/lib/llm/parseWrittenText.ts), [writing and saving](../src/stores/written-text.ts), [form](../src/components/WriteTextForm.svelte) |
 | Characters | [rules for the overview, training, lookalikes and the hint](../src/lib/characters), [service](../src/server/api/characters/characters.service.ts), [overview](../src/views/Characters.svelte), [training](../src/views/CharacterTrainer.svelte), [hint](../src/components/OtherReadings.svelte) |
 | Suggested words, words with a character | [rules](../src/lib/suggestions), [service](../src/server/api/suggestions/suggestions.service.ts), [on the screens](../src/components/Suggestions.svelte), [in the character card](../src/components/CharacterWords.svelte) |
 | Import and export | [lists, Anki format, saving files](../src/lib/transfer), [export service](../src/server/api/flashcards/export.service.ts), [import view](../src/views/ImportWords.svelte) |
-| Tone training | [spoken tones](../src/lib/tones/tones.ts), [rounds and progress](../src/lib/tones/training.ts), [choices shared with characters](../src/lib/training/choices.ts), [service](../src/server/api/tones/tones.service.ts), [view](../src/views/ToneTrainer.svelte) |
+| Tone training | [spoken tones](../src/lib/tones/tones.ts), [rounds and progress](../src/lib/tones/training.ts), [choices shared with characters](../src/lib/training/choices.ts), [pitch of a recording](../src/lib/tones/pitch.ts), [verdict and its limits](../src/lib/tones/judge-tones.ts), [microphone](../src/lib/speech/recorder.ts), [progress on the device](../src/stores/tones.ts), [service](../src/server/api/tones/tones.service.ts), [view](../src/views/ToneTrainer.svelte) |
 | Tags | [tags controller](../src/server/api/tags/tags.controller.ts), [tags service](../src/server/api/tags/tags.service.ts) |
 | Authentication | [src/auth.ts](../src/auth.ts), [login view](../src/views/Login.svelte) |
 | Data and relations | [schema.ts](../src/server/db/schema.ts), [relations.ts](../src/server/db/relations.ts) |
@@ -71,8 +72,9 @@ Better Auth owns users, sessions and accounts. Application tables include:
 - **User settings:** one JSON value per user with only what the user changed; see
   [user-settings.ts](../src/lib/settings/user-settings.ts) for the defaults.
 - **Known phrases:** words the user said they know, which have a flashcard too; used by the reader and the suggestions.
-- **Reader texts:** up to 50 texts per user, with their pinyin, rough level and the count of each word, so
-  that they are split only when they change.
+- **Reader texts:** up to 500 texts per user, with their pinyin, rough level and the count of each word, so
+  that they are split only when they change. Each has its origin (user or AI) and whether it is finished. One more, the text
+  of the day, does not count and is replaced by the next.
 - **Skipped phrases:** suggestions a user does not want now, with the time until which they stay hidden.
 - **Tags:** user-owned records joined many-to-many with flashcards.
 

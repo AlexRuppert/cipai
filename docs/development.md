@@ -174,8 +174,13 @@ bun run ui characters --large-library --slow text   # 4,000 known words of the f
 bun run ui search --empty text      # an empty library; prints the screen as text
 bun run ui search --dictionary --slow --build # full dictionary, slow phone, optimized code
 bun run ui library --ai "click=Explain" text   # answers of AI are faked and cost nothing
+bun run ui tones --mic=4,silence,1 "click=Speak" "click=Start"   # a synthetic voice says these tones, one for each recording
 bun run ui --serve   # stay open, for your own browser
 ```
+
+**Try several cases in one run,** separated by `restart`, as in
+`bun run ui tones "click=Speak" text restart "click=Hear" text`. Compiling the app takes most of the time, a further
+case only about a second. Do not start several runs at the same time: they all compile and slow each other down.
 
 It saves screenshots in `node_modules/.cache/ui` and fails on page errors, warnings and
 controls that reach outside the screen. In `eval=`, look for an open popup

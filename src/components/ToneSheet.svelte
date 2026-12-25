@@ -1,21 +1,21 @@
-<!-- One tone or pair of tones: how well it is heard, and whether to train it. -->
+<!-- One tone or pair of tones: how well it is known, and whether to train it. -->
 <script lang="ts">
   import { nameOfSound, type Sound } from '@/lib/tones/training'
-  import {
-    switchToneLeftOut,
-    switchToneSoon,
-    toneTraining,
-  } from '@/stores/tones'
+  import type { Skill } from '@/lib/tones/settings'
+  import { WORDING } from '@/lib/tones/wording'
+  import { toneProgress } from '@/stores/tones'
   import BottomSheet from './BottomSheet.svelte'
   import TrainingChoice from './TrainingChoice.svelte'
 
   interface Props {
+    skill: Skill
     sound: Sound
     onClose: () => void
   }
-  let { sound, onClose }: Props = $props()
+  let { skill, sound, onClose }: Props = $props()
 
-  const answers = $derived(toneTraining.value.answers[sound]?.slice(-5) ?? [])
+  const progress = $derived(toneProgress[skill])
+  const answers = $derived(progress.training.answers[sound]?.slice(-5) ?? [])
 </script>
 
 <BottomSheet title={nameOfSound(sound)} {onClose}>
@@ -25,14 +25,14 @@
       {answers.length}
       {answers.length === 1 ? 'answer' : 'answers'}.
     {:else}
-      Not heard yet.
+      {WORDING[skill].unknown}.
     {/if}
   </p>
   <TrainingChoice
     item={sound}
-    choices={toneTraining.value}
-    onSoon={switchToneSoon}
-    onLeaveOut={switchToneLeftOut}
+    choices={progress.training}
+    onSoon={progress.switchSoon}
+    onLeaveOut={progress.switchLeftOut}
   />
   {#snippet footer()}
     <button

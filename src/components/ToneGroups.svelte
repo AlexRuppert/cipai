@@ -1,13 +1,18 @@
 <!-- Which tones and pairs of tones the rounds of the tone training come from. -->
 <script lang="ts">
   import { countGroups } from '@/lib/tones/training'
-  import { saveToneGroup, toneTraining } from '@/stores/tones'
+  import type { Skill } from '@/lib/tones/settings'
+  import { WORDING } from '@/lib/tones/wording'
+  import { toneProgress } from '@/stores/tones'
   import TrainingGroups from './TrainingGroups.svelte'
 
   interface Props {
+    skill: Skill
     class?: string
   }
-  let { class: className }: Props = $props()
+  let { skill, class: className }: Props = $props()
+
+  const progress = $derived(toneProgress[skill])
 </script>
 
 <TrainingGroups
@@ -16,10 +21,10 @@
     all: 'All',
     missed: 'Missed lately',
     learning: 'Getting there',
-    new: 'Not heard yet',
+    new: WORDING[skill].unknown,
   }}
-  counts={countGroups(toneTraining.value)}
-  group={toneTraining.value.group}
-  onChoose={saveToneGroup}
+  counts={countGroups(progress.training)}
+  group={progress.training.group}
+  onChoose={progress.saveGroup}
   class={className}
 />
