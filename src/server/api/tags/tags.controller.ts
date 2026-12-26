@@ -72,12 +72,12 @@ export const tagsController = new Elysia({ prefix: '/tags' })
     },
   )
   .post(
-    'restore',
+    'assign',
     ({ body, user, status }) => {
-      TagsService.restore(body, user.id)
+      TagsService.assignToCards(body, user.id)
       return status(204)
     },
     {
-      body: TagDto.input.restore,
+      body: TagDto.input.assign,
     },
   )

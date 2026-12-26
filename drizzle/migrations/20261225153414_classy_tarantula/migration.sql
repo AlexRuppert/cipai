@@ -1,0 +1,1 @@
+ALTER TABLE `characters` ADD `word_family` text;

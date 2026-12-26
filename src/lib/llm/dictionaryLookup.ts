@@ -10,10 +10,11 @@ const MAX_TOKENS = 2000
 
 export async function lookupDictionary(
   query: string[],
+  maxTokens = MAX_TOKENS,
 ): Promise<PhraseDto.Output.Get[]> {
   const systemPrompt = systemPrompts.lookupDictionary
   const result = parseLookupResponse(
-    await invoke(systemPrompt, JSON.stringify(query), MAX_TOKENS),
+    await invoke(systemPrompt, JSON.stringify(query), maxTokens),
   )
 
   return result.flatMap((el) =>

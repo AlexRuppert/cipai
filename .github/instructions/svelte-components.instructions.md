@@ -88,12 +88,17 @@ exists only as markup, extract it instead of writing a second version.
 | [Notice](../../src/components/Notice.svelte) | Nothing to show, or loading failed, with one way on |
 | [WordLines](../../src/components/WordLines.svelte) | A word in a list |
 | [AddableWord](../../src/components/AddableWord.svelte) | A word in a list that can be added |
+| [NamedWord](../../src/components/NamedWord.svelte) | A word that AI named, which the dictionary may lack |
+| [SharedAnswer](../../src/components/SharedAnswer.svelte) | What AI says about a character for everyone, with asking again and deleting |
 | [FilterChip](../../src/components/FilterChip.svelte) | A choice that is on or off; not for switching views |
 | [Dial](../../src/components/Dial.svelte) | Buttons in a quarter circle under the thumb, on phones; change its shapes for all screens in [dial.ts](../../src/lib/dial.ts) |
 | [TagFilter](../../src/components/TagFilter.svelte) | Limits words to any or all of some tags |
 | [SearchModeSwitch](../../src/components/SearchModeSwitch.svelte) | Switches between two views of a screen |
 | [BottomSheet](../../src/components/BottomSheet.svelte) | A dialog with choices |
 | [FormDialog](../../src/components/FormDialog.svelte) | A dialog to type in; the only one that a menu may open besides ConfirmDialog, because a menu closes other dialogs that it opens |
+
+Buttons that stay at the bottom of a screen get `{@attach keepToastsAbove}` from
+[toast-room.ts](../../src/lib/toast-room.ts), so that messages do not cover them.
 
 ## Look
 

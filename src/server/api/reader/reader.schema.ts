@@ -10,6 +10,7 @@ import { MAX_WORD_LENGTH } from '@/lib/transfer/word-list'
 import { t, type Static } from 'elysia'
 import { PhraseDto } from '../dictionary/phrases/phrases.schema'
 import { oneOf } from '../schema'
+import { sentence, sentenceExplanation } from '../sentence.schema'
 
 const word = t.Composite([
   PhraseDto.output.get,
@@ -46,6 +47,11 @@ export const ReaderDto = {
       isDaily: t.Optional(t.Boolean()),
     }),
     search: t.Object({ query: t.String({ minLength: 1, maxLength: 200 }) }),
+    explanation: t.Object({
+      sentence,
+      /** Null deletes it. */
+      explanation: t.Nullable(sentenceExplanation),
+    }),
     finished: t.Object({ isFinished: t.Boolean() }),
     texts: t.Object({
       // and the text of the day
@@ -120,6 +126,7 @@ export const ReaderDto = {
     origin: oneOf(TextOrigins),
     isFinished: t.Boolean(),
   }),
+  explained: t.Object({ sentence, explanation: sentenceExplanation }),
   /** Words of the user from which AI writes a text. */
   material: t.Object({
     /** Whether another text can be saved. */
@@ -142,6 +149,8 @@ export const ReaderDto = {
 
 export namespace ReaderDto {
   export type Content = Static<typeof ReaderDto.input.content>
+  export type Explained = Static<typeof ReaderDto.explained>
+  export type ExplanationInput = Static<typeof ReaderDto.input.explanation>
   export type NewText = Static<typeof ReaderDto.input.newText>
   export type MaterialInput = Static<typeof ReaderDto.input.material>
   export type Material = Static<typeof ReaderDto.material>

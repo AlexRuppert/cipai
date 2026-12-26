@@ -1,4 +1,5 @@
 <script lang="ts">
+  import BulkTagging from '@/components/BulkTagging.svelte'
   import Flashcard from '@/components/Flashcard.svelte'
   import LibraryFilterBar from '@/components/LibraryFilterBar.svelte'
   import LibraryFilterPanel from '@/components/LibraryFilterPanel.svelte'
@@ -12,8 +13,10 @@
   import { CardList } from '@/lib/flashcard/card-list.svelte'
   import {
     describeConditions,
+    describeLists,
     describeTags,
     isFiltered,
+    keepKnownLists,
     keepKnownTags,
     SORT_LABELS,
     type CardFilter,
@@ -34,7 +37,9 @@
   import { arrangeTags, mergeTags } from '@/lib/tags/arrange-tags'
   import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
   import type { TagDto } from '@/server/api/tags/tags.schema'
+  import { bulkTagging } from '@/stores/bulk-tagging'
   import { library, saveSort } from '@/stores/library'
+  import { loadWordLists, wordLists } from '@/stores/word-lists'
   import { userSettings } from '@/stores/user-settings'
   import SvelteVirtualList from '@humanspeak/svelte-virtual-list'
   import { push } from 'svelte-spa-router'
@@ -42,6 +47,7 @@
     CalendarClock,
     Dumbbell,
     LibraryBig,
+    Sparkles,
     SquareLibrary,
     X,
   } from '@lucide/svelte'
@@ -68,6 +74,7 @@
   let isPanelOpen = $state<boolean>(false)
   /** Those to start with while skills are chosen for many words. */
   let skillsToChoose = $state.raw<Skill[] | null>(null)
+  let isTagging = $state<boolean>(false)
   let tags = $state.raw<TagDto.Output.Get[]>([])
 
   /** Set anew when the user returns, because the day headings depend on the time. */
@@ -82,9 +89,11 @@
   const mode = $derived(library.value.mode)
   const filter = $derived(library.value.filter)
   const hasFilter = $derived(isFiltered(filter))
+  const knownLists = $derived(wordLists.value ?? [])
   const filterNames = $derived([
     ...describeConditions(filter).map(({ label }) => label),
     ...describeTags(filter, tags),
+    ...describeLists(filter, knownLists),
   ])
   const list = $derived(lists[mode])
   const total = $derived(list.page?.total ?? 0)
@@ -101,6 +110,10 @@
       !!filter.oftenForgotten &&
       !list.isOutdated &&
       total > dueCount,
+  )
+  /** A run that goes on or waits for the user is always in reach. */
+  const canTag = $derived(
+    mode === 'all' && (!!bulkTagging.value || (!!filter.untagged && total > 0)),
   )
   const isEmptyLibrary = $derived(
     mode === 'all' &&
@@ -164,6 +177,23 @@
     if (known !== filter) applyFilter(known)
   }
 
+  async function loadLists() {
+    if (!(await loadWordLists()) || isGone || !wordLists.value) return
+    const known = keepKnownLists(filter, wordLists.value)
+    if (known !== filter) applyFilter(known)
+  }
+
+  function showTagging() {
+    isPanelOpen = false
+    isTagging = true
+  }
+
+  function handleTagged() {
+    if (isGone) return
+    list.reload()
+    loadTags()
+  }
+
   function chooseSkills(initial: Skill[]) {
     isPanelOpen = false
     skillsToChoose = initial
@@ -201,6 +231,7 @@
 
   load()
   loadTags()
+  loadLists()
 </script>
 
 <svelte:window onfocus={handleReturn} ononline={handleReturn} />
@@ -253,6 +284,7 @@
       <LibraryFilterBar
         {filter}
         {tags}
+        lists={knownLists}
         excluded={mode === 'all' ? list.page?.excluded : 0}
         onChange={applyFilter}
         onOpenPanel={() => (isPanelOpen = true)}
@@ -292,13 +324,31 @@
         {/if}
       </div>
     {/if}
-    {#if (dueCount > 0 && (hasFilter || list.shown.phraseQuery)) || canPractice}
-      <div class="animate-rise-in flex shrink-0 justify-center gap-2 pb-1">
+    {#if (dueCount > 0 && (hasFilter || list.shown.phraseQuery)) || canPractice || canTag}
+      <div
+        class="animate-rise-in flex shrink-0 flex-wrap justify-center gap-2 pb-1"
+      >
         {#if dueCount > 0}
           {@render sessionButton(`Review these: ${dueCount} due`, false)}
         {/if}
         {#if canPractice}
           {@render sessionButton('Practice', true)}
+        {/if}
+        {#if canTag}
+          <button
+            type="button"
+            class="btn preset-tonal h-11 rounded-full px-4 text-sm text-violet-200"
+            onclick={showTagging}
+          >
+            <Sparkles class="size-4" />
+            {#if !bulkTagging.value}
+              Tag with AI
+            {:else if bulkTagging.value.isBusy}
+              Tagging…
+            {:else}
+              Review tags
+            {/if}
+          </button>
         {/if}
       </div>
     {/if}
@@ -376,6 +426,7 @@
   <LibraryFilterPanel
     {filter}
     {tags}
+    lists={knownLists}
     sort={mode === 'all' ? library.value.sort : undefined}
     total={list.isLoading || !list.page ? null : total}
     onChange={applyFilter}
@@ -387,8 +438,18 @@
       chooseSkills(
         filter.turnedOff === 'all' ? userSettings.value.newWordSkills : [],
       )}
+    onTag={showTagging}
     onLoadFile={mode === 'all' ? () => loadAnkiFile(list.shown) : undefined}
     onClose={() => (isPanelOpen = false)}
+  />
+{/if}
+
+{#if isTagging}
+  <BulkTagging
+    query={shownWords()}
+    {tags}
+    onApplied={handleTagged}
+    onClose={() => (isTagging = false)}
   />
 {/if}
 

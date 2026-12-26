@@ -6,11 +6,13 @@
 
   interface Props {
     initialText: string
+    /** The list that gets the words, if there is one. */
+    listName?: string
     onOpen: (text: string) => void
     /** Goes back to the list that is open. */
     onCancel?: () => void
   }
-  let { initialText, onOpen, onCancel }: Props = $props()
+  let { initialText, listName, onOpen, onCancel }: Props = $props()
 
   // svelte-ignore state_referenced_locally -- edited here until it is opened
   let text = $state<string>(initialText)
@@ -58,10 +60,13 @@
   }}
 >
   <div>
-    <h1 class="text-lg font-medium">Import a list of words</h1>
+    <h1 class="text-lg font-medium">
+      {listName ? `Add words to “${listName}”` : 'Import a list of words'}
+    </h1>
     <p class="text-sm opacity-70">
       One word per line, with pinyin and meaning if you have them. Text files
-      from Anki work too. Nothing is added yet.
+      from Anki work too. A line such as “# Lesson 1” begins a section.
+      {listName ? '' : 'Nothing is added yet.'}
     </p>
   </div>
   <textarea
@@ -107,7 +112,7 @@
         type="submit"
         class="btn preset-filled-primary-500 h-11 min-w-0 flex-1"
       >
-        Look up
+        {listName ? 'Add to the list' : 'Look up'}
       </button>
     {:else}
       <button

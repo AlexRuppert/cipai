@@ -64,6 +64,25 @@ export const readerController = new Elysia({ prefix: '/reader' })
     }),
     { body: ReaderDto.input.texts },
   )
+  .get(
+    'texts/:id/explanations',
+    ({ params, user, status }) =>
+      ReaderTextsService.explanations(params.id, user.id) ?? status(404),
+    { params: idColumn },
+  )
+  .put(
+    'texts/:id/explanations',
+    ({ params, body, user, status }) => {
+      const result = ReaderTextsService.saveExplanation(
+        params.id,
+        body,
+        user.id,
+      )
+      if (result === 'missing') return status(404)
+      return result === 'saved' || status(409, 'The text has changed.')
+    },
+    { params: idColumn, body: ReaderDto.input.explanation },
+  )
   .put(
     'texts/:id/finished',
     ({ params, body, user, status }) =>

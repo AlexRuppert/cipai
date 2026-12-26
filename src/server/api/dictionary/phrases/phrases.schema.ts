@@ -1,4 +1,5 @@
 import { oneOf } from '@/server/api/schema'
+import { sentence, sentenceExplanation } from '@/server/api/sentence.schema'
 import {
   phrasesTable,
   phrasesToSegmentsTable,
@@ -18,6 +19,7 @@ const phraseRemovedProperties = [
   'isRetired',
   'isCorrected',
   'explanation',
+  'exampleExplanation',
 ] as const
 const phraseExample = t.Object({
   charText: t.String(),
@@ -46,14 +48,21 @@ const explanation = t.Object({
   ),
 })
 
+const exampleExplanation = t.Composite([
+  sentenceExplanation,
+  t.Object({ sentence: t.String() }),
+])
+
 const phraseRowCreate = createInsertSchema(phrasesTable, {
   explanation: t.Optional(t.Union([explanation, t.Null()])),
+  exampleExplanation: t.Optional(t.Union([exampleExplanation, t.Null()])),
 })
 
 const phraseRow = {
   create: t.Omit(phraseRowCreate, ['id']),
   select: createSelectSchema(phrasesTable, {
     explanation: t.Union([explanation, t.Null()]),
+    exampleExplanation: t.Union([exampleExplanation, t.Null()]),
   }),
 } as const
 
@@ -66,7 +75,10 @@ const phraseInputPostNoSegments = t.Intersect([
 const phraseOutputGetNoSegments = t.Composite([
   t.Omit(phraseRow.select, [...phraseRemovedProperties]),
   t.Partial(phraseRedefinedProperties),
-  t.Object({ explanation: t.Optional(t.Union([explanation, t.Null()])) }),
+  t.Object({
+    explanation: t.Optional(t.Union([explanation, t.Null()])),
+    exampleExplanation: t.Optional(t.Union([exampleExplanation, t.Null()])),
+  }),
 ])
 
 const segmentInputPost = t.Intersect([
@@ -114,6 +126,12 @@ export const PhraseDto = {
       explanation: t.Optional(t.Union([explanation, t.Null()])),
       example: t.Optional(phraseExample),
       measureWord: t.Optional(t.String()),
+    }),
+    /** `sentence` is the example that was explained; `null` deletes the explanation. */
+    exampleExplanationRequest: t.Object({
+      key: t.String(),
+      sentence,
+      explanation: t.Nullable(sentenceExplanation),
     }),
     query: t.Object({
       charText: t.Optional(t.String()),

@@ -6,6 +6,7 @@ import {
   type CharacterTraining,
 } from '@/lib/characters/training'
 import {
+  mergeTraining,
   toggleLeftOut,
   toggleSoon,
   type TrainingGroup,
@@ -46,6 +47,15 @@ export const switchSoon = (char: string) =>
 /** Whether no round asks the character. */
 export const switchLeftOut = (char: string) =>
   save(toggleLeftOut(characterTraining.value, char))
+
+/** Adds the training of a backup. */
+export const loadCharacterTraining = (saved: unknown) =>
+  save(
+    mergeTraining(
+      characterTraining.value,
+      parseTraining(JSON.stringify(saved ?? null)),
+    ),
+  )
 
 function save(training: CharacterTraining) {
   characterTraining.value = training

@@ -10,6 +10,12 @@ import * as characterAidTs from '@/../llm/system-prompts/character-aid.ts?raw'
 import * as characterAid from '@/../llm/system-prompts/character-aid.md?raw'
 import * as writeTextTs from '@/../llm/system-prompts/write-text.ts?raw'
 import * as writeText from '@/../llm/system-prompts/write-text.md?raw'
+import * as explainSentenceTs from '@/../llm/system-prompts/explain-sentence.ts?raw'
+import * as explainSentence from '@/../llm/system-prompts/explain-sentence.md?raw'
+import * as wordFamilyTs from '@/../llm/system-prompts/word-family.ts?raw'
+import * as wordFamily from '@/../llm/system-prompts/word-family.md?raw'
+import * as tagWordsTs from '@/../llm/system-prompts/tag-words.ts?raw'
+import * as tagWords from '@/../llm/system-prompts/tag-words.md?raw'
 import { withTypes } from './with-types'
 
 export const systemPrompts = {
@@ -18,8 +24,14 @@ export const systemPrompts = {
     lookupDictionary.default,
   ),
   explainWord: withTypes(explainWordTs.default, explainWord.default),
+  explainSentence: withTypes(
+    explainSentenceTs.default,
+    explainSentence.default,
+  ),
   compareWords: withTypes(compareWordsTs.default, compareWords.default),
   memoryAid: withTypes(memoryAidTs.default, memoryAid.default),
   characterAid: withTypes(characterAidTs.default, characterAid.default),
+  wordFamily: withTypes(wordFamilyTs.default, wordFamily.default),
+  tagWords: withTypes(tagWordsTs.default, tagWords.default),
   writeText: withTypes(writeTextTs.default, writeText.default),
 }

@@ -4,12 +4,12 @@
   import { LEVEL_NAMES } from '@/lib/flashcard/knowledge'
   import { pushWithQueryParams } from '@/lib/query-params'
   import { statusOf } from '@/lib/reader/reading'
-  import { readAloud } from '@/lib/speech/tts'
   import type { ReaderDto } from '@/server/api/reader/reader.schema'
-  import { AudioLines, Check, Search, X } from '@lucide/svelte'
+  import { Check, Search, X } from '@lucide/svelte'
   import FilterChip from './FilterChip.svelte'
   import OtherReadings from './OtherReadings.svelte'
   import PhraseCard from './PhraseCard.svelte'
+  import ReaderSentence from './ReaderSentence.svelte'
   import TextDisplay from './TextDisplay.svelte'
 
   interface Props {
@@ -22,6 +22,9 @@
     readings: ReaderDto.Word[]
     /** The sentence around it. */
     sentence: string
+    textId: number | null
+    /** Of the whole text. */
+    words: ReaderDto.Word[]
     addedKeys: ReadonlySet<string>
     onAdded: (key: string) => void
     onReading: (word: ReaderDto.Word) => void
@@ -34,6 +37,8 @@
     pinyinText = '',
     readings,
     sentence,
+    textId,
+    words,
     addedKeys,
     onAdded,
     onReading,
@@ -79,15 +84,6 @@
     <button
       type="button"
       class="btn-icon size-11 shrink-0"
-      aria-label="Read the sentence aloud"
-      title="Read the sentence aloud"
-      onclick={() => readAloud(sentence)}
-    >
-      <AudioLines class="size-5" />
-    </button>
-    <button
-      type="button"
-      class="btn-icon size-11 shrink-0"
       aria-label="Close"
       title="Close"
       onclick={onClose}
@@ -97,6 +93,10 @@
   </div>
 
   <div class="min-h-0 overflow-y-auto pb-2">
+    <!-- an answer is folded again for the next word -->
+    {#key `${text} ${sentence}`}
+      <ReaderSentence {sentence} {textId} {words} {addedKeys} {onAdded} />
+    {/key}
     {#if word}
       {#if readings.length > 1}
         <div

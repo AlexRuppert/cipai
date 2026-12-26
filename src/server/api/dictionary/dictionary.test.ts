@@ -172,3 +172,55 @@ describe('the memory aid of a character', () => {
     expect((await save('没-mei2', 'aid')).status).toBe(404)
   })
 })
+
+describe('the word family of a character', () => {
+  const family = {
+    meaning: 'a row or line of business',
+    words: [
+      { charText: '银行', pinyinText: 'yin2hang2', literal: 'silver firm' },
+      { charText: '行业', pinyinText: 'hang2ye4', literal: 'line of trade' },
+    ],
+  }
+  const seed = [
+    { char: '行', trad: '行', pinyin: 'hang2', definitions: ['row'] },
+    { char: '行', trad: '行', pinyin: 'xing2', definitions: ['to walk'] },
+  ]
+  const read = async (user: TestUser) => {
+    const { body } = await user.request<{ key: string; wordFamily: unknown }[]>(
+      'GET',
+      `/dictionary/characters?q=${encodeURIComponent('行')}`,
+    )
+    return Object.fromEntries(body.map((item) => [item.key, item.wordFamily]))
+  }
+  const save = (key: string, wordFamily: unknown) =>
+    alice.request('PUT', '/dictionary/characters/word-family', {
+      key,
+      wordFamily,
+    })
+  beforeAll(() => CharactersService.addCharacters(seed))
+
+  test('belongs to one reading, is seen by everyone and survives seeding', async () => {
+    expect((await save('行-hang2', family)).status).toBe(200)
+    const expected = { '行-hang2': family, '行-xing2': null }
+    expect(await read(bob)).toEqual(expected)
+    await CharactersService.addCharacters(seed, true)
+    expect(await read(bob)).toEqual(expected)
+
+    await save('行-hang2', null)
+    expect((await read(bob))['行-hang2']).toBeNull()
+  })
+
+  test('is refused if unusable or without a character', async () => {
+    for (const unusable of [
+      'text',
+      { ...family, meaning: '' },
+      { ...family, meaning: 'x'.repeat(201) },
+      { ...family, words: family.words.slice(1) },
+      { ...family, words: Array(5).fill(family.words[0]) },
+      { ...family, words: [family.words[0], { charText: '行业' }] },
+    ])
+      expect((await save('行-xing2', unusable)).status).toBe(422)
+    expect((await read(bob))['行-xing2']).toBeNull()
+    expect((await save('没-mei2', family)).status).toBe(404)
+  })
+})

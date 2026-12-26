@@ -1,5 +1,11 @@
 import { expect, test } from 'bun:test'
-import { countHsk, countTags, parsePlan, planPath } from './session-plan'
+import {
+  countHsk,
+  countLists,
+  countTags,
+  parsePlan,
+  planPath,
+} from './session-plan'
 
 test('a plan survives the address', () => {
   const plan = {
@@ -32,4 +38,22 @@ test('tags are counted, those of most cards first', () => {
   expect(
     countTags(cards).map(({ tag, count }) => `${tag.name} ${count}`),
   ).toEqual(['travel 2', 'food 1', 'home 1'])
+})
+
+test('a word counts once for its section and once for the list', () => {
+  const list = (id: number, name: string, parentId: number | null) => ({
+    id,
+    name,
+    parentId,
+    position: id,
+  })
+  const food = list(1, 'Food', null)
+  const book = list(2, 'Book', null)
+  const [one, two] = [list(3, 'One', 2), list(4, 'Two', 2)]
+  const cards = [{ lists: [one, two] }, { lists: [one, book] }, { lists: [] }]
+  expect(
+    countLists(cards, [one, food, two, book]).map(
+      ({ list, count }) => `${list.name} ${count}`,
+    ),
+  ).toEqual(['Book 2', 'One 2', 'Two 1'])
 })

@@ -4,10 +4,13 @@
   import type { TagDto } from '@/server/api/tags/tags.schema'
   import { toaster } from '@/components/Toaster.svelte'
   import { FlashcardsApi } from '@/lib/api/flashcards'
+  import { WordListsApi } from '@/lib/api/word-lists'
   import { Check, Plus } from '@lucide/svelte'
   import { Popover } from '@skeletonlabs/skeleton-svelte'
   import LazyPopup from './LazyPopup.svelte'
+  import ListPicker from './ListPicker.svelte'
   import NewWordTags from './NewWordTags.svelte'
+  import SearchModeSwitch from './SearchModeSwitch.svelte'
 
   type Tag = Pick<TagDto.Output.Get, 'id' | 'name' | 'color' | 'emoji'>
 
@@ -32,11 +35,24 @@
 
   let isOpen = $state(false)
   let stagedTags = $state<Tag[]>([])
+  let stagedLists = $state.raw<number[]>([])
+  let groups = $state<'tags' | 'lists'>('tags')
   let isAdding = $state(false)
 
-  function resetStagedTags() {
+  function resetStaged() {
     stagedTags = []
+    stagedLists = []
+    groups = 'tags'
   }
+
+  function toggleList(id: number) {
+    stagedLists = stagedLists.includes(id)
+      ? stagedLists.filter((other) => other !== id)
+      : [...stagedLists, id]
+  }
+
+  const withCount = (label: string, count: number) =>
+    count ? `${label} (${count})` : label
 
   /** `isOnlySaved`: kept in the library, but never asked. */
   async function handleAdd(isOnlySaved = false) {
@@ -50,12 +66,18 @@
         isOnlySaved ? [] : undefined,
       )
       if (result) {
+        const { charText, pinyinText } = phrase
+        await Promise.all(
+          stagedLists.map((id) =>
+            WordListsApi.addWords(id, [{ charText, pinyinText }]),
+          ),
+        )
         toaster.success({
           title: isOnlySaved ? 'Saved without review' : 'Added to Library',
           description: `Phrase "${phrase.charText}" added to your library.`,
         })
         isOpen = false
-        resetStagedTags()
+        resetStaged()
         onAdded?.()
       }
     } finally {
@@ -82,7 +104,7 @@
     bind:open={isOpen}
     initialFocusEl={() => addButton ?? null}
     onOpenChange={(open) => {
-      if (!open) resetStagedTags()
+      if (!open) resetStaged()
     }}
     class={[
       'btn-icon-xl inline-flex min-h-11 min-w-11 items-center justify-center',
@@ -99,7 +121,23 @@
     <Popover.Content
       class="w-[min(20rem,calc(100vw-2rem))] rounded-md border border-surface-300-700 bg-surface-50-950 p-3 shadow-lg grid gap-3"
     >
-      <NewWordTags tags={stagedTags} onChange={(tags) => (stagedTags = tags)} />
+      <SearchModeSwitch
+        value={groups}
+        options={[
+          { value: 'tags', label: withCount('Tags', stagedTags.length) },
+          { value: 'lists', label: withCount('Lists', stagedLists.length) },
+        ]}
+        onChange={(next) => (groups = next)}
+      />
+      {#if groups === 'tags'}
+        <NewWordTags
+          tags={stagedTags}
+          suggestFor={phrase}
+          onChange={(tags) => (stagedTags = tags)}
+        />
+      {:else}
+        <ListPicker chosenIds={stagedLists} onToggle={toggleList} />
+      {/if}
       <button
         bind:this={addButton}
         type="button"

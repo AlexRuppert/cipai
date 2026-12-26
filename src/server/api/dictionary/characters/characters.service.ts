@@ -1,3 +1,4 @@
+import type { WordFamily } from '@/lib/characters/word-family'
 import { normalizePinyin, toSearchPinyin } from '@/lib/dictionary/pinyin'
 import db from '@/server/db/connection'
 import { map } from 'radashi'
@@ -47,7 +48,9 @@ export abstract class CharactersService {
             .onConflictDoUpdate({
               target: charactersTable.key,
               set: conflictUpdateAllColumns(charactersTable, [
-                'memoryAid', // not in the seeds, so it would be cleared
+                // not in the seeds, so they would be cleared
+                'memoryAid',
+                'wordFamily',
                 'char',
                 'pinyin',
               ]),
@@ -91,11 +94,14 @@ export abstract class CharactersService {
     )
     return chunkedResult.reduce((acc, count) => acc + count, 0)
   }
-  /** For everyone; `null` deletes it. Returns false if there is no such character. */
-  static saveMemoryAid(key: string, memoryAid: string | null): boolean {
+  /** For everyone; `null` deletes one. Returns false if there is no such character. */
+  static saveAiAnswer(
+    key: string,
+    answer: { memoryAid: string | null } | { wordFamily: WordFamily | null },
+  ): boolean {
     const saved = db
       .update(charactersTable)
-      .set({ memoryAid })
+      .set(answer)
       .where(eq(charactersTable.key, key))
       .returning({ id: charactersTable.id })
       .all()

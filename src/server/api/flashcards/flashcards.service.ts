@@ -18,6 +18,7 @@ import { PhraseMaintenance } from '../dictionary/phrases/phraseMaintenance'
 import { FsrsService } from '../fsrs/fsrs.service'
 import { SettingsService } from '../settings/settings.service'
 import { TagsService } from '../tags/tags.service'
+import { WordListsService } from '../word-lists/word-lists.service'
 import type { RetentionLevel } from '@/lib/settings/user-settings'
 import { mapProp } from '../collection'
 import type { FlashcardDirectionsDto } from '../fsrs/fsrs.schema'
@@ -44,6 +45,7 @@ import {
 import { changeSkills, NEXT_SKILL_AFTER_DAYS } from '@/lib/flashcard/skills'
 import { nextDue } from '@/lib/flashcard/knowledge'
 import { cleanNote, matchesNote, type SavedNote } from '@/lib/flashcard/notes'
+import { shortMeaning, type TaggableWord } from '@/lib/tags/tagging'
 import { addDays } from 'date-fns'
 
 /** Everything `mapDbToDtoFlashcard` needs for a complete flashcard. */
@@ -82,19 +84,26 @@ export abstract class FlashcardsService {
   ): Promise<FlashcardDto.Output.Get[]> {
     if (!flashcardRows.length) return []
 
-    return flashcardRows
-      .filter(presentKeysFor<FlashcardQueryResult>()('phrasesTable'))
-      .map((row) => {
-        return {
-          ...row,
-          phrase: PhrasesService.mapDbToDtoPhrase(row.phrasesTable),
-          tags: row.tagsTable ?? [],
-          directions:
-            row.flashcardDirectionsTable?.toSorted((a, b) =>
-              a.direction.localeCompare(b.direction),
-            ) ?? [],
-        }
-      })
+    const rows = flashcardRows.filter(
+      presentKeysFor<FlashcardQueryResult>()('phrasesTable'),
+    )
+    // all rows of a request belong to the same user
+    const listsOf = WordListsService.createNamedLookup(
+      flashcardRows[0]!.userId,
+      mapProp(rows, 'phrasesTable'),
+    )
+    return rows.map((row) => {
+      return {
+        ...row,
+        phrase: PhrasesService.mapDbToDtoPhrase(row.phrasesTable),
+        tags: row.tagsTable ?? [],
+        lists: listsOf(row.phrasesTable),
+        directions:
+          row.flashcardDirectionsTable?.toSorted((a, b) =>
+            a.direction.localeCompare(b.direction),
+          ) ?? [],
+      }
+    })
   }
 
   static async all(
@@ -221,12 +230,14 @@ export abstract class FlashcardsService {
 
   private static outlines(userId: string) {
     const isOwn = eq(flashcardsTable.userId, userId)
+    const listIdsOf = WordListsService.createLookup(userId)
     const cards = new Map(
       db
         .select({
           id: flashcardsTable.id,
           phraseId: flashcardsTable.phraseId,
           createdAt: flashcardsTable.createdAt,
+          charText: phrasesTable.charText,
           pinyin: phrasesTable.pinyinText,
           source: phrasesTable.source,
           hsk: phrasesTable.hsk,
@@ -235,12 +246,13 @@ export abstract class FlashcardsService {
         .innerJoin(phrasesTable, eq(flashcardsTable.phraseId, phrasesTable.id))
         .where(isOwn)
         .all()
-        .map(({ source, ...card }) => [
+        .map(({ source, charText, ...card }) => [
           card.id,
           {
             ...card,
             isAi: source === AI_SOURCE,
             tagIds: [] as number[],
+            listIds: listIdsOf({ charText, pinyinText: card.pinyin }),
             directions: [] as CardOutline['directions'],
           },
         ]),
@@ -280,6 +292,35 @@ export abstract class FlashcardsService {
       cards.get(flashcardId)?.tagIds.push(tagId)
     }
     return [...cards.values()]
+  }
+
+  /** Only what AI needs to choose tags for the words that fit. */
+  static async forTagging(
+    query: FlashcardDto.Input.TaggingQuery,
+    userId: string,
+  ): Promise<TaggableWord[]> {
+    const found = await FlashcardsService.find(userId, query)
+    const phrases = new Map(
+      db
+        .select({
+          id: flashcardsTable.id,
+          charText: phrasesTable.charText,
+          pinyinText: phrasesTable.pinyinText,
+          definitions: phrasesTable.definitions,
+        })
+        .from(flashcardsTable)
+        .innerJoin(phrasesTable, eq(flashcardsTable.phraseId, phrasesTable.id))
+        .where(eq(flashcardsTable.userId, userId))
+        .all()
+        .map(({ id, definitions, ...phrase }) => [
+          id,
+          { ...phrase, meaning: shortMeaning(definitions) },
+        ]),
+    )
+    return found.flatMap(({ id, tagIds }) => {
+      const phrase = phrases.get(id)
+      return phrase ? [{ id, ...phrase, tagIds }] : []
+    })
   }
 
   /** The complete cards, in the same order. */

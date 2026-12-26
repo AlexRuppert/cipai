@@ -11,6 +11,7 @@ import {
   createUnsentAnswers,
   type UnsentAnswer,
 } from '../flashcard/unsent-answers'
+import type { BackupLists } from '../transfer/backup'
 import { getKey } from '../dictionary/dictionary'
 import { assign } from 'radashi'
 
@@ -104,10 +105,53 @@ export class FlashcardsApi {
     return errorHandler(null, data, error)
   }
 
-  /** Everything the server has stored for this user. Null if it failed. */
+  /** The words that fit, for AI to choose tags. Null if it failed. */
+  static async getForTagging(query: FlashcardDto.Input.TaggingQuery) {
+    const { data, error } = await client.api.flashcards['for-tagging'].get({
+      query,
+    })
+    return errorHandler(null, data, error)
+  }
+
+  /** What the server has stored for this user. Null if it failed. */
   static async getBackup() {
     const { data, error } = await client.api.flashcards.backup.get()
     return errorHandler(null, data, error)
+  }
+
+  /**
+   * Adds the parts of a backup one after the other and stops at the first that fails.
+   * Loading the same again then continues, because nothing is added twice.
+   */
+  static async loadBackup(
+    parts: Partial<BackupLists>[],
+    onProgress: (share: number) => void = () => {},
+  ) {
+    // answers that wait here are newer than the backup
+    await FlashcardsApi.sendUnsent()
+    const counts = {
+      added: 0,
+      updated: 0,
+      texts: 0,
+      noRoom: 0,
+      lists: 0,
+      fullLists: 0,
+      damaged: 0,
+    }
+    let isComplete = true
+    for (const [index, part] of parts.entries()) {
+      const { data, error } = await client.api.flashcards.backup.post(part)
+      const saved = errorHandler(null, data, error)
+      if (!saved) {
+        isComplete = false
+        break
+      }
+      for (const name of Object.keys(counts) as (keyof typeof counts)[])
+        counts[name] += saved[name]
+      onProgress((index + 1) / parts.length)
+    }
+    LocalDictionaryApi.forgetSearches()
+    return { ...counts, isComplete }
   }
 
   /** Without a limit all of them, as a review session needs. Null if it failed. */

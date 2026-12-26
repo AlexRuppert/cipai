@@ -222,6 +222,57 @@ describe('saved texts', () => {
     expect((await user.request('DELETE', path)).status).toBe(404)
   })
 
+  test('keep explanations of their sentences, for their user only', async () => {
+    const user = await createUser()
+    const { body } = await add(user, '狐狸来了。松鼠走了。')
+    const path = `/reader/texts/${body.id}/explanations`
+    const save = async (
+      sentence: string,
+      translation: string | null,
+      by = user,
+    ) =>
+      (
+        await by.request('PUT', path, {
+          sentence,
+          explanation: translation && { translation },
+        })
+      ).status
+    const saved = async () =>
+      Object.fromEntries(
+        (await user.request<ReaderDto.Explained[]>('GET', path)).body.map(
+          (row) => [row.sentence, row.explanation.translation],
+        ),
+      )
+
+    expect(await save('狐狸来了。', 'first')).toBe(200)
+    expect(await save('狐狸来了。', 'second')).toBe(200)
+    expect(await save('松鼠走了。', 'other')).toBe(200)
+    expect(await save('不在这里。', 'x')).toBe(409)
+    expect(await save('狐狸来了。', 'stolen', bob)).toBe(404)
+    expect(await save('狐狸来了。', null, bob)).toBe(404)
+    expect((await bob.request('GET', path)).status).toBe(404)
+    expect(await saved()).toEqual({
+      '狐狸来了。': 'second',
+      '松鼠走了。': 'other',
+    })
+
+    // a changed text loses those of sentences that are gone
+    await user.request('PUT', `/reader/texts/${body.id}`, {
+      content: '狐狸来了。松鼠睡了。',
+    })
+    expect(await saved()).toEqual({ '狐狸来了。': 'second' })
+    expect(await save('狐狸来了。', null)).toBe(200)
+    expect(await saved()).toEqual({})
+
+    await save('松鼠睡了。', 'last')
+    await user.request('DELETE', `/reader/texts/${body.id}`)
+    expect(
+      rawDb
+        .query('SELECT * FROM reader_text_explanations WHERE text_id = ?')
+        .all(body.id),
+    ).toEqual([])
+  })
+
   test('keep the date they were added when they change', async () => {
     const user = await createUser()
     await add(user, '狐狸')

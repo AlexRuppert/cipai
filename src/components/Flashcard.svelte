@@ -2,6 +2,7 @@
   import type { CustomElement } from '@/lib/svelte.svelte'
   import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
   import type { TagDto } from '@/server/api/tags/tags.schema'
+  import CardLists from './CardLists.svelte'
   import CardNote from './CardNote.svelte'
   import FlashcardMenu from './FlashcardMenu.svelte'
   import KnowledgeStrip from './KnowledgeStrip.svelte'
@@ -91,15 +92,20 @@
   <div class="flex flex-wrap items-center sm:flex-nowrap sm:gap-2">
     <KnowledgeStrip {flashcard} {onChanged} class="shrink-0" />
     <div
-      class="order-last min-w-0 basis-full px-2 sm:order-none sm:grow sm:basis-0 sm:p-0"
+      class="order-last flex min-w-0 basis-full items-center px-2 sm:order-none sm:grow sm:basis-0 sm:p-0"
     >
-      <TagsPicker
-        tags={flashcard.tags}
-        editable
-        onAssignTags={async (tags) => handleAssignTags(flashcard.id, tags)}
-        onRemoveTags={async (tags) => handleRemoveTags(flashcard.id, tags)}
-        onCreateTags={async (tagInputs) => handleCreateTags(tagInputs)}
-      />
+      <!-- long names of lists leave most of the line to the tags -->
+      <CardLists {flashcard} {onChanged} class="max-w-2/5 shrink-0" />
+      <div class="min-w-0 flex-1">
+        <TagsPicker
+          tags={flashcard.tags}
+          suggestFor={flashcard.phrase}
+          editable
+          onAssignTags={async (tags) => handleAssignTags(flashcard.id, tags)}
+          onRemoveTags={async (tags) => handleRemoveTags(flashcard.id, tags)}
+          onCreateTags={async (tagInputs) => handleCreateTags(tagInputs)}
+        />
+      </div>
     </div>
     <span class="ml-auto text-[0.6875rem] whitespace-nowrap opacity-60">
       <span class="max-[359px]:sr-only">Added</span>

@@ -13,6 +13,7 @@ let bob: TestUser
 let cardId: number
 let tagId: number
 let textId: number
+let listId: number
 
 beforeAll(async () => {
   alice = await createUser()
@@ -35,6 +36,11 @@ beforeAll(async () => {
     content: '门禁',
   })
   textId = text.body.id
+  const list = await alice.request<{ id: number }>('POST', '/word-lists', {
+    name: 'mine',
+    words: [{ charText: '门禁' }],
+  })
+  listId = list.body.id
 })
 
 test('every endpoint requires a session, before it looks at the request', async () => {
@@ -71,9 +77,21 @@ const BODIES: Record<string, unknown> = {
   'DELETE /tags/:id': undefined,
   'GET /reader/texts/:id': undefined,
   'PUT /reader/texts/:id': { content: 'stolen' },
+  'GET /reader/texts/:id/explanations': undefined,
+  'PUT /reader/texts/:id/explanations': { sentence: 'x', explanation: null },
   'PUT /reader/texts/:id/finished': { isFinished: true },
   'PUT /reader/texts/:id/keep': undefined,
   'DELETE /reader/texts/:id': undefined,
+  'GET /word-lists/:id/words': undefined,
+  'PUT /word-lists/:id': { name: 'stolen' },
+  'POST /word-lists/:id/words': { words: [{ charText: '偷' }] },
+  'PUT /word-lists/:id/words/reading': {
+    wordId: 1,
+    charText: '偷',
+    pinyinText: 'tou1',
+  },
+  'DELETE /word-lists/:id/words': { wordIds: [1] },
+  'DELETE /word-lists/:id': undefined,
 }
 
 test('no endpoint reads or changes a record of another user', async () => {
@@ -86,11 +104,18 @@ test('no endpoint reads or changes a record of another user', async () => {
     (await alice.request('GET', `/flashcards/${cardId}`)).body,
     (await alice.request('GET', '/tags')).body,
     (await alice.request('GET', '/reader/texts')).body,
+    (await alice.request('GET', '/word-lists')).body,
+    (await alice.request('GET', `/word-lists/${listId}/words`)).body,
   ]
   const before = await state()
   for (const [route, body] of Object.entries(BODIES)) {
     const [method, path] = route.split(' ') as [string, string]
-    const ids = { flashcards: cardId, tags: tagId, reader: textId }
+    const ids = {
+      flashcards: cardId,
+      tags: tagId,
+      reader: textId,
+      'word-lists': listId,
+    }
     const id = ids[path.split('/')[1] as keyof typeof ids]
     const { status } = await bob.request(
       method,

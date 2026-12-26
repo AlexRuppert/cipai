@@ -38,12 +38,23 @@ export const dictionaryController = new Elysia({ prefix: '/dictionary' })
     ({ body, status }) => {
       const memoryAid = body.memoryAid && cleanMemoryAid(body.memoryAid)
       if (memoryAid === '') return status(422, 'The memory aid is empty.')
-      if (!CharactersService.saveMemoryAid(body.key, memoryAid))
+      if (!CharactersService.saveAiAnswer(body.key, { memoryAid }))
         return status(404, 'This character does not exist.')
       return stripToSchema(CharacterDto.output.memoryAid, { memoryAid })
     },
     {
       body: CharacterDto.input.memoryAid,
+    },
+  )
+  .put(
+    '/characters/word-family',
+    ({ body: { key, wordFamily }, status }) => {
+      if (!CharactersService.saveAiAnswer(key, { wordFamily }))
+        return status(404, 'This character does not exist.')
+      return stripToSchema(CharacterDto.output.wordFamily, { wordFamily })
+    },
+    {
+      body: CharacterDto.input.wordFamily,
     },
   )
   .get(
@@ -153,6 +164,16 @@ export const dictionaryController = new Elysia({ prefix: '/dictionary' })
     },
     {
       body: PhraseDto.input.explanationRequest,
+    },
+  )
+  .put(
+    '/phrases/example-explanation',
+    ({ body: { key, sentence, explanation }, status }) =>
+      PhraseMaintenance.saveExampleExplanation(key, sentence, explanation)
+        ? { isSaved: true }
+        : status(404, 'There is no entry with this example.'),
+    {
+      body: PhraseDto.input.exampleExplanationRequest,
     },
   )
   .get(

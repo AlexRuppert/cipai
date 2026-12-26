@@ -4,13 +4,16 @@ import {
   changeFilter,
   chooseSkill,
   describeConditions,
+  describeLists,
   describeTags,
   isFiltered,
+  keepKnownLists,
   keepKnownTags,
   matchesFilter,
   sortCards,
   toggleHsk,
   toggleLevel,
+  toggleList,
   toggleTag,
   toggleTurnedOff,
   toggleUntagged,
@@ -40,6 +43,7 @@ function card(
     isAi: false,
     hsk: 1,
     tagIds: [],
+    listIds: [],
     directions: CardDirectionEnum.map((direction) => ({
       direction,
       isActive: true,
@@ -71,6 +75,24 @@ describe('filter', () => {
     expect(matching(cards, { tagIds: [1, 2] })).toEqual([1, 2, 3])
     expect(matching(cards, { tagIds: [1, 2], allTags: true })).toEqual([2])
     expect(matching(cards, { untagged: true })).toEqual([4])
+  })
+
+  test('lists: any of them, together with the tags', () => {
+    const cards = [[1], [1, 2], [3], []].map((listIds, i) =>
+      card(i + 1, {}, { listIds, tagIds: i === 1 ? [9] : [] }),
+    )
+    expect(matching(cards, { listIds: [2, 3] })).toEqual([2, 3])
+    expect(matching(cards, { listIds: [1], tagIds: [9] })).toEqual([2])
+    const lists = [
+      { id: 1, name: 'Book', parentId: null },
+      { id: 2, name: 'One', parentId: 1 },
+    ]
+    const filter = toggleList({ listIds: [2] }, 1)
+    expect(describeLists(filter, lists)).toEqual(['Book or Book · One'])
+    expect(keepKnownLists(filter, lists)).toBe(filter)
+    // a list that is gone would hide every card
+    expect(keepKnownLists({ listIds: [5] }, lists)).toEqual({})
+    expect(toggleList({ listIds: [1] }, 1)).toEqual({})
   })
 
   test('HSK: any of the chosen levels', () => {

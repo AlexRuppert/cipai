@@ -13,27 +13,12 @@ resetting or removing a word. See [testing spaced repetition](development.md#tes
 
 The order implies no priority.
 
-### iPhone app
-
-| Intended | Today | Source |
-| --- | --- | --- |
-| Pronunciation practice works in the installed app. | iOS may refuse speech recognition in home-screen apps. The app then says so and suggests the browser. | [recognition-errors.ts](../src/lib/speech/recognition-errors.ts) |
-
 ### AI
 
-The rules are in [concepts](concepts.md#ai). Explaining and comparing words, memory aids and texts are built; the rest is not detailed yet.
-
-| Intended | Today | Source |
-| --- | --- | --- |
-| AI explains sentences, also in the reader, and creates fitted examples. | AI searches, explains and compares words, writes texts and suggests memory aids for words and characters. An example is only added where the entry has none. | [llm](../src/lib/llm) |
+The rules are in [concepts](concepts.md#ai). What they describe is built.
 
 **Ideas for later,** not planned in detail:
 
-- **Explain a sentence in the reader:** a tap gives a translation, the grammar pattern that makes the sentence hard, and
-  words used in an unusual sense. Only that sentence is sent, and the user must see that it goes to AI.
-- **"Why do I mix these up?":** a compare button in practice, where similar words are already shown with the answer.
-- **Word families:** for a character such as 电, one line on how its meaning runs through 电脑, 电影 and 电话. It
-  uses nothing personal, so it can be shared and paid for once.
 - **Text from a photo:** a menu or sign goes straight into the reader. iOS can already copy text from photos, so try
   that with paste first.
 - **Fill-the-gap practice:** AI writes sentences with one of the user's words missing. The app knows the answer, so AI
@@ -44,11 +29,10 @@ The rules are in [concepts](concepts.md#ai). Explaining and comparing words, mem
 Not planned or decided; discuss before building.
 
 - **Grammar:** lessons, exercises, learning material and lookups. Needs deep planning and detailing first.
-- **Backup of own words and progress:** export and import again, so that a backup stays loadable as the app
-  develops (best effort). Today a [backup can be saved but not loaded](business-logic.md#import-and-export).
-- **Word lists:** import and manage lists such as HSK levels or words on a topic, perhaps in folders or nested
-  tags; how is open. Today there is a flat set of tags, an HSK level filter and a one-time
-  [import of words](business-logic.md#import-and-export).
+- **Built-in HSK lists:** users can make [lists](business-logic.md#lists) themselves, but none comes with the app. The HSK numbers of the
+  dictionary are not reliable enough for them: level 1 has 1,969 entries. The MIT-licensed
+  [complete-hsk-vocabulary](https://github.com/drkameleon/complete-hsk-vocabulary) has usable ones; the sizes in its
+  `wordlists/exclusive/newest` fit the syllabus of November 2025. Our dictionary lacks 65 of the words, 55 of them in the highest level.
 
 ### Technical improvements
 
@@ -86,7 +70,7 @@ Times are from December 2026, in Edge with the CPU slowed down four times.
   has no screen for this today. If so, who may correct them?
 - **Dictionary quality and seeding:** which sources to use, and how good the
   definitions, examples and ranking need to be.
-- **AI features:** which action comes next; "Explain" in reviews after the answer; whether and where to save comparisons; where fitted examples go for a word that is not in the library.
+- **AI features:** which action comes next; whether and where to save comparisons.
 - **AI search:** what a good result looks like, and how to handle wrong or invalid results.
 - **Checking spoken tones:** the limits come from synthetic voices; compare them again after real use, also which level of strictness should be the default, above all for pairs
   and neutral endings.

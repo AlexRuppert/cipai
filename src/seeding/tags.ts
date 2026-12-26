@@ -1,5 +1,5 @@
 import type { TagPostInput } from '@/server/api/tags/tags.schema'
-import { TAGS_COLORS } from '@/views/tags'
+import { TAGS_COLORS } from '@/lib/tags/colors'
 
 /** Tags of the test library; some have no words on purpose. */
 const TAGS: [name: string, emoji: string | null][] = [

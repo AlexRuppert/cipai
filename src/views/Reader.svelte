@@ -53,6 +53,10 @@
     textList,
     updateSavedText,
   } from '@/stores/reader'
+  import {
+    loadExplanations,
+    saveExplanations,
+  } from '@/stores/sentence-explanations'
   import { updateUserSettings, userSettings } from '@/stores/user-settings'
   import {
     announceWriting,
@@ -116,6 +120,7 @@
     if (isShown) restorePosition()
     if (!wanted) return
     loadKnownCharacters()
+    loadExplanations(savedText.value.id, wanted)
     isLoading = true
     const loaded = await ReaderApi.read(wanted)
     if (!isCurrent()) return
@@ -231,7 +236,10 @@
         title: 'Not saved',
         description: NO_ROOM,
       })
-    } else if (id !== 'failed' && text === saving) updateSavedText({ id })
+    } else if (id !== 'failed') {
+      if (text === saving) updateSavedText({ id })
+      saveExplanations(id, saving)
+    }
   }
 
   async function changeText(input: string, title: string) {
@@ -553,6 +561,8 @@
             word={words[selected]}
             readings={readingsOf(token, wordsById)}
             sentence={sentenceAt(tokens, selected)}
+            textId={savedText.value.id}
+            words={result.words}
             {addedKeys}
             onAdded={markAdded}
             onReading={chooseReading}

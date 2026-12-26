@@ -20,6 +20,8 @@
     emptyText?: string
     /** Give a set to choose words in advance, or to keep the choice. */
     chosenIds?: SvelteSet<number>
+    /** Offers to choose this many with one tap, for long lists. */
+    nextWords?: number
     // Each says whether that worked.
     onAdd: (words: T[], tagNames: string[]) => Promise<boolean>
     onKnown: (words: T[]) => Promise<boolean>
@@ -29,6 +31,7 @@
     order = 'Most useful first',
     emptyText = 'No new words. Every word here is in your library or known to you.',
     chosenIds = new SvelteSet<number>(),
+    nextWords,
     onAdd,
     onKnown,
   }: Props = $props()
@@ -56,6 +59,12 @@
     else for (const { word } of newWords) chosenIds.add(word.id)
   }
 
+  function chooseNext(amount: number) {
+    message = ''
+    chosenIds.clear()
+    for (const { word } of newWords.slice(0, amount)) chosenIds.add(word.id)
+  }
+
   async function save(send: () => Promise<boolean>, done: string) {
     if (isSaving) return
     isSaving = true
@@ -75,9 +84,19 @@
 {:else}
   <div class="flex items-center justify-between gap-2 px-3 text-sm">
     <p class="opacity-60">{order}</p>
-    <FilterChip onclick={toggleAll}>
-      {isAllChosen ? 'Choose none' : 'Choose all'}
-    </FilterChip>
+    <div class="flex gap-1">
+      {#if nextWords && newWords.length > nextWords}
+        <FilterChip
+          label={`Choose the next ${nextWords}`}
+          onclick={() => chooseNext(nextWords)}
+        >
+          Next {nextWords}
+        </FilterChip>
+      {/if}
+      <FilterChip onclick={toggleAll}>
+        {isAllChosen ? 'Choose none' : 'Choose all'}
+      </FilterChip>
+    </div>
   </div>
   <ul class="min-h-0 flex-1 overflow-y-auto">
     {#each newWords as { word, count } (word.id)}

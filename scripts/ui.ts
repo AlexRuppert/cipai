@@ -1,8 +1,8 @@
 // Opens the real UI on test data and tries it in a browser, without a build, a login or a
 // database: `bun run ui /review "click=I know this" shot`. See docs/development.md.
 import '@/test/preload' // must stay first: selects the in-memory database
-import { mkdirSync } from 'node:fs'
-import { join } from 'node:path'
+import { mkdirSync, readFileSync } from 'node:fs'
+import { basename, join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { svelte } from '@sveltejs/vite-plugin-svelte'
 import tailwindcss from '@tailwindcss/vite'
@@ -17,6 +17,7 @@ const HELP = `Usage: bun run ui [route] [actions...] [--width 375] [--height 720
   click=Text      click the first visible control with this exact text or label
   click=Text#2    the second one, and so on; those in the open dialog or popup come first
   type=Text       type into the focused field
+  file=path       choose this file in the file input of the screen
   press=Enter     press a key and wait for the result
   wait=Text       wait until the screen shows this text, also as part of a longer one;
                   words in color have a line per Hanzi, so wait for a single one
@@ -26,7 +27,7 @@ const HELP = `Usage: bun run ui [route] [actions...] [--width 375] [--height 720
                   and how far each is off the vertical center of its control
   eval=code       print the result of a JavaScript expression
   shot            save a screenshot (also done at the end)
-  goto=/library   change the route
+  goto=library    change the route (without a slash, which Git Bash would turn into a path)
   restart         open the first route again with empty browser storage, to try another case
                   without compiling again; what the server saved stays
 
@@ -103,6 +104,20 @@ if (values.serve) {
 
 function secondsSince(begin: number) {
   return ((performance.now() - begin) / 1000).toFixed(1)
+}
+
+/** Sets the file that the user would choose in the dialog of the system. */
+function fileScript(name: string, base64: string) {
+  return `(() => {
+  const input = document.querySelector('input[type=file]')
+  if (!input) return false
+  const files = new DataTransfer()
+  const bytes = Uint8Array.from(atob('${base64}'), (c) => c.charCodeAt(0))
+  files.items.add(new File([bytes], ${JSON.stringify(name)}))
+  input.files = files.files
+  input.dispatchEvent(new Event('change', { bubbles: true }))
+  return true
+})()`
 }
 
 async function startApp() {
@@ -198,6 +213,17 @@ async function startApp() {
   })
   for (const { id } of phrases.slice(2, 4)) await addCard(id)
   await addCard(idOf('行人'))
+  // in the library, new, marked as known, with an open reading, and not in the dictionary
+  await user.request('POST', '/word-lists', {
+    name: 'Textbook',
+    words: [
+      { charText: '猫', pinyinText: 'mao1', section: 'Lesson 1' },
+      { charText: '苹果', pinyinText: 'ping2guo3', section: 'Lesson 1' },
+      { charText: '银行', pinyinText: 'yin2hang2', section: 'Lesson 2' },
+      { charText: '学不存在', section: 'Lesson 2' },
+      { charText: '打篮球', section: 'Lesson 2' },
+    ],
+  })
 
   return handle
 }
@@ -394,6 +420,17 @@ async function tryInBrowser() {
         return 'x ' + Math.round(icon.x + icon.width / 2) + '  off ' + Math.round(offset) +
           '  ' + name.slice(0, 50)
       }).join('\\n')`)
+  const chooseFile = async (path: string) => {
+    const base64 = readFileSync(path).toString('base64')
+    const end = Date.now() + TIMEOUT_MS
+    // the screen may still be loading
+    while (!(await view.evaluate(fileScript(basename(path), base64)))) {
+      if (Date.now() > end)
+        throw new Error('There is no file input on the screen')
+      await Bun.sleep(30)
+    }
+    await settle()
+  }
   const goto = async (path: string) => {
     await view.evaluate(`void (location.hash = ${JSON.stringify(path)})`)
     await settle()
@@ -471,6 +508,7 @@ async function tryInBrowser() {
       } else if (name === 'goto') await goto(toRoute(value))
       else if (name === 'wait') await waitFor(value, false)
       else if (name === 'type') await view.type(value)
+      else if (name === 'file') await chooseFile(value)
       else if (name === 'press') {
         await view.press(value as Bun.WebView.VirtualKey)
         await settle()
@@ -484,7 +522,8 @@ async function tryInBrowser() {
     }
   } finally {
     await shoot()
+    // also after a failed action, which they may explain
+    for (const problem of new Set(problems)) console.log(`WARN  ${problem}`)
   }
-  for (const problem of new Set(problems)) console.log(`WARN  ${problem}`)
   return problems.length === 0
 }

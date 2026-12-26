@@ -6,6 +6,7 @@
     Ellipsis,
     Languages,
     LibraryBig,
+    ListTree,
     Search,
     Settings2,
     SquareLibrary,
@@ -61,6 +62,7 @@
     ],
     [
       { route: '/statistics', label: 'Statistics', icon: ChartColumn },
+      { route: '/lists', label: 'Lists', icon: ListTree },
       { route: '/tags', label: 'Tags', icon: Tags },
     ],
     [
@@ -86,6 +88,7 @@
   const PARENTS: Partial<Record<ViewMode, ViewMode>> = {
     '/': '/search',
     '/characters/train': '/characters',
+    '/lists/:id': '/lists',
   }
   /** Where words can be selected to be compared. */
   const WITH_COMPARISON = ['/search', '/library']

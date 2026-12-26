@@ -1,3 +1,4 @@
+import type { TaggableWord } from '@/lib/tags/tagging'
 import { findOrphans } from '@/server/db/orphans'
 import { createUser, phraseInput, type TestUser } from '@/test/api'
 import { beforeAll, expect, test } from 'bun:test'
@@ -103,7 +104,7 @@ test('a deleted tag can be restored, only to own cards that still exist', async 
   await alice.request('DELETE', `/flashcards/${removed}`)
 
   const restore = () =>
-    alice.request('POST', '/tags/restore', {
+    alice.request('POST', '/tags/assign', {
       tags: [{ ...look, flashcardIds: [...body.flashcardIds, bobs] }],
     })
   expect((await restore()).status).toBe(204)
@@ -113,6 +114,69 @@ test('a deleted tag can be restored, only to own cards that still exist', async 
   expect(await tagsOf(alice, kept)).toMatchObject([look])
   expect(await tagsOf(bob, bobs)).toEqual([])
   expect(findOrphans()).toEqual([])
+})
+
+test('tags are added to own words that fit a filter, and others stay', async () => {
+  const user = await createUser()
+  const { body: food } = await user.request<Tag>('POST', '/tags', {
+    name: 'food',
+    color: '#123456',
+  })
+  const add = async (
+    phrase: ReturnType<typeof phraseInput>,
+    tagNames: string[],
+  ) => {
+    const { body: phrases } = await user.request<{ id: number }[]>(
+      'POST',
+      '/dictionary/phrases',
+      { phrases: [phrase] },
+    )
+    const { body } = await user.request<{ id: number }>('POST', '/flashcards', {
+      phraseId: phrases[0]!.id,
+      tagNames,
+    })
+    return body.id
+  }
+  const tofu = await add(phraseInput('豆腐', 'dou4fu5', 'tofu'), ['food'])
+  const fever = await add(
+    phraseInput('发烧', 'fa1shao1', 'to have a fever'),
+    [],
+  )
+  const list = async (asker: TestUser, query = '') =>
+    (
+      await asker.request<TaggableWord[]>(
+        'GET',
+        `/flashcards/for-tagging${query}`,
+      )
+    ).body
+  expect(await list(user, '?untagged=true')).toEqual([
+    {
+      id: fever,
+      charText: '发烧',
+      pinyinText: 'fa1shao1',
+      meaning: 'to have a fever',
+      tagIds: [],
+    },
+  ])
+  expect(await list(await createUser())).toEqual([])
+
+  const assigned = await user.request('POST', '/tags/assign', {
+    tags: [
+      { name: 'food', color: '#ffffff', flashcardIds: [fever] },
+      {
+        name: 'new',
+        color: '#ffffff',
+        emoji: null,
+        flashcardIds: [tofu, fever],
+      },
+    ],
+  })
+  expect(assigned.status).toBe(204)
+  const words = await list(user)
+  expect(words.map(({ tagIds }) => tagIds.length)).toEqual([2, 2])
+  const { body: tags } = await user.request<Tag[]>('GET', '/tags')
+  expect(tags.map(({ name }) => name).toSorted()).toEqual(['food', 'new'])
+  expect(tags).toContainEqual(food) // keeps its look
 })
 
 test('an emoji can be removed again', async () => {

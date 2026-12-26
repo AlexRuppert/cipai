@@ -1,0 +1,1 @@
+ALTER TABLE `phrases` ADD `example_explanation` text;

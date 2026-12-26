@@ -10,6 +10,7 @@ import {
   cleanExplanation,
   type Explanation,
 } from '@/lib/dictionary/explanation'
+import type { SentenceExplanation } from '@/lib/reader/sentence-explanation'
 import db, { type DbExecutor } from '@/server/db/connection'
 import {
   AI_SOURCE,
@@ -145,6 +146,29 @@ export abstract class PhraseMaintenance {
         .run()
       return true
     })
+  }
+
+  /**
+   * Replaces what AI says about the example, or deletes it with `null`. Returns false if there is
+   * no such phrase or its example is another one by now.
+   */
+  static saveExampleExplanation(
+    key: string,
+    sentence: string,
+    explanation: SentenceExplanation | null,
+  ): boolean {
+    const saved = db
+      .update(phrasesTable)
+      .set({ exampleExplanation: explanation && { ...explanation, sentence } })
+      .where(
+        and(
+          eq(phrasesTable.key, key),
+          eq(phrasesTable.exampleCharText, sentence),
+        ),
+      )
+      .returning({ id: phrasesTable.id })
+      .all()
+    return saved.length > 0
   }
 
   /**

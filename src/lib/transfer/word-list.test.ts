@@ -6,6 +6,7 @@ import {
   MAX_LIST_LENGTH,
   parseWordList,
   sortWords,
+  toListWords,
 } from './word-list'
 
 const texts = (list: string) => parseWordList(list).words.map((w) => w.text)
@@ -189,5 +190,60 @@ describe('the file for Anki', () => {
 
   test('can be imported again', () => {
     expect(texts(file)).toEqual(['东西', '活到老，学到老'])
+  })
+})
+
+describe('a list to keep', () => {
+  test('has sections with headings, where words may be repeated', () => {
+    const { words, skipped } = parseWordList(
+      '你好\n# Lesson 1\n谢谢\n谢谢\n## 第二课 \n谢谢\n#1 再见\n#tags:none',
+    )
+    expect(words.map(({ text, section }) => [text, section])).toEqual([
+      ['你好', undefined],
+      ['谢谢', 'Lesson 1'],
+      ['谢谢', '第二课'],
+      ['再见', '第二课'],
+    ])
+    expect(skipped).toBe(0)
+  })
+
+  test('has readings only where they are sure', () => {
+    const entry = (
+      id: number,
+      charText: string,
+      pinyinText: string,
+      level: number | null = null,
+    ) => ({ id, charText, pinyinText, level, isKnown: false })
+    const entries = {
+      行: [entry(1, '行', 'hang2'), entry(2, '行', 'xing2')],
+      長: [entry(3, '长', 'chang2'), entry(4, '长', 'zhang3')],
+      銀行: [entry(5, '银行', 'yin2hang2')],
+      了: [entry(6, '了', 'le5', 0), entry(7, '了', 'liao3')],
+    }
+    const { words } = parseWordList(
+      '# A\n行 háng\n# B\n行\n長\n銀行\n了\n不存在',
+    )
+    const keep = (chosen: Record<string, number>) =>
+      toListWords(
+        words,
+        (text) => entries[text as keyof typeof entries] ?? [],
+        chosen,
+      ).map(({ charText, pinyinText = '', section }) =>
+        [section, charText, pinyinText].join(' '),
+      )
+    expect(keep({})).toEqual([
+      'A 行 hang2',
+      'B 行 ',
+      'B 长 ',
+      'B 银行 yin2hang2',
+      'B 了 le5',
+      'B 不存在 ',
+    ])
+    // the choice does not change a word whose pinyin is in the list
+    expect(keep({ 行: 2, 長: 4 }).slice(0, 3)).toEqual([
+      'A 行 hang2',
+      'B 行 xing2',
+      'B 长 zhang3',
+    ])
   })
 })

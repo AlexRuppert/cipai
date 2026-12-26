@@ -1,7 +1,9 @@
+import { MAX_WORDS_AT_ONCE } from '@/lib/reader/reading'
 import type { ReaderDto } from '@/server/api/reader/reader.schema'
 import { client } from './client'
 import { LocalDictionaryApi } from './dictionary'
 import { errorHandler } from './error-handler'
+import { cluster } from 'radashi'
 
 export class ReaderApi {
   /** Cuts a text into words, with what the user knows of them. Null if it failed. */
@@ -12,8 +14,17 @@ export class ReaderApi {
 
   /** Finds the entries for each word, and what the user knows of them. Null if it failed. */
   static async findListed(words: string[]): Promise<ReaderDto.Found | null> {
-    const { data, error } = await client.api.reader.words.post({ words })
-    return errorHandler<ReaderDto.Found | null>(null, data, error)
+    const all: ReaderDto.Found = { ids: [], words: [] }
+    for (const some of cluster(words, MAX_WORDS_AT_ONCE)) {
+      const { data, error } = await client.api.reader.words.post({
+        words: some,
+      })
+      const found = errorHandler<ReaderDto.Found | null>(null, data, error)
+      if (!found) return null
+      all.ids.push(...found.ids)
+      all.words.push(...found.words)
+    }
+    return all
   }
 
   /**
@@ -52,6 +63,31 @@ export class ReaderApi {
   static async getText(id: number): Promise<ReaderDto.FullText | null> {
     const { data, error } = await client.api.reader.texts({ id }).get()
     return errorHandler<ReaderDto.FullText | null>(null, data, error)
+  }
+
+  /** What AI said about sentences of a saved text. Empty if it failed. */
+  static async getExplanations(id: number): Promise<ReaderDto.Explained[]> {
+    const { data, error } = await client.api.reader
+      .texts({ id })
+      .explanations.get()
+    return errorHandler<ReaderDto.Explained[]>([], data, error)
+  }
+
+  /**
+   * Null deletes it. Whether nothing is left to do, which is also true if the text or the
+   * sentence is gone.
+   */
+  static async saveExplanation(
+    id: number,
+    sentence: string,
+    explanation: ReaderDto.Explained['explanation'] | null,
+  ): Promise<boolean> {
+    const { error } = await client.api.reader
+      .texts({ id })
+      .explanations.put({ sentence, explanation })
+    if (!error || error.status === 404 || error.status === 409) return true
+    errorHandler(null, null, error)
+    return false
   }
 
   /** Words of the user from which AI can write a text. Null if it failed. */

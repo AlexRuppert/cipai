@@ -1,11 +1,13 @@
-<!-- A form about one word, made for the iPhone keyboard. Open for as long as it exists. -->
+<!-- A form, mostly about one word, made for the iPhone keyboard. Open for as long as it exists. -->
 <script lang="ts">
   import { convertPinyinToToneMarks } from '@/lib/dictionary/pinyin'
   import { Dialog, Portal } from '@skeletonlabs/skeleton-svelte'
   import type { Snippet } from 'svelte'
 
   interface Props {
-    word: { charText: string; pinyinText: string }
+    /** What it is about: a word, or anything else as a title. */
+    word?: { charText: string; pinyinText: string }
+    title?: string
     /** Then a tap beside the form must not throw away what was typed. */
     isChanged: boolean
     canSave?: boolean
@@ -16,6 +18,7 @@
   }
   let {
     word,
+    title,
     isChanged,
     canSave = isChanged,
     firstField,
@@ -65,10 +68,12 @@
               Cancel
             </Dialog.CloseTrigger>
             <Dialog.Title class="min-w-0 flex-1 truncate text-center">
-              {word.charText}
-              <span class="text-sm opacity-70">
-                {convertPinyinToToneMarks(word.pinyinText)}
-              </span>
+              {#if word}
+                {word.charText}
+                <span class="text-sm opacity-70">
+                  {convertPinyinToToneMarks(word.pinyinText)}
+                </span>
+              {:else}{title}{/if}
             </Dialog.Title>
             <button
               type="submit"

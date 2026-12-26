@@ -1,4 +1,5 @@
 import type { ExportedWord } from '@/lib/transfer/anki'
+import type { ServerBackup } from '@/lib/transfer/backup'
 import type { ReaderDto } from '@/server/api/reader/reader.schema'
 import { rawDb } from '@/server/db/connection'
 import { createUser, phraseInput, type TestUser } from '@/test/api'
@@ -64,7 +65,13 @@ beforeAll(async () => {
     phraseIds: [ids[2]],
     isKnown: true,
   })
-  await alice.request('POST', '/reader/texts', { content: '骆驼很高。' })
+  const text = await alice.request<{ id: number }>('POST', '/reader/texts', {
+    content: '骆驼很高。',
+  })
+  await alice.request('PUT', `/reader/texts/${text.body.id}/explanations`, {
+    sentence: '骆驼很高。',
+    explanation: { translation: 'Camels are tall.' },
+  })
 })
 
 describe('words for a file', () => {
@@ -108,31 +115,14 @@ describe('words for a file', () => {
 })
 
 describe('backup', () => {
-  type Backup = {
-    words: {
-      charText: string
-      tags: string[]
-      note: string | null
-      directions: {
-        direction: string
-        reps: number
-        history: { rating: string; reviewedAt: string }[]
-      }[]
-    }[]
-    tags: { name: string; color: string }[]
-    knownWords: { charText: string }[]
-    texts: { content: string }[]
-  }
   const load = async (user: TestUser) =>
-    (await user.request<Backup>('GET', '/flashcards/backup')).body
+    (await user.request<ServerBackup>('GET', '/flashcards/backup')).body
 
   test('has schedules, answers, tags, notes and known words', async () => {
     const backup = await load(alice)
-    expect(backup).toMatchObject({ format: 'cipai-backup', version: 2 })
     expect(backup.tags).toEqual([
-      { name: 'desert trip', color: '#112233', emoji: null } as never,
+      { name: 'desert trip', color: '#112233', emoji: null },
     ])
-    expect(backup.knownWords.map((w) => w.charText)).toEqual(['刺猬'])
     expect(backup.texts).toEqual([
       {
         title: null,
@@ -142,9 +132,20 @@ describe('backup', () => {
         finishedAt: null,
         createdAt: expect.any(String),
         updatedAt: expect.any(String),
-      } as never,
+        explanations: [
+          {
+            sentence: '骆驼很高。',
+            explanation: { translation: 'Camels are tall.' },
+          },
+        ],
+      },
     ])
     expect(backup.words).toHaveLength(3)
+    // a known word has a card, so it is not listed apart
+    expect(backup.knownWords).toEqual([])
+    expect(
+      backup.words.filter((w) => w.isKnown).map((w) => w.charText),
+    ).toEqual(['刺猬'])
     const camel = backup.words.find((w) => w.charText === '骆驼')!
     expect(camel).toMatchObject({ note: 'two humps', tags: ['desert trip'] })
     expect(camel.directions).toHaveLength(5)
@@ -152,7 +153,7 @@ describe('backup', () => {
     expect(answered).toHaveLength(1)
     expect(answered[0]).toMatchObject({
       direction: 'hanzi_to_meaning',
-      reps: 1,
+      schedule: { model: 'FSRS-7', reps: 1 },
       history: [{ rating: 'good' }],
     })
   })
@@ -161,40 +162,59 @@ describe('backup', () => {
     const text = JSON.stringify(await load(alice))
     expect(text).not.toContain(alice.id)
     expect(text).not.toContain(alice.name)
-    expect(text).not.toMatch(/"(id|\w+Id)":/)
-    expect(await load(bob)).toMatchObject({
+    expect(text).not.toMatch(/"(id|\w+Ids?)":/)
+    expect(await load(bob)).toEqual({
       words: [],
       tags: [],
       knownWords: [],
       texts: [],
-      skippedSuggestions: [],
+      skippedWords: [],
+      lists: [],
     })
   })
 
-  test('names every column of a schedule and an answer', async () => {
-    const columns = (table: string) =>
-      rawDb
+  /** A new column must be added to the backup, or here on purpose. */
+  test('has every column of what the user made', async () => {
+    const LEFT_OUT = {
+      flashcards: ['id', 'userId', 'phraseId'],
+      // only for answers that arrive late
+      flashcard_directions: ['id', 'flashcardId', 'revokedAt'],
+      // only for undo
+      flashcard_review_logs: ['id', 'flashcardDirectionId', 'scheduleBefore'],
+      tags: ['id', 'userId'],
+      // calculated from the content
+      reader_texts: ['id', 'userId', 'pinyin', 'level'],
+      reader_text_explanations: ['textId'],
+    }
+    const RENAMED: Record<string, string> = {
+      'flashcards.createdAt': 'addedAt',
+      'flashcards.updatedAt': 'noteChangedAt',
+    }
+    const { words, tags, texts } = await load(alice)
+    const word = words.find((w) => w.note)!
+    const { schedule, ...direction } = word.directions.find(
+      (d) => d.history.length,
+    )!
+    const saved: Record<keyof typeof LEFT_OUT, object> = {
+      flashcards: word,
+      flashcard_directions: { ...schedule, ...direction },
+      flashcard_review_logs: direction.history[0]!,
+      tags: tags[0]!,
+      reader_texts: texts[0]!,
+      reader_text_explanations: texts[0]!.explanations[0]!,
+    }
+    for (const [table, leftOut] of Object.entries(LEFT_OUT)) {
+      const columns = rawDb
         .query<{ name: string }, []>(`PRAGMA table_info(${table})`)
         .all()
         .map(({ name }) =>
           name.replaceAll(/_(.)/g, (_, letter: string) => letter.toUpperCase()),
         )
-    const [camel] = (await load(alice)).words.filter((w) => w.note)
-    const direction = camel!.directions.find((d) => d.history.length)!
-    expect(Object.keys(direction).toSorted()).toEqual(
-      [...columns('flashcard_directions'), 'history']
-        .filter((name) => !['id', 'flashcardId', 'revokedAt'].includes(name))
-        .toSorted(),
-    )
-    // what undo needs is left out
-    expect(Object.keys(direction.history[0]!).toSorted()).toEqual(
-      columns('flashcard_review_logs')
-        .filter(
-          (name) =>
-            !['id', 'flashcardDirectionId', 'scheduleBefore'].includes(name),
-        )
-        .toSorted(),
-    )
+        .filter((name) => !leftOut.includes(name))
+        .map((name) => RENAMED[`${table}.${name}`] ?? name)
+      const names = Object.keys(saved[table as keyof typeof LEFT_OUT])
+      expect(columns.filter((name) => !names.includes(name))).toEqual([])
+    }
   })
 })
 

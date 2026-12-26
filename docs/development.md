@@ -60,7 +60,7 @@ configure the browser.
 | `bun run smoke` | Try the built server, UI and CLI as the Docker image runs them, on an empty temporary database. Build first. |
 | `bun run search:snapshot save`, then `compare` | Show whether a change alters dictionary results or their speed, and which examples do not find the expected word first. Reads a copy of the local database. |
 | `bun run ai:try <prompt> '<json>'` | Send one real request to the AI to judge a prompt. Costs tokens; the same request again shows the saved answer. |
-| `bun run api:timing [path]` | Time API requests on the test library, in memory. `--dictionary` adds the full dictionary, `--large-library` also 4,000 known words. |
+| `bun run api:timing [path]` | Time API requests on the test library, in memory. `--dictionary` adds the full dictionary, `--large-library` also 4,000 known words, `--lists` a word list with 2,000 words. |
 | `bun run test:server` | Run Bun tests on an in-memory database. |
 | `bun run lint`, `bun run format` | Run oxlint; format with Prettier. |
 | `bun run cli db check` | Report rows whose parent row is missing. Changes nothing. |
@@ -181,6 +181,11 @@ bun run ui --serve   # stay open, for your own browser
 **Try several cases in one run,** separated by `restart`, as in
 `bun run ui tones "click=Speak" text restart "click=Hear" text`. Compiling the app takes most of the time, a further
 case only about a second. Do not start several runs at the same time: they all compile and slow each other down.
+
+To search, focus the field first; the first `input` of the screen is the mode switch:
+`bun run ui search --test-library "eval=(document.querySelector('input:not([type=radio])').focus(),1)" "type=学习" "press=Enter"`.
+
+To load a file, name it: `bun run ui settings "file=src/lib/transfer/samples/version-4.zip" "wait=2 words" "click=Load"`.
 
 It saves screenshots in `node_modules/.cache/ui` and fails on page errors, warnings and
 controls that reach outside the screen. In `eval=`, look for an open popup

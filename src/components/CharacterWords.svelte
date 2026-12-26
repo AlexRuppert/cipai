@@ -1,8 +1,10 @@
 <!-- The user's words with a character, and a few frequent others to add. -->
 <script lang="ts">
   import { FlashcardsApi } from '@/lib/api/flashcards'
+  import { FAMILY_LIMITS } from '@/lib/characters/word-family'
   import { SuggestionsApi } from '@/lib/api/suggestions'
   import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
+  import type { Snippet } from 'svelte'
   import { SvelteSet } from 'svelte/reactivity'
   import AddableWord from './AddableWord.svelte'
   import WordPopup from './WordPopup.svelte'
@@ -12,8 +14,10 @@
     pinyin: string
     /** Include the character as a word of its own. */
     withItself?: boolean
+    /** Next to the first heading, if there are enough words to be a family. */
+    familyAction?: Snippet
   }
-  let { char, pinyin, withItself = false }: Props = $props()
+  let { char, pinyin, withItself = false, familyAction }: Props = $props()
 
   const addedKeys = new SvelteSet<string>()
   let isAdding = $state<boolean>(false)
@@ -27,14 +31,26 @@
   }
 </script>
 
+{#snippet heading(text: string, action?: Snippet)}
+  <div class="flex items-center justify-between">
+    <h3 class="opacity-60">{text}</h3>
+    {@render action?.()}
+  </div>
+{/snippet}
+
 <svelte:boundary>
   {const words = $derived(
     await SuggestionsApi.wordsWith(char, pinyin, withItself),
   )}
+  {const action = $derived(
+    words && words.ownTotal + words.others.length >= FAMILY_LIMITS.minWords
+      ? familyAction
+      : undefined,
+  )}
   {#if words?.own.length || words?.others.length}
     <div class="animate-rise-in border-t border-surface-300-700 p-2 text-sm">
       {#if words.own.length}
-        <h3 class="opacity-60">Your words with {char}</h3>
+        {@render heading(`Your words with ${char}`, action)}
         <div class="flex flex-wrap items-center gap-x-1">
           {#each words.own as word (word.id)}
             <WordPopup
@@ -56,9 +72,11 @@
         </div>
       {/if}
       {#if words.others.length}
-        <h3 class={['opacity-60', words.own.length && 'mt-1']}>
-          {words.own.length ? 'More words' : `Common words with ${char}`}
-        </h3>
+        {#if words.own.length}
+          <div class="mt-1">{@render heading('More words')}</div>
+        {:else}
+          {@render heading(`Common words with ${char}`, action)}
+        {/if}
         <ul>
           {#each words.others as word (word.id)}
             <AddableWord

@@ -1,7 +1,9 @@
+import type { WordFamily } from '@/lib/characters/word-family'
 import type { Correction, EntryContent } from '@/lib/dictionary/entry-content'
 import { getKey } from '@/lib/dictionary/dictionary'
 import { createResultCache } from '@/lib/search/result-cache'
 import type { ExplainAnswer } from '@/lib/llm/parseExplanation'
+import type { SentenceExplanation } from '@/lib/reader/sentence-explanation'
 import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
 import { client } from './client'
 import { errorHandler } from './error-handler'
@@ -45,6 +47,17 @@ export class LocalDictionaryApi {
       key,
       memoryAid,
     })
+    await forgetCached('dict/characters', char)
+    return errorHandler(null, data, error) !== null
+  }
+  /** For everyone; `null` deletes it. Returns whether it was saved. */
+  static async saveWordFamily(
+    { key, char }: { key: string; char: string },
+    wordFamily: WordFamily | null,
+  ): Promise<boolean> {
+    const { data, error } = await client.api.dictionary.characters[
+      'word-family'
+    ].put({ key, wordFamily })
     await forgetCached('dict/characters', char)
     return errorHandler(null, data, error) !== null
   }
@@ -148,6 +161,22 @@ export class LocalDictionaryApi {
     if (error?.status === 404) return { status: 'missing' }
     const phrase = errorHandler<PhraseDto.Output.Get | null>(null, data, error)
     return phrase ? { status: 'saved', phrase } : { status: 'failed' }
+  }
+  /**
+   * Saves for everyone what AI says about the example of an entry; `null` deletes it. `missing`
+   * means that the dictionary has no such entry with this example.
+   */
+  static async saveExampleExplanation(
+    key: string,
+    sentence: string,
+    explanation: SentenceExplanation | null,
+  ): Promise<'saved' | 'missing' | 'failed'> {
+    const { data, error } = await client.api.dictionary.phrases[
+      'example-explanation'
+    ].put({ key, sentence, explanation })
+    LocalDictionaryApi.forgetSearches()
+    if (error?.status === 404) return 'missing'
+    return errorHandler(null, data, error) ? 'saved' : 'failed'
   }
   /** Not cached: a removed phrase that is added again gets a new id. */
   static async phrasesIdsByKeys(keys: string[]) {

@@ -101,6 +101,7 @@ export abstract class PhrasesService {
           isRetired: false,
           isCorrected: false,
           explanation: null,
+          exampleExplanation: null,
         }
       }
       let phraseItems: PhraseDto.Row.Create[] = []

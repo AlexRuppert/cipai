@@ -3,13 +3,39 @@
  * to the AI itself, so that trying a screen costs no tokens. `calls` lists what was asked.
  */
 export const FAKE_AI = `(() => {
+  // a restart passes an empty page, which has no storage
+  if (!location.host) return
   localStorage.setItem('cipai.settings.v1', JSON.stringify({ llmApiKey: 'fake' }))
   const online = window.fetch
   window.calls = []
   const example = { sentence: '这是例子。', pinyinToneNumbersText: 'zhe4 shi4 li4zi5.', translation: 'Fake example.' }
   const answer = (input) => {
+    if (input.vocabulary) {
+      const has = (name) => input.tags.includes(name)
+      const all = input.vocabulary.map(({ n }) => n)
+      return { tags: [
+        ...input.tags.slice(0, 2).map((name, index) => ({ name, words: all.filter((n) => n % 2 === index || all.length === 1) })),
+        ...(input.maxNew ? ['fake topic', 'another topic'] : [])
+          .filter((name) => !has(name) && !input.avoid?.includes(name))
+          .slice(0, input.maxNew)
+          .map((name) => ({ name, emoji: '🎲', words: all.slice(0, 5) })),
+      ] }
+    }
+    if (input.sentence) return {
+      translation: 'Fake translation ' + calls.length + '.',
+      grammar: [{ pattern: 'fake + pattern', explanation: 'Fake grammar.' }],
+      words: [{ word: input.sentence.slice(0, 2), meaning: 'Fake sense.' }],
+    }
     if (input.kind) return { title: '假的故事', text: '我喜欢学习。\\n我去图书馆' + calls.length + '。' }
     if (input.parts) return { aid: (input.not ? 'Another' : 'A') + ' fake picture of ' + input.char + '.' }
+    if (input.char) return {
+      meaning: 'Fake core meaning ' + calls.length + '.',
+      words: ['图书馆', '学习', '学不存在', '行人', '银行'].filter((word) => word.includes(input.char)).map((word) => ({
+        charText: word,
+        pinyinToneNumbersText: { 学习: 'xue2xi2', 学不存在: 'xue2bu4cun2zai4' }[word] ?? 'x1',
+        literal: 'fake parts of ' + word,
+      })),
+    }
     if (input.chars) return { aid: (input.not ? "Another" : "A") + " fake picture of " + input.word + "." }
     if (input.word) return {
       usage: 'Fake usage of ' + input.word + '.',
@@ -26,7 +52,13 @@ export const FAKE_AI = `(() => {
     }
     return input.map((text) => ({
       input: text,
-      entries: [{ charText: '例子', pinyinToneNumbersText: 'li4zi5', definitions: ['fake answer'], pos: 'noun', example }],
+      entries: [
+        { charText: '例子', pinyinToneNumbersText: 'li4zi5', definitions: ['fake answer'], pos: 'noun', example },
+        // as the real one does; 学不存在 stays without an answer
+        ...(/^\\p{Script=Han}+$/u.test(text) && text !== '学不存在' && text !== '例子'
+          ? [{ charText: text, pinyinToneNumbersText: [...text].map(() => 'ma1').join(''), definitions: ['fake meaning of ' + text], pos: 'noun', example }]
+          : []),
+      ],
     }))
   }
   window.fetch = async (input, init) => {

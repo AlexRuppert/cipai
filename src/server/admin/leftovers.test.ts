@@ -135,6 +135,11 @@ test('nothing is left behind after deletions in any order', async () => {
         phraseIds: ids,
         isKnown: true,
       })
+      // refused if it is there already
+      await user.request('POST', '/word-lists', {
+        name: 'list',
+        words: [{ charText: '仨' }, { charText: '俩', section: 'section' }],
+      })
       await send(user, 'POST', '/reader/texts', { content: '仨俩' })
       await send(user, 'PUT', '/suggestions/skipped', {
         phraseId: pick(ids),
@@ -158,6 +163,11 @@ test('nothing is left behind after deletions in any order', async () => {
     async tag(user: TestUser) {
       const tags = (await send(user, 'GET', '/tags')) as { id: number }[]
       if (tags.length) await send(user, 'DELETE', `/tags/${pick(tags).id}`)
+    },
+    async list(user: TestUser) {
+      const lists = (await send(user, 'GET', '/word-lists')) as { id: number }[]
+      if (lists.length)
+        await send(user, 'DELETE', `/word-lists/${pick(lists).id}`)
     },
     async user(user: TestUser) {
       if (random() < 0.5) expect(removeAccount(user.id)).toBe(true)
@@ -184,6 +194,7 @@ test('nothing is left behind after deletions in any order', async () => {
         'card',
         'card',
         'tag',
+        'list',
         'user',
       ] as const)
       counts[kind] = (counts[kind] ?? 0) + 1
@@ -191,7 +202,7 @@ test('nothing is left behind after deletions in any order', async () => {
     }
     expectNoLeftovers(gone)
   }
-  expect(Object.keys(counts)).toHaveLength(4)
+  expect(Object.keys(counts)).toHaveLength(5)
 
   // once everything is deleted, nothing at all is left
   for (const { id } of users) removeAccount(id)

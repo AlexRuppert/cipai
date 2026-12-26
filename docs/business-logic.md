@@ -13,7 +13,7 @@ intended behavior, the [roadmap](roadmap.md) for known gaps, and
 - When a different user signs in on the same device, the search results, reader text, tone
   and character training results, recent searches and library filter of the one before are deleted from it. Answers that were
   not sent yet and the AI key stay.
-- Dictionary entries are shared. Flashcards and tags belong to a user. A user
+- Dictionary entries are shared. Flashcards, tags and lists belong to a user. A user
   can have only one flashcard for a given phrase, and tag names are unique per
   user.
 - Entries added through the app are always marked as AI entries, and adding one that
@@ -80,7 +80,7 @@ once the user leaves the field or submits it. Below them are the suggested words
 used, including a typical mistake, and for up to two similar words. The explanation is saved with the
 entry and seen by everyone. The card shows how the word is used without a tap; the line folds out to the
 similar words, and starts open for a new explanation. A similar word opens its card and can be
-added, if the dictionary has it. Everyone can ask again, which replaces the explanation, or delete it. Review cards do not offer it yet.
+added, if the dictionary has it. Everyone can ask again, which replaces the explanation, or delete it. Review cards do not offer it.
 
 If the entry has no example or no measure word, the answer may add them to the entry. What is already there is
 never replaced, and deleting the explanation keeps the additions. The entry then counts as an AI entry:
@@ -91,11 +91,17 @@ never replaced, and deleting the explanation keeps the additions. The entry then
 - the owner can delete it, and seeding brings the original back;
 - it stays in the suggested words, character training and tone training, unlike entries that AI wrote.
 
+The unfolded example of an entry has its own "Explain" next to the translation. The answer is that of a
+[sentence in the reader](#explaining-a-sentence), but saved with the entry and seen by everyone, who can ask again or
+delete it. It does not make the entry an AI entry. After a correction of the example it is no longer shown. Its words open their card
+if the dictionary has them; without pinyin from AI, this is the most frequent reading.
+
 An answer of AI search that is not in the dictionary yet can be explained too, but the explanation
 is kept only while the app is open.
 
 Two to four words can be compared: with the compare icon in the last line of cards in search and library, where the
-selection stays when searching again, or with the same icon next to a similar word in an explanation. The sheet
+selection stays when searching again, or with the same icon next to a similar word in an explanation or
+above the similar words in [practice](#practice). The sheet
 gives the deciding difference in one line, and for each word when to use it and an example. The example is
 added to the entry if it has none, with the same effects as above. Comparisons themselves are not
 saved. While the app is open, the same words in any order are not asked again, except with "Ask again".
@@ -113,6 +119,17 @@ character, its pinyin and meanings, its parts with theirs, and the memory aid to
 The button is missing if the dictionary knows fewer than two parts that are more than a stroke, as for 人 or 日. Seeding never
 changes memory aids, also with `--update`. Another user may see a change up to five minutes later, because devices keep
 characters that long. Memory aids for words are different: they are private, see [notes](#notes).
+
+### Word families
+
+"Word family" next to "Your words with 电" in a character's card asks DeepSeek for the core meaning of the character and two to
+four words that show it, each with its literal sense, such as "electric brain" for 电脑. The core meaning is one line that folds out to the
+words, and is open for a new answer. A tap on a word opens its entry, and one tap adds it; a word that the dictionary lacks is only shown.
+
+The answer is saved with this reading of the character and seen by everyone, who can also ask again or delete it. Only the character, its pinyin
+and meanings are sent. Words in which the character is missing or has another reading are dropped; with fewer than two left, an
+error is shown and nothing is saved. The button is missing if the card lists fewer than two words. Seeding and the delay for
+other users are as for memory aids.
 
 ### Suggested words
 
@@ -178,6 +195,18 @@ Hanzi, or one with two or more that finds nothing, offers "Read this text".
   be added at once, with tags and the skills for new words; nothing is chosen in advance.
 - **Length.** The first 5,000 characters are read and saved, up to the end of a sentence. The app says so.
 
+### Explaining a sentence
+
+The details of a tapped word start with the sentence around it, to hear it or to have it explained by DeepSeek. Only the sentence is sent.
+
+- **Answer.** A translation, up to two grammar patterns and up to three words in an unusual sense; for a simple sentence only
+  the translation. It is open where it was asked for. Other words of the sentence show it folded to the translation.
+  Its words open their card if the text has them as an entry.
+- **Keeping.** It is saved with the text, for this user only, and can be deleted or asked for again. An edit that
+  changes the sentence deletes it, as does deleting the text or replacing the text of the day. For a text that is not saved, it is kept
+  until the app is closed, and saved if the text is saved before that.
+- **Limit.** More than 300 characters without the end of a sentence cannot be explained.
+
 ### Texts written by AI
 
 "Write" in the list of texts asks DeepSeek for a text made from the user's words. It is saved like any other text and has
@@ -214,10 +243,24 @@ it was reviewed or got a note or tag since.
 Adding a phrase to the library finds or creates its shared dictionary entry,
 then creates or reuses the user's flashcard. The Add button opens a popup with the tag
 selection; adding without tags needs no further choice. "Only save, no review" adds the word [excluded from review](#excluded-from-review). Existing user tags may be attached;
-the picker can also create tags. Tags have a name of up to 100 characters, color and optional emoji,
+the picker can also create tags. The popup can switch to lists, for the same choice. Tags have a name of up to 100 characters, color and optional emoji,
 and can be assigned to or removed from cards. Deleting a tag removes its card
 associations. The last deletion on the Tags screen, of one or several tags, can be undone until the
 screen is left; the tags return to their cards. The tag picker can undo the last removal from a word.
+
+### Tags by AI
+
+- **One word.** "Suggest tags" in the tag picker of a card or when adding a word shows up to three tags. A tap adds one;
+  a new tag is created only then. The X next to a new tag rejects it. The picker for several new words does not have this.
+- **Many words.** "Tag with AI" is in the filter panel of the library and, with the filter "Untagged", above the words. It takes the words
+  shown: those without tags, or all. With tags chosen under "Only these tags", which can be typed too, AI looks only for words
+  that fit them, also among tagged words.
+- **Progress.** 40 words are asked about at a time. Closing the dialog does not stop it; a button above the words leads back. After
+  "Stop" or an error, the answers so far stay and "Continue" asks about the rest. Closing the app loses them.
+- **Review.** Each tag folds out to its words. Tags and single words can be turned off; the rest is saved in one step. Tags that a
+  word has already are not shown, and no tag is ever removed.
+- **New tags** get the least used color and an emoji by AI. In bulk, those with fewer than three words are dropped and the five
+  largest stay. Those turned off or discarded are not proposed again until the app is restarted.
 
 Each library card looks like a search result, with one line below it that shows how well
 the word is known: for Read, Speak and Listen, a small bar under each answer (M meaning, à
@@ -227,17 +270,49 @@ Solid below 120, then Strong. Each Good given on time therefore adds about one l
 forgotten answer falls back. The same line shows in small print when the word was added. A tap on the bars shows each direction's due date and
 statistics, the date added with its year, and a switch for each skill.
 
+### Lists
+
+The Lists screen, in the More menu, shows the user's lists with their sections, the number of words and how many of
+them are in the library. Lists and sections are created, renamed, moved and, after a confirmation, deleted there. "Add words"
+opens the import, which puts the words directly into that list or section.
+
+A list shows its sections at the top, one of them or all together, and then its words in tabs:
+
+- **All**, in the order of the list, with a dot for how well each is known. A tap opens the entry; words can be removed.
+- **New**, those not in the library. Nothing is chosen in advance; "Next 10" chooses the first ten. They are added as after an import.
+- **To choose**, words with several readings. The choice is saved in the list.
+- **Not found**, words that the dictionary lacks. One button asks AI for all of them, five at a time, with progress and a
+  stop button. It goes on if the user leaves the screen. Answers about other words are dropped. The entries are saved for
+  everyone, but not added to the library. After an error, what was found stays, and an answer that could not be saved is not asked for again.
+- **You have**, those in the library or marked as known.
+
+"Review these" starts a session with the due words, and an icon opens the library with the list as filter.
+
+A word of a list means an entry with the same Hanzi, and the same pinyin unless its reading is still open; then
+it means all readings. Library cards show the lists of their word, and a tap changes them. A user can have
+200 lists and sections together, with 20,000 words. Names are unique within a user's lists, and within a list's sections.
+
 ### Import and export
 
 Settings, "Your words", imports a list of words, pasted or from a text file, also from Anki. Each word is looked up in the
 dictionary, in simplified or traditional characters, and shown as new, already there (in the library or marked as known), not
 found, or with several readings to choose from. Pinyin or meaning in the list decides between readings where possible.
 New words are chosen in advance and are added like those from a text, with tags and the skills for new words. Nothing is
-created for words that are not in the dictionary. A list may have up to 2,000 words.
+created for words that are not in the dictionary. Up to 2,000 words can be imported at once.
 
-The same place exports all words as a text file for Anki and saves a backup of everything stored for the user, as
-JSON. The library's filter panel exports only the words that are shown. A backup cannot be loaded again. On phones,
-files are handed to the share sheet; elsewhere they are downloaded.
+"Keep as list" saves all of them, also those not in the dictionary, in a new [list](#lists) or one that exists. In the text, a line
+such as "# Lesson 1" begins a section.
+
+The same place exports all words as a text file for Anki. The library's filter panel exports only the words that are shown.
+On phones, files are handed to the share sheet; elsewhere they are downloaded.
+
+"Save a backup" writes a ZIP file with readable JSON: words with notes, tags, schedules and all answers, lists, texts with their
+explanations, skipped suggestions, and the character and tone training of this device. Settings, the AI key and shared AI
+answers are not in it.
+
+"Load a backup" takes such a file, also one of an earlier version of the app, shows how many words and texts it has, and adds it by the
+[rules for backups](concepts.md#backups). Afterwards it says what was added, what was damaged and which texts and lists had no room. If the
+connection breaks off, what was loaded stays, and loading again continues. Answers from a backup cannot be undone.
 
 ### Notes
 
@@ -321,7 +396,7 @@ session loads all due cards.
 Both views can be filtered, together with the text search. A row of chips below the search
 shows the filters that are on; a tap removes one. "Tag" opens the tag picker, with a search, to
 add tags. With several, "Any of" in front of them switches to "All of": words with any or with
-all of the tags. "Filter" opens a panel with everything, tags included. All conditions
+all of the tags. "List" does the same for lists, always with any of them. "Filter" opens a panel with everything, tags and lists included. All conditions
 that are set must be met:
 
 - **How well known:** the levels of the bars on the card. A word counts as its weakest
@@ -423,13 +498,13 @@ rating button shows its interval, calculated by the server when the card was loa
 ### Limited sessions
 
 A session covers all words unless the user limits it. The filter icon at the top of a review
-lists the HSK levels and tags that have due words, with their number, and starts a session with
-words that have one of the chosen levels and any or, after a switch, all of the chosen tags. It is
-only there before the first answer and if a due word has a level or a tag. In the library, "Review
+shows the HSK levels, tags and lists that have due words, with their number, and starts a session with
+words that have one of the chosen levels, are in one of the chosen lists, and have any or, after a switch, all of the chosen tags. It is
+only there before the first answer and if a due word has a level or a tag or is in a list. In the library, "Review
 these" starts a session with the words that fit the filter and text search, if one of them is due; with the
 filter "Skill", only that skill is asked.
 
-A limited session names its tags or conditions at the top, next to "All words", which starts a
+A limited session names its tags, lists or conditions at the top, next to "All words", which starts a
 normal session with one tap. Its end screen counts what is still due in the chosen words
 and in all words. The limit is part of the address and ends when the session is left: the Review
 tab always starts with all words.
@@ -452,7 +527,8 @@ one skill of each word that was forgotten most often. The word is shown with
 its answer first, then asked until it was right twice, with five other steps in between. The
 user only says "I knew it" or "Not yet". Up to two words of the library that are easy to mix up
 with it are shown with the answer: those with the same Hanzi and another reading, those that sound
-the same apart from the tone, or that have one other character.
+the same apart from the tone, or that have one other character. The compare icon above them compares the word
+with all of them at once; see [comparing words](#explaining-and-comparing-words).
 
 Practice changes neither the schedule nor the history, and the screen says so. A word with
 something due is left out, because its review comes first.

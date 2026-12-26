@@ -1,4 +1,5 @@
 import { characterComponentsTable, charactersTable } from '@/server/db/schema'
+import { FAMILY_LIMITS } from '@/lib/characters/word-family'
 import { MAX_AID_LENGTH } from '@/lib/dictionary/memory-aid'
 import { createInsertSchema, createSelectSchema } from 'drizzle-typebox'
 import { t, type Static } from 'elysia'
@@ -31,9 +32,25 @@ export namespace CharacterComponentDto {
     export type Get = Static<typeof CharacterComponentDto.output.get>
   }
 }
+const wordFamily = t.Nullable(
+  t.Object({
+    meaning: t.String({ minLength: 1, maxLength: FAMILY_LIMITS.text }),
+    words: t.Array(
+      t.Object({
+        charText: t.String({ minLength: 1, maxLength: FAMILY_LIMITS.word }),
+        pinyinText: t.String({ minLength: 1, maxLength: FAMILY_LIMITS.pinyin }),
+        literal: t.String({ minLength: 1, maxLength: FAMILY_LIMITS.text }),
+      }),
+      { minItems: FAMILY_LIMITS.minWords, maxItems: FAMILY_LIMITS.maxWords },
+    ),
+  }),
+)
+
 const characterRow = {
-  create: createInsertSchema(charactersTable),
-  select: createSelectSchema(charactersTable),
+  create: createInsertSchema(charactersTable, {
+    wordFamily: t.Optional(wordFamily),
+  }),
+  select: createSelectSchema(charactersTable, { wordFamily }),
 } as const
 
 const characterDecompositionNode = t.Recursive((Self) =>
@@ -48,11 +65,13 @@ const characterDecompositionNode = t.Recursive((Self) =>
 export const CharacterDto = {
   row: characterRow,
   input: {
-    post: t.Omit(characterRow.create, ['id', 'key', 'memoryAid']),
+    post: t.Omit(characterRow.create, ['id', 'key', 'memoryAid', 'wordFamily']),
     query: t.Object({
       char: t.Optional(t.String()),
       pinyin: t.Optional(t.String()),
     }),
+    /** `null` deletes it. */
+    wordFamily: t.Object({ key: t.String(), wordFamily }),
     /** `null` deletes it. */
     memoryAid: t.Object({
       key: t.String(),
@@ -62,6 +81,7 @@ export const CharacterDto = {
     }),
   },
   output: {
+    wordFamily: t.Object({ wordFamily }),
     memoryAid: t.Object({ memoryAid: t.Nullable(t.String()) }),
     get: t.Composite([
       characterRow.select,

@@ -16,6 +16,7 @@
   import CopyButton from './CopyButton.svelte'
   import CorrectButton from './CorrectButton.svelte'
   import Disclosure from './Disclosure.svelte'
+  import ExampleTranslation from './ExampleTranslation.svelte'
   import ReadButton from './ReadButton.svelte'
   import { assign } from 'radashi'
   import Pronounce from './Pronounce.svelte'
@@ -126,6 +127,8 @@
   </div>
 {/snippet}
 
+{#snippet exampleTranslation()}<ExampleTranslation {phrase} />{/snippet}
+
 {#snippet actions()}
   <WordActions {phrase} {canCompare} {canCorrect} />
 {/snippet}
@@ -228,11 +231,7 @@
     {@render definitionsElement(phrase.definitions)}
     {#if phrase.example}
       <hr class="hr" />
-      {@render exampleElement({
-        charText: phrase.example?.charText ?? '',
-        pinyinText: phrase.example?.pinyinText ?? '',
-        translation: phrase.example?.translation ?? '',
-      })}
+      {@render exampleElement(phrase.example, exampleTranslation)}
     {/if}
     <WordExplanation {phrase} />
   </div>

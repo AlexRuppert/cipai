@@ -14,7 +14,7 @@
   import { createLatest } from '@/lib/search/search-state'
   import { toaster } from '@/components/Toaster.svelte'
   import { debounce, isEmpty } from 'radashi'
-  import { TAGS_COLORS } from './tags'
+  import { TAGS_COLORS } from '@/lib/tags/colors'
 
   let tags = $state<TagDto.Output.Get[]>([])
   let isLoading = $state(false)
@@ -37,7 +37,7 @@
   let isSavingEdit = $state(false)
   let confirmation = $state.raw<Confirmation | null>(null)
   /** The tags of the last deletion, until they are restored. */
-  let lastDeleted = $state.raw<TagDto.Input.Restore['tags']>([])
+  let lastDeleted = $state.raw<TagDto.Input.Assign['tags']>([])
   let isRestoring = $state<boolean>(false)
 
   const latestLoad = createLatest()
@@ -124,7 +124,7 @@
   async function undoDelete() {
     if (isRestoring) return
     isRestoring = true
-    if (await TagsApi.restore(lastDeleted)) {
+    if (await TagsApi.assignToCards(lastDeleted)) {
       lastDeleted = []
       await loadTags(query.trim() || undefined)
     }

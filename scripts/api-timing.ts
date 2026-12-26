@@ -2,6 +2,7 @@
 // `bun run api:timing` or `bun run api:timing "/flashcards?limit=10"`.
 // --dictionary also loads the full dictionary from dist/seeds. --large-library does so too
 // and marks its 4,000 most frequent words as known, to see how a request scales.
+// --lists adds a word list with 2,000 words in 20 sections.
 import '@/test/preload' // must stay first: selects the in-memory database
 process.env.BETTER_AUTH_SECRET = crypto.randomUUID() // avoids a warning
 const { app, createUser } = await import('@/test/api')
@@ -24,6 +25,20 @@ await restoreTestLibrary(user.id)
 if (isLarge) {
   const { addLargeLibrary } = await import('@/test/large-library')
   await addLargeLibrary(user)
+}
+if (flags.includes('--lists')) {
+  const { default: db } = await import('@/server/db/connection')
+  const { phrasesTable } = await import('@/server/db/schema')
+  const { charText, pinyinText } = phrasesTable
+  const known = db.select({ charText, pinyinText }).from(phrasesTable).all()
+  const { status } = await user.request('POST', '/word-lists', {
+    name: 'Large',
+    words: Array.from({ length: 2000 }, (_, i) => ({
+      ...(known[i] ?? { charText: `词${i}` }),
+      section: `Section ${i % 20}`,
+    })),
+  })
+  if (status !== 200) throw new Error(`The list was not saved: ${status}`)
 }
 
 const RUNS = 30

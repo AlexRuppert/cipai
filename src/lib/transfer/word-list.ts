@@ -1,5 +1,6 @@
 import { normalizePinyin, removePinyinToneMarks } from '@/lib/dictionary/pinyin'
 import { MAX_WORDS_AT_ONCE } from '@/lib/reader/reading'
+import type { ListWord } from '@/lib/word-lists/word-lists'
 
 /** About 2,000 lines with pinyin and meaning. */
 export const MAX_LIST_LENGTH = 200_000
@@ -10,6 +11,8 @@ export const MAX_WORD_LENGTH = 50
 export interface ListedWord {
   text: string
   hints: string[]
+  /** The heading above it, if the list has some. */
+  section?: string
 }
 
 export interface WordList {
@@ -117,6 +120,11 @@ function readRecord(record: string[]): ListedWord[] {
     : readFields(fields)
 }
 
+/** A line such as "# Lesson 1"; "#1" is a number. */
+const HEADING = /^#{1,6}\s+(\S.*)$/
+/** As long as the name of a section may be. */
+const MAX_HEADING_LENGTH = 100
+
 /** Columns that Anki uses itself, by the lines at the top of its files. */
 function findAnkiColumns(text: string): Set<number> {
   const headers = text.matchAll(/^#(?:guid|notetype|deck|tags) column:(\d+)/gm)
@@ -126,24 +134,31 @@ function findAnkiColumns(text: string): Set<number> {
 /**
  * Finds the words in a list: one per line with pinyin and meaning, if any, in any order
  * and separated by tabs, commas or spaces, several Chinese words on a line, or a text
- * file from Anki.
+ * file from Anki. Headings divide it into sections; a word may be in several of them.
  */
 export function parseWordList(text: string): WordList {
   const lines = text.replaceAll(/\r\n?/g, '\n')
   const ankiColumns = findAnkiColumns(lines)
   const words = new Map<string, ListedWord>()
   let skipped = 0
+  let section: string | undefined
   for (const fields of splitRecords(lines)) {
     if (/^#[a-z ]+:/.test(fields[0]!)) continue
     const record = fields
       .filter((_, index) => !ankiColumns.has(index))
       .map(cleanField)
     if (!record.some(Boolean)) continue
+    const heading = record.length === 1 && HEADING.exec(record[0]!)
+    if (heading) {
+      section = heading[1]!.slice(0, MAX_HEADING_LENGTH).trim()
+      continue
+    }
     const found = readRecord(record)
     if (!found.length) skipped++
     for (const word of found) {
-      const key = JSON.stringify([word.text, word.hints])
-      if (!words.has(key)) words.set(key, word)
+      const key = JSON.stringify([word.text, word.hints, section])
+      if (!words.has(key))
+        words.set(key, section === undefined ? word : { ...word, section })
     }
   }
   return {
@@ -248,6 +263,44 @@ export function sortWords<T extends Entry>(
     present: all.filter(isPresent),
     unknown: [...unknown],
   }
+}
+
+/** Which entry a word means: the chosen one, or the one that is sure. */
+export function entryOf<T extends Entry>(
+  { text, hints }: ListedWord,
+  readingsOf: (text: string) => T[],
+  chosen: Record<string, number>,
+): T | undefined {
+  const fitting = fitReadings(readingsOf(text), hints)
+  const known = fitting.filter(isPresent)
+  return (
+    fitting.find(({ id }) => id === chosen[text]) ??
+    (known.length === 1 ? known[0] : undefined) ??
+    (fitting.length === 1 ? fitting[0] : undefined)
+  )
+}
+
+/**
+ * The words as a list keeps them: with their reading if that is sure, otherwise only as they
+ * are written.
+ */
+export function toListWords<T extends Entry & ListWord>(
+  words: ListedWord[],
+  readingsOf: (text: string) => T[],
+  chosen: Record<string, number>,
+): { charText: string; pinyinText?: string; section?: string }[] {
+  return words.map((word) => {
+    const { text, section } = word
+    const entry = entryOf(word, readingsOf, chosen)
+    const spellings = new Set(readingsOf(text).map((entry) => entry.charText))
+    // all readings of a word in traditional characters are in simplified ones
+    const [charText = text] = spellings.size === 1 ? spellings : []
+    return {
+      charText: entry?.charText ?? charText,
+      ...(entry && { pinyinText: entry.pinyinText }),
+      ...(section !== undefined && { section }),
+    }
+  })
 }
 
 /** Reads a text file, also from older Chinese programs and from Excel. */

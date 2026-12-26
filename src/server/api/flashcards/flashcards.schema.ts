@@ -15,6 +15,7 @@ import { PhraseDto } from '../dictionary/phrases/phrases.schema'
 import { TagDto } from '../tags/tags.schema'
 import { FlashcardDirectionsDto } from '../fsrs/fsrs.schema'
 import { oneOf, skillsOn } from '../schema'
+import { WordListDto } from '../word-lists/word-lists.schema'
 
 const pageQuery = {
   offset: t.Optional(t.Integer({ minimum: 0 })),
@@ -27,6 +28,7 @@ const cardsQuery = {
   tagIds: t.Optional(t.Array(t.Integer())),
   allTags: t.Optional(t.Boolean()),
   untagged: t.Optional(t.Boolean()),
+  listIds: t.Optional(t.Array(t.Integer())),
   skill: t.Optional(oneOf(SKILL_NAMES)),
   levels: t.Optional(
     t.Array(t.Integer({ minimum: 0, maximum: LEVEL_NAMES.length - 1 })),
@@ -93,6 +95,7 @@ export const FlashcardDto = {
       ...pageQuery,
     }),
     exportQuery: t.Object({ ...cardsQuery, sort: t.Optional(oneOf(SORTS)) }),
+    taggingQuery: t.Object(cardsQuery),
     practiceQuery: t.Object({ ...cardsQuery, ...pageQuery }),
     query: t.Object({
       ...pageQuery,
@@ -106,6 +109,8 @@ export const FlashcardDto = {
       t.Object({
         phrase: PhraseDto.output.get,
         tags: t.Array(TagDto.output.get),
+        /** The word lists and sections that it is in. */
+        lists: t.Array(WordListDto.output.named),
         directions: t.Array(FlashcardDirectionsDto.output.get),
       }),
     ]),
@@ -166,6 +171,7 @@ export namespace FlashcardDto {
       typeof FlashcardDto.input.scheduledQuery
     >
     export type PracticeQuery = Static<typeof FlashcardDto.input.practiceQuery>
+    export type TaggingQuery = Static<typeof FlashcardDto.input.taggingQuery>
     export type ExportQuery = Static<typeof FlashcardDto.input.exportQuery>
     export type Query = Static<typeof FlashcardDto.input.query>
   }

@@ -1,4 +1,9 @@
+import type { WordFamily } from '@/lib/characters/word-family'
 import type { Explanation } from '@/lib/dictionary/explanation'
+import type {
+  ExampleExplanation,
+  SentenceExplanation,
+} from '@/lib/reader/sentence-explanation'
 import { TextOrigins } from '@/lib/reader/text-origin'
 import { sql } from 'drizzle-orm'
 import {
@@ -11,6 +16,7 @@ import {
   uniqueIndex,
   real,
   unique,
+  type AnySQLiteColumn,
 } from 'drizzle-orm/sqlite-core'
 
 import { user } from './auth-schema'
@@ -47,6 +53,8 @@ export const charactersTable = snakeCase.table(
     definitions: text({ mode: 'json' }).$type<string[]>().notNull(),
     /** Written by AI and shared by everyone. Seeding must not touch it. */
     memoryAid: text(),
+    /** The same for how its meaning runs through words. */
+    wordFamily: text({ mode: 'json' }).$type<WordFamily>(),
   },
   (table) => [
     uniqueIndex('characters_key_idx').on(table.key),
@@ -128,6 +136,8 @@ export const phrasesTable = snakeCase.table(
     exampleTranslation: text(),
     /** Written by AI and shared. It says nothing about the source of the entry itself. */
     explanation: text({ mode: 'json' }).$type<Explanation>(),
+    /** Also by AI and shared. Outdated if its sentence is not the example any more. */
+    exampleExplanation: text({ mode: 'json' }).$type<ExampleExplanation>(),
   },
   (table) => [
     uniqueIndex('phrases_key_idx').on(table.key),
@@ -406,6 +416,25 @@ export const readerTextWordsTable = snakeCase.table(
   ],
 )
 
+/** What AI said about sentences of a saved text. Private, like the text. */
+export const readerTextExplanationsTable = snakeCase.table(
+  'reader_text_explanations',
+  {
+    textId: integer()
+      .notNull()
+      .references(() => readerTextsTable.id, { onDelete: 'cascade' }),
+    /** As `sentenceAt` finds it in the content. */
+    sentence: text().notNull(),
+    explanation: text({ mode: 'json' }).$type<SentenceExplanation>().notNull(),
+  },
+  (table) => [
+    primaryKey({
+      name: 'reader_text_explanations_pk',
+      columns: [table.textId, table.sentence],
+    }),
+  ],
+)
+
 export const flashcardsToTagsTable = snakeCase.table(
   'flashcards_to_tags',
   {
@@ -438,5 +467,58 @@ export const tagsTable = snakeCase.table(
   (table) => [
     index('tags_user_id_idx').on(table.userId),
     uniqueIndex('tags_user_id_name_idx').on(table.userId, table.name),
+  ],
+)
+
+/** A list of words, or a section of one: then the parent is the list. Never deeper. */
+export const wordListsTable = snakeCase.table(
+  'word_lists',
+  {
+    id: integer().primaryKey({ autoIncrement: true }),
+    userId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    parentId: integer().references((): AnySQLiteColumn => wordListsTable.id, {
+      onDelete: 'cascade',
+    }),
+    name: text().notNull(),
+    /** Among the lists of the user, or the sections of the list. */
+    position: integer().notNull(),
+  },
+  (table) => [
+    // two, because nulls never count as equal
+    uniqueIndex('word_lists_name_idx')
+      .on(table.userId, table.name)
+      .where(sql`${table.parentId} IS NULL`),
+    uniqueIndex('word_lists_section_name_idx')
+      .on(table.parentId, table.name)
+      .where(sql`${table.parentId} IS NOT NULL`),
+    index('word_lists_user_id_idx').on(table.userId),
+  ],
+)
+
+/**
+ * The words of a list, whether the dictionary has them or not. They therefore do not refer to
+ * a phrase; `isSameWord` says which one is meant.
+ */
+export const wordListWordsTable = snakeCase.table(
+  'word_list_words',
+  {
+    id: integer().primaryKey({ autoIncrement: true }),
+    listId: integer()
+      .notNull()
+      .references(() => wordListsTable.id, { onDelete: 'cascade' }),
+    position: integer().notNull(),
+    charText: text().notNull(),
+    /** As in the phrase; empty while it is not known which reading is meant. */
+    pinyinText: text().notNull().default(''),
+  },
+  (table) => [
+    uniqueIndex('word_list_words_word_idx').on(
+      table.listId,
+      table.charText,
+      table.pinyinText,
+    ),
+    index('word_list_words_char_text_idx').on(table.charText),
   ],
 )

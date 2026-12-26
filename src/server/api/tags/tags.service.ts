@@ -96,7 +96,7 @@ export abstract class TagsService {
     return TagsService.get(id, userId)
   }
 
-  /** Returns the cards that had the tag, which `restore` needs. */
+  /** Returns the cards that had the tag, which `assignToCards` needs to undo it. */
   static delete(
     id: number,
     userId: string,
@@ -115,10 +115,10 @@ export abstract class TagsService {
   }
 
   /**
-   * Brings deleted tags back to the cards that still exist. If the user has created a tag
-   * with the same name meanwhile, that one is used.
+   * Adds tags to those of the cards that are the user's own. A tag that does not exist is
+   * created; one with the same name is used as it is. Also brings deleted tags back.
    */
-  static restore({ tags }: TagDto.Input.Restore, userId: string): void {
+  static assignToCards({ tags }: TagDto.Input.Assign, userId: string): void {
     db.transaction((tx) => {
       const own = new Set(
         tx

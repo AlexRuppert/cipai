@@ -11,17 +11,16 @@
 
   import { canHaveAid } from '@/lib/characters/parts'
   import { readAloud } from '@/lib/speech/tts'
-  import { withMemoryAid } from '@/stores/character-aids'
+  import { characterAids, wordFamilies } from '@/stores/character-aids'
   import CharacterAid from './CharacterAid.svelte'
-  import CharacterAidButton from './CharacterAidButton.svelte'
   import { definitionsElement, wordFooterElement } from './InfoCard.svelte'
+  import SharedAnswerButton from './SharedAnswerButton.svelte'
+  import WordFamily from './WordFamily.svelte'
 
   interface Props extends CustomElement {
     character: CharacterDto.Output.Get
   }
-  let { character: loaded, class: className, ...rest }: Props = $props()
-
-  const character = $derived(withMemoryAid(loaded))
+  let { character, class: className, ...rest }: Props = $props()
 
   type CharacterComponentNode = {
     char: string
@@ -138,11 +137,31 @@
 
     {@render definitionsElement(character.definitions)}
     <CharacterAid {character} />
-    <CharacterWords char={character.char} pinyin={character.pinyin} />
+    <WordFamily {character} />
+    {#snippet askFamily()}
+      <SharedAnswerButton
+        label="Word family"
+        {character}
+        answers={wordFamilies}
+      />
+    {/snippet}
+    <CharacterWords
+      char={character.char}
+      pinyin={character.pinyin}
+      familyAction={wordFamilies.answerFor(character) ? undefined : askFamily}
+    />
   </div>
-  {#snippet action()}<CharacterAidButton {character} />{/snippet}
+  {#snippet action()}
+    <SharedAnswerButton
+      label="Memory aid"
+      {character}
+      answers={characterAids}
+    />
+  {/snippet}
   {@render wordFooterElement(
     character,
-    !character.memoryAid && canHaveAid(character) ? action : undefined,
+    !characterAids.answerFor(character) && canHaveAid(character)
+      ? action
+      : undefined,
   )}
 </div>

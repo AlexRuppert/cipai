@@ -40,6 +40,8 @@ export const routes = {
     () => import('@/views/CharacterTrainer.svelte'),
   ),
   '/tags': later('Tags', () => import('@/views/Tags.svelte')),
+  '/lists': later('Lists', () => import('@/views/WordLists.svelte')),
+  '/lists/:id': later('List', () => import('@/views/WordList.svelte')),
   '/statistics': later('Statistics', () => import('@/views/Statistics.svelte')),
   '/settings': later('Settings', () => import('@/views/Settings.svelte')),
   '/login': later('Login', () => import('@/views/Login.svelte')),

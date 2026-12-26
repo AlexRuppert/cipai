@@ -332,6 +332,12 @@ test('a filter arrives at the server as chosen', async () => {
   expect(await total({ tagIds, levels: [0, 1], skill: 'Read' })).toBe(1)
   expect(await total({ tagIds, allTags: true })).toBe(0)
   expect(await total({ tagIds, ai: false, untagged: undefined })).toBe(1)
+
+  const flashcardIds = [card!.id]
+  await TagsApi.assignToCards([{ name: 'three', flashcardIds }])
+  const words = await FlashcardsApi.getForTagging({ tagIds })
+  expect(words).toMatchObject([{ charText: '筛选', meaning: 'to filter' }])
+  expect(words![0]!.tagIds).toHaveLength(2)
   await FlashcardsApi.remove(card!.id)
 })
 
@@ -629,19 +635,53 @@ test('a word named by AI is found by its reading, or else by its Hanzi', async (
   expect(await find('寻寻', 'xun2xun2')).toBeUndefined()
 })
 
-test('a memory aid that was just saved is not hidden by the cache', async () => {
+test('what AI says about an example is saved while the example is the same', async () => {
+  const { LocalDictionaryApi } = await import('./dictionary')
+  const sentence = '蜗牛很慢。'
+  await LocalDictionaryApi.addPhrases([
+    {
+      ...phraseInput('蜗牛', 'wo1niu2', 'snail'),
+      example: { charText: sentence, pinyinText: 'x', translation: 'x' },
+    },
+  ])
+  // AI names words without pinyin
+  const find = () =>
+    LocalDictionaryApi.findWord({ charText: '蜗牛', pinyinText: '' })
+  const { key } = (await find())!
+  const save = (of: string) =>
+    LocalDictionaryApi.saveExampleExplanation(key, of, { translation: 'Slow.' })
+  expect(await save('别的。')).toBe('missing')
+  expect(await save(sentence)).toBe('saved')
+  expect((await find())?.exampleExplanation).toEqual({
+    sentence,
+    translation: 'Slow.',
+  })
+})
+
+test('what AI just said about a character is not hidden by the cache', async () => {
   const { CharactersService } =
     await import('@/server/api/dictionary/characters/characters.service')
   const { LocalDictionaryApi } = await import('./dictionary')
   await CharactersService.addCharacters([
     { char: '休', trad: '休', pinyin: 'xiu1', definitions: ['to rest'] },
   ])
-  const read = async () =>
-    (await LocalDictionaryApi.getCharacters(['休']))[0]?.memoryAid
-  expect(await read()).toBeNull()
+  const read = async () => (await LocalDictionaryApi.getCharacters(['休']))[0]
+  expect(await read()).toMatchObject({ memoryAid: null, wordFamily: null })
   const character = { key: '休-xiu1', char: '休' }
   expect(await LocalDictionaryApi.saveMemoryAid(character, 'aid')).toBe(true)
-  expect(await read()).toBe('aid')
+  expect(await read()).toMatchObject({ memoryAid: 'aid' })
+  const wordFamily = {
+    meaning: 'to rest',
+    words: ['休息', '退休'].map((charText) => ({
+      charText,
+      pinyinText: 'xiu1',
+      literal: 'x',
+    })),
+  }
+  expect(await LocalDictionaryApi.saveWordFamily(character, wordFamily)).toBe(
+    true,
+  )
+  expect(await read()).toMatchObject({ memoryAid: 'aid', wordFamily })
 })
 
 test('texts of the reader can be saved, found, kept and deleted', async () => {
@@ -662,6 +702,14 @@ test('texts of the reader can be saved, found, kept and deleted', async () => {
     origin: 'ai',
     isFinished: true,
   })
+  const sentence = '骆驼在沙漠里。'
+  const explanation = { translation: 'The camel is in the desert.' }
+  expect(await ReaderApi.saveExplanation(id, sentence, explanation)).toBe(true)
+  expect(await ReaderApi.getExplanations(id)).toEqual([
+    { sentence, explanation },
+  ])
+  // nothing to do for a sentence that is gone
+  expect(await ReaderApi.saveExplanation(id, '没有。', explanation)).toBe(true)
   const [text] = (await ReaderApi.getTexts())!
   expect(text).toMatchObject({ id, isDaily: false })
   expect(text!.updatedAt).toBeInstanceOf(Date)
@@ -682,4 +730,74 @@ test('words for a text come from the server', async () => {
       isDaily: false,
     }),
   ).toMatchObject({ hasRoom: true, learning: [] })
+})
+
+test('a backup is loaded in parts, and again after a lost connection', async () => {
+  const { FlashcardsApi } = await import('./flashcards')
+  const { readBackup, toParts } = await import('../transfer/backup')
+  const file = Bun.file('src/lib/transfer/samples/version-4.zip')
+  const backup = await readBackup(await file.bytes())
+  if (typeof backup === 'string') throw new Error(backup)
+  const parts = toParts(backup.lists, 1000)
+  expect(parts.length).toBeGreaterThan(2)
+
+  let requests = 0
+  const interrupted = await withFetch(
+    (send, ...args) => (++requests > 2 ? offline() : send(...args)),
+    () => FlashcardsApi.loadBackup(parts),
+  )
+  expect(interrupted.isComplete).toBe(false)
+  expect(toastError).toHaveBeenCalledTimes(1)
+
+  const shares: number[] = []
+  const rest = await FlashcardsApi.loadBackup(parts, (s) => shares.push(s))
+  expect(rest).toMatchObject({ isComplete: true, noRoom: 0 })
+  expect(shares.at(-1)).toBe(1)
+  expect(interrupted.added + rest.added).toBe(2)
+  expect(await FlashcardsApi.loadBackup(parts)).toMatchObject({
+    added: 0,
+    updated: 0,
+    texts: 0,
+    isComplete: true,
+  })
+})
+
+test('word lists are kept, changed and read', async () => {
+  const { WordListsApi } = await import('./word-lists')
+  const id = (await WordListsApi.create({
+    name: 'Textbook',
+    words: [
+      { charText: '银行', pinyinText: 'yin2hang2' },
+      { charText: '行', section: 'Lesson 1' },
+    ],
+  }))!
+  const lists = (await WordListsApi.load())!.filter(
+    (list) => list.id === id || list.parentId === id,
+  )
+  expect(lists.map(({ name, words }) => [name, words])).toEqual([
+    ['Textbook', 1],
+    ['Lesson 1', 1],
+  ])
+
+  const words = await WordListsApi.getWords(id)
+  if (!words || words === 'gone') throw new Error('no words')
+  const open = words.find(({ charText }) => charText === '行')!
+  const entry = { charText: '行', pinyinText: 'xing2' }
+  expect(await WordListsApi.setReading(id, open.id, entry)).toBe(true)
+  expect(await WordListsApi.getMemberships(entry)).toEqual([
+    { listId: open.listId, wordId: open.id },
+  ])
+  expect(await WordListsApi.addWords(id, [{ charText: '猫' }])).toBe(true)
+  expect(await WordListsApi.removeWords(id, [open.id])).toBe(true)
+  expect(await WordListsApi.getMemberships(entry)).toEqual([])
+  expect(await WordListsApi.change(id, { name: 'Book' })).toBe(true)
+  expect(toastError).not.toHaveBeenCalled()
+
+  // a taken name is an error that the user sees, a list that is gone is none
+  expect(await WordListsApi.create({ name: 'Book' })).toBeNull()
+  expect(toastError).toHaveBeenCalledTimes(1)
+  expect(await WordListsApi.remove(id)).toBe(true)
+  expect(await WordListsApi.remove(id)).toBe(true)
+  expect(await WordListsApi.getWords(id)).toBe('gone')
+  expect(toastError).toHaveBeenCalledTimes(1)
 })

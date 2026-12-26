@@ -1,15 +1,27 @@
 import { tokenizeChinese } from '@/lib/dictionary/pinyin'
 import { countWords, levelOfText, statusOf } from '@/lib/reader/reading'
 import { findTexts, MAX_SAVED_TEXTS } from '@/lib/reader/saved-text'
+import type { BackupText } from '@/lib/transfer/backup'
 import db from '@/server/db/connection'
 import {
   flashcardsTable,
   knownPhrasesTable,
+  readerTextExplanationsTable,
   readerTextsTable,
   readerTextWordsTable,
 } from '@/server/db/schema'
 import { listed } from '@/server/db/listed'
-import { and, count, desc, eq, inArray, isNull, sql } from 'drizzle-orm'
+import {
+  and,
+  count,
+  desc,
+  eq,
+  getColumns,
+  inArray,
+  isNull,
+  sql,
+  type SQL,
+} from 'drizzle-orm'
 import { omit } from 'radashi'
 import { mapProp } from '../collection'
 import type { ReaderDto } from './reader.schema'
@@ -46,9 +58,22 @@ const newestFirst = [
 /** The texts that a user keeps to read, and the text of the day. */
 export abstract class ReaderTextsService {
   /** All that the user stored, the last added or changed first. For the backup. */
-  static contents(userId: string) {
+  static contents(userId: string): BackupText[] {
+    const explanations = Map.groupBy(
+      db
+        .select(getColumns(readerTextExplanationsTable))
+        .from(readerTextExplanationsTable)
+        .innerJoin(
+          readerTextsTable,
+          eq(readerTextExplanationsTable.textId, readerTextsTable.id),
+        )
+        .where(eq(readerTextsTable.userId, userId))
+        .all(),
+      ({ textId }) => textId,
+    )
     return db
       .select({
+        id: readerTextsTable.id,
         title: readerTextsTable.title,
         content: readerTextsTable.content,
         origin: readerTextsTable.origin,
@@ -61,6 +86,12 @@ export abstract class ReaderTextsService {
       .where(eq(readerTextsTable.userId, userId))
       .orderBy(...newestFirst)
       .all()
+      .map(({ id, ...text }) => ({
+        ...text,
+        explanations: (explanations.get(id) ?? []).map((row) =>
+          omit(row, ['textId']),
+        ),
+      }))
   }
 
   /**
@@ -129,6 +160,57 @@ export abstract class ReaderTextsService {
     if (!text) return undefined
     const { finishedAt, ...rest } = text
     return { ...rest, isFinished: finishedAt !== null }
+  }
+
+  /** What AI said about its sentences. Undefined if there is no such text. */
+  static explanations(
+    id: number,
+    userId: string,
+  ): ReaderDto.Explained[] | undefined {
+    if (!ReaderTextsService.get(id, userId)) return undefined
+    return db
+      .select({
+        sentence: readerTextExplanationsTable.sentence,
+        explanation: readerTextExplanationsTable.explanation,
+      })
+      .from(readerTextExplanationsTable)
+      .where(eq(readerTextExplanationsTable.textId, id))
+      .all()
+  }
+
+  /** Replaces what was there; null deletes it. */
+  static saveExplanation(
+    id: number,
+    { sentence, explanation }: ReaderDto.ExplanationInput,
+    userId: string,
+  ): 'saved' | 'missing' | 'changed' {
+    return db.transaction((tx) => {
+      const text = ReaderTextsService.get(id, userId)
+      if (!text) return 'missing'
+      if (!explanation) {
+        tx.delete(readerTextExplanationsTable)
+          .where(
+            and(
+              eq(readerTextExplanationsTable.textId, id),
+              eq(readerTextExplanationsTable.sentence, sentence),
+            ),
+          )
+          .run()
+        return 'saved'
+      }
+      if (!text.content.includes(sentence)) return 'changed'
+      tx.insert(readerTextExplanationsTable)
+        .values({ textId: id, sentence, explanation })
+        .onConflictDoUpdate({
+          target: [
+            readerTextExplanationsTable.textId,
+            readerTextExplanationsTable.sentence,
+          ],
+          set: { explanation },
+        })
+        .run()
+      return 'saved'
+    })
   }
 
   /** The text of the day does not count, because it is only there until the next one. */
@@ -348,6 +430,46 @@ export abstract class ReaderTextsService {
     })
   }
 
+  /**
+   * Adds a text of a backup with its dates. One with the same content stays as it is and only
+   * gets the explanations that it lacks; the text of the day is not replaced.
+   */
+  static restore(
+    { explanations, ...text }: BackupText,
+    userId: string,
+  ): 'added' | 'present' | 'full' {
+    return db.transaction((tx) => {
+      const find = (condition: SQL) =>
+        tx
+          .select({ id: readerTextsTable.id })
+          .from(readerTextsTable)
+          .where(and(eq(readerTextsTable.userId, userId), condition))
+          .get()
+      const same = find(eq(readerTextsTable.content, text.content))
+      let id = same?.id
+      if (id === undefined) {
+        if (text.isDaily && find(eq(readerTextsTable.isDaily, true)))
+          return 'present'
+        if (!text.isDaily && !ReaderTextsService.hasRoom(userId)) return 'full'
+        const { columns, counts } = analyze(ReaderService.split(text.content))
+        id = tx
+          .insert(readerTextsTable)
+          .values({ userId, ...text, ...columns })
+          .returning({ id: readerTextsTable.id })
+          .get().id
+        ReaderTextsService.saveWords(id, counts)
+      }
+      for (const { sentence, explanation } of explanations) {
+        if (!text.content.includes(sentence)) continue
+        tx.insert(readerTextExplanationsTable)
+          .values({ textId: id, sentence, explanation })
+          .onConflictDoNothing()
+          .run()
+      }
+      return same ? 'present' : 'added'
+    })
+  }
+
   /** Without a title, it stays; an empty one is removed. False if there is no such text. */
   static update(
     id: number,
@@ -370,6 +492,15 @@ export abstract class ReaderTextsService {
           updatedAt: new Date(),
         })
         .where(isOwn(id, userId))
+        .run()
+      // of sentences that are no longer there
+      tx.delete(readerTextExplanationsTable)
+        .where(
+          and(
+            eq(readerTextExplanationsTable.textId, id),
+            sql`instr(${content}, ${readerTextExplanationsTable.sentence}) = 0`,
+          ),
+        )
         .run()
       ReaderTextsService.saveWords(id, counts)
       return true

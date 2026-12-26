@@ -192,6 +192,70 @@ describe('an explanation by AI', () => {
   })
 })
 
+describe('what AI says about an example', () => {
+  const example = {
+    charText: '他把门关上了。',
+    pinyinText: 'x',
+    translation: 'y',
+  }
+  const explanation = {
+    translation: 'He closed the door.',
+    grammar: [{ pattern: '把 + object', explanation: 'Moves it forward.' }],
+  }
+  const sentence = example.charText
+  const save = (user: TestUser, body: object) =>
+    user.request('PUT', '/dictionary/phrases/example-explanation', body)
+  const load = async (key: string) =>
+    (
+      await bob.request<Phrase[]>(
+        'GET',
+        `/dictionary/phrases?q=${encodeURIComponent(key)}`,
+      )
+    ).body[0]
+
+  test('is shared, and does not change the source of the entry', async () => {
+    const { key } = await addPhrase({
+      ...phraseInput('例一', 'li4 yi1', 'x'),
+      example,
+    })
+    expect((await load(key)).exampleExplanation).toBeNull()
+    expect((await save(alice, { key, sentence, explanation })).status).toBe(200)
+    expect(await load(key)).toMatchObject({
+      exampleExplanation: { ...explanation, sentence },
+      source: 'CC-CEDICT',
+    })
+    await save(bob, { key, sentence, explanation: null })
+    expect((await load(key)).exampleExplanation).toBeNull()
+  })
+
+  test('is refused for another sentence and unusable contents', async () => {
+    const { key } = await addPhrase({
+      ...phraseInput('例二', 'li4 er4', 'x'),
+      example,
+    })
+    for (const [body, status] of [
+      [{ key, sentence: '不是。', explanation }, 404],
+      [{ key: 'none', sentence, explanation }, 404],
+      [{ key, sentence, explanation: { translation: '' } }, 422],
+    ] as const)
+      expect((await save(alice, body)).status).toBe(status)
+    expect((await load(key)).exampleExplanation).toBeNull()
+  })
+
+  test('cannot be set when an entry is added', async () => {
+    await alice.request('POST', '/dictionary/phrases', {
+      phrases: [
+        {
+          ...ai('例三', 'li4 san1', 'x'),
+          example,
+          exampleExplanation: { ...explanation, sentence },
+        },
+      ],
+    })
+    expect((await load('例三-li4san1')).exampleExplanation).toBeNull()
+  })
+})
+
 describe('deleting a phrase', () => {
   test('removes it completely when nothing uses it', async () => {
     const { key } = await addPhrase(ai('甲甲', 'jia3 jia3', 'unusedword'))

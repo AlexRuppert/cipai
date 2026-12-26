@@ -16,6 +16,7 @@ import {
   type Training,
 } from '@/lib/tones/training'
 import {
+  mergeTraining,
   toggleLeftOut,
   toggleSoon,
   type TrainingGroup,
@@ -35,6 +36,14 @@ function createProgress(key: string) {
     get training() {
       return training.value
     },
+    /** Adds the training of a backup. */
+    load: (saved: unknown) =>
+      save(
+        mergeTraining(
+          training.value,
+          parseTraining(JSON.stringify(saved ?? null)),
+        ),
+      ),
     saveAnswer: (answer: Parameters<typeof addAnswer>[1]) =>
       save(addAnswer(training.value, answer)),
     saveGroup: (group: TrainingGroup) => save({ ...training.value, group }),

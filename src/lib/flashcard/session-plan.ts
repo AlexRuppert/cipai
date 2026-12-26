@@ -1,3 +1,4 @@
+import { arrangeLists, type NamedList } from '../word-lists/word-lists'
 import { HSK_LEVELS, type CardFilter } from './filter'
 
 /** What a session is about, kept in the address so that a reload does not lose it. */
@@ -40,6 +41,32 @@ export function countHsk(
     count: cards.filter(({ phrase }) => phrase.hsk === level).length,
   })).filter(({ count }) => count > 0)
 }
+
+/**
+ * The lists and sections that cards are in, each list followed by its sections, with the
+ * number of cards. A list counts those of its sections too.
+ */
+export function countLists<T extends NamedList & { position: number }>(
+  cards: { lists: NamedList[] }[],
+  lists: T[],
+): { list: T; count: number }[] {
+  const counts = new Map<number, number>()
+  for (const { lists } of cards)
+    for (const id of listIdsOf(lists)) counts.set(id, (counts.get(id) ?? 0) + 1)
+  return arrangeLists(lists).flatMap((list) => {
+    const count = counts.get(list.id)
+    return count ? [{ list, count }] : []
+  })
+}
+
+/** For `matchesLists`: the lists of a card, with the list of each section. */
+export const listIdsOf = (lists: NamedList[]): number[] => [
+  ...new Set(
+    lists.flatMap(({ id, parentId }) =>
+      parentId === null ? [id] : [id, parentId],
+    ),
+  ),
+]
 
 /** The tags of cards, with the number of cards that have each, most first. */
 export function countTags<T extends Tag>(

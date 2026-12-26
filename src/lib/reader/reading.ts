@@ -185,16 +185,24 @@ export function describeText({
   return `You know ${percent}% of this text`
 }
 
-/** The sentence around a piece of the text, for reading it aloud. */
+/** Closing quotes and repeated marks belong to the sentence before them. */
+const SENTENCE_END = /[。！？!?；;]+[”’」』）)》】]*|\n/g
+
+/** The sentence around a piece of the text, for reading it aloud or explaining it. */
 export function sentenceAt(tokens: TextToken[], index: number): string {
   const start = tokens
     .slice(0, index)
     .map(({ text }) => text)
     .join('')
   const text = tokens.map((token) => token.text).join('')
-  const from = start.search(/[^。！？!?；;\n]*$/)
-  const end = text.slice(start.length).search(/[。！？!?；;\n]/)
-  return text.slice(from, end < 0 ? undefined : start.length + end + 1).trim()
+  const before = [...start.matchAll(SENTENCE_END)].at(-1)
+  const [after] = text.slice(start.length).matchAll(SENTENCE_END)
+  return text
+    .slice(
+      before ? before.index + before[0].length : 0,
+      after && start.length + after.index + after[0].length,
+    )
+    .trim()
 }
 
 /** A word or other piece, with the punctuation that must stay on the same line. */

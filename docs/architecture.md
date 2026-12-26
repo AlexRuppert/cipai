@@ -4,7 +4,7 @@
 
 Cipai is a client-rendered Svelte 5 / TypeScript SPA built with Vite,
 `svelte-spa-router`, Tailwind CSS and Skeleton UI. It is not a SvelteKit app.
-The [route table](../src/routes.ts) maps search, library, review, characters, tags,
+The [route table](../src/routes.ts) maps search, library, review, characters, tags, lists,
 statistics, settings and login views. The Vite configuration also enables PWA support.
 
 The Bun server ([entry point](../src/server.ts)) checks the configuration, runs
@@ -35,7 +35,7 @@ and validation instructions.
 | API clients and browser state | [src/lib/api](../src/lib/api), [src/stores](../src/stores) |
 | Search and dictionary | [searchDictionary.ts](../src/views/searchDictionary.ts), [dictionary service](../src/server/api/dictionary/phrases/phrases.service.ts), [dictionary helpers](../src/lib/dictionary) |
 | Correcting entries | [what may change](../src/lib/dictionary/entry-content.ts), [form](../src/components/CorrectionDialog.svelte), [showing it everywhere](../src/lib/dictionary/corrections.ts), [server](../src/server/api/dictionary/phrases/phraseMaintenance.ts), [CLI](../src/server/admin/entries.ts) |
-| AI lookup | [DeepSeek request](../src/lib/llm/deepseek.ts), [lookup mapping](../src/lib/llm/dictionaryLookup.ts), [explain](../src/lib/llm/explainWord.ts), [compare](../src/lib/llm/compareWords.ts), [memory aid for a word](../src/stores/memory-aids.ts), [for a character](../src/stores/character-aids.ts), [prompt](../llm/system-prompts/lookup-dictionary.md) |
+| AI lookup | [DeepSeek request](../src/lib/llm/deepseek.ts), [lookup mapping](../src/lib/llm/dictionaryLookup.ts), [explain](../src/lib/llm/explainWord.ts), [compare](../src/lib/llm/compareWords.ts), [memory aid for a word](../src/stores/memory-aids.ts), [memory aid and word family of a character](../src/stores/character-aids.ts), [prompt](../llm/system-prompts/lookup-dictionary.md) |
 | Library and review | [flashcard service](../src/server/api/flashcards/flashcards.service.ts), [FSRS service](../src/server/api/fsrs/fsrs.service.ts), [review view](../src/views/Review.svelte) |
 | Answers not saved yet | [unsent answers](../src/lib/flashcard/unsent-answers.ts), [flashcards client](../src/lib/api/flashcards.ts) |
 | Limited sessions and practice | [session plan](../src/lib/flashcard/session-plan.ts), [practice](../src/lib/flashcard/practice.ts), [practice service](../src/server/api/flashcards/practice.service.ts), [end of a session](../src/lib/flashcard/next-steps.ts) |
@@ -45,11 +45,14 @@ and validation instructions.
 | Motivation | [end of a session](../src/lib/flashcard/highlights.ts), [milestones](../src/lib/statistics/progress.ts), [service](../src/server/api/statistics/progress.service.ts), [in the statistics](../src/components/Achievements.svelte) |
 | Reader for texts | [word splitting and counting](../src/lib/reader), [reader service](../src/server/api/reader/reader.service.ts), [saved texts](../src/server/api/reader/reader-texts.service.ts), [reader view](../src/views/Reader.svelte) |
 | Texts by AI | [choices](../src/lib/reader/text-wishes.ts), [words for the request](../src/server/api/reader/reader-material.service.ts), [request and parser](../src/lib/llm/parseWrittenText.ts), [writing and saving](../src/stores/written-text.ts), [form](../src/components/WriteTextForm.svelte) |
+| Sentences explained by AI | [parser](../src/lib/llm/parseSentence.ts), [asking and saving](../src/stores/sentence-explanations.ts), [on the screen](../src/components/ReaderSentence.svelte), saved by `ReaderTextsService`; for examples of entries [the store](../src/stores/example-explanations.ts), [on the card](../src/components/ExampleTranslation.svelte), saved by `PhraseMaintenance` |
 | Characters | [rules for the overview, training, lookalikes and the hint](../src/lib/characters), [service](../src/server/api/characters/characters.service.ts), [overview](../src/views/Characters.svelte), [training](../src/views/CharacterTrainer.svelte), [hint](../src/components/OtherReadings.svelte) |
 | Suggested words, words with a character | [rules](../src/lib/suggestions), [service](../src/server/api/suggestions/suggestions.service.ts), [on the screens](../src/components/Suggestions.svelte), [in the character card](../src/components/CharacterWords.svelte) |
-| Import and export | [lists, Anki format, saving files](../src/lib/transfer), [export service](../src/server/api/flashcards/export.service.ts), [import view](../src/views/ImportWords.svelte) |
+| Import and export | [lists, Anki format, backup format, saving files](../src/lib/transfer), [export service](../src/server/api/flashcards/export.service.ts), [loading a backup](../src/server/api/flashcards/import.service.ts), [import view](../src/views/ImportWords.svelte) |
 | Tone training | [spoken tones](../src/lib/tones/tones.ts), [rounds and progress](../src/lib/tones/training.ts), [choices shared with characters](../src/lib/training/choices.ts), [pitch of a recording](../src/lib/tones/pitch.ts), [verdict and its limits](../src/lib/tones/judge-tones.ts), [microphone](../src/lib/speech/recorder.ts), [progress on the device](../src/stores/tones.ts), [service](../src/server/api/tones/tones.service.ts), [view](../src/views/ToneTrainer.svelte) |
 | Tags | [tags controller](../src/server/api/tags/tags.controller.ts), [tags service](../src/server/api/tags/tags.service.ts) |
+| Tags by AI | [rules for one and many words](../src/lib/tags/tagging.ts), [request and parser](../src/lib/llm/parseTagging.ts), [one word](../src/stores/tag-suggestions.ts), [many words](../src/stores/bulk-tagging.ts), [dialog](../src/components/BulkTagging.svelte) |
+| Word lists | [matching and names](../src/lib/word-lists/word-lists.ts), [service](../src/server/api/word-lists/word-lists.service.ts), [store](../src/stores/word-lists.ts), [all lists](../src/views/WordLists.svelte), [one list](../src/views/WordList.svelte), [tabs shared with the import](../src/components/ListedWords.svelte), [lookup by AI](../src/stores/list-lookup.ts) |
 | Authentication | [src/auth.ts](../src/auth.ts), [login view](../src/views/Login.svelte) |
 | Data and relations | [schema.ts](../src/server/db/schema.ts), [relations.ts](../src/server/db/relations.ts) |
 | Seeds and administration | [cli.ts](../cli.ts), [src/seeding](../src/seeding), [test library](../src/seeding/test-library.ts), [seed generator](../scripts/generate-seeds.ts) |
@@ -59,7 +62,7 @@ and validation instructions.
 SQLite is accessed through Bun SQLite and Drizzle; the connection enables WAL.
 Better Auth owns users, sessions and accounts. Application tables include:
 
-- **Characters and components:** dictionary readings/definitions, the shared memory aid of each reading, and character
+- **Characters and components:** dictionary readings/definitions, the shared memory aid and word family of each reading, and character
   decompositions.
 - **Phrases:** shared word/phrase records, keyed by normalized Hanzi and
   pinyin. A self-referencing junction stores ordered segments and their parts
@@ -74,9 +77,12 @@ Better Auth owns users, sessions and accounts. Application tables include:
 - **Known phrases:** words the user said they know, which have a flashcard too; used by the reader and the suggestions.
 - **Reader texts:** up to 500 texts per user, with their pinyin, rough level and the count of each word, so
   that they are split only when they change. Each has its origin (user or AI) and whether it is finished. One more, the text
-  of the day, does not count and is replaced by the next.
+  of the day, does not count and is replaced by the next. What AI said about their sentences is stored with them.
 - **Skipped phrases:** suggestions a user does not want now, with the time until which they stay hidden.
 - **Tags:** user-owned records joined many-to-many with flashcards.
+- **Word lists:** a list, or a section with the list as its parent, and their words in order. A word is stored as Hanzi and
+  pinyin (empty while its reading is open), without a reference to phrases, because the dictionary may not have it yet.
+  Such as "银行", "yin2hang2" in "Lesson 1".
 
 The server runs Drizzle migrations on startup and then initializes a separate
 SQLite FTS5 index and triggers for phrase definitions
@@ -88,7 +94,7 @@ contains seed data: generation and insertion are separate operations.
 
 Controllers and DTOs live under [src/server/api](../src/server/api); services
 perform database operations. Main API groups are `/api/dictionary`, `/api/characters`,
-`/api/flashcards`, `/api/reader`, `/api/suggestions`, `/api/tags`, `/api/tones`, `/api/statistics`, `/api/settings` and `/api/debug`, alongside `/api/auth`. The backend resolves
+`/api/flashcards`, `/api/reader`, `/api/suggestions`, `/api/tags`, `/api/word-lists`, `/api/tones`, `/api/statistics`, `/api/settings` and `/api/debug`, alongside `/api/auth`. The backend resolves
 the Better Auth session for application API calls; user-owned operations use
 the resolved user. Public sign-up is explicitly disabled by the server.
 

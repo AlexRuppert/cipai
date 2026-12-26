@@ -242,6 +242,14 @@ test('the sentence around a word', () => {
   expect(sentences[6]).toBe('好')
 })
 
+test('closing quotes and repeated marks belong to the sentence before them', () => {
+  const tokens = ['“', '好', '！？”', '他', '说', '。'].map((text) => ({
+    text,
+  }))
+  expect(sentenceAt(tokens, 1)).toBe('“好！？”')
+  expect(sentenceAt(tokens, 3)).toBe('他说。')
+})
+
 describe('lines', () => {
   const lines = (...texts: (string | [string])[]) =>
     arrangeLines(

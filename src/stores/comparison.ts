@@ -46,7 +46,11 @@ export async function askComparison(words: ComparedWord[]) {
 }
 
 /** Opens the comparison, and asks AI only if it is not known yet. */
-export function openComparison(words: ComparedWord[]) {
+export function openComparison(entries: ComparedWord[]) {
+  const words = entries.map(({ charText, pinyinText }) => ({
+    charText,
+    pinyinText,
+  }))
   comparedWords.value = words
   if (!comparisonState(words)?.comparison) askComparison(words)
 }

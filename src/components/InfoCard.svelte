@@ -194,11 +194,15 @@
   {/if}
 {/snippet}
 
-{#snippet exampleElement(example: {
-  charText: string
-  pinyinText: string
-  translation: string
-})}
+{#snippet exampleElement(
+  example: {
+    charText: string
+    pinyinText: string
+    translation: string
+  },
+  /** Instead of the plain translation. */
+  translationElement: Snippet | undefined = undefined,
+)}
   <Disclosure class="text-xl leading-snug">
     {#snippet summary()}<span lang="zh">{example.charText}</span>{/snippet}
     <div class="flex flex-col gap-1 pb-2 pl-2">
@@ -224,7 +228,11 @@
           ></ReadButton>
         </div>
       </div>
-      <p class="text-primary-50 text-lg">{example.translation}</p>
+      {#if translationElement}
+        {@render translationElement()}
+      {:else}
+        <p class="text-primary-50 text-lg">{example.translation}</p>
+      {/if}
     </div>
   </Disclosure>
 {/snippet}

@@ -49,6 +49,7 @@
   import { createLatest } from '@/lib/search/search-state'
   import { takeFocus } from '@/lib/focus'
   import { shortcutKey } from '@/lib/shortcuts'
+  import { keepToastsAbove } from '@/lib/toast-room'
   import type { CustomElement } from '@/lib/svelte.svelte'
   import { goRoute } from '@/routes'
   import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
@@ -423,7 +424,7 @@
         {doneCount}/{total}
       </p>
       <!-- a choice for the start; later it would only be in the way -->
-      {#if doneCount === 0 && !plan.isPractice && !plan.only && (countHsk(dueCards).length || countTags(dueCards).length)}
+      {#if doneCount === 0 && !plan.isPractice && !plan.only && (countHsk(dueCards).length || countTags(dueCards).length || dueCards.some(({ lists }) => lists.length))}
         <button
           type="button"
           class="btn-icon size-11 shrink-0 hover:preset-tonal rounded-full"
@@ -529,6 +530,7 @@
         <!-- always as high as the ratings, so that nothing moves -->
         <div
           class="relative flex h-[calc(--spacing(82)+env(safe-area-inset-bottom))] md:h-[calc(--spacing(62)+env(safe-area-inset-bottom))] w-full shrink-0 flex-col items-center justify-end gap-3 px-2 pb-[calc(--spacing(5)+env(safe-area-inset-bottom))]"
+          {@attach keepToastsAbove}
         >
           {#if buttons}
             <StepButtons {...buttons} isDisabled={isBusy} />

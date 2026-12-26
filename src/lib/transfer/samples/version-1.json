@@ -1,0 +1,230 @@
+{
+  "format": "cipai-backup",
+  "version": 1,
+  "createdAt": "2026-12-20T12:00:00.000Z",
+  "settings": {
+    "retention": "relaxed"
+  },
+  "tags": [
+    {
+      "name": "desert trip",
+      "color": "#112233",
+      "emoji": "🏜️"
+    }
+  ],
+  "words": [
+    {
+      "charText": "犰狳",
+      "pinyinText": "qiu2yu2",
+      "definitions": ["armadillo"],
+      "measureWord": null,
+      "source": "CC-CEDICT",
+      "note": "rolls up",
+      "noteChangedAt": "2026-12-03T10:00:00.000Z",
+      "addedAt": "2026-12-01T10:00:00.000Z",
+      "tags": ["desert trip"],
+      "directions": [
+        {
+          "direction": "hanzi_to_meaning",
+          "isActive": true,
+          "due": "2026-12-04T10:00:00.000Z",
+          "stability": 2.3,
+          "stabilityFast": 1.1,
+          "difficulty": 5,
+          "scheduledDays": 2,
+          "learningSteps": 0,
+          "reps": 1,
+          "lapses": 0,
+          "state": "reviewing",
+          "lastReview": "2026-12-02T10:00:00.000Z",
+          "history": [
+            {
+              "rating": "good",
+              "reviewedAt": "2026-12-02T10:00:00.000Z",
+              "elapsedDays": 0,
+              "scheduledDays": 0,
+              "state": "new",
+              "stateAfter": "reviewing"
+            }
+          ]
+        },
+        {
+          "direction": "hanzi_to_pinyin",
+          "isActive": true,
+          "due": "2026-12-01T10:00:00.000Z",
+          "stability": 0,
+          "stabilityFast": 0,
+          "difficulty": 0,
+          "scheduledDays": 0,
+          "learningSteps": 0,
+          "reps": 0,
+          "lapses": 0,
+          "state": "new",
+          "lastReview": null,
+          "history": []
+        },
+        {
+          "direction": "meaning_to_hanzi",
+          "isActive": true,
+          "due": "2026-12-01T10:00:00.000Z",
+          "stability": 0,
+          "stabilityFast": 0,
+          "difficulty": 0,
+          "scheduledDays": 0,
+          "learningSteps": 0,
+          "reps": 0,
+          "lapses": 0,
+          "state": "new",
+          "lastReview": null,
+          "history": []
+        },
+        {
+          "direction": "meaning_to_pinyin",
+          "isActive": true,
+          "due": "2026-12-01T10:00:00.000Z",
+          "stability": 0,
+          "stabilityFast": 0,
+          "difficulty": 0,
+          "scheduledDays": 0,
+          "learningSteps": 0,
+          "reps": 0,
+          "lapses": 0,
+          "state": "new",
+          "lastReview": null,
+          "history": []
+        },
+        {
+          "direction": "pinyin_to_meaning",
+          "isActive": true,
+          "due": "2026-12-01T10:00:00.000Z",
+          "stability": 0,
+          "stabilityFast": 0,
+          "difficulty": 0,
+          "scheduledDays": 0,
+          "learningSteps": 0,
+          "reps": 0,
+          "lapses": 0,
+          "state": "new",
+          "lastReview": null,
+          "history": []
+        }
+      ],
+      "example": {
+        "charText": "犰狳很小。",
+        "pinyinText": "qiu2yu2hen3xiao3",
+        "translation": "Armadillos are small."
+      }
+    },
+    {
+      "charText": "树懒",
+      "pinyinText": "shu4lan3",
+      "definitions": ["sloth"],
+      "measureWord": null,
+      "source": "LLM",
+      "note": null,
+      "noteChangedAt": "2026-12-01T10:00:00.000Z",
+      "addedAt": "2026-12-01T10:00:00.000Z",
+      "tags": [],
+      "directions": [
+        {
+          "direction": "hanzi_to_meaning",
+          "isActive": true,
+          "due": "2026-12-01T10:00:00.000Z",
+          "stability": 0,
+          "stabilityFast": 0,
+          "difficulty": 0,
+          "scheduledDays": 0,
+          "learningSteps": 0,
+          "reps": 0,
+          "lapses": 0,
+          "state": "new",
+          "lastReview": null,
+          "history": []
+        },
+        {
+          "direction": "hanzi_to_pinyin",
+          "isActive": true,
+          "due": "2026-12-01T10:00:00.000Z",
+          "stability": 0,
+          "stabilityFast": 0,
+          "difficulty": 0,
+          "scheduledDays": 0,
+          "learningSteps": 0,
+          "reps": 0,
+          "lapses": 0,
+          "state": "new",
+          "lastReview": null,
+          "history": []
+        },
+        {
+          "direction": "meaning_to_hanzi",
+          "isActive": true,
+          "due": "2026-12-01T10:00:00.000Z",
+          "stability": 0,
+          "stabilityFast": 0,
+          "difficulty": 0,
+          "scheduledDays": 0,
+          "learningSteps": 0,
+          "reps": 0,
+          "lapses": 0,
+          "state": "new",
+          "lastReview": null,
+          "history": []
+        },
+        {
+          "direction": "meaning_to_pinyin",
+          "isActive": true,
+          "due": "2026-12-01T10:00:00.000Z",
+          "stability": 0,
+          "stabilityFast": 0,
+          "difficulty": 0,
+          "scheduledDays": 0,
+          "learningSteps": 0,
+          "reps": 0,
+          "lapses": 0,
+          "state": "new",
+          "lastReview": null,
+          "history": []
+        },
+        {
+          "direction": "pinyin_to_meaning",
+          "isActive": true,
+          "due": "2026-12-01T10:00:00.000Z",
+          "stability": 0,
+          "stabilityFast": 0,
+          "difficulty": 0,
+          "scheduledDays": 0,
+          "learningSteps": 0,
+          "reps": 0,
+          "lapses": 0,
+          "state": "new",
+          "lastReview": null,
+          "history": []
+        }
+      ]
+    }
+  ],
+  "knownWords": [
+    {
+      "charText": "犰狳",
+      "pinyinText": "qiu2yu2"
+    },
+    {
+      "charText": "食蚁兽",
+      "pinyinText": "shi2yi3shou4"
+    }
+  ],
+  "texts": [
+    {
+      "content": "犰狳很小。树懒很慢。",
+      "updatedAt": "2026-12-10T10:00:00.000Z"
+    }
+  ],
+  "skippedSuggestions": [
+    {
+      "charText": "树懒",
+      "pinyinText": "shu4lan3",
+      "until": "2999-01-01T00:00:00.000Z"
+    }
+  ]
+}

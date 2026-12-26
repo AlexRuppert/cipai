@@ -6,6 +6,7 @@ import {
   type Skill,
 } from './directions'
 import { knowledgeLevel, LEVEL_NAMES, nextDue } from './knowledge'
+import { namesOf, type NamedList } from '../word-lists/word-lists'
 
 /** Every condition that is set must be met. `{}` lets all cards through. */
 export interface CardFilter {
@@ -13,6 +14,8 @@ export interface CardFilter {
   tagIds?: number[]
   allTags?: boolean
   untagged?: boolean
+  /** In at least one of these word lists or sections. A list includes its sections. */
+  listIds?: number[]
   /**
    * Only cards where this skill is turned on and unlocked. The other conditions and the
    * order then look at this skill alone.
@@ -67,6 +70,8 @@ export interface CardOutline {
   isAi: boolean
   hsk: number
   tagIds: number[]
+  /** With the list of each section. */
+  listIds: number[]
   directions: (Progress & {
     lapses: number
     due: Date
@@ -121,6 +126,9 @@ export function matchesTags(tagIds: number[], filter: CardFilter): boolean {
     : filter.tagIds.some(hasTag)
 }
 
+export const matchesLists = (listIds: number[], filter: CardFilter) =>
+  !filter.listIds?.length || filter.listIds.some((id) => listIds.includes(id))
+
 export const matchesHsk = (level: number, filter: CardFilter) =>
   !filter.hsk?.length || filter.hsk.includes(level)
 
@@ -128,6 +136,7 @@ export function matchesFilter(card: CardOutline, filter: CardFilter): boolean {
   if (filter.ai && !card.isAi) return false
   if (!matchesHsk(card.hsk, filter)) return false
   if (!matchesTags(card.tagIds, filter)) return false
+  if (!matchesLists(card.listIds, filter)) return false
   if (!matchesTurnedOff(card.directions, filter.turnedOff)) return false
   if (!filter.skill && !filter.levels?.length && !filter.oftenForgotten)
     return true
@@ -229,6 +238,9 @@ export const toggleLevel = (filter: CardFilter, level: number) =>
 export const toggleHsk = (filter: CardFilter, level: number) =>
   changeFilter(filter, { hsk: toggled(filter.hsk, level) })
 
+export const toggleList = (filter: CardFilter, listId: number) =>
+  changeFilter(filter, { listIds: toggled(filter.listIds, listId) })
+
 export const isFiltered = (filter: CardFilter) =>
   Object.values(filter).some(isOn)
 
@@ -241,6 +253,27 @@ export function keepKnownTags(
   return tagIds?.length === filter.tagIds?.length
     ? filter
     : changeFilter(filter, { tagIds })
+}
+
+/** The same for lists. */
+export function keepKnownLists(
+  filter: CardFilter,
+  lists: { id: number }[],
+): CardFilter {
+  const listIds = filter.listIds?.filter((id) => lists.some((l) => l.id === id))
+  return listIds?.length === filter.listIds?.length
+    ? filter
+    : changeFilter(filter, { listIds })
+}
+
+/** The chosen lists as one condition; empty without any. */
+export function describeLists(
+  filter: CardFilter,
+  lists: NamedList[],
+): string[] {
+  const names = namesOf(lists)
+  const chosen = (filter.listIds ?? []).flatMap((id) => names.get(id) ?? [])
+  return chosen.length ? [chosen.join(' or ')] : []
 }
 
 /** The chosen tags as one condition, such as "food or travel"; empty without any. */

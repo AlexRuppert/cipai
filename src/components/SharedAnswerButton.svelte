@@ -1,26 +1,25 @@
-<!-- Asks AI for the memory aid of a character, in the last line of its card. -->
+<!-- Asks AI something about a character, in a row that is there anyway. -->
 <script lang="ts">
   import type { CharacterDto } from '@/server/api/dictionary/characters/characters.schema'
-  import {
-    askForCharacterAid,
-    characterAidState,
-  } from '@/stores/character-aids'
+  import type { SharedAnswer } from '@/stores/character-aids'
   import { Sparkles } from '@lucide/svelte'
 
   interface Props {
+    label: string
     character: CharacterDto.Output.Get
+    answers: SharedAnswer
   }
-  let { character }: Props = $props()
+  let { label, character, answers }: Props = $props()
 
-  const isLoading = $derived(!!characterAidState(character.key)?.isLoading)
+  const isLoading = $derived(!!answers.stateOf(character)?.isLoading)
 </script>
 
 <button
   type="button"
   class="-mr-2 flex h-11 shrink-0 items-center gap-1.5 px-2 text-violet-200 opacity-80 transition-opacity disabled:opacity-40"
   disabled={isLoading}
-  onclick={() => askForCharacterAid(character)}
+  onclick={() => answers.ask(character)}
 >
   <Sparkles class="size-4" />
-  {isLoading ? 'Thinking…' : 'Memory aid'}
+  {isLoading ? 'Thinking…' : label}
 </button>

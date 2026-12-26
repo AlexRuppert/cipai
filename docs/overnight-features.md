@@ -39,13 +39,6 @@ The steps for the server are in the [production to-do](production-todo.md).
 
 **Not checked.** Nothing was tried on an iPhone, in Safari, with a real voice or in Anki.
 
-**To decide**
-
-- Messages such as "Added to Library" cover the main button of a review for about five seconds.
-  At the top they would cover the search field and Undo instead.
-- The AI key stays on the device when another user signs in.
-- A backup cannot be restored in the app yet.
-
 ## About this document
 
 What was built and fixed without supervision, so that each part can be kept or removed.
@@ -640,7 +633,7 @@ the app: for Anki, or as a backup for your own safety.
   what is new, what you already have, what is not in the dictionary, and words with several readings, such as 长. Then add
   the chosen ones, with a tag if you like.
 - **Export for Anki.** A text file with Hanzi, pinyin with tone marks, meaning, example, note and tags.
-- **Backup.** One JSON file with your words, notes, tags, schedules, all answers, known words and settings.
+- **Backup.** One ZIP file with your words, notes, tags, schedules, all answers, texts and training. "Load a backup" adds it again.
 
 **Where.** Settings, "Your words". To export only some words, open "Filter" in the library; the button at the end of the panel
 exports the words that are shown. On the iPhone, the share sheet opens; choose "Save to Files" or send the file.
@@ -649,15 +642,13 @@ exports the words that are shown. On the iPhone, the share sheet opens; choose "
 fields, so first create one with a field for each column you want. Tags are set by themselves.
 
 **Main files.** `src/lib/transfer`: `word-list.ts` (reading a list, finding the reading), `anki.ts`, `save-file.ts` (share sheet or
-download). Server: `export.service.ts` (`GET /api/flashcards/export` and `/backup`) and `ReaderService.findListed`
+download). Server: `export.service.ts` and `import.service.ts` (`/api/flashcards/export` and `/backup`) and `ReaderService.findListed`
 (`POST /api/reader/words`). Screen: `ImportWords.svelte`, `ImportInput.svelte`, `SaveFileButton.svelte`.
 
 **Dependencies, migrations.** None.
 
 **Decisions.**
 
-- **A backup cannot be loaded into the app yet.** That would have to write schedules and history and recreate AI entries that are
-  missing. I left it out rather than build it half. The file has a version number, so it can be added later.
 - All new words of a list are chosen in advance, unlike in the reader, because you picked them yourself by making the list.
 - Pinyin or meaning in the list decides between readings. If that is not enough, you choose. If you already have one of
   the readings, the app takes that one.
@@ -845,8 +836,7 @@ cards stayed as they were. It took up to 50 seconds.
   from an export of the app.
 - The optimized app was played on its real server, also as an update of an installed old version, and before and after
   the new frequency numbers: adding with a tag, reviews to the end, practice, filter, note, reset, removal, no
-  connection and a restart of the server. No answer was lost. Known and left as it was before the night: a message
-  such as "No connection" or "Added to Library" covers the main button of a review for about five seconds.
+  connection and a restart of the server. No answer was lost.
 
 ### Empty and failed screens, screen readers and small buttons
 

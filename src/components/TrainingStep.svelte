@@ -1,6 +1,7 @@
 <!-- A step of a training, laid out as in the review: buttons near the thumb, the rest scrolls. -->
 <script lang="ts">
   import { takeFocus } from '@/lib/focus'
+  import { keepToastsAbove } from '@/lib/toast-room'
   import type { Snippet } from 'svelte'
 
   interface Props {
@@ -30,6 +31,7 @@
   <!-- the same height for every step, so that nothing moves -->
   <div
     class="relative flex min-h-[calc(--spacing(66)+env(safe-area-inset-bottom))] w-full shrink-0 flex-col items-center justify-end gap-3 px-2 pb-[calc(--spacing(5)+env(safe-area-inset-bottom))]"
+    {@attach keepToastsAbove}
   >
     {@render actions()}
   </div>

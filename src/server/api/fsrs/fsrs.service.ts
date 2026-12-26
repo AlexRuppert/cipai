@@ -174,6 +174,28 @@ export abstract class FsrsService {
     }
   }
 
+  /**
+   * The schedule after all these answers, the oldest first, and what the history says about
+   * each. For a backup whose schedule cannot be used.
+   */
+  static replay(
+    answers: { rating: FsrsRating; reviewedAt: Date }[],
+    retention: RetentionLevel,
+  ) {
+    let schedule = newSchedule()
+    const logs = answers.map(({ rating, reviewedAt }) => {
+      const result = FsrsService.schedule(
+        { ...schedule, id: 0, direction: 'hanzi_to_meaning', isActive: true },
+        rating,
+        reviewedAt,
+        retention,
+      )
+      schedule = result.schedule
+      return result.log
+    })
+    return { schedule, logs }
+  }
+
   /** Days until the next review after each rating the user can choose. */
   static intervals(row: Scheduled, now: Date, retention: RetentionLevel) {
     const days = (rating: FsrsRating) =>

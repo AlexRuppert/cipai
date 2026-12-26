@@ -8,10 +8,11 @@
   import { shortcutKey } from '@/lib/shortcuts'
   import { hasChineseVoice, readAloud } from '@/lib/speech/tts'
   import type { CustomElement } from '@/lib/svelte.svelte'
+  import { openComparison } from '@/stores/comparison'
   import { withCorrections } from '@/stores/corrections'
   import { noteOf } from '@/stores/notes'
   import { userSettings } from '@/stores/user-settings'
-  import { AudioLines, CalendarOff } from '@lucide/svelte'
+  import { AudioLines, CalendarOff, GitCompareArrows } from '@lucide/svelte'
   import Card from './Card.svelte'
   import CardNote from './CardNote.svelte'
   import CorrectButton from './CorrectButton.svelte'
@@ -51,7 +52,7 @@
   let hasVoice = $state<boolean>(true)
   const SkillIcon = $derived(SKILL_ICONS[item.skill])
 
-  /** The second tap of a double tap on the card must not exclude the word. */
+  /** The second tap of a double tap on the card must not exclude the word or ask AI. */
   const isSecondTap = createDoubleTapGuard()
   function handleReveal() {
     isSecondTap()
@@ -196,8 +197,22 @@
             </div>
           {/if}
           {#if item.similar?.length}
-            <div class="mt-3 border-t border-surface-500/20 pt-3 text-sm">
-              <p class="opacity-60">Easy to mix up with</p>
+            <div class="mt-3 border-t border-surface-500/20 pt-1 text-sm">
+              <div class="-mr-4 flex items-center justify-between">
+                <p class="opacity-60">Easy to mix up with</p>
+                <button
+                  type="button"
+                  class="btn-icon size-11 shrink-0"
+                  aria-label="Compare these words"
+                  title="Compare"
+                  onclick={() => {
+                    if (!isSecondTap())
+                      openComparison([phrase, ...(item.similar ?? [])])
+                  }}
+                >
+                  <GitCompareArrows class="size-4 opacity-60" />
+                </button>
+              </div>
               <ul>
                 {#each item.similar as word (word.id)}
                   <li class="truncate">

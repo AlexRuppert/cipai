@@ -3,7 +3,7 @@
 Cipai is a Chinese dictionary and flashcard application for its owner and a few
 friends. Search a local
 dictionary by Hanzi, pinyin, or meaning; optionally look up entries with AI;
-save words and phrases to a personal library; and organize them with tags.
+save words and phrases to a personal library; and organize them with tags and lists.
 Review them with spaced repetition (FSRS), separately for reading, speaking and
 listening.
 

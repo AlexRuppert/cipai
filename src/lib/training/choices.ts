@@ -54,6 +54,23 @@ export const toggleLeftOut = <T extends Choices>(
   leftOut: toggled(training.leftOut, item),
 })
 
+export type WithAnswers = Choices & { answers: Record<string, boolean[]> }
+
+/** Adds what a backup knows about items of which this device knows nothing. */
+export function mergeTraining<T extends WithAnswers>(own: T, saved: T): T {
+  const isNew = (item: string) =>
+    !Object.hasOwn(own.answers, item) &&
+    !own.soon.includes(item) &&
+    !own.leftOut.includes(item)
+  const answers = Object.entries(saved.answers).filter(([item]) => isNew(item))
+  return {
+    ...own,
+    answers: { ...Object.fromEntries(answers), ...own.answers },
+    soon: [...own.soon, ...saved.soon.filter(isNew)],
+    leftOut: [...own.leftOut, ...saved.leftOut.filter(isNew)],
+  }
+}
+
 /** Ask before the round, because the answers change it. */
 export function reasonOf(
   item: string,

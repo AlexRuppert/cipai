@@ -1,5 +1,6 @@
 <script lang="ts">
   import CharacterDisplay from '@/components/CharacterDisplay.svelte'
+  import LoadBackup from '@/components/LoadBackup.svelte'
   import SaveFileButton from '@/components/SaveFileButton.svelte'
   import SkillChips from '@/components/SkillChips.svelte'
   import ToneStrictness from '@/components/ToneStrictness.svelte'
@@ -15,7 +16,7 @@
   } from '@/lib/settings/user-settings'
   import { count } from '@/lib/statistics/texts'
   import { goRoute } from '@/routes'
-  import { loadAnkiFile, loadBackup } from '@/lib/transfer/files'
+  import { createBackupFile, loadAnkiFile } from '@/lib/transfer/files'
   import {
     loadUserSettings,
     updateUserSettings,
@@ -357,12 +358,14 @@
           <SaveFileButton
             class="w-full"
             label="Save a backup"
-            load={loadBackup}
+            load={createBackupFile}
           />
           <p class="mt-1 opacity-70">
-            Everything of yours in one file. The app cannot load it again yet.
+            Your words, progress, notes, tags and texts in one ZIP file, without
+            settings.
           </p>
         </div>
+        <LoadBackup />
       </div>
     </article>
 
@@ -373,7 +376,7 @@
       </header>
 
       <p class="mb-3 text-sm text-surface-600-400">
-        For asking AI in the search. Stored only on this device.
+        For everything that asks AI.
       </p>
 
       <div class="flex gap-2">
@@ -401,6 +404,11 @@
           {/if}
         </button>
       </div>
+
+      <p class="mt-1 text-xs opacity-60">
+        Stays on this device, also when you sign out or someone else signs in.
+        "Clear key" removes it.
+      </p>
 
       <div class="mt-3 flex flex-wrap gap-2">
         <button

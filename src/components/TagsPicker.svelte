@@ -5,8 +5,11 @@
   import { Popover } from '@skeletonlabs/skeleton-svelte'
   import FilterChip from './FilterChip.svelte'
   import LazyPopup from './LazyPopup.svelte'
+  import TagSuggestions from './TagSuggestions.svelte'
   import { TagsApi } from '@/lib/api/tags'
   import { findTags } from '@/lib/tags/arrange-tags'
+  import type { KnownTag } from '@/lib/tags/tagging'
+  import type { TaggedPhrase } from '@/stores/tag-suggestions'
   import { countVisibleTags } from '@/lib/tags/visible-tags'
 
   type Tag = Pick<TagDto.Output.Get, 'id' | 'name' | 'color' | 'emoji'>
@@ -22,6 +25,10 @@
      * that are chosen.
      */
     options?: (Tag & { count?: number })[]
+    /** For a parent that shows the assigned tags itself. */
+    areAssignedHidden?: boolean
+    /** Offers tags that AI suggests for this word. */
+    suggestFor?: TaggedPhrase
 
     // Each changes `tags` and says whether that worked.
     onAssignTags?: (tags: Tag[]) => boolean | Promise<boolean>
@@ -34,6 +41,8 @@
     editable = false,
     inline = false,
     options,
+    areAssignedHidden = false,
+    suggestFor,
 
     onAssignTags,
     onRemoveTags,
@@ -131,26 +140,31 @@
     }
   }
 
-  async function createTag() {
-    if (!onCreateTags || isSaving) return
+  async function create(input: TagCreateInput): Promise<boolean> {
+    if (!onCreateTags || isSaving) return false
 
     isSaving = true
     try {
-      const isCreated = await onCreateTags([
-        {
-          name: trimmedSearchQuery,
-          color: createColor,
-          emoji: createEmoji.trim() || '',
-        },
-      ])
-      if (!isCreated) return
-      searchQuery = ''
-      createColor = '#2563eb'
-      createEmoji = ''
+      return await onCreateTags([input])
     } finally {
       isSaving = false
     }
   }
+
+  async function createTag() {
+    const isCreated = await create({
+      name: trimmedSearchQuery,
+      color: createColor,
+      emoji: createEmoji.trim() || '',
+    })
+    if (!isCreated) return
+    searchQuery = ''
+    createColor = '#2563eb'
+    createEmoji = ''
+  }
+
+  const takeSuggestion = ({ id, ...look }: KnownTag) =>
+    id === undefined ? create(look) : assignTag({ id, ...look })
 
   function scheduleSearch(query: string) {
     if (options || !editable || !(inline || isPickerOpen)) return
@@ -214,7 +228,7 @@
       void submitTag()
     }}
   >
-    {#if (tags.length || undoable) && !options}
+    {#if (tags.length || undoable) && !options && !areAssignedHidden}
       <div class="max-h-36 overflow-y-auto">
         <p class="px-2 py-1 text-xs font-medium opacity-60">Assigned tags</p>
         {#each tags as tag (tag.id)}
@@ -274,7 +288,16 @@
     <!-- a fixed height keeps what is below in place while tags load -->
     <div class={[inline && 'h-48 overflow-y-auto']}>
       {#if !trimmedSearchQuery && !options}
-        <p class="px-2 py-1 text-xs font-medium opacity-60">All tags</p>
+        {#if suggestFor}
+          <TagSuggestions
+            phrase={suggestFor}
+            {tags}
+            isDisabled={isSaving}
+            onTake={takeSuggestion}
+          />
+        {:else}
+          <p class="px-2 py-1 text-xs font-medium opacity-60">All tags</p>
+        {/if}
       {/if}
       {#if isSearching}
         <p class="px-2 py-1.5 text-sm opacity-60">

@@ -190,6 +190,21 @@ value becomes its default. To add one, extend
 needed. Renaming a setting resets it to its default. Keep secrets and settings
 of a single device in [app.ts](../src/stores/app.ts).
 
+## Backup format
+
+[backup.ts](../src/lib/transfer/backup.ts) defines the file: names of its own instead of columns, no ids, words identified by Hanzi and
+pinyin. The browser packs, unpacks and upgrades it and sends it in parts, because the server accepts 1 MB per request. The server checks
+each item alone in [backup.schema.ts](../src/server/api/flashcards/backup.schema.ts), with a default for nearly everything, and merges
+it in [import.service.ts](../src/server/api/flashcards/import.service.ts).
+
+- **A new column** of user data makes a test in [export.test.ts](../src/server/api/flashcards/export.test.ts) fail. Add it to the export and
+  import as an optional field with a default, or list it there as left out. The version stays.
+- **A new table** of user data is not noticed by a test. Think of it yourself.
+- **A change of meaning or structure** raises `BACKUP_VERSION`. Add a step to `UPGRADES` and a file to
+  [samples](../src/lib/transfer/samples); never change the old steps and samples.
+- **Another scheduling model** changes `SCHEDULE_MODEL`. Older schedules are then calculated from the answers. The step from 3 to 4
+  names its model itself.
+
 ## Domain-specific integrations
 
 - **FSRS:** [FsrsService](../src/server/api/fsrs/fsrs.service.ts) initializes
@@ -304,7 +319,7 @@ Explanations in English. All ZH simplified. Strict JSON, omit nulls.
   [isFromDictionary](../src/server/db/from-dictionary.ts) for that; it relies on the rank, which only
   seeding may set.
 - **Seeding must spare what AI added.** `addCharacters` updates every column that is not excluded, and a
-  column that the seeds lack would be cleared, so `memoryAid` is excluded there. Do the same for a new one.
+  column that the seeds lack would be cleared, so `memoryAid` and `wordFamily` are excluded there. Do the same for a new one.
 - **Remove a changed item from the device cache** with `forgetCached` in
   [item-cache.ts](../src/lib/api/item-cache.ts) if it is read through `cachedBatch`, as characters are.
   Otherwise the app shows the old one after a restart and offers to pay again.

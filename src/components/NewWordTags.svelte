@@ -2,15 +2,18 @@
 <script lang="ts">
   import { TagsApi } from '@/lib/api/tags'
   import type { TagDto } from '@/server/api/tags/tags.schema'
+  import type { TaggedPhrase } from '@/stores/tag-suggestions'
   import TagsPicker, { type TagCreateInput } from './TagsPicker.svelte'
 
   type Tag = Pick<TagDto.Output.Get, 'id' | 'name' | 'color' | 'emoji'>
 
   interface Props {
     tags: Tag[]
+    /** The word, if it is only one, for suggestions by AI. */
+    suggestFor?: TaggedPhrase
     onChange: (tags: Tag[]) => void
   }
-  let { tags, onChange }: Props = $props()
+  let { tags, suggestFor, onChange }: Props = $props()
 
   function add(added: Tag[]) {
     onChange([...tags, ...added])
@@ -33,6 +36,7 @@
   inline
   editable
   {tags}
+  {suggestFor}
   onAssignTags={add}
   onRemoveTags={remove}
   onCreateTags={create}
