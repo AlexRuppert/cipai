@@ -256,6 +256,7 @@
     all: () => changePlan({}),
     practice: () =>
       plan.isPractice ? startSession() : changePlan({ isPractice: true }),
+    mixed: () => goRoute('/practice'),
     library: () => goRoute('/library'),
     search: () => goRoute('/search'),
   }

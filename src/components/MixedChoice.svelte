@@ -1,0 +1,124 @@
+<!-- Mixed practice with words to choose from: a gap, two similar words, or a riddle. Created anew for each question. -->
+<script lang="ts">
+  import { createDoubleTapGuard } from '@/lib/double-tap'
+  import { groupWords, joinWords, readWords } from '@/lib/grammar/grammar'
+  import type { GrammarWords } from '@/lib/grammar/grammar-words.svelte'
+  import {
+    optionsOf,
+    textOf,
+    type RiddleQuestion,
+    type SentenceQuestion,
+  } from '@/lib/mixed-practice/round'
+  import { shortcutKey } from '@/lib/shortcuts'
+  import { untrack } from 'svelte'
+  import AnswerOptions from './AnswerOptions.svelte'
+  import GapSentence from './GapSentence.svelte'
+  import GrammarPlain from './GrammarPlain.svelte'
+  import MixedAnswer from './MixedAnswer.svelte'
+  import NextButton from './NextButton.svelte'
+  import TrainingStep from './TrainingStep.svelte'
+
+  interface Props {
+    question: SentenceQuestion | RiddleQuestion
+    words: GrammarWords
+    nextLabel: string
+    onAnswer: (isRight: boolean) => void
+    onNext: () => void
+    onRemove: () => void
+  }
+  let { question, words, nextLabel, onAnswer, onNext, onRemove }: Props =
+    $props()
+
+  const TITLES = {
+    gap: 'Which word is missing?',
+    duel: 'Which of the two fits?',
+    riddle: 'What is it?',
+  }
+  const options = untrack(() => optionsOf(question).map((word) => [word]))
+  const right = $derived(textOf(question.word))
+  const clues = $derived(question.kind === 'riddle' ? question.clues : [])
+  let shownClues = $state<number>(1)
+  let wrong = $state.raw<string[]>([])
+  let isDone = $state<boolean>(false)
+  /** The second tap on "Next" lands here when the next question appears. */
+  const isDoubleTap = createDoubleTapGuard()
+
+  const hasMoreClues = $derived(shownClues < clues.length)
+  const groups = $derived(
+    question.kind === 'riddle' ? [] : groupWords(readWords(question.sentence)),
+  )
+
+  function choose(text: string) {
+    if (isDone || wrong.includes(text) || isDoubleTap()) return
+    if (text !== right) {
+      wrong = [...wrong, text]
+      // a wrong guess in a riddle costs the point, but not the fun of solving it
+      if (hasMoreClues) {
+        shownClues += 1
+        return
+      }
+    }
+    isDone = true
+    onAnswer(!wrong.length)
+  }
+
+  function showClue() {
+    if (!isDoubleTap()) shownClues += 1
+  }
+
+  function handleKey(event: KeyboardEvent) {
+    const key = shortcutKey(event)
+    if (key === ' ') {
+      event.preventDefault()
+      if (isDone) onNext()
+      else if (hasMoreClues) showClue()
+      return
+    }
+    const option = options[Number(key) - 1]
+    if (option) choose(joinWords(option))
+  }
+</script>
+
+<svelte:window onkeydown={handleKey} />
+
+<TrainingStep label={TITLES[question.kind]}>
+  <p class="heading">{TITLES[question.kind]}</p>
+  {#if isDone}
+    <MixedAnswer {question} isRight={!wrong.length} {words} {onRemove} />
+  {:else if question.kind === 'riddle'}
+    <ol class="grid gap-4" aria-live="polite">
+      {#each clues.slice(0, shownClues) as { zh }}
+        <li class="animate-rise-in"><GrammarPlain words={readWords(zh)} /></li>
+      {/each}
+    </ol>
+  {:else}
+    {#if question.kind === 'gap'}
+      <p class="text-lg">{question.en}</p>
+    {/if}
+    <GapSentence
+      {groups}
+      gap={groups.findIndex((group) => joinWords(group.words) === right)}
+    />
+  {/if}
+  {#snippet actions()}
+    <AnswerOptions
+      {options}
+      {right}
+      {isDone}
+      {wrong}
+      areWords
+      onChoose={choose}
+    />
+    {#if hasMoreClues && !isDone}
+      <button
+        type="button"
+        class="btn preset-tonal h-14 w-full max-w-sm shrink-0 rounded-full text-base"
+        onclick={showClue}
+      >
+        Next clue
+      </button>
+    {:else}
+      <NextButton label={nextLabel} isShown={isDone} onclick={onNext} />
+    {/if}
+  {/snippet}
+</TrainingStep>

@@ -5,9 +5,10 @@
   import type { GrammarWords } from '@/lib/grammar/grammar-words.svelte'
   import type { GapQuestion, PickQuestion } from '@/lib/grammar/practice'
   import { shortcutKey } from '@/lib/shortcuts'
-  import { Check, X } from '@lucide/svelte'
+  import AnswerOptions from './AnswerOptions.svelte'
+  import GapSentence from './GapSentence.svelte'
   import GrammarAnswer from './GrammarAnswer.svelte'
-  import GrammarPlain from './GrammarPlain.svelte'
+  import NextButton from './NextButton.svelte'
   import TrainingStep from './TrainingStep.svelte'
 
   interface Props {
@@ -65,72 +66,20 @@
   </p>
   <p class="text-lg">{question.en}</p>
   {#if question.kind === 'gap' && !chosen}
-    <p class="flex flex-wrap items-start gap-x-1 gap-y-2" lang="zh">
-      {#each question.groups as { words: group, after }, index}
-        <span class="flex items-start">
-          {#if index === question.gap}
-            <span
-              class="h-9 w-12 rounded-lg border-2 border-dashed border-surface-400"
-              role="img"
-              aria-label="missing"
-            ></span>
-          {:else}
-            <GrammarPlain words={group} />
-          {/if}
-          {#if after}
-            <span class="text-[1.5rem] leading-none opacity-70">{after}</span>
-          {/if}
-        </span>
-      {/each}
-    </p>
+    <GapSentence groups={question.groups} gap={question.gap} />
   {/if}
   {#if chosen}
     <GrammarAnswer {question} isRight={chosen === right} {words} {onRemove} />
   {/if}
   {#snippet actions()}
-    <div class={['grid w-full max-w-sm gap-3', isGap && 'grid-cols-2']}>
-      {#each options as option}
-        {const text = $derived(joinWords(option))}
-        {const isRight = $derived(!!chosen && text === right)}
-        {const isWrong = $derived(text === chosen && text !== right)}
-        <button
-          type="button"
-          class={[
-            'relative flex min-h-16 items-center rounded-lg py-2 ring-1 ring-inset transition-colors duration-150 motion-reduce:transition-none',
-            isGap ? 'justify-center px-3' : 'pr-9 pl-3.5 text-left',
-            isRight && 'bg-success-500/25 ring-success-400',
-            isWrong && 'bg-error-500/25 ring-error-400',
-            !isRight && !isWrong && 'bg-surface-500/10 ring-surface-300-700',
-            chosen && !isRight && !isWrong && 'opacity-50',
-          ]}
-          aria-label={text}
-          aria-disabled={!!chosen}
-          onclick={() => choose(text)}
-        >
-          <GrammarPlain words={option} />
-          {#if isRight}
-            <Check
-              class="absolute top-1.5 right-1.5 size-5 text-success-300"
-              aria-label="right"
-            />
-          {:else if isWrong}
-            <X
-              class="absolute top-1.5 right-1.5 size-5 text-error-300"
-              aria-label="wrong"
-            />
-          {/if}
-        </button>
-      {/each}
-    </div>
-    <button
-      type="button"
-      class={[
-        'btn preset-filled-primary-500 h-14 w-full max-w-sm shrink-0 rounded-full text-base',
-        !chosen && 'invisible',
-      ]}
-      onclick={onNext}
-    >
-      {nextLabel}
-    </button>
+    <AnswerOptions
+      {options}
+      {right}
+      isDone={!!chosen}
+      wrong={chosen && chosen !== right ? [chosen] : []}
+      areWords={isGap}
+      onChoose={choose}
+    />
+    <NextButton label={nextLabel} isShown={!!chosen} onclick={onNext} />
   {/snippet}
 </TrainingStep>

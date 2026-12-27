@@ -187,6 +187,9 @@ To search, focus the field first; the first `input` of the screen is the mode sw
 
 To load a file, name it: `bun run ui settings "file=src/lib/transfer/samples/version-4.zip" "wait=2 words" "click=Load"`.
 
+To start with something stored on the device, set it and reload; stores read it only once:
+`"eval=(localStorage.setItem('cipai.mixed-practice.v1', '[…]'), location.reload(), 1)" "wait=Text"`.
+
 It saves screenshots in `node_modules/.cache/ui` and fails on page errors, warnings and
 controls that reach outside the screen. In `eval=`, look for an open popup
 with `[data-part=content][data-state=open]`: the closed "More" menu is in the page too. `bun run ui --help` lists all actions. If a click has no effect,

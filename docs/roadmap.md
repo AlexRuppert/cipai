@@ -21,8 +21,10 @@ The rules are in [concepts](concepts.md#ai). What they describe is built.
 
 - **Text from a photo:** a menu or sign goes straight into the reader. iOS can already copy text from photos, so try
   that with paste first.
-- **Fill-the-gap practice:** AI writes sentences with one of the user's words missing. The app knows the answer, so AI
-  gives no feedback.
+- **More formats for [mixed practice](concepts.md#mixed-practice):**
+  - **Mini mystery** at the end of a round: a story of five or six sentences with a question. The user taps the sentence that proves the answer.
+  - **Listen and build:** the user hears a sentence and puts its words in order. It can use saved sentences for free.
+  - **Which reply fits?** One line of a chat and three replies.
 
 ### Grammar
 

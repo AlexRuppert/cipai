@@ -1,0 +1,67 @@
+<!-- After an answer in mixed practice: what is right, with its meaning. -->
+<script lang="ts">
+  import { scrollToShow, takeFocus } from '@/lib/focus'
+  import type { GrammarWords } from '@/lib/grammar/grammar-words.svelte'
+  import {
+    highlight,
+    textOf,
+    type MixedQuestion,
+  } from '@/lib/mixed-practice/round'
+  import { Trash2 } from '@lucide/svelte'
+  import GrammarSentence from './GrammarSentence.svelte'
+  import { aiBadge } from './InfoCard.svelte'
+
+  interface Props {
+    question: MixedQuestion
+    isRight: boolean
+    words: GrammarWords
+    onRemove: () => void
+  }
+  let { question, isRight, words, onRemove }: Props = $props()
+</script>
+
+<section
+  class="animate-rise-in grid grid-cols-[minmax(0,1fr)] gap-2 rounded-lg bg-surface-500/10 p-4 pb-1"
+  {@attach scrollToShow}
+>
+  <h2
+    class={[
+      'font-medium outline-none',
+      isRight ? 'text-success-300' : 'text-error-300',
+    ]}
+    tabindex="-1"
+    {@attach takeFocus}
+  >
+    {isRight ? 'Right' : 'Not quite. This is right:'}
+  </h2>
+  {#if question.kind === 'riddle'}
+    <GrammarSentence marked={question.word} {words} />
+    {#each question.clues as { zh, en }}
+      <div>
+        <GrammarSentence marked={zh} {words} />
+        <p class="opacity-80">{en}</p>
+      </div>
+    {/each}
+  {:else}
+    <GrammarSentence
+      marked={highlight(
+        question.sentence,
+        textOf(question.kind === 'odd' ? question.right : question.word),
+      )}
+      {words}
+    />
+    <p>{question.en}</p>
+  {/if}
+  <div class="flex items-center justify-between gap-2">
+    {@render aiBadge()}
+    <button
+      type="button"
+      class="flex min-h-11 items-center gap-1.5 text-sm"
+      title="It is not asked again, and this answer does not count"
+      onclick={onRemove}
+    >
+      <Trash2 class="size-4 opacity-60" />
+      Remove question
+    </button>
+  </div>
+</section>

@@ -22,7 +22,14 @@ export interface SessionEnd {
 
 export interface NextStep {
   kind:
-    'retry' | 'session' | 'ahead' | 'all' | 'practice' | 'library' | 'search'
+    | 'retry'
+    | 'session'
+    | 'ahead'
+    | 'all'
+    | 'practice'
+    | 'mixed'
+    | 'library'
+    | 'search'
   label: string
 }
 
@@ -96,6 +103,7 @@ export function nextSteps(end: SessionEnd): {
         kind: 'practice',
         label: `Practice words you often forget (${toPractice})`,
       })
+    steps.push({ kind: 'mixed', label: 'Mixed practice' })
   }
   steps.push({ kind: 'library', label: 'Back to Library' })
   return { text: describe(end), steps, main }

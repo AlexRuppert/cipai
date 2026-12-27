@@ -300,13 +300,13 @@ Loading **adds** to what is there. It never deletes words, tags, lists, notes or
 ## AI
 
 AI adds what the dictionary cannot: entries it lacks, explanations, and material made for the
-user. Practice with feedback and open conversation are not part of it for now.
+user. Practice in which AI judges answers and open conversation are not part of it for now.
 
 | Use | What it gives |
 | --- | --- |
 | **Search** | Entries for expressions that the dictionary lacks or explains poorly. |
 | **Explain** | Usage, nuance or grammar of a word or sentence, or how similar words differ. |
-| **Create** | Examples, short texts to read or memory aids. |
+| **Create** | Examples, short texts to read, exercises or memory aids. |
 
 These rules apply to every AI feature.
 
@@ -425,6 +425,19 @@ practice and to read at the point.
 - **Mostly known words:** the app leaves out a sentence with more than one word that is new to the user.
 - **Not checked by anybody,** other than the examples of the app. The app checks only their form, so the user can remove a bad one right
   after the answer. That answer then does not count; all others count like those to the examples of the app.
+
+### Mixed practice
+
+AI writes a short round of exercises about words that the user is still learning. It trains what reviews do not: using a word in context,
+telling similar words apart, and understanding without English.
+
+- **Four formats take turns,** so that it does not get boring: a missing word, a riddle in easy Chinese, a choice between two similar words, and an
+  absurd word to find. A theme holds the sentences of a round together.
+- **The app checks the answers,** as it knows them. AI judges nothing.
+- **The app chooses the words:** often forgotten ones first, then the least known. What is due is left out, because its review comes first.
+- **No schedule changes,** and nothing becomes due.
+- **On the device only:** the last few rounds can be played again for free. They are not part of a backup.
+- **Not checked by anybody,** so the user can remove a bad question. Its answer then does not count.
 
 ### Sentences of a text
 
@@ -607,6 +620,9 @@ any other phrase.
 | 2026-12-27 | How prominent an action is follows how often it is used: "Practice" is the main button of the grammar screen, "I know a level" is in its menu. |
 | 2026-12-27 | AI writes sentences from the user's words for grammar practice, at most ten for each point. They are saved for the user, can be deleted, and count like the examples of the app. |
 | 2026-12-27 | Grammar practice has more fixed sentences than the four examples a point shows, but only where they add something. |
+| 2026-12-27 | Mixed practice: AI writes rounds of gaps, riddles, similar words and absurd sentences about the least known words. The app checks the answers, and no schedule changes. |
+| 2026-12-27 | The last rounds of mixed practice stay on the device and can be repeated for free. They are not saved with the account. |
+| 2026-12-27 | Mixed practice is in the More menu and is offered at the end of a review once nothing is due. |
 
 Add a row when a product decision is made or reversed, and update the rules
 above to match.

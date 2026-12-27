@@ -10,6 +10,7 @@
     ListTree,
     Search,
     Settings2,
+    Shuffle,
     SquareLibrary,
     Tags,
     UserRound,
@@ -60,6 +61,7 @@
   /** Always reached through More. */
   const MORE_GROUPS: Screen[][] = [
     [
+      { route: '/practice', label: 'Mixed practice', icon: Shuffle },
       { route: '/characters', label: 'Characters', icon: Languages },
       { route: '/grammar', label: 'Grammar', icon: Blocks },
       { route: '/tones', label: 'Train tones', icon: Ear },

@@ -155,6 +155,23 @@ export const PracticePageDto = t.Object({
   ),
   total: t.Number(),
 })
+const describedWord = t.Object({
+  word: t.String(),
+  pinyin: t.String(),
+  meaning: t.String(),
+})
+/** From what AI writes a round of mixed practice. */
+export const MixedPracticeDto = t.Object({
+  /** How many words the user knows, of which `known` is a sample. */
+  knownWords: t.Integer(),
+  knownCharacters: t.Integer(),
+  known: t.Array(t.String()),
+  /** What the round is about; fewer than wanted if there are no more. */
+  words: t.Array(describedWord),
+  /** A word that is easily mixed up with the first one. */
+  similar: t.Optional(describedWord),
+})
+export type MixedPracticeDto = Static<typeof MixedPracticeDto>
 export namespace FlashcardDto {
   export namespace Row {
     export type Create = Static<typeof FlashcardDto.row.create>

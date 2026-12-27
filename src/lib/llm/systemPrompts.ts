@@ -18,6 +18,8 @@ import * as tagWordsTs from '@/../llm/system-prompts/tag-words.ts?raw'
 import * as tagWords from '@/../llm/system-prompts/tag-words.md?raw'
 import * as grammarSentencesTs from '@/../llm/system-prompts/grammar-sentences.ts?raw'
 import * as grammarSentences from '@/../llm/system-prompts/grammar-sentences.md?raw'
+import * as mixedPracticeTs from '@/../llm/system-prompts/mixed-practice.ts?raw'
+import * as mixedPractice from '@/../llm/system-prompts/mixed-practice.md?raw'
 import { withTypes } from './with-types'
 
 export const systemPrompts = {
@@ -39,5 +41,6 @@ export const systemPrompts = {
     grammarSentencesTs.default,
     grammarSentences.default,
   ),
+  mixedPractice: withTypes(mixedPracticeTs.default, mixedPractice.default),
   writeText: withTypes(writeTextTs.default, writeText.default),
 }

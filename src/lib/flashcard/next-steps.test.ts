@@ -18,9 +18,10 @@ const end = (state: Partial<SessionEnd>) => {
 
 test('a session with all words', () => {
   expect(end({ waiting: 4 })).toEqual(['Still due: 4', '*session', 'library'])
-  expect(end({})).toEqual(['Nothing is due now.', 'ahead', '*library'])
+  expect(end({})).toEqual(['Nothing is due now.', 'ahead', 'mixed', '*library'])
   expect(end({ days: 2 })).toEqual([
     'Nothing is due in the next 2 days.',
+    'mixed',
     '*library',
   ])
   expect(end({ hasFailed: true, waiting: 4 })).toEqual([
@@ -63,6 +64,7 @@ test('practice is offered only if there are words for it', () => {
     'Nothing is due now.',
     'ahead',
     'practice',
+    'mixed',
     '*library',
   ])
   // what is due comes first
@@ -79,4 +81,13 @@ test('practice is offered only if there are words for it', () => {
   expect(end({ isPractice: true, isEmpty: true })[0]).toStartWith(
     'Nothing to practice now.',
   )
+})
+
+test('mixed practice comes once nothing is due', () => {
+  expect(end({ waiting: 4 })).not.toContain('mixed')
+  expect(end({ isLimited: true, dueOverall: 9 })).not.toContain('mixed')
+  expect(end({ isLimited: true })).toContain('mixed')
+  expect(end({ isPractice: true })).not.toContain('mixed')
+  expect(end({ hasFailed: true })).not.toContain('mixed')
+  expect(end({ hasNoWords: true })).not.toContain('mixed')
 })

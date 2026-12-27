@@ -189,6 +189,16 @@ export abstract class FlashcardsService {
     return sortCards(cards, sort, filter.skill)
   }
 
+  /** The phrase of each card of the user, by the id of the card. */
+  static phraseIds(userId: string): Map<number, number> {
+    const rows = db
+      .select({ id: flashcardsTable.id, phraseId: flashcardsTable.phraseId })
+      .from(flashcardsTable)
+      .where(eq(flashcardsTable.userId, userId))
+      .all()
+    return new Map(rows.map(({ id, phraseId }) => [id, phraseId]))
+  }
+
   /** The phrases whose note, written by this user, matches. */
   private static searchNotes(query: string, userId: string): number[] {
     return db

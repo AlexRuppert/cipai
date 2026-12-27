@@ -1,4 +1,3 @@
-import { normalizePinyin } from '@/lib/dictionary/pinyin'
 import {
   groupWords,
   hasHanzi,
@@ -15,6 +14,7 @@ import {
   type OwnSentence,
 } from '@/lib/grammar/own-sentences'
 import type { ReaderDto } from '@/server/api/reader/reader.schema'
+import { listOf, readAiWord, writeWord } from './ai-words'
 import { isRecord, isText, unexpectedFormat } from './checks'
 import { levelOf } from './parseMemoryAid'
 
@@ -113,34 +113,6 @@ export function grammarSentencesRequest(
 export const maxTokensForSentences = (count: number) => 200 + count * 400
 
 const MAX_LENGTH = 20
-const listOf = (value: unknown): unknown[] =>
-  Array.isArray(value) ? value : []
-
-/** Undefined unless there is a syllable for each character; 儿 may be part of the one before. */
-function readPinyin(text: string, value: unknown): string | undefined {
-  if (!isText(value)) return undefined
-  const written = value.replaceAll(/[\s'’]/g, '')
-  // the normal form would add tones that are missing
-  if (!/^(\p{L}+[0-5])+$/u.test(written)) return undefined
-  const pinyin = normalizePinyin(written)
-  if (!/^([a-z]+[1-5])+$/.test(pinyin)) return undefined
-  const missing = [...text].length - pinyin.replaceAll(/\D/g, '').length
-  return missing === 0 || (missing === 1 && text.endsWith('儿'))
-    ? pinyin
-    : undefined
-}
-
-function readWord(value: unknown): MarkedWord | undefined {
-  const [text, pinyin, part] = listOf(value)
-  if (!isText(text)) return undefined
-  if (/^\p{P}+$/u.test(text)) return { text, pinyin: '' }
-  const read = /^\p{Script=Han}+$/u.test(text) && readPinyin(text, pinyin)
-  if (!read) return undefined
-  return { text, pinyin: read, ...(isText(part) && { part: part.trim() }) }
-}
-
-const writeWord = ({ text, pinyin, part }: MarkedWord) =>
-  [text, pinyin, part].filter(Boolean).join('|')
 
 /** Words that some speakers use for each other, or that often both fit. AI offers them as wrong anyway. */
 const ALIKE = [
@@ -171,7 +143,7 @@ function readGap(value: unknown, words: MarkedWord[]): OwnSentence['gap'] {
   const word = joinWords(same[0].words)
   const used = new Set([word])
   const wrong = listOf(value.wrong)
-    .flatMap((item) => readWord(listOf(item).slice(0, 2)) ?? [])
+    .flatMap((item) => readAiWord(listOf(item).slice(0, 2)) ?? [])
     .filter(
       ({ text, pinyin }) =>
         pinyin && !areAlike(word, text) && !used.has(text) && used.add(text),
@@ -184,7 +156,7 @@ function readGap(value: unknown, words: MarkedWord[]): OwnSentence['gap'] {
 
 function readSentence(value: unknown, point: AskedPoint) {
   if (!isRecord(value) || !isText(value.en)) return undefined
-  const words = listOf(value.words).map(readWord)
+  const words = listOf(value.words).map(readAiWord)
   if (!words.every((word) => word !== undefined)) return undefined
   const zh = joinWords(words)
   const parts = new Set(words.flatMap(({ part }) => part ?? []))

@@ -3,7 +3,10 @@ import { errorHandler } from './error-handler'
 import { LocalDictionaryApi } from './dictionary'
 import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
 import type { FlashcardDirectionsDto } from '@/server/api/fsrs/fsrs.schema'
-import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
+import type {
+  FlashcardDto,
+  MixedPracticeDto,
+} from '@/server/api/flashcards/flashcards.schema'
 import type { Skill } from '../flashcard/directions'
 import type { CardFilter } from '../flashcard/filter'
 import {
@@ -184,6 +187,12 @@ export class FlashcardsApi {
       data,
       error,
     )
+  }
+
+  /** Words for a round of mixed practice. Null if it failed. */
+  static async getMixedPractice() {
+    const { data, error } = await client.api.flashcards['mixed-practice'].get()
+    return errorHandler<MixedPracticeDto | null>(null, data, error)
   }
 
   /**

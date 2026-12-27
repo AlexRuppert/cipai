@@ -518,7 +518,7 @@ tab always starts with all words.
 The end screen names the forgotten words, three at first. A tap on one of them, or on a word that reached a
 higher level, opens its dictionary card in place. The screen offers one next step: another session while
 something is due, or all words after a limited session. Only when nothing is due does it also offer the
-next two days, practice and a suggested word. Without any words to review in the library, the review leads to the search.
+next two days, practice, [mixed practice](#mixed-practice) and a suggested word. Without any words to review in the library, the review leads to the search.
 
 ### Practice
 
@@ -536,6 +536,27 @@ with all of them at once; see [comparing words](#explaining-and-comparing-words)
 
 Practice changes neither the schedule nor the history, and the screen says so. A word with
 something due is left out, because its review comes first.
+
+### Mixed practice
+
+"Mixed practice" in the More menu and at the end of a review opens a start screen. "New round" there asks DeepSeek for up to eight questions about four
+words; opening the screen asks nothing.
+
+- **Words.** Reviewed at least once, not excluded and not due, with up to four Hanzi. Often forgotten words that are still Shaky or Familiar come first, then
+  the least known. Four are drawn from the first twelve. If one of these has a [similar word](#practice) that the user has met, it comes first.
+- **Formats.** Each word is asked in two of them. A word with a similar one has two duels instead, one sentence for each of both.
+  - **Gap:** a sentence without the word, its English meaning, and four words.
+  - **Riddle:** three clues in Chinese, from vague to obvious, and four words. "Next clue" shows the next one, as does a wrong choice. The answer is right if
+    there was no wrong choice, however many clues were shown.
+  - **Duel:** a sentence without the word, no English, and the two similar words.
+  - **Wrong word:** a sentence in which one word was replaced by an absurd one, which the user taps. No English.
+- **The answer** shows the right sentence or all clues with their meaning. A tap on a word opens its entry. "Remove question" deletes a bad question and its answer.
+- **What is sent.** A theme chosen by the app, the four words and the similar one with pinyin and meaning, up to 150 random known words and a rough level.
+  It takes a key, at least 30 known words and four to ask about.
+- **What is checked.** A question is dropped if its word is missing, a clue has one of its characters, wrong choices are too few, or a sentence is longer than 20
+  characters or has more than one new word. With fewer than four questions left, there is an error. Whether a wrong choice would fit too is not checked.
+- **Keeping.** The last five rounds and their answers are stored on the device only and are not in a backup. A round that was left continues; a finished one can be
+  played again. If the user leaves while AI writes, a message says when the round is ready.
 
 ## Statistics
 
