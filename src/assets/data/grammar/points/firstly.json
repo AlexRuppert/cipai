@@ -1,0 +1,69 @@
+{
+  "id": "firstly",
+  "summary": "首先 + A, then 其次 + B lists points in order: first, second.",
+  "explanation": "It organises reasons, aims or tasks, mostly in speeches, explanations and writing. The order is often one of importance, not of time. More points can follow, with 最后 for the last one. 首先 can also stand alone as 'first of all'. 钱是其次的 is different: it means 'money is secondary'.",
+  "words": [
+    "首先",
+    "其次",
+    "最后"
+  ],
+  "examples": [
+    {
+      "zh": "首先是健康，其次才是钱。",
+      "en": "Health comes first, and money only second."
+    },
+    {
+      "zh": "首先太贵，其次我也不喜欢。",
+      "en": "Firstly it's too expensive, and secondly I don't like it."
+    },
+    {
+      "zh": "首先要多听，其次要多说。",
+      "en": "First you need to listen a lot, and second to speak a lot."
+    },
+    {
+      "zh": "首先谢谢大家，其次谢谢我妈妈。",
+      "en": "First, thank you all; second, thank you to my mum."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "首先要有时间，其次要有钱。",
+      "en": "First you need time, second you need money."
+    },
+    {
+      "zh": "首先他很忙，其次他也不想去。",
+      "en": "First, he's busy, and second, he doesn't want to go."
+    },
+    {
+      "zh": "首先你得休息，其次要多喝水。",
+      "en": "First, you need to rest; second, drink plenty of water."
+    },
+    {
+      "zh": "买东西，首先看质量，其次看价格。",
+      "en": "When shopping, look at quality first and price second."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "first-then",
+      "difference": "先…再 orders actions in time. 首先…其次 arranges points in an explanation or argument."
+    }
+  ],
+  "marked": {
+    "首先是健康，其次才是钱。": "首先|shou3xian1|首先 是|shi4|A 健康|jian4kang1|A ， 其次|qi2ci4|其次 才|cai2|B 是|shi4|B 钱|qian2|B 。",
+    "首先太贵，其次我也不喜欢。": "首先|shou3xian1|首先 太|tai4|A 贵|gui4|A ， 其次|qi2ci4|其次 我|wo3|B 也|ye3|B 不|bu4|B 喜欢|xi3huan5|B 。",
+    "首先要多听，其次要多说。": "首先|shou3xian1|首先 要|yao4|A 多|duo1|A 听|ting1|A ， 其次|qi2ci4|其次 要|yao4|B 多|duo1|B 说|shuo1|B 。",
+    "首先谢谢大家，其次谢谢我妈妈。": "首先|shou3xian1|首先 谢谢|xie4xie5|A 大家|da4jia1|A ， 其次|qi2ci4|其次 谢谢|xie4xie5|B 我|wo3|B 妈妈|ma1ma5|B 。",
+    "首先要有时间，其次要有钱。": "首先|shou3xian1|首先 要|yao4|A 有|you3|A 时间|shi2jian1|A ， 其次|qi2ci4|其次 要|yao4|B 有|you3|B 钱|qian2|B 。",
+    "首先他很忙，其次他也不想去。": "首先|shou3xian1|首先 他|ta1|A 很|hen3|A 忙|mang2|A ， 其次|qi2ci4|其次 他|ta1|B 也|ye3|B 不|bu4|B 想|xiang3|B 去|qu4|B 。",
+    "首先你得休息，其次要多喝水。": "首先|shou3xian1|首先 你|ni3|A 得|dei3|A 休息|xiu1xi5|A ， 其次|qi2ci4|其次 要|yao4|B 多|duo1|B 喝|he1|B 水|shui3|B 。",
+    "买东西，首先看质量，其次看价格。": "买|mai3 东西|dong1xi5 ， 首先|shou3xian1|首先 看|kan4|A 质量|zhi4liang4|A ， 其次|qi2ci4|其次 看|kan4|B 价格|jia4ge2|B 。",
+    "首先": "首先|shou3xian1",
+    "其次": "其次|qi2ci4",
+    "最后": "最后|zui4hou4",
+    "钱是其次的": "钱|qian2 是|shi4 其次|qi2ci4 的|de5",
+    "先": "先|xian1",
+    "再": "再|zai4"
+  }
+}

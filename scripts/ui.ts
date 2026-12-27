@@ -16,6 +16,7 @@ const HELP = `Usage: bun run ui [route] [actions...] [--width 375] [--height 720
 
   click=Text      click the first visible control with this exact text or label
   click=Text#2    the second one, and so on; those in the open dialog or popup come first
+  drag=A>B        drag the control A to B with a finger; B can also be an image or a position: 180,300
   type=Text       type into the focused field
   file=path       choose this file in the file input of the screen
   press=Enter     press a key and wait for the result
@@ -25,6 +26,8 @@ const HELP = `Usage: bun run ui [route] [actions...] [--width 375] [--height 720
                   popup, with the size of controls below 44 pixels and how much is cut off
   icons           print where the icons of buttons and fold-out lines are: the horizontal center,
                   and how far each is off the vertical center of its control
+  edges           print the vertical lines on the screen: where texts start, and the left and right
+                  edges of boxes, each with what is on it; few lines with much on them look tidy
   eval=code       print the result of a JavaScript expression
   shot            save a screenshot (also done at the end)
   goto=library    change the route (without a slash, which Git Bash would turn into a path)
@@ -69,7 +72,8 @@ if (values.help) {
 const toRoute = (text: string) =>
   `/${text.replace(/^[A-Z]:\/.*\//i, '').replace(/^\//, '')}`
 const isAction = (text: string) =>
-  ['shot', 'text', 'icons', 'restart'].includes(text) || /^[a-z]+=/.test(text)
+  ['shot', 'text', 'icons', 'edges', 'restart'].includes(text) ||
+  /^[a-z]+=/.test(text)
 const route = toRoute(
   positionals[0] && !isAction(positionals[0]) ? positionals.shift()! : 'review',
 )
@@ -297,7 +301,7 @@ async function tryInBrowser() {
   const find = (text: string, isControl: boolean) => {
     const [, name, index = '1'] = text.match(/^(.*?)(?:#(\d+))?$/)!
     return view.evaluate<{ x: number; y: number } | null>(`(() => {
-      const controls = 'button, a, label, input, select, summary, [role=button], [role=menuitem]'
+      const controls = 'button, a, label, input, select, summary, [role=button], [role=menuitem], [role=img]'
       const open = [...document.querySelectorAll('[data-part=content][data-state=open]')]
         .filter((e) => e.matches('[role=dialog], [role=alertdialog], [role=menu]')).at(-1)
       const page = [...document.querySelectorAll(${isControl} ? controls : 'body *')]
@@ -312,12 +316,44 @@ async function tryInBrowser() {
           ? names.includes(${JSON.stringify(name)})
           : e.innerText?.includes(${JSON.stringify(name)}))
       })[${Number(index) - 1}]
-      if (!found) return null
+      // a tap on a disabled control does nothing, for example while the screen still loads
+      if (!found || (${isControl} && found.disabled)) return null
       found.scrollIntoView({ block: 'nearest' })
       const box = found.getBoundingClientRect()
       return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
     })()`)
   }
+  /** Only what is in view, of the main part or an open dialog. */
+  const readEdges = () =>
+    view.evaluate<string>(`(() => {
+      const root = [...document.querySelectorAll('[role=dialog][data-state=open]')].at(-1)
+        ?? document.querySelector('main')
+      const texts = {}, boxes = {}
+      const add = (lines, box, name) => {
+        if (box.width < 2 || !box.height || box.bottom < 0 || box.top > innerHeight) return
+        const line = lines === texts
+          ? box.left.toFixed(0)
+          : box.left.toFixed(0) + ' to ' + box.right.toFixed(0)
+        ;(lines[line] ??= new Set()).add(name.trim().replace(/\\s+/g, ' ').slice(0, 20))
+      }
+      for (const e of root.querySelectorAll('*')) {
+        const style = getComputedStyle(e)
+        const isBox = style.backgroundColor !== 'rgba(0, 0, 0, 0)'
+          || parseFloat(style.borderTopWidth) > 0 || style.boxShadow.includes('inset')
+        if (isBox) add(boxes, e.getBoundingClientRect(), e.ariaLabel || e.innerText || e.tagName)
+        // texts inside a line start wherever the text before them ends
+        const first = [...e.childNodes].find((n) => n.nodeType !== 8 && n.textContent.trim())
+        if (first?.nodeType !== 3 || style.display === 'inline') continue
+        const range = document.createRange()
+        range.selectNodeContents(first)
+        add(texts, range.getBoundingClientRect(), first.data)
+      }
+      const print = (title, lines) => [title, ...Object.entries(lines)
+        .sort((a, b) => b[1].size - a[1].size)
+        .map(([line, names]) => '  ' + line + ': ' + names.size + '  '
+          + [...names].slice(0, 4).join(' | '))]
+      return [...print('Texts start at', texts), ...print('Boxes', boxes)].join('\\n')
+    })()`)
   const waitFor = async (text: string, isControl: boolean) => {
     const end = Date.now() + TIMEOUT_MS
     while (Date.now() < end) {
@@ -331,7 +367,7 @@ async function tryInBrowser() {
         .map((e) => e.ariaLabel || e.title || e.placeholder)]
         .join(' | ').replace(/\\s+/g, ' ')`)
     throw new Error(
-      `"${text}" did not appear. On the screen: ${visible.slice(0, 600)}`,
+      `"${text}" did not appear${isControl ? ' as the whole label of a control that is enabled' : ''}. On the screen: ${visible.slice(0, 600)}`,
     )
   }
   /**
@@ -345,6 +381,23 @@ async function tryInBrowser() {
       same = now === before ? same + 1 : 0
       before = now
     }
+  }
+  const drag = async (from: string, to: string) => {
+    const start = await waitFor(from, true)
+    const [x, y] = to.split(',').map(Number)
+    const end = x && y ? { x, y } : await waitFor(to, true)
+    const touch = (type: string, touchPoints: { x: number; y: number }[]) =>
+      view.cdp('Input.dispatchTouchEvent', { type, touchPoints })
+    await touch('touchStart', [start])
+    for (let step = 1; step <= 5; step++) {
+      const at = (a: number, b: number) => a + ((b - a) * step) / 5
+      await touch('touchMove', [
+        { x: at(start.x, end.x), y: at(start.y, end.y) },
+      ])
+      await Bun.sleep(20)
+    }
+    await touch('touchEnd', [])
+    await settle()
   }
   let shots = 0
   const shoot = async () => {
@@ -501,6 +554,7 @@ async function tryInBrowser() {
         await settle() // `wait` ends before the rest has loaded
         console.log(await readScreen())
       } else if (name === 'icons') console.log(await readIcons())
+      else if (name === 'edges') console.log(await readEdges())
       else if (name === 'restart') {
         await view.evaluate('localStorage.clear()')
         await view.navigate('about:blank') // or only the hash would change
@@ -517,6 +571,9 @@ async function tryInBrowser() {
         const { x, y } = await waitFor(value, true)
         await view.click(x, y)
         await settle()
+      } else if (name === 'drag') {
+        const [from = '', to = ''] = value.split('>')
+        await drag(from, to)
       } else throw new Error(`Unknown action ${action}.\n\n${HELP}`)
       console.log(`ok    ${action} (${secondsSince(begin)}s)`)
     }

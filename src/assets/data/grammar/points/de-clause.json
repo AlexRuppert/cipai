@@ -1,0 +1,93 @@
+{
+  "id": "de-clause",
+  "summary": "A verb phrase or mini-sentence with 的 before a noun acts like an English relative clause.",
+  "explanation": "To describe a noun using an action or situation, place the whole description before the noun and add 的. The noun being described comes after 的 and can be the subject or object of the full sentence. Chinese does not use a word for 'who' or 'that'. Note that 的 attaches to the description, not to the noun; forgetting it or placing it after the noun changes the meaning or becomes ungrammatical.",
+  "words": [
+    "的"
+  ],
+  "examples": [
+    {
+      "zh": "我买的书很好看。",
+      "en": "The book I bought is very good."
+    },
+    {
+      "zh": "他做的菜很好吃。",
+      "en": "The food he made is delicious."
+    },
+    {
+      "zh": "昨天来的人是谁？",
+      "en": "Who is the person who came yesterday?"
+    },
+    {
+      "zh": "妈妈给我的钱在这里。",
+      "en": "The money Mom gave me is here."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "你说的话我听不懂。",
+      "en": "I can't understand what you're saying."
+    },
+    {
+      "zh": "这是我昨天买的衣服。",
+      "en": "These are the clothes I bought yesterday."
+    },
+    {
+      "zh": "会说中文的人很多。",
+      "en": "There are many people who can speak Chinese."
+    },
+    {
+      "zh": "你要的东西在桌子上。",
+      "en": "The thing you want is on the table."
+    },
+    {
+      "zh": "我喜欢他写的书。",
+      "en": "I like the books he writes."
+    },
+    {
+      "zh": "穿白衣服的人是我哥哥。",
+      "en": "The person in white is my older brother."
+    },
+    {
+      "zh": "我们住的地方很安静。",
+      "en": "The place where we live is quiet."
+    },
+    {
+      "zh": "你认识站在门口的人吗？",
+      "en": "Do you know the person standing at the door?"
+    }
+  ],
+  "mistakes": [
+    {
+      "wrong": "他做得菜很好吃。",
+      "right": "他做的菜很好吃。",
+      "en": "The food he made is delicious.",
+      "why": "的 links a description to a noun; 得 follows a verb or adjective and says how or how much."
+    }
+  ],
+  "compare": [
+    {
+      "id": "shi-de",
+      "difference": "我买的书 is a thing, 'the book I bought'. 我是在书店买的书 is a statement that stresses where I bought it."
+    }
+  ],
+  "marked": {
+    "我买的书很好看。": "我|wo3|sentence 买|mai3|sentence 的|de5|的 书|shu1|noun 很|hen3 好看|hao3kan4 。",
+    "他做的菜很好吃。": "他|ta1|sentence 做|zuo4|sentence 的|de5|的 菜|cai4|noun 很|hen3 好吃|hao3chi1 。",
+    "昨天来的人是谁？": "昨天|zuo2tian1|verb phrase 来|lai2|verb phrase 的|de5|的 人|ren2|noun 是|shi4 谁|shei2 ？",
+    "妈妈给我的钱在这里。": "妈妈|ma1ma5|sentence 给|gei3|sentence 我|wo3|sentence 的|de5|的 钱|qian2|noun 在|zai4 这里|zhe4li3 。",
+    "你说的话我听不懂。": "你|ni3|sentence 说|shuo1|sentence 的|de5|的 话|hua4|noun 我|wo3 听|ting1 不|bu4 懂|dong3 。",
+    "这是我昨天买的衣服。": "这|zhe4 是|shi4 我|wo3|sentence 昨天|zuo2tian1|sentence 买|mai3|sentence 的|de5|的 衣服|yi1fu5|noun 。",
+    "会说中文的人很多。": "会|hui4|verb phrase 说|shuo1|verb phrase 中文|zhong1wen2|verb phrase 的|de5|的 人|ren2|noun 很|hen3 多|duo1 。",
+    "你要的东西在桌子上。": "你|ni3|sentence 要|yao4|sentence 的|de5|的 东西|dong1xi5|noun 在|zai4 桌子|zhuo1zi5 上|shang4 。",
+    "我喜欢他写的书。": "我|wo3 喜欢|xi3huan5 他|ta1|sentence 写|xie3|sentence 的|de5|的 书|shu1|noun 。",
+    "穿白衣服的人是我哥哥。": "穿|chuan1|verb phrase 白|bai2|verb phrase 衣服|yi1fu5|verb phrase 的|de5|的 人|ren2|noun 是|shi4 我|wo3 哥哥|ge1ge5 。",
+    "我们住的地方很安静。": "我们|wo3men5|sentence 住|zhu4|sentence 的|de5|的 地方|di4fang5|noun 很|hen3 安静|an1jing4 。",
+    "你认识站在门口的人吗？": "你|ni3 认识|ren4shi5 站|zhan4|verb phrase 在|zai4|verb phrase 门口|men2kou3|verb phrase 的|de5|的 人|ren2|noun 吗|ma5 ？",
+    "他做得菜很好吃。": "他|ta1|sentence 做|zuo4|sentence 得|de5|得 菜|cai4|noun 很|hen3 好吃|hao3chi1 。",
+    "的": "的|de5",
+    "得": "得|de5",
+    "我买的书": "我|wo3|sentence 买|mai3|sentence 的|de5|的 书|shu1|noun",
+    "我是在书店买的书": "我|wo3|sentence 是|shi4|sentence 在|zai4|sentence 书店|shu1dian4|sentence 买|mai3|sentence 的|de5|的 书|shu1|noun"
+  }
+}

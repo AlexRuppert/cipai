@@ -1,6 +1,7 @@
 <script lang="ts">
   import {
     BookOpenText,
+    Blocks,
     ChartColumn,
     Ear,
     Ellipsis,
@@ -18,6 +19,7 @@
   import ComparisonSheet from '@/components/ComparisonSheet.svelte'
   import CorrectionDialog from '@/components/CorrectionDialog.svelte'
   import DebugMenu from '@/components/DebugMenu.svelte'
+  import GrammarSheet from '@/components/GrammarSheet.svelte'
   import NoteDialog from '@/components/NoteDialog.svelte'
   import { toaster } from '@/components/Toaster.svelte'
   import { Popover, Portal, Toast } from '@skeletonlabs/skeleton-svelte'
@@ -27,6 +29,7 @@
   import { isFooterHidden } from '@/stores/app'
   import { comparedWords } from '@/stores/comparison'
   import { entryToCorrect } from '@/stores/corrections'
+  import { openGrammarPoint } from '@/stores/grammar'
   import { cardOfOpenNote } from '@/stores/notes'
   import { loadUserSettings } from '@/stores/user-settings'
   import { fitButtons } from '@/lib/footer'
@@ -58,6 +61,7 @@
   const MORE_GROUPS: Screen[][] = [
     [
       { route: '/characters', label: 'Characters', icon: Languages },
+      { route: '/grammar', label: 'Grammar', icon: Blocks },
       { route: '/tones', label: 'Train tones', icon: Ear },
     ],
     [
@@ -88,12 +92,14 @@
   const PARENTS: Partial<Record<ViewMode, ViewMode>> = {
     '/': '/search',
     '/characters/train': '/characters',
+    '/grammar/practice': '/grammar',
+    '/grammar/:id': '/grammar',
     '/lists/:id': '/lists',
   }
   /** Where words can be selected to be compared. */
   const WITH_COMPARISON = ['/search', '/library']
   /** Their own buttons are at the bottom, near the thumb. */
-  const WITHOUT_FOOTER = ['/review', '/characters/train']
+  const WITHOUT_FOOTER = ['/review', '/characters/train', '/grammar/practice']
   /** Changing it reloads the current view. */
   let viewVersion = $state<number>(0)
   function onRouteLoaded(detail: { route: string | RegExp }) {
@@ -230,6 +236,14 @@
   <ComparisonSheet
     words={comparedWords.value}
     onClose={() => (comparedWords.value = null)}
+  />
+{/if}
+
+{#if openGrammarPoint.value}
+  <GrammarSheet
+    id={openGrammarPoint.value}
+    onOpen={(id) => (openGrammarPoint.value = id)}
+    onClose={() => (openGrammarPoint.value = null)}
   />
 {/if}
 

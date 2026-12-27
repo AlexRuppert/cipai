@@ -1,0 +1,69 @@
+{
+  "id": "according-to",
+  "summary": "按照 or 根据 + basis says what an action or statement is based on.",
+  "explanation": "The phrase comes at the start or before the verb. 按照 means following something, such as a rule, plan or instruction: 按照计划 is 'as planned'. 根据 means drawing on something, such as news or facts: 根据天气预报. The two sometimes overlap, and 按 is a short form of 按照. For one's own opinion, Chinese usually says 我觉得 or 在我看来.",
+  "words": [
+    "按照",
+    "根据",
+    "按"
+  ],
+  "examples": [
+    {
+      "zh": "请按照老师说的做。",
+      "en": "Please do as the teacher says."
+    },
+    {
+      "zh": "根据天气预报，明天有雨。",
+      "en": "According to the weather forecast, it will rain tomorrow."
+    },
+    {
+      "zh": "我们按照计划下午出发。",
+      "en": "We will set off in the afternoon as planned."
+    },
+    {
+      "zh": "根据他的话，我们找到了那家店。",
+      "en": "Going by what he said, we found that shop."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "按照医生的要求，他每天吃药。",
+      "en": "Following the doctor's instructions, he takes medicine every day."
+    },
+    {
+      "zh": "根据地图，前面有一条河。",
+      "en": "According to the map, there's a river ahead."
+    },
+    {
+      "zh": "按照这个方法做，很简单。",
+      "en": "If you do it this way, it's easy."
+    },
+    {
+      "zh": "根据我的经验，这样不行。",
+      "en": "From my experience, this won't work."
+    },
+    {
+      "zh": "这个电影是根据一本小说拍的。",
+      "en": "This movie is based on a novel."
+    }
+  ],
+  "mistakes": [],
+  "marked": {
+    "请按照老师说的做。": "请|qing3 按照|an4zhao4|按照 老师|lao3shi1|basis 说|shuo1|basis 的|de5|basis 做|zuo4 。",
+    "根据天气预报，明天有雨。": "根据|gen1ju4|根据 天气|tian1qi4|basis 预报|yu4bao4|basis ， 明天|ming2tian1 有|you3 雨|yu3 。",
+    "我们按照计划下午出发。": "我们|wo3men5 按照|an4zhao4|按照 计划|ji4hua4|basis 下午|xia4wu3 出发|chu1fa1 。",
+    "根据他的话，我们找到了那家店。": "根据|gen1ju4|根据 他|ta1|basis 的|de5|basis 话|hua4|basis ， 我们|wo3men5 找|zhao3 到|dao4 了|le5 那|na4 家|jia1 店|dian4 。",
+    "按照医生的要求，他每天吃药。": "按照|an4zhao4|按照 医生|yi1sheng1|basis 的|de5|basis 要求|yao1qiu2|basis ， 他|ta1 每天|mei3tian1 吃|chi1 药|yao4 。",
+    "根据地图，前面有一条河。": "根据|gen1ju4|根据 地图|di4tu2|basis ， 前面|qian2mian4 有|you3 一|yi1 条|tiao2 河|he2 。",
+    "按照这个方法做，很简单。": "按照|an4zhao4|按照 这|zhe4|basis 个|ge4|basis 方法|fang1fa3|basis 做|zuo4 ， 很|hen3 简单|jian3dan1 。",
+    "根据我的经验，这样不行。": "根据|gen1ju4|根据 我|wo3|basis 的|de5|basis 经验|jing1yan4|basis ， 这样|zhe4yang4 不|bu4 行|xing2 。",
+    "这个电影是根据一本小说拍的。": "这|zhe4 个|ge4 电影|dian4ying3 是|shi4 根据|gen1ju4|根据 一|yi1|basis 本|ben3|basis 小说|xiao3shuo1|basis 拍|pai1 的|de5 。",
+    "按照": "按照|an4zhao4",
+    "根据": "根据|gen1ju4",
+    "按": "按|an4",
+    "按照计划": "按照|an4zhao4 计划|ji4hua4",
+    "根据天气预报": "根据|gen1ju4 天气预报|tian1qi4yu4bao4",
+    "我觉得": "我|wo3 觉得|jue2de5",
+    "在我看来": "在|zai4 我|wo3 看|kan4 来|lai2"
+  }
+}

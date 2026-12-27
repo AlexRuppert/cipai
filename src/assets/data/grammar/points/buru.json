@@ -1,0 +1,88 @@
+{
+  "id": "buru",
+  "summary": "不如 says that A is not as good as B, or has less of a quality.",
+  "explanation": "With an adjective, it means 'not as ... as': 今天不如昨天暖和. Without one, it means 'not as good as': 我不如他. The adjective is usually a welcome quality, such as 好, 高 or 漂亮. A and B can also be actions, and then it usually recommends B: 打车不如坐地铁. Without A, it suggests: 不如走吧, 'why not go?'. 还不如 often means 'might as well' or 'not even as good as'.",
+  "words": [
+    "不如",
+    "还不如"
+  ],
+  "examples": [
+    {
+      "zh": "我不如他。",
+      "en": "I'm not as good as he is."
+    },
+    {
+      "zh": "今天不如昨天暖和。",
+      "en": "Today is not as warm as yesterday."
+    },
+    {
+      "zh": "我的汉语不如她好。",
+      "en": "My Chinese is not as good as hers."
+    },
+    {
+      "zh": "打车不如坐地铁。",
+      "en": "Taking the subway is better than taking a taxi."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "这家饭馆不如那家好吃。",
+      "en": "The food at this restaurant isn't as good as at that one."
+    },
+    {
+      "zh": "买书不如去图书馆借。",
+      "en": "Buying books isn't as good as borrowing them from the library."
+    },
+    {
+      "zh": "他不如你聪明。",
+      "en": "He's not as smart as you."
+    },
+    {
+      "zh": "在家等不如出去找。",
+      "en": "It's better to go out and look than to wait at home."
+    },
+    {
+      "zh": "这个颜色不如红的好看。",
+      "en": "This color isn't as pretty as the red one."
+    },
+    {
+      "zh": "我跑得不如他快。",
+      "en": "I don't run as fast as he does."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "not-as",
+      "difference": "没有 normally needs an adjective: 我没有他高. 不如 can do without one."
+    },
+    {
+      "id": "bu-bi",
+      "difference": "不比 only denies 'more than', so the two may be equal. 不如 puts A below B."
+    }
+  ],
+  "marked": {
+    "我不如他。": "我|wo3|A 不如|bu4ru2|不如 他|ta1|B 。",
+    "今天不如昨天暖和。": "今天|jin1tian1|A 不如|bu4ru2|不如 昨天|zuo2tian1|B 暖和|nuan3huo5|adjective 。",
+    "我的汉语不如她好。": "我|wo3|A 的|de5|A 汉语|han4yu3|A 不如|bu4ru2|不如 她|ta1|B 好|hao3|adjective 。",
+    "打车不如坐地铁。": "打车|da3che1|A 不如|bu4ru2|不如 坐|zuo4|B 地铁|di4tie3|B 。",
+    "这家饭馆不如那家好吃。": "这|zhe4|A 家|jia1|A 饭馆|fan4guan3|A 不如|bu4ru2|不如 那|na4|B 家|jia1|B 好吃|hao3chi1|adjective 。",
+    "买书不如去图书馆借。": "买|mai3|A 书|shu1|A 不如|bu4ru2|不如 去|qu4|B 图书馆|tu2shu1guan3|B 借|jie4|B 。",
+    "他不如你聪明。": "他|ta1|A 不如|bu4ru2|不如 你|ni3|B 聪明|cong1ming5|adjective 。",
+    "在家等不如出去找。": "在|zai4|A 家|jia1|A 等|deng3|A 不如|bu4ru2|不如 出去|chu1qu4|B 找|zhao3|B 。",
+    "这个颜色不如红的好看。": "这|zhe4|A 个|ge4|A 颜色|yan2se4|A 不如|bu4ru2|不如 红|hong2|B 的|de5|B 好看|hao3kan4|adjective 。",
+    "我跑得不如他快。": "我|wo3|A 跑|pao3|A 得|de5|A 不如|bu4ru2|不如 他|ta1|B 快|kuai4|adjective 。",
+    "不如": "不如|bu4ru2",
+    "还不如": "还|hai2 不如|bu4ru2",
+    "今天不如昨天暖和": "今天|jin1tian1 不如|bu4ru2 昨天|zuo2tian1 暖和|nuan3huo5",
+    "我不如他": "我|wo3 不如|bu4ru2 他|ta1",
+    "好": "好|hao3",
+    "高": "高|gao1",
+    "漂亮": "漂亮|piao4liang5",
+    "打车不如坐地铁": "打车|da3che1 不如|bu4ru2 坐|zuo4 地铁|di4tie3",
+    "不如走吧": "不如|bu4ru2 走|zou3 吧|ba5",
+    "没有": "没有|mei2you3",
+    "我没有他高": "我|wo3 没有|mei2you3 他|ta1 高|gao1",
+    "不比": "不比|bu4bi3"
+  }
+}

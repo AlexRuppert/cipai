@@ -1,0 +1,93 @@
+{
+  "id": "zai-place",
+  "summary": "在 + place before the verb says where someone does something.",
+  "explanation": "English puts the place at the end, Chinese usually before the verb: 我在家吃饭 is literally 'I at home eat'. 不 and 没 usually stand before 在: 我不在家吃饭. For going somewhere, 去 is used without 在: 我去学校. Without another verb, 在 means 'to be at': 他在家.",
+  "words": [
+    "在"
+  ],
+  "examples": [
+    {
+      "zh": "我在家吃饭。",
+      "en": "I eat at home."
+    },
+    {
+      "zh": "他在学校学习。",
+      "en": "He studies at school."
+    },
+    {
+      "zh": "你在哪儿工作？",
+      "en": "Where do you work?"
+    },
+    {
+      "zh": "我今天不在学校吃饭。",
+      "en": "I'm not eating at school today."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "爸爸在公司上班。",
+      "en": "Dad works at a company."
+    },
+    {
+      "zh": "孩子们在外面玩。",
+      "en": "The children are playing outside."
+    },
+    {
+      "zh": "我在火车上睡了一会儿。",
+      "en": "I slept for a while on the train."
+    },
+    {
+      "zh": "你们在哪儿见面？",
+      "en": "Where are you meeting?"
+    },
+    {
+      "zh": "她不在家做饭。",
+      "en": "She doesn't cook at home."
+    },
+    {
+      "zh": "别在这儿说话。",
+      "en": "Don't talk here."
+    },
+    {
+      "zh": "我常常在网上买衣服。",
+      "en": "I often buy clothes online."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "zai-doing",
+      "difference": "在 + place says where: 我在家吃饭. 在 + verb says that it is going on: 我在吃饭."
+    },
+    {
+      "id": "verb-place",
+      "difference": "After verbs such as 住 or 放, 在 + place can follow: 我住在北京, 书放在桌子上."
+    }
+  ],
+  "marked": {
+    "我在家吃饭。": "我|wo3 在|zai4|在 家|jia1|place 吃|chi1|verb 饭|fan4 。",
+    "他在学校学习。": "他|ta1 在|zai4|在 学校|xue2xiao4|place 学习|xue2xi2|verb 。",
+    "你在哪儿工作？": "你|ni3 在|zai4|在 哪儿|na3r5|place 工作|gong1zuo4|verb ？",
+    "我今天不在学校吃饭。": "我|wo3 今天|jin1tian1 不|bu4 在|zai4|在 学校|xue2xiao4|place 吃|chi1|verb 饭|fan4 。",
+    "爸爸在公司上班。": "爸爸|ba4ba5 在|zai4|在 公司|gong1si1|place 上班|shang4ban1|verb 。",
+    "孩子们在外面玩。": "孩子|hai2zi5 们|men5 在|zai4|在 外面|wai4mian4|place 玩|wan2|verb 。",
+    "我在火车上睡了一会儿。": "我|wo3 在|zai4|在 火车|huo3che1|place 上|shang4|place 睡|shui4|verb 了|le5 一会儿|yi1hui4r5 。",
+    "你们在哪儿见面？": "你们|ni3men5 在|zai4|在 哪儿|na3r5|place 见面|jian4mian4|verb ？",
+    "她不在家做饭。": "她|ta1 不|bu4 在|zai4|在 家|jia1|place 做|zuo4|verb 饭|fan4 。",
+    "别在这儿说话。": "别|bie2 在|zai4|在 这儿|zhe4r5|place 说话|shuo1hua4|verb 。",
+    "我常常在网上买衣服。": "我|wo3 常常|chang2chang2 在|zai4|在 网|wang3|place 上|shang4|place 买|mai3|verb 衣服|yi1fu5 。",
+    "在": "在|zai4",
+    "我在家吃饭": "我|wo3 在|zai4|在 家|jia1|place 吃|chi1|verb 饭|fan4",
+    "不": "不|bu4",
+    "没": "没|mei2",
+    "我不在家吃饭": "我|wo3 不|bu4 在|zai4|在 家|jia1|place 吃|chi1|verb 饭|fan4",
+    "去": "去|qu4",
+    "我去学校": "我|wo3 去|qu4 学校|xue2xiao4",
+    "他在家": "他|ta1 在|zai4 家|jia1",
+    "我在吃饭": "我|wo3 在|zai4 吃|chi1 饭|fan4",
+    "住": "住|zhu4",
+    "放": "放|fang4",
+    "我住在北京": "我|wo3 住|zhu4 在|zai4 北京|bei3jing1",
+    "书放在桌子上": "书|shu1 放|fang4 在|zai4 桌子|zhuo1zi5 上|shang4"
+  }
+}

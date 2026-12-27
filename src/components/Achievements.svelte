@@ -22,7 +22,7 @@
 </script>
 
 <section class="grid grid-cols-[minmax(0,1fr)] gap-3">
-  <h2 class="text-lg font-medium">What you have achieved</h2>
+  <h2 class="heading text-lg">What you have achieved</h2>
   <Bamboo words={mostKnown} />
   <p class="text-sm opacity-70">
     {mostKnown > 0

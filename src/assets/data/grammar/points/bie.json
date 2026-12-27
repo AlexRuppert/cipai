@@ -1,0 +1,90 @@
+{
+  "id": "bie",
+  "summary": "别 or 不要 before a verb tells someone not to do something.",
+  "explanation": "别 is common in speech; 不要 can sound more serious. With 了 at the end, it often asks someone to stop what they are doing: 别睡了 is 'stop sleeping'. After 'I' or 'he', 不要 usually means 'not want' and is no request: 我不要这个 is 'I don't want this'.",
+  "words": [
+    "别",
+    "不要"
+  ],
+  "examples": [
+    {
+      "zh": "别走。",
+      "en": "Don't leave."
+    },
+    {
+      "zh": "不要说话。",
+      "en": "Don't talk."
+    },
+    {
+      "zh": "别看手机了。",
+      "en": "Stop looking at your phone."
+    },
+    {
+      "zh": "别睡了，起来吧。",
+      "en": "Stop sleeping, get up."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "别哭了。",
+      "en": "Stop crying."
+    },
+    {
+      "zh": "别告诉他。",
+      "en": "Don't tell him."
+    },
+    {
+      "zh": "不要喝冷水。",
+      "en": "Don't drink cold water."
+    },
+    {
+      "zh": "上课的时候别吃东西。",
+      "en": "Don't eat during class."
+    },
+    {
+      "zh": "别担心，我没事。",
+      "en": "Don't worry, I'm fine."
+    },
+    {
+      "zh": "别忘了带手机。",
+      "en": "Don't forget to bring your phone."
+    },
+    {
+      "zh": "请不要在这儿抽烟。",
+      "en": "Please don't smoke here."
+    },
+    {
+      "zh": "你别生气了。",
+      "en": "Don't be angry anymore."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "bu-mei",
+      "difference": "别 is a request: 别去 is 'don't go'. 不 states a fact or a wish: 我不去 is 'I'm not going'."
+    }
+  ],
+  "marked": {
+    "别走。": "别|bie2|别 走|zou3|verb 。",
+    "不要说话。": "不要|bu4yao4|不要 说话|shuo1hua4|verb 。",
+    "别看手机了。": "别|bie2|别 看|kan4|verb 手机|shou3ji1 了|le5|了 。",
+    "别睡了，起来吧。": "别|bie2|别 睡|shui4|verb 了|le5|了 ， 起来|qi3lai5 吧|ba5 。",
+    "别哭了。": "别|bie2|别 哭|ku1|verb 了|le5|了 。",
+    "别告诉他。": "别|bie2|别 告诉|gao4su5|verb 他|ta1 。",
+    "不要喝冷水。": "不要|bu4yao4|不要 喝|he1|verb 冷|leng3 水|shui3 。",
+    "上课的时候别吃东西。": "上课|shang4ke4 的|de5 时候|shi2hou5 别|bie2|别 吃|chi1|verb 东西|dong1xi5 。",
+    "别担心，我没事。": "别|bie2|别 担心|dan1xin1|verb ， 我|wo3 没事|mei2shi4 。",
+    "别忘了带手机。": "别|bie2|别 忘|wang4|verb 了|le5|了 带|dai4 手机|shou3ji1 。",
+    "请不要在这儿抽烟。": "请|qing3 不要|bu4yao4|不要 在|zai4 这儿|zhe4r5 抽烟|chou1yan1|verb 。",
+    "你别生气了。": "你|ni3 别|bie2|别 生气|sheng1qi4|verb 了|le5|了 。",
+    "别": "别|bie2",
+    "不要": "不要|bu4yao4",
+    "了": "了|le5",
+    "别睡了": "别|bie2|别 睡|shui4|verb 了|le5|了",
+    "我不要这个": "我|wo3 不要|bu4yao4 这|zhe4 个|ge4",
+    "别去": "别|bie2|别 去|qu4|verb",
+    "不": "不|bu4",
+    "我不去": "我|wo3 不|bu4 去|qu4"
+  }
+}

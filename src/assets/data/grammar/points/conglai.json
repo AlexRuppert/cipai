@@ -1,0 +1,89 @@
+{
+  "id": "conglai",
+  "summary": "从来不 and 从来没 … 过 mean 'never'.",
+  "explanation": "从来 means 'all along up to now' and mostly stands before a negative, after the subject. 从来不 is about habits and attitudes: 他从来不喝酒. 从来没 … 过 says that something has not happened even once. With 这么, it stresses how special the present is: 我从来没这么高兴过 is 'I have never been so happy'.",
+  "words": [
+    "从来",
+    "不",
+    "没",
+    "过"
+  ],
+  "examples": [
+    {
+      "zh": "他从来不喝酒。",
+      "en": "He never drinks alcohol."
+    },
+    {
+      "zh": "我从来没去过中国。",
+      "en": "I have never been to China."
+    },
+    {
+      "zh": "你从来没吃过饺子吗？",
+      "en": "Have you never eaten dumplings?"
+    },
+    {
+      "zh": "我从来没这么高兴过。",
+      "en": "I have never been so happy."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "我从来没见过他。",
+      "en": "I've never met him."
+    },
+    {
+      "zh": "她从来不迟到。",
+      "en": "She's never late."
+    },
+    {
+      "zh": "他从来不坐飞机。",
+      "en": "He never takes planes."
+    },
+    {
+      "zh": "我们从来没说过话。",
+      "en": "We've never spoken to each other."
+    },
+    {
+      "zh": "你从来不吃早饭吗？",
+      "en": "Do you never eat breakfast?"
+    },
+    {
+      "zh": "这儿从来没下过雪。",
+      "en": "It has never snowed here."
+    },
+    {
+      "zh": "我爸爸从来没学过英语。",
+      "en": "My dad has never studied English."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "guo",
+      "difference": "我没去过 says 'I haven't been there'. 从来 stresses that it never happened at all."
+    }
+  ],
+  "marked": {
+    "他从来不喝酒。": "他|ta1 从来|cong2lai2|从来 不|bu4|不 喝|he1|verb 酒|jiu3 。",
+    "我从来没去过中国。": "我|wo3 从来|cong2lai2|从来 没|mei2|没 去|qu4|verb 过|guo5|过 中国|zhong1guo2 。",
+    "你从来没吃过饺子吗？": "你|ni3 从来|cong2lai2|从来 没|mei2|没 吃|chi1|verb 过|guo5|过 饺子|jiao3zi5 吗|ma5 ？",
+    "我从来没这么高兴过。": "我|wo3 从来|cong2lai2|从来 没|mei2|没 这么|zhe4me5 高兴|gao1xing4|verb 过|guo5|过 。",
+    "我从来没见过他。": "我|wo3 从来|cong2lai2|从来 没|mei2|没 见|jian4|verb 过|guo5|过 他|ta1 。",
+    "她从来不迟到。": "她|ta1 从来|cong2lai2|从来 不|bu4|不 迟到|chi2dao4|verb 。",
+    "他从来不坐飞机。": "他|ta1 从来|cong2lai2|从来 不|bu4|不 坐|zuo4|verb 飞机|fei1ji1 。",
+    "我们从来没说过话。": "我们|wo3men5 从来|cong2lai2|从来 没|mei2|没 说|shuo1|verb 过|guo5|过 话|hua4 。",
+    "你从来不吃早饭吗？": "你|ni3 从来|cong2lai2|从来 不|bu4|不 吃|chi1|verb 早饭|zao3fan4 吗|ma5 ？",
+    "这儿从来没下过雪。": "这儿|zhe4r5 从来|cong2lai2|从来 没|mei2|没 下|xia4|verb 过|guo5|过 雪|xue3 。",
+    "我爸爸从来没学过英语。": "我|wo3 爸爸|ba4ba5 从来|cong2lai2|从来 没|mei2|没 学|xue2|verb 过|guo5|过 英语|ying1yu3 。",
+    "从来": "从来|cong2lai2",
+    "不": "不|bu4",
+    "没": "没|mei2",
+    "过": "过|guo5",
+    "从来不": "从来|cong2lai2 不|bu4",
+    "从来没": "从来|cong2lai2 没|mei2",
+    "他从来不喝酒": "他|ta1 从来|cong2lai2 不|bu4 喝酒|he1jiu3",
+    "这么": "这么|zhe4me5",
+    "我从来没这么高兴过": "我|wo3 从来|cong2lai2 没|mei2 这么|zhe4me5 高兴|gao1xing4 过|guo5",
+    "我没去过": "我|wo3 没|mei2 去|qu4 过|guo5"
+  }
+}

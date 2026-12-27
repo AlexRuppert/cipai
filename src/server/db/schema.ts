@@ -4,6 +4,8 @@ import type {
   ExampleExplanation,
   SentenceExplanation,
 } from '@/lib/reader/sentence-explanation'
+import type { OwnSentence } from '@/lib/grammar/own-sentences'
+import { GrammarStates } from '@/lib/grammar/states'
 import { TextOrigins } from '@/lib/reader/text-origin'
 import { sql } from 'drizzle-orm'
 import {
@@ -356,6 +358,53 @@ export const skippedPhrasesTable = snakeCase.table(
       columns: [table.userId, table.phraseId],
     }),
     index('skipped_phrases_phrase_id_idx').on(table.phraseId),
+  ],
+)
+
+/** What the user said about points of the grammar catalogue. One without a row is neither. */
+export const grammarStatesTable = snakeCase.table(
+  'grammar_states',
+  {
+    userId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    /** The id in the catalogue, which is part of the app. */
+    pointId: text().notNull(),
+    state: text({ enum: GrammarStates }).notNull(),
+  },
+  (table) => [
+    primaryKey({
+      name: 'grammar_states_pk',
+      columns: [table.userId, table.pointId],
+    }),
+  ],
+)
+
+/** Sentences that AI wrote with the words of the user, to practice a point of grammar. Private. */
+export const grammarSentencesTable = snakeCase.table(
+  'grammar_sentences',
+  {
+    id: integer().primaryKey({ autoIncrement: true }),
+    userId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    /** The id in the catalogue, which is part of the app. */
+    pointId: text().notNull(),
+    /** Only the Hanzi and punctuation, so that no sentence is there twice. */
+    zh: text().notNull(),
+    /** With pinyin and parts, as in `GrammarPoint.marked`. */
+    marked: text().notNull(),
+    en: text().notNull(),
+    /** For the question about a missing word; null if AI gave no usable one. */
+    gap: text({ mode: 'json' }).$type<NonNullable<OwnSentence['gap']>>(),
+    createdAt: timestamp().notNull(),
+  },
+  (table) => [
+    uniqueIndex('grammar_sentences_sentence_idx').on(
+      table.userId,
+      table.pointId,
+      table.zh,
+    ),
   ],
 )
 

@@ -1,3 +1,4 @@
+import type { CatalogueEntry } from '@/lib/grammar/grammar'
 import { MAX_TEXT_LENGTH } from '@/lib/reader/reading'
 import { MAX_TITLE_LENGTH } from '@/lib/reader/saved-text'
 import type { TextWishes } from '@/lib/reader/text-wishes'
@@ -18,7 +19,7 @@ export function writtenTextRequest(
     ReaderDto.Material,
     'known' | 'knownWords' | 'knownCharacters' | 'learning' | 'hints'
   >,
-  topic: string,
+  { topic, points }: { topic: string; points: CatalogueEntry[] },
 ) {
   return {
     kind,
@@ -29,6 +30,9 @@ export function writtenTextRequest(
     known: known.join(' '),
     // otherwise AI takes them for examples of what a beginner knows
     ...(knownWords <= known.length && { knownIsAll: true }),
+    ...(points.length && {
+      grammar: points.map(({ pattern, title }) => `${pattern} (${title})`),
+    }),
     ...(learning.length && { learning }),
     ...(newWords && { newWords, hints: hints.join(' ') }),
   }

@@ -1,0 +1,103 @@
+{
+  "id": "le-completed",
+  "summary": "Marks an action as completed: verb + 了 + object.",
+  "explanation": "了 right after a verb says that the action was completed. This is not the same as past tense: it can also be completed in the future. Usually an amount, a length of time or a next action follows (我吃了两碗饭). With 没, this 了 disappears: 我没吃早饭.",
+  "words": [
+    "了"
+  ],
+  "examples": [
+    {
+      "zh": "我吃了三个包子。",
+      "en": "I ate three buns."
+    },
+    {
+      "zh": "他买了一个新手机。",
+      "en": "He bought a new phone."
+    },
+    {
+      "zh": "她昨天看了两个电影。",
+      "en": "She watched two films yesterday."
+    },
+    {
+      "zh": "你买了几本书？",
+      "en": "How many books did you buy?"
+    }
+  ],
+  "practice": [
+    {
+      "zh": "我喝了两杯咖啡。",
+      "en": "I drank two cups of coffee."
+    },
+    {
+      "zh": "她给了我一张票。",
+      "en": "She gave me a ticket."
+    },
+    {
+      "zh": "他花了很多钱。",
+      "en": "He spent a lot of money."
+    },
+    {
+      "zh": "我们点了四个菜。",
+      "en": "We ordered four dishes."
+    },
+    {
+      "zh": "你喝了多少酒？",
+      "en": "How much did you drink?"
+    },
+    {
+      "zh": "我认识了一个新朋友。",
+      "en": "I made a new friend."
+    },
+    {
+      "zh": "我今天学了十个汉字。",
+      "en": "I learned ten characters today."
+    },
+    {
+      "zh": "她打了两个电话。",
+      "en": "She made two phone calls."
+    }
+  ],
+  "mistakes": [
+    {
+      "wrong": "我以前每天喝了咖啡。",
+      "right": "我以前每天喝咖啡。",
+      "en": "I used to drink coffee every day.",
+      "why": "A simple habit takes no 了, even in the past."
+    }
+  ],
+  "compare": [
+    {
+      "id": "guo",
+      "difference": "了 tells of one completed event, 过 of experience: 我去了北京 (I went), 我去过北京 (I have been there)."
+    },
+    {
+      "id": "le-change",
+      "difference": "了 at sentence end marks a new situation: 下雨了 (it is raining now). After a final verb, as in 他走了, it can be both."
+    }
+  ],
+  "marked": {
+    "我吃了三个包子。": "我|wo3 吃|chi1|verb 了|le5|了 三|san1|object 个|ge4|object 包子|bao1zi5|object 。",
+    "他买了一个新手机。": "他|ta1 买|mai3|verb 了|le5|了 一|yi1|object 个|ge4|object 新|xin1|object 手机|shou3ji1|object 。",
+    "她昨天看了两个电影。": "她|ta1 昨天|zuo2tian1 看|kan4|verb 了|le5|了 两|liang3|object 个|ge4|object 电影|dian4ying3|object 。",
+    "你买了几本书？": "你|ni3 买|mai3|verb 了|le5|了 几|ji3|object 本|ben3|object 书|shu1|object ？",
+    "我喝了两杯咖啡。": "我|wo3 喝|he1|verb 了|le5|了 两|liang3|object 杯|bei1|object 咖啡|ka1fei1|object 。",
+    "她给了我一张票。": "她|ta1 给|gei3|verb 了|le5|了 我|wo3 一|yi1|object 张|zhang1|object 票|piao4|object 。",
+    "他花了很多钱。": "他|ta1 花|hua1|verb 了|le5|了 很|hen3|object 多|duo1|object 钱|qian2|object 。",
+    "我们点了四个菜。": "我们|wo3men5 点|dian3|verb 了|le5|了 四|si4|object 个|ge4|object 菜|cai4|object 。",
+    "你喝了多少酒？": "你|ni3 喝|he1|verb 了|le5|了 多少|duo1shao3|object 酒|jiu3|object ？",
+    "我认识了一个新朋友。": "我|wo3 认识|ren4shi5|verb 了|le5|了 一|yi1|object 个|ge4|object 新|xin1|object 朋友|peng2you5|object 。",
+    "我今天学了十个汉字。": "我|wo3 今天|jin1tian1 学|xue2|verb 了|le5|了 十|shi2|object 个|ge4|object 汉字|han4zi4|object 。",
+    "她打了两个电话。": "她|ta1 打|da3|verb 了|le5|了 两|liang3|object 个|ge4|object 电话|dian4hua4|object 。",
+    "我以前每天喝咖啡。": "我|wo3 以前|yi3qian2 每天|mei3tian1 喝|he1 咖啡|ka1fei1 。",
+    "我以前每天喝了咖啡。": "我|wo3 以前|yi3qian2 每天|mei3tian1 喝|he1 了|le5 咖啡|ka1fei1 。",
+    "了": "了|le5",
+    "我吃了两碗饭": "我|wo3 吃|chi1|verb 了|le5|了 两|liang3|object 碗|wan3|object 饭|fan4|object",
+    "没": "没|mei2",
+    "我没吃早饭": "我|wo3 没|mei2 吃|chi1 早饭|zao3fan4",
+    "过": "过|guo5",
+    "我去了北京": "我|wo3 去|qu4|verb 了|le5|了 北京|bei3jing1|object",
+    "我去过北京": "我|wo3 去|qu4 过|guo5 北京|bei3jing1",
+    "下雨了": "下|xia4 雨|yu3 了|le5",
+    "他走了": "他|ta1 走|zou3 了|le5"
+  }
+}

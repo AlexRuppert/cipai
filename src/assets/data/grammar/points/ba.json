@@ -1,0 +1,118 @@
+{
+  "id": "ba",
+  "summary": "Moves the object before the verb to stress what happens to it.",
+  "explanation": "把 moves the object before the verb and tells what is done to it. The bare verb is not enough: a result, a direction, a place, 了, 一下 or similar follows it. The object is usually one that both speakers know: 把杯子 is 'the cup', not 'a cup'. 没, 不 and 别 usually stand before 把. Verbs that do nothing to the object, such as 喜欢 or 知道, do not take 把.",
+  "words": [
+    "把",
+    "了",
+    "完",
+    "好",
+    "破",
+    "上",
+    "到",
+    "懂",
+    "错"
+  ],
+  "examples": [
+    {
+      "zh": "请把门关上。",
+      "en": "Please close the door."
+    },
+    {
+      "zh": "他把杯子打破了。",
+      "en": "He broke the cup."
+    },
+    {
+      "zh": "我把作业做完了。",
+      "en": "I finished the homework."
+    },
+    {
+      "zh": "你把垃圾扔了吗？",
+      "en": "Did you throw away the trash?"
+    }
+  ],
+  "practice": [
+    {
+      "zh": "他把牛奶喝完了。",
+      "en": "He drank up the milk."
+    },
+    {
+      "zh": "别把这件事忘了。",
+      "en": "Don't forget about this."
+    },
+    {
+      "zh": "请把灯打开。",
+      "en": "Please turn on the light."
+    },
+    {
+      "zh": "妈妈把衣服洗好了。",
+      "en": "Mom has washed the clothes."
+    },
+    {
+      "zh": "你把我的名字写错了。",
+      "en": "You wrote my name wrong."
+    },
+    {
+      "zh": "谁把我的蛋糕吃了？",
+      "en": "Who ate my cake?"
+    },
+    {
+      "zh": "我没把钱带来。",
+      "en": "I didn't bring the money."
+    },
+    {
+      "zh": "我想把房间打扫干净。",
+      "en": "I want to clean up the room."
+    }
+  ],
+  "mistakes": [
+    {
+      "wrong": "我把杯子破了。",
+      "right": "我把杯子打破了。",
+      "en": "I broke the cup.",
+      "why": "破 is the result, not the action; an action verb such as 打 is needed."
+    }
+  ],
+  "compare": [
+    {
+      "id": "bei",
+      "difference": "把: doer + 把 + object; 被: object + 被 + doer. 我把水喝了; 水被我喝了."
+    }
+  ],
+  "marked": {
+    "请把门关上。": "请|qing3 把|ba3|把 门|men2|object 关|guan1|verb 上|shang4|result 。",
+    "他把杯子打破了。": "他|ta1 把|ba3|把 杯子|bei1zi5|object 打|da3|verb 破|po4|result 了|le5|了 。",
+    "我把作业做完了。": "我|wo3 把|ba3|把 作业|zuo4ye4|object 做|zuo4|verb 完|wan2|result 了|le5|了 。",
+    "你把垃圾扔了吗？": "你|ni3 把|ba3|把 垃圾|la1ji1|object 扔|reng1|verb 了|le5|了 吗|ma5 ？",
+    "他把牛奶喝完了。": "他|ta1 把|ba3|把 牛奶|niu2nai3|object 喝|he1|verb 完|wan2|result 了|le5|了 。",
+    "别把这件事忘了。": "别|bie2 把|ba3|把 这|zhe4|object 件|jian4|object 事|shi4|object 忘|wang4|verb 了|le5|了 。",
+    "请把灯打开。": "请|qing3 把|ba3|把 灯|deng1|object 打|da3|verb 开|kai1|result 。",
+    "妈妈把衣服洗好了。": "妈妈|ma1ma5 把|ba3|把 衣服|yi1fu5|object 洗|xi3|verb 好|hao3|result 了|le5|了 。",
+    "你把我的名字写错了。": "你|ni3 把|ba3|把 我|wo3|object 的|de5|object 名字|ming2zi5|object 写|xie3|verb 错|cuo4|result 了|le5|了 。",
+    "谁把我的蛋糕吃了？": "谁|shei2 把|ba3|把 我|wo3|object 的|de5|object 蛋糕|dan4gao1|object 吃|chi1|verb 了|le5|了 ？",
+    "我没把钱带来。": "我|wo3 没|mei2 把|ba3|把 钱|qian2|object 带|dai4|verb 来|lai2|result 。",
+    "我想把房间打扫干净。": "我|wo3 想|xiang3 把|ba3|把 房间|fang2jian1|object 打扫|da3sao3|verb 干净|gan1jing4|result 。",
+    "我把杯子打破了。": "我|wo3 把|ba3|把 杯子|bei1zi5|object 打|da3|verb 破|po4|result 了|le5|了 。",
+    "我把杯子破了。": "我|wo3 把|ba3|把 杯子|bei1zi5|object 破|po4|verb 了|le5|了 。",
+    "把": "把|ba3",
+    "了": "了|le5",
+    "完": "完|wan2",
+    "好": "好|hao3",
+    "破": "破|po4",
+    "上": "上|shang4",
+    "到": "到|dao4",
+    "懂": "懂|dong3",
+    "错": "错|cuo4",
+    "一下": "一下|yi1xia4",
+    "把杯子": "把|ba3|把 杯子|bei1zi5|object",
+    "没": "没|mei2",
+    "不": "不|bu4",
+    "别": "别|bie2",
+    "喜欢": "喜欢|xi3huan5",
+    "知道": "知道|zhi1dao4",
+    "打": "打|da3",
+    "被": "被|bei4",
+    "我把水喝了": "我|wo3 把|ba3|把 水|shui3|object 喝|he1|verb 了|le5|了",
+    "水被我喝了": "水|shui3 被|bei4 我|wo3 喝|he1 了|le5"
+  }
+}

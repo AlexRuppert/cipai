@@ -371,7 +371,7 @@
           >
             {#snippet renderItem({ card, heading })}
               {#if heading}
-                <h2 class="px-1 pt-2 pb-1 text-sm font-medium opacity-70">
+                <h2 class="heading-band mt-1 mb-2">
                   {heading}
                 </h2>
               {/if}

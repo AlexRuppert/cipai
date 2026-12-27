@@ -41,6 +41,8 @@
     noRoom,
     lists,
     fullLists,
+    sentences,
+    noRoomSentences,
     damaged,
     isComplete,
   }: Awaited<ReturnType<typeof loadBackup>>): string {
@@ -49,6 +51,7 @@
       updated && `${count(updated, 'word')} updated`,
       texts && `${count(texts, 'text')} added`,
       lists && `${count(lists, 'list')} added`,
+      sentences && `${count(sentences, 'grammar sentence')} added`,
     ].filter(Boolean)
     return [
       changes.length
@@ -56,6 +59,8 @@
         : isComplete && 'No new words, texts or lists.',
       noRoom && `No room for ${count(noRoom, 'more text')}.`,
       fullLists && 'No room for all words of the lists.',
+      noRoomSentences &&
+        `No room for ${count(noRoomSentences, 'more grammar sentence')}.`,
       damaged &&
         `${count(damaged, 'damaged entry', 'damaged entries')} skipped.`,
       !isComplete && 'Not everything was loaded. Tap Load again to continue.',

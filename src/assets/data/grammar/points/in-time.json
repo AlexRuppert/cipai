@@ -1,0 +1,77 @@
+{
+  "id": "in-time",
+  "summary": "来得及 means there is still time to do something; 来不及 means there is not.",
+  "explanation": "A verb can follow: 来不及吃早饭 'no time to eat breakfast'. Both also stand alone: 还来得及 'there is still time', 来不及了 'it is too late'. A noun alone cannot follow. Questions use 来得及吗 or 来得及来不及. 没来得及 means that one did not manage to do it in time: 我没来得及告诉他.",
+  "words": [
+    "来得及",
+    "来不及"
+  ],
+  "examples": [
+    {
+      "zh": "我来不及吃早饭了。",
+      "en": "I don't have time to eat breakfast anymore."
+    },
+    {
+      "zh": "别着急，还来得及。",
+      "en": "Don't worry, there's still time."
+    },
+    {
+      "zh": "我们来得及看电影吗？",
+      "en": "Do we have time to see the movie?"
+    },
+    {
+      "zh": "他走得太快，我没来得及问他。",
+      "en": "He left so quickly that I didn't get to ask him."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "现在去来得及吗？",
+      "en": "Is there enough time if we go now?"
+    },
+    {
+      "zh": "我还没来得及告诉你。",
+      "en": "I haven't had time to tell you yet."
+    },
+    {
+      "zh": "明天再写就来不及了。",
+      "en": "If you wait until tomorrow to write it, it'll be too late."
+    },
+    {
+      "zh": "只有十分钟，来不及做饭了。",
+      "en": "There are only ten minutes, not enough time to cook."
+    },
+    {
+      "zh": "现在买票还来得及。",
+      "en": "There's still time to buy tickets now."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "potential",
+      "difference": "来不及 is built like 听不懂, but it is a fixed word about having time."
+    }
+  ],
+  "marked": {
+    "我来不及吃早饭了。": "我|wo3 来不及|lai2bu5ji2|来不及 吃|chi1|verb 早饭|zao3fan4 了|le5 。",
+    "别着急，还来得及。": "别|bie2 着急|zhao2ji2 ， 还|hai2 来得及|lai2de5ji2|来得及 。",
+    "我们来得及看电影吗？": "我们|wo3men5 来得及|lai2de5ji2|来得及 看|kan4|verb 电影|dian4ying3 吗|ma5 ？",
+    "他走得太快，我没来得及问他。": "他|ta1 走|zou3 得|de5 太|tai4 快|kuai4 ， 我|wo3 没|mei2 来得及|lai2de5ji2|来得及 问|wen4|verb 他|ta1 。",
+    "现在去来得及吗？": "现在|xian4zai4 去|qu4 来得及|lai2de5ji2|来得及 吗|ma5 ？",
+    "我还没来得及告诉你。": "我|wo3 还|hai2 没|mei2 来得及|lai2de5ji2|来得及 告诉|gao4su5|verb 你|ni3 。",
+    "明天再写就来不及了。": "明天|ming2tian1 再|zai4 写|xie3|verb 就|jiu4 来不及|lai2bu5ji2|来不及 了|le5 。",
+    "只有十分钟，来不及做饭了。": "只|zhi3 有|you3 十|shi2 分钟|fen1zhong1 ， 来不及|lai2bu5ji2|来不及 做|zuo4|verb 饭|fan4 了|le5 。",
+    "现在买票还来得及。": "现在|xian4zai4 买|mai3|verb 票|piao4 还|hai2 来得及|lai2de5ji2|来得及 。",
+    "来得及": "来得及|lai2de5ji2",
+    "来不及": "来不及|lai2bu5ji2",
+    "来不及吃早饭": "来不及|lai2bu5ji2 吃|chi1 早饭|zao3fan4",
+    "还来得及": "还|hai2 来得及|lai2de5ji2",
+    "来不及了": "来不及|lai2bu5ji2 了|le5",
+    "来得及吗": "来得及|lai2de5ji2 吗|ma5",
+    "来得及来不及": "来得及|lai2de5ji2 来不及|lai2bu5ji2",
+    "没来得及": "没|mei2 来得及|lai2de5ji2",
+    "我没来得及告诉他": "我|wo3 没|mei2 来得及|lai2de5ji2 告诉|gao4su5 他|ta1",
+    "听不懂": "听|ting1 不|bu4 懂|dong3"
+  }
+}

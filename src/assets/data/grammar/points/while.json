@@ -1,0 +1,85 @@
+{
+  "id": "while",
+  "summary": "一边 + A + 一边 + B says that someone does two things at the same time.",
+  "explanation": "一边 stands before each of the two verbs, which must be actions, not feelings or qualities. The person is usually named only once, at the start. With short verbs, it is often just 边: 边走边说. On its own, 一边 can also mean 'one side' or 'aside'.",
+  "words": [
+    "一边"
+  ],
+  "examples": [
+    {
+      "zh": "她一边做饭一边听音乐。",
+      "en": "She listens to music while cooking."
+    },
+    {
+      "zh": "我们一边走一边聊天。",
+      "en": "We chat while walking."
+    },
+    {
+      "zh": "他一边开车一边打电话。",
+      "en": "He is on the phone while driving."
+    },
+    {
+      "zh": "别一边吃饭一边看手机。",
+      "en": "Don't look at your phone while eating."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "爸爸一边喝茶一边看报纸。",
+      "en": "Dad is drinking tea while reading the newspaper."
+    },
+    {
+      "zh": "孩子一边哭一边说。",
+      "en": "The child was talking while crying."
+    },
+    {
+      "zh": "我喜欢一边跑步一边听歌。",
+      "en": "I like to listen to songs while running."
+    },
+    {
+      "zh": "她一边工作一边上大学。",
+      "en": "She works while going to college."
+    },
+    {
+      "zh": "你能一边唱一边跳吗？",
+      "en": "Can you sing and dance at the same time?"
+    },
+    {
+      "zh": "不要一边走路一边看书。",
+      "en": "Don't read while walking."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "both-and",
+      "difference": "一边…一边… joins two actions going on together: 他一边走一边唱. 又…又… mostly lists qualities: 他又高又帅."
+    },
+    {
+      "id": "zhe-while",
+      "difference": "一边…一边… joins two actions of equal weight: 他一边走一边吃. With verb + 着 + verb, the first is only the state: 他坐着吃."
+    }
+  ],
+  "doubts": "Textbooks disagree about whether the two actions can have different subjects; most natural sentences use one subject.",
+  "marked": {
+    "她一边做饭一边听音乐。": "她|ta1 一边|yi1bian1|一边 做|zuo4|A 饭|fan4|A 一边|yi1bian1|一边 听|ting1|B 音乐|yin1yue4|B 。",
+    "我们一边走一边聊天。": "我们|wo3men5 一边|yi1bian1|一边 走|zou3|A 一边|yi1bian1|一边 聊|liao2|B 天|tian1|B 。",
+    "他一边开车一边打电话。": "他|ta1 一边|yi1bian1|一边 开|kai1|A 车|che1|A 一边|yi1bian1|一边 打|da3|B 电话|dian4hua4|B 。",
+    "别一边吃饭一边看手机。": "别|bie2 一边|yi1bian1|一边 吃|chi1|A 饭|fan4|A 一边|yi1bian1|一边 看|kan4|B 手机|shou3ji1|B 。",
+    "爸爸一边喝茶一边看报纸。": "爸爸|ba4ba5 一边|yi1bian1|一边 喝|he1|A 茶|cha2|A 一边|yi1bian1|一边 看|kan4|B 报纸|bao4zhi3|B 。",
+    "孩子一边哭一边说。": "孩子|hai2zi5 一边|yi1bian1|一边 哭|ku1|A 一边|yi1bian1|一边 说|shuo1|B 。",
+    "我喜欢一边跑步一边听歌。": "我|wo3 喜欢|xi3huan5 一边|yi1bian1|一边 跑步|pao3bu4|A 一边|yi1bian1|一边 听|ting1|B 歌|ge1|B 。",
+    "她一边工作一边上大学。": "她|ta1 一边|yi1bian1|一边 工作|gong1zuo4|A 一边|yi1bian1|一边 上|shang4|B 大学|da4xue2|B 。",
+    "你能一边唱一边跳吗？": "你|ni3 能|neng2 一边|yi1bian1|一边 唱|chang4|A 一边|yi1bian1|一边 跳|tiao4|B 吗|ma5 ？",
+    "不要一边走路一边看书。": "不要|bu4yao4 一边|yi1bian1|一边 走路|zou3lu4|A 一边|yi1bian1|一边 看|kan4|B 书|shu1|B 。",
+    "一边": "一边|yi1bian1",
+    "边": "边|bian1",
+    "边走边说": "边|bian1|边 走|zou3|A 边|bian1|边 说|shuo1|B",
+    "他一边走一边唱": "他|ta1 一边|yi1bian1|一边 走|zou3|A 一边|yi1bian1|一边 唱|chang4|B",
+    "又": "又|you4",
+    "他又高又帅": "他|ta1 又|you4 高|gao1 又|you4 帅|shuai4",
+    "他一边走一边吃": "他|ta1 一边|yi1bian1|一边 走|zou3|A 一边|yi1bian1|一边 吃|chi1|B",
+    "着": "着|zhe5",
+    "他坐着吃": "他|ta1 坐|zuo4 着|zhe5 吃|chi1"
+  }
+}

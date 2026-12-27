@@ -1,0 +1,86 @@
+{
+  "id": "passive-without-bei",
+  "summary": "The thing acted on comes first, then the verb, without 被.",
+  "explanation": "作业做完了 is 'the homework is done'. Since homework cannot do anything itself, no 被 is needed. With a living being it can be unclear: 鸡不吃了 can mean that the chicken stops eating, or that someone will eat no more of it. A doer may follow the thing: 作业我做完了. 'Not yet' uses 没 without 了: 饭还没做好.",
+  "words": [
+    "完",
+    "好",
+    "到",
+    "了"
+  ],
+  "examples": [
+    {
+      "zh": "作业做完了。",
+      "en": "The homework is done."
+    },
+    {
+      "zh": "晚饭已经做好了。",
+      "en": "Dinner is already made."
+    },
+    {
+      "zh": "那本书卖完了。",
+      "en": "That book is sold out."
+    },
+    {
+      "zh": "你的手机找到了吗？",
+      "en": "Has your phone been found?"
+    }
+  ],
+  "practice": [
+    {
+      "zh": "衣服洗好了。",
+      "en": "The clothes have been washed."
+    },
+    {
+      "zh": "票已经卖光了。",
+      "en": "The tickets are already sold out."
+    },
+    {
+      "zh": "信寄出去了吗？",
+      "en": "Has the letter been sent?"
+    },
+    {
+      "zh": "这个问题已经解决了。",
+      "en": "This problem has already been solved."
+    },
+    {
+      "zh": "车修好了。",
+      "en": "The car has been repaired."
+    },
+    {
+      "zh": "水喝完了。",
+      "en": "The water's all been drunk."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "bei",
+      "difference": "被 stresses that something happens to the thing, often unwelcome: 书被他拿走了. Without 被, the sentence just reports the outcome: 书卖完了."
+    }
+  ],
+  "marked": {
+    "作业做完了。": "作业|zuo4ye4|object 做|zuo4|verb 完|wan2|result 了|le5|了 。",
+    "晚饭已经做好了。": "晚饭|wan3fan4|object 已经|yi3jing1 做|zuo4|verb 好|hao3|result 了|le5|了 。",
+    "那本书卖完了。": "那|na4|object 本|ben3|object 书|shu1|object 卖|mai4|verb 完|wan2|result 了|le5|了 。",
+    "你的手机找到了吗？": "你|ni3|object 的|de5|object 手机|shou3ji1|object 找|zhao3|verb 到|dao4|result 了|le5|了 吗|ma5 ？",
+    "衣服洗好了。": "衣服|yi1fu5|object 洗|xi3|verb 好|hao3|result 了|le5|了 。",
+    "票已经卖光了。": "票|piao4|object 已经|yi3jing1 卖|mai4|verb 光|guang1|result 了|le5|了 。",
+    "信寄出去了吗？": "信|xin4|object 寄|ji4|verb 出去|chu1qu4|result 了|le5|了 吗|ma5 ？",
+    "这个问题已经解决了。": "这|zhe4|object 个|ge4|object 问题|wen4ti2|object 已经|yi3jing1 解决|jie3jue2|verb 了|le5|了 。",
+    "车修好了。": "车|che1|object 修|xiu1|verb 好|hao3|result 了|le5|了 。",
+    "水喝完了。": "水|shui3|object 喝|he1|verb 完|wan2|result 了|le5|了 。",
+    "完": "完|wan2",
+    "好": "好|hao3",
+    "到": "到|dao4",
+    "了": "了|le5",
+    "被": "被|bei4",
+    "作业做完了": "作业|zuo4ye4 做完|zuo4wan2 了|le5",
+    "鸡不吃了": "鸡|ji1 不|bu4 吃|chi1 了|le5",
+    "作业我做完了": "作业|zuo4ye4 我|wo3 做完|zuo4wan2 了|le5",
+    "没": "没|mei2",
+    "饭还没做好": "饭|fan4 还|hai2 没|mei2 做|zuo4 好|hao3",
+    "书被他拿走了": "书|shu1 被|bei4 他|ta1 拿走|na2zou3 了|le5",
+    "书卖完了": "书|shu1 卖完|mai4wan2 了|le5"
+  }
+}

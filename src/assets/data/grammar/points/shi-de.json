@@ -1,0 +1,100 @@
+{
+  "id": "shi-de",
+  "summary": "是 + detail + verb + 的 highlights when, where, how, or by whom a past action occurred.",
+  "explanation": "The event itself is already known; the sentence tells when, where, how or by whom it happened. That detail follows 是. 的 stands at the end or, if there is an object, often before it: 我是在北京学的汉语. 是 is often left out in speech, but not with 不: 我不是昨天来的. A 的 after a verb at the end can hint at this pattern, but 他会来的 is about the future.",
+  "words": [
+    "是",
+    "的"
+  ],
+  "examples": [
+    {
+      "zh": "他是昨天来的。",
+      "en": "He came yesterday."
+    },
+    {
+      "zh": "我是在北京出生的。",
+      "en": "I was born in Beijing."
+    },
+    {
+      "zh": "你是怎么去学校的？",
+      "en": "How did you go to school?"
+    },
+    {
+      "zh": "这本书是谁写的？",
+      "en": "Who wrote this book?"
+    }
+  ],
+  "practice": [
+    {
+      "zh": "你是什么时候来的？",
+      "en": "When did you come?"
+    },
+    {
+      "zh": "他是坐飞机去的。",
+      "en": "He went by plane."
+    },
+    {
+      "zh": "这个包是在哪儿买的？",
+      "en": "Where was this bag bought?"
+    },
+    {
+      "zh": "我不是一个人来的。",
+      "en": "I didn't come alone."
+    },
+    {
+      "zh": "这张照片是我拍的。",
+      "en": "This photo was taken by me."
+    },
+    {
+      "zh": "我们是去年认识的。",
+      "en": "It was last year that we met."
+    },
+    {
+      "zh": "饭是爸爸做的吗？",
+      "en": "Was it Dad who made the food?"
+    },
+    {
+      "zh": "她是从上海来的。",
+      "en": "She came from Shanghai."
+    }
+  ],
+  "mistakes": [
+    {
+      "wrong": "你是怎么来了？",
+      "right": "你是怎么来的？",
+      "en": "How did you get here?",
+      "why": "With 是 and a question about how it happened, 的 stands at the end, not 了."
+    }
+  ],
+  "compare": [
+    {
+      "id": "shi-de-opinion",
+      "difference": "There, an opinion stands between 是 and 的: 这样做是对的. Here, it is a detail of a past event: 你是几点回来的？"
+    }
+  ],
+  "marked": {
+    "他是昨天来的。": "他|ta1 是|shi4|是 昨天|zuo2tian1|detail 来|lai2|verb 的|de5|的 。",
+    "我是在北京出生的。": "我|wo3 是|shi4|是 在|zai4|detail 北京|bei3jing1|detail 出生|chu1sheng1|verb 的|de5|的 。",
+    "你是怎么去学校的？": "你|ni3 是|shi4|是 怎么|zen3me5|detail 去|qu4|verb 学校|xue2xiao4 的|de5|的 ？",
+    "这本书是谁写的？": "这|zhe4 本|ben3 书|shu1 是|shi4|是 谁|shei2|detail 写|xie3|verb 的|de5|的 ？",
+    "你是什么时候来的？": "你|ni3 是|shi4|是 什么|shen2me5|detail 时候|shi2hou5|detail 来|lai2|verb 的|de5|的 ？",
+    "他是坐飞机去的。": "他|ta1 是|shi4|是 坐|zuo4|detail 飞机|fei1ji1|detail 去|qu4|verb 的|de5|的 。",
+    "这个包是在哪儿买的？": "这|zhe4 个|ge4 包|bao1 是|shi4|是 在|zai4|detail 哪儿|na3r5|detail 买|mai3|verb 的|de5|的 ？",
+    "我不是一个人来的。": "我|wo3 不|bu4 是|shi4|是 一|yi1|detail 个|ge4|detail 人|ren2|detail 来|lai2|verb 的|de5|的 。",
+    "这张照片是我拍的。": "这|zhe4 张|zhang1 照片|zhao4pian4 是|shi4|是 我|wo3|detail 拍|pai1|verb 的|de5|的 。",
+    "我们是去年认识的。": "我们|wo3men5 是|shi4|是 去年|qu4nian2|detail 认识|ren4shi5|verb 的|de5|的 。",
+    "饭是爸爸做的吗？": "饭|fan4 是|shi4|是 爸爸|ba4ba5|detail 做|zuo4|verb 的|de5|的 吗|ma5 ？",
+    "她是从上海来的。": "她|ta1 是|shi4|是 从|cong2|detail 上海|shang4hai3|detail 来|lai2|verb 的|de5|的 。",
+    "你是怎么来的？": "你|ni3 是|shi4|是 怎么|zen3me5|detail 来|lai2|verb 的|de5|的 ？",
+    "你是怎么来了？": "你|ni3 是|shi4|是 怎么|zen3me5|detail 来|lai2|verb 了|le5 ？",
+    "是": "是|shi4",
+    "的": "的|de5",
+    "我是在北京学的汉语": "我|wo3 是|shi4|是 在|zai4|detail 北京|bei3jing1|detail 学|xue2|verb 的|de5|的 汉语|han4yu3",
+    "不": "不|bu4",
+    "我不是昨天来的": "我|wo3 不|bu4 是|shi4|是 昨天|zuo2tian1|detail 来|lai2|verb 的|de5|的",
+    "他会来的": "他|ta1 会|hui4 来|lai2 的|de5",
+    "了": "了|le5",
+    "这样做是对的": "这样|zhe4yang4 做|zuo4 是|shi4 对|dui4 的|de5",
+    "你是几点回来的": "你|ni3 是|shi4|是 几|ji3|detail 点|dian3|detail 回|hui2|verb 来|lai2|来 的|de5|的"
+  }
+}

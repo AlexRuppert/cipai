@@ -1,0 +1,102 @@
+{
+  "id": "place-zhe",
+  "summary": "Place + verb + 着 + thing describes what stands, lies or hangs somewhere.",
+  "explanation": "The sentence starts with the place, usually without 在, and the verb says how something is there: hanging, lying, standing or written. The person or thing comes last and is usually new to the listener, often with a number and measure word. 桌子上放着一本书 says more than 桌子上有一本书: the book has been put there. If the thing is already known, it comes first: 那本书在桌子上放着.",
+  "words": [
+    "着",
+    "放",
+    "挂",
+    "站",
+    "坐",
+    "写"
+  ],
+  "examples": [
+    {
+      "zh": "墙上挂着一张地图。",
+      "en": "A map is hanging on the wall."
+    },
+    {
+      "zh": "桌子上放着两杯茶。",
+      "en": "There are two cups of tea on the table."
+    },
+    {
+      "zh": "门口站着很多人。",
+      "en": "Lots of people are standing at the door."
+    },
+    {
+      "zh": "本子上写着你的名字。",
+      "en": "Your name is written on the notebook."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "床上躺着一只猫。",
+      "en": "A cat is lying on the bed."
+    },
+    {
+      "zh": "外面下着大雨。",
+      "en": "It's raining hard outside."
+    },
+    {
+      "zh": "盘子里放着几个苹果。",
+      "en": "There are a few apples on the plate."
+    },
+    {
+      "zh": "树下坐着两个老人。",
+      "en": "Two old people are sitting under the tree."
+    },
+    {
+      "zh": "黑板上写着什么？",
+      "en": "What's written on the blackboard?"
+    },
+    {
+      "zh": "门上没写着名字。",
+      "en": "There's no name written on the door."
+    },
+    {
+      "zh": "他手里拿着一杯咖啡。",
+      "en": "He's holding a cup of coffee in his hand."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "zhe-state",
+      "difference": "门开着 starts with the thing and describes its state. 门口站着一个人 starts with the place and says who is there."
+    },
+    {
+      "id": "appear",
+      "difference": "着 describes what stays there: 门口停着一辆车. With verbs like 来 or 走, 了 tells of arriving or leaving: 门口来了一辆车."
+    }
+  ],
+  "marked": {
+    "墙上挂着一张地图。": "墙|qiang2|place 上|shang4|place 挂|gua4|verb 着|zhe5|着 一|yi1|thing 张|zhang1|thing 地图|di4tu2|thing 。",
+    "桌子上放着两杯茶。": "桌子|zhuo1zi5|place 上|shang4|place 放|fang4|verb 着|zhe5|着 两|liang3|thing 杯|bei1|thing 茶|cha2|thing 。",
+    "门口站着很多人。": "门口|men2kou3|place 站|zhan4|verb 着|zhe5|着 很|hen3|thing 多|duo1|thing 人|ren2|thing 。",
+    "本子上写着你的名字。": "本子|ben3zi5|place 上|shang4|place 写|xie3|verb 着|zhe5|着 你|ni3|thing 的|de5|thing 名字|ming2zi5|thing 。",
+    "床上躺着一只猫。": "床|chuang2|place 上|shang4|place 躺|tang3|verb 着|zhe5|着 一|yi1|thing 只|zhi3|thing 猫|mao1|thing 。",
+    "外面下着大雨。": "外面|wai4mian4|place 下|xia4|verb 着|zhe5|着 大|da4|thing 雨|yu3|thing 。",
+    "盘子里放着几个苹果。": "盘子|pan2zi5|place 里|li3|place 放|fang4|verb 着|zhe5|着 几|ji3|thing 个|ge4|thing 苹果|ping2guo3|thing 。",
+    "树下坐着两个老人。": "树|shu4|place 下|xia4|place 坐|zuo4|verb 着|zhe5|着 两|liang3|thing 个|ge4|thing 老人|lao3ren2|thing 。",
+    "黑板上写着什么？": "黑板|hei1ban3|place 上|shang4|place 写|xie3|verb 着|zhe5|着 什么|shen2me5|thing ？",
+    "门上没写着名字。": "门|men2|place 上|shang4|place 没|mei2 写|xie3|verb 着|zhe5|着 名字|ming2zi5|thing 。",
+    "他手里拿着一杯咖啡。": "他|ta1|place 手|shou3|place 里|li3|place 拿|na2|verb 着|zhe5|着 一|yi1|thing 杯|bei1|thing 咖啡|ka1fei1|thing 。",
+    "着": "着|zhe5",
+    "放": "放|fang4",
+    "挂": "挂|gua4",
+    "站": "站|zhan4",
+    "坐": "坐|zuo4",
+    "写": "写|xie3",
+    "在": "在|zai4",
+    "桌子上放着一本书": "桌子|zhuo1zi5 上|shang4 放|fang4 着|zhe5 一|yi1 本|ben3 书|shu1",
+    "桌子上有一本书": "桌子|zhuo1zi5 上|shang4 有|you3 一|yi1 本|ben3 书|shu1",
+    "那本书在桌子上放着": "那|na4 本|ben3 书|shu1 在|zai4 桌子|zhuo1zi5 上|shang4 放|fang4 着|zhe5",
+    "门开着": "门|men2 开|kai1 着|zhe5",
+    "门口站着一个人": "门口|men2kou3 站|zhan4 着|zhe5 一|yi1 个|ge4 人|ren2",
+    "门口停着一辆车": "门口|men2kou3 停|ting2 着|zhe5 一|yi1 辆|liang4 车|che1",
+    "来": "来|lai2",
+    "走": "走|zou3",
+    "了": "了|le5",
+    "门口来了一辆车": "门口|men2kou3 来|lai2 了|le5 一|yi1 辆|liang4 车|che1"
+  }
+}

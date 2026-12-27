@@ -1,0 +1,84 @@
+{
+  "id": "shi-bu-shi",
+  "summary": "是不是 before a verb or adjective asks to confirm something the speaker suspects.",
+  "explanation": "你是不是累了 is 'are you tired?', said because the person looks tired. No 吗 is added. 是不是 can also stand at the start, or at the end after a comma: 你累了，是不是. Before a noun, 是 is usually the main verb: 你是不是学生 can simply ask 'are you a student?'. The answer is 是 or 不是, or repeats the verb.",
+  "words": [
+    "是不是"
+  ],
+  "examples": [
+    {
+      "zh": "你是不是累了？",
+      "en": "You're tired, aren't you?"
+    },
+    {
+      "zh": "你是不是不舒服？",
+      "en": "Aren't you feeling well?"
+    },
+    {
+      "zh": "他是不是已经走了？",
+      "en": "Has he already left?"
+    },
+    {
+      "zh": "你是不是看过这个电影？",
+      "en": "You've seen this film, haven't you?"
+    }
+  ],
+  "practice": [
+    {
+      "zh": "你是不是忘了？",
+      "en": "You forgot, didn't you?"
+    },
+    {
+      "zh": "他是不是不喜欢我？",
+      "en": "He doesn't like me, does he?"
+    },
+    {
+      "zh": "我们是不是见过面？",
+      "en": "We've met before, haven't we?"
+    },
+    {
+      "zh": "你是不是没睡好？",
+      "en": "You didn't sleep well, did you?"
+    },
+    {
+      "zh": "这个菜是不是太辣了？",
+      "en": "Is this dish too spicy?"
+    },
+    {
+      "zh": "他是不是有女朋友了？",
+      "en": "Does he have a girlfriend now?"
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "a-not-a",
+      "difference": "你累不累 asks openly. 你是不是累了 shows that the speaker thinks you are."
+    },
+    {
+      "id": "ba-guess",
+      "difference": "Both check a guess. 你累了吧 sounds fairly sure; 你是不是累了 asks more for an answer."
+    }
+  ],
+  "marked": {
+    "你是不是累了？": "你|ni3 是不是|shi4bu4shi4|是不是 累|lei4|verb 了|le5 ？",
+    "你是不是不舒服？": "你|ni3 是不是|shi4bu4shi4|是不是 不|bu4|verb 舒服|shu1fu5|verb ？",
+    "他是不是已经走了？": "他|ta1 是不是|shi4bu4shi4|是不是 已经|yi3jing1 走|zou3|verb 了|le5 ？",
+    "你是不是看过这个电影？": "你|ni3 是不是|shi4bu4shi4|是不是 看|kan4|verb 过|guo5 这|zhe4 个|ge4 电影|dian4ying3 ？",
+    "你是不是忘了？": "你|ni3 是不是|shi4bu4shi4|是不是 忘|wang4|verb 了|le5 ？",
+    "他是不是不喜欢我？": "他|ta1 是不是|shi4bu4shi4|是不是 不|bu4 喜欢|xi3huan5|verb 我|wo3 ？",
+    "我们是不是见过面？": "我们|wo3men5 是不是|shi4bu4shi4|是不是 见|jian4|verb 过|guo5 面|mian4 ？",
+    "你是不是没睡好？": "你|ni3 是不是|shi4bu4shi4|是不是 没|mei2 睡|shui4|verb 好|hao3 ？",
+    "这个菜是不是太辣了？": "这|zhe4 个|ge4 菜|cai4 是不是|shi4bu4shi4|是不是 太|tai4|verb 辣|la4|verb 了|le5 ？",
+    "他是不是有女朋友了？": "他|ta1 是不是|shi4bu4shi4|是不是 有|you3|verb 女朋友|nv3peng2you5 了|le5 ？",
+    "是不是": "是|shi4 不|bu4 是|shi4",
+    "你是不是累了": "你|ni3 是|shi4 不|bu4 是|shi4 累|lei4 了|le5",
+    "吗": "吗|ma5",
+    "你累了": "你|ni3 累|lei4 了|le5",
+    "是": "是|shi4",
+    "你是不是学生": "你|ni3 是|shi4 不|bu4 是|shi4 学生|xue2sheng5",
+    "不是": "不|bu4 是|shi4",
+    "你累不累": "你|ni3 累|lei4 不|bu4 累|lei4",
+    "你累了吧": "你|ni3 累|lei4 了|le5 吧|ba5"
+  }
+}

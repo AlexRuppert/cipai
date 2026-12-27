@@ -1,0 +1,87 @@
+{
+  "id": "verb-twice",
+  "summary": "With an object, the verb is often said again before 得 to say how well something is done.",
+  "explanation": "得 follows a verb directly, so after an object the verb is repeated: 他说汉语说得很好. The first verb can often be left out: 他汉语说得很好. Words like 唱歌 and 睡觉 are a verb plus an object, so they split in the same way: 唱歌唱得好. 不 goes before the adjective: 说得不好. To ask, say 说得好不好 or 说得怎么样.",
+  "words": [
+    "得"
+  ],
+  "examples": [
+    {
+      "zh": "他说汉语说得很好。",
+      "en": "He speaks Chinese very well."
+    },
+    {
+      "zh": "她唱歌唱得很好听。",
+      "en": "She sings beautifully."
+    },
+    {
+      "zh": "我昨天睡觉睡得很晚。",
+      "en": "I went to bed very late yesterday."
+    },
+    {
+      "zh": "你做饭做得怎么样？",
+      "en": "How good is your cooking?"
+    }
+  ],
+  "practice": [
+    {
+      "zh": "他打球打得很好。",
+      "en": "He plays ball well."
+    },
+    {
+      "zh": "她写字写得很漂亮。",
+      "en": "Her handwriting is beautiful."
+    },
+    {
+      "zh": "我开车开得很慢。",
+      "en": "I drive slowly."
+    },
+    {
+      "zh": "你说话说得太快了。",
+      "en": "You talk too fast."
+    },
+    {
+      "zh": "他吃饭吃得不多。",
+      "en": "He doesn't eat much."
+    },
+    {
+      "zh": "你考试考得怎么样？",
+      "en": "How did your exam go?"
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "degree-de",
+      "difference": "Without an object, the verb appears only once: 他跑得很快."
+    },
+    {
+      "id": "duration",
+      "difference": "The verb can also be repeated before a length of time: 看书看了一个小时."
+    }
+  ],
+  "marked": {
+    "他说汉语说得很好。": "他|ta1 说|shuo1|verb 汉语|han4yu3|object 说|shuo1|verb 得|de5|得 很|hen3|adjective 好|hao3|adjective 。",
+    "她唱歌唱得很好听。": "她|ta1 唱|chang4|verb 歌|ge1|object 唱|chang4|verb 得|de5|得 很|hen3|adjective 好听|hao3ting1|adjective 。",
+    "我昨天睡觉睡得很晚。": "我|wo3 昨天|zuo2tian1 睡|shui4|verb 觉|jiao4|object 睡|shui4|verb 得|de5|得 很|hen3|adjective 晚|wan3|adjective 。",
+    "你做饭做得怎么样？": "你|ni3 做|zuo4|verb 饭|fan4|object 做|zuo4|verb 得|de5|得 怎么样|zen3me5yang4|adjective ？",
+    "他打球打得很好。": "他|ta1 打|da3|verb 球|qiu2|object 打|da3|verb 得|de5|得 很|hen3|adjective 好|hao3|adjective 。",
+    "她写字写得很漂亮。": "她|ta1 写|xie3|verb 字|zi4|object 写|xie3|verb 得|de5|得 很|hen3|adjective 漂亮|piao4liang5|adjective 。",
+    "我开车开得很慢。": "我|wo3 开|kai1|verb 车|che1|object 开|kai1|verb 得|de5|得 很|hen3|adjective 慢|man4|adjective 。",
+    "你说话说得太快了。": "你|ni3 说|shuo1|verb 话|hua4|object 说|shuo1|verb 得|de5|得 太|tai4|adjective 快|kuai4|adjective 了|le5 。",
+    "他吃饭吃得不多。": "他|ta1 吃|chi1|verb 饭|fan4|object 吃|chi1|verb 得|de5|得 不|bu4|adjective 多|duo1|adjective 。",
+    "你考试考得怎么样？": "你|ni3 考|kao3|verb 试|shi4|object 考|kao3|verb 得|de5|得 怎么样|zen3me5yang4|adjective ？",
+    "得": "得|de5",
+    "他说汉语说得很好": "他|ta1 说|shuo1 汉语|han4yu3 说|shuo1 得|de5 很|hen3 好|hao3",
+    "他汉语说得很好": "他|ta1 汉语|han4yu3 说|shuo1 得|de5 很|hen3 好|hao3",
+    "唱歌": "唱歌|chang4ge1",
+    "睡觉": "睡觉|shui4jiao4",
+    "唱歌唱得好": "唱歌|chang4ge1 唱|chang4 得|de5 好|hao3",
+    "不": "不|bu4",
+    "说得不好": "说|shuo1 得|de5 不|bu4 好|hao3",
+    "说得好不好": "说|shuo1 得|de5 好|hao3 不|bu4 好|hao3",
+    "说得怎么样": "说|shuo1 得|de5 怎么样|zen3me5yang4",
+    "他跑得很快": "他|ta1 跑|pao3 得|de5 很|hen3 快|kuai4",
+    "看书看了一个小时": "看|kan4 书|shu1 看|kan4 了|le5 一|yi1 个|ge4 小时|xiao3shi2"
+  }
+}

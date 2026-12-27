@@ -50,7 +50,7 @@
 )}
   {#if items.length}
     <section>
-      <h3 class="font-medium">{heading}</h3>
+      <h3 class="heading">{heading}</h3>
       <div class="flex flex-wrap gap-x-2">
         {#each items as item (item)}
           <FilterChip

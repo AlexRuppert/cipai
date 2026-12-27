@@ -1,0 +1,107 @@
+{
+  "id": "neng",
+  "summary": "能 + verb says that something is possible: someone is able or allowed to do it.",
+  "explanation": "The reason is usually the situation or physical ability: 他今天不能来 means that something prevents him. 能 can also ask for permission or help: 我能坐这儿吗, 你能帮我吗. Before a verb, 不能 often forbids: 你不能去 can mean 'you can't go' or 'you mustn't go'.",
+  "words": [
+    "能"
+  ],
+  "examples": [
+    {
+      "zh": "我能看见你。",
+      "en": "I can see you."
+    },
+    {
+      "zh": "他今天不能来。",
+      "en": "He can't come today."
+    },
+    {
+      "zh": "你能不能帮我？",
+      "en": "Can you help me?"
+    },
+    {
+      "zh": "我能坐这儿吗？",
+      "en": "Can I sit here?"
+    }
+  ],
+  "practice": [
+    {
+      "zh": "你能听见吗？",
+      "en": "Can you hear it?"
+    },
+    {
+      "zh": "这儿能抽烟吗？",
+      "en": "Can you smoke here?"
+    },
+    {
+      "zh": "他病了，不能上班。",
+      "en": "He's ill and can't go to work."
+    },
+    {
+      "zh": "你能等我一下吗？",
+      "en": "Can you wait for me a moment?"
+    },
+    {
+      "zh": "我能用你的笔吗？",
+      "en": "Can I use your pen?"
+    },
+    {
+      "zh": "这个房间能住四个人。",
+      "en": "This room sleeps four people."
+    },
+    {
+      "zh": "喝了酒不能开车。",
+      "en": "You can't drive after drinking."
+    },
+    {
+      "zh": "你几点能到？",
+      "en": "What time can you get here?"
+    }
+  ],
+  "mistakes": [
+    {
+      "wrong": "你能来不来？",
+      "right": "你能不能来？",
+      "en": "Can you come?",
+      "why": "To ask this yes/no question, repeat 能, not the verb after it."
+    }
+  ],
+  "compare": [
+    {
+      "id": "hui-skill",
+      "difference": "会 is a learned skill: 我会游泳. 能 says whether the situation allows it: 我今天不能游泳."
+    },
+    {
+      "id": "keyi",
+      "difference": "Both can mean 'may'. 可以 is more about permission: 你可以坐这儿. 能 is more about ability: 我能看见."
+    }
+  ],
+  "doubts": "The boundary between 能 and 可以 for permission is not strict; many speakers use 能 in requests, while some textbooks prefer 可以.",
+  "marked": {
+    "我能看见你。": "我|wo3 能|neng2|能 看见|kan4jian4|verb 你|ni3 。",
+    "他今天不能来。": "他|ta1 今天|jin1tian1 不|bu4 能|neng2|能 来|lai2|verb 。",
+    "你能不能帮我？": "你|ni3 能|neng2|能 不|bu4 能|neng2|能 帮|bang1|verb 我|wo3 ？",
+    "我能坐这儿吗？": "我|wo3 能|neng2|能 坐|zuo4|verb 这儿|zhe4r5 吗|ma5 ？",
+    "你能听见吗？": "你|ni3 能|neng2|能 听见|ting1jian4|verb 吗|ma5 ？",
+    "这儿能抽烟吗？": "这儿|zhe4r5 能|neng2|能 抽烟|chou1yan1|verb 吗|ma5 ？",
+    "他病了，不能上班。": "他|ta1 病|bing4 了|le5 ， 不|bu4 能|neng2|能 上班|shang4ban1|verb 。",
+    "你能等我一下吗？": "你|ni3 能|neng2|能 等|deng3|verb 我|wo3 一下|yi1xia4 吗|ma5 ？",
+    "我能用你的笔吗？": "我|wo3 能|neng2|能 用|yong4|verb 你|ni3 的|de5 笔|bi3 吗|ma5 ？",
+    "这个房间能住四个人。": "这|zhe4 个|ge4 房间|fang2jian1 能|neng2|能 住|zhu4|verb 四|si4 个|ge4 人|ren2 。",
+    "喝了酒不能开车。": "喝|he1 了|le5 酒|jiu3 不|bu4 能|neng2|能 开车|kai1che1|verb 。",
+    "你几点能到？": "你|ni3 几|ji3 点|dian3 能|neng2|能 到|dao4|verb ？",
+    "你能不能来？": "你|ni3 能|neng2|能 不|bu4 能|neng2|能 来|lai2|verb ？",
+    "你能来不来？": "你|ni3 能|neng2|能 来|lai2|verb 不|bu4 来|lai2|verb ？",
+    "能": "能|neng2",
+    "他今天不能来": "他|ta1 今天|jin1tian1 不|bu4 能|neng2|能 来|lai2|verb",
+    "我能坐这儿吗": "我|wo3 能|neng2|能 坐|zuo4|verb 这儿|zhe4r5 吗|ma5",
+    "你能帮我吗": "你|ni3 能|neng2|能 帮|bang1|verb 我|wo3 吗|ma5",
+    "不能": "不|bu4 能|neng2|能",
+    "你不能去": "你|ni3 不|bu4 能|neng2|能 去|qu4|verb",
+    "会": "会|hui4",
+    "我会游泳": "我|wo3 会|hui4 游泳|you2yong3",
+    "我今天不能游泳": "我|wo3 今天|jin1tian1 不|bu4 能|neng2|能 游泳|you2yong3|verb",
+    "可以": "可以|ke3yi3",
+    "你可以坐这儿": "你|ni3 可以|ke3yi3 坐|zuo4 这儿|zhe4r5",
+    "我能看见": "我|wo3 能|neng2|能 看见|kan4jian4|verb"
+  }
+}

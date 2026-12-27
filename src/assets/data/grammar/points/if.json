@@ -1,0 +1,99 @@
+{
+  "id": "if",
+  "summary": "如果 or 要是 states a condition, and 就, 'then', marks what follows.",
+  "explanation": "的话 at the end of the condition is optional and can even replace 如果: 有时间的话, 'if you have time'. 要是 is more spoken. 就 usually stands after the subject of the second part and is often left out, especially in questions. Chinese also often gives a condition without any word for 'if': 下雨我就不去.",
+  "words": [
+    "如果",
+    "要是",
+    "的话",
+    "就"
+  ],
+  "examples": [
+    {
+      "zh": "如果下雨，我就不去了。",
+      "en": "If it rains, I won't go."
+    },
+    {
+      "zh": "要是你喜欢，就买吧。",
+      "en": "If you like it, buy it."
+    },
+    {
+      "zh": "要是有时间的话，就来吧。",
+      "en": "If you have time, do come."
+    },
+    {
+      "zh": "如果他不来，我们就走。",
+      "en": "If he doesn't come, we'll leave."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "如果你累了，就休息一会儿。",
+      "en": "If you're tired, rest for a while."
+    },
+    {
+      "zh": "要是我有钱，我就买大房子。",
+      "en": "If I had money, I'd buy a big house."
+    },
+    {
+      "zh": "如果明天天气好，我们就去爬山。",
+      "en": "If the weather is good tomorrow, we'll go hiking."
+    },
+    {
+      "zh": "如果有问题的话，就问我。",
+      "en": "If you have questions, ask me."
+    },
+    {
+      "zh": "要是你不说，我就不会知道。",
+      "en": "If you didn't tell me, I wouldn't know."
+    },
+    {
+      "zh": "要是她问你，你怎么说？",
+      "en": "What will you say if she asks you?"
+    },
+    {
+      "zh": "如果不好吃，就别吃了。",
+      "en": "If it doesn't taste good, don't eat it."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "only-if",
+      "difference": "如果…就 says the condition leads to the result. 只有…才 says nothing else will: the condition is required."
+    },
+    {
+      "id": "as-long-as",
+      "difference": "只要…就 stresses that the condition is all it takes: 只要你来就行, just come and that is enough."
+    },
+    {
+      "id": "in-case",
+      "difference": "万一 is for an unlikely and usually unwanted case: 万一他不来."
+    }
+  ],
+  "marked": {
+    "如果下雨，我就不去了。": "如果|ru2guo3|如果 下|xia4|A 雨|yu3|A ， 我|wo3 就|jiu4|就 不|bu4|B 去|qu4|B 了|le5|B 。",
+    "要是你喜欢，就买吧。": "要是|yao4shi5|要是 你|ni3|A 喜欢|xi3huan5|A ， 就|jiu4|就 买|mai3|B 吧|ba5 。",
+    "要是有时间的话，就来吧。": "要是|yao4shi5|要是 有|you3|A 时间|shi2jian1|A 的话|de5hua4|的话 ， 就|jiu4|就 来|lai2|B 吧|ba5 。",
+    "如果他不来，我们就走。": "如果|ru2guo3|如果 他|ta1|A 不|bu4|A 来|lai2|A ， 我们|wo3men5 就|jiu4|就 走|zou3|B 。",
+    "如果你累了，就休息一会儿。": "如果|ru2guo3|如果 你|ni3|A 累|lei4|A 了|le5|A ， 就|jiu4|就 休息|xiu1xi5|B 一会儿|yi1hui4r5|B 。",
+    "要是我有钱，我就买大房子。": "要是|yao4shi5|要是 我|wo3|A 有|you3|A 钱|qian2|A ， 我|wo3 就|jiu4|就 买|mai3|B 大|da4|B 房子|fang2zi5|B 。",
+    "如果明天天气好，我们就去爬山。": "如果|ru2guo3|如果 明天|ming2tian1|A 天气|tian1qi4|A 好|hao3|A ， 我们|wo3men5 就|jiu4|就 去|qu4|B 爬|pa2|B 山|shan1|B 。",
+    "如果有问题的话，就问我。": "如果|ru2guo3|如果 有|you3|A 问题|wen4ti2|A 的话|de5hua4|的话 ， 就|jiu4|就 问|wen4|B 我|wo3|B 。",
+    "要是你不说，我就不会知道。": "要是|yao4shi5|要是 你|ni3|A 不|bu4|A 说|shuo1|A ， 我|wo3 就|jiu4|就 不|bu4|B 会|hui4|B 知道|zhi1dao4|B 。",
+    "要是她问你，你怎么说？": "要是|yao4shi5|要是 她|ta1|A 问|wen4|A 你|ni3|A ， 你|ni3 怎么|zen3me5 说|shuo1 ？",
+    "如果不好吃，就别吃了。": "如果|ru2guo3|如果 不|bu4|A 好吃|hao3chi1|A ， 就|jiu4|就 别|bie2|B 吃|chi1|B 了|le5|B 。",
+    "如果": "如果|ru2guo3",
+    "要是": "要是|yao4shi5",
+    "的话": "的话|de5hua4",
+    "就": "就|jiu4",
+    "有时间的话": "有|you3 时间|shi2jian1 的话|de5hua4",
+    "下雨我就不去": "下雨|xia4yu3 我|wo3 就|jiu4 不|bu4 去|qu4",
+    "只有": "只|zhi3 有|you3",
+    "才": "才|cai2",
+    "只要": "只要|zhi3yao4",
+    "只要你来就行": "只要|zhi3yao4 你|ni3 来|lai2 就|jiu4 行|xing2",
+    "万一": "万一|wan4yi1",
+    "万一他不来": "万一|wan4yi1 他|ta1 不|bu4 来|lai2"
+  }
+}

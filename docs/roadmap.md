@@ -24,11 +24,17 @@ The rules are in [concepts](concepts.md#ai). What they describe is built.
 - **Fill-the-gap practice:** AI writes sentences with one of the user's words missing. The app knows the answer, so AI
   gives no feedback.
 
+### Grammar
+
+The intent is in [concepts](concepts.md#grammar). Built: the list with search and filters, the card, missing words, learning states with a suggestion, practice rounds, links from word cards and sentence explanations, AI texts that use chosen points, and practice with AI sentences from the user's words, with texts for all 173 points of the
+[catalogue](grammar-catalogue.md).
+
+**Later:** building sentences.
+
 ### Ideas for later
 
 Not planned or decided; discuss before building.
 
-- **Grammar:** lessons, exercises, learning material and lookups. Needs deep planning and detailing first.
 - **Built-in HSK lists:** users can make [lists](business-logic.md#lists) themselves, but none comes with the app. The HSK numbers of the
   dictionary are not reliable enough for them: level 1 has 1,969 entries. The MIT-licensed
   [complete-hsk-vocabulary](https://github.com/drkameleon/complete-hsk-vocabulary) has usable ones; the sizes in its

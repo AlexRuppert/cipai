@@ -1,0 +1,89 @@
+{
+  "id": "shi-de-opinion",
+  "summary": "是 + opinion + 的 makes a judgment sound firm, as if explaining it.",
+  "explanation": "The frame often serves to reassure or persuade. It can be left out: 我不会忘记你 is the plain form of 我是不会忘记你的. Inside it often stands 会, 可以 or an adjective with 很 or 不. 不 usually goes after 是: 这样做是不对的. The frame is not about when or how a past event happened.",
+  "words": [
+    "是",
+    "的"
+  ],
+  "examples": [
+    {
+      "zh": "这样做是不对的。",
+      "en": "Doing that is wrong."
+    },
+    {
+      "zh": "我是不会忘记你的。",
+      "en": "I will never forget you."
+    },
+    {
+      "zh": "这个问题是可以解决的。",
+      "en": "This problem can be solved."
+    },
+    {
+      "zh": "他的话是很有道理的。",
+      "en": "What he says does make a lot of sense."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "他是不会同意的。",
+      "en": "He certainly won't agree."
+    },
+    {
+      "zh": "学习语言是需要时间的。",
+      "en": "Learning a language does take time."
+    },
+    {
+      "zh": "我们是很欢迎你的。",
+      "en": "We'd be very happy to have you."
+    },
+    {
+      "zh": "这样是不行的。",
+      "en": "This really won't do."
+    },
+    {
+      "zh": "他们是可以相信的。",
+      "en": "They can be trusted."
+    },
+    {
+      "zh": "这件事是很重要的。",
+      "en": "This matter really is important."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "shi-de",
+      "difference": "There, 是…的 holds a detail of a past event: 我是昨天来的. Here it holds a view: 他是会来的."
+    },
+    {
+      "id": "shi-really",
+      "difference": "是 alone, stressed, confirms something: 他是很忙. The frame with 的 explains a view: 他是会帮你的."
+    }
+  ],
+  "marked": {
+    "这样做是不对的。": "这样|zhe4yang4 做|zuo4 是|shi4|是 不|bu4|opinion 对|dui4|opinion 的|de5|的 。",
+    "我是不会忘记你的。": "我|wo3 是|shi4|是 不|bu4|opinion 会|hui4|opinion 忘记|wang4ji4|opinion 你|ni3|opinion 的|de5|的 。",
+    "这个问题是可以解决的。": "这|zhe4 个|ge4 问题|wen4ti2 是|shi4|是 可以|ke3yi3|opinion 解决|jie3jue2|opinion 的|de5|的 。",
+    "他的话是很有道理的。": "他|ta1 的|de5 话|hua4 是|shi4|是 很|hen3|opinion 有|you3|opinion 道理|dao4li5|opinion 的|de5|的 。",
+    "他是不会同意的。": "他|ta1 是|shi4|是 不|bu4|opinion 会|hui4|opinion 同意|tong2yi4|opinion 的|de5|的 。",
+    "学习语言是需要时间的。": "学习|xue2xi2 语言|yu3yan2 是|shi4|是 需要|xu1yao4|opinion 时间|shi2jian1|opinion 的|de5|的 。",
+    "我们是很欢迎你的。": "我们|wo3men5 是|shi4|是 很|hen3|opinion 欢迎|huan1ying2|opinion 你|ni3|opinion 的|de5|的 。",
+    "这样是不行的。": "这样|zhe4yang4 是|shi4|是 不|bu4|opinion 行|xing2|opinion 的|de5|的 。",
+    "他们是可以相信的。": "他们|ta1men5 是|shi4|是 可以|ke3yi3|opinion 相信|xiang1xin4|opinion 的|de5|的 。",
+    "这件事是很重要的。": "这|zhe4 件|jian4 事|shi4 是|shi4|是 很|hen3|opinion 重要|zhong4yao4|opinion 的|de5|的 。",
+    "是": "是|shi4",
+    "的": "的|de5",
+    "我不会忘记你": "我|wo3 不|bu4 会|hui4 忘记|wang4ji4 你|ni3",
+    "我是不会忘记你的": "我|wo3 是|shi4 不|bu4 会|hui4 忘记|wang4ji4 你|ni3 的|de5",
+    "会": "会|hui4",
+    "可以": "可以|ke3yi3",
+    "很": "很|hen3",
+    "不": "不|bu4",
+    "这样做是不对的": "这样|zhe4yang4 做|zuo4 是|shi4 不|bu4 对|dui4 的|de5",
+    "我是昨天来的": "我|wo3 是|shi4 昨天|zuo2tian1 来|lai2 的|de5",
+    "他是会来的": "他|ta1 是|shi4 会|hui4 来|lai2 的|de5",
+    "他是很忙": "他|ta1 是|shi4 很|hen3 忙|mang2",
+    "他是会帮你的": "他|ta1 是|shi4 会|hui4 帮|bang1 你|ni3 的|de5"
+  }
+}

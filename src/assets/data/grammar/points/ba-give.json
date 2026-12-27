@@ -1,0 +1,86 @@
+{
+  "id": "ba-give",
+  "summary": "把 + object + verb + 给 + person says who a thing is passed to.",
+  "explanation": "给 follows right after verbs such as 送, 交, 还, 借, 发 or 递. The thing is a particular one that is already known, so it comes first with 把: 把书还给他 is 'give him the book back'. A thing not yet known usually follows the person instead: 我送给他一本书, 'I gave him a book'. 借给 means 'lend', not 'borrow'.",
+  "words": [
+    "把",
+    "给"
+  ],
+  "examples": [
+    {
+      "zh": "请把盐递给我。",
+      "en": "Please pass me the salt."
+    },
+    {
+      "zh": "我把钱还给他了。",
+      "en": "I gave him the money back."
+    },
+    {
+      "zh": "你能把照片发给我吗？",
+      "en": "Can you send me the photos?"
+    },
+    {
+      "zh": "他还没把作业交给老师。",
+      "en": "He hasn't handed in his homework to the teacher yet."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "请把手机还给我。",
+      "en": "Please give me back my phone."
+    },
+    {
+      "zh": "我把票送给朋友了。",
+      "en": "I gave the tickets to a friend."
+    },
+    {
+      "zh": "别把酒拿给孩子。",
+      "en": "Don't give alcohol to children."
+    },
+    {
+      "zh": "他把车借给谁了？",
+      "en": "Who did he lend the car to?"
+    },
+    {
+      "zh": "她把房子卖给我们了。",
+      "en": "She sold us the house."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "gei",
+      "difference": "给 before the verb says for or to whom: 我给他买书. After the verb, the thing passes to them: 我把书卖给他."
+    },
+    {
+      "id": "two-objects",
+      "difference": "我给了他一本书 is about some book. With 把, it is a particular one: 我把那本书给了他."
+    }
+  ],
+  "marked": {
+    "请把盐递给我。": "请|qing3 把|ba3|把 盐|yan2|object 递|di4|verb 给|gei3|给 我|wo3|person 。",
+    "我把钱还给他了。": "我|wo3 把|ba3|把 钱|qian2|object 还|huan2|verb 给|gei3|给 他|ta1|person 了|le5 。",
+    "你能把照片发给我吗？": "你|ni3 能|neng2 把|ba3|把 照片|zhao4pian4|object 发|fa1|verb 给|gei3|给 我|wo3|person 吗|ma5 ？",
+    "他还没把作业交给老师。": "他|ta1 还|hai2 没|mei2 把|ba3|把 作业|zuo4ye4|object 交|jiao1|verb 给|gei3|给 老师|lao3shi1|person 。",
+    "请把手机还给我。": "请|qing3 把|ba3|把 手机|shou3ji1|object 还|huan2|verb 给|gei3|给 我|wo3|person 。",
+    "我把票送给朋友了。": "我|wo3 把|ba3|把 票|piao4|object 送|song4|verb 给|gei3|给 朋友|peng2you5|person 了|le5 。",
+    "别把酒拿给孩子。": "别|bie2 把|ba3|把 酒|jiu3|object 拿|na2|verb 给|gei3|给 孩子|hai2zi5|person 。",
+    "他把车借给谁了？": "他|ta1 把|ba3|把 车|che1|object 借|jie4|verb 给|gei3|给 谁|shei2|person 了|le5 ？",
+    "她把房子卖给我们了。": "她|ta1 把|ba3|把 房子|fang2zi5|object 卖|mai4|verb 给|gei3|给 我们|wo3men5|person 了|le5 。",
+    "把": "把|ba3",
+    "给": "给|gei3",
+    "送": "送|song4",
+    "交": "交|jiao1",
+    "还": "还|hai2",
+    "借": "借|jie4",
+    "发": "发|fa1",
+    "递": "递|di4",
+    "把书还给他": "把|ba3 书|shu1 还给|huan2gei3 他|ta1",
+    "我送给他一本书": "我|wo3 送给|song4gei3 他|ta1 一|yi1 本|ben3 书|shu1",
+    "借给": "借给|jie4gei3",
+    "我给他买书": "我|wo3 给|gei3 他|ta1 买|mai3 书|shu1",
+    "我把书卖给他": "我|wo3 把|ba3 书|shu1 卖|mai4 给|gei3 他|ta1",
+    "我给了他一本书": "我|wo3 给|gei3 了|le5 他|ta1 一|yi1 本|ben3 书|shu1",
+    "我把那本书给了他": "我|wo3 把|ba3 那|na4 本|ben3 书|shu1 给|gei3 了|le5 他|ta1"
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "id": "que",
+  "summary": "subject + 却 + verb: 'yet', against what one would expect.",
+  "explanation": "却 marks a contrast. It stands after the subject and before the verb or adjective, never before the subject. A subject that is the same as before is often left out: 他很有钱，却不快乐. It can be combined with 但是: 但是他却没来. It is more common in writing than in casual speech.",
+  "words": [
+    "却"
+  ],
+  "examples": [
+    {
+      "zh": "他很有钱，却不快乐。",
+      "en": "He is rich, yet unhappy."
+    },
+    {
+      "zh": "大家都来了，他却没来。",
+      "en": "Everyone came, yet he didn't."
+    },
+    {
+      "zh": "天气很冷，她却穿得很少。",
+      "en": "It's cold, yet she is lightly dressed."
+    },
+    {
+      "zh": "我很累，却睡不着。",
+      "en": "I'm tired, yet I can't fall asleep."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "我等了很久，她却没来。",
+      "en": "I waited a long time, but she didn't come."
+    },
+    {
+      "zh": "哥哥很高，弟弟却很矮。",
+      "en": "The older brother is tall, but the younger one is short."
+    },
+    {
+      "zh": "他住在海边，却不会游泳。",
+      "en": "He lives by the sea, yet he can't swim."
+    },
+    {
+      "zh": "这个菜不好看，却很好吃。",
+      "en": "This dish doesn't look nice, yet it's tasty."
+    },
+    {
+      "zh": "我帮了他，他却生气了。",
+      "en": "I helped him, yet he got angry."
+    },
+    {
+      "zh": "春天到了，天气却还很冷。",
+      "en": "Spring is here, yet the weather is still cold."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "although",
+      "difference": "虽然…但是 announces the contrast in advance. 却 only marks the surprising part, inside the second half."
+    }
+  ],
+  "marked": {
+    "他很有钱，却不快乐。": "他|ta1|subject 很|hen3 有钱|you3qian2 ， 却|que4|却 不|bu4 快乐|kuai4le4|verb 。",
+    "大家都来了，他却没来。": "大家|da4jia1 都|dou1 来|lai2 了|le5 ， 他|ta1|subject 却|que4|却 没|mei2 来|lai2|verb 。",
+    "天气很冷，她却穿得很少。": "天气|tian1qi4 很|hen3 冷|leng3 ， 她|ta1|subject 却|que4|却 穿|chuan1|verb 得|de5 很|hen3 少|shao3 。",
+    "我很累，却睡不着。": "我|wo3|subject 很|hen3 累|lei4 ， 却|que4|却 睡|shui4|verb 不|bu4|verb 着|zhao2|verb 。",
+    "我等了很久，她却没来。": "我|wo3 等|deng3 了|le5 很|hen3 久|jiu3 ， 她|ta1|subject 却|que4|却 没|mei2 来|lai2|verb 。",
+    "哥哥很高，弟弟却很矮。": "哥哥|ge1ge5 很|hen3 高|gao1 ， 弟弟|di4di5|subject 却|que4|却 很|hen3 矮|ai3|verb 。",
+    "他住在海边，却不会游泳。": "他|ta1 住|zhu4 在|zai4 海边|hai3bian1 ， 却|que4|却 不|bu4 会|hui4 游泳|you2yong3|verb 。",
+    "这个菜不好看，却很好吃。": "这|zhe4 个|ge4 菜|cai4 不|bu4 好看|hao3kan4 ， 却|que4|却 很|hen3 好吃|hao3chi1|verb 。",
+    "我帮了他，他却生气了。": "我|wo3 帮|bang1 了|le5 他|ta1 ， 他|ta1|subject 却|que4|却 生气|sheng1qi4|verb 了|le5 。",
+    "春天到了，天气却还很冷。": "春天|chun1tian1 到|dao4 了|le5 ， 天气|tian1qi4|subject 却|que4|却 还|hai2 很|hen3 冷|leng3|verb 。",
+    "却": "却|que4",
+    "他很有钱": "他|ta1 很|hen3 有钱|you3qian2",
+    "却不快乐": "却|que4 不|bu4 快乐|kuai4le4",
+    "但是": "但是|dan4shi4",
+    "但是他却没来": "但是|dan4shi4 他|ta1 却|que4 没|mei2 来|lai2",
+    "虽然": "虽然|sui1ran2"
+  }
+}

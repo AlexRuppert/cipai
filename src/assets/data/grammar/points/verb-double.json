@@ -1,0 +1,92 @@
+{
+  "id": "verb-double",
+  "summary": "Saying a verb twice makes the action short or casual: have a look, give it a try.",
+  "explanation": "It often softens requests and suggestions: 你看看. 一 may go between a one-syllable verb and its repeat: 看一看. For a completed action, 了 goes there: 他看了看 'he took a look'. Two-syllable verbs repeat as a whole, without 一: 休息休息. Verbs made of verb plus object repeat only the first part: 聊聊天. It is not used for an action going on right now.",
+  "words": [
+    "一",
+    "了"
+  ],
+  "examples": [
+    {
+      "zh": "让我看看。",
+      "en": "Let me have a look."
+    },
+    {
+      "zh": "你尝一尝这个菜。",
+      "en": "Try this dish."
+    },
+    {
+      "zh": "他想了想，没说话。",
+      "en": "He thought for a moment and said nothing."
+    },
+    {
+      "zh": "周末我喜欢看看书、喝喝茶。",
+      "en": "At weekends I like to read a little and have some tea."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "你等一等我。",
+      "en": "Wait for me a moment."
+    },
+    {
+      "zh": "我可以试一试吗？",
+      "en": "Can I give it a try?"
+    },
+    {
+      "zh": "她笑了笑，走了。",
+      "en": "She gave a smile and left."
+    },
+    {
+      "zh": "我看了看，没有人。",
+      "en": "I had a look, there was nobody."
+    },
+    {
+      "zh": "你听一听这首歌。",
+      "en": "Have a listen to this song."
+    },
+    {
+      "zh": "老师点了点头。",
+      "en": "The teacher nodded."
+    },
+    {
+      "zh": "我们出去走一走吧。",
+      "en": "Let's go out for a walk."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "yixia",
+      "difference": "看一下 means much the same as 看看. 一下 also fits verbs that are rarely doubled."
+    },
+    {
+      "id": "adjective-double",
+      "difference": "Adjectives double too, but to describe: 高高的 is 'nice and tall', not a short action."
+    }
+  ],
+  "marked": {
+    "让我看看。": "让|rang4 我|wo3 看|kan4|verb 看|kan4|verb 。",
+    "你尝一尝这个菜。": "你|ni3 尝|chang2|verb 一|yi1|一 尝|chang2|verb 这|zhe4 个|ge4 菜|cai4 。",
+    "他想了想，没说话。": "他|ta1 想|xiang3|verb 了|le5|了 想|xiang3|verb ， 没|mei2 说话|shuo1hua4 。",
+    "周末我喜欢看看书、喝喝茶。": "周末|zhou1mo4 我|wo3 喜欢|xi3huan5 看|kan4|verb 看|kan4|verb 书|shu1 、 喝|he1|verb 喝|he1|verb 茶|cha2 。",
+    "你等一等我。": "你|ni3 等|deng3|verb 一|yi1|一 等|deng3|verb 我|wo3 。",
+    "我可以试一试吗？": "我|wo3 可以|ke3yi3 试|shi4|verb 一|yi1|一 试|shi4|verb 吗|ma5 ？",
+    "她笑了笑，走了。": "她|ta1 笑|xiao4|verb 了|le5|了 笑|xiao4|verb ， 走|zou3 了|le5 。",
+    "我看了看，没有人。": "我|wo3 看|kan4|verb 了|le5|了 看|kan4|verb ， 没有|mei2you3 人|ren2 。",
+    "你听一听这首歌。": "你|ni3 听|ting1|verb 一|yi1|一 听|ting1|verb 这|zhe4 首|shou3 歌|ge1 。",
+    "老师点了点头。": "老师|lao3shi1 点|dian3|verb 了|le5|了 点|dian3|verb 头|tou2 。",
+    "我们出去走一走吧。": "我们|wo3men5 出去|chu1qu4 走|zou3|verb 一|yi1|一 走|zou3|verb 吧|ba5 。",
+    "一": "一|yi1",
+    "了": "了|le5",
+    "你看看": "你|ni3 看看|kan4kan5",
+    "看一看": "看一看|kan4yi1kan4",
+    "他看了看": "他|ta1 看|kan4 了|le5 看|kan4",
+    "休息休息": "休息|xiu1xi5 休息|xiu1xi5",
+    "聊聊天": "聊|liao2 聊|liao2 天|tian1",
+    "看一下": "看|kan4 一下|yi1xia4",
+    "看看": "看看|kan4kan5",
+    "一下": "一下|yi1xia4",
+    "高高的": "高|gao1 高|gao1 的|de5"
+  }
+}

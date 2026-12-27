@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import {
   BACKUP_VERSION,
   MAX_PART_BYTES,
+  packBackup,
   readBackup,
   toParts,
   type BackupLists,
@@ -73,6 +74,25 @@ describe('backups of every version', () => {
   })
 })
 
+test('the results of practicing grammar are kept', async () => {
+  const grammar = { ba: [{ day: '2026-12-01', isRight: true }] }
+  const zip = await packBackup(
+    {
+      tags: [],
+      words: [],
+      knownWords: [],
+      texts: [],
+      skippedWords: [],
+      lists: [],
+      grammar: [],
+      grammarSentences: [],
+    },
+    { characters: null, hearTones: null, speakTones: null, grammar },
+  )
+  const { training } = await read(new Uint8Array(await zip.arrayBuffer()))
+  expect(training.grammar).toEqual(grammar)
+})
+
 describe('other files', () => {
   test('are refused', async () => {
     expect(await readBackup(new Uint8Array())).toBe('unknown')
@@ -136,6 +156,8 @@ describe('parts', () => {
     texts: [],
     skippedWords: [],
     lists: [],
+    grammar: [],
+    grammarSentences: [],
   }
   const bytesOf = (value: unknown) =>
     new TextEncoder().encode(JSON.stringify(value)).length

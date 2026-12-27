@@ -1,0 +1,76 @@
+{
+  "id": "true-but",
+  "summary": "A + 是 + A, then 就是 or 不过 + B: it admits a point, then objects.",
+  "explanation": "The same word is said twice around 是: 好是好 means 'good, yes'. The speaker agrees and then adds a drawback after 就是, 不过, 可是 or 但是. It usually answers something said or thought before. The word is often an adjective, but can be a verb: 喜欢是喜欢. Here 就是 means 'it's just that'.",
+  "words": [
+    "是",
+    "就是",
+    "不过"
+  ],
+  "examples": [
+    {
+      "zh": "好看是好看，就是太贵了。",
+      "en": "It's pretty all right, just too expensive."
+    },
+    {
+      "zh": "房子大是大，不过太远了。",
+      "en": "The house is big, sure, but it's too far away."
+    },
+    {
+      "zh": "这个菜好吃是好吃，就是太辣。",
+      "en": "This dish is tasty, it's just too spicy."
+    },
+    {
+      "zh": "我喜欢是喜欢，不过没有钱。",
+      "en": "I do like it, but I don't have the money."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "这件贵是贵，不过很好看。",
+      "en": "It's true that this one is expensive, but it's pretty."
+    },
+    {
+      "zh": "东西便宜是便宜，就是不好。",
+      "en": "The things are cheap all right, but they're not good."
+    },
+    {
+      "zh": "我去是去，不过要晚一点儿。",
+      "en": "I am going, but it'll be a bit later."
+    },
+    {
+      "zh": "汉语难是难，不过很有用。",
+      "en": "Chinese is hard, true, but it's useful."
+    },
+    {
+      "zh": "他聪明是聪明，就是不努力。",
+      "en": "He's smart all right, but he doesn't work hard."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "although",
+      "difference": "虽然…但是 states a contrast from the start. A是A first grants a point, often one the listener made."
+    }
+  ],
+  "marked": {
+    "好看是好看，就是太贵了。": "好看|hao3kan4|A 是|shi4|是 好看|hao3kan4|A ， 就是|jiu4shi4|就是 太|tai4|B 贵|gui4|B 了|le5|B 。",
+    "房子大是大，不过太远了。": "房子|fang2zi5 大|da4|A 是|shi4|是 大|da4|A ， 不过|bu4guo4|不过 太|tai4|B 远|yuan3|B 了|le5|B 。",
+    "这个菜好吃是好吃，就是太辣。": "这|zhe4 个|ge4 菜|cai4 好吃|hao3chi1|A 是|shi4|是 好吃|hao3chi1|A ， 就是|jiu4shi4|就是 太|tai4|B 辣|la4|B 。",
+    "我喜欢是喜欢，不过没有钱。": "我|wo3 喜欢|xi3huan5|A 是|shi4|是 喜欢|xi3huan5|A ， 不过|bu4guo4|不过 没有|mei2you3|B 钱|qian2|B 。",
+    "这件贵是贵，不过很好看。": "这|zhe4 件|jian4 贵|gui4|A 是|shi4|是 贵|gui4|A ， 不过|bu4guo4|不过 很|hen3|B 好看|hao3kan4|B 。",
+    "东西便宜是便宜，就是不好。": "东西|dong1xi5 便宜|pian2yi5|A 是|shi4|是 便宜|pian2yi5|A ， 就是|jiu4shi4|就是 不|bu4|B 好|hao3|B 。",
+    "我去是去，不过要晚一点儿。": "我|wo3 去|qu4|A 是|shi4|是 去|qu4|A ， 不过|bu4guo4|不过 要|yao4|B 晚|wan3|B 一点儿|yi1dian3r5|B 。",
+    "汉语难是难，不过很有用。": "汉语|han4yu3 难|nan2|A 是|shi4|是 难|nan2|A ， 不过|bu4guo4|不过 很|hen3|B 有用|you3yong4|B 。",
+    "他聪明是聪明，就是不努力。": "他|ta1 聪明|cong1ming5|A 是|shi4|是 聪明|cong1ming5|A ， 就是|jiu4shi4|就是 不|bu4|B 努力|nu3li4|B 。",
+    "是": "是|shi4",
+    "就是": "就|jiu4 是|shi4",
+    "不过": "不过|bu4guo4",
+    "好是好": "好|hao3 是|shi4 好|hao3",
+    "可是": "可是|ke3shi4",
+    "但是": "但是|dan4shi4",
+    "喜欢是喜欢": "喜欢|xi3huan5 是|shi4 喜欢|xi3huan5",
+    "虽然": "虽然|sui1ran2"
+  }
+}

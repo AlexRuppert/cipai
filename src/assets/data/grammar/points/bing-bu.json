@@ -1,0 +1,74 @@
+{
+  "id": "bing-bu",
+  "summary": "并 before 不 or 没 denies what one might think: 'not actually'.",
+  "explanation": "It contradicts something that was said, assumed or expected: 他并不忙 answers the idea that he is busy. It goes with verbs and adjectives and stands directly before 不, 没 or 没有. 并 has this meaning only before a negative. Between two verbs, mostly in formal writing, it means 'and': 讨论并通过 is 'discuss and approve'.",
+  "words": [
+    "并",
+    "不",
+    "没",
+    "没有"
+  ],
+  "examples": [
+    {
+      "zh": "中文并不难。",
+      "en": "Chinese isn't actually hard."
+    },
+    {
+      "zh": "他并不喜欢这个工作。",
+      "en": "He doesn't really like this job."
+    },
+    {
+      "zh": "我并没生你的气。",
+      "en": "I'm not actually angry with you."
+    },
+    {
+      "zh": "事情并不像你想的那样。",
+      "en": "Things aren't the way you think."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "这个菜并不贵。",
+      "en": "This dish isn't actually expensive."
+    },
+    {
+      "zh": "我并不认识他。",
+      "en": "I don't actually know him."
+    },
+    {
+      "zh": "他并没告诉我。",
+      "en": "He didn't actually tell me."
+    },
+    {
+      "zh": "钱并不是最重要的。",
+      "en": "Money isn't actually the most important thing."
+    },
+    {
+      "zh": "昨天并没下雨。",
+      "en": "It didn't actually rain yesterday."
+    },
+    {
+      "zh": "我并没说你不对。",
+      "en": "I never said you were wrong."
+    }
+  ],
+  "mistakes": [],
+  "marked": {
+    "中文并不难。": "中文|zhong1wen2 并|bing4|并 不|bu4|不 难|nan2|verb 。",
+    "他并不喜欢这个工作。": "他|ta1 并|bing4|并 不|bu4|不 喜欢|xi3huan5|verb 这|zhe4 个|ge4 工作|gong1zuo4 。",
+    "我并没生你的气。": "我|wo3 并|bing4|并 没|mei2|没 生|sheng1|verb 你|ni3 的|de5 气|qi4 。",
+    "事情并不像你想的那样。": "事情|shi4qing5 并|bing4|并 不|bu4|不 像|xiang4|verb 你|ni3 想|xiang3 的|de5 那样|na4yang4 。",
+    "这个菜并不贵。": "这|zhe4 个|ge4 菜|cai4 并|bing4|并 不|bu4|不 贵|gui4|verb 。",
+    "我并不认识他。": "我|wo3 并|bing4|并 不|bu4|不 认识|ren4shi5|verb 他|ta1 。",
+    "他并没告诉我。": "他|ta1 并|bing4|并 没|mei2|没 告诉|gao4su5|verb 我|wo3 。",
+    "钱并不是最重要的。": "钱|qian2 并|bing4|并 不|bu4|不 是|shi4|verb 最|zui4 重要|zhong4yao4 的|de5 。",
+    "昨天并没下雨。": "昨天|zuo2tian1 并|bing4|并 没|mei2|没 下雨|xia4yu3|verb 。",
+    "我并没说你不对。": "我|wo3 并|bing4|并 没|mei2|没 说|shuo1|verb 你|ni3 不|bu4 对|dui4 。",
+    "并": "并|bing4",
+    "不": "不|bu4",
+    "没": "没|mei2",
+    "没有": "没有|mei2you3",
+    "他并不忙": "他|ta1 并|bing4 不|bu4 忙|mang2",
+    "讨论并通过": "讨论|tao3lun4 并|bing4 通过|tong1guo4"
+  }
+}

@@ -76,7 +76,7 @@
 
 {#snippet section(title: string, hint: string, chips: Snippet)}
   <section>
-    <h3 class="text-sm font-medium">{title}</h3>
+    <h3 class="heading text-sm">{title}</h3>
     {#if hint}
       <p class="text-xs opacity-60">{hint}</p>
     {/if}
@@ -205,7 +205,7 @@
 
     {#if onChooseSkills && onLoadFile}
       <section class="mt-2 border-t border-surface-500/20 pt-3 pb-1">
-        <h3 class="pb-2 text-sm font-medium">
+        <h3 class="heading pb-2 text-sm">
           With {total === 1 ? 'this word' : `these ${total ?? ''} words`}
         </h3>
         <div class="flex flex-wrap gap-2">

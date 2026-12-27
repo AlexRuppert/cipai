@@ -8,6 +8,7 @@
   import type { TagDto } from '@/server/api/tags/tags.schema'
   import { ArrowLeftRight, Plus, X } from '@lucide/svelte'
   import { Popover } from '@skeletonlabs/skeleton-svelte'
+  import { ACTION_BUTTON } from './ActionButton.svelte'
   import FilterChip from './FilterChip.svelte'
   import LazyPopup from './LazyPopup.svelte'
   import TagsPicker from './TagsPicker.svelte'
@@ -84,18 +85,10 @@
   </div>
 {:else}
   {#if tags.length}
-    <LazyPopup
-      kind="popover"
-      class="flex h-11 shrink-0 items-center justify-center"
-      aria-label="Filter by tag"
-    >
+    <LazyPopup kind="popover" class={ACTION_BUTTON} aria-label="Filter by tag">
       {#snippet trigger()}
-        <span
-          class="flex h-8 items-center gap-1.5 rounded-full bg-surface-500/10 px-3 text-sm ring-1 ring-inset ring-surface-300-700"
-        >
-          <Plus class="size-4" />
-          Tag
-        </span>
+        <Plus class="size-4" />
+        Tag
       {/snippet}
       <Popover.Content
         class="w-[min(20rem,calc(100vw-2rem))] rounded-md border border-surface-300-700 bg-surface-50-950 p-3 shadow-lg"

@@ -273,6 +273,25 @@ describe('saved texts', () => {
     ).toEqual([])
   })
 
+  test('keep the parts and the grammar of an explanation', async () => {
+    const user = await createUser()
+    const { body } = await add(user, '狐狸来了。')
+    const path = `/reader/texts/${body.id}/explanations`
+    const explanation = {
+      translation: 'The fox has come.',
+      parts: [
+        { text: '狐狸', meaning: 'the fox' },
+        { text: '来了', meaning: 'has come' },
+      ],
+      grammar: [{ pattern: 'x', explanation: 'y', point: 'ba' }],
+    }
+    const sentence = '狐狸来了。'
+    await user.request('PUT', path, { sentence, explanation })
+    expect((await user.request('GET', path)).body).toEqual([
+      { sentence, explanation },
+    ])
+  })
+
   test('keep the date they were added when they change', async () => {
     const user = await createUser()
     await add(user, '狐狸')

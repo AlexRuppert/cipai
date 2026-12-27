@@ -1,0 +1,93 @@
+{
+  "id": "ma",
+  "summary": "吗 at the end turns a statement into a yes-or-no question.",
+  "explanation": "The word order stays as in the statement: 他来 becomes 他来吗. The answer often repeats the verb, 来 or 不来; 对 and 是的, 'right', are common too. A negative question often shows surprise: 你不去吗 means 'aren't you going?'.",
+  "words": [
+    "吗"
+  ],
+  "examples": [
+    {
+      "zh": "你是老师吗？",
+      "en": "Are you a teacher?"
+    },
+    {
+      "zh": "你吃饭了吗？",
+      "en": "Have you eaten?"
+    },
+    {
+      "zh": "他明天来吗？",
+      "en": "Is he coming tomorrow?"
+    },
+    {
+      "zh": "你不去吗？",
+      "en": "Aren't you going?"
+    }
+  ],
+  "practice": [
+    {
+      "zh": "你喜欢咖啡吗？",
+      "en": "Do you like coffee?"
+    },
+    {
+      "zh": "她会说中文吗？",
+      "en": "Can she speak Chinese?"
+    },
+    {
+      "zh": "今天冷吗？",
+      "en": "Is it cold today?"
+    },
+    {
+      "zh": "你有哥哥吗？",
+      "en": "Do you have an older brother?"
+    },
+    {
+      "zh": "你们都是学生吗？",
+      "en": "Are you all students?"
+    },
+    {
+      "zh": "他没告诉你吗？",
+      "en": "Didn't he tell you?"
+    },
+    {
+      "zh": "你想去看电影吗？",
+      "en": "Do you want to go see a movie?"
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "ba-guess",
+      "difference": "吗 asks openly: 你是老师吗？ 吧 asks to confirm a guess: 你是老师吧？"
+    },
+    {
+      "id": "a-not-a",
+      "difference": "你去不去？ asks the same as 你去吗？ but without 吗."
+    }
+  ],
+  "marked": {
+    "你是老师吗？": "你|ni3|sentence 是|shi4|sentence 老师|lao3shi1|sentence 吗|ma5|吗 ？",
+    "你吃饭了吗？": "你|ni3|sentence 吃|chi1|sentence 饭|fan4|sentence 了|le5|sentence 吗|ma5|吗 ？",
+    "他明天来吗？": "他|ta1|sentence 明天|ming2tian1|sentence 来|lai2|sentence 吗|ma5|吗 ？",
+    "你不去吗？": "你|ni3|sentence 不|bu4|sentence 去|qu4|sentence 吗|ma5|吗 ？",
+    "你喜欢咖啡吗？": "你|ni3|sentence 喜欢|xi3huan5|sentence 咖啡|ka1fei1|sentence 吗|ma5|吗 ？",
+    "她会说中文吗？": "她|ta1|sentence 会|hui4|sentence 说|shuo1|sentence 中文|zhong1wen2|sentence 吗|ma5|吗 ？",
+    "今天冷吗？": "今天|jin1tian1|sentence 冷|leng3|sentence 吗|ma5|吗 ？",
+    "你有哥哥吗？": "你|ni3|sentence 有|you3|sentence 哥哥|ge1ge5|sentence 吗|ma5|吗 ？",
+    "你们都是学生吗？": "你们|ni3men5|sentence 都|dou1|sentence 是|shi4|sentence 学生|xue2sheng5|sentence 吗|ma5|吗 ？",
+    "他没告诉你吗？": "他|ta1|sentence 没|mei2|sentence 告诉|gao4su5|sentence 你|ni3|sentence 吗|ma5|吗 ？",
+    "你想去看电影吗？": "你|ni3|sentence 想|xiang3|sentence 去|qu4|sentence 看|kan4|sentence 电影|dian4ying3|sentence 吗|ma5|吗 ？",
+    "吗": "吗|ma5",
+    "他来": "他|ta1 来|lai2",
+    "他来吗": "他|ta1|sentence 来|lai2|sentence 吗|ma5|吗",
+    "来": "来|lai2",
+    "不来": "不|bu4 来|lai2",
+    "对": "对|dui4",
+    "是的": "是|shi4 的|de5",
+    "你不去吗": "你|ni3|sentence 不|bu4|sentence 去|qu4|sentence 吗|ma5|吗",
+    "你是老师吗": "你|ni3|sentence 是|shi4|sentence 老师|lao3shi1|sentence 吗|ma5|吗",
+    "吧": "吧|ba5",
+    "你是老师吧": "你|ni3 是|shi4 老师|lao3shi1 吧|ba5",
+    "你去不去": "你|ni3 去|qu4 不|bu4 去|qu4",
+    "你去吗": "你|ni3|sentence 去|qu4|sentence 吗|ma5|吗"
+  }
+}

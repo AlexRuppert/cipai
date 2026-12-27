@@ -1,0 +1,89 @@
+{
+  "id": "as-if",
+  "summary": "像…一样 or 像…似的 says that something is like something else.",
+  "explanation": "What stands after 像 is what one compares with: 像个孩子一样 'like a child'. 一样 and 似的 mean the same here; 似的 is more colloquial. They can be left out in a plain statement: 他像个孩子. Before an adjective, the phrase says how: 像雪一样白 'as white as snow'. 好像 can replace 像, and on its own also means 'it seems'.",
+  "words": [
+    "像",
+    "好像",
+    "一样",
+    "似的"
+  ],
+  "examples": [
+    {
+      "zh": "他像个孩子似的。",
+      "en": "He is just like a child."
+    },
+    {
+      "zh": "今天像夏天一样热。",
+      "en": "Today is as hot as in summer."
+    },
+    {
+      "zh": "她的脸像苹果一样红。",
+      "en": "Her face is as red as an apple."
+    },
+    {
+      "zh": "他像没看见我一样走了。",
+      "en": "He walked off as if he had not seen me."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "他跑得像飞一样快。",
+      "en": "He runs so fast it's as if he were flying."
+    },
+    {
+      "zh": "她像妈妈一样照顾我。",
+      "en": "She takes care of me like a mother."
+    },
+    {
+      "zh": "他像不认识我似的。",
+      "en": "He acts as if he didn't know me."
+    },
+    {
+      "zh": "孩子的手像冰一样冷。",
+      "en": "The child's hands are as cold as ice."
+    },
+    {
+      "zh": "这辆车像新的一样。",
+      "en": "This car is like new."
+    },
+    {
+      "zh": "外面黑得像晚上一样。",
+      "en": "It's as dark outside as if it were night."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "same-as",
+      "difference": "跟…一样 says two things are equal: 他跟我一样高. 像 only says they resemble each other."
+    },
+    {
+      "id": "seems",
+      "difference": "看起来 reports an impression: 他看起来很累. 像…一样 paints a picture by comparing."
+    }
+  ],
+  "marked": {
+    "他像个孩子似的。": "他|ta1 像|xiang4|像 个|ge4|A 孩子|hai2zi5|A 似的|shi4de5|似的 。",
+    "今天像夏天一样热。": "今天|jin1tian1 像|xiang4|像 夏天|xia4tian1|A 一样|yi1yang4|一样 热|re4 。",
+    "她的脸像苹果一样红。": "她|ta1 的|de5 脸|lian3 像|xiang4|像 苹果|ping2guo3|A 一样|yi1yang4|一样 红|hong2 。",
+    "他像没看见我一样走了。": "他|ta1 像|xiang4|像 没|mei2|A 看见|kan4jian4|A 我|wo3|A 一样|yi1yang4|一样 走|zou3 了|le5 。",
+    "他跑得像飞一样快。": "他|ta1 跑|pao3 得|de5 像|xiang4|像 飞|fei1|A 一样|yi1yang4|一样 快|kuai4 。",
+    "她像妈妈一样照顾我。": "她|ta1 像|xiang4|像 妈妈|ma1ma5|A 一样|yi1yang4|一样 照顾|zhao4gu5 我|wo3 。",
+    "他像不认识我似的。": "他|ta1 像|xiang4|像 不|bu4|A 认识|ren4shi5|A 我|wo3|A 似的|shi4de5|似的 。",
+    "孩子的手像冰一样冷。": "孩子|hai2zi5 的|de5 手|shou3 像|xiang4|像 冰|bing1|A 一样|yi1yang4|一样 冷|leng3 。",
+    "这辆车像新的一样。": "这|zhe4 辆|liang4 车|che1 像|xiang4|像 新|xin1|A 的|de5|A 一样|yi1yang4|一样 。",
+    "外面黑得像晚上一样。": "外面|wai4mian4 黑|hei1 得|de5 像|xiang4|像 晚上|wan3shang5|A 一样|yi1yang4|一样 。",
+    "像": "像|xiang4",
+    "好像": "好像|hao3xiang4",
+    "一样": "一样|yi1yang4",
+    "似的": "似的|shi4de5",
+    "像个孩子一样": "像|xiang4 个|ge4 孩子|hai2zi5 一样|yi1yang4",
+    "他像个孩子": "他|ta1 像|xiang4 个|ge4 孩子|hai2zi5",
+    "像雪一样白": "像|xiang4 雪|xue3 一样|yi1yang4 白|bai2",
+    "跟": "跟|gen1",
+    "他跟我一样高": "他|ta1 跟|gen1 我|wo3 一样|yi1yang4 高|gao1",
+    "看起来": "看起来|kan4qi3lai5",
+    "他看起来很累": "他|ta1 看起来|kan4qi3lai5 很|hen3 累|lei4"
+  }
+}

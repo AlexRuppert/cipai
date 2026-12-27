@@ -46,7 +46,7 @@
       {/each}
       {#if others.length}
         <section class="grid grid-cols-[minmax(0,1fr)] gap-2">
-          <h3 class="text-sm opacity-60">Also read as</h3>
+          <h3 class="heading text-sm">Also read as</h3>
           {#each others as pinyin (pinyin)}
             <div
               class="card preset-filled-surface-50-950 overflow-hidden rounded-lg"

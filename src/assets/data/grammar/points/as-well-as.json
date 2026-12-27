@@ -1,0 +1,79 @@
+{
+  "id": "as-well-as",
+  "summary": "既 + A, then 又 or 也 + B: both A and B, in careful or written language.",
+  "explanation": "既 stands after the subject, which both parts share. With 又, A and B are often two qualities of similar length: 既便宜又好吃. With 也, the second part often adds another fact or action. 还 is also possible. The two have equal weight.",
+  "words": [
+    "既",
+    "又",
+    "也"
+  ],
+  "examples": [
+    {
+      "zh": "这个房子既大又干净。",
+      "en": "This house is both big and clean."
+    },
+    {
+      "zh": "她既是老师，也是妈妈。",
+      "en": "She is both a teacher and a mother."
+    },
+    {
+      "zh": "他既会中文，也会日文。",
+      "en": "He knows Chinese as well as Japanese."
+    },
+    {
+      "zh": "我们既要工作，也要休息。",
+      "en": "We need to work, but we also need to rest."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "这种水果既便宜又好吃。",
+      "en": "This kind of fruit is both cheap and tasty."
+    },
+    {
+      "zh": "我既不抽烟，也不喝酒。",
+      "en": "I neither smoke nor drink."
+    },
+    {
+      "zh": "坐地铁既快又方便。",
+      "en": "Taking the subway is both fast and convenient."
+    },
+    {
+      "zh": "她既要上班，又要照顾孩子。",
+      "en": "She has to both go to work and take care of the children."
+    },
+    {
+      "zh": "他既没打电话，也没发短信。",
+      "en": "He neither called nor sent a text."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "both-and",
+      "difference": "又…又 means much the same and is everyday speech; 既…又 sounds more formal."
+    },
+    {
+      "id": "since",
+      "difference": "既然 is a different word: 'since that is so'. 既然来了 is 'since you are here'."
+    }
+  ],
+  "marked": {
+    "这个房子既大又干净。": "这|zhe4 个|ge4 房子|fang2zi5 既|ji4|既 大|da4|A 又|you4|又 干净|gan1jing4|B 。",
+    "她既是老师，也是妈妈。": "她|ta1 既|ji4|既 是|shi4|A 老师|lao3shi1|A ， 也|ye3|也 是|shi4|B 妈妈|ma1ma5|B 。",
+    "他既会中文，也会日文。": "他|ta1 既|ji4|既 会|hui4|A 中文|zhong1wen2|A ， 也|ye3|也 会|hui4|B 日文|ri4wen2|B 。",
+    "我们既要工作，也要休息。": "我们|wo3men5 既|ji4|既 要|yao4|A 工作|gong1zuo4|A ， 也|ye3|也 要|yao4|B 休息|xiu1xi5|B 。",
+    "这种水果既便宜又好吃。": "这|zhe4 种|zhong3 水果|shui3guo3 既|ji4|既 便宜|pian2yi5|A 又|you4|又 好吃|hao3chi1|B 。",
+    "我既不抽烟，也不喝酒。": "我|wo3 既|ji4|既 不|bu4|A 抽烟|chou1yan1|A ， 也|ye3|也 不|bu4|B 喝|he1|B 酒|jiu3|B 。",
+    "坐地铁既快又方便。": "坐|zuo4 地铁|di4tie3 既|ji4|既 快|kuai4|A 又|you4|又 方便|fang1bian4|B 。",
+    "她既要上班，又要照顾孩子。": "她|ta1 既|ji4|既 要|yao4|A 上班|shang4ban1|A ， 又|you4|又 要|yao4|B 照顾|zhao4gu5|B 孩子|hai2zi5|B 。",
+    "他既没打电话，也没发短信。": "他|ta1 既|ji4|既 没|mei2|A 打|da3|A 电话|dian4hua4|A ， 也|ye3|也 没|mei2|B 发|fa1|B 短信|duan3xin4|B 。",
+    "既": "既|ji4",
+    "又": "又|you4",
+    "也": "也|ye3",
+    "既便宜又好吃": "既|ji4 便宜|pian2yi5 又|you4 好吃|hao3chi1",
+    "还": "还|hai2",
+    "既然": "既然|ji4ran2",
+    "既然来了": "既然|ji4ran2 来|lai2 了|le5"
+  }
+}

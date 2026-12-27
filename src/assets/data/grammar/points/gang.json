@@ -1,0 +1,84 @@
+{
+  "id": "gang",
+  "summary": "刚 says that something happened only recently; 刚才 means 'a moment ago'.",
+  "explanation": "刚 stands after the subject, before the verb: 他刚走. How recent that is depends on the speaker: 我刚来三个月 counts months as short. 刚才 is a time word for some minutes ago. It can start the sentence or follow the subject, and also describe a noun: 刚才的事. A verb after 刚 usually has no 了.",
+  "words": [
+    "刚",
+    "刚才"
+  ],
+  "examples": [
+    {
+      "zh": "我刚到家。",
+      "en": "I just got home."
+    },
+    {
+      "zh": "她刚开始学中文。",
+      "en": "She has just started learning Chinese."
+    },
+    {
+      "zh": "刚才我没听见。",
+      "en": "I didn't hear it just now."
+    },
+    {
+      "zh": "刚才谁来了？",
+      "en": "Who came just now?"
+    }
+  ],
+  "practice": [
+    {
+      "zh": "我刚起床。",
+      "en": "I just got up."
+    },
+    {
+      "zh": "他刚走。",
+      "en": "He just left."
+    },
+    {
+      "zh": "我刚买了一辆车。",
+      "en": "I just bought a car."
+    },
+    {
+      "zh": "刚才你去哪儿了？",
+      "en": "Where were you just now?"
+    },
+    {
+      "zh": "刚才有人找你。",
+      "en": "Someone was looking for you just now."
+    },
+    {
+      "zh": "电影刚开始。",
+      "en": "The movie just started."
+    },
+    {
+      "zh": "这件衣服是刚买的。",
+      "en": "I just bought these clothes."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "yijing",
+      "difference": "他已经走了 stresses that he is gone by now. 他刚走 stresses that he left only a moment ago."
+    }
+  ],
+  "marked": {
+    "我刚到家。": "我|wo3 刚|gang1|刚 到|dao4|verb 家|jia1 。",
+    "她刚开始学中文。": "她|ta1 刚|gang1|刚 开始|kai1shi3|verb 学|xue2 中文|zhong1wen2 。",
+    "刚才我没听见。": "刚才|gang1cai2|刚才 我|wo3|sentence 没|mei2|sentence 听见|ting1jian4|sentence 。",
+    "刚才谁来了？": "刚才|gang1cai2|刚才 谁|shei2|sentence 来|lai2|sentence 了|le5|sentence ？",
+    "我刚起床。": "我|wo3 刚|gang1|刚 起床|qi3chuang2|verb 。",
+    "他刚走。": "他|ta1 刚|gang1|刚 走|zou3|verb 。",
+    "我刚买了一辆车。": "我|wo3 刚|gang1|刚 买|mai3|verb 了|le5 一|yi1 辆|liang4 车|che1 。",
+    "刚才你去哪儿了？": "刚才|gang1cai2|刚才 你|ni3|sentence 去|qu4|sentence 哪儿|na3r5|sentence 了|le5|sentence ？",
+    "刚才有人找你。": "刚才|gang1cai2|刚才 有|you3|sentence 人|ren2|sentence 找|zhao3|sentence 你|ni3|sentence 。",
+    "电影刚开始。": "电影|dian4ying3 刚|gang1|刚 开始|kai1shi3|verb 。",
+    "这件衣服是刚买的。": "这|zhe4 件|jian4 衣服|yi1fu5 是|shi4 刚|gang1|刚 买|mai3|verb 的|de5 。",
+    "刚": "刚|gang1",
+    "刚才": "刚才|gang1cai2",
+    "他刚走": "他|ta1 刚|gang1 走|zou3",
+    "我刚来三个月": "我|wo3 刚|gang1 来|lai2 三|san1 个|ge4 月|yue4",
+    "刚才的事": "刚才|gang1cai2 的|de5 事|shi4",
+    "了": "了|le5",
+    "他已经走了": "他|ta1 已经|yi3jing1 走|zou3 了|le5"
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "id": "ba-as",
+  "summary": "把 + A + 当作 or 叫作 + B says that A is treated as or called B.",
+  "explanation": "当作 means treating or using A as B: 把他当作朋友 is 'regard him as a friend'. 当成 works much the same and often implies a mistake: 我把他当成老师了 is 'I took him for a teacher'. 叫作 gives the name used for A. 不 and 别 stand before 把. Without 把, 叫作 means 'is called': 这种动物叫作熊猫.",
+  "words": [
+    "把",
+    "当作",
+    "叫作",
+    "当成"
+  ],
+  "examples": [
+    {
+      "zh": "我一直把他当作哥哥。",
+      "en": "I have always seen him as an older brother."
+    },
+    {
+      "zh": "别把我当作小孩子。",
+      "en": "Don't treat me like a child."
+    },
+    {
+      "zh": "请把这儿当作自己的家。",
+      "en": "Please make yourself at home here."
+    },
+    {
+      "zh": "人们把这种动物叫作熊猫。",
+      "en": "People call this animal a panda."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "她把我当作好朋友。",
+      "en": "She regards me as a good friend."
+    },
+    {
+      "zh": "他把学校当作家。",
+      "en": "He treats the school as his home."
+    },
+    {
+      "zh": "大家把他叫作老王。",
+      "en": "Everyone calls him Lao Wang."
+    },
+    {
+      "zh": "爷爷把狗当作孩子。",
+      "en": "Grandpa treats the dog like a child."
+    },
+    {
+      "zh": "你把我当作什么人了？",
+      "en": "What kind of person do you take me for?"
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "as-if",
+      "difference": "像 says that A resembles B: 他像我哥哥. 把…当作 says how someone treats A: 我把他当作哥哥."
+    }
+  ],
+  "marked": {
+    "我一直把他当作哥哥。": "我|wo3 一直|yi1zhi2 把|ba3|把 他|ta1|A 当作|dang4zuo4|当作 哥哥|ge1ge5|B 。",
+    "别把我当作小孩子。": "别|bie2 把|ba3|把 我|wo3|A 当作|dang4zuo4|当作 小孩子|xiao3hai2zi5|B 。",
+    "请把这儿当作自己的家。": "请|qing3 把|ba3|把 这儿|zhe4r5|A 当作|dang4zuo4|当作 自己|zi4ji3|B 的|de5|B 家|jia1|B 。",
+    "人们把这种动物叫作熊猫。": "人们|ren2men5 把|ba3|把 这|zhe4|A 种|zhong3|A 动物|dong4wu4|A 叫作|jiao4zuo4|叫作 熊猫|xiong2mao1|B 。",
+    "她把我当作好朋友。": "她|ta1 把|ba3|把 我|wo3|A 当作|dang4zuo4|当作 好|hao3|B 朋友|peng2you5|B 。",
+    "他把学校当作家。": "他|ta1 把|ba3|把 学校|xue2xiao4|A 当作|dang4zuo4|当作 家|jia1|B 。",
+    "大家把他叫作老王。": "大家|da4jia1 把|ba3|把 他|ta1|A 叫作|jiao4zuo4|叫作 老|lao3|B 王|wang2|B 。",
+    "爷爷把狗当作孩子。": "爷爷|ye2ye5 把|ba3|把 狗|gou3|A 当作|dang4zuo4|当作 孩子|hai2zi5|B 。",
+    "你把我当作什么人了？": "你|ni3 把|ba3|把 我|wo3|A 当作|dang4zuo4|当作 什么|shen2me5|B 人|ren2|B 了|le5 ？",
+    "把": "把|ba3",
+    "当作": "当作|dang4zuo4",
+    "叫作": "叫作|jiao4zuo4",
+    "当成": "当成|dang4cheng2",
+    "把他当作朋友": "把|ba3 他|ta1 当作|dang4zuo4 朋友|peng2you5",
+    "我把他当成老师了": "我|wo3 把|ba3 他|ta1 当成|dang4cheng2 老师|lao3shi1 了|le5",
+    "不": "不|bu4",
+    "别": "别|bie2",
+    "这种动物叫作熊猫": "这种|zhe4zhong3 动物|dong4wu4 叫作|jiao4zuo4 熊猫|xiong2mao1",
+    "像": "像|xiang4",
+    "他像我哥哥": "他|ta1 像|xiang4 我|wo3 哥哥|ge1ge5",
+    "我把他当作哥哥": "我|wo3 把|ba3 他|ta1 当作|dang4zuo4 哥哥|ge1ge5"
+  }
+}

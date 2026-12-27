@@ -1,0 +1,79 @@
+{
+  "id": "either-or",
+  "summary": "不是 + A, then 就是 + B: it is one of the two, 'if not A, then B'.",
+  "explanation": "The speaker is sure that it is A or B, but not which, or says that the two take turns. It often sounds like a complaint: 他不是睡觉就是看手机 means that he does nothing else. Here 就是 does not mean 'is exactly', and 不是 does not deny A.",
+  "words": [
+    "不是",
+    "就是"
+  ],
+  "examples": [
+    {
+      "zh": "他不是睡觉，就是玩手机。",
+      "en": "He's either sleeping or on his phone."
+    },
+    {
+      "zh": "这里不是下雨，就是刮风。",
+      "en": "If it isn't raining here, it's windy."
+    },
+    {
+      "zh": "我周末不是看书，就是运动。",
+      "en": "At weekends I'm either reading or exercising."
+    },
+    {
+      "zh": "打电话的不是小王，就是小李。",
+      "en": "The caller is either Xiao Wang or Xiao Li."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "他每天不是工作，就是学习。",
+      "en": "Every day he's either working or studying."
+    },
+    {
+      "zh": "中午我不是吃米饭，就是吃面条。",
+      "en": "At noon I eat either rice or noodles."
+    },
+    {
+      "zh": "不是你去，就是我去。",
+      "en": "Either you go or I go."
+    },
+    {
+      "zh": "他不是今天来，就是明天来。",
+      "en": "He's coming either today or tomorrow."
+    },
+    {
+      "zh": "他不是中国人，就是日本人。",
+      "en": "He's either Chinese or Japanese."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "not-but",
+      "difference": "不是…而是 rejects A and gives B: 不是他，而是我 is 'not him, but me'."
+    },
+    {
+      "id": "or",
+      "difference": "或者 offers a free choice: 看书或者运动都可以. 不是…就是 reports what is the case."
+    }
+  ],
+  "marked": {
+    "他不是睡觉，就是玩手机。": "他|ta1 不是|bu4shi4|不是 睡觉|shui4jiao4|A ， 就是|jiu4shi4|就是 玩|wan2|B 手机|shou3ji1|B 。",
+    "这里不是下雨，就是刮风。": "这里|zhe4li3 不是|bu4shi4|不是 下|xia4|A 雨|yu3|A ， 就是|jiu4shi4|就是 刮|gua1|B 风|feng1|B 。",
+    "我周末不是看书，就是运动。": "我|wo3 周末|zhou1mo4 不是|bu4shi4|不是 看|kan4|A 书|shu1|A ， 就是|jiu4shi4|就是 运动|yun4dong4|B 。",
+    "打电话的不是小王，就是小李。": "打|da3 电话|dian4hua4 的|de5 不是|bu4shi4|不是 小|xiao3|A 王|wang2|A ， 就是|jiu4shi4|就是 小|xiao3|B 李|li3|B 。",
+    "他每天不是工作，就是学习。": "他|ta1 每天|mei3tian1 不是|bu4shi4|不是 工作|gong1zuo4|A ， 就是|jiu4shi4|就是 学习|xue2xi2|B 。",
+    "中午我不是吃米饭，就是吃面条。": "中午|zhong1wu3 我|wo3 不是|bu4shi4|不是 吃|chi1|A 米饭|mi3fan4|A ， 就是|jiu4shi4|就是 吃|chi1|B 面条|mian4tiao2|B 。",
+    "不是你去，就是我去。": "不是|bu4shi4|不是 你|ni3|A 去|qu4|A ， 就是|jiu4shi4|就是 我|wo3|B 去|qu4|B 。",
+    "他不是今天来，就是明天来。": "他|ta1 不是|bu4shi4|不是 今天|jin1tian1|A 来|lai2|A ， 就是|jiu4shi4|就是 明天|ming2tian1|B 来|lai2|B 。",
+    "他不是中国人，就是日本人。": "他|ta1 不是|bu4shi4|不是 中国|zhong1guo2|A 人|ren2|A ， 就是|jiu4shi4|就是 日本|ri4ben3|B 人|ren2|B 。",
+    "不是": "不|bu4 是|shi4",
+    "就是": "就|jiu4 是|shi4",
+    "他不是睡觉就是看手机": "他|ta1 不|bu4 是|shi4 睡觉|shui4jiao4 就|jiu4 是|shi4 看|kan4 手机|shou3ji1",
+    "而是": "而是|er2shi4",
+    "不是他": "不|bu4 是|shi4 他|ta1",
+    "而是我": "而是|er2shi4 我|wo3",
+    "或者": "或者|huo4zhe3",
+    "看书或者运动都可以": "看|kan4 书|shu1 或者|huo4zhe3 运动|yun4dong4 都|dou1 可以|ke3yi3"
+  }
+}

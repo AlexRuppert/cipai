@@ -4,10 +4,27 @@
  */
 export interface SentenceExplanation {
   translation: string
-  /** Only what makes the sentence hard. */
-  grammar?: { pattern: string; explanation: string }[]
-  /** Only what is used in an unusual sense, written as in the sentence. */
+  /**
+   * The sentence in units of meaning, in its order; punctuation or a word can be missing between
+   * them. Explanations from before 2026-12-28 have none.
+   */
+  parts?: SentencePart[]
+  /** Only what is worth knowing, never what everyone knows. */
+  grammar?: {
+    pattern: string
+    explanation: string
+    /** Its id in the grammar catalogue, if it is there. */
+    point?: string
+  }[]
+  /** Only those with more to say than `parts` does, written as in the sentence. */
   words?: { word: string; meaning: string }[]
+}
+
+/** One or a few words, such as 放在桌子上. */
+export interface SentencePart {
+  text: string
+  /** Here, not in general. */
+  meaning: string
 }
 
 /** Names its sentence, because the example of an entry can be corrected later. */
@@ -19,6 +36,8 @@ export const SENTENCE_LIMITS = {
   /** A longer one is a text without punctuation. */
   sentence: 300,
   text: 2000,
+  point: 50,
+  parts: 100,
   grammar: 2,
   words: 3,
 }

@@ -1,0 +1,89 @@
+{
+  "id": "de-shihou",
+  "summary": "的时候 after an action or description means 'when' or 'while'.",
+  "explanation": "The part with 的时候 usually comes first, and 的时候 stands at its end, where English puts 'when' at the start: 我吃饭的时候 is 'when I am eating'. The subject can be left out. Adjectives and ages fit too: 忙的时候, 八岁的时候. The question 'when?' is a different phrase, 什么时候. 有的时候 means 'sometimes'.",
+  "words": [
+    "的",
+    "时候"
+  ],
+  "examples": [
+    {
+      "zh": "上课的时候别说话。",
+      "en": "Don't talk during class."
+    },
+    {
+      "zh": "他来的时候，我在睡觉。",
+      "en": "I was sleeping when he came."
+    },
+    {
+      "zh": "小的时候，我很怕狗。",
+      "en": "When I was little, I was very afraid of dogs."
+    },
+    {
+      "zh": "你忙的时候，我可以帮你。",
+      "en": "I can help you when you're busy."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "吃饭的时候别看手机。",
+      "en": "Don't look at your phone while eating."
+    },
+    {
+      "zh": "我到家的时候，他已经睡了。",
+      "en": "When I got home, he was already asleep."
+    },
+    {
+      "zh": "下雨的时候，我喜欢在家看书。",
+      "en": "When it rains, I like to read at home."
+    },
+    {
+      "zh": "我上大学的时候，常常去那儿。",
+      "en": "When I was in college, I often went there."
+    },
+    {
+      "zh": "你不在的时候，有人来找过你。",
+      "en": "While you were away, someone came looking for you."
+    },
+    {
+      "zh": "第一次见面的时候，她没说话。",
+      "en": "When we first met, she didn't say anything."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "before-after",
+      "difference": "吃饭的时候 is during the meal. 吃饭以前 is before it, 吃饭以后 after it."
+    },
+    {
+      "id": "while",
+      "difference": "的时候 sets the time for something else. 一边 pairs two actions, usually of one person: 一边走一边说."
+    }
+  ],
+  "marked": {
+    "上课的时候别说话。": "上课|shang4ke4|sentence 的|de5|的时候 时候|shi2hou5|的时候 别|bie2 说话|shuo1hua4 。",
+    "他来的时候，我在睡觉。": "他|ta1|sentence 来|lai2|sentence 的|de5|的时候 时候|shi2hou5|的时候 ， 我|wo3 在|zai4 睡觉|shui4jiao4 。",
+    "小的时候，我很怕狗。": "小|xiao3|sentence 的|de5|的时候 时候|shi2hou5|的时候 ， 我|wo3 很|hen3 怕|pa4 狗|gou3 。",
+    "你忙的时候，我可以帮你。": "你|ni3|sentence 忙|mang2|sentence 的|de5|的时候 时候|shi2hou5|的时候 ， 我|wo3 可以|ke3yi3 帮|bang1 你|ni3 。",
+    "吃饭的时候别看手机。": "吃|chi1|sentence 饭|fan4|sentence 的|de5|的时候 时候|shi2hou5|的时候 别|bie2 看|kan4 手机|shou3ji1 。",
+    "我到家的时候，他已经睡了。": "我|wo3|sentence 到|dao4|sentence 家|jia1|sentence 的|de5|的时候 时候|shi2hou5|的时候 ， 他|ta1 已经|yi3jing1 睡|shui4 了|le5 。",
+    "下雨的时候，我喜欢在家看书。": "下雨|xia4yu3|sentence 的|de5|的时候 时候|shi2hou5|的时候 ， 我|wo3 喜欢|xi3huan5 在|zai4 家|jia1 看|kan4 书|shu1 。",
+    "我上大学的时候，常常去那儿。": "我|wo3|sentence 上|shang4|sentence 大学|da4xue2|sentence 的|de5|的时候 时候|shi2hou5|的时候 ， 常常|chang2chang2 去|qu4 那儿|na4r5 。",
+    "你不在的时候，有人来找过你。": "你|ni3|sentence 不|bu4|sentence 在|zai4|sentence 的|de5|的时候 时候|shi2hou5|的时候 ， 有|you3 人|ren2 来|lai2 找|zhao3 过|guo5 你|ni3 。",
+    "第一次见面的时候，她没说话。": "第一|di4yi1|sentence 次|ci4|sentence 见面|jian4mian4|sentence 的|de5|的时候 时候|shi2hou5|的时候 ， 她|ta1 没|mei2 说话|shuo1hua4 。",
+    "的": "的|de5",
+    "时候": "时候|shi2hou5",
+    "的时候": "的|de5 时候|shi2hou5",
+    "我吃饭的时候": "我|wo3 吃|chi1 饭|fan4 的|de5 时候|shi2hou5",
+    "忙的时候": "忙|mang2 的|de5 时候|shi2hou5",
+    "八岁的时候": "八|ba1 岁|sui4 的|de5 时候|shi2hou5",
+    "什么时候": "什么时候|shen2me5shi2hou5",
+    "有的时候": "有的|you3de5 时候|shi2hou5",
+    "吃饭的时候": "吃|chi1 饭|fan4 的|de5 时候|shi2hou5",
+    "吃饭以前": "吃|chi1 饭|fan4 以前|yi3qian2",
+    "吃饭以后": "吃|chi1 饭|fan4 以后|yi3hou4",
+    "一边": "一边|yi1bian1",
+    "一边走一边说": "一边|yi1bian1 走|zou3 一边|yi1bian1 说|shuo1"
+  }
+}

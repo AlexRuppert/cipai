@@ -1,0 +1,131 @@
+{
+  "id": "potential",
+  "summary": "Verb + 得/不 + result says whether the outcome can or cannot be reached.",
+  "explanation": "Put 得 after a verb to say the result is possible: 听得懂 means can understand by listening. Put 不 to say it is impossible: 听不懂 means cannot understand. The result is usually a short word like 完, 懂, 好 or 到. It can also be 了, here read liǎo: 吃不了 is 'can't eat it all'. This is about reaching an outcome, not about permission. The negative form is used more often than the positive.",
+  "words": [
+    "得",
+    "不",
+    "完",
+    "懂",
+    "好",
+    "到",
+    "见",
+    "住",
+    "走",
+    "会"
+  ],
+  "examples": [
+    {
+      "zh": "我听得懂中文。",
+      "en": "I can understand Chinese (by listening)."
+    },
+    {
+      "zh": "他听不懂英语。",
+      "en": "He cannot understand English (by listening)."
+    },
+    {
+      "zh": "你写得完作业吗？",
+      "en": "Can you finish writing the homework?"
+    },
+    {
+      "zh": "我炒不好这个菜。",
+      "en": "I cannot cook this dish well."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "我看不见。",
+      "en": "I can't see."
+    },
+    {
+      "zh": "你吃得完吗？",
+      "en": "Can you finish it?"
+    },
+    {
+      "zh": "太多了，我吃不完。",
+      "en": "It's too much, I can't finish it."
+    },
+    {
+      "zh": "字太小，我看不清楚。",
+      "en": "The writing is too small, I can't see it clearly."
+    },
+    {
+      "zh": "你听得见吗？",
+      "en": "Can you hear me?"
+    },
+    {
+      "zh": "门打不开。",
+      "en": "The door won't open."
+    },
+    {
+      "zh": "他找不到工作。",
+      "en": "He can't find a job."
+    },
+    {
+      "zh": "我买不起这辆车。",
+      "en": "I can't afford this car."
+    }
+  ],
+  "mistakes": [
+    {
+      "wrong": "我听得中文懂。",
+      "right": "我听得懂中文。",
+      "en": "I can understand Chinese (by listening).",
+      "why": "The object comes after the whole 听得懂, never inside it."
+    },
+    {
+      "wrong": "我把作业做不完。",
+      "right": "我做不完作业。",
+      "en": "I can't finish the homework.",
+      "why": "把 does not go with verb + 得/不 + result. 我不能把作业做完 is possible."
+    }
+  ],
+  "compare": [
+    {
+      "id": "result",
+      "difference": "verb + 完/好 states the outcome happened; verb + 得/不 + 完/好 states whether it is possible. 我写完了。 vs 我写得完。"
+    },
+    {
+      "id": "neng",
+      "difference": "能 also covers permission and circumstances: 我今天不能去。 得/不 + result only says whether trying can succeed: 我听不懂。"
+    }
+  ],
+  "marked": {
+    "我听得懂中文。": "我|wo3 听|ting1|verb 得|de5|得 懂|dong3|result 中文|zhong1wen2 。",
+    "他听不懂英语。": "他|ta1 听|ting1|verb 不|bu4|不 懂|dong3|result 英语|ying1yu3 。",
+    "你写得完作业吗？": "你|ni3 写|xie3|verb 得|de5|得 完|wan2|result 作业|zuo4ye4 吗|ma5 ？",
+    "我炒不好这个菜。": "我|wo3 炒|chao3|verb 不|bu4|不 好|hao3|result 这|zhe4 个|ge4 菜|cai4 。",
+    "我看不见。": "我|wo3 看|kan4|verb 不|bu4|不 见|jian4|result 。",
+    "你吃得完吗？": "你|ni3 吃|chi1|verb 得|de5|得 完|wan2|result 吗|ma5 ？",
+    "太多了，我吃不完。": "太|tai4 多|duo1 了|le5 ， 我|wo3 吃|chi1|verb 不|bu4|不 完|wan2|result 。",
+    "字太小，我看不清楚。": "字|zi4 太|tai4 小|xiao3 ， 我|wo3 看|kan4|verb 不|bu4|不 清楚|qing1chu5|result 。",
+    "你听得见吗？": "你|ni3 听|ting1|verb 得|de5|得 见|jian4|result 吗|ma5 ？",
+    "门打不开。": "门|men2 打|da3|verb 不|bu4|不 开|kai1|result 。",
+    "他找不到工作。": "他|ta1 找|zhao3|verb 不|bu4|不 到|dao4|result 工作|gong1zuo4 。",
+    "我买不起这辆车。": "我|wo3 买|mai3|verb 不|bu4|不 起|qi3|result 这|zhe4 辆|liang4 车|che1 。",
+    "我做不完作业。": "我|wo3 做|zuo4|verb 不|bu4|不 完|wan2|result 作业|zuo4ye4 。",
+    "我听得中文懂。": "我|wo3 听|ting1 得|de5 中文|zhong1wen2 懂|dong3 。",
+    "我把作业做不完。": "我|wo3 把|ba3 作业|zuo4ye4 做|zuo4 不|bu4 完|wan2 。",
+    "得": "得|de5",
+    "不": "不|bu4",
+    "完": "完|wan2",
+    "懂": "懂|dong3",
+    "好": "好|hao3",
+    "到": "到|dao4",
+    "见": "见|jian4",
+    "住": "住|zhu4",
+    "走": "走|zou3",
+    "会": "会|hui4",
+    "听得懂": "听|ting1|verb 得|de5|得 懂|dong3|result",
+    "听不懂": "听|ting1|verb 不|bu4|不 懂|dong3|result",
+    "了": "了|le5",
+    "吃不了": "吃|chi1 不|bu4 了|liao3",
+    "把": "把|ba3",
+    "我不能把作业做完": "我|wo3 不|bu4 能|neng2 把|ba3 作业|zuo4ye4 做完|zuo4wan2",
+    "我写完了": "我|wo3 写|xie3 完|wan2 了|le5",
+    "我写得完": "我|wo3 写|xie3|verb 得|de5|得 完|wan2|result",
+    "能": "能|neng2",
+    "我今天不能去": "我|wo3 今天|jin1tian1 不|bu4 能|neng2 去|qu4",
+    "我听不懂": "我|wo3 听|ting1|verb 不|bu4|不 懂|dong3|result"
+  }
+}

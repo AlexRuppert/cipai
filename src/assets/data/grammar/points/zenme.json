@@ -1,0 +1,81 @@
+{
+  "id": "zenme",
+  "summary": "怎么 before a verb asks how something is done, or how come it happens.",
+  "explanation": "The situation shows which one is meant. With 不, 没 or 了, it is usually 'how come': 你怎么不去, 他怎么来了. This sounds more surprised than 为什么, the neutral 'why'. A plain verb is usually 'how': 怎么去. Two fixed forms look similar: 怎么了 means 'what's wrong?' and 怎么样 means 'how is it?'.",
+  "words": [
+    "怎么"
+  ],
+  "examples": [
+    {
+      "zh": "你怎么去学校？",
+      "en": "How do you get to school?"
+    },
+    {
+      "zh": "这个字怎么写？",
+      "en": "How do you write this character?"
+    },
+    {
+      "zh": "你怎么不吃饭？",
+      "en": "How come you're not eating?"
+    },
+    {
+      "zh": "他怎么来了？",
+      "en": "How come he's here?"
+    }
+  ],
+  "practice": [
+    {
+      "zh": "这个菜怎么做？",
+      "en": "How do you make this dish?"
+    },
+    {
+      "zh": "去火车站怎么走？",
+      "en": "How do I get to the train station?"
+    },
+    {
+      "zh": "这个用中文怎么说？",
+      "en": "How do you say this in Chinese?"
+    },
+    {
+      "zh": "你怎么没告诉我？",
+      "en": "How come you didn't tell me?"
+    },
+    {
+      "zh": "我们明天怎么去机场？",
+      "en": "How are we getting to the airport tomorrow?"
+    },
+    {
+      "zh": "你怎么还不睡觉？",
+      "en": "How come you're not asleep yet?"
+    },
+    {
+      "zh": "他怎么知道的？",
+      "en": "How did he know?"
+    }
+  ],
+  "mistakes": [],
+  "doubts": "Some textbooks separate the manner and reason uses of 怎么 into two entries; the boundary between them can be fuzzy.",
+  "marked": {
+    "你怎么去学校？": "你|ni3 怎么|zen3me5|怎么 去|qu4|verb 学校|xue2xiao4 ？",
+    "这个字怎么写？": "这|zhe4 个|ge4 字|zi4 怎么|zen3me5|怎么 写|xie3|verb ？",
+    "你怎么不吃饭？": "你|ni3 怎么|zen3me5|怎么 不|bu4 吃|chi1|verb 饭|fan4 ？",
+    "他怎么来了？": "他|ta1 怎么|zen3me5|怎么 来|lai2|verb 了|le5 ？",
+    "这个菜怎么做？": "这|zhe4 个|ge4 菜|cai4 怎么|zen3me5|怎么 做|zuo4|verb ？",
+    "去火车站怎么走？": "去|qu4 火车站|huo3che1zhan4 怎么|zen3me5|怎么 走|zou3|verb ？",
+    "这个用中文怎么说？": "这|zhe4 个|ge4 用|yong4 中文|zhong1wen2 怎么|zen3me5|怎么 说|shuo1|verb ？",
+    "你怎么没告诉我？": "你|ni3 怎么|zen3me5|怎么 没|mei2 告诉|gao4su5|verb 我|wo3 ？",
+    "我们明天怎么去机场？": "我们|wo3men5 明天|ming2tian1 怎么|zen3me5|怎么 去|qu4|verb 机场|ji1chang3 ？",
+    "你怎么还不睡觉？": "你|ni3 怎么|zen3me5|怎么 还|hai2 不|bu4 睡觉|shui4jiao4|verb ？",
+    "他怎么知道的？": "他|ta1 怎么|zen3me5|怎么 知道|zhi1dao4|verb 的|de5 ？",
+    "怎么": "怎么|zen3me5",
+    "不": "不|bu4",
+    "没": "没|mei2",
+    "了": "了|le5",
+    "你怎么不去": "你|ni3 怎么|zen3me5|怎么 不|bu4 去|qu4|verb",
+    "他怎么来了": "他|ta1 怎么|zen3me5|怎么 来|lai2|verb 了|le5",
+    "为什么": "为什么|wei4shen2me5",
+    "怎么去": "怎么|zen3me5|怎么 去|qu4|verb",
+    "怎么了": "怎么|zen3me5|怎么 了|le5",
+    "怎么样": "怎么样|zen3me5yang4"
+  }
+}

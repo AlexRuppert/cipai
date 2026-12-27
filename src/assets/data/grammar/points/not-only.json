@@ -1,0 +1,83 @@
+{
+  "id": "not-only",
+  "summary": "不但 or 不仅 + A, then 而且, 还 or 也 + B: not only A, but also B.",
+  "explanation": "B goes further than A. A shared subject comes before 不但: 他不但会唱歌，还会跳舞. With two subjects, 不但 comes first. 而且 starts the second part, while 还 and 也 stand before its verb; 而且 often appears together with them. Without 不但, 而且 means 'and what's more'. 不仅 is a bit more formal.",
+  "words": [
+    "不但",
+    "不仅",
+    "而且",
+    "还",
+    "也"
+  ],
+  "examples": [
+    {
+      "zh": "他不但会唱歌，还会跳舞。",
+      "en": "He can not only sing but also dance."
+    },
+    {
+      "zh": "这个菜不但好吃，而且很便宜。",
+      "en": "This dish is not only tasty but also cheap."
+    },
+    {
+      "zh": "不但大人喜欢，孩子也喜欢。",
+      "en": "Not only adults like it; children do too."
+    },
+    {
+      "zh": "她不仅会说中文，而且说得很好。",
+      "en": "She not only speaks Chinese, but speaks it very well."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "他不但聪明，而且很努力。",
+      "en": "He's not only smart but also hardworking."
+    },
+    {
+      "zh": "我不但见过他，还跟他吃过饭。",
+      "en": "I've not only met him, I've also had a meal with him."
+    },
+    {
+      "zh": "不仅我不知道，老师也不知道。",
+      "en": "Not only do I not know, the teacher doesn't know either."
+    },
+    {
+      "zh": "坐地铁不仅快，而且很便宜。",
+      "en": "The subway is not only fast but also cheap."
+    },
+    {
+      "zh": "她不但没生气，还笑了。",
+      "en": "Not only was she not angry, she even laughed."
+    },
+    {
+      "zh": "苹果不但好吃，还对身体好。",
+      "en": "Apples are not only tasty but also good for you."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "both-and",
+      "difference": "又…又 puts two qualities side by side. 不但…而且 presents the second as going further."
+    }
+  ],
+  "marked": {
+    "他不但会唱歌，还会跳舞。": "他|ta1 不但|bu4dan4|不但 会|hui4|A 唱|chang4|A 歌|ge1|A ， 还|hai2|还 会|hui4|B 跳舞|tiao4wu3|B 。",
+    "这个菜不但好吃，而且很便宜。": "这|zhe4 个|ge4 菜|cai4 不但|bu4dan4|不但 好吃|hao3chi1|A ， 而且|er2qie3|而且 很|hen3|B 便宜|pian2yi5|B 。",
+    "不但大人喜欢，孩子也喜欢。": "不但|bu4dan4|不但 大人|da4ren5|A 喜欢|xi3huan5|A ， 孩子|hai2zi5|B 也|ye3|也 喜欢|xi3huan5|B 。",
+    "她不仅会说中文，而且说得很好。": "她|ta1 不仅|bu4jin3|不仅 会|hui4|A 说|shuo1|A 中文|zhong1wen2|A ， 而且|er2qie3|而且 说|shuo1|B 得|de5|B 很|hen3|B 好|hao3|B 。",
+    "他不但聪明，而且很努力。": "他|ta1 不但|bu4dan4|不但 聪明|cong1ming5|A ， 而且|er2qie3|而且 很|hen3|B 努力|nu3li4|B 。",
+    "我不但见过他，还跟他吃过饭。": "我|wo3 不但|bu4dan4|不但 见|jian4|A 过|guo5|A 他|ta1|A ， 还|hai2|还 跟|gen1|B 他|ta1|B 吃|chi1|B 过|guo5|B 饭|fan4|B 。",
+    "不仅我不知道，老师也不知道。": "不仅|bu4jin3|不仅 我|wo3|A 不|bu4|A 知道|zhi1dao4|A ， 老师|lao3shi1 也|ye3|也 不|bu4|B 知道|zhi1dao4|B 。",
+    "坐地铁不仅快，而且很便宜。": "坐|zuo4 地铁|di4tie3 不仅|bu4jin3|不仅 快|kuai4|A ， 而且|er2qie3|而且 很|hen3|B 便宜|pian2yi5|B 。",
+    "她不但没生气，还笑了。": "她|ta1 不但|bu4dan4|不但 没|mei2|A 生气|sheng1qi4|A ， 还|hai2|还 笑|xiao4|B 了|le5|B 。",
+    "苹果不但好吃，还对身体好。": "苹果|ping2guo3 不但|bu4dan4|不但 好吃|hao3chi1|A ， 还|hai2|还 对|dui4|B 身体|shen1ti3|B 好|hao3|B 。",
+    "不但": "不但|bu4dan4",
+    "不仅": "不仅|bu4jin3",
+    "而且": "而且|er2qie3",
+    "还": "还|hai2",
+    "也": "也|ye3",
+    "他不但会唱歌": "他|ta1 不但|bu4dan4 会|hui4 唱歌|chang4ge1",
+    "还会跳舞": "还|hai2 会|hui4 跳舞|tiao4wu3",
+    "又": "又|you4"
+  }
+}

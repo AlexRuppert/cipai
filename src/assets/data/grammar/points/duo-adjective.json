@@ -1,0 +1,86 @@
+{
+  "id": "duo-adjective",
+  "summary": "多 before an adjective such as 大 or 高 asks how old, how tall and so on.",
+  "explanation": "The answer is usually a number. 多大 asks about size, or about the age of a person. 有 can stand before 多 without changing the meaning: 你有多高. For 'how many' or 'how much' before a noun, 多少 is used instead. In an exclamation, 多 means 'how' without asking: 多好啊 is 'how nice!'.",
+  "words": [
+    "多",
+    "大",
+    "高",
+    "重",
+    "远",
+    "长"
+  ],
+  "examples": [
+    {
+      "zh": "你多高？",
+      "en": "How tall are you?"
+    },
+    {
+      "zh": "他儿子多大？",
+      "en": "How old is his son?"
+    },
+    {
+      "zh": "这个包多重？",
+      "en": "How heavy is this bag?"
+    },
+    {
+      "zh": "这条河多长？",
+      "en": "How long is this river?"
+    }
+  ],
+  "practice": [
+    {
+      "zh": "你家离学校多远？",
+      "en": "How far is your home from school?"
+    },
+    {
+      "zh": "你想买多大的？",
+      "en": "What size do you want to buy?"
+    },
+    {
+      "zh": "从这儿到你家要多长时间？",
+      "en": "How long does it take from here to your home?"
+    },
+    {
+      "zh": "外面有多冷？",
+      "en": "How cold is it outside?"
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "about-number",
+      "difference": "多 before an adjective asks degree (你多高？); 多 after a number means a little more than that number (十多个)."
+    },
+    {
+      "id": "hen-adjective",
+      "difference": "多 + adjective asks degree (你多高？); 很 + adjective states the quality without 是 (你很高)."
+    }
+  ],
+  "marked": {
+    "你多高？": "你|ni3 多|duo1|多 高|gao1|adjective ？",
+    "他儿子多大？": "他|ta1 儿子|er2zi5 多|duo1|多 大|da4|adjective ？",
+    "这个包多重？": "这|zhe4 个|ge4 包|bao1 多|duo1|多 重|zhong4|adjective ？",
+    "这条河多长？": "这|zhe4 条|tiao2 河|he2 多|duo1|多 长|chang2|adjective ？",
+    "你家离学校多远？": "你|ni3 家|jia1 离|li2 学校|xue2xiao4 多|duo1|多 远|yuan3|adjective ？",
+    "你想买多大的？": "你|ni3 想|xiang3 买|mai3 多|duo1|多 大|da4|adjective 的|de5 ？",
+    "从这儿到你家要多长时间？": "从|cong2 这儿|zhe4r5 到|dao4 你|ni3 家|jia1 要|yao4 多|duo1|多 长|chang2|adjective 时间|shi2jian1 ？",
+    "外面有多冷？": "外面|wai4mian4 有|you3 多|duo1|多 冷|leng3|adjective ？",
+    "多": "多|duo1",
+    "大": "大|da4",
+    "高": "高|gao1",
+    "重": "重|zhong4",
+    "远": "远|yuan3",
+    "长": "长|chang2",
+    "多大": "多|duo1|多 大|da4|adjective",
+    "有": "有|you3",
+    "你有多高": "你|ni3 有|you3 多|duo1|多 高|gao1|adjective",
+    "多少": "多少|duo1shao3",
+    "多好啊": "多|duo1|多 好|hao3|adjective 啊|a5",
+    "你多高": "你|ni3 多|duo1|多 高|gao1|adjective",
+    "十多个": "十|shi2 多|duo1 个|ge4",
+    "很": "很|hen3",
+    "是": "是|shi4",
+    "你很高": "你|ni3 很|hen3 高|gao1"
+  }
+}

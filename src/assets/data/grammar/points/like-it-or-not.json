@@ -1,0 +1,61 @@
+{
+  "id": "like-it-or-not",
+  "summary": "A也得A，不A也得A means there is no choice: like it or not.",
+  "explanation": "The same verb is used four times. 得 here means 'have to': whether you do it or not is not up to you. 你去也得去，不去也得去 is 'you are going, like it or not'. It is forceful, typical of orders, or of complaints about a duty.",
+  "words": [
+    "也",
+    "得",
+    "不"
+  ],
+  "examples": [
+    {
+      "zh": "去也得去，不去也得去。",
+      "en": "You're going, like it or not."
+    },
+    {
+      "zh": "这药你吃也得吃，不吃也得吃。",
+      "en": "You have to take this medicine, like it or not."
+    },
+    {
+      "zh": "你学也得学，不学也得学。",
+      "en": "You're going to learn it whether you want to or not."
+    },
+    {
+      "zh": "这钱你给也得给，不给也得给。",
+      "en": "You'll have to pay this money, like it or not."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "这件衣服你穿也得穿，不穿也得穿。",
+      "en": "You have to wear these clothes whether you like it or not."
+    },
+    {
+      "zh": "你走也得走，不走也得走。",
+      "en": "You have to leave whether you want to or not."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "no-matter",
+      "difference": "不管你去不去 needs a result after it: 我都去, I am going whether you go or not."
+    }
+  ],
+  "marked": {
+    "去也得去，不去也得去。": "去|qu4|A 也|ye3|也 得|dei3|得 去|qu4|A ， 不|bu4|不 去|qu4|A 也|ye3|也 得|dei3|得 去|qu4|A 。",
+    "这药你吃也得吃，不吃也得吃。": "这|zhe4 药|yao4 你|ni3 吃|chi1|A 也|ye3|也 得|dei3|得 吃|chi1|A ， 不|bu4|不 吃|chi1|A 也|ye3|也 得|dei3|得 吃|chi1|A 。",
+    "你学也得学，不学也得学。": "你|ni3 学|xue2|A 也|ye3|也 得|dei3|得 学|xue2|A ， 不|bu4|不 学|xue2|A 也|ye3|也 得|dei3|得 学|xue2|A 。",
+    "这钱你给也得给，不给也得给。": "这|zhe4 钱|qian2 你|ni3 给|gei3|A 也|ye3|也 得|dei3|得 给|gei3|A ， 不|bu4|不 给|gei3|A 也|ye3|也 得|dei3|得 给|gei3|A 。",
+    "这件衣服你穿也得穿，不穿也得穿。": "这|zhe4 件|jian4 衣服|yi1fu5 你|ni3 穿|chuan1|A 也|ye3|也 得|dei3|得 穿|chuan1|A ， 不|bu4|不 穿|chuan1|A 也|ye3|也 得|dei3|得 穿|chuan1|A 。",
+    "你走也得走，不走也得走。": "你|ni3 走|zou3|A 也|ye3|也 得|dei3|得 走|zou3|A ， 不|bu4|不 走|zou3|A 也|ye3|也 得|dei3|得 走|zou3|A 。",
+    "也": "也|ye3",
+    "得": "得|dei3",
+    "不": "不|bu4",
+    "也得": "也|ye3 得|dei3",
+    "你去也得去": "你|ni3 去|qu4 也|ye3 得|dei3 去|qu4",
+    "不去也得去": "不|bu4 去|qu4 也|ye3 得|dei3 去|qu4",
+    "不管你去不去": "不管|bu4guan3 你|ni3 去|qu4 不|bu4 去|qu4",
+    "我都去": "我|wo3 都|dou1 去|qu4"
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "id": "shi",
+  "summary": "是 says who or what someone or something is: A is B.",
+  "explanation": "是 links two nouns or pronouns, like English 'be', and always keeps the same form: 我是, 他是, 我们是. The negative is 不是. A plain description with an adjective has no 是: 'she is tall' is 她很高. If 是 stands before a description without 的, it usually confirms it: 我是很累 means 'I really am tired'.",
+  "words": [
+    "是"
+  ],
+  "examples": [
+    {
+      "zh": "我是学生。",
+      "en": "I am a student."
+    },
+    {
+      "zh": "今天是星期五。",
+      "en": "Today is Friday."
+    },
+    {
+      "zh": "这不是我的书。",
+      "en": "This is not my book."
+    },
+    {
+      "zh": "你是中国人吗？",
+      "en": "Are you Chinese?"
+    }
+  ],
+  "practice": [
+    {
+      "zh": "那是什么？",
+      "en": "What is that?"
+    },
+    {
+      "zh": "苹果是水果。",
+      "en": "Apples are fruit."
+    },
+    {
+      "zh": "他爸爸不是医生。",
+      "en": "His father isn't a doctor."
+    },
+    {
+      "zh": "这是谁的手机？",
+      "en": "Whose phone is this?"
+    },
+    {
+      "zh": "他们都是我的同学。",
+      "en": "They are all my classmates."
+    },
+    {
+      "zh": "昨天不是星期天。",
+      "en": "Yesterday wasn't Sunday."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "hen-adjective",
+      "difference": "是 says what something is: 我是学生. 很 + adjective says how it is: 我很高."
+    }
+  ],
+  "marked": {
+    "我是学生。": "我|wo3|A 是|shi4|是 学生|xue2sheng5|B 。",
+    "今天是星期五。": "今天|jin1tian1|A 是|shi4|是 星期五|xing1qi1wu3|B 。",
+    "这不是我的书。": "这|zhe4|A 不|bu4 是|shi4|是 我|wo3|B 的|de5|B 书|shu1|B 。",
+    "你是中国人吗？": "你|ni3|A 是|shi4|是 中国|zhong1guo2|B 人|ren2|B 吗|ma5 ？",
+    "那是什么？": "那|na4|A 是|shi4|是 什么|shen2me5|B ？",
+    "苹果是水果。": "苹果|ping2guo3|A 是|shi4|是 水果|shui3guo3|B 。",
+    "他爸爸不是医生。": "他|ta1|A 爸爸|ba4ba5|A 不|bu4 是|shi4|是 医生|yi1sheng1|B 。",
+    "这是谁的手机？": "这|zhe4|A 是|shi4|是 谁|shei2|B 的|de5|B 手机|shou3ji1|B ？",
+    "他们都是我的同学。": "他们|ta1men5|A 都|dou1 是|shi4|是 我|wo3|B 的|de5|B 同学|tong2xue2|B 。",
+    "昨天不是星期天。": "昨天|zuo2tian1|A 不|bu4 是|shi4|是 星期天|xing1qi1tian1|B 。",
+    "是": "是|shi4",
+    "我是": "我|wo3|A 是|shi4|是",
+    "他是": "他|ta1|A 是|shi4|是",
+    "我们是": "我们|wo3men5|A 是|shi4|是",
+    "不是": "不|bu4 是|shi4|是",
+    "她很高": "她|ta1 很|hen3 高|gao1",
+    "的": "的|de5",
+    "我是很累": "我|wo3 是|shi4 很|hen3 累|lei4",
+    "我是学生": "我|wo3|A 是|shi4|是 学生|xue2sheng5|B",
+    "很": "很|hen3",
+    "我很高": "我|wo3 很|hen3 高|gao1"
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "id": "ting-de",
+  "summary": "挺…的 means 'quite' or 'pretty' and is typical of spoken Chinese.",
+  "explanation": "挺好的 is 'pretty good'. It is often used for praise but also fits bad things: 挺贵的. 的 makes it sound relaxed and can be left out. Feelings fit too: 我挺喜欢的. For 'not very', say 不太, not 不挺. But the question 这不挺好的吗 is not really negative: it means 'isn't that just fine?'",
+  "words": [
+    "挺",
+    "的"
+  ],
+  "examples": [
+    {
+      "zh": "今天挺冷的。",
+      "en": "It's pretty cold today."
+    },
+    {
+      "zh": "他人挺好的。",
+      "en": "He's a pretty nice person."
+    },
+    {
+      "zh": "这个菜挺好吃的。",
+      "en": "This dish is quite tasty."
+    },
+    {
+      "zh": "那个地方挺远的。",
+      "en": "That place is quite far."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "她的汉语挺好的。",
+      "en": "Her Chinese is pretty good."
+    },
+    {
+      "zh": "这本书挺有意思的。",
+      "en": "This book is pretty interesting."
+    },
+    {
+      "zh": "我觉得他挺聪明的。",
+      "en": "I think he's pretty smart."
+    },
+    {
+      "zh": "这件衣服挺便宜的。",
+      "en": "This piece of clothing is pretty cheap."
+    },
+    {
+      "zh": "我最近挺忙的。",
+      "en": "I've been pretty busy lately."
+    },
+    {
+      "zh": "一个人住也挺好的。",
+      "en": "Living alone is quite nice too."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "hen-adjective",
+      "difference": "很 is often almost empty: 他很高 (he is tall). 挺高的 really says 'quite tall'."
+    },
+    {
+      "id": "tai-le",
+      "difference": "挺贵的 is 'quite expensive'. 太贵了 is 'too expensive'."
+    }
+  ],
+  "marked": {
+    "今天挺冷的。": "今天|jin1tian1 挺|ting3|挺 冷|leng3|adjective 的|de5|的 。",
+    "他人挺好的。": "他|ta1 人|ren2 挺|ting3|挺 好|hao3|adjective 的|de5|的 。",
+    "这个菜挺好吃的。": "这|zhe4 个|ge4 菜|cai4 挺|ting3|挺 好吃|hao3chi1|adjective 的|de5|的 。",
+    "那个地方挺远的。": "那|na4 个|ge4 地方|di4fang5 挺|ting3|挺 远|yuan3|adjective 的|de5|的 。",
+    "她的汉语挺好的。": "她|ta1 的|de5 汉语|han4yu3 挺|ting3|挺 好|hao3|adjective 的|de5|的 。",
+    "这本书挺有意思的。": "这|zhe4 本|ben3 书|shu1 挺|ting3|挺 有|you3|adjective 意思|yi4si5|adjective 的|de5|的 。",
+    "我觉得他挺聪明的。": "我|wo3 觉得|jue2de5 他|ta1 挺|ting3|挺 聪明|cong1ming5|adjective 的|de5|的 。",
+    "这件衣服挺便宜的。": "这|zhe4 件|jian4 衣服|yi1fu5 挺|ting3|挺 便宜|pian2yi5|adjective 的|de5|的 。",
+    "我最近挺忙的。": "我|wo3 最近|zui4jin4 挺|ting3|挺 忙|mang2|adjective 的|de5|的 。",
+    "一个人住也挺好的。": "一|yi1 个|ge4 人|ren2 住|zhu4 也|ye3 挺|ting3|挺 好|hao3|adjective 的|de5|的 。",
+    "挺": "挺|ting3",
+    "的": "的|de5",
+    "挺好的": "挺|ting3 好|hao3 的|de5",
+    "挺贵的": "挺|ting3 贵|gui4 的|de5",
+    "我挺喜欢的": "我|wo3 挺|ting3 喜欢|xi3huan5 的|de5",
+    "不太": "不|bu4 太|tai4",
+    "不挺": "不|bu4 挺|ting3",
+    "这不挺好的吗": "这|zhe4 不|bu4 挺|ting3 好|hao3 的|de5 吗|ma5",
+    "很": "很|hen3",
+    "他很高": "他|ta1 很|hen3 高|gao1",
+    "挺高的": "挺|ting3 高|gao1 的|de5",
+    "太贵了": "太|tai4 贵|gui4 了|le5"
+  }
+}

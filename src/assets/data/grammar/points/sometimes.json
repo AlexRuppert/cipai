@@ -1,0 +1,64 @@
+{
+  "id": "sometimes",
+  "summary": "一会儿 + A, then 一会儿 + B: A and B keep taking turns.",
+  "explanation": "It describes states or actions that follow each other quickly, often with impatience or surprise. A and B are usually verbs or adjectives, often opposites, and a third 一会儿 can follow. A single 一会儿 means 'a short while' or 'in a moment': 等一会儿 is 'wait a moment'.",
+  "words": [
+    "一会儿"
+  ],
+  "examples": [
+    {
+      "zh": "他一会儿哭，一会儿笑。",
+      "en": "He's crying one moment and laughing the next."
+    },
+    {
+      "zh": "天气一会儿冷，一会儿热。",
+      "en": "It's cold one moment and hot the next."
+    },
+    {
+      "zh": "雨一会儿大，一会儿小。",
+      "en": "The rain keeps getting heavier and lighter."
+    },
+    {
+      "zh": "你一会儿要茶，一会儿要水。",
+      "en": "One minute you want tea, the next you want water."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "孩子一会儿跑，一会儿跳。",
+      "en": "One moment the child is running, the next it's jumping."
+    },
+    {
+      "zh": "她一会儿说去，一会儿说不去。",
+      "en": "One moment she says she'll go, the next she says she won't."
+    },
+    {
+      "zh": "你怎么一会儿高兴，一会儿生气？",
+      "en": "Why are you happy one moment and angry the next?"
+    },
+    {
+      "zh": "他一会儿看书，一会儿看手机。",
+      "en": "One moment he reads, the next he looks at his phone."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "while",
+      "difference": "一边…一边 is two actions at the same time. 一会儿…一会儿 is one after the other, again and again."
+    }
+  ],
+  "marked": {
+    "他一会儿哭，一会儿笑。": "他|ta1 一会儿|yi1hui4r5|一会儿 哭|ku1|A ， 一会儿|yi1hui4r5|一会儿 笑|xiao4|B 。",
+    "天气一会儿冷，一会儿热。": "天气|tian1qi4 一会儿|yi1hui4r5|一会儿 冷|leng3|A ， 一会儿|yi1hui4r5|一会儿 热|re4|B 。",
+    "雨一会儿大，一会儿小。": "雨|yu3 一会儿|yi1hui4r5|一会儿 大|da4|A ， 一会儿|yi1hui4r5|一会儿 小|xiao3|B 。",
+    "你一会儿要茶，一会儿要水。": "你|ni3 一会儿|yi1hui4r5|一会儿 要|yao4|A 茶|cha2|A ， 一会儿|yi1hui4r5|一会儿 要|yao4|B 水|shui3|B 。",
+    "孩子一会儿跑，一会儿跳。": "孩子|hai2zi5 一会儿|yi1hui4r5|一会儿 跑|pao3|A ， 一会儿|yi1hui4r5|一会儿 跳|tiao4|B 。",
+    "她一会儿说去，一会儿说不去。": "她|ta1 一会儿|yi1hui4r5|一会儿 说|shuo1|A 去|qu4|A ， 一会儿|yi1hui4r5|一会儿 说|shuo1|B 不|bu4|B 去|qu4|B 。",
+    "你怎么一会儿高兴，一会儿生气？": "你|ni3 怎么|zen3me5 一会儿|yi1hui4r5|一会儿 高兴|gao1xing4|A ， 一会儿|yi1hui4r5|一会儿 生气|sheng1qi4|B ？",
+    "他一会儿看书，一会儿看手机。": "他|ta1 一会儿|yi1hui4r5|一会儿 看|kan4|A 书|shu1|A ， 一会儿|yi1hui4r5|一会儿 看|kan4|B 手机|shou3ji1|B 。",
+    "一会儿": "一会儿|yi1hui4r5",
+    "等一会儿": "等|deng3 一会儿|yi1hui4r5",
+    "一边": "一边|yi1bian1"
+  }
+}

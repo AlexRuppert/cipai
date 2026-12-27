@@ -1,0 +1,90 @@
+{
+  "id": "with",
+  "summary": "跟 or 和 + person before the verb says with whom someone does something.",
+  "explanation": "一起, 'together', often follows the person but can be left out. 不 usually stands before 跟: 我不跟他去. 和 can also simply mean 'and'. 跟 before 说 is often 'to': 我跟他说 is 'I tell him'. Before 学 it is 'from': 我跟他学 is 'I learn from him'.",
+  "words": [
+    "跟",
+    "和",
+    "一起"
+  ],
+  "examples": [
+    {
+      "zh": "我跟妈妈一起做饭。",
+      "en": "I cook together with my mom."
+    },
+    {
+      "zh": "他和朋友一起吃饭。",
+      "en": "He is eating with friends."
+    },
+    {
+      "zh": "你不跟我们一起去吗？",
+      "en": "Aren't you coming with us?"
+    },
+    {
+      "zh": "我想跟她看电影。",
+      "en": "I'd like to watch a movie with her."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "你跟谁一起去？",
+      "en": "Who are you going with?"
+    },
+    {
+      "zh": "我和妹妹一起上学。",
+      "en": "I go to school with my little sister."
+    },
+    {
+      "zh": "我不想跟他说话。",
+      "en": "I don't want to talk with him."
+    },
+    {
+      "zh": "周末我跟朋友一起踢球。",
+      "en": "On weekends I play soccer with friends."
+    },
+    {
+      "zh": "她和爸爸妈妈一起住。",
+      "en": "She lives with her parents."
+    },
+    {
+      "zh": "你跟他见面了吗？",
+      "en": "Have you met up with him?"
+    },
+    {
+      "zh": "我跟同学一起写作业。",
+      "en": "I do my homework with classmates."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "gei",
+      "difference": "跟 is with someone: 我跟他一起买书. 给 is for someone: 我给他买书."
+    }
+  ],
+  "marked": {
+    "我跟妈妈一起做饭。": "我|wo3 跟|gen1|跟 妈妈|ma1ma5|person 一起|yi1qi3|一起 做|zuo4|verb 饭|fan4 。",
+    "他和朋友一起吃饭。": "他|ta1 和|he2|和 朋友|peng2you5|person 一起|yi1qi3|一起 吃|chi1|verb 饭|fan4 。",
+    "你不跟我们一起去吗？": "你|ni3 不|bu4 跟|gen1|跟 我们|wo3men5|person 一起|yi1qi3|一起 去|qu4|verb 吗|ma5 ？",
+    "我想跟她看电影。": "我|wo3 想|xiang3 跟|gen1|跟 她|ta1|person 看|kan4|verb 电影|dian4ying3 。",
+    "你跟谁一起去？": "你|ni3 跟|gen1|跟 谁|shei2|person 一起|yi1qi3|一起 去|qu4|verb ？",
+    "我和妹妹一起上学。": "我|wo3 和|he2|和 妹妹|mei4mei5|person 一起|yi1qi3|一起 上学|shang4xue2|verb 。",
+    "我不想跟他说话。": "我|wo3 不|bu4 想|xiang3 跟|gen1|跟 他|ta1|person 说话|shuo1hua4|verb 。",
+    "周末我跟朋友一起踢球。": "周末|zhou1mo4 我|wo3 跟|gen1|跟 朋友|peng2you5|person 一起|yi1qi3|一起 踢|ti1|verb 球|qiu2 。",
+    "她和爸爸妈妈一起住。": "她|ta1 和|he2|和 爸爸|ba4ba5|person 妈妈|ma1ma5|person 一起|yi1qi3|一起 住|zhu4|verb 。",
+    "你跟他见面了吗？": "你|ni3 跟|gen1|跟 他|ta1|person 见面|jian4mian4|verb 了|le5 吗|ma5 ？",
+    "我跟同学一起写作业。": "我|wo3 跟|gen1|跟 同学|tong2xue2|person 一起|yi1qi3|一起 写|xie3|verb 作业|zuo4ye4 。",
+    "跟": "跟|gen1",
+    "和": "和|he2",
+    "一起": "一起|yi1qi3",
+    "不": "不|bu4",
+    "我不跟他去": "我|wo3 不|bu4 跟|gen1|跟 他|ta1|person 去|qu4|verb",
+    "说": "说|shuo1",
+    "我跟他说": "我|wo3 跟|gen1 他|ta1 说|shuo1",
+    "学": "学|xue2",
+    "我跟他学": "我|wo3 跟|gen1 他|ta1 学|xue2",
+    "我跟他一起买书": "我|wo3 跟|gen1|跟 他|ta1|person 一起|yi1qi3|一起 买|mai3|verb 书|shu1",
+    "给": "给|gei3",
+    "我给他买书": "我|wo3 给|gei3 他|ta1 买|mai3 书|shu1"
+  }
+}

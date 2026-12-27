@@ -1,0 +1,82 @@
+{
+  "id": "yilai",
+  "summary": "以来 after a time or event means 'since then, up to now'.",
+  "explanation": "The phrase names a period that starts in the past and usually reaches to the present: 去年以来 is 'since last year'. 自, 从 or 自从 can stand before it and can be left out. After a length of time, it means 'over the past': 三年以来. The rest of the sentence says what has happened or gone on. It never points to the future. The style is rather formal.",
+  "words": [
+    "以来",
+    "自",
+    "从",
+    "自从"
+  ],
+  "examples": [
+    {
+      "zh": "毕业以来，我们没见过面。",
+      "en": "We haven't met since graduation."
+    },
+    {
+      "zh": "今年以来，他一直很忙。",
+      "en": "He has been very busy since the start of this year."
+    },
+    {
+      "zh": "三年以来，她进步很大。",
+      "en": "She has made great progress over the past three years."
+    },
+    {
+      "zh": "自从结婚以来，他胖了很多。",
+      "en": "Since getting married, he has put on a lot of weight."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "上大学以来，他每天跑步。",
+      "en": "Since starting college, he has run every day."
+    },
+    {
+      "zh": "一个月以来，天气一直很好。",
+      "en": "For the past month, the weather has been good."
+    },
+    {
+      "zh": "自从来中国以来，我认识了很多人。",
+      "en": "Since coming to China, I've met many people."
+    },
+    {
+      "zh": "去年以来，这里没下过雪。",
+      "en": "It hasn't snowed here since last year."
+    },
+    {
+      "zh": "自从认识你以来，我一直很快乐。",
+      "en": "I've been happy ever since I met you."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "before-after",
+      "difference": "毕业以后 is 'after graduating', also in the future. 毕业以来 covers the whole time from then until now."
+    },
+    {
+      "id": "from-on",
+      "difference": "从明天起 starts at a point and goes forward. 以来 runs from the past to now."
+    }
+  ],
+  "marked": {
+    "毕业以来，我们没见过面。": "毕业|bi4ye4|event 以来|yi3lai2|以来 ， 我们|wo3men5 没|mei2 见|jian4 过|guo5 面|mian4 。",
+    "今年以来，他一直很忙。": "今年|jin1nian2|time 以来|yi3lai2|以来 ， 他|ta1 一直|yi1zhi2 很|hen3 忙|mang2 。",
+    "三年以来，她进步很大。": "三|san1|time 年|nian2|time 以来|yi3lai2|以来 ， 她|ta1 进步|jin4bu4 很|hen3 大|da4 。",
+    "自从结婚以来，他胖了很多。": "自从|zi4cong2|自 结婚|jie2hun1|event 以来|yi3lai2|以来 ， 他|ta1 胖|pang4 了|le5 很|hen3 多|duo1 。",
+    "上大学以来，他每天跑步。": "上|shang4|event 大学|da4xue2|event 以来|yi3lai2|以来 ， 他|ta1 每天|mei3tian1 跑步|pao3bu4 。",
+    "一个月以来，天气一直很好。": "一|yi1|time 个|ge4|time 月|yue4|time 以来|yi3lai2|以来 ， 天气|tian1qi4 一直|yi1zhi2 很|hen3 好|hao3 。",
+    "自从来中国以来，我认识了很多人。": "自从|zi4cong2|自 来|lai2|event 中国|zhong1guo2|event 以来|yi3lai2|以来 ， 我|wo3 认识|ren4shi5 了|le5 很|hen3 多|duo1 人|ren2 。",
+    "去年以来，这里没下过雪。": "去年|qu4nian2|time 以来|yi3lai2|以来 ， 这里|zhe4li3 没|mei2 下|xia4 过|guo5 雪|xue3 。",
+    "自从认识你以来，我一直很快乐。": "自从|zi4cong2|自 认识|ren4shi5|event 你|ni3|event 以来|yi3lai2|以来 ， 我|wo3 一直|yi1zhi2 很|hen3 快乐|kuai4le4 。",
+    "以来": "以来|yi3lai2",
+    "自": "自|zi4",
+    "从": "从|cong2",
+    "自从": "自从|zi4cong2",
+    "去年以来": "去年|qu4nian2 以来|yi3lai2",
+    "三年以来": "三|san1 年|nian2 以来|yi3lai2",
+    "毕业以后": "毕业|bi4ye4 以后|yi3hou4",
+    "毕业以来": "毕业|bi4ye4 以来|yi3lai2",
+    "从明天起": "从|cong2 明天|ming2tian1 起|qi3"
+  }
+}

@@ -11,24 +11,40 @@ const material = {
 }
 
 test('sends only what the text needs', () => {
-  expect(writtenTextRequest(DEFAULT_TEXT_WISHES, material, ' Food ')).toEqual({
+  expect(writtenTextRequest(DEFAULT_TEXT_WISHES, material, {
+      topic: ' Food ',
+      points: [
+        {
+          id: 'bi',
+          title: 'More than',
+          pattern: 'A + 比 + B + adjective',
+          words: ['比'],
+          level: 1,
+        },
+      ],
+    })).toEqual({
     kind: 'story',
     topic: 'Food',
     length: 150,
     level: 'beginner',
     known: '我 喜欢',
+    grammar: ['A + 比 + B + adjective (More than)'],
     learning: material.learning,
     newWords: 2,
     hints: '银行',
   })
   expect(
-    writtenTextRequest(DEFAULT_TEXT_WISHES, { ...material, knownWords: 2 }, ''),
+    writtenTextRequest(
+      DEFAULT_TEXT_WISHES,
+      { ...material, knownWords: 2 },
+      { topic: '', points: [] },
+    ),
   ).toMatchObject({ knownIsAll: true })
   expect(
     writtenTextRequest(
       { ...DEFAULT_TEXT_WISHES, newWords: 0 },
       { ...material, learning: [] },
-      ' ',
+      { topic: ' ', points: [] },
     ),
   ).toEqual({
     kind: 'story',

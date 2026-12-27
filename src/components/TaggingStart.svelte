@@ -101,7 +101,7 @@
         </FilterChip>
       </div>
     {/if}
-    <h3 class="pt-2 text-sm font-medium">Only these tags</h3>
+    <h3 class="heading pt-2 text-sm">Only these tags</h3>
     <p class="text-xs opacity-60">
       Optional, to find all words for a topic, such as food or slang.
     </p>

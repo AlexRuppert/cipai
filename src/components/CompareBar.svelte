@@ -17,7 +17,7 @@
     role="group"
     aria-label="Words to compare"
   >
-    <div class="flex min-w-0 grow gap-1 overflow-x-auto">
+    <div class="flex min-w-0 grow flex-wrap gap-1">
       {#each words as word (word.charText + word.pinyinText)}
         <button
           type="button"

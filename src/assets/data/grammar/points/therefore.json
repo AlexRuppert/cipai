@@ -1,0 +1,70 @@
+{
+  "id": "therefore",
+  "summary": "A, then 于是 + B: A happens, and so B follows.",
+  "explanation": "于是 links events in a story: the first leads to the second, often to what someone then decides to do. It is more common in writing than in speech, and usually tells what did happen, not plans or requests. It starts the second part and can stand before or after the subject.",
+  "words": [
+    "于是"
+  ],
+  "examples": [
+    {
+      "zh": "下雨了，于是我们回家了。",
+      "en": "It started to rain, so we went home."
+    },
+    {
+      "zh": "大家都累了，于是回家了。",
+      "en": "Everyone was tired, so they went home."
+    },
+    {
+      "zh": "他很饿，于是做了点儿饭。",
+      "en": "He was hungry, so he cooked something."
+    },
+    {
+      "zh": "她没接电话，于是我发了短信。",
+      "en": "She didn't answer the phone, so I sent a text."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "我睡不着，于是起来看书。",
+      "en": "I couldn't sleep, so I got up to read."
+    },
+    {
+      "zh": "没有车了，于是我们走路回家。",
+      "en": "There were no more buses, so we walked home."
+    },
+    {
+      "zh": "天黑了，于是她打开了灯。",
+      "en": "It got dark, so she turned on the light."
+    },
+    {
+      "zh": "我不认识路，于是问了一个老人。",
+      "en": "I didn't know the way, so I asked an old man."
+    },
+    {
+      "zh": "雨停了，于是孩子们出去玩了。",
+      "en": "The rain stopped, so the children went out to play."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "because",
+      "difference": "所以 gives a result of any kind, also a plan: 下雨了，所以我不去. 于是 tells what happened next."
+    }
+  ],
+  "marked": {
+    "下雨了，于是我们回家了。": "下|xia4|A 雨|yu3|A 了|le5|A ， 于是|yu2shi4|于是 我们|wo3men5|B 回|hui2|B 家|jia1|B 了|le5|B 。",
+    "大家都累了，于是回家了。": "大家|da4jia1|A 都|dou1|A 累|lei4|A 了|le5|A ， 于是|yu2shi4|于是 回|hui2|B 家|jia1|B 了|le5|B 。",
+    "他很饿，于是做了点儿饭。": "他|ta1|A 很|hen3|A 饿|e4|A ， 于是|yu2shi4|于是 做|zuo4|B 了|le5|B 点儿|dian3r5|B 饭|fan4|B 。",
+    "她没接电话，于是我发了短信。": "她|ta1|A 没|mei2|A 接|jie1|A 电话|dian4hua4|A ， 于是|yu2shi4|于是 我|wo3|B 发|fa1|B 了|le5|B 短信|duan3xin4|B 。",
+    "我睡不着，于是起来看书。": "我|wo3|A 睡|shui4|A 不|bu4|A 着|zhao2|A ， 于是|yu2shi4|于是 起来|qi3lai5|B 看|kan4|B 书|shu1|B 。",
+    "没有车了，于是我们走路回家。": "没有|mei2you3|A 车|che1|A 了|le5|A ， 于是|yu2shi4|于是 我们|wo3men5|B 走路|zou3lu4|B 回|hui2|B 家|jia1|B 。",
+    "天黑了，于是她打开了灯。": "天|tian1|A 黑|hei1|A 了|le5|A ， 于是|yu2shi4|于是 她|ta1|B 打|da3|B 开|kai1|B 了|le5|B 灯|deng1|B 。",
+    "我不认识路，于是问了一个老人。": "我|wo3|A 不|bu4|A 认识|ren4shi5|A 路|lu4|A ， 于是|yu2shi4|于是 问|wen4|B 了|le5|B 一|yi1|B 个|ge4|B 老人|lao3ren2|B 。",
+    "雨停了，于是孩子们出去玩了。": "雨|yu3|A 停|ting2|A 了|le5|A ， 于是|yu2shi4|于是 孩子|hai2zi5|B 们|men5|B 出去|chu1qu4|B 玩|wan2|B 了|le5|B 。",
+    "于是": "于是|yu2shi4",
+    "所以": "所以|suo3yi3",
+    "下雨了": "下雨|xia4yu3 了|le5",
+    "所以我不去": "所以|suo3yi3 我|wo3 不|bu4 去|qu4"
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "id": "dou-le",
+  "summary": "都…了 means 'already', stressing that it is late, old or much.",
+  "explanation": "The speaker finds it remarkable and often adds advice or a complaint: 都十二点了, 快睡吧. Between 都 and 了 stands a time, an age, an amount, a state or an action: 他都走了 is 'he has already left'. After several people or things, 都 usually means 'all' instead: 他们都走了 is 'they have all left'. A subject comes before 都.",
+  "words": [
+    "都",
+    "了"
+  ],
+  "examples": [
+    {
+      "zh": "都十点了，快起床吧！",
+      "en": "It's already ten, get up!"
+    },
+    {
+      "zh": "饭都凉了。",
+      "en": "The food has already gone cold."
+    },
+    {
+      "zh": "我都三十岁了。",
+      "en": "I'm thirty already!"
+    },
+    {
+      "zh": "你都是大人了。",
+      "en": "You're a grown-up now!"
+    }
+  ],
+  "practice": [
+    {
+      "zh": "都八点了，他还没起床。",
+      "en": "It's already eight, and he still isn't up."
+    },
+    {
+      "zh": "天都黑了，快回家吧。",
+      "en": "It's already dark, hurry home."
+    },
+    {
+      "zh": "孩子都上大学了。",
+      "en": "The child is already in college!"
+    },
+    {
+      "zh": "都十二月了，还不冷。",
+      "en": "It's already December and still not cold."
+    },
+    {
+      "zh": "我都等了一个小时了。",
+      "en": "I've already been waiting for an hour!"
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "yijing",
+      "difference": "已经十点了 can simply answer a question about the time. 都十点了 means 'look how late it is!'"
+    }
+  ],
+  "marked": {
+    "都十点了，快起床吧！": "都|dou1|都 十|shi2|time 点|dian3|time 了|le5|了 ， 快|kuai4 起床|qi3chuang2 吧|ba5 ！",
+    "饭都凉了。": "饭|fan4 都|dou1|都 凉|liang2|state 了|le5|了 。",
+    "我都三十岁了。": "我|wo3 都|dou1|都 三十|san1shi2|state 岁|sui4|state 了|le5|了 。",
+    "你都是大人了。": "你|ni3 都|dou1|都 是|shi4|state 大人|da4ren5|state 了|le5|了 。",
+    "都八点了，他还没起床。": "都|dou1|都 八|ba1|time 点|dian3|time 了|le5|了 ， 他|ta1 还|hai2 没|mei2 起床|qi3chuang2 。",
+    "天都黑了，快回家吧。": "天|tian1 都|dou1|都 黑|hei1|state 了|le5|了 ， 快|kuai4 回|hui2 家|jia1 吧|ba5 。",
+    "孩子都上大学了。": "孩子|hai2zi5 都|dou1|都 上|shang4|state 大学|da4xue2|state 了|le5|了 。",
+    "都十二月了，还不冷。": "都|dou1|都 十二|shi2er4|time 月|yue4|time 了|le5|了 ， 还|hai2 不|bu4 冷|leng3 。",
+    "我都等了一个小时了。": "我|wo3 都|dou1|都 等|deng3|state 了|le5|state 一|yi1|state 个|ge4|state 小时|xiao3shi2|state 了|le5|了 。",
+    "都": "都|dou1",
+    "了": "了|le5",
+    "都十二点了": "都|dou1 十二|shi2er4 点|dian3 了|le5",
+    "快睡吧": "快|kuai4 睡|shui4 吧|ba5",
+    "他都走了": "他|ta1 都|dou1 走|zou3 了|le5",
+    "他们都走了": "他们|ta1men5 都|dou1 走|zou3 了|le5",
+    "已经十点了": "已经|yi3jing1 十|shi2 点|dian3 了|le5",
+    "都十点了": "都|dou1 十|shi2 点|dian3 了|le5"
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "id": "same-as",
+  "summary": "跟…一样 says that two things are the same, or equal in some quality.",
+  "explanation": "Without an adjective, it means 'the same as': 我的跟你的一样. With one, it means 'as ... as': 他跟我一样高. 和 can replace 跟. The negative is usually 不一样: alone it means 'different', and 不一样高 means 'not the same height'. Before a noun, 的 is added: 跟你一样的手机.",
+  "words": [
+    "跟",
+    "和",
+    "一样"
+  ],
+  "examples": [
+    {
+      "zh": "他跟我一样高。",
+      "en": "He is as tall as I am."
+    },
+    {
+      "zh": "今天跟昨天一样热。",
+      "en": "Today is as hot as yesterday."
+    },
+    {
+      "zh": "这个跟那个不一样。",
+      "en": "This one is different from that one."
+    },
+    {
+      "zh": "我想买一个跟你一样的手机。",
+      "en": "I want to buy the same phone as yours."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "我跟你一样忙。",
+      "en": "I'm just as busy as you."
+    },
+    {
+      "zh": "他的手机跟我的一样。",
+      "en": "His phone is the same as mine."
+    },
+    {
+      "zh": "这件衣服跟那件一样贵吗？",
+      "en": "Is this piece of clothing as expensive as that one?"
+    },
+    {
+      "zh": "我们的想法跟你们的不一样。",
+      "en": "Our ideas are different from yours."
+    },
+    {
+      "zh": "坐车跟走路一样快。",
+      "en": "Going by car is just as fast as walking."
+    },
+    {
+      "zh": "她跟她妈妈一样漂亮。",
+      "en": "She's as beautiful as her mother."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "not-as",
+      "difference": "不一样高 only says the heights differ. 我没有他高 says that he is taller."
+    },
+    {
+      "id": "as-if",
+      "difference": "跟…一样 usually states sameness. 像…一样 describes a likeness: 像孩子一样."
+    }
+  ],
+  "marked": {
+    "他跟我一样高。": "他|ta1|A 跟|gen1|跟 我|wo3|B 一样|yi1yang4|一样 高|gao1|adjective 。",
+    "今天跟昨天一样热。": "今天|jin1tian1|A 跟|gen1|跟 昨天|zuo2tian1|B 一样|yi1yang4|一样 热|re4|adjective 。",
+    "这个跟那个不一样。": "这|zhe4|A 个|ge4|A 跟|gen1|跟 那|na4|B 个|ge4|B 不|bu4 一样|yi1yang4|一样 。",
+    "我想买一个跟你一样的手机。": "我|wo3 想|xiang3 买|mai3 一|yi1 个|ge4 跟|gen1|跟 你|ni3|B 一样|yi1yang4|一样 的|de5 手机|shou3ji1 。",
+    "我跟你一样忙。": "我|wo3|A 跟|gen1|跟 你|ni3|B 一样|yi1yang4|一样 忙|mang2|adjective 。",
+    "他的手机跟我的一样。": "他|ta1|A 的|de5|A 手机|shou3ji1|A 跟|gen1|跟 我|wo3|B 的|de5|B 一样|yi1yang4|一样 。",
+    "这件衣服跟那件一样贵吗？": "这|zhe4|A 件|jian4|A 衣服|yi1fu5|A 跟|gen1|跟 那|na4|B 件|jian4|B 一样|yi1yang4|一样 贵|gui4|adjective 吗|ma5 ？",
+    "我们的想法跟你们的不一样。": "我们|wo3men5|A 的|de5|A 想法|xiang3fa3|A 跟|gen1|跟 你们|ni3men5|B 的|de5|B 不|bu4 一样|yi1yang4|一样 。",
+    "坐车跟走路一样快。": "坐|zuo4|A 车|che1|A 跟|gen1|跟 走路|zou3lu4|B 一样|yi1yang4|一样 快|kuai4|adjective 。",
+    "她跟她妈妈一样漂亮。": "她|ta1|A 跟|gen1|跟 她|ta1|B 妈妈|ma1ma5|B 一样|yi1yang4|一样 漂亮|piao4liang5|adjective 。",
+    "跟": "跟|gen1",
+    "和": "和|he2",
+    "一样": "一样|yi1yang4",
+    "我的跟你的一样": "我|wo3 的|de5 跟|gen1 你|ni3 的|de5 一样|yi1yang4",
+    "他跟我一样高": "他|ta1 跟|gen1 我|wo3 一样|yi1yang4 高|gao1",
+    "不一样": "不|bu4 一样|yi1yang4",
+    "不一样高": "不|bu4 一样|yi1yang4 高|gao1",
+    "的": "的|de5",
+    "跟你一样的手机": "跟|gen1 你|ni3 一样|yi1yang4 的|de5 手机|shou3ji1",
+    "我没有他高": "我|wo3 没有|mei2you3 他|ta1 高|gao1",
+    "像": "像|xiang4",
+    "像孩子一样": "像|xiang4 孩子|hai2zi5 一样|yi1yang4"
+  }
+}

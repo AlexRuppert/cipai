@@ -37,6 +37,7 @@
     withKnown,
     wordOf,
   } from '@/lib/reader/reading'
+  import { piecesAt } from '@/lib/reader/sentence-parts'
   import type { TextWishes } from '@/lib/reader/text-wishes'
   import { createLatest } from '@/lib/search/search-state'
   import { findOtherReadings } from '@/lib/characters/other-readings'
@@ -45,6 +46,7 @@
     knownCharacters,
     loadKnownCharacters,
   } from '@/stores/known-characters'
+  import { pointForText } from '@/stores/grammar'
   import {
     followServer,
     isTextOpen,
@@ -88,6 +90,8 @@
   let mode = $state<'text' | 'texts' | 'new' | 'write' | 'edit'>(
     isTextOpen.value && savedText.value.text.trim() ? 'text' : 'texts',
   )
+  /** Grammar points that the text by AI should use, from where the user came. */
+  let wishedPoints = $state.raw<string[]>([])
   let isOpening = $state<boolean>(false)
   let isSaving = $state<boolean>(false)
   let tab = $state<'text' | 'new'>('text')
@@ -171,6 +175,13 @@
     mode = next
   }
 
+  function startWriting(points: string[] = []) {
+    selected = null
+    isTextOpen.value = false
+    wishedPoints = points
+    leaveTexts('write')
+  }
+
   function open(
     input: string,
     meta: NonNullable<Parameters<typeof openText>[1]>,
@@ -199,9 +210,9 @@
     save()
   }
 
-  function write(wishes: TextWishes, topic: string) {
+  function write(wishes: TextWishes, topic: string, points: string[]) {
     updateUserSettings({ textWishes: wishes })
-    showWritten(writeText(wishes, { topic }))
+    showWritten(writeText(wishes, { topic, points }))
   }
 
   /** Opens the text if the user still waits for it. The list loads it by itself. */
@@ -352,6 +363,14 @@
     untrack(() => load(wanted))
   })
 
+  // also while a text is open, over which a grammar point can be shown
+  $effect(() => {
+    const id = pointForText.value
+    if (!id) return
+    pointForText.value = null
+    untrack(() => startWriting([id]))
+  })
+
   $effect(() => () => {
     isHere = false
     latestOpen.start()
@@ -381,6 +400,7 @@
   {:else if mode === 'write'}
     <WriteTextForm
       initialWishes={userSettings.value.textWishes}
+      initialPoints={wishedPoints}
       onWrite={write}
       onSaveAgain={() => showWritten(saveWrittenAgain())}
       onCancel={() => (mode = 'texts')}
@@ -405,7 +425,7 @@
         else open(savedText.value.text, savedText.value)
       }}
       onNew={() => leaveTexts('new')}
-      onWrite={() => leaveTexts('write')}
+      onWrite={() => startWriting()}
       onWriteDaily={() =>
         showWritten(
           writeText(userSettings.value.textWishes, { isDaily: true }),
@@ -561,6 +581,7 @@
             word={words[selected]}
             readings={readingsOf(token, wordsById)}
             sentence={sentenceAt(tokens, selected)}
+            pieces={piecesAt(tokens, words, selected)}
             textId={savedText.value.id}
             words={result.words}
             {addedKeys}

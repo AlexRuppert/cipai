@@ -1,0 +1,84 @@
+{
+  "id": "times",
+  "summary": "A number with 次 after the verb says how many times something happens.",
+  "explanation": "了 marks completed actions and 过 past experience; plans need neither: 我想看两次. A thing as object usually follows 次: 我坐过一次飞机. A pronoun comes before the number: 我见过他两次. 遍 instead of 次 stresses going through something from start to end. To say how often, the period comes first: 一个星期两次.",
+  "words": [
+    "次",
+    "遍",
+    "了",
+    "过"
+  ],
+  "examples": [
+    {
+      "zh": "我去过两次中国。",
+      "en": "I have been to China twice."
+    },
+    {
+      "zh": "我只见过他一次。",
+      "en": "I have only met him once."
+    },
+    {
+      "zh": "你吃过几次烤鸭？",
+      "en": "How many times have you had roast duck?"
+    },
+    {
+      "zh": "我给他打了三次电话。",
+      "en": "I called him three times."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "这本书我看了三次。",
+      "en": "I read this book three times."
+    },
+    {
+      "zh": "他来过我家一次。",
+      "en": "He has been to my home once."
+    },
+    {
+      "zh": "今天我吃了两次药。",
+      "en": "I took medicine twice today."
+    },
+    {
+      "zh": "你见过她几次？",
+      "en": "How many times have you met her?"
+    },
+    {
+      "zh": "他这个月迟到了五次。",
+      "en": "He's been late five times this month."
+    },
+    {
+      "zh": "我坐过很多次飞机。",
+      "en": "I've been on a plane many times."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "duration",
+      "difference": "次 counts times: 看了两次 (watched twice). A length of time says how long: 看了两个小时."
+    }
+  ],
+  "marked": {
+    "我去过两次中国。": "我|wo3 去|qu4|verb 过|guo5|过 两|liang3|number 次|ci4|次 中国|zhong1guo2 。",
+    "我只见过他一次。": "我|wo3 只|zhi3 见|jian4|verb 过|guo5|过 他|ta1 一|yi1|number 次|ci4|次 。",
+    "你吃过几次烤鸭？": "你|ni3 吃|chi1|verb 过|guo5|过 几|ji3|number 次|ci4|次 烤鸭|kao3ya1 ？",
+    "我给他打了三次电话。": "我|wo3 给|gei3 他|ta1 打|da3|verb 了|le5|了 三|san1|number 次|ci4|次 电话|dian4hua4 。",
+    "这本书我看了三次。": "这|zhe4 本|ben3 书|shu1 我|wo3 看|kan4|verb 了|le5|了 三|san1|number 次|ci4|次 。",
+    "他来过我家一次。": "他|ta1 来|lai2|verb 过|guo5|过 我|wo3 家|jia1 一|yi1|number 次|ci4|次 。",
+    "今天我吃了两次药。": "今天|jin1tian1 我|wo3 吃|chi1|verb 了|le5|了 两|liang3|number 次|ci4|次 药|yao4 。",
+    "你见过她几次？": "你|ni3 见|jian4|verb 过|guo5|过 她|ta1 几|ji3|number 次|ci4|次 ？",
+    "他这个月迟到了五次。": "他|ta1 这|zhe4 个|ge4 月|yue4 迟到|chi2dao4|verb 了|le5|了 五|wu3|number 次|ci4|次 。",
+    "我坐过很多次飞机。": "我|wo3 坐|zuo4|verb 过|guo5|过 很|hen3|number 多|duo1|number 次|ci4|次 飞机|fei1ji1 。",
+    "次": "次|ci4",
+    "遍": "遍|bian4",
+    "了": "了|le5",
+    "过": "过|guo5",
+    "我想看两次": "我|wo3 想|xiang3 看|kan4 两|liang3 次|ci4",
+    "我坐过一次飞机": "我|wo3 坐|zuo4 过|guo5 一次|yi1ci4 飞机|fei1ji1",
+    "我见过他两次": "我|wo3 见|jian4 过|guo5 他|ta1 两|liang3 次|ci4",
+    "一个星期两次": "一|yi1 个|ge4 星期|xing1qi1 两|liang3 次|ci4",
+    "看了两次": "看|kan4 了|le5 两|liang3 次|ci4",
+    "看了两个小时": "看|kan4 了|le5 两|liang3 个|ge4 小时|xiao3shi2"
+  }
+}

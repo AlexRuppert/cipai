@@ -1,11 +1,21 @@
-<!-- What makes a sentence hard, by AI, with asking again and deleting. -->
+<!-- The parts of a sentence and what is worth knowing about it, by AI, with asking again and deleting. -->
 <script lang="ts">
+  import { entryOf, isWritten } from '@/lib/grammar/catalogue'
   import type { SentenceExplanation } from '@/lib/reader/sentence-explanation'
-  import { RotateCw, Trash2 } from '@lucide/svelte'
+  import type { SentencePiece } from '@/lib/reader/sentence-parts'
+  import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
+  import { ChevronRight, RotateCw, Trash2 } from '@lucide/svelte'
+  import { openGrammarPoint } from '@/stores/grammar'
   import type { Snippet } from 'svelte'
+  import GrammarPattern from './GrammarPattern.svelte'
+  import SentenceParts from './SentenceParts.svelte'
 
   interface Props {
     explanation: SentenceExplanation
+    /** The words of the sentence. */
+    pieces: SentencePiece<PhraseDto.Output.Get>[]
+    addedKeys?: ReadonlySet<string>
+    onAdded?: (key: string) => void
     isLoading?: boolean
     onAgain: () => void
     onDelete: () => void
@@ -16,6 +26,9 @@
   }
   let {
     explanation,
+    pieces,
+    addedKeys,
+    onAdded,
     isLoading = false,
     onAgain,
     onDelete,
@@ -40,11 +53,26 @@
 <div class="flex items-start wrap-anywhere">
   <div class="grid min-w-0 grow gap-2 py-1 text-sm">
     {@render children?.()}
-    {#each explanation.grammar as { pattern, explanation: effect }}
-      <p>
-        <span class="block font-medium">{pattern}</span>
-        <span class="opacity-70">{effect}</span>
-      </p>
+    {#if explanation.parts}
+      <SentenceParts parts={explanation.parts} {pieces} {addedKeys} {onAdded} />
+    {/if}
+    {#each explanation.grammar as { pattern, explanation: effect, point }}
+      <div>
+        {#if point && isWritten(point)}
+          <button
+            type="button"
+            class="flex min-h-11 items-center gap-1 text-left font-medium text-primary-300"
+            title={entryOf(point)?.title}
+            onclick={() => (openGrammarPoint.value = point)}
+          >
+            <span class="min-w-0"><GrammarPattern {pattern} /></span>
+            <ChevronRight class="size-4 shrink-0 opacity-60" />
+          </button>
+        {:else}
+          <p class="font-medium"><GrammarPattern {pattern} /></p>
+        {/if}
+        <p>{effect}</p>
+      </div>
     {/each}
     {#each explanation.words as { word, meaning }}
       {#snippet content()}
@@ -54,6 +82,9 @@
       {@render wordElement(word, content)}
     {/each}
   </div>
-  {@render iconButton('Explain the sentence again', RotateCw, onAgain)}
-  {@render iconButton('Delete this explanation', Trash2, onDelete)}
+  <!-- below each other, so that the sentence has room -->
+  <div class="flex shrink-0 flex-col">
+    {@render iconButton('Explain the sentence again', RotateCw, onAgain)}
+    {@render iconButton('Delete this explanation', Trash2, onDelete)}
+  </div>
 </div>

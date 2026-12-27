@@ -1,0 +1,108 @@
+{
+  "id": "result-dao",
+  "summary": "到, 住 and 走 after a verb mean getting it, holding it fast, or taking it away.",
+  "explanation": "到 says the action reaches its target: 找到 'find', 买到 'manage to buy', 看到 'see'. 住 says something ends up fixed or held: 记住 'memorize', 站住 'stop'. 走 says something leaves through the action: 拿走 'take away'. If it did not happen, 没 goes before the verb: 没找到. With 得 or 不 in between, it means can or cannot: 记不住.",
+  "words": [
+    "到",
+    "住",
+    "走"
+  ],
+  "examples": [
+    {
+      "zh": "我找到我的手机了。",
+      "en": "I have found my phone."
+    },
+    {
+      "zh": "请记住我的话。",
+      "en": "Please remember what I say."
+    },
+    {
+      "zh": "谁拿走了我的书？",
+      "en": "Who took my book?"
+    },
+    {
+      "zh": "我没买到火车票。",
+      "en": "I couldn't get a train ticket."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "你看到我的猫了吗？",
+      "en": "Have you seen my cat?"
+    },
+    {
+      "zh": "车停住了。",
+      "en": "The car came to a stop."
+    },
+    {
+      "zh": "他拿走了我的伞。",
+      "en": "He took my umbrella away."
+    },
+    {
+      "zh": "这个词太长，我没记住。",
+      "en": "This word is too long, I didn't memorize it."
+    },
+    {
+      "zh": "小鸟飞走了。",
+      "en": "The little bird flew away."
+    },
+    {
+      "zh": "你收到我的短信了吗？",
+      "en": "Did you get my text message?"
+    },
+    {
+      "zh": "我没想到你会来。",
+      "en": "I didn't expect you to come."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "result",
+      "difference": "完, 好, 懂 and 错 work the same way: 写完, 听懂."
+    },
+    {
+      "id": "verb-place",
+      "difference": "In 走到学校, a place follows 到, which then means 'to' or 'as far as'."
+    },
+    {
+      "id": "potential",
+      "difference": "没找到 says it did not happen; 找不到 says it cannot be done."
+    }
+  ],
+  "marked": {
+    "我找到我的手机了。": "我|wo3 找|zhao3|verb 到|dao4|到 我|wo3 的|de5 手机|shou3ji1 了|le5 。",
+    "请记住我的话。": "请|qing3 记|ji4|verb 住|zhu4|住 我|wo3 的|de5 话|hua4 。",
+    "谁拿走了我的书？": "谁|shei2 拿|na2|verb 走|zou3|走 了|le5 我|wo3 的|de5 书|shu1 ？",
+    "我没买到火车票。": "我|wo3 没|mei2 买|mai3|verb 到|dao4|到 火车|huo3che1 票|piao4 。",
+    "你看到我的猫了吗？": "你|ni3 看|kan4|verb 到|dao4|到 我|wo3 的|de5 猫|mao1 了|le5 吗|ma5 ？",
+    "车停住了。": "车|che1 停|ting2|verb 住|zhu4|住 了|le5 。",
+    "他拿走了我的伞。": "他|ta1 拿|na2|verb 走|zou3|走 了|le5 我|wo3 的|de5 伞|san3 。",
+    "这个词太长，我没记住。": "这|zhe4 个|ge4 词|ci2 太|tai4 长|chang2 ， 我|wo3 没|mei2 记|ji4|verb 住|zhu4|住 。",
+    "小鸟飞走了。": "小|xiao3 鸟|niao3 飞|fei1|verb 走|zou3|走 了|le5 。",
+    "你收到我的短信了吗？": "你|ni3 收|shou1|verb 到|dao4|到 我|wo3 的|de5 短信|duan3xin4 了|le5 吗|ma5 ？",
+    "我没想到你会来。": "我|wo3 没|mei2 想|xiang3|verb 到|dao4|到 你|ni3 会|hui4 来|lai2 。",
+    "到": "到|dao4",
+    "住": "住|zhu4",
+    "走": "走|zou3",
+    "找到": "找到|zhao3dao4",
+    "买到": "买|mai3 到|dao4",
+    "看到": "看|kan4 到|dao4",
+    "记住": "记|ji4 住|zhu4",
+    "站住": "站住|zhan4zhu4",
+    "拿走": "拿走|na2zou3",
+    "没": "没|mei2",
+    "没找到": "没|mei2 找到|zhao3dao4",
+    "得": "得|de5",
+    "不": "不|bu4",
+    "记不住": "记|ji4 不|bu4 住|zhu4",
+    "完": "完|wan2",
+    "好": "好|hao3",
+    "懂": "懂|dong3",
+    "错": "错|cuo4",
+    "写完": "写|xie3 完|wan2",
+    "听懂": "听|ting1 懂|dong3",
+    "走到学校": "走|zou3 到|dao4 学校|xue2xiao4",
+    "找不到": "找|zhao3 不|bu4 到|dao4"
+  }
+}

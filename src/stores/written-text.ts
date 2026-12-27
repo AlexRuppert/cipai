@@ -1,5 +1,6 @@
 import { ReaderApi } from '@/lib/api/reader'
 import { onOtherUser } from '@/lib/auth/user-change'
+import { entryOf } from '@/lib/grammar/catalogue'
 import {
   writtenTextRequest,
   type WrittenText,
@@ -43,7 +44,16 @@ export const NO_ROOM = `You have ${MAX_SAVED_TEXTS} texts. Delete some to make r
 /** Costs the user tokens, so call it only for a tap. Undefined if there is no text. */
 export async function writeText(
   wishes: TextWishes,
-  { topic = '', isDaily = false } = {},
+  {
+    topic = '',
+    points = [],
+    isDaily = false,
+  }: {
+    topic?: string
+    /** Ids of grammar points that it should use. */
+    points?: string[]
+    isDaily?: boolean
+  } = {},
 ): Promise<SavedWrittenText | undefined> {
   // a text that was not saved must not be lost
   if (writing.value.isBusy || writing.value.unsaved) return undefined
@@ -71,7 +81,12 @@ export async function writeText(
       )
     if (learning && source !== 'shaky' && !isDaily && !material.learning.length)
       throw new Error('No word that you are learning fits. Choose others.')
-    const text = await askText(writtenTextRequest(wishes, material, topic))
+    const text = await askText(
+      writtenTextRequest(wishes, material, {
+        topic,
+        points: points.flatMap((id) => entryOf(id) ?? []),
+      }),
+    )
     if (asked !== owner) return undefined
     return await save(text, isDaily)
   } catch (error) {

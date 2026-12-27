@@ -1,0 +1,110 @@
+{
+  "id": "a-not-a",
+  "summary": "Asks a yes-or-no question by saying the verb twice, with 不 or 没 in between.",
+  "explanation": "Usually it is verb + 不 + verb. 没 is used with 有 and for what has happened: 去没去. Adjectives and words like 能 work the same way: 好不好, 能不能. Of a word with two syllables, often only the first comes before 不: 喜不喜欢. The answer is the verb or its negative: 去 or 不去, 有 or 没有. For what has happened, it is 去了 or 没去.",
+  "words": [
+    "不",
+    "没"
+  ],
+  "examples": [
+    {
+      "zh": "你去不去？",
+      "en": "Are you going?"
+    },
+    {
+      "zh": "你有没有时间？",
+      "en": "Do you have time?"
+    },
+    {
+      "zh": "你喜不喜欢喝茶？",
+      "en": "Do you like drinking tea?"
+    },
+    {
+      "zh": "你昨天去没去学校？",
+      "en": "Did you go to school yesterday?"
+    }
+  ],
+  "practice": [
+    {
+      "zh": "这个菜好不好吃？",
+      "en": "Does this dish taste good?"
+    },
+    {
+      "zh": "你会不会开车？",
+      "en": "Can you drive?"
+    },
+    {
+      "zh": "他是不是你的老师？",
+      "en": "Is he your teacher?"
+    },
+    {
+      "zh": "你们认不认识？",
+      "en": "Do you know each other?"
+    },
+    {
+      "zh": "你爸爸在不在家？",
+      "en": "Is your dad at home?"
+    },
+    {
+      "zh": "你看没看昨天的比赛？",
+      "en": "Did you watch yesterday's game?"
+    },
+    {
+      "zh": "房间里有没有人？",
+      "en": "Is there anyone in the room?"
+    }
+  ],
+  "mistakes": [
+    {
+      "wrong": "你去不去吗？",
+      "right": "你去不去？",
+      "en": "Are you going?",
+      "why": "This is already a question, so 吗 is not added."
+    },
+    {
+      "wrong": "你很忙不忙？",
+      "right": "你忙不忙？",
+      "en": "Are you busy?",
+      "why": "很 does not fit into this kind of question."
+    }
+  ],
+  "compare": [
+    {
+      "id": "ma",
+      "difference": "吗 follows a whole sentence: 你去吗？ This pattern repeats the verb: 你去不去？ The meaning is nearly the same."
+    }
+  ],
+  "marked": {
+    "你去不去？": "你|ni3 去|qu4|verb 不|bu4|不 去|qu4|verb ？",
+    "你有没有时间？": "你|ni3 有|you3|verb 没|mei2|没 有|you3|verb 时间|shi2jian1 ？",
+    "你喜不喜欢喝茶？": "你|ni3 喜|xi3|verb 不|bu4|不 喜欢|xi3huan5|verb 喝|he1 茶|cha2 ？",
+    "你昨天去没去学校？": "你|ni3 昨天|zuo2tian1 去|qu4|verb 没|mei2|没 去|qu4|verb 学校|xue2xiao4 ？",
+    "这个菜好不好吃？": "这|zhe4 个|ge4 菜|cai4 好|hao3|verb 不|bu4|不 好吃|hao3chi1|verb ？",
+    "你会不会开车？": "你|ni3 会|hui4|verb 不|bu4|不 会|hui4|verb 开车|kai1che1 ？",
+    "他是不是你的老师？": "他|ta1 是|shi4|verb 不|bu4|不 是|shi4|verb 你|ni3 的|de5 老师|lao3shi1 ？",
+    "你们认不认识？": "你们|ni3men5 认|ren4|verb 不|bu4|不 认识|ren4shi5|verb ？",
+    "你爸爸在不在家？": "你|ni3 爸爸|ba4ba5 在|zai4|verb 不|bu4|不 在|zai4|verb 家|jia1 ？",
+    "你看没看昨天的比赛？": "你|ni3 看|kan4|verb 没|mei2|没 看|kan4|verb 昨天|zuo2tian1 的|de5 比赛|bi3sai4 ？",
+    "房间里有没有人？": "房间|fang2jian1 里|li3 有|you3|verb 没|mei2|没 有|you3|verb 人|ren2 ？",
+    "你忙不忙？": "你|ni3 忙|mang2|verb 不|bu4|不 忙|mang2|verb ？",
+    "你去不去吗？": "你|ni3 去|qu4|verb 不|bu4|不 去|qu4|verb 吗|ma5 ？",
+    "你很忙不忙？": "你|ni3 很|hen3 忙|mang2|verb 不|bu4|不 忙|mang2|verb ？",
+    "不": "不|bu4",
+    "没": "没|mei2",
+    "有": "有|you3",
+    "去没去": "去|qu4|verb 没|mei2|没 去|qu4|verb",
+    "能": "能|neng2",
+    "好不好": "好|hao3|verb 不|bu4|不 好|hao3|verb",
+    "能不能": "能|neng2|verb 不|bu4|不 能|neng2|verb",
+    "喜不喜欢": "喜|xi3|verb 不|bu4|不 喜欢|xi3huan5|verb",
+    "去": "去|qu4",
+    "不去": "不|bu4 去|qu4",
+    "没有": "没有|mei2you3",
+    "去了": "去|qu4 了|le5",
+    "没去": "没|mei2 去|qu4",
+    "吗": "吗|ma5",
+    "很": "很|hen3",
+    "你去吗": "你|ni3 去|qu4 吗|ma5",
+    "你去不去": "你|ni3 去|qu4|verb 不|bu4|不 去|qu4|verb"
+  }
+}

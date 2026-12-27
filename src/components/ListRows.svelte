@@ -32,7 +32,7 @@
   let { rows, onAdded, onClear, onRemove }: Props = $props()
 </script>
 
-<div class="min-h-0 flex-1 px-3">
+<div class="min-h-0 flex-1">
   <SvelteVirtualList
     items={rows}
     itemKey={(row) => row.word.id}
@@ -41,9 +41,9 @@
   >
     {#snippet renderItem({ word, entry, isOpen, heading })}
       {#if heading}
-        <h2 class="pt-3 pb-1 text-sm font-medium opacity-70">{heading}</h2>
+        <h2 class="heading-band mt-3 mb-1">{heading}</h2>
       {/if}
-      <div class="flex min-h-14 items-center gap-1">
+      <div class="flex min-h-14 items-center gap-1 px-3">
         {#if entry}
           {const { level, isKnown } = $derived(entry)}
           <WordPopup

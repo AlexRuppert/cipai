@@ -6,7 +6,7 @@
   import { Check, Plus, Tag as TagIcon } from '@lucide/svelte'
   import { Popover } from '@skeletonlabs/skeleton-svelte'
   import { SvelteSet } from 'svelte/reactivity'
-  import FilterChip from './FilterChip.svelte'
+  import ActionButton from './ActionButton.svelte'
   import LazyPopup from './LazyPopup.svelte'
   import NewWordTags from './NewWordTags.svelte'
   import WordLines from './WordLines.svelte'
@@ -82,20 +82,20 @@
     {emptyText}
   </p>
 {:else}
-  <div class="flex items-center justify-between gap-2 px-3 text-sm">
+  <div class="flex items-center justify-between gap-2 px-3 pb-1.5 text-sm">
     <p class="opacity-60">{order}</p>
-    <div class="flex gap-1">
+    <div class="flex gap-1.5">
       {#if nextWords && newWords.length > nextWords}
-        <FilterChip
+        <ActionButton
           label={`Choose the next ${nextWords}`}
           onclick={() => chooseNext(nextWords)}
         >
           Next {nextWords}
-        </FilterChip>
+        </ActionButton>
       {/if}
-      <FilterChip onclick={toggleAll}>
+      <ActionButton onclick={toggleAll}>
         {isAllChosen ? 'Choose none' : 'Choose all'}
-      </FilterChip>
+      </ActionButton>
     </div>
   </div>
   <ul class="min-h-0 flex-1 overflow-y-auto">

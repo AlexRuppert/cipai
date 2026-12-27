@@ -1,0 +1,74 @@
+{
+  "id": "a-tone",
+  "summary": "啊 at the end makes a sentence sound livelier, warmer or more urgent.",
+  "explanation": "In agreement it sounds willing: 好啊 is 'sure!'. It adds feeling to an exclamation and adds urgency to a request. A question can sound friendlier or surprised: 你不去啊 is 'oh, you're not going?'. The tone of voice decides much, and it can also sound impatient. After some sounds it is pronounced, and often written, 呀.",
+  "words": [
+    "啊",
+    "呀"
+  ],
+  "examples": [
+    {
+      "zh": "好啊！",
+      "en": "Sure, great!"
+    },
+    {
+      "zh": "这儿真漂亮啊！",
+      "en": "It's really beautiful here!"
+    },
+    {
+      "zh": "你快来啊！",
+      "en": "Come on, hurry over!"
+    },
+    {
+      "zh": "你在看什么啊？",
+      "en": "What are you looking at?"
+    }
+  ],
+  "practice": [
+    {
+      "zh": "多好的天气啊！",
+      "en": "What nice weather!"
+    },
+    {
+      "zh": "你是谁啊？",
+      "en": "Who are you?"
+    },
+    {
+      "zh": "这孩子真可爱啊！",
+      "en": "This child is so cute!"
+    },
+    {
+      "zh": "别忘了啊！",
+      "en": "Don't forget!"
+    },
+    {
+      "zh": "你怎么不说话啊？",
+      "en": "Why aren't you saying anything?"
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "ba-suggest",
+      "difference": "好啊 agrees gladly; 好吧 agrees with some reluctance. 走吧 proposes, 走啊 urges."
+    }
+  ],
+  "marked": {
+    "好啊！": "好|hao3|sentence 啊|a5|啊 ！",
+    "这儿真漂亮啊！": "这儿|zhe4r5|sentence 真|zhen1|sentence 漂亮|piao4liang5|sentence 啊|a5|啊 ！",
+    "你快来啊！": "你|ni3|sentence 快|kuai4|sentence 来|lai2|sentence 啊|a5|啊 ！",
+    "你在看什么啊？": "你|ni3|sentence 在|zai4|sentence 看|kan4|sentence 什么|shen2me5|sentence 啊|a5|啊 ？",
+    "多好的天气啊！": "多|duo1|sentence 好|hao3|sentence 的|de5|sentence 天气|tian1qi4|sentence 啊|a5|啊 ！",
+    "你是谁啊？": "你|ni3|sentence 是|shi4|sentence 谁|shei2|sentence 啊|a5|啊 ？",
+    "这孩子真可爱啊！": "这|zhe4|sentence 孩子|hai2zi5|sentence 真|zhen1|sentence 可爱|ke3ai4|sentence 啊|a5|啊 ！",
+    "别忘了啊！": "别|bie2|sentence 忘|wang4|sentence 了|le5|sentence 啊|a5|啊 ！",
+    "你怎么不说话啊？": "你|ni3|sentence 怎么|zen3me5|sentence 不|bu4|sentence 说话|shuo1hua4|sentence 啊|a5|啊 ？",
+    "啊": "啊|a5",
+    "呀": "呀|ya5",
+    "好啊": "好|hao3 啊|a5",
+    "你不去啊": "你|ni3 不|bu4 去|qu4 啊|a5",
+    "好吧": "好|hao3 吧|ba5",
+    "走吧": "走|zou3 吧|ba5",
+    "走啊": "走|zou3 啊|a5"
+  }
+}

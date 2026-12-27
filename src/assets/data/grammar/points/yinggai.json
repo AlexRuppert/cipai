@@ -1,0 +1,87 @@
+{
+  "id": "yinggai",
+  "summary": "应该 or 该 before a verb means should.",
+  "explanation": "It says what is right or a good idea. It can also say that something is probably so: 他应该在家 means 'I expect he is at home'. The negative is 不应该 or 不该: you shouldn't. 该 is shorter and more casual. Before a person, 该 can mean 'it's their turn': 该你了.",
+  "words": [
+    "应该",
+    "该"
+  ],
+  "examples": [
+    {
+      "zh": "你应该早点儿睡。",
+      "en": "You should go to bed earlier."
+    },
+    {
+      "zh": "他现在应该在家。",
+      "en": "He should be at home now."
+    },
+    {
+      "zh": "你不应该这么说。",
+      "en": "You shouldn't say that."
+    },
+    {
+      "zh": "我该不该告诉她？",
+      "en": "Should I tell her?"
+    }
+  ],
+  "practice": [
+    {
+      "zh": "你应该多运动。",
+      "en": "You should exercise more."
+    },
+    {
+      "zh": "我们应该帮他。",
+      "en": "We should help him."
+    },
+    {
+      "zh": "我应该穿什么？",
+      "en": "What should I wear?"
+    },
+    {
+      "zh": "他应该到了。",
+      "en": "He should be there by now."
+    },
+    {
+      "zh": "学生不应该迟到。",
+      "en": "Students shouldn't be late."
+    },
+    {
+      "zh": "我该怎么做？",
+      "en": "What should I do?"
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "dei",
+      "difference": "应该 is advice: 你应该去. 得 is a necessity: 你得去 is 'you have to go'."
+    },
+    {
+      "id": "gai-le",
+      "difference": "该…了 says that the moment has come: 该走了. Without 了, it is usually advice."
+    }
+  ],
+  "marked": {
+    "你应该早点儿睡。": "你|ni3 应该|ying1gai1|应该 早|zao3 点儿|dian3r5 睡|shui4|verb 。",
+    "他现在应该在家。": "他|ta1 现在|xian4zai4 应该|ying1gai1|应该 在|zai4|verb 家|jia1 。",
+    "你不应该这么说。": "你|ni3 不|bu4 应该|ying1gai1|应该 这么|zhe4me5 说|shuo1|verb 。",
+    "我该不该告诉她？": "我|wo3 该|gai1|该 不|bu4 该|gai1|该 告诉|gao4su5|verb 她|ta1 ？",
+    "你应该多运动。": "你|ni3 应该|ying1gai1|应该 多|duo1 运动|yun4dong4|verb 。",
+    "我们应该帮他。": "我们|wo3men5 应该|ying1gai1|应该 帮|bang1|verb 他|ta1 。",
+    "我应该穿什么？": "我|wo3 应该|ying1gai1|应该 穿|chuan1|verb 什么|shen2me5 ？",
+    "他应该到了。": "他|ta1 应该|ying1gai1|应该 到|dao4|verb 了|le5 。",
+    "学生不应该迟到。": "学生|xue2sheng5 不|bu4 应该|ying1gai1|应该 迟到|chi2dao4|verb 。",
+    "我该怎么做？": "我|wo3 该|gai1|该 怎么|zen3me5 做|zuo4|verb ？",
+    "应该": "应该|ying1gai1",
+    "该": "该|gai1",
+    "他应该在家": "他|ta1 应该|ying1gai1 在|zai4 家|jia1",
+    "不应该": "不|bu4 应该|ying1gai1",
+    "不该": "不|bu4 该|gai1",
+    "该你了": "该|gai1 你|ni3 了|le5",
+    "你应该去": "你|ni3 应该|ying1gai1 去|qu4",
+    "得": "得|dei3",
+    "你得去": "你|ni3 得|dei3 去|qu4",
+    "了": "了|le5",
+    "该走了": "该|gai1 走|zou3 了|le5"
+  }
+}

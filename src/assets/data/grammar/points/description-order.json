@@ -1,0 +1,74 @@
+{
+  "id": "description-order",
+  "summary": "Words before a noun follow an order: whose, which, how many, what kind.",
+  "explanation": "我那两本新书 is 'those two new books of mine': owner first, then 这 or 那, then number and measure word, then quality. A longer description with 的 can stand before 这 or 那, or after the measure word: 昨天买的那本书, 那本昨天买的书. A word naming the type of thing stays next to the noun: 旧中文书 (old Chinese book).",
+  "words": [
+    "的",
+    "这",
+    "那"
+  ],
+  "examples": [
+    {
+      "zh": "你那件白毛衣很好看。",
+      "en": "That white sweater of yours looks great."
+    },
+    {
+      "zh": "我那两本新书很贵。",
+      "en": "Those two new books of mine were expensive."
+    },
+    {
+      "zh": "他的两个中国朋友都来了。",
+      "en": "Both of his Chinese friends came."
+    },
+    {
+      "zh": "老师的那两本中文书呢？",
+      "en": "Where are those two Chinese books of the teacher's?"
+    }
+  ],
+  "practice": [
+    {
+      "zh": "我那件黑大衣呢？",
+      "en": "Where's that black coat of mine?"
+    },
+    {
+      "zh": "她那双红鞋很贵。",
+      "en": "Those red shoes of hers are expensive."
+    },
+    {
+      "zh": "我三个好朋友都结婚了。",
+      "en": "My three good friends are all married now."
+    },
+    {
+      "zh": "这两个小孩子是谁？",
+      "en": "Who are these two little children?"
+    },
+    {
+      "zh": "你那个中国朋友叫什么？",
+      "en": "What's the name of that Chinese friend of yours?"
+    },
+    {
+      "zh": "我爸爸那辆旧车坏了。",
+      "en": "That old car of my dad's broke down."
+    }
+  ],
+  "mistakes": [],
+  "marked": {
+    "你那件白毛衣很好看。": "你|ni3|whose 那|na4|which 件|jian4|which 白|bai2|what kind 毛衣|mao2yi1|noun 很|hen3 好看|hao3kan4 。",
+    "我那两本新书很贵。": "我|wo3|whose 那|na4|which 两|liang3|how many 本|ben3|how many 新|xin1|what kind 书|shu1|noun 很|hen3 贵|gui4 。",
+    "他的两个中国朋友都来了。": "他|ta1|whose 的|de5|whose 两|liang3|how many 个|ge4|how many 中国|zhong1guo2|what kind 朋友|peng2you5|noun 都|dou1 来|lai2 了|le5 。",
+    "老师的那两本中文书呢？": "老师|lao3shi1|whose 的|de5|whose 那|na4|which 两|liang3|how many 本|ben3|how many 中文|zhong1wen2|what kind 书|shu1|noun 呢|ne5 ？",
+    "我那件黑大衣呢？": "我|wo3|whose 那|na4|which 件|jian4|which 黑|hei1|what kind 大衣|da4yi1|noun 呢|ne5 ？",
+    "她那双红鞋很贵。": "她|ta1|whose 那|na4|which 双|shuang1|which 红|hong2|what kind 鞋|xie2|noun 很|hen3 贵|gui4 。",
+    "我三个好朋友都结婚了。": "我|wo3|whose 三|san1|how many 个|ge4|how many 好|hao3|what kind 朋友|peng2you5|noun 都|dou1 结婚|jie2hun1 了|le5 。",
+    "这两个小孩子是谁？": "这|zhe4|which 两|liang3|how many 个|ge4|how many 小|xiao3|what kind 孩子|hai2zi5|noun 是|shi4 谁|shei2 ？",
+    "你那个中国朋友叫什么？": "你|ni3|whose 那|na4|which 个|ge4|which 中国|zhong1guo2|what kind 朋友|peng2you5|noun 叫|jiao4 什么|shen2me5 ？",
+    "我爸爸那辆旧车坏了。": "我|wo3|whose 爸爸|ba4ba5|whose 那|na4|which 辆|liang4|which 旧|jiu4|what kind 车|che1|noun 坏|huai4 了|le5 。",
+    "的": "的|de5",
+    "这": "这|zhe4",
+    "那": "那|na4",
+    "我那两本新书": "我|wo3 那|na4 两|liang3 本|ben3 新|xin1 书|shu1",
+    "昨天买的那本书": "昨天|zuo2tian1 买|mai3 的|de5 那|na4 本|ben3 书|shu1",
+    "那本昨天买的书": "那|na4 本|ben3 昨天|zuo2tian1 买|mai3 的|de5 书|shu1",
+    "旧中文书": "旧|jiu4 中文|zhong1wen2 书|shu1"
+  }
+}

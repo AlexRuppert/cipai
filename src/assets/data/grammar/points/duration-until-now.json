@@ -1,0 +1,84 @@
+{
+  "id": "duration-until-now",
+  "summary": "A second 了 at the end says how long something has lasted up to now.",
+  "explanation": "我学了两年中文了 means that I have been learning Chinese for two years and usually still am. A thing as object follows the time and can be left out; a person comes before it: 我等了你一个小时了. Amounts work the same way: 我喝了三杯了 (I have had three cups so far). The action may have only just stopped: 我等了一个小时了 can greet a friend who is finally arriving.",
+  "words": [
+    "了"
+  ],
+  "examples": [
+    {
+      "zh": "我等了一个小时了。",
+      "en": "I have been waiting for an hour."
+    },
+    {
+      "zh": "他睡了十个小时了。",
+      "en": "He has been asleep for ten hours."
+    },
+    {
+      "zh": "我们在这儿住了五年了。",
+      "en": "We have lived here for five years."
+    },
+    {
+      "zh": "你学了多长时间中文了？",
+      "en": "How long have you been learning Chinese?"
+    }
+  ],
+  "practice": [
+    {
+      "zh": "他病了三天了。",
+      "en": "He's been ill for three days now."
+    },
+    {
+      "zh": "我学了两年中文了。",
+      "en": "I've been learning Chinese for two years now."
+    },
+    {
+      "zh": "雨下了一天了。",
+      "en": "It's been raining all day."
+    },
+    {
+      "zh": "你在这儿工作了几年了？",
+      "en": "How many years have you been working here?"
+    },
+    {
+      "zh": "孩子哭了半个小时了。",
+      "en": "The child has been crying for half an hour."
+    },
+    {
+      "zh": "我找了很久了，还没找到。",
+      "en": "I've been looking for a long time and still haven't found it."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "duration",
+      "difference": "他工作了十年 tells of ten years that are usually over. 他工作了十年了 counts up to now."
+    },
+    {
+      "id": "duration-since",
+      "difference": "With actions that last, such as 学, the time measures them. With events, such as 结婚, it counts from them."
+    }
+  ],
+  "marked": {
+    "我等了一个小时了。": "我|wo3 等|deng3|verb 了|le5|了 一|yi1|duration 个|ge4|duration 小时|xiao3shi2|duration 了|le5|了 。",
+    "他睡了十个小时了。": "他|ta1 睡|shui4|verb 了|le5|了 十|shi2|duration 个|ge4|duration 小时|xiao3shi2|duration 了|le5|了 。",
+    "我们在这儿住了五年了。": "我们|wo3men5 在|zai4 这儿|zhe4r5 住|zhu4|verb 了|le5|了 五|wu3|duration 年|nian2|duration 了|le5|了 。",
+    "你学了多长时间中文了？": "你|ni3 学|xue2|verb 了|le5|了 多|duo1|duration 长|chang2|duration 时间|shi2jian1|duration 中文|zhong1wen2 了|le5|了 ？",
+    "他病了三天了。": "他|ta1 病|bing4|verb 了|le5|了 三|san1|duration 天|tian1|duration 了|le5|了 。",
+    "我学了两年中文了。": "我|wo3 学|xue2|verb 了|le5|了 两|liang3|duration 年|nian2|duration 中文|zhong1wen2 了|le5|了 。",
+    "雨下了一天了。": "雨|yu3 下|xia4|verb 了|le5|了 一|yi1|duration 天|tian1|duration 了|le5|了 。",
+    "你在这儿工作了几年了？": "你|ni3 在|zai4 这儿|zhe4r5 工作|gong1zuo4|verb 了|le5|了 几|ji3|duration 年|nian2|duration 了|le5|了 ？",
+    "孩子哭了半个小时了。": "孩子|hai2zi5 哭|ku1|verb 了|le5|了 半|ban4|duration 个|ge4|duration 小时|xiao3shi2|duration 了|le5|了 。",
+    "我找了很久了，还没找到。": "我|wo3 找|zhao3|verb 了|le5|了 很|hen3|duration 久|jiu3|duration 了|le5|了 ， 还|hai2 没|mei2 找|zhao3 到|dao4 。",
+    "了": "了|le5",
+    "我学了两年中文了": "我|wo3 学|xue2 了|le5 两|liang3 年|nian2 中文|zhong1wen2 了|le5",
+    "我等了你一个小时了": "我等|wo3deng3 了|le5 你|ni3 一|yi1 个|ge4 小时|xiao3shi2 了|le5",
+    "我喝了三杯了": "我|wo3 喝|he1 了|le5 三|san1 杯|bei1 了|le5",
+    "我等了一个小时了": "我|wo3 等|deng3 了|le5 一|yi1 个|ge4 小时|xiao3shi2 了|le5",
+    "他工作了十年": "他|ta1 工作|gong1zuo4 了|le5 十|shi2 年|nian2",
+    "他工作了十年了": "他|ta1 工作|gong1zuo4 了|le5 十|shi2 年|nian2 了|le5",
+    "学": "学|xue2",
+    "结婚": "结婚|jie2hun1"
+  }
+}

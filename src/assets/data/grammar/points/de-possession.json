@@ -1,0 +1,85 @@
+{
+  "id": "de-possession",
+  "summary": "Person + 的 + noun says whose something is.",
+  "explanation": "的 works like 's: 老师的书 is 'the teacher's book'. With pronouns it makes 'my' and 'his': 我的, 他的. After a pronoun, 的 is often left out for family, friends, home and the group one belongs to: 我妈妈, 我朋友, 我家, 我们学校. With 的, these are correct too.",
+  "words": [
+    "的"
+  ],
+  "examples": [
+    {
+      "zh": "这是我的书。",
+      "en": "This is my book."
+    },
+    {
+      "zh": "老师的车很大。",
+      "en": "The teacher's car is big."
+    },
+    {
+      "zh": "我妈妈是老师。",
+      "en": "My mom is a teacher."
+    },
+    {
+      "zh": "你家在哪儿？",
+      "en": "Where is your home?"
+    }
+  ],
+  "practice": [
+    {
+      "zh": "这是谁的手机？",
+      "en": "Whose phone is this?"
+    },
+    {
+      "zh": "他的名字叫什么？",
+      "en": "What's his name?"
+    },
+    {
+      "zh": "我朋友的家很大。",
+      "en": "My friend's home is big."
+    },
+    {
+      "zh": "你的中文很好。",
+      "en": "Your Chinese is good."
+    },
+    {
+      "zh": "我不喜欢他的狗。",
+      "en": "I don't like his dog."
+    },
+    {
+      "zh": "学校的图书馆在那儿。",
+      "en": "The school's library is over there."
+    },
+    {
+      "zh": "他是我的好朋友。",
+      "en": "He's a good friend of mine."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "de-without-noun",
+      "difference": "我的 alone means mine; before a noun it means my, as in 我的书."
+    }
+  ],
+  "marked": {
+    "这是我的书。": "这|zhe4 是|shi4 我|wo3|person 的|de5|的 书|shu1|noun 。",
+    "老师的车很大。": "老师|lao3shi1|person 的|de5|的 车|che1|noun 很|hen3 大|da4 。",
+    "我妈妈是老师。": "我|wo3|person 妈妈|ma1ma5|noun 是|shi4 老师|lao3shi1 。",
+    "你家在哪儿？": "你|ni3|person 家|jia1|noun 在|zai4 哪儿|na3r5 ？",
+    "这是谁的手机？": "这|zhe4 是|shi4 谁|shei2|person 的|de5|的 手机|shou3ji1|noun ？",
+    "他的名字叫什么？": "他|ta1|person 的|de5|的 名字|ming2zi5|noun 叫|jiao4 什么|shen2me5 ？",
+    "我朋友的家很大。": "我|wo3|person 朋友|peng2you5|person 的|de5|的 家|jia1|noun 很|hen3 大|da4 。",
+    "你的中文很好。": "你|ni3|person 的|de5|的 中文|zhong1wen2|noun 很|hen3 好|hao3 。",
+    "我不喜欢他的狗。": "我|wo3 不|bu4 喜欢|xi3huan5 他|ta1|person 的|de5|的 狗|gou3|noun 。",
+    "学校的图书馆在那儿。": "学校|xue2xiao4|person 的|de5|的 图书馆|tu2shu1guan3|noun 在|zai4 那儿|na4r5 。",
+    "他是我的好朋友。": "他|ta1 是|shi4 我|wo3|person 的|de5|的 好|hao3|noun 朋友|peng2you5|noun 。",
+    "的": "的|de5",
+    "老师的书": "老师|lao3shi1|person 的|de5|的 书|shu1|noun",
+    "我的": "我|wo3|person 的|de5|的",
+    "他的": "他|ta1|person 的|de5|的",
+    "我妈妈": "我|wo3|person 妈妈|ma1ma5|noun",
+    "我朋友": "我|wo3|person 朋友|peng2you5|noun",
+    "我家": "我|wo3|person 家|jia1|noun",
+    "我们学校": "我们|wo3men5|person 学校|xue2xiao4|noun",
+    "我的书": "我|wo3|person 的|de5|的 书|shu1|noun"
+  }
+}

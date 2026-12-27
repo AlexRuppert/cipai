@@ -1,0 +1,80 @@
+{
+  "id": "keyi",
+  "summary": "可以 + verb says that something is allowed or possible: may, can.",
+  "explanation": "It asks for or gives permission: 我可以进来吗. It also suggests what someone could do: 你可以问老师. 不可以 firmly forbids; 'can't' because something prevents it is usually 不能. As an answer, 可以 means 'yes, that's fine'. On its own, 还可以 means 'not bad'.",
+  "words": [
+    "可以"
+  ],
+  "examples": [
+    {
+      "zh": "我可以进来吗？",
+      "en": "May I come in?"
+    },
+    {
+      "zh": "你可以走了。",
+      "en": "You can go now."
+    },
+    {
+      "zh": "你可以问老师。",
+      "en": "You can ask the teacher."
+    },
+    {
+      "zh": "这里不可以抽烟。",
+      "en": "You're not allowed to smoke here."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "这儿可以停车吗？",
+      "en": "Can I park here?"
+    },
+    {
+      "zh": "我可以看看吗？",
+      "en": "May I have a look?"
+    },
+    {
+      "zh": "你不可以进去。",
+      "en": "You're not allowed to go in."
+    },
+    {
+      "zh": "我们可以坐地铁去。",
+      "en": "We can go by subway."
+    },
+    {
+      "zh": "现在可以吃饭了。",
+      "en": "We can eat now."
+    },
+    {
+      "zh": "孩子可以喝茶吗？",
+      "en": "Can children drink tea?"
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "neng",
+      "difference": "可以 is mostly about permission: 你可以走了. 能 is more about ability or circumstances: 我今天不能走."
+    }
+  ],
+  "marked": {
+    "我可以进来吗？": "我|wo3 可以|ke3yi3|可以 进|jin4|verb 来|lai2|verb 吗|ma5 ？",
+    "你可以走了。": "你|ni3 可以|ke3yi3|可以 走|zou3|verb 了|le5 。",
+    "你可以问老师。": "你|ni3 可以|ke3yi3|可以 问|wen4|verb 老师|lao3shi1 。",
+    "这里不可以抽烟。": "这里|zhe4li3 不|bu4 可以|ke3yi3|可以 抽|chou1|verb 烟|yan1|verb 。",
+    "这儿可以停车吗？": "这儿|zhe4r5 可以|ke3yi3|可以 停车|ting2che1|verb 吗|ma5 ？",
+    "我可以看看吗？": "我|wo3 可以|ke3yi3|可以 看看|kan4kan5|verb 吗|ma5 ？",
+    "你不可以进去。": "你|ni3 不|bu4 可以|ke3yi3|可以 进去|jin4qu4|verb 。",
+    "我们可以坐地铁去。": "我们|wo3men5 可以|ke3yi3|可以 坐|zuo4|verb 地铁|di4tie3 去|qu4 。",
+    "现在可以吃饭了。": "现在|xian4zai4 可以|ke3yi3|可以 吃|chi1|verb 饭|fan4 了|le5 。",
+    "孩子可以喝茶吗？": "孩子|hai2zi5 可以|ke3yi3|可以 喝|he1|verb 茶|cha2 吗|ma5 ？",
+    "可以": "可以|ke3yi3",
+    "我可以进来吗": "我|wo3 可以|ke3yi3 进来|jin4lai2 吗|ma5",
+    "你可以问老师": "你|ni3 可以|ke3yi3 问|wen4 老师|lao3shi1",
+    "不可以": "不|bu4 可以|ke3yi3",
+    "不能": "不|bu4 能|neng2",
+    "还可以": "还|hai2 可以|ke3yi3",
+    "你可以走了": "你|ni3 可以|ke3yi3 走|zou3 了|le5",
+    "能": "能|neng2",
+    "我今天不能走": "我|wo3 今天|jin1tian1 不|bu4 能|neng2 走|zou3"
+  }
+}

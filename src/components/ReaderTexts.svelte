@@ -30,6 +30,7 @@
   } from '@lucide/svelte'
   import { isToday } from 'date-fns'
   import { untrack } from 'svelte'
+  import ActionButton from './ActionButton.svelte'
   import ConfirmDialog from './ConfirmDialog.svelte'
   import FilterChip from './FilterChip.svelte'
   import LoadingBar from './LoadingBar.svelte'
@@ -226,21 +227,19 @@
   />
 </div>
 <div class="mx-auto w-full max-w-5xl">
-  <div
-    class="flex gap-1.5 overflow-x-auto overscroll-x-contain px-2 [scrollbar-width:none]"
-  >
+  <div class="flex flex-wrap gap-1.5 px-2">
     {#if selected}
-      <FilterChip label="Stop selecting" onclick={() => (selected = null)}>
+      <ActionButton label="Stop selecting" onclick={() => (selected = null)}>
         <X class="size-4" />
         {chosenIds.length} selected
-      </FilterChip>
-      <FilterChip
+      </ActionButton>
+      <ActionButton
         isDisabled={chosenIds.length === found.length}
         onclick={() => (selected = new Set(found.map(({ id }) => id)))}
       >
         All {found.length}
-      </FilterChip>
-      <FilterChip
+      </ActionButton>
+      <ActionButton
         isDisabled={!chosenIds.length}
         onclick={() =>
           (deleting = {
@@ -250,29 +249,29 @@
       >
         <Trash2 class="size-4" />
         Delete
-      </FilterChip>
+      </ActionButton>
     {:else}
-      <FilterChip onclick={onNew}>
+      <ActionButton onclick={onNew}>
         <Plus class="size-4" />
         New text
-      </FilterChip>
-      <FilterChip label="Write a text with AI" onclick={onWrite}>
+      </ActionButton>
+      <ActionButton label="Write a text with AI" onclick={onWrite}>
         <Bot class="size-4" />
         Write
-      </FilterChip>
+      </ActionButton>
     {/if}
     {#if texts?.length && !selected}
-      <FilterChip onclick={() => (isPanelOpen = true)}>
+      <ActionButton onclick={() => (isPanelOpen = true)}>
         <SlidersHorizontal class="size-4" />
         Filter
-      </FilterChip>
-      <FilterChip
+      </ActionButton>
+      <ActionButton
         label="Select several texts"
         onclick={() => (selected = new Set())}
       >
         <ListChecks class="size-4" />
         Select
-      </FilterChip>
+      </ActionButton>
       {#each conditions as { label, without } (label)}
         <FilterChip
           isOn

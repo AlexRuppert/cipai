@@ -20,6 +20,8 @@ import {
 import { asc, eq, getColumns } from 'drizzle-orm'
 import { pick } from 'radashi'
 import { mapProp } from '../collection'
+import { GrammarSentencesService } from '../grammar/grammar-sentences.service'
+import { GrammarService } from '../grammar/grammar.service'
 import { ReaderTextsService } from '../reader/reader-texts.service'
 import { TagsService } from '../tags/tags.service'
 import { WordListsService } from '../word-lists/word-lists.service'
@@ -219,6 +221,11 @@ export abstract class ExportService {
         .map((word) => pick(word, ['charText', 'pinyinText'])),
       texts: ReaderTextsService.contents(userId),
       lists: WordListsService.contents(userId),
+      grammar: GrammarService.states(userId).map(({ id, state }) => ({
+        point: id,
+        state,
+      })),
+      grammarSentences: GrammarSentencesService.contents(userId),
       skippedWords: db
         .select({
           charText: phrasesTable.charText,

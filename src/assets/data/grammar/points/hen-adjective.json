@@ -1,0 +1,80 @@
+{
+  "id": "hen-adjective",
+  "summary": "Describes someone or something: the adjective follows the noun, usually with 很 and without 是.",
+  "explanation": "An adjective needs no 是. In a simple statement, 很 usually stands before it and adds little: 我很高 is just 'I am tall'. For a clear 'very', 非常 is stronger. Without 很, the sentence often sounds like a comparison: 他高 suggests 'he is the taller one'. Questions and negatives usually have no 很: 你累吗, 我不累.",
+  "words": [
+    "很"
+  ],
+  "examples": [
+    {
+      "zh": "我很高兴。",
+      "en": "I'm happy."
+    },
+    {
+      "zh": "这个苹果很大。",
+      "en": "This apple is big."
+    },
+    {
+      "zh": "他今天很累。",
+      "en": "He is tired today."
+    },
+    {
+      "zh": "你的房间很漂亮。",
+      "en": "Your room is beautiful."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "汉语很难。",
+      "en": "Chinese is hard."
+    },
+    {
+      "zh": "他的女朋友很聪明。",
+      "en": "His girlfriend is smart."
+    },
+    {
+      "zh": "我们都很饿。",
+      "en": "We're all hungry."
+    },
+    {
+      "zh": "外面很冷。",
+      "en": "It's cold outside."
+    },
+    {
+      "zh": "这个菜很好吃。",
+      "en": "This dish is delicious."
+    },
+    {
+      "zh": "我奶奶的身体很好。",
+      "en": "My grandma is in good health."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "shi",
+      "difference": "是 says what something is: 我是老师. 很 + adjective says how it is: 我很高."
+    }
+  ],
+  "doubts": "Textbooks disagree on whether 很 in neutral statements still carries some degree meaning or is purely a dummy linker.",
+  "marked": {
+    "我很高兴。": "我|wo3|noun 很|hen3|很 高兴|gao1xing4|adjective 。",
+    "这个苹果很大。": "这|zhe4|noun 个|ge4|noun 苹果|ping2guo3|noun 很|hen3|很 大|da4|adjective 。",
+    "他今天很累。": "他|ta1|noun 今天|jin1tian1 很|hen3|很 累|lei4|adjective 。",
+    "你的房间很漂亮。": "你|ni3|noun 的|de5|noun 房间|fang2jian1|noun 很|hen3|很 漂亮|piao4liang5|adjective 。",
+    "汉语很难。": "汉语|han4yu3|noun 很|hen3|很 难|nan2|adjective 。",
+    "他的女朋友很聪明。": "他|ta1|noun 的|de5|noun 女朋友|nv3peng2you5|noun 很|hen3|很 聪明|cong1ming5|adjective 。",
+    "我们都很饿。": "我们|wo3men5|noun 都|dou1 很|hen3|很 饿|e4|adjective 。",
+    "外面很冷。": "外面|wai4mian4|noun 很|hen3|很 冷|leng3|adjective 。",
+    "这个菜很好吃。": "这|zhe4|noun 个|ge4|noun 菜|cai4|noun 很|hen3|很 好吃|hao3chi1|adjective 。",
+    "我奶奶的身体很好。": "我|wo3|noun 奶奶|nai3nai5|noun 的|de5|noun 身体|shen1ti3|noun 很|hen3|很 好|hao3|adjective 。",
+    "很": "很|hen3",
+    "是": "是|shi4",
+    "我很高": "我|wo3|noun 很|hen3|很 高|gao1|adjective",
+    "非常": "非常|fei1chang2",
+    "他高": "他|ta1 高|gao1",
+    "你累吗": "你|ni3 累|lei4 吗|ma5",
+    "我不累": "我|wo3 不|bu4 累|lei4",
+    "我是老师": "我|wo3 是|shi4 老师|lao3shi1"
+  }
+}

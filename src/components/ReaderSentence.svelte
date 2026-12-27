@@ -1,6 +1,7 @@
 <!-- The sentence around the tapped word, to hear it or to have it explained by AI. -->
 <script lang="ts">
   import { canExplain } from '@/lib/reader/sentence-explanation'
+  import type { SentencePiece } from '@/lib/reader/sentence-parts'
   import { readAloud } from '@/lib/speech/tts'
   import type { ReaderDto } from '@/server/api/reader/reader.schema'
   import { llmApiKey } from '@/stores/app'
@@ -19,6 +20,8 @@
 
   interface Props {
     sentence: string
+    /** Its words, as the text shows them. */
+    pieces: SentencePiece<ReaderDto.Word>[]
     /** Null while the text is only on this device. */
     textId: number | null
     /** Of the whole text. */
@@ -26,7 +29,7 @@
     addedKeys: ReadonlySet<string>
     onAdded: (key: string) => void
   }
-  let { sentence, textId, words, addedKeys, onAdded }: Props = $props()
+  let { sentence, pieces, textId, words, addedKeys, onAdded }: Props = $props()
 
   const status = $derived(sentenceState(sentence))
   const explanation = $derived(status?.explanation)
@@ -80,6 +83,9 @@
         <div class="pl-2">
           <SentenceDetails
             {explanation}
+            {pieces}
+            {addedKeys}
+            {onAdded}
             isLoading={status?.isLoading}
             onAgain={ask}
             onDelete={() => deleteSentenceExplanation(sentence, textId)}

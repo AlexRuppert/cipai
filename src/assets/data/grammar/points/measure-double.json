@@ -1,0 +1,72 @@
+{
+  "id": "measure-double",
+  "summary": "A doubled measure word means 'every single one'.",
+  "explanation": "个个 is 'every one', and 天天 is 'every day'. 人人 (everyone) works the same way. It stands before the verb, often with 都: 他们个个都很高. It is not used as the object after a verb. Only some words are commonly doubled, while 每 works generally. 一个个 can also mean 'one by one'.",
+  "words": [
+    "都",
+    "天天",
+    "个个",
+    "人人"
+  ],
+  "examples": [
+    {
+      "zh": "我们天天见面。",
+      "en": "We see each other every day."
+    },
+    {
+      "zh": "他们个个都很高。",
+      "en": "Every one of them is tall."
+    },
+    {
+      "zh": "人人都喜欢过年。",
+      "en": "Everyone loves Chinese New Year."
+    },
+    {
+      "zh": "这里的衣服件件都很漂亮。",
+      "en": "Every single piece of clothing here is beautiful."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "他天天都来这儿。",
+      "en": "He comes here every single day."
+    },
+    {
+      "zh": "他的孩子个个都聪明。",
+      "en": "His children are all smart, every one of them."
+    },
+    {
+      "zh": "人人都知道这件事。",
+      "en": "Everyone knows about this."
+    },
+    {
+      "zh": "这些照片张张都好看。",
+      "en": "Every one of these photos looks good."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "every",
+      "difference": "每天 and 天天 both mean 'every day'; 天天 is more casual and can suggest 'all the time'."
+    }
+  ],
+  "marked": {
+    "我们天天见面。": "我们|wo3men5 天天|tian1tian1|measure word twice 见面|jian4mian4 。",
+    "他们个个都很高。": "他们|ta1men5 个个|ge4ge4|measure word twice 都|dou1|都 很|hen3 高|gao1 。",
+    "人人都喜欢过年。": "人人|ren2ren2|measure word twice 都|dou1|都 喜欢|xi3huan5 过年|guo4nian2 。",
+    "这里的衣服件件都很漂亮。": "这里|zhe4li3 的|de5 衣服|yi1fu5 件|jian4|measure word twice 件|jian4|measure word twice 都|dou1|都 很|hen3 漂亮|piao4liang5 。",
+    "他天天都来这儿。": "他|ta1 天天|tian1tian1|measure word twice 都|dou1|都 来|lai2 这儿|zhe4r5 。",
+    "他的孩子个个都聪明。": "他|ta1 的|de5 孩子|hai2zi5 个个|ge4ge4|measure word twice 都|dou1|都 聪明|cong1ming5 。",
+    "人人都知道这件事。": "人人|ren2ren2|measure word twice 都|dou1|都 知道|zhi1dao4 这|zhe4 件|jian4 事|shi4 。",
+    "这些照片张张都好看。": "这些|zhe4xie1 照片|zhao4pian4 张|zhang1|measure word twice 张|zhang1|measure word twice 都|dou1|都 好看|hao3kan4 。",
+    "都": "都|dou1",
+    "天天": "天天|tian1tian1",
+    "个个": "个个|ge4ge4",
+    "人人": "人人|ren2ren2",
+    "他们个个都很高": "他们|ta1men5 个个|ge4ge4 都|dou1 很|hen3 高|gao1",
+    "每": "每|mei3",
+    "一个个": "一个个|yi1ge4ge4",
+    "每天": "每天|mei3tian1"
+  }
+}

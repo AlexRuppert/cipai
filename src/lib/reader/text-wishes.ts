@@ -25,6 +25,8 @@ export const NEW_WORD_COUNTS = [0, 2, 4, 6]
 
 export const MAX_LEARNING_WORDS = Math.max(...LEARNING_COUNTS)
 export const MAX_NEW_WORDS = Math.max(...NEW_WORD_COUNTS)
+/** With more, a text of 150 characters becomes a list of examples. */
+export const MAX_GRAMMAR_POINTS = 3
 export const MAX_WISHED_TAGS = 50
 export const MAX_TOPIC_LENGTH = 60
 

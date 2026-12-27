@@ -1,0 +1,84 @@
+{
+  "id": "gai-le",
+  "summary": "该 + verb + 了 says that it is time to do something.",
+  "explanation": "The moment has come: 该走了 is 'it's time to go', also a polite way to say that you are leaving. The subject is often left out. To remind someone, it can sound like 'you really should by now'. It can also say what is bound to happen: 妈妈该担心了 is 'mom will be worrying'. With only a person, 该…了 means 'it's their turn': 该你了.",
+  "words": [
+    "该",
+    "了"
+  ],
+  "examples": [
+    {
+      "zh": "我该走了。",
+      "en": "It's time for me to go."
+    },
+    {
+      "zh": "该吃药了。",
+      "en": "It's time to take your medicine."
+    },
+    {
+      "zh": "十点了，你该睡觉了。",
+      "en": "It's ten o'clock, you should be in bed."
+    },
+    {
+      "zh": "我们是不是该回家了？",
+      "en": "Isn't it time we went home?"
+    }
+  ],
+  "practice": [
+    {
+      "zh": "孩子该上学了。",
+      "en": "It's time for the child to go to school."
+    },
+    {
+      "zh": "该回家了。",
+      "en": "It's time to go home."
+    },
+    {
+      "zh": "我们该开始了。",
+      "en": "We should get started."
+    },
+    {
+      "zh": "车该洗了。",
+      "en": "It's time to wash the car."
+    },
+    {
+      "zh": "该起床了，七点半了。",
+      "en": "Time to get up, it's half past seven."
+    },
+    {
+      "zh": "我该去上班了。",
+      "en": "It's time for me to go to work."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "yinggai",
+      "difference": "你该去 only says that you should go. 你该走了 says that the time has come."
+    },
+    {
+      "id": "about-to",
+      "difference": "他快走了 says that he will leave soon. 该走了 says that they ought to leave now."
+    }
+  ],
+  "marked": {
+    "我该走了。": "我|wo3 该|gai1|该 走|zou3|verb 了|le5|了 。",
+    "该吃药了。": "该|gai1|该 吃|chi1|verb 药|yao4 了|le5|了 。",
+    "十点了，你该睡觉了。": "十|shi2 点|dian3 了|le5 ， 你|ni3 该|gai1|该 睡觉|shui4jiao4|verb 了|le5|了 。",
+    "我们是不是该回家了？": "我们|wo3men5 是不是|shi4bu4shi4 该|gai1|该 回|hui2|verb 家|jia1 了|le5|了 ？",
+    "孩子该上学了。": "孩子|hai2zi5 该|gai1|该 上学|shang4xue2|verb 了|le5|了 。",
+    "该回家了。": "该|gai1|该 回|hui2|verb 家|jia1 了|le5|了 。",
+    "我们该开始了。": "我们|wo3men5 该|gai1|该 开始|kai1shi3|verb 了|le5|了 。",
+    "车该洗了。": "车|che1 该|gai1|该 洗|xi3|verb 了|le5|了 。",
+    "该起床了，七点半了。": "该|gai1|该 起床|qi3chuang2|verb 了|le5|了 ， 七|qi1 点|dian3 半|ban4 了|le5 。",
+    "我该去上班了。": "我|wo3 该|gai1|该 去|qu4|verb 上班|shang4ban1 了|le5|了 。",
+    "该": "该|gai1",
+    "了": "了|le5",
+    "该走了": "该|gai1 走|zou3 了|le5",
+    "妈妈该担心了": "妈妈|ma1ma5 该|gai1 担心|dan1xin1 了|le5",
+    "该你了": "该|gai1 你|ni3 了|le5",
+    "你该去": "你|ni3 该|gai1 去|qu4",
+    "你该走了": "你|ni3 该|gai1 走|zou3 了|le5",
+    "他快走了": "他|ta1 快|kuai4 走|zou3 了|le5"
+  }
+}

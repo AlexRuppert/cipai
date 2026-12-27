@@ -1,0 +1,84 @@
+{
+  "id": "ba-place",
+  "summary": "把 + object + verb + 在 or 到 + place says where someone puts or takes something.",
+  "explanation": "In 把书放在桌子上, 'put the book on the table', the place belongs right after the verb, so the object goes first with 把. 到 stresses the way to the place and 在 where the thing ends up; often both work. 了 can follow 在 or 到, or the place. 不, 没 and 别 usually stand before 把: 别把书放在这儿.",
+  "words": [
+    "把",
+    "在",
+    "到"
+  ],
+  "examples": [
+    {
+      "zh": "请把书放在桌子上。",
+      "en": "Please put the book on the table."
+    },
+    {
+      "zh": "他把车停在门口了。",
+      "en": "He parked the car by the door."
+    },
+    {
+      "zh": "我每天把孩子送到学校。",
+      "en": "I take my child to school every day."
+    },
+    {
+      "zh": "你把我的手机放到哪儿了？",
+      "en": "Where did you put my phone?"
+    }
+  ],
+  "practice": [
+    {
+      "zh": "别把衣服放在床上。",
+      "en": "Don't put your clothes on the bed."
+    },
+    {
+      "zh": "我把地图挂在墙上了。",
+      "en": "I hung the map on the wall."
+    },
+    {
+      "zh": "他把名字写在本子上。",
+      "en": "He writes his name in the notebook."
+    },
+    {
+      "zh": "请把这些书拿到楼上。",
+      "en": "Please take these books upstairs."
+    },
+    {
+      "zh": "她没把手机放在包里。",
+      "en": "She didn't put her phone in her bag."
+    },
+    {
+      "zh": "我把朋友送到火车站了。",
+      "en": "I took my friend to the train station."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "verb-place",
+      "difference": "Without 把, the subject itself usually ends up there: 他坐在椅子上. With 把, someone moves something else: 他把书放在椅子上."
+    }
+  ],
+  "marked": {
+    "请把书放在桌子上。": "请|qing3 把|ba3|把 书|shu1|object 放|fang4|verb 在|zai4|在 桌子|zhuo1zi5|place 上|shang4|place 。",
+    "他把车停在门口了。": "他|ta1 把|ba3|把 车|che1|object 停|ting2|verb 在|zai4|在 门口|men2kou3|place 了|le5 。",
+    "我每天把孩子送到学校。": "我|wo3 每天|mei3tian1 把|ba3|把 孩子|hai2zi5|object 送|song4|verb 到|dao4|到 学校|xue2xiao4|place 。",
+    "你把我的手机放到哪儿了？": "你|ni3 把|ba3|把 我|wo3|object 的|de5|object 手机|shou3ji1|object 放|fang4|verb 到|dao4|到 哪儿|na3r5|place 了|le5 ？",
+    "别把衣服放在床上。": "别|bie2 把|ba3|把 衣服|yi1fu5|object 放|fang4|verb 在|zai4|在 床|chuang2|place 上|shang4|place 。",
+    "我把地图挂在墙上了。": "我|wo3 把|ba3|把 地图|di4tu2|object 挂|gua4|verb 在|zai4|在 墙|qiang2|place 上|shang4|place 了|le5 。",
+    "他把名字写在本子上。": "他|ta1 把|ba3|把 名字|ming2zi5|object 写|xie3|verb 在|zai4|在 本子|ben3zi5|place 上|shang4|place 。",
+    "请把这些书拿到楼上。": "请|qing3 把|ba3|把 这些|zhe4xie1|object 书|shu1|object 拿|na2|verb 到|dao4|到 楼|lou2|place 上|shang4|place 。",
+    "她没把手机放在包里。": "她|ta1 没|mei2 把|ba3|把 手机|shou3ji1|object 放|fang4|verb 在|zai4|在 包|bao1|place 里|li3|place 。",
+    "我把朋友送到火车站了。": "我|wo3 把|ba3|把 朋友|peng2you5|object 送|song4|verb 到|dao4|到 火车站|huo3che1zhan4|place 了|le5 。",
+    "把": "把|ba3",
+    "在": "在|zai4",
+    "到": "到|dao4",
+    "把书放在桌子上": "把|ba3 书|shu1 放|fang4 在|zai4 桌子|zhuo1zi5 上|shang4",
+    "了": "了|le5",
+    "不": "不|bu4",
+    "没": "没|mei2",
+    "别": "别|bie2",
+    "别把书放在这儿": "别|bie2 把|ba3 书|shu1 放|fang4 在|zai4 这儿|zhe4r5",
+    "他坐在椅子上": "他|ta1 坐|zuo4 在|zai4 椅子|yi3zi5 上|shang4",
+    "他把书放在椅子上": "他|ta1 把|ba3 书|shu1 放|fang4 在|zai4 椅子|yi3zi5 上|shang4"
+  }
+}

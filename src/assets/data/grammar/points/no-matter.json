@@ -1,0 +1,94 @@
+{
+  "id": "no-matter",
+  "summary": "不管 or 无论 + question, then 都 or 也 + B: B holds in every case.",
+  "explanation": "The first part must leave the case open: with a question word such as 谁 or 多, a choice with 还是, verb + 不 + verb, or a pair: 不管刮风下雨. So 'whether it rains or not' is 不管下不下雨. 都 or 也 stands after the subject of the second part. 无论 is more formal. Elsewhere, 不管 can mean 'not look after': 他不管孩子.",
+  "words": [
+    "不管",
+    "无论",
+    "都",
+    "也"
+  ],
+  "examples": [
+    {
+      "zh": "无论谁来，我都欢迎。",
+      "en": "Whoever comes is welcome."
+    },
+    {
+      "zh": "不管多忙，他每天都运动。",
+      "en": "However busy he is, he exercises every day."
+    },
+    {
+      "zh": "不管下不下雨，我们都去。",
+      "en": "We're going whether it rains or not."
+    },
+    {
+      "zh": "无论你怎么说，我也不信。",
+      "en": "Whatever you say, I won't believe it."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "不管你去哪儿，我都跟你去。",
+      "en": "No matter where you go, I'll go with you."
+    },
+    {
+      "zh": "无论天气怎么样，他都去跑步。",
+      "en": "No matter what the weather is like, he goes running."
+    },
+    {
+      "zh": "不管贵不贵，我都要买。",
+      "en": "Whether it's expensive or not, I want to buy it."
+    },
+    {
+      "zh": "无论多晚，妈妈都会等我。",
+      "en": "No matter how late it is, Mom waits for me."
+    },
+    {
+      "zh": "不管谁问你，都别说。",
+      "en": "No matter who asks you, don't tell."
+    },
+    {
+      "zh": "不管我怎么学，也学不会。",
+      "en": "No matter how I study, I can't learn it."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "even-if",
+      "difference": "即使 supposes one definite case: 即使下雨. 不管 covers all cases: 不管下不下雨."
+    },
+    {
+      "id": "although",
+      "difference": "虽然 goes with a known fact: 虽然很忙. 不管 goes with an open amount: 不管多忙."
+    }
+  ],
+  "marked": {
+    "无论谁来，我都欢迎。": "无论|wu2lun4|无论 谁|shei2|question 来|lai2|question ， 我|wo3 都|dou1|都 欢迎|huan1ying2|B 。",
+    "不管多忙，他每天都运动。": "不管|bu4guan3|不管 多|duo1|question 忙|mang2|question ， 他|ta1 每天|mei3tian1 都|dou1|都 运动|yun4dong4|B 。",
+    "不管下不下雨，我们都去。": "不管|bu4guan3|不管 下|xia4|question 不|bu4|question 下|xia4|question 雨|yu3|question ， 我们|wo3men5 都|dou1|都 去|qu4|B 。",
+    "无论你怎么说，我也不信。": "无论|wu2lun4|无论 你|ni3|question 怎么|zen3me5|question 说|shuo1|question ， 我|wo3 也|ye3|也 不|bu4|B 信|xin4|B 。",
+    "不管你去哪儿，我都跟你去。": "不管|bu4guan3|不管 你|ni3|question 去|qu4|question 哪儿|na3r5|question ， 我|wo3 都|dou1|都 跟|gen1|B 你|ni3|B 去|qu4|B 。",
+    "无论天气怎么样，他都去跑步。": "无论|wu2lun4|无论 天气|tian1qi4|question 怎么样|zen3me5yang4|question ， 他|ta1 都|dou1|都 去|qu4|B 跑步|pao3bu4|B 。",
+    "不管贵不贵，我都要买。": "不管|bu4guan3|不管 贵|gui4|question 不|bu4|question 贵|gui4|question ， 我|wo3 都|dou1|都 要|yao4|B 买|mai3|B 。",
+    "无论多晚，妈妈都会等我。": "无论|wu2lun4|无论 多|duo1|question 晚|wan3|question ， 妈妈|ma1ma5 都|dou1|都 会|hui4|B 等|deng3|B 我|wo3|B 。",
+    "不管谁问你，都别说。": "不管|bu4guan3|不管 谁|shei2|question 问|wen4|question 你|ni3|question ， 都|dou1|都 别|bie2|B 说|shuo1|B 。",
+    "不管我怎么学，也学不会。": "不管|bu4guan3|不管 我|wo3|question 怎么|zen3me5|question 学|xue2|question ， 也|ye3|也 学|xue2|B 不|bu4|B 会|hui4|B 。",
+    "不管": "不管|bu4guan3",
+    "无论": "无论|wu2lun4",
+    "都": "都|dou1",
+    "也": "也|ye3",
+    "谁": "谁|shei2",
+    "多": "多|duo1",
+    "还是": "还是|hai2shi5",
+    "不": "不|bu4",
+    "不管刮风下雨": "不管|bu4guan3 刮风|gua1feng1 下雨|xia4yu3",
+    "不管下不下雨": "不管|bu4guan3 下|xia4 不|bu4 下雨|xia4yu3",
+    "他不管孩子": "他|ta1 不管|bu4guan3 孩子|hai2zi5",
+    "即使": "即使|ji2shi3",
+    "即使下雨": "即使|ji2shi3 下雨|xia4yu3",
+    "虽然": "虽然|sui1ran2",
+    "虽然很忙": "虽然|sui1ran2 很|hen3 忙|mang2",
+    "不管多忙": "不管|bu4guan3 多|duo1 忙|mang2"
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "id": "in-respect",
+  "summary": "在 + noun + 上, 中, 下 or 方面 sets an area, process or condition.",
+  "explanation": "With ideas or activities, this gives no real place. 上 and 方面 mean 'as regards': 在工作上 is 'at work, as far as work goes'. 中 means 'in the course of': 在学习中. 下 means 'under' a condition, often someone's help: 在他的帮助下 is 'with his help'. 在 is sometimes left out, as in 历史上, 'in history'.",
+  "words": [
+    "在",
+    "上",
+    "中",
+    "下",
+    "方面"
+  ],
+  "examples": [
+    {
+      "zh": "他在工作上很认真。",
+      "en": "He is very serious about his work."
+    },
+    {
+      "zh": "在老师的帮助下，我进步了。",
+      "en": "With the teacher's help, I made progress."
+    },
+    {
+      "zh": "我在生活中遇到过很多问题。",
+      "en": "I have run into many problems in life."
+    },
+    {
+      "zh": "他在音乐方面很有经验。",
+      "en": "He has a lot of experience in music."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "他在学习上帮了我很多。",
+      "en": "He helped me a lot with my studies."
+    },
+    {
+      "zh": "在这种情况下，你会怎么做？",
+      "en": "What would you do in this situation?"
+    },
+    {
+      "zh": "在大家的努力下，我们成功了。",
+      "en": "Thanks to everyone's efforts, we succeeded."
+    },
+    {
+      "zh": "在这方面，他很有经验。",
+      "en": "He has a lot of experience in this area."
+    },
+    {
+      "zh": "这两个词在用法上不同。",
+      "en": "These two words differ in usage."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "position-words",
+      "difference": "With a thing, 上, 中 and 下 give a place: 在桌子上. With an idea or activity, they give an area, process or condition: 在工作上."
+    }
+  ],
+  "marked": {
+    "他在工作上很认真。": "他|ta1 在|zai4|在 工作|gong1zuo4|noun 上|shang4|上 很|hen3 认真|ren4zhen1 。",
+    "在老师的帮助下，我进步了。": "在|zai4|在 老师|lao3shi1|noun 的|de5|noun 帮助|bang1zhu4|noun 下|xia4|下 ， 我|wo3 进步|jin4bu4 了|le5 。",
+    "我在生活中遇到过很多问题。": "我|wo3 在|zai4|在 生活|sheng1huo2|noun 中|zhong1|中 遇到|yu4dao4 过|guo5 很|hen3 多|duo1 问题|wen4ti2 。",
+    "他在音乐方面很有经验。": "他|ta1 在|zai4|在 音乐|yin1yue4|noun 方面|fang1mian4|方面 很|hen3 有|you3 经验|jing1yan4 。",
+    "他在学习上帮了我很多。": "他|ta1 在|zai4|在 学习|xue2xi2|noun 上|shang4|上 帮|bang1 了|le5 我|wo3 很|hen3 多|duo1 。",
+    "在这种情况下，你会怎么做？": "在|zai4|在 这|zhe4|noun 种|zhong3|noun 情况|qing2kuang4|noun 下|xia4|下 ， 你|ni3 会|hui4 怎么|zen3me5 做|zuo4 ？",
+    "在大家的努力下，我们成功了。": "在|zai4|在 大家|da4jia1|noun 的|de5|noun 努力|nu3li4|noun 下|xia4|下 ， 我们|wo3men5 成功|cheng2gong1 了|le5 。",
+    "在这方面，他很有经验。": "在|zai4|在 这|zhe4|noun 方面|fang1mian4|方面 ， 他|ta1 很|hen3 有|you3 经验|jing1yan4 。",
+    "这两个词在用法上不同。": "这|zhe4 两|liang3 个|ge4 词|ci2 在|zai4|在 用法|yong4fa3|noun 上|shang4|上 不同|bu4tong2 。",
+    "在": "在|zai4",
+    "上": "上|shang4",
+    "中": "中|zhong1",
+    "下": "下|xia4",
+    "方面": "方面|fang1mian4",
+    "在工作上": "在|zai4 工作|gong1zuo4 上|shang4",
+    "在学习中": "在|zai4 学习|xue2xi2 中|zhong1",
+    "在他的帮助下": "在|zai4 他|ta1 的|de5 帮助|bang1zhu4 下|xia4",
+    "历史上": "历史上|li4shi3shang4",
+    "在桌子上": "在|zai4 桌子|zhuo1zi5 上|shang4"
+  }
+}

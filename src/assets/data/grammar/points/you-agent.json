@@ -1,0 +1,75 @@
+{
+  "id": "you-agent",
+  "summary": "由 + person + verb says whose job it is to do something.",
+  "explanation": "The thing concerned often comes first: 这件事由我负责 is 'I am in charge of this'. 来 before the verb is optional: 由我来做 is 'I will be the one to do it'. 由 sounds rather formal and is common at work and in announcements. It can also mean 'of' or 'from', as in 由三部分组成, 'made up of three parts'.",
+  "words": [
+    "由",
+    "来"
+  ],
+  "examples": [
+    {
+      "zh": "这件事由我负责。",
+      "en": "I'm in charge of this matter."
+    },
+    {
+      "zh": "今天的晚饭由爸爸做。",
+      "en": "Dad is in charge of dinner today."
+    },
+    {
+      "zh": "这个问题由你来回答。",
+      "en": "It's for you to answer this question."
+    },
+    {
+      "zh": "以后房间由谁打扫？",
+      "en": "Who will be cleaning the room from now on?"
+    }
+  ],
+  "practice": [
+    {
+      "zh": "这次活动由学生准备。",
+      "en": "This event is being prepared by the students."
+    },
+    {
+      "zh": "孩子由奶奶照顾。",
+      "en": "The child is looked after by grandma."
+    },
+    {
+      "zh": "去不去，由你决定。",
+      "en": "Whether we go or not is for you to decide."
+    },
+    {
+      "zh": "钱由我出。",
+      "en": "I'll be the one paying."
+    },
+    {
+      "zh": "明天由谁开车？",
+      "en": "Who will be driving tomorrow?"
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "bei",
+      "difference": "被 reports what happens to something, often bad: 饭被他吃了. 由 says whose task it is: 饭由他做."
+    }
+  ],
+  "marked": {
+    "这件事由我负责。": "这|zhe4 件|jian4 事|shi4 由|you2|由 我|wo3|person 负责|fu4ze2|verb 。",
+    "今天的晚饭由爸爸做。": "今天|jin1tian1 的|de5 晚饭|wan3fan4 由|you2|由 爸爸|ba4ba5|person 做|zuo4|verb 。",
+    "这个问题由你来回答。": "这|zhe4 个|ge4 问题|wen4ti2 由|you2|由 你|ni3|person 来|lai2 回答|hui2da2|verb 。",
+    "以后房间由谁打扫？": "以后|yi3hou4 房间|fang2jian1 由|you2|由 谁|shei2|person 打扫|da3sao3|verb ？",
+    "这次活动由学生准备。": "这|zhe4 次|ci4 活动|huo2dong4 由|you2|由 学生|xue2sheng5|person 准备|zhun3bei4|verb 。",
+    "孩子由奶奶照顾。": "孩子|hai2zi5 由|you2|由 奶奶|nai3nai5|person 照顾|zhao4gu5|verb 。",
+    "去不去，由你决定。": "去|qu4 不|bu4 去|qu4 ， 由|you2|由 你|ni3|person 决定|jue2ding4|verb 。",
+    "钱由我出。": "钱|qian2 由|you2|由 我|wo3|person 出|chu1|verb 。",
+    "明天由谁开车？": "明天|ming2tian1 由|you2|由 谁|shei2|person 开车|kai1che1|verb ？",
+    "由": "由|you2",
+    "来": "来|lai2",
+    "这件事由我负责": "这|zhe4 件|jian4 事|shi4 由|you2|由 我|wo3|person 负责|fu4ze2|verb",
+    "由我来做": "由|you2 我|wo3 来|lai2 做|zuo4",
+    "由三部分组成": "由|you2 三|san1 部分|bu4fen5 组成|zu3cheng2",
+    "被": "被|bei4",
+    "饭被他吃了": "饭|fan4 被|bei4 他|ta1 吃|chi1 了|le5",
+    "饭由他做": "饭|fan4 由|you2 他|ta1 做|zuo4"
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "id": "however-much",
+  "summary": "再 + A + 也 + B: however much A, B still holds.",
+  "explanation": "A is usually an adjective or a verb, pushed as far as you like: 再贵我也买 is 'I will buy it however expensive it is'. 再 does not mean 'again' here. 也 stands after the subject of the second part. 即使 or 哪怕 can be added in front. 再好不过, 'couldn't be better', and 再也不, 'never again', are different.",
+  "words": [
+    "再",
+    "也"
+  ],
+  "examples": [
+    {
+      "zh": "再忙也要吃饭。",
+      "en": "However busy you are, you have to eat."
+    },
+    {
+      "zh": "再贵我也要买。",
+      "en": "I'll buy it however expensive it is."
+    },
+    {
+      "zh": "天气再冷，他也去跑步。",
+      "en": "However cold it is, he goes running."
+    },
+    {
+      "zh": "你再说，我也不会同意。",
+      "en": "You can go on talking, but I won't agree."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "再累也要洗澡。",
+      "en": "No matter how tired you are, you have to shower."
+    },
+    {
+      "zh": "菜再好吃也不能吃太多。",
+      "en": "No matter how good the food is, you can't eat too much."
+    },
+    {
+      "zh": "我再想也想不起来。",
+      "en": "However hard I think, I can't remember."
+    },
+    {
+      "zh": "衣服再便宜，她也不买。",
+      "en": "However cheap the clothes are, she doesn't buy them."
+    },
+    {
+      "zh": "你再生气也没用。",
+      "en": "However angry you are, it's no use."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "no-matter",
+      "difference": "不管多贵都买 means much the same as 再贵也买; after 不管, the amount must be left open, for example with 多."
+    },
+    {
+      "id": "again",
+      "difference": "再 + verb without 也 usually means 'again': 请再说一次."
+    }
+  ],
+  "marked": {
+    "再忙也要吃饭。": "再|zai4|再 忙|mang2|A 也|ye3|也 要|yao4|B 吃|chi1|B 饭|fan4|B 。",
+    "再贵我也要买。": "再|zai4|再 贵|gui4|A 我|wo3 也|ye3|也 要|yao4|B 买|mai3|B 。",
+    "天气再冷，他也去跑步。": "天气|tian1qi4 再|zai4|再 冷|leng3|A ， 他|ta1 也|ye3|也 去|qu4|B 跑步|pao3bu4|B 。",
+    "你再说，我也不会同意。": "你|ni3 再|zai4|再 说|shuo1|A ， 我|wo3 也|ye3|也 不|bu4|B 会|hui4|B 同意|tong2yi4|B 。",
+    "再累也要洗澡。": "再|zai4|再 累|lei4|A 也|ye3|也 要|yao4|B 洗|xi3|B 澡|zao3|B 。",
+    "菜再好吃也不能吃太多。": "菜|cai4 再|zai4|再 好吃|hao3chi1|A 也|ye3|也 不|bu4|B 能|neng2|B 吃|chi1|B 太|tai4|B 多|duo1|B 。",
+    "我再想也想不起来。": "我|wo3 再|zai4|再 想|xiang3|A 也|ye3|也 想|xiang3|B 不|bu4|B 起来|qi3lai5|B 。",
+    "衣服再便宜，她也不买。": "衣服|yi1fu5 再|zai4|再 便宜|pian2yi5|A ， 她|ta1 也|ye3|也 不|bu4|B 买|mai3|B 。",
+    "你再生气也没用。": "你|ni3 再|zai4|再 生气|sheng1qi4|A 也|ye3|也 没|mei2|B 用|yong4|B 。",
+    "再": "再|zai4",
+    "也": "也|ye3",
+    "再贵我也买": "再|zai4 贵|gui4 我|wo3 也|ye3 买|mai3",
+    "即使": "即使|ji2shi3",
+    "哪怕": "哪怕|na3pa4",
+    "再好不过": "再|zai4 好|hao3 不过|bu4guo4",
+    "再也不": "再也|zai4ye3 不|bu4",
+    "不管多贵都买": "不管|bu4guan3 多|duo1 贵|gui4 都|dou1 买|mai3",
+    "再贵也买": "再|zai4 贵|gui4 也|ye3 买|mai3",
+    "不管": "不管|bu4guan3",
+    "多": "多|duo1",
+    "请再说一次": "请|qing3 再|zai4 说|shuo1 一|yi1 次|ci4"
+  }
+}

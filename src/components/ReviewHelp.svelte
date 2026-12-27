@@ -41,7 +41,7 @@
 </script>
 
 <BottomSheet title="Help for reviews" {onClose}>
-  <h3 class="pb-2 text-sm opacity-70">What you rate</h3>
+  <h3 class="heading pb-2 text-sm">What you rate</h3>
   <ul class="flex flex-wrap gap-2 text-sm">
     {#each ANSWERS as { name, symbol } (name)}
       <li class={['rounded-md px-3 py-1 text-white', ANSWER_COLORS[name].cap]}>
@@ -50,7 +50,7 @@
       </li>
     {/each}
   </ul>
-  <h3 class="pt-4 pb-2 text-sm opacity-70">How well you knew it</h3>
+  <h3 class="heading pt-4 pb-2 text-sm">How well you knew it</h3>
   <dl class={LIST_CLASS}>
     {#each RATINGS as rating (rating)}
       {const { label, meaning, icon: Icon, iconClass } = RATING_LOOKS[rating]}
@@ -70,7 +70,7 @@
     The time below an icon is when the answer comes back.
   </p>
   <div class="hidden pointer-fine:block">
-    <h3 class="pt-4 pb-2 text-sm opacity-70">Keyboard</h3>
+    <h3 class="heading pt-4 pb-2 text-sm">Keyboard</h3>
     <dl class={LIST_CLASS}>
       {#each SHORTCUTS as { keys, text } (text)}
         <dt class="flex gap-1">

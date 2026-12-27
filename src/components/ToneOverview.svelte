@@ -79,7 +79,7 @@
 {/snippet}
 
 <section class="grid gap-2">
-  <h2 class="text-lg font-medium">{title}</h2>
+  <h2 class="heading text-lg">{title}</h2>
   <table class="w-full table-fixed border-separate border-spacing-1 text-xs">
     <caption class="pb-1 text-left text-sm opacity-70">
       Rows are the first syllable, columns the second. Tap a field to train it

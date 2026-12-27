@@ -1,0 +1,86 @@
+{
+  "id": "from-on",
+  "summary": "从 + time + 起 or 开始 means from that time on.",
+  "explanation": "It names the moment when something begins and then goes on: 从明天起 is 'from tomorrow on'. The time can be past or future. 起 and 开始 mean the same here, and 起 sounds a bit more formal. The phrase stands at the start of the sentence or before the verb. In speech, 从 is often left out before 开始: 明天开始.",
+  "words": [
+    "从",
+    "起",
+    "开始"
+  ],
+  "examples": [
+    {
+      "zh": "从明天起，我不喝酒了。",
+      "en": "From tomorrow on, I'm not drinking any more."
+    },
+    {
+      "zh": "从今天开始，我每天跑步。",
+      "en": "Starting today, I will run every day."
+    },
+    {
+      "zh": "从那天起，我们成了朋友。",
+      "en": "From that day on, we were friends."
+    },
+    {
+      "zh": "你从几月开始上班？",
+      "en": "What month do you start work?"
+    }
+  ],
+  "practice": [
+    {
+      "zh": "从明年开始，我要学中文。",
+      "en": "Starting next year, I'm going to learn Chinese."
+    },
+    {
+      "zh": "我从八岁开始学游泳。",
+      "en": "I started learning to swim when I was eight."
+    },
+    {
+      "zh": "从下个星期起，我不上班了。",
+      "en": "From next week on, I won't be working anymore."
+    },
+    {
+      "zh": "从今年起，他不吃肉了。",
+      "en": "From this year on, he doesn't eat meat anymore."
+    },
+    {
+      "zh": "从早上开始，雨一直没停。",
+      "en": "It hasn't stopped raining since this morning."
+    },
+    {
+      "zh": "你从什么时候开始学中文的？",
+      "en": "When did you start learning Chinese?"
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "from-to",
+      "difference": "从…到 gives both ends: 从八点到九点. 从…开始 gives only the start: 从八点开始."
+    },
+    {
+      "id": "yilai",
+      "difference": "以来 covers the time from a past point until now. 起 can also start in the future: 从明天起."
+    }
+  ],
+  "marked": {
+    "从明天起，我不喝酒了。": "从|cong2|从 明天|ming2tian1|time 起|qi3|起 ， 我|wo3 不|bu4 喝|he1 酒|jiu3 了|le5 。",
+    "从今天开始，我每天跑步。": "从|cong2|从 今天|jin1tian1|time 开始|kai1shi3|开始 ， 我|wo3 每天|mei3tian1 跑步|pao3bu4 。",
+    "从那天起，我们成了朋友。": "从|cong2|从 那|na4|time 天|tian1|time 起|qi3|起 ， 我们|wo3men5 成|cheng2 了|le5 朋友|peng2you5 。",
+    "你从几月开始上班？": "你|ni3 从|cong2|从 几|ji3|time 月|yue4|time 开始|kai1shi3|开始 上班|shang4ban1 ？",
+    "从明年开始，我要学中文。": "从|cong2|从 明年|ming2nian2|time 开始|kai1shi3|开始 ， 我|wo3 要|yao4 学|xue2 中文|zhong1wen2 。",
+    "我从八岁开始学游泳。": "我|wo3 从|cong2|从 八|ba1|time 岁|sui4|time 开始|kai1shi3|开始 学|xue2 游泳|you2yong3 。",
+    "从下个星期起，我不上班了。": "从|cong2|从 下|xia4|time 个|ge4|time 星期|xing1qi1|time 起|qi3|起 ， 我|wo3 不|bu4 上班|shang4ban1 了|le5 。",
+    "从今年起，他不吃肉了。": "从|cong2|从 今年|jin1nian2|time 起|qi3|起 ， 他|ta1 不|bu4 吃|chi1 肉|rou4 了|le5 。",
+    "从早上开始，雨一直没停。": "从|cong2|从 早上|zao3shang5|time 开始|kai1shi3|开始 ， 雨|yu3 一直|yi1zhi2 没|mei2 停|ting2 。",
+    "你从什么时候开始学中文的？": "你|ni3 从|cong2|从 什么|shen2me5|time 时候|shi2hou5|time 开始|kai1shi3|开始 学|xue2 中文|zhong1wen2 的|de5 ？",
+    "从": "从|cong2",
+    "起": "起|qi3",
+    "开始": "开始|kai1shi3",
+    "从明天起": "从|cong2 明天|ming2tian1 起|qi3",
+    "明天开始": "明天|ming2tian1 开始|kai1shi3",
+    "到": "到|dao4",
+    "从八点到九点": "从|cong2 八|ba1 点|dian3 到|dao4 九|jiu3 点|dian3",
+    "从八点开始": "从|cong2 八|ba1 点|dian3 开始|kai1shi3",
+    "以来": "以来|yi3lai2"
+  }
+}

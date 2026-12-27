@@ -1,0 +1,78 @@
+{
+  "id": "only-if",
+  "summary": "只有 + A, then 才 + B: B happens only on condition A.",
+  "explanation": "A is what B depends on: without it, B does not happen. 才 stands before the second verb, after its subject, and 就 is not normally used in its place. 只有 can also pick out a person or thing: 只有他才知道, 'only he knows'. Without 才, 只有 often means 'only have' or 'there is only': 我只有十块钱.",
+  "words": [
+    "只有",
+    "才"
+  ],
+  "examples": [
+    {
+      "zh": "只有周末，我才有时间。",
+      "en": "I only have time at weekends."
+    },
+    {
+      "zh": "只有你去，他才会去。",
+      "en": "He'll only go if you go."
+    },
+    {
+      "zh": "只有多练习，才能说得好。",
+      "en": "Only by practising a lot can you speak well."
+    },
+    {
+      "zh": "只有妈妈做的饭，他才吃。",
+      "en": "He will only eat food his mum has cooked."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "只有下雨，他才坐车。",
+      "en": "He only takes the car if it rains."
+    },
+    {
+      "zh": "只有在这儿，我才能休息。",
+      "en": "Only here can I rest."
+    },
+    {
+      "zh": "只有你才懂我。",
+      "en": "Only you understand me."
+    },
+    {
+      "zh": "只有到了冬天，这儿才下雪。",
+      "en": "It only snows here in winter."
+    },
+    {
+      "zh": "只有有票的人才能进去。",
+      "en": "Only people with tickets can go in."
+    },
+    {
+      "zh": "只有星期天，他才不工作。",
+      "en": "Sunday is the only day he doesn't work."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "as-long-as",
+      "difference": "只要…就 means A is enough. 只有…才 means A is required."
+    }
+  ],
+  "marked": {
+    "只有周末，我才有时间。": "只|zhi3|只有 有|you3|只有 周末|zhou1mo4|A ， 我|wo3 才|cai2|才 有|you3|B 时间|shi2jian1|B 。",
+    "只有你去，他才会去。": "只|zhi3|只有 有|you3|只有 你|ni3|A 去|qu4|A ， 他|ta1 才|cai2|才 会|hui4|B 去|qu4|B 。",
+    "只有多练习，才能说得好。": "只|zhi3|只有 有|you3|只有 多|duo1|A 练习|lian4xi2|A ， 才|cai2|才 能|neng2|B 说|shuo1|B 得|de5|B 好|hao3|B 。",
+    "只有妈妈做的饭，他才吃。": "只|zhi3|只有 有|you3|只有 妈妈|ma1ma5|A 做|zuo4|A 的|de5|A 饭|fan4|A ， 他|ta1 才|cai2|才 吃|chi1|B 。",
+    "只有下雨，他才坐车。": "只|zhi3|只有 有|you3|只有 下雨|xia4yu3|A ， 他|ta1 才|cai2|才 坐|zuo4|B 车|che1|B 。",
+    "只有在这儿，我才能休息。": "只|zhi3|只有 有|you3|只有 在|zai4|A 这儿|zhe4r5|A ， 我|wo3 才|cai2|才 能|neng2|B 休息|xiu1xi5|B 。",
+    "只有你才懂我。": "只|zhi3|只有 有|you3|只有 你|ni3|A 才|cai2|才 懂|dong3|B 我|wo3|B 。",
+    "只有到了冬天，这儿才下雪。": "只|zhi3|只有 有|you3|只有 到|dao4|A 了|le5|A 冬天|dong1tian1|A ， 这儿|zhe4r5 才|cai2|才 下|xia4|B 雪|xue3|B 。",
+    "只有有票的人才能进去。": "只|zhi3|只有 有|you3|只有 有|you3|A 票|piao4|A 的|de5|A 人|ren2|A 才|cai2|才 能|neng2|B 进去|jin4qu4|B 。",
+    "只有星期天，他才不工作。": "只|zhi3|只有 有|you3|只有 星期天|xing1qi1tian1|A ， 他|ta1 才|cai2|才 不|bu4|B 工作|gong1zuo4|B 。",
+    "只有": "只|zhi3 有|you3",
+    "才": "才|cai2",
+    "就": "就|jiu4",
+    "只有他才知道": "只|zhi3 有|you3 他|ta1 才|cai2 知道|zhi1dao4",
+    "我只有十块钱": "我|wo3 只|zhi3 有|you3 十|shi2 块|kuai4 钱|qian2",
+    "只要": "只要|zhi3yao4"
+  }
+}

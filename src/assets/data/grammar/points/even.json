@@ -1,0 +1,93 @@
+{
+  "id": "even",
+  "summary": "Presents something as extreme or surprising, like 'even': 连 first, then 都/也 before the verb.",
+  "explanation": "连 stands before the least likely person, thing or action; 都 or 也 follows before the verb. To stress the verb itself, it is said twice: 他连看都没看. A noun can be the subject (连孩子都知道) or the object (他连饭也没吃), and then it moves in front of the verb. In speech, 连 is sometimes left out, and 都 or 也 alone still carries the meaning 'even'.",
+  "words": [
+    "连",
+    "都",
+    "也"
+  ],
+  "examples": [
+    {
+      "zh": "连孩子都知道。",
+      "en": "Even children know."
+    },
+    {
+      "zh": "他连饭也没吃。",
+      "en": "He didn't even eat."
+    },
+    {
+      "zh": "连老师都不懂。",
+      "en": "Even the teacher doesn't understand."
+    },
+    {
+      "zh": "我连他的地址也忘了。",
+      "en": "I even forgot his address."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "连他妈妈都不知道。",
+      "en": "Even his mother doesn't know."
+    },
+    {
+      "zh": "她连电话都没接。",
+      "en": "She didn't even answer the phone."
+    },
+    {
+      "zh": "他忙得连水都没喝。",
+      "en": "He was so busy that he didn't even drink any water."
+    },
+    {
+      "zh": "连我爷爷都会用手机。",
+      "en": "Even my grandpa can use a cell phone."
+    },
+    {
+      "zh": "你连这个字都不认识吗？",
+      "en": "Don't you even know this character?"
+    },
+    {
+      "zh": "连星期天他也工作。",
+      "en": "He works even on Sundays."
+    }
+  ],
+  "mistakes": [
+    {
+      "wrong": "他没连早饭吃。",
+      "right": "他连早饭都没吃。",
+      "en": "He didn't even eat breakfast.",
+      "why": "连 needs 都 or 也 before the verb, and 没 follows that word."
+    }
+  ],
+  "compare": [
+    {
+      "id": "anyone",
+      "difference": "With 连 you name a specific surprising item; with 谁/什么 + 都/也 you say any item: 连他都不知道 vs 谁都不知道."
+    }
+  ],
+  "marked": {
+    "连孩子都知道。": "连|lian2|连 孩子|hai2zi5|A 都|dou1|都 知道|zhi1dao4|verb 。",
+    "他连饭也没吃。": "他|ta1 连|lian2|连 饭|fan4|A 也|ye3|也 没|mei2 吃|chi1|verb 。",
+    "连老师都不懂。": "连|lian2|连 老师|lao3shi1|A 都|dou1|都 不|bu4 懂|dong3|verb 。",
+    "我连他的地址也忘了。": "我|wo3 连|lian2|连 他|ta1|A 的|de5|A 地址|di4zhi3|A 也|ye3|也 忘|wang4|verb 了|le5 。",
+    "连他妈妈都不知道。": "连|lian2|连 他|ta1|A 妈妈|ma1ma5|A 都|dou1|都 不|bu4 知道|zhi1dao4|verb 。",
+    "她连电话都没接。": "她|ta1 连|lian2|连 电话|dian4hua4|A 都|dou1|都 没|mei2 接|jie1|verb 。",
+    "他忙得连水都没喝。": "他|ta1 忙|mang2 得|de5 连|lian2|连 水|shui3|A 都|dou1|都 没|mei2 喝|he1|verb 。",
+    "连我爷爷都会用手机。": "连|lian2|连 我|wo3|A 爷爷|ye2ye5|A 都|dou1|都 会|hui4|verb 用|yong4 手机|shou3ji1 。",
+    "你连这个字都不认识吗？": "你|ni3 连|lian2|连 这|zhe4|A 个|ge4|A 字|zi4|A 都|dou1|都 不|bu4 认识|ren4shi5|verb 吗|ma5 ？",
+    "连星期天他也工作。": "连|lian2|连 星期天|xing1qi1tian1|A 他|ta1 也|ye3|也 工作|gong1zuo4|verb 。",
+    "他连早饭都没吃。": "他|ta1 连|lian2|连 早饭|zao3fan4|A 都|dou1|都 没|mei2 吃|chi1|verb 。",
+    "他没连早饭吃。": "他|ta1 没|mei2 连|lian2 早饭|zao3fan4 吃|chi1 。",
+    "连": "连|lian2",
+    "都": "都|dou1",
+    "也": "也|ye3",
+    "他连看都没看": "他|ta1 连|lian2 看|kan4 都|dou1 没|mei2 看|kan4",
+    "连孩子都知道": "连|lian2|连 孩子|hai2zi5|A 都|dou1|都 知道|zhi1dao4|verb",
+    "他连饭也没吃": "他|ta1 连|lian2|连 饭|fan4|A 也|ye3|也 没|mei2 吃|chi1|verb",
+    "没": "没|mei2",
+    "谁": "谁|shei2",
+    "什么": "什么|shen2me5",
+    "连他都不知道": "连|lian2|连 他|ta1|A 都|dou1|都 不|bu4 知道|zhi1dao4|verb",
+    "谁都不知道": "谁|shei2 都|dou1 不|bu4 知道|zhi1dao4"
+  }
+}

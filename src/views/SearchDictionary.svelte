@@ -275,7 +275,7 @@
         class="animate-rise-in w-full max-w-2xl mx-auto min-h-0 overflow-y-auto"
       >
         {#if recentSearches.value.length > 0}
-          <h2 class="px-3 py-1 text-sm opacity-60">Recent searches</h2>
+          <h2 class="heading-band">Recent searches</h2>
         {/if}
         {#each recentSearches.value as query (query)}
           <button

@@ -1,0 +1,86 @@
+{
+  "id": "duration-since",
+  "summary": "A length of time after an event and before 了 says how long ago it happened.",
+  "explanation": "It is used for events that do not go on, such as 结婚, 毕业 or 来: 他们结婚三年了 means that they married three years ago. Such a verb cannot last for the time named, so the time counts from the event. Without an object, a verb of one syllable usually takes 了 too: 他走了三天了 (he left three days ago), which can also mean he has been walking for three days.",
+  "words": [
+    "了"
+  ],
+  "examples": [
+    {
+      "zh": "他们结婚五年了。",
+      "en": "They have been married for five years."
+    },
+    {
+      "zh": "我来中国两年了。",
+      "en": "I came to China two years ago."
+    },
+    {
+      "zh": "我大学毕业三年了。",
+      "en": "I graduated from university three years ago."
+    },
+    {
+      "zh": "你起床多长时间了？",
+      "en": "How long have you been up?"
+    }
+  ],
+  "practice": [
+    {
+      "zh": "他走一个小时了。",
+      "en": "He left an hour ago."
+    },
+    {
+      "zh": "商店关门半个小时了。",
+      "en": "The store has been closed for half an hour."
+    },
+    {
+      "zh": "她当老师二十年了。",
+      "en": "She's been a teacher for twenty years."
+    },
+    {
+      "zh": "你们结婚几年了？",
+      "en": "How many years have you been married?"
+    },
+    {
+      "zh": "我到北京三天了。",
+      "en": "I arrived in Beijing three days ago."
+    },
+    {
+      "zh": "电影开始十分钟了。",
+      "en": "The movie started ten minutes ago."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "before-after",
+      "difference": "两年前 says when something happened: 他两年前来过. 两年了 counts the time up to now."
+    },
+    {
+      "id": "duration-until-now",
+      "difference": "他学了两年了: the learning went on for two years. 他来了两年了: he arrived two years ago."
+    }
+  ],
+  "marked": {
+    "他们结婚五年了。": "他们|ta1men5 结|jie2|verb 婚|hun1|object 五|wu3|duration 年|nian2|duration 了|le5|了 。",
+    "我来中国两年了。": "我|wo3 来|lai2|verb 中国|zhong1guo2|object 两|liang3|duration 年|nian2|duration 了|le5|了 。",
+    "我大学毕业三年了。": "我|wo3 大学|da4xue2 毕业|bi4ye4|verb 三|san1|duration 年|nian2|duration 了|le5|了 。",
+    "你起床多长时间了？": "你|ni3 起|qi3|verb 床|chuang2|object 多|duo1|duration 长|chang2|duration 时间|shi2jian1|duration 了|le5|了 ？",
+    "他走一个小时了。": "他|ta1 走|zou3|verb 一|yi1|duration 个|ge4|duration 小时|xiao3shi2|duration 了|le5|了 。",
+    "商店关门半个小时了。": "商店|shang1dian4 关|guan1|verb 门|men2|object 半|ban4|duration 个|ge4|duration 小时|xiao3shi2|duration 了|le5|了 。",
+    "她当老师二十年了。": "她|ta1 当|dang1|verb 老师|lao3shi1|object 二十|er4shi2|duration 年|nian2|duration 了|le5|了 。",
+    "你们结婚几年了？": "你们|ni3men5 结|jie1|verb 婚|hun1|object 几|ji3|duration 年|nian2|duration 了|le5|了 ？",
+    "我到北京三天了。": "我|wo3 到|dao4|verb 北京|bei3jing1|object 三|san1|duration 天|tian1|duration 了|le5|了 。",
+    "电影开始十分钟了。": "电影|dian4ying3 开始|kai1shi3|verb 十|shi2|duration 分钟|fen1zhong1|duration 了|le5|了 。",
+    "了": "了|le5",
+    "结婚": "结婚|jie2hun1",
+    "毕业": "毕业|bi4ye4",
+    "来": "来|lai2",
+    "他们结婚三年了": "他们|ta1men5 结婚|jie2hun1 三|san1 年|nian2 了|le5",
+    "他走了三天了": "他|ta1 走|zou3 了|le5 三|san1 天|tian1 了|le5",
+    "两年前": "两|liang3 年|nian2 前|qian2",
+    "他两年前来过": "他|ta1 两|liang3 年|nian2 前|qian2 来|lai2 过|guo5",
+    "两年了": "两|liang3 年|nian2 了|le5",
+    "他学了两年了": "他|ta1 学|xue2 了|le5 两|liang3 年|nian2 了|le5",
+    "他来了两年了": "他|ta1 来|lai2 了|le5 两|liang3 年|nian2 了|le5"
+  }
+}

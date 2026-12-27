@@ -1,0 +1,102 @@
+{
+  "id": "gei",
+  "summary": "给 + person before a verb says for or to whom something is done.",
+  "explanation": "Which English word fits depends on the verb: 给他打电话 is 'call him', 妈妈给我做饭 is 'mom cooks for me'. 不 and 没 usually stand before 给, not before the verb. With no other verb after the person, 给 means 'to give'. 给我看看 is 'let me see'. After a verb, as in 送给你, it says who gets a thing.",
+  "words": [
+    "给"
+  ],
+  "examples": [
+    {
+      "zh": "我给你打电话。",
+      "en": "I'll call you."
+    },
+    {
+      "zh": "妈妈给我买了一件衣服。",
+      "en": "Mom bought me a piece of clothing."
+    },
+    {
+      "zh": "请给我介绍一下北京。",
+      "en": "Please tell me something about Beijing."
+    },
+    {
+      "zh": "他昨天没给我发短信。",
+      "en": "He didn't text me yesterday."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "我给奶奶写了一封信。",
+      "en": "I wrote a letter to my grandma."
+    },
+    {
+      "zh": "他给女朋友买了花。",
+      "en": "He bought flowers for his girlfriend."
+    },
+    {
+      "zh": "你能给我拍一张照片吗？",
+      "en": "Can you take a photo for me?"
+    },
+    {
+      "zh": "爸爸给我们做了早饭。",
+      "en": "Dad made breakfast for us."
+    },
+    {
+      "zh": "别给他打电话。",
+      "en": "Don't call him."
+    },
+    {
+      "zh": "她每天给孩子讲故事。",
+      "en": "She tells the children stories every day."
+    },
+    {
+      "zh": "谁给你买的手机？",
+      "en": "Who bought you the phone?"
+    }
+  ],
+  "mistakes": [
+    {
+      "wrong": "我打电话他。",
+      "right": "我给他打电话。",
+      "en": "I call him.",
+      "why": "打电话 takes no person right after it: 给他打电话 or 打电话给他."
+    }
+  ],
+  "compare": [
+    {
+      "id": "with",
+      "difference": "跟 means together with someone: 我跟他一起买书. 给 means for them: 我给他买书."
+    },
+    {
+      "id": "two-objects",
+      "difference": "In 我给他一本书, 给 is the main verb, to give. Here another verb follows the person: 我给他买书."
+    }
+  ],
+  "marked": {
+    "我给你打电话。": "我|wo3 给|gei3|给 你|ni3|person 打|da3|verb 电话|dian4hua4|verb 。",
+    "妈妈给我买了一件衣服。": "妈妈|ma1ma5 给|gei3|给 我|wo3|person 买|mai3|verb 了|le5 一|yi1 件|jian4 衣服|yi1fu5 。",
+    "请给我介绍一下北京。": "请|qing3 给|gei3|给 我|wo3|person 介绍|jie4shao4|verb 一下|yi1xia4 北京|bei3jing1 。",
+    "他昨天没给我发短信。": "他|ta1 昨天|zuo2tian1 没|mei2 给|gei3|给 我|wo3|person 发|fa1|verb 短信|duan3xin4 。",
+    "我给奶奶写了一封信。": "我|wo3 给|gei3|给 奶奶|nai3nai5|person 写|xie3|verb 了|le5 一|yi1 封|feng1 信|xin4 。",
+    "他给女朋友买了花。": "他|ta1 给|gei3|给 女朋友|nv3peng2you5|person 买|mai3|verb 了|le5 花|hua1 。",
+    "你能给我拍一张照片吗？": "你|ni3 能|neng2 给|gei3|给 我|wo3|person 拍|pai1|verb 一|yi1 张|zhang1 照片|zhao4pian4 吗|ma5 ？",
+    "爸爸给我们做了早饭。": "爸爸|ba4ba5 给|gei3|给 我们|wo3men5|person 做|zuo4|verb 了|le5 早饭|zao3fan4 。",
+    "别给他打电话。": "别|bie2 给|gei3|给 他|ta1|person 打|da3|verb 电话|dian4hua4|verb 。",
+    "她每天给孩子讲故事。": "她|ta1 每天|mei3tian1 给|gei3|给 孩子|hai2zi5|person 讲|jiang3|verb 故事|gu4shi5|verb 。",
+    "谁给你买的手机？": "谁|shei2 给|gei3|给 你|ni3|person 买|mai3|verb 的|de5 手机|shou3ji1 ？",
+    "我给他打电话。": "我|wo3 给|gei3|给 他|ta1|person 打|da3|verb 电话|dian4hua4|verb 。",
+    "我打电话他。": "我|wo3 打|da3 电话|dian4hua4 他|ta1 。",
+    "给": "给|gei3",
+    "给他打电话": "给|gei3 他|ta1 打电话|da3dian4hua4",
+    "妈妈给我做饭": "妈妈|ma1ma5 给|gei3 我|wo3 做饭|zuo4fan4",
+    "不": "不|bu4",
+    "没": "没|mei2",
+    "给我看看": "给|gei3 我|wo3 看看|kan4kan5",
+    "送给你": "送给|song4gei3 你|ni3",
+    "打电话": "打电话|da3dian4hua4",
+    "打电话给他": "打电话|da3dian4hua4 给|gei3 他|ta1",
+    "跟": "跟|gen1",
+    "我跟他一起买书": "我|wo3 跟|gen1 他|ta1 一起|yi1qi3 买|mai3 书|shu1",
+    "我给他买书": "我|wo3 给|gei3 他|ta1 买|mai3 书|shu1",
+    "我给他一本书": "我|wo3 给|gei3 他|ta1 一|yi1 本|ben3 书|shu1"
+  }
+}

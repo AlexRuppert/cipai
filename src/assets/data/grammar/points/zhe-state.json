@@ -1,0 +1,87 @@
+{
+  "id": "zhe-state",
+  "summary": "Verb + 着 says that a state continues, such as being open, sitting or wearing something.",
+  "explanation": "着 after a verb shows a state that lasts: someone sat down and is still sitting, a door was opened and is still open. English often uses 'is' with '-ing' or '-ed' for this. An object follows 着: 穿着一件衣服. 着 does not tell the time; the state can also lie in the past.",
+  "words": [
+    "着"
+  ],
+  "examples": [
+    {
+      "zh": "门开着。",
+      "en": "The door is open."
+    },
+    {
+      "zh": "她坐着。",
+      "en": "She is sitting."
+    },
+    {
+      "zh": "他穿着一件红衣服。",
+      "en": "He is wearing a red top."
+    },
+    {
+      "zh": "窗户开着吗？",
+      "en": "Is the window open?"
+    }
+  ],
+  "practice": [
+    {
+      "zh": "灯开着。",
+      "en": "The light is on."
+    },
+    {
+      "zh": "别站着，坐吧。",
+      "en": "Don't just stand there, sit down."
+    },
+    {
+      "zh": "她手里拿着一本书。",
+      "en": "She's holding a book in her hand."
+    },
+    {
+      "zh": "门没关着。",
+      "en": "The door isn't closed."
+    },
+    {
+      "zh": "她戴着帽子。",
+      "en": "She's wearing a hat."
+    },
+    {
+      "zh": "你等着，我马上来。",
+      "en": "You wait here, I'll be right there."
+    }
+  ],
+  "mistakes": [
+    {
+      "wrong": "她坐着在椅子上。",
+      "right": "她在椅子上坐着。",
+      "en": "She is sitting on the chair.",
+      "why": "在 + place cannot follow 坐着. Without 着, 她坐在椅子上 is right too."
+    }
+  ],
+  "compare": [
+    {
+      "id": "place-zhe",
+      "difference": "There, the place comes first and the sentence tells what is there: 墙上挂着一幅画 (a picture hangs on the wall). Here, it tells what state something is in: 门开着."
+    }
+  ],
+  "marked": {
+    "门开着。": "门|men2 开|kai1|verb 着|zhe5|着 。",
+    "她坐着。": "她|ta1 坐|zuo4|verb 着|zhe5|着 。",
+    "他穿着一件红衣服。": "他|ta1 穿|chuan1|verb 着|zhe5|着 一|yi1 件|jian4 红|hong2 衣服|yi1fu5 。",
+    "窗户开着吗？": "窗户|chuang1hu5 开|kai1|verb 着|zhe5|着 吗|ma5 ？",
+    "灯开着。": "灯|deng1 开|kai1|verb 着|zhe5|着 。",
+    "别站着，坐吧。": "别|bie2 站|zhan4|verb 着|zhe5|着 ， 坐|zuo4 吧|ba5 。",
+    "她手里拿着一本书。": "她|ta1 手|shou3 里|li3 拿|na2|verb 着|zhe5|着 一|yi1 本|ben3 书|shu1 。",
+    "门没关着。": "门|men2 没|mei2 关|guan1|verb 着|zhe5|着 。",
+    "她戴着帽子。": "她|ta1 戴|dai4|verb 着|zhe5|着 帽子|mao4zi5 。",
+    "你等着，我马上来。": "你|ni3 等|deng3|verb 着|zhe5|着 ， 我|wo3 马上|ma3shang4 来|lai2 。",
+    "她在椅子上坐着。": "她|ta1 在|zai4 椅子|yi3zi5 上|shang4 坐|zuo4|verb 着|zhe5|着 。",
+    "她坐着在椅子上。": "她|ta1 坐|zuo4|verb 着|zhe5|着 在|zai4 椅子|yi3zi5 上|shang4 。",
+    "着": "着|zhe5",
+    "穿着一件衣服": "穿|chuan1|verb 着|zhe5|着 一|yi1 件|jian4 衣服|yi1fu5",
+    "在": "在|zai4",
+    "坐着": "坐|zuo4 着|zhe5",
+    "她坐在椅子上": "她|ta1 坐|zuo4 在|zai4 椅子|yi3zi5 上|shang4",
+    "墙上挂着一幅画": "墙|qiang2 上|shang4 挂|gua4|verb 着|zhe5|着 一|yi1 幅|fu2 画|hua4",
+    "门开着": "门|men2 开|kai1|verb 着|zhe5|着"
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "id": "keneng",
+  "summary": "可能 says that something may be so: maybe, probably.",
+  "explanation": "It usually stands before the verb, but can also come before the subject: 可能他忘了. 很可能 is 'very likely'. 可能不 means 'may not', while 不可能 means 'impossible'. It does not mean 'can' in the sense of being able or allowed.",
+  "words": [
+    "可能"
+  ],
+  "examples": [
+    {
+      "zh": "他可能病了。",
+      "en": "He may be ill."
+    },
+    {
+      "zh": "可能他忘了。",
+      "en": "Maybe he forgot."
+    },
+    {
+      "zh": "我可能不去了。",
+      "en": "I might not go after all."
+    },
+    {
+      "zh": "明天可能会下雨。",
+      "en": "It may rain tomorrow."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "他可能不知道。",
+      "en": "He may not know."
+    },
+    {
+      "zh": "她可能在家。",
+      "en": "She may be at home."
+    },
+    {
+      "zh": "可能是我错了。",
+      "en": "Maybe I was wrong."
+    },
+    {
+      "zh": "火车可能晚点了。",
+      "en": "The train may be late."
+    },
+    {
+      "zh": "这不可能是真的。",
+      "en": "This can't be true."
+    },
+    {
+      "zh": "可能没人在家。",
+      "en": "Maybe nobody's home."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "hui-future",
+      "difference": "会 expects it to happen: 明天会下雨. 可能 leaves it more open: 明天可能下雨."
+    },
+    {
+      "id": "neng",
+      "difference": "能 is about what someone is able to do: 他能来. 可能 is a guess: 他可能来."
+    }
+  ],
+  "marked": {
+    "他可能病了。": "他|ta1 可能|ke3neng2|可能 病|bing4|verb 了|le5 。",
+    "可能他忘了。": "可能|ke3neng2|可能 他|ta1|sentence 忘|wang4|sentence 了|le5|sentence 。",
+    "我可能不去了。": "我|wo3 可能|ke3neng2|可能 不|bu4 去|qu4|verb 了|le5 。",
+    "明天可能会下雨。": "明天|ming2tian1 可能|ke3neng2|可能 会|hui4|verb 下|xia4|verb 雨|yu3|verb 。",
+    "他可能不知道。": "他|ta1 可能|ke3neng2|可能 不|bu4 知道|zhi1dao4|verb 。",
+    "她可能在家。": "她|ta1 可能|ke3neng2|可能 在|zai4|verb 家|jia1 。",
+    "可能是我错了。": "可能|ke3neng2|可能 是|shi4|sentence 我|wo3|sentence 错|cuo4|sentence 了|le5|sentence 。",
+    "火车可能晚点了。": "火车|huo3che1 可能|ke3neng2|可能 晚点|wan3dian3|verb 了|le5 。",
+    "这不可能是真的。": "这|zhe4 不|bu4 可能|ke3neng2|可能 是|shi4|verb 真|zhen1 的|de5 。",
+    "可能没人在家。": "可能|ke3neng2|可能 没|mei2|sentence 人|ren2|sentence 在|zai4|sentence 家|jia1|sentence 。",
+    "可能": "可能|ke3neng2",
+    "可能他忘了": "可能|ke3neng2 他|ta1 忘|wang4 了|le5",
+    "很可能": "很|hen3 可能|ke3neng2",
+    "可能不": "可能|ke3neng2 不|bu4",
+    "不可能": "不|bu4 可能|ke3neng2",
+    "会": "会|hui4",
+    "明天会下雨": "明天|ming2tian1 会|hui4 下雨|xia4yu3",
+    "明天可能下雨": "明天|ming2tian1 可能|ke3neng2 下雨|xia4yu3",
+    "能": "能|neng2",
+    "他能来": "他|ta1 能|neng2 来|lai2",
+    "他可能来": "他|ta1 可能|ke3neng2 来|lai2"
+  }
+}

@@ -25,6 +25,8 @@ const NOTHING = {
   noRoom: 0,
   lists: 0,
   fullLists: 0,
+  sentences: 0,
+  noRoomSentences: 0,
   damaged: 0,
 }
 

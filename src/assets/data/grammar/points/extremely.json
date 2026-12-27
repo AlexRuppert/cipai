@@ -1,0 +1,97 @@
+{
+  "id": "extremely",
+  "summary": "极了, 死了 or 得很 after an adjective means 'extremely' or 'really'.",
+  "explanation": "极了 fits good and bad things alike: 好极了. 死了, literally 'dead', mostly exaggerates something unpleasant, but 高兴死了 is common too. 得很 is a firm 'very': 忙得很. No 很 stands before the adjective. Some verbs of feeling take 死了 too: 我想死你了 (I miss you terribly). 他饿死了 can also literally mean that he starved to death.",
+  "words": [
+    "极了",
+    "死了",
+    "得",
+    "很"
+  ],
+  "examples": [
+    {
+      "zh": "好吃极了！",
+      "en": "It's absolutely delicious!"
+    },
+    {
+      "zh": "今天热死了。",
+      "en": "It's boiling today."
+    },
+    {
+      "zh": "最近我忙得很。",
+      "en": "I've been really busy lately."
+    },
+    {
+      "zh": "看见你，我高兴极了。",
+      "en": "I'm so happy to see you."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "这个菜辣死了。",
+      "en": "This dish is incredibly spicy."
+    },
+    {
+      "zh": "我累死了。",
+      "en": "I'm dead tired."
+    },
+    {
+      "zh": "她的歌好听极了。",
+      "en": "Her songs sound wonderful."
+    },
+    {
+      "zh": "外面冷得很。",
+      "en": "It's really cold outside."
+    },
+    {
+      "zh": "那个地方美极了。",
+      "en": "That place is extremely beautiful."
+    },
+    {
+      "zh": "考试难得很。",
+      "en": "The exam is really hard."
+    },
+    {
+      "zh": "我饿死了，快吃饭吧。",
+      "en": "I'm starving, let's hurry up and eat."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "degree-de",
+      "difference": "忙得很 just means 'very busy'. In 说得很好, 很好 describes how someone speaks."
+    },
+    {
+      "id": "tai-le",
+      "difference": "太热了 can mean 'too hot'. 热死了 is a dramatic 'so hot'."
+    }
+  ],
+  "marked": {
+    "好吃极了！": "好吃|hao3chi1|adjective 极了|ji2le5|极了 ！",
+    "今天热死了。": "今天|jin1tian1 热|re4|adjective 死|si3|死了 了|le5|死了 。",
+    "最近我忙得很。": "最近|zui4jin4 我|wo3 忙|mang2|adjective 得|de5|得很 很|hen3|得很 。",
+    "看见你，我高兴极了。": "看见|kan4jian4 你|ni3 ， 我|wo3 高兴|gao1xing4|adjective 极了|ji2le5|极了 。",
+    "这个菜辣死了。": "这|zhe4 个|ge4 菜|cai4 辣|la4|adjective 死|si3|死了 了|le5|死了 。",
+    "我累死了。": "我|wo3 累|lei4|adjective 死|si3|死了 了|le5|死了 。",
+    "她的歌好听极了。": "她|ta1 的|de5 歌|ge1 好听|hao3ting1|adjective 极了|ji2le5|极了 。",
+    "外面冷得很。": "外面|wai4mian4 冷|leng3|adjective 得|de5|得很 很|hen3|得很 。",
+    "那个地方美极了。": "那|na4 个|ge4 地方|di4fang5 美|mei3|adjective 极了|ji2le5|极了 。",
+    "考试难得很。": "考试|kao3shi4 难|nan2|adjective 得|de5|得很 很|hen3|得很 。",
+    "我饿死了，快吃饭吧。": "我|wo3 饿|e4|adjective 死|si3|死了 了|le5|死了 ， 快|kuai4 吃|chi1 饭|fan4 吧|ba5 。",
+    "极了": "极了|ji2le5",
+    "死了": "死|si3 了|le5",
+    "得": "得|de5",
+    "很": "很|hen3",
+    "得很": "得|de5 很|hen3",
+    "好极了": "好|hao3 极了|ji2le5",
+    "高兴死了": "高兴|gao1xing4 死|si3 了|le5",
+    "忙得很": "忙|mang2 得|de5 很|hen3",
+    "我想死你了": "我|wo3 想|xiang3 死|si3 你|ni3 了|le5",
+    "他饿死了": "他|ta1 饿死|e4si3 了|le5",
+    "说得很好": "说|shuo1 得|de5 很|hen3 好|hao3",
+    "很好": "很|hen3 好|hao3",
+    "太热了": "太|tai4 热|re4 了|le5",
+    "热死了": "热|re4 死|si3 了|le5"
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "id": "someone",
+  "summary": "In a statement, a question word can mean something, someone or somewhere.",
+  "explanation": "It does so when the speaker has nothing definite in mind, often with 点儿, 想, 好像 or 吧, or in a 吗 question: 你想买点儿什么吗. After 不 or 没, 什么 often means 'not much': 我没什么钱 is 'I don't have much money'. Without such a hint, the word usually asks a question.",
+  "words": [
+    "谁",
+    "什么",
+    "哪儿"
+  ],
+  "examples": [
+    {
+      "zh": "我想喝点儿什么。",
+      "en": "I'd like something to drink."
+    },
+    {
+      "zh": "他好像在等谁。",
+      "en": "He seems to be waiting for someone."
+    },
+    {
+      "zh": "我没买什么东西。",
+      "en": "I didn't buy much."
+    },
+    {
+      "zh": "周末想去哪儿走走吗？",
+      "en": "Would you like to go out somewhere this weekend?"
+    }
+  ],
+  "practice": [
+    {
+      "zh": "我们吃点儿什么吧。",
+      "en": "Let's eat something."
+    },
+    {
+      "zh": "你在找谁吗？",
+      "en": "Are you looking for someone?"
+    },
+    {
+      "zh": "我好像在哪儿见过你。",
+      "en": "I think I've seen you somewhere before."
+    },
+    {
+      "zh": "有什么问题就问我。",
+      "en": "If you have any questions, ask me."
+    },
+    {
+      "zh": "我没去哪儿，一直在家。",
+      "en": "I didn't really go anywhere, I was home all along."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "question-words",
+      "difference": "他在等谁？ asks who. 他好像在等谁 only says that there is someone."
+    },
+    {
+      "id": "anyone",
+      "difference": "With 都 or 也, it means everyone or no one: 他谁都不等, he waits for nobody."
+    }
+  ],
+  "marked": {
+    "我想喝点儿什么。": "我|wo3 想|xiang3 喝|he1 点儿|dian3r5 什么|shen2me5|什么 。",
+    "他好像在等谁。": "他|ta1 好像|hao3xiang4 在|zai4 等|deng3 谁|shei2|谁 。",
+    "我没买什么东西。": "我|wo3 没|mei2 买|mai3 什么|shen2me5|什么 东西|dong1xi5 。",
+    "周末想去哪儿走走吗？": "周末|zhou1mo4 想|xiang3 去|qu4 哪儿|na3r5|哪儿 走|zou3 走|zou3 吗|ma5 ？",
+    "我们吃点儿什么吧。": "我们|wo3men5 吃|chi1 点儿|dian3r5 什么|shen2me5|什么 吧|ba5 。",
+    "你在找谁吗？": "你|ni3 在|zai4 找|zhao3 谁|shei2|谁 吗|ma5 ？",
+    "我好像在哪儿见过你。": "我|wo3 好像|hao3xiang4 在|zai4 哪儿|na3r5|哪儿 见|jian4 过|guo5 你|ni3 。",
+    "有什么问题就问我。": "有|you3 什么|shen2me5|什么 问题|wen4ti2 就|jiu4 问|wen4 我|wo3 。",
+    "我没去哪儿，一直在家。": "我|wo3 没|mei2 去|qu4 哪儿|na3r5|哪儿 ， 一直|yi1zhi2 在|zai4 家|jia1 。",
+    "谁": "谁|shei2",
+    "什么": "什么|shen2me5",
+    "哪儿": "哪儿|na3r5",
+    "点儿": "点儿|dian3r5",
+    "想": "想|xiang3",
+    "好像": "好像|hao3xiang4",
+    "吧": "吧|ba5",
+    "吗": "吗|ma5",
+    "你想买点儿什么吗": "你|ni3 想|xiang3 买|mai3 点儿|dian3r5 什么|shen2me5 吗|ma5",
+    "不": "不|bu4",
+    "没": "没|mei2",
+    "我没什么钱": "我|wo3 没什么|mei2shen2me5 钱|qian2",
+    "他在等谁": "他|ta1 在|zai4 等|deng3 谁|shei2",
+    "他好像在等谁": "他|ta1 好像|hao3xiang4 在|zai4 等|deng3 谁|shei2",
+    "都": "都|dou1",
+    "也": "也|ye3",
+    "他谁都不等": "他|ta1 谁|shei2 都|dou1 不|bu4 等|deng3"
+  }
+}

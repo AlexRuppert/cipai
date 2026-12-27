@@ -1,0 +1,101 @@
+{
+  "id": "toward",
+  "summary": "往, 向 or 朝 + direction says which way a movement or action points.",
+  "explanation": "The phrase comes before the verb. 往 is the usual word for going somewhere: 往前走. 向 and 朝 can also point at a person: 向他招手 is 'wave to him'. With verbs such as 学习 or 道歉, 向 means 'from' or 'to': 向他道歉 is 'apologize to him'. 向 and 往 can also follow a few verbs: 走向 is 'walk towards'.",
+  "words": [
+    "往",
+    "向",
+    "朝",
+    "前",
+    "后",
+    "左",
+    "右"
+  ],
+  "examples": [
+    {
+      "zh": "一直往前走。",
+      "en": "Go straight ahead."
+    },
+    {
+      "zh": "到路口往左拐。",
+      "en": "Turn left at the intersection."
+    },
+    {
+      "zh": "请大家向右看。",
+      "en": "Everyone, please look to the right."
+    },
+    {
+      "zh": "她朝我笑了笑。",
+      "en": "She smiled at me."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "你往那边看。",
+      "en": "Look over there."
+    },
+    {
+      "zh": "车往北开了。",
+      "en": "The car drove off to the north."
+    },
+    {
+      "zh": "他朝我走过来。",
+      "en": "He came walking toward me."
+    },
+    {
+      "zh": "别往下看。",
+      "en": "Don't look down."
+    },
+    {
+      "zh": "请往里走。",
+      "en": "Please move further inside."
+    },
+    {
+      "zh": "她向我点了点头。",
+      "en": "She nodded to me."
+    }
+  ],
+  "mistakes": [
+    {
+      "wrong": "他往我笑了笑。",
+      "right": "他朝我笑了笑。",
+      "en": "He smiled at me.",
+      "why": "往 needs a direction or place, not just a person."
+    }
+  ],
+  "compare": [
+    {
+      "id": "dui",
+      "difference": "对 also aims looks and words at a person: 他对我笑. For the way to go, 往 is used: 往前走."
+    }
+  ],
+  "marked": {
+    "一直往前走。": "一直|yi1zhi2 往|wang3|往 前|qian2|direction 走|zou3|verb 。",
+    "到路口往左拐。": "到|dao4 路口|lu4kou3 往|wang3|往 左|zuo3|direction 拐|guai3|verb 。",
+    "请大家向右看。": "请|qing3 大家|da4jia1 向|xiang4|向 右|you4|direction 看|kan4|verb 。",
+    "她朝我笑了笑。": "她|ta1 朝|chao2|朝 我|wo3|direction 笑|xiao4|verb 了|le5 笑|xiao4|verb 。",
+    "你往那边看。": "你|ni3 往|wang3|往 那边|na4bian5|direction 看|kan4|verb 。",
+    "车往北开了。": "车|che1 往|wang3|往 北|bei3|direction 开|kai1|verb 了|le5 。",
+    "他朝我走过来。": "他|ta1 朝|chao2|朝 我|wo3|direction 走|zou3|verb 过来|guo4lai5|verb 。",
+    "别往下看。": "别|bie2 往|wang3|往 下|xia4|direction 看|kan4|verb 。",
+    "请往里走。": "请|qing3 往|wang3|往 里|li3|direction 走|zou3|verb 。",
+    "她向我点了点头。": "她|ta1 向|xiang4|向 我|wo3|direction 点|dian3|verb 了|le5 点|dian3 头|tou2 。",
+    "他朝我笑了笑。": "他|ta1 朝|chao2|朝 我|wo3|direction 笑|xiao4|verb 了|le5 笑|xiao4|verb 。",
+    "他往我笑了笑。": "他|ta1 往|wang3 我|wo3 笑|xiao4 了|le5 笑|xiao4 。",
+    "往": "往|wang3",
+    "向": "向|xiang4",
+    "朝": "朝|chao2",
+    "前": "前|qian2",
+    "后": "后|hou4",
+    "左": "左|zuo3",
+    "右": "右|you4",
+    "往前走": "往前|wang3qian2 走|zou3",
+    "向他招手": "向|xiang4 他|ta1 招手|zhao1shou3",
+    "学习": "学习|xue2xi2",
+    "道歉": "道歉|dao4qian4",
+    "向他道歉": "向|xiang4 他|ta1 道歉|dao4qian4",
+    "走向": "走向|zou3xiang4",
+    "对": "对|dui4",
+    "他对我笑": "他|ta1 对|dui4 我|wo3 笑|xiao4"
+  }
+}

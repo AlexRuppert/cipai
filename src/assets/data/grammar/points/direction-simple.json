@@ -1,0 +1,87 @@
+{
+  "id": "direction-simple",
+  "summary": "来 or 去 after a verb shows whether a movement is toward the speaker or away.",
+  "explanation": "来 means toward the speaker, or toward the place the speaker has in mind, and 去 away from it: 进来 is said by someone inside, 进去 by someone outside. A place goes between the verb and 来 or 去: 回家去. A thing can often stand there or after: 带一本书来, 带来一本书.",
+  "words": [
+    "来",
+    "去",
+    "进",
+    "回",
+    "带"
+  ],
+  "examples": [
+    {
+      "zh": "请进来！",
+      "en": "Please come in!"
+    },
+    {
+      "zh": "你什么时候回来？",
+      "en": "When are you coming back?"
+    },
+    {
+      "zh": "他已经回去了。",
+      "en": "He has already gone back."
+    },
+    {
+      "zh": "我给你带来了一些水果。",
+      "en": "I have brought you some fruit."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "你上来吧，我在三楼。",
+      "en": "Come up, I'm on the third floor."
+    },
+    {
+      "zh": "他出去了。",
+      "en": "He went out."
+    },
+    {
+      "zh": "外面冷，快进来吧。",
+      "en": "It's cold outside, come on in."
+    },
+    {
+      "zh": "我要回去了。",
+      "en": "I'm going back now."
+    },
+    {
+      "zh": "别过来！",
+      "en": "Don't come over here!"
+    },
+    {
+      "zh": "他拿来了两个杯子。",
+      "en": "He brought two cups over."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "direction-compound",
+      "difference": "A second word adds the path: 跑来 is 'run here', 跑上来 'run up here'."
+    }
+  ],
+  "marked": {
+    "请进来！": "请|qing3 进|jin4|verb 来|lai2|来 ！",
+    "你什么时候回来？": "你|ni3 什么|shen2me5 时候|shi2hou5 回|hui2|verb 来|lai2|来 ？",
+    "他已经回去了。": "他|ta1 已经|yi3jing1 回|hui2|verb 去|qu4|去 了|le5 。",
+    "我给你带来了一些水果。": "我|wo3 给|gei3 你|ni3 带|dai4|verb 来|lai2|来 了|le5 一些|yi1xie1 水果|shui3guo3 。",
+    "你上来吧，我在三楼。": "你|ni3 上|shang4|verb 来|lai2|来 吧|ba5 ， 我|wo3 在|zai4 三|san1 楼|lou2 。",
+    "他出去了。": "他|ta1 出|chu1|verb 去|qu4|去 了|le5 。",
+    "外面冷，快进来吧。": "外面|wai4mian4 冷|leng3 ， 快|kuai4 进|jin4|verb 来|lai2|来 吧|ba5 。",
+    "我要回去了。": "我|wo3 要|yao4 回|hui2|verb 去|qu4|去 了|le5 。",
+    "别过来！": "别|bie2 过|guo5|verb 来|lai2|来 ！",
+    "他拿来了两个杯子。": "他|ta1 拿|na2|verb 来|lai2|来 了|le5 两|liang3 个|ge4 杯子|bei1zi5 。",
+    "来": "来|lai2",
+    "去": "去|qu4",
+    "进": "进|jin4",
+    "回": "回|hui2",
+    "带": "带|dai4",
+    "进来": "进来|jin4lai2",
+    "进去": "进去|jin4qu4",
+    "回家去": "回家|hui2jia1 去|qu4",
+    "带一本书来": "带|dai4 一|yi1 本|ben3 书|shu1 来|lai2",
+    "带来一本书": "带来|dai4lai2 一|yi1 本|ben3 书|shu1",
+    "跑来": "跑|pao3 来|lai2",
+    "跑上来": "跑|pao3 上来|shang4lai2"
+  }
+}

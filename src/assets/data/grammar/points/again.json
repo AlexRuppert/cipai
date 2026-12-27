@@ -1,0 +1,95 @@
+{
+  "id": "again",
+  "summary": "Both mean 'again': 又 mostly for what has happened, 再 for what has not yet.",
+  "explanation": "他又来了 says that he has come again, often with some annoyance. 请再说一次 asks for one more time. 又 is also used for repeats that are sure to come: 明天又是星期一了. After 不, 没 or 别, it is usually 再, even about the past: 别再说了, 他没再来. After another action, 再 can mean 'then': 吃了饭再走.",
+  "words": [
+    "再",
+    "又"
+  ],
+  "examples": [
+    {
+      "zh": "请再说一次。",
+      "en": "Please say it again."
+    },
+    {
+      "zh": "他今天又迟到了。",
+      "en": "He was late again today."
+    },
+    {
+      "zh": "怎么又下雨了？",
+      "en": "Why is it raining again?"
+    },
+    {
+      "zh": "我们明天再聊吧。",
+      "en": "Let's talk again tomorrow."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "你再吃一点儿吧。",
+      "en": "Have a little more."
+    },
+    {
+      "zh": "他又忘了。",
+      "en": "He forgot again."
+    },
+    {
+      "zh": "欢迎再来。",
+      "en": "You're welcome to come again."
+    },
+    {
+      "zh": "我想再看一遍。",
+      "en": "I want to read it once more."
+    },
+    {
+      "zh": "你怎么又生气了？",
+      "en": "Why are you angry again?"
+    },
+    {
+      "zh": "别再说了。",
+      "en": "Don't say it anymore."
+    },
+    {
+      "zh": "昨天我又去了一次。",
+      "en": "I went once again yesterday."
+    },
+    {
+      "zh": "我不会再迟到了。",
+      "en": "I won't be late again."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "hai-still",
+      "difference": "我还想去 can mean 'I still want to go' or 'I'd like to go again'. 我想再去 only means 'again'."
+    }
+  ],
+  "marked": {
+    "请再说一次。": "请|qing3 再|zai4|再 说|shuo1|verb 一|yi1 次|ci4 。",
+    "他今天又迟到了。": "他|ta1 今天|jin1tian1 又|you4|又 迟到|chi2dao4|verb 了|le5 。",
+    "怎么又下雨了？": "怎么|zen3me5 又|you4|又 下雨|xia4yu3|verb 了|le5 ？",
+    "我们明天再聊吧。": "我们|wo3men5 明天|ming2tian1 再|zai4|再 聊|liao2|verb 吧|ba5 。",
+    "你再吃一点儿吧。": "你|ni3 再|zai4|再 吃|chi1|verb 一点儿|yi1dian3r5 吧|ba5 。",
+    "他又忘了。": "他|ta1 又|you4|又 忘|wang4|verb 了|le5 。",
+    "欢迎再来。": "欢迎|huan1ying2 再|zai4|再 来|lai2|verb 。",
+    "我想再看一遍。": "我|wo3 想|xiang3 再|zai4|再 看|kan4|verb 一|yi1 遍|bian4 。",
+    "你怎么又生气了？": "你|ni3 怎么|zen3me5 又|you4|又 生气|sheng1qi4|verb 了|le5 ？",
+    "别再说了。": "别|bie2 再|zai4|再 说|shuo1|verb 了|le5 。",
+    "昨天我又去了一次。": "昨天|zuo2tian1 我|wo3 又|you4|又 去|qu4|verb 了|le5 一|yi1 次|ci4 。",
+    "我不会再迟到了。": "我|wo3 不|bu4 会|hui4 再|zai4|再 迟到|chi2dao4|verb 了|le5 。",
+    "再": "再|zai4",
+    "又": "又|you4",
+    "他又来了": "他|ta1 又|you4 来|lai2 了|le5",
+    "请再说一次": "请|qing3 再|zai4 说|shuo1 一|yi1 次|ci4",
+    "明天又是星期一了": "明天|ming2tian1 又|you4 是|shi4 星期一|xing1qi1yi1 了|le5",
+    "不": "不|bu4",
+    "没": "没|mei2",
+    "别": "别|bie2",
+    "别再说了": "别|bie2 再|zai4 说|shuo1 了|le5",
+    "他没再来": "他|ta1 没|mei2 再|zai4 来|lai2",
+    "吃了饭再走": "吃|chi1 了|le5 饭|fan4 再|zai4 走|zou3",
+    "我还想去": "我|wo3 还|hai2 想|xiang3 去|qu4",
+    "我想再去": "我|wo3 想|xiang3 再|zai4 去|qu4"
+  }
+}

@@ -18,10 +18,14 @@ import { cluster, omit, unique } from 'radashi'
 import { PhraseMaintenance } from '../dictionary/phrases/phraseMaintenance'
 import { PhrasesService } from '../dictionary/phrases/phrases.service'
 import { FsrsService } from '../fsrs/fsrs.service'
+import { GrammarSentencesService } from '../grammar/grammar-sentences.service'
+import { GrammarService } from '../grammar/grammar.service'
 import { ReaderTextsService } from '../reader/reader-texts.service'
 import { SettingsService } from '../settings/settings.service'
 import { WordListsService } from '../word-lists/word-lists.service'
 import {
+  readGrammar,
+  readGrammarSentence,
   readList,
   readName,
   readSkipped,
@@ -93,6 +97,8 @@ export abstract class ImportService {
     const texts = readAll(part.texts, readText)
     const skippedWords = readAll(part.skippedWords, readSkipped)
     const lists = readAll(part.lists, readList)
+    const grammar = readAll(part.grammar, readGrammar)
+    const grammarSentences = readAll(part.grammarSentences, readGrammarSentence)
 
     await ImportService.addMissingEntries(words)
     const keys = unique([...words, ...knownWords, ...skippedWords].map(keyOf))
@@ -111,6 +117,8 @@ export abstract class ImportService {
         noRoom: 0,
         lists: 0,
         fullLists: 0,
+        sentences: 0,
+        noRoomSentences: 0,
       }
       for (const tag of tags) {
         tx.insert(tagsTable)
@@ -157,6 +165,13 @@ export abstract class ImportService {
         const result = WordListsService.restore(list, userId, tx)
         if (result.isNew) counts.lists++
         if (result.isFull) counts.fullLists++
+      }
+      for (const { point, state } of grammar)
+        GrammarService.restore({ id: point, state }, userId, tx)
+      for (const sentence of grammarSentences) {
+        const result = GrammarSentencesService.insert(sentence, userId, tx)
+        if (result === 'full') counts.noRoomSentences++
+        else if (result !== 'present') counts.sentences++
       }
       return { ...counts, damaged }
     })

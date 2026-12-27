@@ -1,0 +1,85 @@
+{
+  "id": "bi-even",
+  "summary": "更 or 还 before the adjective in a 比 sentence means 'even more'.",
+  "explanation": "It usually suggests that B already has the quality and A has still more of it: 他比我更高 suggests that I am tall too. 还 often sounds stronger or more surprised: 他比他爸爸还高. 更 also works without 比 when the comparison is clear: 这个更好.",
+  "words": [
+    "比",
+    "更",
+    "还"
+  ],
+  "examples": [
+    {
+      "zh": "他比我更高。",
+      "en": "He is even taller than me."
+    },
+    {
+      "zh": "今天比昨天还热。",
+      "en": "Today is even hotter than yesterday."
+    },
+    {
+      "zh": "这本书比那本更有意思。",
+      "en": "This book is even more interesting than that one."
+    },
+    {
+      "zh": "你比我还忙吗？",
+      "en": "Are you even busier than me?"
+    }
+  ],
+  "practice": [
+    {
+      "zh": "你的比我的更好看。",
+      "en": "Yours is even prettier than mine."
+    },
+    {
+      "zh": "晚上比白天更安静。",
+      "en": "It's even quieter at night than during the day."
+    },
+    {
+      "zh": "弟弟比哥哥还高。",
+      "en": "The younger brother is even taller than the older one."
+    },
+    {
+      "zh": "这次考试比上次更难。",
+      "en": "This exam was even harder than the last one."
+    },
+    {
+      "zh": "这儿的冬天比北京还冷。",
+      "en": "Winter here is even colder than in Beijing."
+    },
+    {
+      "zh": "健康比钱更重要。",
+      "en": "Health is even more important than money."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "bi",
+      "difference": "Without 更 or 还, 他比我高 only says who is taller. I may well be short."
+    },
+    {
+      "id": "hai-still",
+      "difference": "Elsewhere, 还 often means 'still': 他还在忙."
+    }
+  ],
+  "marked": {
+    "他比我更高。": "他|ta1|A 比|bi3|比 我|wo3|B 更|geng4|更 高|gao1|adjective 。",
+    "今天比昨天还热。": "今天|jin1tian1|A 比|bi3|比 昨天|zuo2tian1|B 还|hai2|还 热|re4|adjective 。",
+    "这本书比那本更有意思。": "这|zhe4|A 本|ben3|A 书|shu1|A 比|bi3|比 那|na4|B 本|ben3|B 更|geng4|更 有|you3|adjective 意思|yi4si5|adjective 。",
+    "你比我还忙吗？": "你|ni3|A 比|bi3|比 我|wo3|B 还|hai2|还 忙|mang2|adjective 吗|ma5 ？",
+    "你的比我的更好看。": "你|ni3|A 的|de5|A 比|bi3|比 我|wo3|B 的|de5|B 更|geng4|更 好看|hao3kan4|adjective 。",
+    "晚上比白天更安静。": "晚上|wan3shang5|A 比|bi3|比 白天|bai2tian1|B 更|geng4|更 安静|an1jing4|adjective 。",
+    "弟弟比哥哥还高。": "弟弟|di4di5|A 比|bi3|比 哥哥|ge1ge5|B 还|hai2|还 高|gao1|adjective 。",
+    "这次考试比上次更难。": "这|zhe4|A 次|ci4|A 考试|kao3shi4|A 比|bi3|比 上|shang4|B 次|ci4|B 更|geng4|更 难|nan2|adjective 。",
+    "这儿的冬天比北京还冷。": "这儿|zhe4r5|A 的|de5|A 冬天|dong1tian1|A 比|bi3|比 北京|bei3jing1|B 还|hai2|还 冷|leng3|adjective 。",
+    "健康比钱更重要。": "健康|jian4kang1|A 比|bi3|比 钱|qian2|B 更|geng4|更 重要|zhong4yao4|adjective 。",
+    "比": "比|bi3",
+    "更": "更|geng4",
+    "还": "还|hai2",
+    "他比我更高": "他|ta1 比|bi3 我|wo3 更|geng4 高|gao1",
+    "他比他爸爸还高": "他|ta1 比|bi3 他|ta1 爸爸|ba4ba5 还|hai2 高|gao1",
+    "这个更好": "这|zhe4 个|ge4 更|geng4 好|hao3",
+    "他比我高": "他|ta1 比|bi3 我|wo3 高|gao1",
+    "他还在忙": "他|ta1 还|hai2 在|zai4 忙|mang2"
+  }
+}

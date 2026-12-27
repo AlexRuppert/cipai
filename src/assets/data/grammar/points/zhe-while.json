@@ -1,0 +1,92 @@
+{
+  "id": "zhe-while",
+  "summary": "Verb + 着 before a second verb says how or in what state something is done.",
+  "explanation": "The verb with 着 gives the background, the second one the main action: 他笑着说 is 'he said with a smile'. Postures are typical here: 坐着, 站着, 躺着. An object of the first verb follows 着: 开着窗户睡觉. A doubled 看着看着 is different: it means that while watching, something happens before one knows it.",
+  "words": [
+    "着"
+  ],
+  "examples": [
+    {
+      "zh": "我们走着去吧。",
+      "en": "Let's walk there."
+    },
+    {
+      "zh": "她喜欢躺着看书。",
+      "en": "She likes to read lying down."
+    },
+    {
+      "zh": "他笑着说没关系。",
+      "en": "He said with a smile that it was all right."
+    },
+    {
+      "zh": "别开着窗户睡觉。",
+      "en": "Don't sleep with the window open."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "孩子哭着找妈妈。",
+      "en": "The child is looking for its mother, crying."
+    },
+    {
+      "zh": "我喜欢听着音乐跑步。",
+      "en": "I like listening to music while running."
+    },
+    {
+      "zh": "老师站着上课。",
+      "en": "The teacher teaches standing up."
+    },
+    {
+      "zh": "他看着我笑了。",
+      "en": "He looked at me and smiled."
+    },
+    {
+      "zh": "别躺着看手机。",
+      "en": "Don't look at your phone lying down."
+    },
+    {
+      "zh": "我们坐着聊吧。",
+      "en": "Let's sit down and chat."
+    },
+    {
+      "zh": "他穿着衣服睡觉。",
+      "en": "He sleeps with his clothes on."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "zhe-state",
+      "difference": "门开着 only describes a state. In 开着门睡觉, that state is how something else is done."
+    },
+    {
+      "id": "while",
+      "difference": "一边走一边唱 joins two actions of equal weight. 走着去 means going on foot: 走 only says how."
+    }
+  ],
+  "marked": {
+    "我们走着去吧。": "我们|wo3men5 走|zou3|verb 1 着|zhe5|着 去|qu4|verb 2 吧|ba5 。",
+    "她喜欢躺着看书。": "她|ta1 喜欢|xi3huan5 躺|tang3|verb 1 着|zhe5|着 看|kan4|verb 2 书|shu1 。",
+    "他笑着说没关系。": "他|ta1 笑|xiao4|verb 1 着|zhe5|着 说|shuo1|verb 2 没关系|mei2guan1xi5 。",
+    "别开着窗户睡觉。": "别|bie2 开|kai1|verb 1 着|zhe5|着 窗户|chuang1hu5 睡觉|shui4jiao4|verb 2 。",
+    "孩子哭着找妈妈。": "孩子|hai2zi5 哭|ku1|verb 1 着|zhe5|着 找|zhao3|verb 2 妈妈|ma1ma5 。",
+    "我喜欢听着音乐跑步。": "我|wo3 喜欢|xi3huan5 听|ting1|verb 1 着|zhe5|着 音乐|yin1yue4 跑步|pao3bu4|verb 2 。",
+    "老师站着上课。": "老师|lao3shi1 站|zhan4|verb 1 着|zhe5|着 上课|shang4ke4|verb 2 。",
+    "他看着我笑了。": "他|ta1 看|kan4|verb 1 着|zhe5|着 我|wo3 笑|xiao4|verb 2 了|le5 。",
+    "别躺着看手机。": "别|bie2 躺|tang3|verb 1 着|zhe5|着 看|kan4|verb 2 手机|shou3ji1 。",
+    "我们坐着聊吧。": "我们|wo3men5 坐|zuo4|verb 1 着|zhe5|着 聊|liao2|verb 2 吧|ba5 。",
+    "他穿着衣服睡觉。": "他|ta1 穿|chuan1|verb 1 着|zhe5|着 衣服|yi1fu5 睡觉|shui4jiao4|verb 2 。",
+    "着": "着|zhe5",
+    "他笑着说": "他|ta1 笑|xiao4 着|zhe5 说|shuo1",
+    "坐着": "坐|zuo4 着|zhe5",
+    "站着": "站|zhan4 着|zhe5",
+    "躺着": "躺|tang3 着|zhe5",
+    "开着窗户睡觉": "开|kai1 着|zhe5 窗户|chuang1hu5 睡觉|shui4jiao4",
+    "看着看着": "看|kan4 着|zhe5 看|kan4 着|zhe5",
+    "门开着": "门|men2 开|kai1 着|zhe5",
+    "开着门睡觉": "开|kai1 着|zhe5 门|men2 睡觉|shui4jiao4",
+    "一边走一边唱": "一边|yi1bian1 走|zou3 一边|yi1bian1 唱|chang4",
+    "走着去": "走|zou3 着|zhe5 去|qu4",
+    "走": "走|zou3"
+  }
+}

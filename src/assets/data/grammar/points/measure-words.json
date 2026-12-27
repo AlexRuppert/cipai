@@ -1,0 +1,111 @@
+{
+  "id": "measure-words",
+  "summary": "Between a number, 这 or 那 and a noun stands a measure word, such as 个.",
+  "explanation": "It is like 'cup' in 'two cups of tea', but Chinese usually needs one for every noun: 三本书, 这个人. 个 is the most common. Many nouns have their own: 本 for books, 张 for flat things, 件 for clothes. Containers can serve too: 一杯水, 一瓶水. 天 and 年 need none: 三天 is 'three days'. 'Two' is 两 here: 两本书.",
+  "words": [
+    "个",
+    "这",
+    "那",
+    "本",
+    "张",
+    "杯",
+    "件",
+    "条",
+    "只",
+    "瓶"
+  ],
+  "examples": [
+    {
+      "zh": "我有一本书。",
+      "en": "I have a book."
+    },
+    {
+      "zh": "这个苹果很大。",
+      "en": "This apple is big."
+    },
+    {
+      "zh": "那个人是谁？",
+      "en": "Who is that person?"
+    },
+    {
+      "zh": "我买了三张票。",
+      "en": "I bought three tickets."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "我想喝一杯水。",
+      "en": "I'd like to drink a glass of water."
+    },
+    {
+      "zh": "他家有两只猫。",
+      "en": "His family has two cats."
+    },
+    {
+      "zh": "她买了一双鞋。",
+      "en": "She bought a pair of shoes."
+    },
+    {
+      "zh": "门口有一辆车。",
+      "en": "There's a car at the entrance."
+    },
+    {
+      "zh": "那只猫很可爱。",
+      "en": "That cat is cute."
+    },
+    {
+      "zh": "你有几张票？",
+      "en": "How many tickets do you have?"
+    },
+    {
+      "zh": "这杯茶是谁的？",
+      "en": "Whose cup of tea is this?"
+    },
+    {
+      "zh": "请给我三个苹果。",
+      "en": "Please give me three apples."
+    }
+  ],
+  "mistakes": [
+    {
+      "wrong": "我有一个书。",
+      "right": "我有一本书。",
+      "en": "I have a book.",
+      "why": "个 does not fit every noun: books take 本."
+    }
+  ],
+  "marked": {
+    "我有一本书。": "我|wo3 有|you3 一|yi1|number 本|ben3|measure word 书|shu1|noun 。",
+    "这个苹果很大。": "这|zhe4|这 个|ge4|measure word 苹果|ping2guo3|noun 很|hen3 大|da4 。",
+    "那个人是谁？": "那|na4|那 个|ge4|measure word 人|ren2|noun 是|shi4 谁|shei2 ？",
+    "我买了三张票。": "我|wo3 买|mai3 了|le5 三|san1|number 张|zhang1|measure word 票|piao4|noun 。",
+    "我想喝一杯水。": "我|wo3 想|xiang3 喝|he1 一|yi1|number 杯|bei1|measure word 水|shui3|noun 。",
+    "他家有两只猫。": "他|ta1 家|jia1 有|you3 两|liang3|number 只|zhi3|measure word 猫|mao1|noun 。",
+    "她买了一双鞋。": "她|ta1 买|mai3 了|le5 一|yi1|number 双|shuang1|measure word 鞋|xie2|noun 。",
+    "门口有一辆车。": "门口|men2kou3 有|you3 一|yi1|number 辆|liang4|measure word 车|che1|noun 。",
+    "那只猫很可爱。": "那|na4|那 只|zhi3|measure word 猫|mao1|noun 很|hen3 可爱|ke3ai4 。",
+    "你有几张票？": "你|ni3 有|you3 几|ji3|number 张|zhang1|measure word 票|piao4|noun ？",
+    "这杯茶是谁的？": "这|zhe4|这 杯|bei1|measure word 茶|cha2|noun 是|shi4 谁|shei2 的|de5 ？",
+    "请给我三个苹果。": "请|qing3 给|gei3 我|wo3 三|san1|number 个|ge4|measure word 苹果|ping2guo3|noun 。",
+    "我有一个书。": "我|wo3 有|you3 一|yi1|number 个|ge4|measure word 书|shu1|noun 。",
+    "个": "个|ge4",
+    "这": "这|zhe4",
+    "那": "那|na4",
+    "本": "本|ben3",
+    "张": "张|zhang1",
+    "杯": "杯|bei1",
+    "件": "件|jian4",
+    "条": "条|tiao2",
+    "只": "只|zhi1",
+    "瓶": "瓶|ping2",
+    "三本书": "三|san1|number 本|ben3|measure word 书|shu1|noun",
+    "这个人": "这|zhe4|这 个|ge4|measure word 人|ren2|noun",
+    "一杯水": "一|yi1|number 杯|bei1|measure word 水|shui3|noun",
+    "一瓶水": "一|yi1|number 瓶|ping2|measure word 水|shui3|noun",
+    "天": "天|tian1",
+    "年": "年|nian2",
+    "三天": "三|san1|number 天|tian1|measure word",
+    "两": "两|liang3",
+    "两本书": "两|liang3|number 本|ben3|measure word 书|shu1|noun"
+  }
+}

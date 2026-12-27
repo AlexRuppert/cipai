@@ -1,0 +1,85 @@
+{
+  "id": "ba-suggest",
+  "summary": "吧 at the end turns a sentence into a friendly suggestion.",
+  "explanation": "With 我们 it is 'let's', with 'you' it is 'go ahead' or 'why don't you'. Without a subject, it can be either. Without 吧, 走 can sound like an order; 走吧 is softer. As an answer, 好吧 is 'all right then', often a little reluctant.",
+  "words": [
+    "吧"
+  ],
+  "examples": [
+    {
+      "zh": "我们走吧。",
+      "en": "Let's go."
+    },
+    {
+      "zh": "你先吃吧。",
+      "en": "You go ahead and eat."
+    },
+    {
+      "zh": "今天早点儿休息吧。",
+      "en": "Get some rest early today."
+    },
+    {
+      "zh": "我们一起看电影吧。",
+      "en": "Let's watch a movie together."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "你试试吧。",
+      "en": "Why don't you give it a try."
+    },
+    {
+      "zh": "快点儿起床吧。",
+      "en": "Hurry and get up."
+    },
+    {
+      "zh": "给他打个电话吧。",
+      "en": "Give him a call."
+    },
+    {
+      "zh": "我们先吃饭吧。",
+      "en": "Let's eat first."
+    },
+    {
+      "zh": "你自己决定吧。",
+      "en": "Decide for yourself."
+    },
+    {
+      "zh": "太晚了，明天再说吧。",
+      "en": "It's too late, let's talk about it tomorrow."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "ba-guess",
+      "difference": "In a guess, 吧 asks to confirm: 你是学生吧？ In a suggestion, it is about doing something: 你休息吧."
+    },
+    {
+      "id": "hao-ma",
+      "difference": "吧 proposes: 我们走吧. 好吗 asks whether the other person agrees: 我们走，好吗？"
+    }
+  ],
+  "marked": {
+    "我们走吧。": "我们|wo3men5|sentence 走|zou3|sentence 吧|ba5|吧 。",
+    "你先吃吧。": "你|ni3|sentence 先|xian1|sentence 吃|chi1|sentence 吧|ba5|吧 。",
+    "今天早点儿休息吧。": "今天|jin1tian1|sentence 早|zao3|sentence 点儿|dian3r5|sentence 休息|xiu1xi5|sentence 吧|ba5|吧 。",
+    "我们一起看电影吧。": "我们|wo3men5|sentence 一起|yi1qi3|sentence 看|kan4|sentence 电影|dian4ying3|sentence 吧|ba5|吧 。",
+    "你试试吧。": "你|ni3|sentence 试|shi4|sentence 试|shi4|sentence 吧|ba5|吧 。",
+    "快点儿起床吧。": "快|kuai4|sentence 点儿|dian3r5|sentence 起床|qi3chuang2|sentence 吧|ba5|吧 。",
+    "给他打个电话吧。": "给|gei3|sentence 他|ta1|sentence 打|da3|sentence 个|ge4|sentence 电话|dian4hua4|sentence 吧|ba5|吧 。",
+    "我们先吃饭吧。": "我们|wo3men5|sentence 先|xian1|sentence 吃|chi1|sentence 饭|fan4|sentence 吧|ba5|吧 。",
+    "你自己决定吧。": "你|ni3|sentence 自己|zi4ji3|sentence 决定|jue2ding4|sentence 吧|ba5|吧 。",
+    "太晚了，明天再说吧。": "太|tai4 晚|wan3 了|le5 ， 明天|ming2tian1|sentence 再|zai4|sentence 说|shuo1|sentence 吧|ba5|吧 。",
+    "吧": "吧|ba5|吧",
+    "我们": "我们|wo3men5",
+    "走": "走|zou3",
+    "走吧": "走|zou3|sentence 吧|ba5|吧",
+    "好吧": "好|hao3|sentence 吧|ba5|吧",
+    "你是学生吧": "你|ni3 是|shi4 学生|xue2sheng5 吧|ba5",
+    "你休息吧": "你|ni3|sentence 休息|xiu1xi5|sentence 吧|ba5|吧",
+    "我们走吧": "我们|wo3men5|sentence 走|zou3|sentence 吧|ba5|吧",
+    "好吗": "好|hao3 吗|ma5",
+    "我们走": "我们|wo3men5 走|zou3"
+  }
+}

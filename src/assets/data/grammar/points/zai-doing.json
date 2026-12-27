@@ -1,0 +1,108 @@
+{
+  "id": "zai-doing",
+  "summary": "在 or 正在 before a verb says that an action is in progress.",
+  "explanation": "It is like English 'be doing', now or at the time being talked about. 正在 stresses the moment a little more. 呢 at the end is optional and common in speech. The negative is usually 没在 or 不在. Verbs that are not actions, such as 知道 or 是, do not take 在.",
+  "words": [
+    "在",
+    "正在",
+    "呢"
+  ],
+  "examples": [
+    {
+      "zh": "我在吃饭。",
+      "en": "I am eating."
+    },
+    {
+      "zh": "他正在看书呢。",
+      "en": "He is reading."
+    },
+    {
+      "zh": "你在做什么？",
+      "en": "What are you doing?"
+    },
+    {
+      "zh": "他没在看电视。",
+      "en": "He is not watching TV."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "妈妈在做饭。",
+      "en": "Mom is cooking."
+    },
+    {
+      "zh": "他们在上课。",
+      "en": "They're in class."
+    },
+    {
+      "zh": "外面正在下雨呢。",
+      "en": "It's raining outside right now."
+    },
+    {
+      "zh": "我在打电话呢，等一下。",
+      "en": "I'm on the phone, wait a moment."
+    },
+    {
+      "zh": "你在想什么？",
+      "en": "What are you thinking about?"
+    },
+    {
+      "zh": "她没在睡觉。",
+      "en": "She isn't sleeping."
+    },
+    {
+      "zh": "我去的时候，他正在吃饭。",
+      "en": "When I went there, he was just eating."
+    },
+    {
+      "zh": "你们在聊什么呢？",
+      "en": "What are you chatting about?"
+    }
+  ],
+  "mistakes": [
+    {
+      "wrong": "我明天在去北京。",
+      "right": "我明天去北京。",
+      "en": "I am going to Beijing tomorrow.",
+      "why": "English uses '-ing' for plans too, but 在 does not."
+    }
+  ],
+  "compare": [
+    {
+      "id": "zai-place",
+      "difference": "在 + place says where: 我在家看书. 在 + verb says what is going on: 我在看书."
+    },
+    {
+      "id": "zhe-state",
+      "difference": "在 is an action in progress: 他在开门. Verb + 着 is a state that lasts: 门开着."
+    }
+  ],
+  "marked": {
+    "我在吃饭。": "我|wo3 在|zai4|在 吃|chi1|verb 饭|fan4 。",
+    "他正在看书呢。": "他|ta1 正在|zheng4zai4|正在 看|kan4|verb 书|shu1 呢|ne5|呢 。",
+    "你在做什么？": "你|ni3 在|zai4|在 做|zuo4|verb 什么|shen2me5 ？",
+    "他没在看电视。": "他|ta1 没|mei2 在|zai4|在 看|kan4|verb 电视|dian4shi4 。",
+    "妈妈在做饭。": "妈妈|ma1ma5 在|zai4|在 做|zuo4|verb 饭|fan4 。",
+    "他们在上课。": "他们|ta1men5 在|zai4|在 上课|shang4ke4|verb 。",
+    "外面正在下雨呢。": "外面|wai4mian4 正在|zheng4zai4|正在 下雨|xia4yu3|verb 呢|ne5|呢 。",
+    "我在打电话呢，等一下。": "我|wo3 在|zai4|在 打|da3|verb 电话|dian4hua4 呢|ne5|呢 ， 等|deng3 一下|yi1xia4 。",
+    "你在想什么？": "你|ni3 在|zai4|在 想|xiang3|verb 什么|shen2me5 ？",
+    "她没在睡觉。": "她|ta1 没|mei2 在|zai4|在 睡觉|shui4jiao4|verb 。",
+    "我去的时候，他正在吃饭。": "我|wo3 去|qu4 的|de5 时候|shi2hou5 ， 他|ta1 正在|zheng4zai4|正在 吃|chi1|verb 饭|fan4 。",
+    "你们在聊什么呢？": "你们|ni3men5 在|zai4|在 聊|liao2|verb 什么|shen2me5 呢|ne5|呢 ？",
+    "我明天去北京。": "我|wo3 明天|ming2tian1 去|qu4 北京|bei3jing1 。",
+    "我明天在去北京。": "我|wo3 明天|ming2tian1 在|zai4|在 去|qu4|verb 北京|bei3jing1 。",
+    "在": "在|zai4",
+    "正在": "正在|zheng4zai4",
+    "呢": "呢|ne5",
+    "没在": "没|mei2 在|zai4",
+    "不在": "不|bu4 在|zai4",
+    "知道": "知道|zhi1dao4",
+    "是": "是|shi4",
+    "我在家看书": "我|wo3 在|zai4 家|jia1 看|kan4 书|shu1",
+    "我在看书": "我|wo3 在|zai4|在 看|kan4|verb 书|shu1",
+    "他在开门": "他|ta1 在|zai4|在 开|kai1|verb 门|men2",
+    "着": "着|zhe5",
+    "门开着": "门|men2 开|kai1 着|zhe5"
+  }
+}

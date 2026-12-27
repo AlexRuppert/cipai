@@ -1,0 +1,98 @@
+{
+  "id": "because",
+  "summary": "因为 or 由于 gives a reason, and 所以 or 因此 gives the result.",
+  "explanation": "Unlike English 'because' and 'so', both words can appear in one sentence. Either can be left out: 我很累，所以不去了. The reason can also come second, as an explanation: 我没去，因为我很忙. 由于 and 因此 are more formal. 因为 can also stand before a noun: 因为天气 is 'because of the weather'.",
+  "words": [
+    "因为",
+    "由于",
+    "所以",
+    "因此"
+  ],
+  "examples": [
+    {
+      "zh": "因为下雨，所以我没去。",
+      "en": "I didn't go because it was raining."
+    },
+    {
+      "zh": "他很忙，所以不能来。",
+      "en": "He's busy, so he can't come."
+    },
+    {
+      "zh": "我喜欢他，因为他很好。",
+      "en": "I like him because he is nice."
+    },
+    {
+      "zh": "由于天气不好，飞机晚点了。",
+      "en": "The plane was delayed because of bad weather."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "因为太贵了，所以我没买。",
+      "en": "It was too expensive, so I didn't buy it."
+    },
+    {
+      "zh": "我病了，所以没去上班。",
+      "en": "I was ill, so I didn't go to work."
+    },
+    {
+      "zh": "我没吃饭，因为不饿。",
+      "en": "I didn't eat because I wasn't hungry."
+    },
+    {
+      "zh": "由于下大雪，学校放假了。",
+      "en": "School was closed because of heavy snow."
+    },
+    {
+      "zh": "由于工作很忙，他常常很晚回家。",
+      "en": "Because work is busy, he often comes home late."
+    },
+    {
+      "zh": "路上车太多，所以我迟到了。",
+      "en": "There was too much traffic, so I was late."
+    },
+    {
+      "zh": "因为明天有考试，所以他不能出去。",
+      "en": "He can't go out because he has an exam tomorrow."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "since",
+      "difference": "因为 explains why something happens. 既然 takes a known fact and draws advice or a decision from it: 既然来了，就坐吧."
+    },
+    {
+      "id": "weile",
+      "difference": "为了 gives a goal, 因为 a cause: 为了钱 is to get money, 因为钱 is because of money."
+    }
+  ],
+  "marked": {
+    "因为下雨，所以我没去。": "因为|yin1wei4|因为 下|xia4|A 雨|yu3|A ， 所以|suo3yi3|所以 我|wo3|B 没|mei2|B 去|qu4|B 。",
+    "他很忙，所以不能来。": "他|ta1|A 很|hen3|A 忙|mang2|A ， 所以|suo3yi3|所以 不|bu4|B 能|neng2|B 来|lai2|B 。",
+    "我喜欢他，因为他很好。": "我|wo3|B 喜欢|xi3huan5|B 他|ta1|B ， 因为|yin1wei4|因为 他|ta1|A 很|hen3|A 好|hao3|A 。",
+    "由于天气不好，飞机晚点了。": "由于|you2yu2|由于 天气|tian1qi4|A 不|bu4|A 好|hao3|A ， 飞机|fei1ji1|B 晚点|wan3dian3|B 了|le5|B 。",
+    "因为太贵了，所以我没买。": "因为|yin1wei4|因为 太|tai4|A 贵|gui4|A 了|le5|A ， 所以|suo3yi3|所以 我|wo3|B 没|mei2|B 买|mai3|B 。",
+    "我病了，所以没去上班。": "我|wo3|A 病|bing4|A 了|le5|A ， 所以|suo3yi3|所以 没|mei2|B 去|qu4|B 上班|shang4ban1|B 。",
+    "我没吃饭，因为不饿。": "我|wo3|B 没|mei2|B 吃|chi1|B 饭|fan4|B ， 因为|yin1wei4|因为 不|bu4|A 饿|e4|A 。",
+    "由于下大雪，学校放假了。": "由于|you2yu2|由于 下|xia4|A 大|da4|A 雪|xue3|A ， 学校|xue2xiao4|B 放假|fang4jia4|B 了|le5|B 。",
+    "由于工作很忙，他常常很晚回家。": "由于|you2yu2|由于 工作|gong1zuo4|A 很|hen3|A 忙|mang2|A ， 他|ta1|B 常常|chang2chang2|B 很|hen3|B 晚|wan3|B 回|hui2|B 家|jia1|B 。",
+    "路上车太多，所以我迟到了。": "路|lu4|A 上|shang4|A 车|che1|A 太|tai4|A 多|duo1|A ， 所以|suo3yi3|所以 我|wo3|B 迟到|chi2dao4|B 了|le5|B 。",
+    "因为明天有考试，所以他不能出去。": "因为|yin1wei4|因为 明天|ming2tian1|A 有|you3|A 考试|kao3shi4|A ， 所以|suo3yi3|所以 他|ta1|B 不|bu4|B 能|neng2|B 出去|chu1qu4|B 。",
+    "因为": "因为|yin1wei4",
+    "由于": "由于|you2yu2",
+    "所以": "所以|suo3yi3",
+    "因此": "因此|yin1ci3",
+    "我很累": "我|wo3 很|hen3 累|lei4",
+    "所以不去了": "所以|suo3yi3 不|bu4 去|qu4 了|le5",
+    "我没去": "我|wo3 没|mei2 去|qu4",
+    "因为我很忙": "因为|yin1wei4 我|wo3 很|hen3 忙|mang2",
+    "因为天气": "因为|yin1wei4 天气|tian1qi4",
+    "既然": "既然|ji4ran2",
+    "既然来了": "既然|ji4ran2 来|lai2 了|le5",
+    "就坐吧": "就|jiu4 坐|zuo4 吧|ba5",
+    "为了": "为了|wei4le5",
+    "为了钱": "为了|wei4le5 钱|qian2",
+    "因为钱": "因为|yin1wei4 钱|qian2"
+  }
+}

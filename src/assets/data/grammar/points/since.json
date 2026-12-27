@@ -1,0 +1,85 @@
+{
+  "id": "since",
+  "summary": "既然 + A, then 就 + B: since A is so, B is the thing to do or conclude.",
+  "explanation": "A is a fact already known or accepted, often what was just said. B is what follows from it: a suggestion, a decision or a question. 就 stands before the verb, after any subject, and 那 can start the second part: 既然这样，那就算了. B can also be a question without 就: 既然不喜欢，为什么买？",
+  "words": [
+    "既然",
+    "就",
+    "那"
+  ],
+  "examples": [
+    {
+      "zh": "既然来了，就坐一会儿吧。",
+      "en": "Since you're here, sit down for a while."
+    },
+    {
+      "zh": "既然你不想去，就别去了。",
+      "en": "Since you don't want to go, don't."
+    },
+    {
+      "zh": "既然大家都同意，我们就走吧。",
+      "en": "Since everyone agrees, let's go."
+    },
+    {
+      "zh": "既然他很忙，我们就不等他了。",
+      "en": "Since he's busy, we won't wait for him."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "既然你病了，就在家休息吧。",
+      "en": "Since you're ill, rest at home."
+    },
+    {
+      "zh": "既然下雨了，我们就不出去了。",
+      "en": "Since it's raining, we won't go out."
+    },
+    {
+      "zh": "既然你知道，为什么不告诉我？",
+      "en": "Since you know, why don't you tell me?"
+    },
+    {
+      "zh": "既然不喜欢，就别买。",
+      "en": "Since you don't like it, don't buy it."
+    },
+    {
+      "zh": "既然你问了，我就告诉你。",
+      "en": "Since you asked, I'll tell you."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "because",
+      "difference": "因为 explains why something happens: 因为下雨，我没去. 既然 draws a conclusion: 既然下雨了，就别去了."
+    },
+    {
+      "id": "if",
+      "difference": "如果 only supposes that something is so; 既然 takes it as settled."
+    }
+  ],
+  "marked": {
+    "既然来了，就坐一会儿吧。": "既然|ji4ran2|既然 来|lai2|A 了|le5|A ， 就|jiu4|就 坐|zuo4|B 一会儿|yi1hui4r5|B 吧|ba5 。",
+    "既然你不想去，就别去了。": "既然|ji4ran2|既然 你|ni3|A 不|bu4|A 想|xiang3|A 去|qu4|A ， 就|jiu4|就 别|bie2|B 去|qu4|B 了|le5|B 。",
+    "既然大家都同意，我们就走吧。": "既然|ji4ran2|既然 大家|da4jia1|A 都|dou1|A 同意|tong2yi4|A ， 我们|wo3men5 就|jiu4|就 走|zou3|B 吧|ba5 。",
+    "既然他很忙，我们就不等他了。": "既然|ji4ran2|既然 他|ta1|A 很|hen3|A 忙|mang2|A ， 我们|wo3men5 就|jiu4|就 不|bu4|B 等|deng3|B 他|ta1|B 了|le5|B 。",
+    "既然你病了，就在家休息吧。": "既然|ji4ran2|既然 你|ni3|A 病|bing4|A 了|le5|A ， 就|jiu4|就 在|zai4|B 家|jia1|B 休息|xiu1xi5|B 吧|ba5 。",
+    "既然下雨了，我们就不出去了。": "既然|ji4ran2|既然 下雨|xia4yu3|A 了|le5|A ， 我们|wo3men5 就|jiu4|就 不|bu4|B 出去|chu1qu4|B 了|le5|B 。",
+    "既然你知道，为什么不告诉我？": "既然|ji4ran2|既然 你|ni3|A 知道|zhi1dao4|A ， 为什么|wei4shen2me5 不|bu4 告诉|gao4su5 我|wo3 ？",
+    "既然不喜欢，就别买。": "既然|ji4ran2|既然 不|bu4|A 喜欢|xi3huan5|A ， 就|jiu4|就 别|bie2|B 买|mai3|B 。",
+    "既然你问了，我就告诉你。": "既然|ji4ran2|既然 你|ni3|A 问|wen4|A 了|le5|A ， 我|wo3 就|jiu4|就 告诉|gao4su5|B 你|ni3|B 。",
+    "既然": "既然|ji4ran2",
+    "就": "就|jiu4",
+    "那": "那|na4",
+    "既然这样": "既然|ji4ran2 这样|zhe4yang4",
+    "那就算了": "那|na4 就|jiu4 算了|suan4le5",
+    "既然不喜欢": "既然|ji4ran2 不|bu4 喜欢|xi3huan5",
+    "为什么买": "为什么|wei4shen2me5 买|mai3",
+    "因为": "因为|yin1wei4",
+    "因为下雨": "因为|yin1wei4 下雨|xia4yu3",
+    "我没去": "我|wo3 没|mei2 去|qu4",
+    "既然下雨了": "既然|ji4ran2 下雨|xia4yu3 了|le5",
+    "就别去了": "就|jiu4 别|bie2 去|qu4 了|le5",
+    "如果": "如果|ru2guo3"
+  }
+}

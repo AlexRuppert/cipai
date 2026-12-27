@@ -1,0 +1,77 @@
+{
+  "id": "nandao",
+  "summary": "难道 makes a question of disbelief: surely not? Don't tell me…",
+  "explanation": "The speaker finds it hard to believe and often thinks the opposite should be true. 难道你忘了吗 is 'don't tell me you forgot'. With a negative, it insists on the positive: 难道你不知道吗 means 'surely you know'. 难道 stands before or after the subject. It can sound like a reproach.",
+  "words": [
+    "难道",
+    "吗"
+  ],
+  "examples": [
+    {
+      "zh": "难道你不知道吗？",
+      "en": "Don't tell me you don't know!"
+    },
+    {
+      "zh": "你难道忘了吗？",
+      "en": "Have you really forgotten?"
+    },
+    {
+      "zh": "难道是我错了吗？",
+      "en": "Could it be that I was wrong?"
+    },
+    {
+      "zh": "难道他不想回家吗？",
+      "en": "Surely he wants to go home, doesn't he?"
+    }
+  ],
+  "practice": [
+    {
+      "zh": "难道你不饿吗？",
+      "en": "Don't tell me you're not hungry?"
+    },
+    {
+      "zh": "难道她已经结婚了吗？",
+      "en": "You mean she's already married?"
+    },
+    {
+      "zh": "难道没有别的办法吗？",
+      "en": "Is there really no other way?"
+    },
+    {
+      "zh": "难道你没看见我吗？",
+      "en": "Did you really not see me?"
+    },
+    {
+      "zh": "难道我们要走路去吗？",
+      "en": "Don't tell me we have to walk there?"
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "ma",
+      "difference": "你忘了吗？ simply asks. 难道你忘了吗？ shows that you can hardly believe it."
+    },
+    {
+      "id": "rhetorical",
+      "difference": "你不是知道吗？ reminds someone that they know. 难道 stresses doubt or surprise."
+    }
+  ],
+  "marked": {
+    "难道你不知道吗？": "难道|nan2dao4|难道 你|ni3|sentence 不|bu4|sentence 知道|zhi1dao4|sentence 吗|ma5|吗 ？",
+    "你难道忘了吗？": "你|ni3|sentence 难道|nan2dao4|难道 忘|wang4|sentence 了|le5|sentence 吗|ma5|吗 ？",
+    "难道是我错了吗？": "难道|nan2dao4|难道 是|shi4|sentence 我|wo3|sentence 错|cuo4|sentence 了|le5|sentence 吗|ma5|吗 ？",
+    "难道他不想回家吗？": "难道|nan2dao4|难道 他|ta1|sentence 不|bu4|sentence 想|xiang3|sentence 回|hui2|sentence 家|jia1|sentence 吗|ma5|吗 ？",
+    "难道你不饿吗？": "难道|nan2dao4|难道 你|ni3|sentence 不|bu4|sentence 饿|e4|sentence 吗|ma5|吗 ？",
+    "难道她已经结婚了吗？": "难道|nan2dao4|难道 她|ta1|sentence 已经|yi3jing1|sentence 结婚|jie2hun1|sentence 了|le5|sentence 吗|ma5|吗 ？",
+    "难道没有别的办法吗？": "难道|nan2dao4|难道 没有|mei2you3|sentence 别的|bie2de5|sentence 办法|ban4fa3|sentence 吗|ma5|吗 ？",
+    "难道你没看见我吗？": "难道|nan2dao4|难道 你|ni3|sentence 没|mei2|sentence 看见|kan4jian4|sentence 我|wo3|sentence 吗|ma5|吗 ？",
+    "难道我们要走路去吗？": "难道|nan2dao4|难道 我们|wo3men5|sentence 要|yao4|sentence 走路|zou3lu4|sentence 去|qu4|sentence 吗|ma5|吗 ？",
+    "难道": "难道|nan2dao4",
+    "吗": "吗|ma5",
+    "难道你忘了吗": "难道|nan2dao4 你|ni3 忘|wang4 了|le5 吗|ma5",
+    "难道你不知道吗": "难道|nan2dao4 你|ni3 不|bu4 知道|zhi1dao4 吗|ma5",
+    "你忘了吗": "你|ni3 忘|wang4 了|le5 吗|ma5",
+    "你不是知道吗": "你|ni3 不|bu4 是|shi4 知道|zhi1dao4 吗|ma5"
+  }
+}

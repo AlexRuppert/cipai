@@ -20,7 +20,7 @@
 </script>
 
 <section class="grid grid-cols-[minmax(0,1fr)] gap-2">
-  <h2 class="text-lg font-medium">{title}</h2>
+  <h2 class="heading text-lg">{title}</h2>
   <p class="text-sm opacity-70">{summary}</p>
   {@render children?.()}
   <Chart {getOption} />

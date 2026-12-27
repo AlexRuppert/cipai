@@ -1,0 +1,91 @@
+{
+  "id": "duration",
+  "summary": "A length of time after the verb says how long an action lasts.",
+  "explanation": "我睡了八个小时 is 'I slept for eight hours'. A noun object follows the time, optionally with 的: 看了两个小时的电视. A person comes before it: 我等了他一个小时. With only this 了, the action is usually over. Simple plans and habits have no 了: 我每天学一个小时. For how long something has not happened, the time comes first: 我两天没睡觉了.",
+  "words": [
+    "了"
+  ],
+  "examples": [
+    {
+      "zh": "我睡了十个小时。",
+      "en": "I slept for ten hours."
+    },
+    {
+      "zh": "他在北京住了三年。",
+      "en": "He lived in Beijing for three years."
+    },
+    {
+      "zh": "我们看了两个小时电视。",
+      "en": "We watched TV for two hours."
+    },
+    {
+      "zh": "你等了多长时间？",
+      "en": "How long did you wait?"
+    }
+  ],
+  "practice": [
+    {
+      "zh": "他病了一个月。",
+      "en": "He was ill for a month."
+    },
+    {
+      "zh": "我昨天学了五个小时汉语。",
+      "en": "I studied Chinese for five hours yesterday."
+    },
+    {
+      "zh": "我们聊了很长时间。",
+      "en": "We chatted for a long time."
+    },
+    {
+      "zh": "你昨天睡了几个小时？",
+      "en": "How many hours did you sleep yesterday?"
+    },
+    {
+      "zh": "雨下了三天。",
+      "en": "It rained for three days."
+    },
+    {
+      "zh": "我只休息了五分钟。",
+      "en": "I only rested for five minutes."
+    },
+    {
+      "zh": "他打了半个小时电话。",
+      "en": "He was on the phone for half an hour."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "duration-until-now",
+      "difference": "我住了五年 usually means that I left. 我住了五年了 means five years up to now."
+    },
+    {
+      "id": "times",
+      "difference": "看了两次 counts how often; 看了两个小时 says how long."
+    }
+  ],
+  "marked": {
+    "我睡了十个小时。": "我|wo3 睡|shui4|verb 了|le5|了 十|shi2|duration 个|ge4|duration 小时|xiao3shi2|duration 。",
+    "他在北京住了三年。": "他|ta1 在|zai4 北京|bei3jing1 住|zhu4|verb 了|le5|了 三|san1|duration 年|nian2|duration 。",
+    "我们看了两个小时电视。": "我们|wo3men5 看|kan4|verb 了|le5|了 两|liang3|duration 个|ge4|duration 小时|xiao3shi2|duration 电视|dian4shi4|object 。",
+    "你等了多长时间？": "你|ni3 等|deng3|verb 了|le5|了 多|duo1|duration 长|chang2|duration 时间|shi2jian1|duration ？",
+    "他病了一个月。": "他|ta1 病|bing4|verb 了|le5|了 一|yi1|duration 个|ge4|duration 月|yue4|duration 。",
+    "我昨天学了五个小时汉语。": "我|wo3 昨天|zuo2tian1 学|xue2|verb 了|le5|了 五|wu3|duration 个|ge4|duration 小时|xiao3shi2|duration 汉语|han4yu3|object 。",
+    "我们聊了很长时间。": "我们|wo3men5 聊|liao2|verb 了|le5|了 很|hen3|duration 长|chang2|duration 时间|shi2jian1|duration 。",
+    "你昨天睡了几个小时？": "你|ni3 昨天|zuo2tian1 睡|shui4|verb 了|le5|了 几|ji3|duration 个|ge4|duration 小时|xiao3shi2|duration ？",
+    "雨下了三天。": "雨|yu3 下|xia4|verb 了|le5|了 三|san1|duration 天|tian1|duration 。",
+    "我只休息了五分钟。": "我|wo3 只|zhi3 休息|xiu1xi5|verb 了|le5|了 五|wu3|duration 分钟|fen1zhong1|duration 。",
+    "他打了半个小时电话。": "他|ta1 打|da3|verb 了|le5|了 半|ban4|duration 个|ge4|duration 小时|xiao3shi2|duration 电话|dian4hua4|object 。",
+    "了": "了|le5",
+    "我睡了八个小时": "我|wo3 睡|shui4 了|le5 八|ba1 个|ge4 小时|xiao3shi2",
+    "的": "的|de5",
+    "看了两个小时的电视": "看|kan4 了|le5 两|liang3 个|ge4 小时|xiao3shi2 的|de5 电视|dian4shi4",
+    "我等了他一个小时": "我|wo3 等|deng3 了|le5 他|ta1 一|yi1 个|ge4 小时|xiao3shi2",
+    "我每天学一个小时": "我|wo3 每天|mei3tian1 学|xue2 一|yi1 个|ge4 小时|xiao3shi2",
+    "我两天没睡觉了": "我|wo3 两|liang3 天|tian1 没|mei2 睡觉|shui4jiao4 了|le5",
+    "我住了五年": "我|wo3 住|zhu4 了|le5 五|wu3 年|nian2",
+    "我住了五年了": "我|wo3 住|zhu4 了|le5 五|wu3 年|nian2 了|le5",
+    "看了两次": "看|kan4 了|le5 两|liang3 次|ci4",
+    "看了两个小时": "看|kan4 了|le5 两|liang3 个|ge4 小时|xiao3shi2"
+  }
+}

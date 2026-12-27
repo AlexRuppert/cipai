@@ -1,0 +1,90 @@
+{
+  "id": "yixia",
+  "summary": "一下 after a verb means doing something briefly or quickly, and makes requests softer.",
+  "explanation": "It makes a request or plan sound light: 等一下 'wait a moment'. An object that is a thing follows 一下: 看一下菜单. A pronoun such as 我 usually comes before it: 等我一下. 一下儿 means the same. 一下子 is different: it means 'all at once'. After a number, 下 counts quick movements: 敲了两下 'knocked twice'.",
+  "words": [
+    "一下",
+    "一下儿",
+    "一下子"
+  ],
+  "examples": [
+    {
+      "zh": "请等一下。",
+      "en": "Please wait a moment."
+    },
+    {
+      "zh": "我看一下。",
+      "en": "Let me have a look."
+    },
+    {
+      "zh": "你能帮我一下吗？",
+      "en": "Can you give me a hand?"
+    },
+    {
+      "zh": "我来介绍一下我的朋友。",
+      "en": "Let me introduce my friend."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "我想休息一下。",
+      "en": "I want to rest for a bit."
+    },
+    {
+      "zh": "你过来一下。",
+      "en": "Come here for a second."
+    },
+    {
+      "zh": "我问一下老师。",
+      "en": "I'll just ask the teacher."
+    },
+    {
+      "zh": "请说一下你的想法。",
+      "en": "Please tell us what you think."
+    },
+    {
+      "zh": "我可以用一下你的手机吗？",
+      "en": "Can I use your phone for a moment?"
+    },
+    {
+      "zh": "我们认识一下吧。",
+      "en": "Let's get to know each other."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "verb-double",
+      "difference": "看看 and 看一下 are much alike. 一下 also suits verbs that are rarely doubled."
+    },
+    {
+      "id": "times",
+      "difference": "次 counts occasions: 看过一次. 一下 usually counts nothing and only softens."
+    }
+  ],
+  "marked": {
+    "请等一下。": "请|qing3 等|deng3|verb 一下|yi1xia4|一下 。",
+    "我看一下。": "我|wo3 看|kan4|verb 一下|yi1xia4|一下 。",
+    "你能帮我一下吗？": "你|ni3 能|neng2 帮|bang1|verb 我|wo3 一下|yi1xia4|一下 吗|ma5 ？",
+    "我来介绍一下我的朋友。": "我|wo3 来|lai2 介绍|jie4shao4|verb 一下|yi1xia4|一下 我|wo3 的|de5 朋友|peng2you5 。",
+    "我想休息一下。": "我|wo3 想|xiang3 休息|xiu1xi5|verb 一下|yi1xia4|一下 。",
+    "你过来一下。": "你|ni3 过来|guo4lai5|verb 一下|yi1xia4|一下 。",
+    "我问一下老师。": "我|wo3 问|wen4|verb 一下|yi1xia4|一下 老师|lao3shi1 。",
+    "请说一下你的想法。": "请|qing3 说|shuo1|verb 一下|yi1xia4|一下 你|ni3 的|de5 想法|xiang3fa3 。",
+    "我可以用一下你的手机吗？": "我|wo3 可以|ke3yi3 用|yong4|verb 一下|yi1xia4|一下 你|ni3 的|de5 手机|shou3ji1 吗|ma5 ？",
+    "我们认识一下吧。": "我们|wo3men5 认识|ren4shi5|verb 一下|yi1xia4|一下 吧|ba5 。",
+    "一下": "一下|yi1xia4",
+    "一下儿": "一下儿|yi1xia4r5",
+    "一下子": "一下子|yi1xia4zi5",
+    "等一下": "等一下|deng3yi1xia4",
+    "看一下菜单": "看|kan4 一下|yi1xia4 菜单|cai4dan1",
+    "我": "我|wo3",
+    "等我一下": "等|deng3 我|wo3 一下|yi1xia4",
+    "下": "下|xia4",
+    "敲了两下": "敲|qiao1 了|le5 两下|liang3xia4",
+    "看看": "看看|kan4kan5",
+    "看一下": "看|kan4 一下|yi1xia4",
+    "次": "次|ci4",
+    "看过一次": "看|kan4 过|guo5 一次|yi1ci4"
+  }
+}

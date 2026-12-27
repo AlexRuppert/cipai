@@ -1,0 +1,81 @@
+{
+  "id": "day-by-day",
+  "summary": "一 and a measure word on both sides of 比 means each one more than the last.",
+  "explanation": "With 天, 年 or 次, it describes a steady change over time: 一天比一天热 'hotter every day'. With words like 个, it goes through a group: 一个比一个高, each taller than the last. It is also used to stress that all of them are remarkably tall. Usually an adjective follows, or a verb with a description: 一次比一次考得好.",
+  "words": [
+    "一",
+    "比",
+    "天",
+    "年",
+    "个"
+  ],
+  "examples": [
+    {
+      "zh": "天气一天比一天热。",
+      "en": "It is getting hotter day by day."
+    },
+    {
+      "zh": "考试一次比一次难。",
+      "en": "The exams get harder every time."
+    },
+    {
+      "zh": "这里的房子一年比一年贵。",
+      "en": "Houses here get more expensive every year."
+    },
+    {
+      "zh": "他的孩子一个比一个高。",
+      "en": "His children are each taller than the last."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "孩子一天比一天高。",
+      "en": "The child gets taller day by day."
+    },
+    {
+      "zh": "他一次比一次跑得快。",
+      "en": "He runs faster each time."
+    },
+    {
+      "zh": "这些菜一个比一个好吃。",
+      "en": "Each of these dishes is tastier than the last."
+    },
+    {
+      "zh": "这里的冬天一年比一年暖和。",
+      "en": "The winters here get warmer every year."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "more-and-more",
+      "difference": "越来越热 and 一天比一天热 are close; the latter stresses the change from each day to the next."
+    },
+    {
+      "id": "measure-double",
+      "difference": "个个 means 'every one'. 一个比一个 sets each one above the one before."
+    }
+  ],
+  "marked": {
+    "天气一天比一天热。": "天气|tian1qi4 一|yi1|一 天|tian1|measure word 比|bi3|比 一|yi1|一 天|tian1|measure word 热|re4 。",
+    "考试一次比一次难。": "考试|kao3shi4 一|yi1|一 次|ci4|measure word 比|bi3|比 一|yi1|一 次|ci4|measure word 难|nan2 。",
+    "这里的房子一年比一年贵。": "这里|zhe4li3 的|de5 房子|fang2zi5 一|yi1|一 年|nian2|measure word 比|bi3|比 一|yi1|一 年|nian2|measure word 贵|gui4 。",
+    "他的孩子一个比一个高。": "他|ta1 的|de5 孩子|hai2zi5 一|yi1|一 个|ge4|measure word 比|bi3|比 一|yi1|一 个|ge4|measure word 高|gao1 。",
+    "孩子一天比一天高。": "孩子|hai2zi5 一|yi1|一 天|tian1|measure word 比|bi3|比 一|yi1|一 天|tian1|measure word 高|gao1 。",
+    "他一次比一次跑得快。": "他|ta1 一|yi1|一 次|ci4|measure word 比|bi3|比 一|yi1|一 次|ci4|measure word 跑|pao3 得|de5 快|kuai4 。",
+    "这些菜一个比一个好吃。": "这些|zhe4xie1 菜|cai4 一|yi1|一 个|ge4|measure word 比|bi3|比 一|yi1|一 个|ge4|measure word 好吃|hao3chi1 。",
+    "这里的冬天一年比一年暖和。": "这里|zhe4li3 的|de5 冬天|dong1tian1 一|yi1|一 年|nian2|measure word 比|bi3|比 一|yi1|一 年|nian2|measure word 暖和|nuan3huo5 。",
+    "一": "一|yi1",
+    "比": "比|bi3",
+    "天": "天|tian1",
+    "年": "年|nian2",
+    "个": "个|ge4",
+    "次": "次|ci4",
+    "一天比一天热": "一|yi1 天|tian1 比|bi3 一|yi1 天|tian1 热|re4",
+    "一个比一个高": "一|yi1 个|ge4 比|bi3 一|yi1 个|ge4 高|gao1",
+    "一次比一次考得好": "一次|yi1ci4 比|bi3 一次|yi1ci4 考|kao3 得|de5 好|hao3",
+    "越来越热": "越来越|yue4lai2yue4 热|re4",
+    "个个": "个个|ge4ge4",
+    "一个比一个": "一|yi1 个|ge4 比|bi3 一|yi1 个|ge4"
+  }
+}

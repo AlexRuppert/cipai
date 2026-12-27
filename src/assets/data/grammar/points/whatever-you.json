@@ -1,0 +1,91 @@
+{
+  "id": "whatever-you",
+  "summary": "The same question word before and after 就 means 'whatever', 'whoever' or 'wherever'.",
+  "explanation": "The question word does not ask anything and stands where the answer would: 谁先到, 吃什么. The first one leaves the choice open and the second repeats it: 你喜欢谁就选谁 is 'choose whoever you like'. It works with words such as 谁, 什么, 哪儿 and 怎么. 就 stands before the second verb, after any subject. It is sometimes left out.",
+  "words": [
+    "就",
+    "谁",
+    "什么",
+    "哪儿",
+    "怎么"
+  ],
+  "examples": [
+    {
+      "zh": "你想吃什么就吃什么。",
+      "en": "Eat whatever you like."
+    },
+    {
+      "zh": "你去哪儿，我就去哪儿。",
+      "en": "I'll go wherever you go."
+    },
+    {
+      "zh": "谁先到，谁就先吃。",
+      "en": "Whoever arrives first eats first."
+    },
+    {
+      "zh": "你想怎么做就怎么做。",
+      "en": "Do it however you like."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "你想去哪儿就去哪儿。",
+      "en": "Go wherever you want to go."
+    },
+    {
+      "zh": "你要多少就拿多少。",
+      "en": "Take as much as you want."
+    },
+    {
+      "zh": "你说什么就是什么。",
+      "en": "Whatever you say."
+    },
+    {
+      "zh": "你想什么时候来就什么时候来。",
+      "en": "Come whenever you want."
+    },
+    {
+      "zh": "妈妈做什么，我就吃什么。",
+      "en": "I eat whatever Mom makes."
+    },
+    {
+      "zh": "你喜欢哪个就买哪个。",
+      "en": "Buy whichever one you like."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "anyone",
+      "difference": "question word + 都 or 也 means 'any' or 'every' and is not repeated: 我什么都吃."
+    },
+    {
+      "id": "no-matter",
+      "difference": "不管…都 says the result stays the same in every case. Here the result changes with the choice."
+    }
+  ],
+  "marked": {
+    "你想吃什么就吃什么。": "你|ni3 想|xiang3|A 吃|chi1|A 什么|shen2me5|question word 就|jiu4|就 吃|chi1|B 什么|shen2me5|same question word 。",
+    "你去哪儿，我就去哪儿。": "你|ni3 去|qu4|A 哪儿|na3r5|question word ， 我|wo3 就|jiu4|就 去|qu4|B 哪儿|na3r5|same question word 。",
+    "谁先到，谁就先吃。": "谁|shei2|question word 先|xian1|A 到|dao4|A ， 谁|shei2|same question word 就|jiu4|就 先|xian1|B 吃|chi1|B 。",
+    "你想怎么做就怎么做。": "你|ni3 想|xiang3|A 怎么|zen3me5|question word 做|zuo4|A 就|jiu4|就 怎么|zen3me5|same question word 做|zuo4|B 。",
+    "你想去哪儿就去哪儿。": "你|ni3 想|xiang3|A 去|qu4|A 哪儿|na3r5|question word 就|jiu4|就 去|qu4|B 哪儿|na3r5|same question word 。",
+    "你要多少就拿多少。": "你|ni3 要|yao4|A 多少|duo1shao3|question word 就|jiu4|就 拿|na2|B 多少|duo1shao3|same question word 。",
+    "你说什么就是什么。": "你|ni3 说|shuo1|A 什么|shen2me5|question word 就|jiu4|就 是|shi4|B 什么|shen2me5|same question word 。",
+    "你想什么时候来就什么时候来。": "你|ni3 想|xiang3|A 什么|shen2me5|question word 时候|shi2hou5|question word 来|lai2|A 就|jiu4|就 什么|shen2me5|same question word 时候|shi2hou5|same question word 来|lai2|B 。",
+    "妈妈做什么，我就吃什么。": "妈妈|ma1ma5 做|zuo4|A 什么|shen2me5|question word ， 我|wo3 就|jiu4|就 吃|chi1|B 什么|shen2me5|same question word 。",
+    "你喜欢哪个就买哪个。": "你|ni3 喜欢|xi3huan5|A 哪|na3|question word 个|ge4|question word 就|jiu4|就 买|mai3|B 哪|na3|same question word 个|ge4|same question word 。",
+    "就": "就|jiu4",
+    "谁": "谁|shei2",
+    "什么": "什么|shen2me5",
+    "哪儿": "哪儿|na3r5",
+    "怎么": "怎么|zen3me5",
+    "谁先到": "谁|shei2 先|xian1 到|dao4",
+    "吃什么": "吃|chi1 什么|shen2me5",
+    "你喜欢谁就选谁": "你|ni3 喜欢|xi3huan5 谁|shei2 就|jiu4 选|xuan3 谁|shei2",
+    "都": "都|dou1",
+    "也": "也|ye3",
+    "我什么都吃": "我|wo3 什么|shen2me5 都|dou1 吃|chi1",
+    "不管": "不管|bu4guan3"
+  }
+}

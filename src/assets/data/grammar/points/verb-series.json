@@ -1,0 +1,76 @@
+{
+  "id": "verb-series",
+  "summary": "去 + place + verb says that someone goes somewhere to do something.",
+  "explanation": "The verbs stand in the order of the events, with no word for 'to' or 'in order to'. 来 works the same way: 来我家吃饭. 不, 没, 想 or 要 usually stand before 去, not before the second verb. The place can be left out: 我们去吃饭. A way of travelling comes even earlier: 坐车去学校 is 'go to school by bus or car'. 了 usually comes after the second verb or at the end.",
+  "words": [
+    "去",
+    "来"
+  ],
+  "examples": [
+    {
+      "zh": "我去商店买水果。",
+      "en": "I'm going to the shop to buy fruit."
+    },
+    {
+      "zh": "他下午去医院看病。",
+      "en": "He's going to the hospital this afternoon to see a doctor."
+    },
+    {
+      "zh": "你想去图书馆看书吗？",
+      "en": "Do you want to go to the library to read?"
+    },
+    {
+      "zh": "昨天她没去学校上课。",
+      "en": "Yesterday she didn't go to school for class."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "我们周末去公园跑步。",
+      "en": "We go running in the park on weekends."
+    },
+    {
+      "zh": "妈妈去超市买菜了。",
+      "en": "Mom has gone to the supermarket to buy groceries."
+    },
+    {
+      "zh": "你去那儿做什么？",
+      "en": "What are you going there for?"
+    },
+    {
+      "zh": "我明天去医院看朋友。",
+      "en": "Tomorrow I'm going to the hospital to see a friend."
+    },
+    {
+      "zh": "他不想去外面吃饭。",
+      "en": "He doesn't want to go out to eat."
+    },
+    {
+      "zh": "他想去中国学中文。",
+      "en": "He wants to go to China to study Chinese."
+    }
+  ],
+  "mistakes": [],
+  "marked": {
+    "我去商店买水果。": "我|wo3 去|qu4|去 商店|shang1dian4|place 买|mai3|verb 水果|shui3guo3 。",
+    "他下午去医院看病。": "他|ta1 下午|xia4wu3 去|qu4|去 医院|yi1yuan4|place 看|kan4|verb 病|bing4 。",
+    "你想去图书馆看书吗？": "你|ni3 想|xiang3 去|qu4|去 图书馆|tu2shu1guan3|place 看|kan4|verb 书|shu1 吗|ma5 ？",
+    "昨天她没去学校上课。": "昨天|zuo2tian1 她|ta1 没|mei2 去|qu4|去 学校|xue2xiao4|place 上|shang4|verb 课|ke4 。",
+    "我们周末去公园跑步。": "我们|wo3men5 周末|zhou1mo4 去|qu4|去 公园|gong1yuan2|place 跑步|pao3bu4|verb 。",
+    "妈妈去超市买菜了。": "妈妈|ma1ma5 去|qu4|去 超市|chao1shi4|place 买|mai3|verb 菜|cai4 了|le5 。",
+    "你去那儿做什么？": "你|ni3 去|qu4|去 那儿|na4r5|place 做|zuo4|verb 什么|shen2me5 ？",
+    "我明天去医院看朋友。": "我|wo3 明天|ming2tian1 去|qu4|去 医院|yi1yuan4|place 看|kan4|verb 朋友|peng2you5 。",
+    "他不想去外面吃饭。": "他|ta1 不|bu4 想|xiang3 去|qu4|去 外面|wai4mian4|place 吃|chi1|verb 饭|fan4 。",
+    "他想去中国学中文。": "他|ta1 想|xiang3 去|qu4|去 中国|zhong1guo2|place 学|xue2|verb 中文|zhong1wen2 。",
+    "去": "去|qu4",
+    "来": "来|lai2",
+    "来我家吃饭": "来|lai2 我|wo3 家|jia1 吃|chi1 饭|fan4",
+    "不": "不|bu4",
+    "没": "没|mei2",
+    "想": "想|xiang3",
+    "要": "要|yao4",
+    "我们去吃饭": "我们|wo3men5 去|qu4 吃|chi1 饭|fan4",
+    "坐车去学校": "坐|zuo4 车|che1 去|qu4 学校|xue2xiao4",
+    "了": "了|le5"
+  }
+}

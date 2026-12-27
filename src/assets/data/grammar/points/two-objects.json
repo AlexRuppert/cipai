@@ -1,0 +1,88 @@
+{
+  "id": "two-objects",
+  "summary": "Verbs of giving or telling take the person first, then the thing.",
+  "explanation": "The person usually comes first, with no word for 'to': 给我一本书. With verbs of handing over, such as 送, 还 or 寄, 给 may follow the verb, or the thing: 送一本书给她. 告诉 and 问 usually take no 给. 借 alone can mean 'lend' or 'borrow'; 借给 is clearly 'lend'. 给 + person before another verb usually means 'for' or 'to': 我给你做饭 is 'I'll cook for you'.",
+  "words": [
+    "给",
+    "送",
+    "还",
+    "借",
+    "告诉",
+    "问",
+    "教"
+  ],
+  "examples": [
+    {
+      "zh": "请给我一杯水。",
+      "en": "Please give me a glass of water."
+    },
+    {
+      "zh": "我送了她一本书。",
+      "en": "I gave her a book as a present."
+    },
+    {
+      "zh": "他没告诉我这件事。",
+      "en": "He didn't tell me about this."
+    },
+    {
+      "zh": "你能借给我一点儿钱吗？",
+      "en": "Could you lend me some money?"
+    }
+  ],
+  "practice": [
+    {
+      "zh": "妈妈给了我一百块钱。",
+      "en": "Mom gave me a hundred yuan."
+    },
+    {
+      "zh": "王老师教我们中文。",
+      "en": "Teacher Wang teaches us Chinese."
+    },
+    {
+      "zh": "我想问你一个问题。",
+      "en": "I want to ask you a question."
+    },
+    {
+      "zh": "朋友送给我一件生日礼物。",
+      "en": "A friend gave me a birthday present."
+    },
+    {
+      "zh": "别告诉他我的名字。",
+      "en": "Don't tell him my name."
+    },
+    {
+      "zh": "我借给了他一本书。",
+      "en": "I lent him a book."
+    },
+    {
+      "zh": "你能给我你的电话吗？",
+      "en": "Can you give me your phone number?"
+    }
+  ],
+  "mistakes": [],
+  "marked": {
+    "请给我一杯水。": "请|qing3 给|gei3|verb 我|wo3|person 一|yi1|thing 杯|bei1|thing 水|shui3|thing 。",
+    "我送了她一本书。": "我|wo3 送|song4|verb 了|le5 她|ta1|person 一|yi1|thing 本|ben3|thing 书|shu1|thing 。",
+    "他没告诉我这件事。": "他|ta1 没|mei2 告诉|gao4su5|verb 我|wo3|person 这|zhe4|thing 件|jian4|thing 事|shi4|thing 。",
+    "你能借给我一点儿钱吗？": "你|ni3 能|neng2 借|jie4|verb 给|gei3|给 我|wo3|person 一|yi1|thing 点儿|dian3r5|thing 钱|qian2|thing 吗|ma5 ？",
+    "妈妈给了我一百块钱。": "妈妈|ma1ma5 给|gei3|verb 了|le5 我|wo3|person 一|yi1|thing 百|bai3|thing 块|kuai4|thing 钱|qian2|thing 。",
+    "王老师教我们中文。": "王|wang2 老师|lao3shi1 教|jiao1|verb 我们|wo3men5|person 中文|zhong1wen2|thing 。",
+    "我想问你一个问题。": "我|wo3 想|xiang3 问|wen4|verb 你|ni3|person 一|yi1|thing 个|ge4|thing 问题|wen4ti2|thing 。",
+    "朋友送给我一件生日礼物。": "朋友|peng2you5 送|song4|verb 给|gei3|给 我|wo3|person 一|yi1|thing 件|jian4|thing 生日|sheng1ri4|thing 礼物|li3wu4|thing 。",
+    "别告诉他我的名字。": "别|bie2 告诉|gao4su5|verb 他|ta1|person 我|wo3|thing 的|de5|thing 名字|ming2zi5|thing 。",
+    "我借给了他一本书。": "我|wo3 借|jie4|verb 给|gei3|给 了|le5 他|ta1|person 一|yi1|thing 本|ben3|thing 书|shu1|thing 。",
+    "你能给我你的电话吗？": "你|ni3 能|neng2 给|gei3|verb 我|wo3|person 你|ni3|thing 的|de5|thing 电话|dian4hua4|thing 吗|ma5 ？",
+    "给": "给|gei3",
+    "送": "送|song4",
+    "还": "还|huan2",
+    "借": "借|jie4",
+    "告诉": "告诉|gao4su5",
+    "问": "问|wen4",
+    "教": "教|jiao1",
+    "给我一本书": "给|gei3 我|wo3 一|yi1 本|ben3 书|shu1",
+    "寄": "寄|ji4",
+    "送一本书给她": "送|song4 一|yi1 本|ben3 书|shu1 给|gei3 她|ta1",
+    "借给": "借|jie4 给|gei3",
+    "我给你做饭": "我|wo3 给|gei3 你|ni3 做饭|zuo4fan4"
+  }
+}

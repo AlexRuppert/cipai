@@ -1,0 +1,88 @@
+{
+  "id": "hao-ma",
+  "summary": "A short question after a suggestion or request asks whether it is all right.",
+  "explanation": "First comes the idea, then the question. 好吗 is a gentle 'okay?'. 可以吗 asks for permission. 怎么样 asks what the other thinks of a plan: 'how about it?'. 好不好 and 行吗 are used in the same way. To agree, say 好, 行 or 可以; 不行 refuses. After a person or thing alone, 好吗 and 怎么样 ask how it is: 你好吗, 天气怎么样.",
+  "words": [
+    "好吗",
+    "可以吗",
+    "怎么样",
+    "好不好",
+    "行吗"
+  ],
+  "examples": [
+    {
+      "zh": "我们一起去，好吗？",
+      "en": "Let's go together, okay?"
+    },
+    {
+      "zh": "请你等我一下，好吗？",
+      "en": "Please wait a moment for me, okay?"
+    },
+    {
+      "zh": "我用一下你的电脑，可以吗？",
+      "en": "May I use your computer for a moment?"
+    },
+    {
+      "zh": "明天去看电影，怎么样？",
+      "en": "How about going to see a film tomorrow?"
+    }
+  ],
+  "practice": [
+    {
+      "zh": "你帮我看一下，好吗？",
+      "en": "Take a look for me, okay?"
+    },
+    {
+      "zh": "我坐这儿，可以吗？",
+      "en": "I'll sit here, is that all right?"
+    },
+    {
+      "zh": "晚上吃饺子，怎么样？",
+      "en": "How about dumplings tonight?"
+    },
+    {
+      "zh": "别告诉妈妈，好吗？",
+      "en": "Don't tell Mom, okay?"
+    },
+    {
+      "zh": "我明天给你打电话，可以吗？",
+      "en": "I'll call you tomorrow, is that all right?"
+    },
+    {
+      "zh": "我们休息一会儿，怎么样？",
+      "en": "How about we rest for a while?"
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "ba-suggest",
+      "difference": "我们走吧 urges gently and expects a yes. 我们走，好吗？ leaves the decision more to the listener."
+    }
+  ],
+  "marked": {
+    "我们一起去，好吗？": "我们|wo3men5|suggestion 一起|yi1qi3|suggestion 去|qu4|suggestion ， 好|hao3|好吗 吗|ma5|好吗 ？",
+    "请你等我一下，好吗？": "请|qing3|suggestion 你|ni3|suggestion 等|deng3|suggestion 我|wo3|suggestion 一下|yi1xia4|suggestion ， 好|hao3|好吗 吗|ma5|好吗 ？",
+    "我用一下你的电脑，可以吗？": "我|wo3|suggestion 用|yong4|suggestion 一下|yi1xia4|suggestion 你|ni3|suggestion 的|de5|suggestion 电脑|dian4nao3|suggestion ， 可以|ke3yi3|可以吗 吗|ma5|可以吗 ？",
+    "明天去看电影，怎么样？": "明天|ming2tian1|suggestion 去|qu4|suggestion 看|kan4|suggestion 电影|dian4ying3|suggestion ， 怎么样|zen3me5yang4|怎么样 ？",
+    "你帮我看一下，好吗？": "你|ni3|suggestion 帮|bang1|suggestion 我|wo3|suggestion 看|kan4|suggestion 一下|yi1xia4|suggestion ， 好|hao3|好吗 吗|ma5|好吗 ？",
+    "我坐这儿，可以吗？": "我|wo3|suggestion 坐|zuo4|suggestion 这儿|zhe4r5|suggestion ， 可以|ke3yi3|可以吗 吗|ma5|可以吗 ？",
+    "晚上吃饺子，怎么样？": "晚上|wan3shang5|suggestion 吃|chi1|suggestion 饺子|jiao3zi5|suggestion ， 怎么样|zen3me5yang4|怎么样 ？",
+    "别告诉妈妈，好吗？": "别|bie2|suggestion 告诉|gao4su5|suggestion 妈妈|ma1ma5|suggestion ， 好|hao3|好吗 吗|ma5|好吗 ？",
+    "我明天给你打电话，可以吗？": "我|wo3|suggestion 明天|ming2tian1|suggestion 给|gei3|suggestion 你|ni3|suggestion 打|da3|suggestion 电话|dian4hua4|suggestion ， 可以|ke3yi3|可以吗 吗|ma5|可以吗 ？",
+    "我们休息一会儿，怎么样？": "我们|wo3men5|suggestion 休息|xiu1xi5|suggestion 一会儿|yi1hui4r5|suggestion ， 怎么样|zen3me5yang4|怎么样 ？",
+    "好吗": "好|hao3 吗|ma5",
+    "可以吗": "可以|ke3yi3 吗|ma5",
+    "怎么样": "怎么样|zen3me5yang4",
+    "好不好": "好|hao3 不|bu4 好|hao3",
+    "行吗": "行|xing2 吗|ma5",
+    "好": "好|hao3",
+    "行": "行|xing2",
+    "可以": "可以|ke3yi3",
+    "不行": "不|bu4 行|xing2",
+    "你好吗": "你好|ni3hao3 吗|ma5",
+    "天气怎么样": "天气|tian1qi4 怎么样|zen3me5yang4",
+    "我们走吧": "我们|wo3men5 走|zou3 吧|ba5",
+    "我们走": "我们|wo3men5 走|zou3"
+  }
+}

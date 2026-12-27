@@ -1,0 +1,82 @@
+{
+  "id": "double-no",
+  "summary": "Two negatives together make a positive, often a forceful one.",
+  "explanation": "不得不 + verb means 'have no choice but to', usually against one's wishes: 我不得不走. 没有 … 不 … means that there is no exception: 没有人不喜欢他 is 'everyone likes him'. Not every double negative is forceful. 不是不 is a careful 'it's not that I don't': 我不是不想去 means 'it's not that I don't want to go'.",
+  "words": [
+    "不得不",
+    "没有",
+    "不"
+  ],
+  "examples": [
+    {
+      "zh": "我不得不告诉他。",
+      "en": "I had no choice but to tell him."
+    },
+    {
+      "zh": "下雨了，我们不得不回家。",
+      "en": "It started raining, so we had to go home."
+    },
+    {
+      "zh": "没有人不喜欢她。",
+      "en": "There is nobody who doesn't like her."
+    },
+    {
+      "zh": "这里没有一个人不认识他。",
+      "en": "Everyone here knows him."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "太晚了，我不得不打车。",
+      "en": "It was too late, so I had to take a taxi."
+    },
+    {
+      "zh": "他病了，不得不在家休息。",
+      "en": "He's ill and has to rest at home."
+    },
+    {
+      "zh": "没有人不知道这件事。",
+      "en": "There's nobody who doesn't know about this."
+    },
+    {
+      "zh": "我不得不说，你做得很好。",
+      "en": "I have to say, you did very well."
+    },
+    {
+      "zh": "我们班没有一个人不会游泳。",
+      "en": "There's no one in our class who can't swim."
+    },
+    {
+      "zh": "车坏了，我们不得不走路回家。",
+      "en": "The car broke down, so we had to walk home."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "dei",
+      "difference": "得 simply says 'must': 我得走. 不得不 adds that one would rather not."
+    }
+  ],
+  "marked": {
+    "我不得不告诉他。": "我|wo3 不得不|bu4de2bu4|不得不 告诉|gao4su5 他|ta1 。",
+    "下雨了，我们不得不回家。": "下雨|xia4yu3 了|le5 ， 我们|wo3men5 不得不|bu4de2bu4|不得不 回|hui2 家|jia1 。",
+    "没有人不喜欢她。": "没有|mei2you3|没有 人|ren2 不|bu4|不 喜欢|xi3huan5 她|ta1 。",
+    "这里没有一个人不认识他。": "这里|zhe4li3 没有|mei2you3|没有 一|yi1 个|ge4 人|ren2 不|bu4|不 认识|ren4shi5 他|ta1 。",
+    "太晚了，我不得不打车。": "太|tai4 晚|wan3 了|le5 ， 我|wo3 不得不|bu4de2bu4|不得不 打车|da3che1 。",
+    "他病了，不得不在家休息。": "他|ta1 病|bing4 了|le5 ， 不得不|bu4de2bu4|不得不 在|zai4 家|jia1 休息|xiu1xi5 。",
+    "没有人不知道这件事。": "没有|mei2you3|没有 人|ren2 不|bu4|不 知道|zhi1dao4 这|zhe4 件|jian4 事|shi4 。",
+    "我不得不说，你做得很好。": "我|wo3 不得不|bu4de2bu4|不得不 说|shuo1 ， 你|ni3 做|zuo4 得|de5 很|hen3 好|hao3 。",
+    "我们班没有一个人不会游泳。": "我们|wo3men5 班|ban1 没有|mei2you3|没有 一|yi1 个|ge4 人|ren2 不|bu4|不 会|hui4 游泳|you2yong3 。",
+    "车坏了，我们不得不走路回家。": "车|che1 坏|huai4 了|le5 ， 我们|wo3men5 不得不|bu4de2bu4|不得不 走路|zou3lu4 回|hui2 家|jia1 。",
+    "不得不": "不得不|bu4de2bu4",
+    "没有": "没有|mei2you3",
+    "不": "不|bu4",
+    "我不得不走": "我|wo3 不得不|bu4de2bu4 走|zou3",
+    "没有人不喜欢他": "没有|mei2you3 人|ren2 不|bu4 喜欢|xi3huan5 他|ta1",
+    "不是不": "不|bu4 是|shi4 不|bu4",
+    "我不是不想去": "我|wo3 不|bu4 是|shi4 不|bu4 想|xiang3 去|qu4",
+    "得": "得|dei3",
+    "我得走": "我|wo3 得|dei3 走|zou3"
+  }
+}

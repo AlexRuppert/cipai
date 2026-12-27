@@ -82,6 +82,7 @@ exists only as markup, extract it instead of writing a second version.
 | Component | Use |
 | --- | --- |
 | [TextDisplay](../../src/components/TextDisplay.svelte) | Hanzi with pinyin and tone colors; a tap opens the character |
+| [ChineseWord](../../src/components/ChineseWord.svelte) | A small word with pinyin and tone colors inside a sentence; a tap opens its card |
 | `exampleElement`, `definitionsElement`, `wordDisplay`, `aiBadge` in [InfoCard](../../src/components/InfoCard.svelte) | Example sentence, meanings, headword and AI mark |
 | [WordPopup](../../src/components/WordPopup.svelte) | Makes a word open its card; every dictionary word named on a screen should |
 | [Disclosure](../../src/components/Disclosure.svelte) | A line of a card that folds out |
@@ -95,6 +96,7 @@ exists only as markup, extract it instead of writing a second version.
 | [TagFilter](../../src/components/TagFilter.svelte) | Limits words to any or all of some tags |
 | [SearchModeSwitch](../../src/components/SearchModeSwitch.svelte) | Switches between two views of a screen |
 | [BottomSheet](../../src/components/BottomSheet.svelte) | A dialog with choices |
+| [ChoiceSheet](../../src/components/ChoiceSheet.svelte) | A vertical menu to choose one of many |
 | [FormDialog](../../src/components/FormDialog.svelte) | A dialog to type in; the only one that a menu may open besides ConfirmDialog, because a menu closes other dialogs that it opens |
 
 Buttons that stay at the bottom of a screen get `{@attach keepToastsAbove}` from
@@ -104,6 +106,17 @@ Buttons that stay at the bottom of a screen get `{@attach keepToastsAbove}` from
 
 - Show the useful content without a tap. A fold-out line shows the content itself, shortened, never
   just a title such as "Explanation"; only details are folded away.
+- Headings of a section use the class `heading`, those above the entries of a list `heading-band`, both from
+  [app.css](../../src/app.css). Never set text apart only by `opacity` or a shade of gray: on the dark background nobody sees it.
+- Keep to few vertical lines: all boxes of a screen share their left and right edge, and all text in and between them
+  starts on one line, such as 14px (`pl-3.5`) inside the boxes in [Grammar](../../src/views/Grammar.svelte). Check it with the `edges`
+  action of `bun run ui`.
+- A control looks like what it does: an action is a button (`btn preset-tonal`, above a list an [ActionButton](../../src/components/ActionButton.svelte)), one choice of several is a
+  `SearchModeSwitch` (`isWide` in a grid with labels), and only a filter that is on or off is a `FilterChip`. In one group, all have icons or none.
+- Weight follows use: the action a screen is mainly for is the only filled button (`preset-filled-primary-500`). What is used once or twice
+  goes into a "More actions" menu, not next to it in the same style. [Grammar](../../src/views/Grammar.svelte) has both.
+- Nothing scrolls sideways. Let chips wrap, and open a [ChoiceSheet](../../src/components/ChoiceSheet.svelte) for choices
+  that need more than two rows.
 - Height is scarce on a phone. Do not give a single action a row of its own: put it in an existing
   row, such as the last line of a card ([WordActions](../../src/components/WordActions.svelte)).
 - Icons at the right edge of a card share one vertical line: they are centered in a box of `size-11`

@@ -1,0 +1,63 @@
+{
+  "id": "two-sides",
+  "summary": "一方面 + A, then 另一方面 + B: two sides of one matter.",
+  "explanation": "It sets out two reasons, aims or effects that belong together. They can support each other or pull apart; for a contrast, 又 or 但是 is often added in the second part. It is somewhat formal. 另一方面 can also appear alone, meaning 'on the other hand'.",
+  "words": [
+    "一方面",
+    "另一方面"
+  ],
+  "examples": [
+    {
+      "zh": "一方面很贵，另一方面也不好看。",
+      "en": "For one thing it's expensive, and for another it isn't pretty."
+    },
+    {
+      "zh": "我一方面想去，另一方面又怕累。",
+      "en": "I want to go, but on the other hand I'm afraid it will be tiring."
+    },
+    {
+      "zh": "学中文一方面有用，另一方面也有趣。",
+      "en": "Learning Chinese is useful on the one hand and interesting on the other."
+    },
+    {
+      "zh": "我们一方面要工作，另一方面要学习。",
+      "en": "We have to work on the one hand and study on the other."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "我一方面高兴，另一方面也担心。",
+      "en": "On the one hand I'm happy, on the other I'm worried."
+    },
+    {
+      "zh": "一方面太远，另一方面也没时间。",
+      "en": "For one thing it's too far, for another there's no time."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "while",
+      "difference": "一边…一边 is two actions at once. 一方面…另一方面 is two sides of a matter or argument."
+    },
+    {
+      "id": "firstly",
+      "difference": "首先…其次 numbers points in order; 一方面…另一方面 weighs two sides together."
+    }
+  ],
+  "marked": {
+    "一方面很贵，另一方面也不好看。": "一方面|yi1fang1mian4|一方面 很|hen3|A 贵|gui4|A ， 另一方面|ling4yi1fang1mian4|另一方面 也|ye3 不|bu4|B 好看|hao3kan4|B 。",
+    "我一方面想去，另一方面又怕累。": "我|wo3 一方面|yi1fang1mian4|一方面 想|xiang3|A 去|qu4|A ， 另一方面|ling4yi1fang1mian4|另一方面 又|you4 怕|pa4|B 累|lei4|B 。",
+    "学中文一方面有用，另一方面也有趣。": "学|xue2 中文|zhong1wen2 一方面|yi1fang1mian4|一方面 有用|you3yong4|A ， 另一方面|ling4yi1fang1mian4|另一方面 也|ye3 有趣|you3qu4|B 。",
+    "我们一方面要工作，另一方面要学习。": "我们|wo3men5 一方面|yi1fang1mian4|一方面 要|yao4|A 工作|gong1zuo4|A ， 另一方面|ling4yi1fang1mian4|另一方面 要|yao4|B 学习|xue2xi2|B 。",
+    "我一方面高兴，另一方面也担心。": "我|wo3 一方面|yi1fang1mian4|一方面 高兴|gao1xing4|A ， 另一方面|ling4yi1fang1mian4|另一方面 也|ye3 担心|dan1xin1|B 。",
+    "一方面太远，另一方面也没时间。": "一方面|yi1fang1mian4|一方面 太|tai4|A 远|yuan3|A ， 另一方面|ling4yi1fang1mian4|另一方面 也|ye3 没|mei2|B 时间|shi2jian1|B 。",
+    "一方面": "一方面|yi1fang1mian4",
+    "另一方面": "另一方面|ling4yi1fang1mian4",
+    "又": "又|you4",
+    "但是": "但是|dan4shi4",
+    "一边": "一边|yi1bian1",
+    "首先": "首先|shou3xian1",
+    "其次": "其次|qi2ci4"
+  }
+}

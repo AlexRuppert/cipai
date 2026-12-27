@@ -1,0 +1,78 @@
+{
+  "id": "after-that",
+  "summary": "verb + 了 (+ object) + 就 + B: once that is done, B follows.",
+  "explanation": "The 了 after the first verb means that this action is finished by then, even in the future: 我吃了饭就去 is 'I'll go after eating'. 就 stands before the second verb and suggests that it follows soon. When both have already happened, 了 usually ends the sentence too. The object can be left out: 你到了就告诉我.",
+  "words": [
+    "了",
+    "就"
+  ],
+  "examples": [
+    {
+      "zh": "我吃了饭就去。",
+      "en": "I'll go once I've eaten."
+    },
+    {
+      "zh": "他下了课就回家了。",
+      "en": "He went home right after class."
+    },
+    {
+      "zh": "你到了北京就告诉我。",
+      "en": "Tell me once you get to Beijing."
+    },
+    {
+      "zh": "她看了信就哭了。",
+      "en": "She cried after reading the letter."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "我下了班就去找你。",
+      "en": "I'll come see you once I get off work."
+    },
+    {
+      "zh": "他喝了酒就睡了。",
+      "en": "He drank some alcohol and then fell asleep."
+    },
+    {
+      "zh": "她洗了澡就睡觉了。",
+      "en": "She took a shower and then went to sleep."
+    },
+    {
+      "zh": "我们买了票就进去了。",
+      "en": "We bought tickets and then went in."
+    },
+    {
+      "zh": "你起了床就给我打电话。",
+      "en": "Call me once you're up."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "as-soon-as",
+      "difference": "一…就 stresses 'immediately' or 'every time': 他一下课就走."
+    },
+    {
+      "id": "sooner-later",
+      "difference": "就 after a time word means 'as early as': 他六点就走了."
+    }
+  ],
+  "marked": {
+    "我吃了饭就去。": "我|wo3 吃|chi1|verb 了|le5|了 饭|fan4|object 就|jiu4|就 去|qu4|B 。",
+    "他下了课就回家了。": "他|ta1 下|xia4|verb 了|le5|了 课|ke4|object 就|jiu4|就 回|hui2|B 家|jia1|B 了|le5|B 。",
+    "你到了北京就告诉我。": "你|ni3 到|dao4|verb 了|le5|了 北京|bei3jing1|object 就|jiu4|就 告诉|gao4su5|B 我|wo3|B 。",
+    "她看了信就哭了。": "她|ta1 看|kan4|verb 了|le5|了 信|xin4|object 就|jiu4|就 哭|ku1|B 了|le5|B 。",
+    "我下了班就去找你。": "我|wo3 下|xia4|verb 了|le5|了 班|ban1|object 就|jiu4|就 去|qu4|B 找|zhao3|B 你|ni3|B 。",
+    "他喝了酒就睡了。": "他|ta1 喝|he1|verb 了|le5|了 酒|jiu3|object 就|jiu4|就 睡|shui4|B 了|le5|B 。",
+    "她洗了澡就睡觉了。": "她|ta1 洗|xi3|verb 了|le5|了 澡|zao3|object 就|jiu4|就 睡觉|shui4jiao4|B 了|le5|B 。",
+    "我们买了票就进去了。": "我们|wo3men5 买|mai3|verb 了|le5|了 票|piao4|object 就|jiu4|就 进去|jin4qu4|B 了|le5|B 。",
+    "你起了床就给我打电话。": "你|ni3 起|qi3|verb 了|le5|了 床|chuang2|object 就|jiu4|就 给|gei3|B 我|wo3|B 打|da3|B 电话|dian4hua4|B 。",
+    "了": "了|le5",
+    "就": "就|jiu4",
+    "我吃了饭就去": "我|wo3 吃|chi1 了|le5 饭|fan4 就|jiu4 去|qu4",
+    "你到了就告诉我": "你|ni3 到|dao4 了|le5 就|jiu4 告诉|gao4su5 我|wo3",
+    "一": "一|yi1",
+    "他一下课就走": "他|ta1 一|yi1 下|xia4 课|ke4 就|jiu4 走|zou3",
+    "他六点就走了": "他|ta1 六|liu4 点|dian3 就|jiu4 走|zou3 了|le5"
+  }
+}

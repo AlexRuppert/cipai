@@ -1,0 +1,101 @@
+{
+  "id": "make-someone",
+  "summary": "让, 叫, 请 or 使: someone lets, tells, asks or causes another person to do something.",
+  "explanation": "The person after the first word is the one who does the verb. 让 covers 'let', 'make' and 'have'. 叫 is 'tell to'. 请 asks politely or invites, and 请你吃饭 usually means that the speaker pays. 使 means 'cause', mostly a feeling or change, and is common in writing. 不让 is 'not allow', while 让我别去 is 'tells me not to go'.",
+  "words": [
+    "让",
+    "叫",
+    "请",
+    "使"
+  ],
+  "examples": [
+    {
+      "zh": "妈妈不让我玩手机。",
+      "en": "Mom won't let me play on my phone."
+    },
+    {
+      "zh": "老师叫我们早点回家。",
+      "en": "The teacher told us to go home early."
+    },
+    {
+      "zh": "我想请你吃饭。",
+      "en": "I'd like to treat you to a meal."
+    },
+    {
+      "zh": "这个消息使大家很高兴。",
+      "en": "This news made everyone very happy."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "老师让我回答问题。",
+      "en": "The teacher had me answer a question."
+    },
+    {
+      "zh": "他的话让我很生气。",
+      "en": "What he said made me angry."
+    },
+    {
+      "zh": "妈妈叫你回家吃饭。",
+      "en": "Mom is telling you to come home and eat."
+    },
+    {
+      "zh": "对不起，让你久等了。",
+      "en": "Sorry to have kept you waiting."
+    },
+    {
+      "zh": "我想请你帮一个忙。",
+      "en": "I'd like to ask you for a favor."
+    },
+    {
+      "zh": "医生不让他喝酒。",
+      "en": "The doctor doesn't let him drink alcohol."
+    },
+    {
+      "zh": "谁叫你来的？",
+      "en": "Who told you to come?"
+    },
+    {
+      "zh": "音乐使我快乐。",
+      "en": "Music makes me happy."
+    }
+  ],
+  "mistakes": [
+    {
+      "wrong": "他使我去买东西。",
+      "right": "他让我去买东西。",
+      "en": "He had me go shopping.",
+      "why": "使 means to cause, not to tell or ask someone."
+    }
+  ],
+  "compare": [
+    {
+      "id": "bei",
+      "difference": "让 and 叫 can also mark the passive: 车让他骑走了 is 'he rode off on the bike'. The meaning of the rest decides."
+    }
+  ],
+  "marked": {
+    "妈妈不让我玩手机。": "妈妈|ma1ma5 不|bu4 让|rang4|让 我|wo3|person 玩|wan2|verb 手机|shou3ji1 。",
+    "老师叫我们早点回家。": "老师|lao3shi1 叫|jiao4|叫 我们|wo3men5|person 早点|zao3dian3 回|hui2|verb 家|jia1 。",
+    "我想请你吃饭。": "我|wo3 想|xiang3 请|qing3|请 你|ni3|person 吃|chi1|verb 饭|fan4 。",
+    "这个消息使大家很高兴。": "这|zhe4 个|ge4 消息|xiao1xi5 使|shi3|使 大家|da4jia1|person 很|hen3 高兴|gao1xing4|adjective 。",
+    "老师让我回答问题。": "老师|lao3shi1 让|rang4|让 我|wo3|person 回答|hui2da2|verb 问题|wen4ti2 。",
+    "他的话让我很生气。": "他|ta1 的|de5 话|hua4 让|rang4|让 我|wo3|person 很|hen3 生气|sheng1qi4|adjective 。",
+    "妈妈叫你回家吃饭。": "妈妈|ma1ma5 叫|jiao4|叫 你|ni3|person 回|hui2|verb 家|jia1 吃|chi1 饭|fan4 。",
+    "对不起，让你久等了。": "对不起|dui4bu5qi3 ， 让|rang4|让 你|ni3|person 久|jiu3|verb 等|deng3|verb 了|le5 。",
+    "我想请你帮一个忙。": "我|wo3 想|xiang3 请|qing3|请 你|ni3|person 帮|bang1|verb 一|yi1 个|ge4 忙|mang2 。",
+    "医生不让他喝酒。": "医生|yi1sheng1 不|bu4 让|rang4|让 他|ta1|person 喝|he1|verb 酒|jiu3 。",
+    "谁叫你来的？": "谁|shei2 叫|jiao4|叫 你|ni3|person 来|lai2|verb 的|de5 ？",
+    "音乐使我快乐。": "音乐|yin1yue4 使|shi3|使 我|wo3|person 快乐|kuai4le4|adjective 。",
+    "他让我去买东西。": "他|ta1 让|rang4|让 我|wo3|person 去|qu4|verb 买|mai3|verb 东西|dong1xi5 。",
+    "他使我去买东西。": "他|ta1 使|shi3 我|wo3 去|qu4 买|mai3 东西|dong1xi5 。",
+    "让": "让|rang4",
+    "叫": "叫|jiao4",
+    "请": "请|qing3",
+    "使": "使|shi3",
+    "请你吃饭": "请|qing3 你|ni3 吃|chi1 饭|fan4",
+    "不让": "不|bu4 让|rang4",
+    "让我别去": "让|rang4 我|wo3 别|bie2 去|qu4",
+    "车让他骑走了": "车|che1 让|rang4 他|ta1 骑|qi2 走|zou3 了|le5"
+  }
+}

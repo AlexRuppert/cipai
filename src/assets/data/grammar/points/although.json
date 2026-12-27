@@ -1,0 +1,100 @@
+{
+  "id": "although",
+  "summary": "虽然 or 尽管 admits a fact, and 但是, 可是 or 不过 adds the contrast.",
+  "explanation": "English drops 'but' after 'although'; Chinese usually keeps 但是, or has 还是 'still' or 却 'yet'. 虽然 can be left out: 很贵，但是很好吃. 虽然 stands before or after the subject. 尽管 is a bit more formal, and 不过 is a lighter 'but'. Before a verb, 尽管 can instead mean 'feel free to': 你尽管说.",
+  "words": [
+    "虽然",
+    "尽管",
+    "但是",
+    "可是",
+    "不过"
+  ],
+  "examples": [
+    {
+      "zh": "虽然很贵，但是很好吃。",
+      "en": "Although it's expensive, it's delicious."
+    },
+    {
+      "zh": "他虽然很忙，可是每天运动。",
+      "en": "Although he is busy, he exercises every day."
+    },
+    {
+      "zh": "虽然下雨了，但是我们还是去了。",
+      "en": "Although it was raining, we still went."
+    },
+    {
+      "zh": "尽管很累，不过我很高兴。",
+      "en": "I'm tired, but I'm happy."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "虽然他很小，但是什么都懂。",
+      "en": "Although he's little, he understands everything."
+    },
+    {
+      "zh": "我虽然会开车，可是没有车。",
+      "en": "Although I can drive, I don't have a car."
+    },
+    {
+      "zh": "虽然天气不好，但是我们玩得很开心。",
+      "en": "Although the weather was bad, we had a lot of fun."
+    },
+    {
+      "zh": "尽管没有钱，但是他很快乐。",
+      "en": "Although he has no money, he's happy."
+    },
+    {
+      "zh": "汉语虽然很难，但是很有意思。",
+      "en": "Although Chinese is hard, it's interesting."
+    },
+    {
+      "zh": "虽然住得很近，可是我们很少见面。",
+      "en": "Although we live close by, we rarely see each other."
+    },
+    {
+      "zh": "虽然我认识他，不过不太熟。",
+      "en": "Although I know him, I don't know him well."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "even-if",
+      "difference": "虽然 is about a fact: 虽然下雨, it is raining. 即使 only supposes: 即使下雨, even if it rains."
+    },
+    {
+      "id": "true-but",
+      "difference": "A是A，不过 also admits a point before objecting, and sounds like a spoken reply: 贵是贵，不过很好."
+    }
+  ],
+  "marked": {
+    "虽然很贵，但是很好吃。": "虽然|sui1ran2|虽然 很|hen3|A 贵|gui4|A ， 但是|dan4shi4|但是 很|hen3|B 好吃|hao3chi1|B 。",
+    "他虽然很忙，可是每天运动。": "他|ta1 虽然|sui1ran2|虽然 很|hen3|A 忙|mang2|A ， 可是|ke3shi4|可是 每天|mei3tian1|B 运动|yun4dong4|B 。",
+    "虽然下雨了，但是我们还是去了。": "虽然|sui1ran2|虽然 下|xia4|A 雨|yu3|A 了|le5|A ， 但是|dan4shi4|但是 我们|wo3men5|B 还是|hai2shi5|B 去|qu4|B 了|le5|B 。",
+    "尽管很累，不过我很高兴。": "尽管|jin3guan3|尽管 很|hen3|A 累|lei4|A ， 不过|bu4guo4|不过 我|wo3|B 很|hen3|B 高兴|gao1xing4|B 。",
+    "虽然他很小，但是什么都懂。": "虽然|sui1ran2|虽然 他|ta1|A 很|hen3|A 小|xiao3|A ， 但是|dan4shi4|但是 什么|shen2me5|B 都|dou1|B 懂|dong3|B 。",
+    "我虽然会开车，可是没有车。": "我|wo3 虽然|sui1ran2|虽然 会|hui4|A 开车|kai1che1|A ， 可是|ke3shi4|可是 没有|mei2you3|B 车|che1|B 。",
+    "虽然天气不好，但是我们玩得很开心。": "虽然|sui1ran2|虽然 天气|tian1qi4|A 不|bu4|A 好|hao3|A ， 但是|dan4shi4|但是 我们|wo3men5|B 玩|wan2|B 得|de5|B 很|hen3|B 开心|kai1xin1|B 。",
+    "尽管没有钱，但是他很快乐。": "尽管|jin3guan3|尽管 没有|mei2you3|A 钱|qian2|A ， 但是|dan4shi4|但是 他|ta1|B 很|hen3|B 快乐|kuai4le4|B 。",
+    "汉语虽然很难，但是很有意思。": "汉语|han4yu3 虽然|sui1ran2|虽然 很|hen3|A 难|nan2|A ， 但是|dan4shi4|但是 很|hen3|B 有|you3|B 意思|yi4si5|B 。",
+    "虽然住得很近，可是我们很少见面。": "虽然|sui1ran2|虽然 住|zhu4|A 得|de5|A 很|hen3|A 近|jin4|A ， 可是|ke3shi4|可是 我们|wo3men5|B 很|hen3|B 少|shao3|B 见面|jian4mian4|B 。",
+    "虽然我认识他，不过不太熟。": "虽然|sui1ran2|虽然 我|wo3|A 认识|ren4shi5|A 他|ta1|A ， 不过|bu4guo4|不过 不|bu4|B 太|tai4|B 熟|shu2|B 。",
+    "虽然": "虽然|sui1ran2",
+    "尽管": "尽管|jin3guan3",
+    "但是": "但是|dan4shi4",
+    "可是": "可是|ke3shi4",
+    "不过": "不过|bu4guo4",
+    "还是": "还是|hai2shi5",
+    "却": "却|que4",
+    "很贵": "很|hen3 贵|gui4",
+    "但是很好吃": "但是|dan4shi4 很|hen3 好吃|hao3chi1",
+    "你尽管说": "你|ni3 尽管|jin3guan3 说|shuo1",
+    "虽然下雨": "虽然|sui1ran2 下雨|xia4yu3",
+    "即使": "即使|ji2shi3",
+    "即使下雨": "即使|ji2shi3 下雨|xia4yu3",
+    "是": "是|shi4",
+    "贵是贵": "贵|gui4 是|shi4 贵|gui4",
+    "不过很好": "不过|bu4guo4 很|hen3 好|hao3"
+  }
+}

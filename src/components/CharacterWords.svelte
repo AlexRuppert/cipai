@@ -33,7 +33,7 @@
 
 {#snippet heading(text: string, action?: Snippet)}
   <div class="flex items-center justify-between">
-    <h3 class="opacity-60">{text}</h3>
+    <h3 class="heading">{text}</h3>
     {@render action?.()}
   </div>
 {/snippet}

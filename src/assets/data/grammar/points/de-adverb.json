@@ -1,0 +1,84 @@
+{
+  "id": "de-adverb",
+  "summary": "Adjective + 地 before a verb says how someone does something.",
+  "explanation": "It is often like English '-ly': 高兴地 is 'happily'. Adjectives with one syllable are usually doubled: 慢慢地. 地 can often be left out, especially after doubled ones: 慢慢走. 地, 的 and 得 sound the same here, de, and in messages many people write 的 instead of 地.",
+  "words": [
+    "地"
+  ],
+  "examples": [
+    {
+      "zh": "他高兴地回家了。",
+      "en": "He went home happily."
+    },
+    {
+      "zh": "他在认真地看书。",
+      "en": "He is reading attentively."
+    },
+    {
+      "zh": "她小声地说了一句话。",
+      "en": "She said something in a low voice."
+    },
+    {
+      "zh": "他慢慢地喝了一杯茶。",
+      "en": "He slowly drank a cup of tea."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "他生气地走了。",
+      "en": "He left angrily."
+    },
+    {
+      "zh": "她安静地坐在那儿。",
+      "en": "She's sitting there quietly."
+    },
+    {
+      "zh": "请认真地写。",
+      "en": "Please write carefully."
+    },
+    {
+      "zh": "他很快地吃完了饭。",
+      "en": "He quickly finished his meal."
+    },
+    {
+      "zh": "他大声地叫我的名字。",
+      "en": "He called my name loudly."
+    },
+    {
+      "zh": "老师奇怪地看着我。",
+      "en": "The teacher looked at me strangely."
+    },
+    {
+      "zh": "我们慢慢地走回家。",
+      "en": "We slowly walked home."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "degree-de",
+      "difference": "地 comes before the verb: 他慢慢地说. 得 follows the verb and judges how it is done: 他说得很慢."
+    }
+  ],
+  "marked": {
+    "他高兴地回家了。": "他|ta1 高兴|gao1xing4|adjective 地|de5|地 回|hui2|verb 家|jia1 了|le5 。",
+    "他在认真地看书。": "他|ta1 在|zai4 认真|ren4zhen1|adjective 地|de5|地 看|kan4|verb 书|shu1 。",
+    "她小声地说了一句话。": "她|ta1 小声|xiao3sheng1|adjective 地|de5|地 说|shuo1|verb 了|le5 一|yi1 句|ju4 话|hua4 。",
+    "他慢慢地喝了一杯茶。": "他|ta1 慢慢|man4man4|adjective 地|de5|地 喝|he1|verb 了|le5 一|yi1 杯|bei1 茶|cha2 。",
+    "他生气地走了。": "他|ta1 生气|sheng1qi4|adjective 地|de5|地 走|zou3|verb 了|le5 。",
+    "她安静地坐在那儿。": "她|ta1 安静|an1jing4|adjective 地|de5|地 坐|zuo4|verb 在|zai4 那儿|na4r5 。",
+    "请认真地写。": "请|qing3 认真|ren4zhen1|adjective 地|de5|地 写|xie3|verb 。",
+    "他很快地吃完了饭。": "他|ta1 很|hen3|adjective 快|kuai4|adjective 地|de5|地 吃|chi1|verb 完|wan2 了|le5 饭|fan4 。",
+    "他大声地叫我的名字。": "他|ta1 大声|da4sheng1|adjective 地|de5|地 叫|jiao4|verb 我|wo3 的|de5 名字|ming2zi5 。",
+    "老师奇怪地看着我。": "老师|lao3shi1 奇怪|qi2guai4|adjective 地|de5|地 看|kan4|verb 着|zhe5 我|wo3 。",
+    "我们慢慢地走回家。": "我们|wo3men5 慢慢|man4man4|adjective 地|de5|地 走|zou3|verb 回|hui2 家|jia1 。",
+    "地": "地|de5",
+    "高兴地": "高兴|gao1xing4 地|de5",
+    "慢慢地": "慢慢|man4man4 地|de5",
+    "慢慢走": "慢慢|man4man4 走|zou3",
+    "的": "的|de5",
+    "得": "得|de5",
+    "他慢慢地说": "他|ta1 慢慢|man4man4|adjective 地|de5|地 说|shuo1|verb",
+    "他说得很慢": "他|ta1 说|shuo1 得|de5 很|hen3 慢|man4"
+  }
+}

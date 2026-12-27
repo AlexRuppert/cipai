@@ -1,0 +1,86 @@
+{
+  "id": "position-words",
+  "summary": "上, 里 or 下面 after a noun says where: on, in or under it.",
+  "explanation": "English puts these words before the noun, Chinese after it: 桌子上 is 'on the table'. 上面 and 里面 mean the same as 上 and 里, and can also stand alone: 他在里面. After 在, a thing such as 桌子 needs one of these words; places such as 家 or 学校 do not. Countries and cities take no 里: 在中国.",
+  "words": [
+    "上",
+    "里",
+    "下面",
+    "上面",
+    "里面"
+  ],
+  "examples": [
+    {
+      "zh": "书在桌子上。",
+      "en": "The book is on the table."
+    },
+    {
+      "zh": "我的手机在包里。",
+      "en": "My phone is in the bag."
+    },
+    {
+      "zh": "猫在椅子下面。",
+      "en": "The cat is under the chair."
+    },
+    {
+      "zh": "房间里面有人吗？",
+      "en": "Is there anyone in the room?"
+    }
+  ],
+  "practice": [
+    {
+      "zh": "水在杯子里。",
+      "en": "The water is in the cup."
+    },
+    {
+      "zh": "狗在桌子下面。",
+      "en": "The dog is under the table."
+    },
+    {
+      "zh": "学校前面有一条河。",
+      "en": "There's a river in front of the school."
+    },
+    {
+      "zh": "他在我后面。",
+      "en": "He's behind me."
+    },
+    {
+      "zh": "墙上有一张照片。",
+      "en": "There's a photo on the wall."
+    },
+    {
+      "zh": "银行在超市旁边。",
+      "en": "The bank is next to the supermarket."
+    },
+    {
+      "zh": "车里有几个人？",
+      "en": "How many people are in the car?"
+    }
+  ],
+  "mistakes": [],
+  "marked": {
+    "书在桌子上。": "书|shu1 在|zai4 桌子|zhuo1zi5|noun 上|shang4|上 。",
+    "我的手机在包里。": "我|wo3 的|de5 手机|shou3ji1 在|zai4 包|bao1|noun 里|li3|里 。",
+    "猫在椅子下面。": "猫|mao1 在|zai4 椅子|yi3zi5|noun 下面|xia4mian4|下面 。",
+    "房间里面有人吗？": "房间|fang2jian1|noun 里面|li3mian4|里面 有|you3 人|ren2 吗|ma5 ？",
+    "水在杯子里。": "水|shui3 在|zai4 杯子|bei1zi5|noun 里|li3|里 。",
+    "狗在桌子下面。": "狗|gou3 在|zai4 桌子|zhuo1zi5|noun 下面|xia4mian4|下面 。",
+    "学校前面有一条河。": "学校|xue2xiao4|noun 前面|qian2mian4|前面 有|you3 一|yi1 条|tiao2 河|he2 。",
+    "他在我后面。": "他|ta1 在|zai4 我|wo3|noun 后面|hou4mian4|后面 。",
+    "墙上有一张照片。": "墙|qiang2|noun 上|shang4|上 有|you3 一|yi1 张|zhang1 照片|zhao4pian4 。",
+    "银行在超市旁边。": "银行|yin2hang2 在|zai4 超市|chao1shi4|noun 旁边|pang2bian1|旁边 。",
+    "车里有几个人？": "车|che1|noun 里|li3|里 有|you3 几|ji3 个|ge4 人|ren2 ？",
+    "上": "上|shang4",
+    "里": "里|li3",
+    "下面": "下面|xia4mian4",
+    "上面": "上面|shang4mian4",
+    "里面": "里面|li3mian4",
+    "桌子上": "桌子|zhuo1zi5|noun 上|shang4|上",
+    "他在里面": "他|ta1 在|zai4 里面|li3mian4",
+    "在": "在|zai4",
+    "桌子": "桌子|zhuo1zi5",
+    "家": "家|jia1",
+    "学校": "学校|xue2xiao4",
+    "在中国": "在|zai4 中国|zhong1guo2"
+  }
+}

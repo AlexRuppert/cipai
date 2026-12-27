@@ -1,0 +1,75 @@
+{
+  "id": "about-topic",
+  "summary": "关于 or 对于 + topic says what something is about or concerns.",
+  "explanation": "关于 gives the subject matter. It goes before a noun with 的, as in 关于中国的书, after 是, or at the start of a sentence, usually not after the person who acts. 对于 names what an opinion or attitude concerns and can stand before or after that person. It is rather formal, and 对 can usually replace it, though 对 cannot always be replaced by 对于.",
+  "words": [
+    "关于",
+    "对于"
+  ],
+  "examples": [
+    {
+      "zh": "这是一本关于中国历史的书。",
+      "en": "This is a book about Chinese history."
+    },
+    {
+      "zh": "关于这件事，我们明天再谈。",
+      "en": "Let's talk about this matter tomorrow."
+    },
+    {
+      "zh": "对于这个问题，大家看法不同。",
+      "en": "People have different views on this question."
+    },
+    {
+      "zh": "你对于他的决定有什么意见？",
+      "en": "What do you think about his decision?"
+    }
+  ],
+  "practice": [
+    {
+      "zh": "他写了一本关于北京的书。",
+      "en": "He wrote a book about Beijing."
+    },
+    {
+      "zh": "关于考试，你还有什么问题？",
+      "en": "Do you have any other questions about the exam?"
+    },
+    {
+      "zh": "我没有关于他的消息。",
+      "en": "I have no news about him."
+    },
+    {
+      "zh": "对于你的帮助，我非常感谢。",
+      "en": "I'm very grateful for your help."
+    },
+    {
+      "zh": "我想看关于动物的电影。",
+      "en": "I want to watch a movie about animals."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "dui",
+      "difference": "对 also aims behavior at people: 他对我很好. 对于 mostly sets out what a judgment is about: 对于这个问题."
+    }
+  ],
+  "marked": {
+    "这是一本关于中国历史的书。": "这|zhe4 是|shi4 一|yi1 本|ben3 关于|guan1yu2|关于 中国|zhong1guo2|topic 历史|li4shi3|topic 的|de5 书|shu1 。",
+    "关于这件事，我们明天再谈。": "关于|guan1yu2|关于 这|zhe4|topic 件|jian4|topic 事|shi4|topic ， 我们|wo3men5 明天|ming2tian1 再|zai4 谈|tan2 。",
+    "对于这个问题，大家看法不同。": "对于|dui4yu2|对于 这|zhe4|topic 个|ge4|topic 问题|wen4ti2|topic ， 大家|da4jia1 看法|kan4fa3 不同|bu4tong2 。",
+    "你对于他的决定有什么意见？": "你|ni3 对于|dui4yu2|对于 他|ta1|topic 的|de5|topic 决定|jue2ding4|topic 有|you3 什么|shen2me5 意见|yi4jian4 ？",
+    "他写了一本关于北京的书。": "他|ta1 写|xie3 了|le5 一|yi1 本|ben3 关于|guan1yu2|关于 北京|bei3jing1|topic 的|de5 书|shu1 。",
+    "关于考试，你还有什么问题？": "关于|guan1yu2|关于 考试|kao3shi4|topic ， 你|ni3 还|hai2 有|you3 什么|shen2me5 问题|wen4ti2 ？",
+    "我没有关于他的消息。": "我|wo3 没有|mei2you3 关于|guan1yu2|关于 他|ta1|topic 的|de5 消息|xiao1xi5 。",
+    "对于你的帮助，我非常感谢。": "对于|dui4yu2|对于 你|ni3|topic 的|de5|topic 帮助|bang1zhu4|topic ， 我|wo3 非常|fei1chang2 感谢|gan3xie4 。",
+    "我想看关于动物的电影。": "我|wo3 想|xiang3 看|kan4 关于|guan1yu2|关于 动物|dong4wu4|topic 的|de5 电影|dian4ying3 。",
+    "关于": "关于|guan1yu2",
+    "对于": "对于|dui4yu2",
+    "的": "的|de5",
+    "关于中国的书": "关于|guan1yu2 中国|zhong1guo2 的|de5 书|shu1",
+    "是": "是|shi4",
+    "对": "对|dui4",
+    "他对我很好": "他|ta1 对|dui4 我|wo3 很|hen3 好|hao3",
+    "对于这个问题": "对于|dui4yu2 这|zhe4 个|ge4 问题|wen4ti2"
+  }
+}

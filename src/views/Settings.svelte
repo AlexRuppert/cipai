@@ -90,7 +90,7 @@
     <article class="card preset-filled-surface-100-900 rounded-lg p-4">
       <header class="mb-3 flex items-center gap-2">
         <AudioLines class="size-5 text-primary-500" />
-        <h2 class="font-medium">Review</h2>
+        <h2 class="heading">Review</h2>
       </header>
       <label
         class="mb-3 grid grid-cols-[1fr_auto] items-center gap-2 rounded-lg border border-surface-300-700 p-3"
@@ -186,7 +186,7 @@
     <article class="card preset-filled-surface-100-900 rounded-lg p-4">
       <header class="mb-3 flex items-center gap-2">
         <Sprout class="size-5 text-primary-500" />
-        <h2 class="font-medium">Motivation</h2>
+        <h2 class="heading">Motivation</h2>
       </header>
       <label
         class="grid grid-cols-[1fr_auto] items-center gap-2 rounded-lg border border-surface-300-700 p-3"
@@ -233,7 +233,7 @@
     <article class="card preset-filled-surface-100-900 rounded-lg p-4">
       <header class="mb-3 flex items-center gap-2">
         <Palette class="size-5 text-primary-500" />
-        <h2 class="font-medium">Characters</h2>
+        <h2 class="heading">Characters</h2>
       </header>
 
       <div class="space-y-3">
@@ -313,9 +313,7 @@
       <div
         class="mt-4 rounded-lg border border-dashed border-surface-400-600 p-3"
       >
-        <p class="mb-2 text-xs uppercase tracking-[0.15em] opacity-70">
-          Preview
-        </p>
+        <p class="heading mb-2 text-sm">Preview</p>
         <CharacterDisplay
           char="好"
           pinyin="hao3"
@@ -331,7 +329,7 @@
     <article class="card preset-filled-surface-100-900 rounded-lg p-4">
       <header class="mb-3 flex items-center gap-2">
         <LibraryBig class="size-5 text-primary-500" />
-        <h2 class="font-medium">Your words</h2>
+        <h2 class="heading">Your words</h2>
       </header>
       <div class="flex flex-col gap-3 text-xs">
         <div>
@@ -372,7 +370,7 @@
     <article class="card preset-filled-surface-100-900 rounded-lg p-4">
       <header class="mb-3 flex items-center gap-2">
         <KeyRound class="size-5 text-primary-500" />
-        <h2 class="font-medium">AI key</h2>
+        <h2 class="heading">AI key</h2>
       </header>
 
       <p class="mb-3 text-sm text-surface-600-400">

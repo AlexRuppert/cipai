@@ -1,0 +1,95 @@
+{
+  "id": "before-after",
+  "summary": "以前 and 以后 follow an event or length of time: 'before', 'after', 'ago', 'later'.",
+  "explanation": "睡觉以前 is 'before going to bed', and 三天以后 is 'three days later' or 'in three days'. The whole phrase comes before the main action. 前 and 后 are shorter forms: 三年前. On its own, 以前 means 'in the past' and 以后 'later' or 'from now on'. 没结婚以前 means the same as 结婚以前, 'before getting married'.",
+  "words": [
+    "以前",
+    "以后",
+    "前",
+    "后"
+  ],
+  "examples": [
+    {
+      "zh": "下课以后我们去吃饭。",
+      "en": "After class we'll go and eat."
+    },
+    {
+      "zh": "睡觉以前别喝咖啡。",
+      "en": "Don't drink coffee before going to bed."
+    },
+    {
+      "zh": "三年以前我不会开车。",
+      "en": "Three years ago I couldn't drive."
+    },
+    {
+      "zh": "一个星期以后他回来了。",
+      "en": "He came back a week later."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "吃饭以前要洗手。",
+      "en": "You have to wash your hands before eating."
+    },
+    {
+      "zh": "回家以后他看了一会儿书。",
+      "en": "After going home he read for a while."
+    },
+    {
+      "zh": "两年以前我还是学生。",
+      "en": "Two years ago I was still a student."
+    },
+    {
+      "zh": "来中国以前，我没吃过饺子。",
+      "en": "Before I came to China, I had never eaten dumplings."
+    },
+    {
+      "zh": "毕业以后你想做什么？",
+      "en": "What do you want to do after you graduate?"
+    },
+    {
+      "zh": "十分钟以后，雨停了。",
+      "en": "Ten minutes later, the rain stopped."
+    },
+    {
+      "zh": "结婚以前她住在上海。",
+      "en": "Before she got married she lived in Shanghai."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "de-shihou",
+      "difference": "睡觉以前 is before sleeping; 睡觉的时候 is while sleeping."
+    },
+    {
+      "id": "duration-since",
+      "difference": "他是三年前来中国的 says when he came. 他来中国三年了 counts the years from then until now."
+    }
+  ],
+  "marked": {
+    "下课以后我们去吃饭。": "下课|xia4ke4|event 以后|yi3hou4|以后 我们|wo3men5 去|qu4 吃|chi1 饭|fan4 。",
+    "睡觉以前别喝咖啡。": "睡觉|shui4jiao4|event 以前|yi3qian2|以前 别|bie2 喝|he1 咖啡|ka1fei1 。",
+    "三年以前我不会开车。": "三|san1|duration 年|nian2|duration 以前|yi3qian2|以前 我|wo3 不|bu4 会|hui4 开车|kai1che1 。",
+    "一个星期以后他回来了。": "一|yi1|duration 个|ge4|duration 星期|xing1qi1|duration 以后|yi3hou4|以后 他|ta1 回来|hui2lai5 了|le5 。",
+    "吃饭以前要洗手。": "吃|chi1|event 饭|fan4|event 以前|yi3qian2|以前 要|yao4 洗|xi3 手|shou3 。",
+    "回家以后他看了一会儿书。": "回|hui2|event 家|jia1|event 以后|yi3hou4|以后 他|ta1 看|kan4 了|le5 一会儿|yi1hui4r5 书|shu1 。",
+    "两年以前我还是学生。": "两|liang3|duration 年|nian2|duration 以前|yi3qian2|以前 我|wo3 还|hai2 是|shi4 学生|xue2sheng5 。",
+    "来中国以前，我没吃过饺子。": "来|lai2|event 中国|zhong1guo2|event 以前|yi3qian2|以前 ， 我|wo3 没|mei2 吃|chi1 过|guo5 饺子|jiao3zi5 。",
+    "毕业以后你想做什么？": "毕业|bi4ye4|event 以后|yi3hou4|以后 你|ni3 想|xiang3 做|zuo4 什么|shen2me5 ？",
+    "十分钟以后，雨停了。": "十|shi2|duration 分钟|fen1zhong1|duration 以后|yi3hou4|以后 ， 雨|yu3 停|ting2 了|le5 。",
+    "结婚以前她住在上海。": "结婚|jie2hun1|event 以前|yi3qian2|以前 她|ta1 住|zhu4 在|zai4 上海|shang4hai3 。",
+    "以前": "以前|yi3qian2",
+    "以后": "以后|yi3hou4",
+    "前": "前|qian2",
+    "后": "后|hou4",
+    "睡觉以前": "睡觉|shui4jiao4 以前|yi3qian2",
+    "三天以后": "三|san1 天|tian1 以后|yi3hou4",
+    "三年前": "三|san1 年|nian2 前|qian2",
+    "没结婚以前": "没|mei2 结婚|jie2hun1 以前|yi3qian2",
+    "结婚以前": "结婚|jie2hun1 以前|yi3qian2",
+    "睡觉的时候": "睡觉|shui4jiao4 的|de5 时候|shi2hou5",
+    "他是三年前来中国的": "他|ta1 是|shi4 三|san1 年|nian2 前来|qian2lai2 中国|zhong1guo2 的|de5",
+    "他来中国三年了": "他|ta1 来|lai2 中国|zhong1guo2 三|san1 年|nian2 了|le5"
+  }
+}

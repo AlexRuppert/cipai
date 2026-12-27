@@ -1,0 +1,83 @@
+{
+  "id": "you-exist",
+  "summary": "Place + 有 + thing says what is in a place: 'there is'.",
+  "explanation": "The place comes first, usually without 在, then 有, then the thing. The negative is 没有. The thing is usually new to the listener. If both already know which one is meant, it comes first and 在 is used: 书在桌子上 means 'the book is on the table'.",
+  "words": [
+    "有",
+    "没有"
+  ],
+  "examples": [
+    {
+      "zh": "桌子上有一本书。",
+      "en": "There is a book on the table."
+    },
+    {
+      "zh": "房间里有人。",
+      "en": "There is someone in the room."
+    },
+    {
+      "zh": "学校里有很多学生。",
+      "en": "There are many students at the school."
+    },
+    {
+      "zh": "包里没有钱。",
+      "en": "There is no money in the bag."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "冰箱里有牛奶吗？",
+      "en": "Is there milk in the fridge?"
+    },
+    {
+      "zh": "公园里没有人。",
+      "en": "There's nobody in the park."
+    },
+    {
+      "zh": "学校旁边有一个超市。",
+      "en": "There's a supermarket next to the school."
+    },
+    {
+      "zh": "这儿没有厕所。",
+      "en": "There's no toilet here."
+    },
+    {
+      "zh": "你家附近有地铁站吗？",
+      "en": "Is there a subway station near your home?"
+    },
+    {
+      "zh": "树上有三只鸟。",
+      "en": "There are three birds in the tree."
+    },
+    {
+      "zh": "教室里有多少人？",
+      "en": "How many people are in the classroom?"
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "you-have",
+      "difference": "After a person, 有 means 'have'; after a place, it means 'there is': 我有一本书 vs 桌子上有一本书."
+    }
+  ],
+  "marked": {
+    "桌子上有一本书。": "桌子|zhuo1zi5|place 上|shang4|place 有|you3|有 一|yi1|thing 本|ben3|thing 书|shu1|thing 。",
+    "房间里有人。": "房间|fang2jian1|place 里|li3|place 有|you3|有 人|ren2|thing 。",
+    "学校里有很多学生。": "学校|xue2xiao4|place 里|li3|place 有|you3|有 很|hen3|thing 多|duo1|thing 学生|xue2sheng5|thing 。",
+    "包里没有钱。": "包|bao1|place 里|li3|place 没有|mei2you3|有 钱|qian2|thing 。",
+    "冰箱里有牛奶吗？": "冰箱|bing1xiang1|place 里|li3|place 有|you3|有 牛奶|niu2nai3|thing 吗|ma5 ？",
+    "公园里没有人。": "公园|gong1yuan2|place 里|li3|place 没有|mei2you3|有 人|ren2|thing 。",
+    "学校旁边有一个超市。": "学校|xue2xiao4|place 旁边|pang2bian1|place 有|you3|有 一|yi1|thing 个|ge4|thing 超市|chao1shi4|thing 。",
+    "这儿没有厕所。": "这儿|zhe4r5|place 没有|mei2you3|有 厕所|ce4suo3|thing 。",
+    "你家附近有地铁站吗？": "你|ni3|place 家|jia1|place 附近|fu4jin4|place 有|you3|有 地铁站|di4tie3zhan4|thing 吗|ma5 ？",
+    "树上有三只鸟。": "树|shu4|place 上|shang4|place 有|you3|有 三|san1|thing 只|zhi3|thing 鸟|niao3|thing 。",
+    "教室里有多少人？": "教室|jiao4shi4|place 里|li3|place 有|you3|有 多少|duo1shao3|thing 人|ren2|thing ？",
+    "有": "有|you3",
+    "没有": "没有|mei2you3",
+    "在": "在|zai4",
+    "书在桌子上": "书|shu1 在|zai4 桌子|zhuo1zi5 上|shang4",
+    "我有一本书": "我|wo3 有|you3 一|yi1 本|ben3 书|shu1",
+    "桌子上有一本书": "桌子|zhuo1zi5|place 上|shang4|place 有|you3|有 一|yi1|thing 本|ben3|thing 书|shu1|thing"
+  }
+}

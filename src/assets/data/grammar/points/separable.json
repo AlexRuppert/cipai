@@ -1,0 +1,95 @@
+{
+  "id": "separable",
+  "summary": "Some two-syllable verbs are really a verb plus an object, so words can come between them.",
+  "explanation": "见面 'meet' is 见 plus 面, so 了, 过, numbers and time spent doing it go inside: 见过一次面. 睡觉, 结婚, 帮忙 and 游泳 work the same way. They usually take no further object: a person is added with 跟, as in 跟他见面, or inside the verb, as in 帮我的忙.",
+  "words": [
+    "见面",
+    "睡觉",
+    "结婚",
+    "帮忙",
+    "游泳",
+    "跟"
+  ],
+  "examples": [
+    {
+      "zh": "我们见过一次面。",
+      "en": "We have met once."
+    },
+    {
+      "zh": "我没跟他见过面。",
+      "en": "I have never met him."
+    },
+    {
+      "zh": "他帮了我一个大忙。",
+      "en": "He did me a big favor."
+    },
+    {
+      "zh": "我昨天只睡了五个小时觉。",
+      "en": "I only slept five hours yesterday."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "我们见了两次面。",
+      "en": "We met twice."
+    },
+    {
+      "zh": "他结过一次婚。",
+      "en": "He has been married once."
+    },
+    {
+      "zh": "你洗过澡了吗？",
+      "en": "Have you taken a shower yet?"
+    },
+    {
+      "zh": "我想请两天假。",
+      "en": "I'd like to take two days off."
+    },
+    {
+      "zh": "你在生谁的气？",
+      "en": "Who are you angry with?"
+    },
+    {
+      "zh": "我们聊了一会儿天。",
+      "en": "We chatted for a while."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "times",
+      "difference": "With a thing as object, the count goes before it: 看过一次电影. Here it splits the verb."
+    },
+    {
+      "id": "duration",
+      "difference": "A length of time also goes inside: 游了一个小时泳 'swam for an hour'."
+    }
+  ],
+  "marked": {
+    "我们见过一次面。": "我们|wo3men5 见|jian4|见 过|guo5|过 一次|yi1ci4|一次 面|mian4|面 。",
+    "我没跟他见过面。": "我|wo3 没|mei2 跟|gen1 他|ta1 见|jian4|见 过|guo5|过 面|mian4|面 。",
+    "他帮了我一个大忙。": "他|ta1 帮|bang1|帮 了|le5|了 我|wo3 一|yi1 个|ge4 大|da4 忙|mang2|忙 。",
+    "我昨天只睡了五个小时觉。": "我|wo3 昨天|zuo2tian1 只|zhi3 睡|shui4|睡 了|le5|了 五|wu3 个|ge4 小时|xiao3shi2 觉|jiao4|觉 。",
+    "我们见了两次面。": "我们|wo3men5 见|jian4|见 了|le5|了 两|liang3 次|ci4 面|mian4|面 。",
+    "他结过一次婚。": "他|ta1 结|jie1|结 过|guo5|过 一|yi1 次|ci4 婚|hun1|婚 。",
+    "你洗过澡了吗？": "你|ni3 洗|xi3|洗 过|guo5|过 澡|zao3|澡 了|le5 吗|ma5 ？",
+    "我想请两天假。": "我|wo3 想|xiang3 请|qing3|请 两|liang3 天|tian1 假|jia4|假 。",
+    "你在生谁的气？": "你|ni3 在|zai4 生|sheng1|生 谁|shei2 的|de5 气|qi4|气 ？",
+    "我们聊了一会儿天。": "我们|wo3men5 聊|liao2|聊 了|le5|了 一会儿|yi1hui4r5 天|tian1|天 。",
+    "见面": "见面|jian4mian4",
+    "睡觉": "睡觉|shui4jiao4",
+    "结婚": "结婚|jie2hun1",
+    "帮忙": "帮忙|bang1mang2",
+    "游泳": "游泳|you2yong3",
+    "跟": "跟|gen1",
+    "见": "见|jian4",
+    "面": "面|mian4",
+    "了": "了|le5",
+    "过": "过|guo5",
+    "见过一次面": "见|jian4 过|guo5 一次|yi1ci4 面|mian4",
+    "跟他见面": "跟|gen1 他|ta1 见面|jian4mian4",
+    "帮我的忙": "帮|bang1 我|wo3 的|de5 忙|mang2",
+    "看过一次电影": "看|kan4 过|guo5 一次|yi1ci4 电影|dian4ying3",
+    "游了一个小时泳": "游|you2 了|le5 一|yi1 个|ge4 小时|xiao3shi2 泳|yong3"
+  }
+}

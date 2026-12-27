@@ -1,0 +1,78 @@
+{
+  "id": "not-but",
+  "summary": "不是 + A, then 而是 + B: not A, but B.",
+  "explanation": "It rejects one idea and puts the right one in its place. A and B can be nouns, verbs or longer phrases. A shared subject is named only once, before 不是. Reasons can be corrected too: 不是因为钱，而是因为时间. In speech, 而是 is often shortened to 是.",
+  "words": [
+    "不是",
+    "而是"
+  ],
+  "examples": [
+    {
+      "zh": "他不是老师，而是医生。",
+      "en": "He isn't a teacher, he's a doctor."
+    },
+    {
+      "zh": "她找的不是我，而是你。",
+      "en": "It isn't me she's looking for, it's you."
+    },
+    {
+      "zh": "这不是你的错，而是我的错。",
+      "en": "This isn't your fault, it's mine."
+    },
+    {
+      "zh": "我不是不想去，而是没时间。",
+      "en": "It's not that I don't want to go; I just don't have time."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "今天不是星期五，而是星期六。",
+      "en": "Today isn't Friday but Saturday."
+    },
+    {
+      "zh": "他不是不懂，而是不想说。",
+      "en": "It's not that he doesn't understand, he just doesn't want to say."
+    },
+    {
+      "zh": "我要的不是钱，而是时间。",
+      "en": "What I want isn't money but time."
+    },
+    {
+      "zh": "她不是生气，而是累了。",
+      "en": "She's not angry, she's tired."
+    },
+    {
+      "zh": "这不是茶，而是药。",
+      "en": "This isn't tea, it's medicine."
+    },
+    {
+      "zh": "我不是坐车来的，而是走路来的。",
+      "en": "I didn't come by car, I came on foot."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "either-or",
+      "difference": "不是…就是 means A or B, and A is not denied. 不是…而是 means B and not A."
+    }
+  ],
+  "marked": {
+    "他不是老师，而是医生。": "他|ta1 不是|bu4shi4|不是 老师|lao3shi1|A ， 而是|er2shi4|而是 医生|yi1sheng1|B 。",
+    "她找的不是我，而是你。": "她|ta1 找|zhao3 的|de5 不是|bu4shi4|不是 我|wo3|A ， 而是|er2shi4|而是 你|ni3|B 。",
+    "这不是你的错，而是我的错。": "这|zhe4 不是|bu4shi4|不是 你|ni3|A 的|de5|A 错|cuo4|A ， 而是|er2shi4|而是 我|wo3|B 的|de5|B 错|cuo4|B 。",
+    "我不是不想去，而是没时间。": "我|wo3 不是|bu4shi4|不是 不|bu4|A 想|xiang3|A 去|qu4|A ， 而是|er2shi4|而是 没|mei2|B 时间|shi2jian1|B 。",
+    "今天不是星期五，而是星期六。": "今天|jin1tian1 不是|bu4shi4|不是 星期五|xing1qi1wu3|A ， 而是|er2shi4|而是 星期六|xing1qi1liu4|B 。",
+    "他不是不懂，而是不想说。": "他|ta1 不是|bu4shi4|不是 不|bu4|A 懂|dong3|A ， 而是|er2shi4|而是 不|bu4|B 想|xiang3|B 说|shuo1|B 。",
+    "我要的不是钱，而是时间。": "我|wo3 要|yao4 的|de5 不是|bu4shi4|不是 钱|qian2|A ， 而是|er2shi4|而是 时间|shi2jian1|B 。",
+    "她不是生气，而是累了。": "她|ta1 不是|bu4shi4|不是 生气|sheng1qi4|A ， 而是|er2shi4|而是 累|lei4|B 了|le5|B 。",
+    "这不是茶，而是药。": "这|zhe4 不是|bu4shi4|不是 茶|cha2|A ， 而是|er2shi4|而是 药|yao4|B 。",
+    "我不是坐车来的，而是走路来的。": "我|wo3 不是|bu4shi4|不是 坐|zuo4|A 车|che1|A 来|lai2|A 的|de5|A ， 而是|er2shi4|而是 走路|zou3lu4|B 来|lai2|B 的|de5|B 。",
+    "不是": "不|bu4 是|shi4",
+    "而是": "而是|er2shi4",
+    "不是因为钱": "不|bu4 是|shi4 因为|yin1wei4 钱|qian2",
+    "而是因为时间": "而是|er2shi4 因为|yin1wei4 时间|shi2jian1",
+    "是": "是|shi4",
+    "就是": "就|jiu4 是|shi4"
+  }
+}

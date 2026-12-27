@@ -7,6 +7,7 @@ import { dictionaryController } from '@/server/api/dictionary/dictionary.control
 import { flashcardsController } from '@/server/api/flashcards/flashcards.controller'
 import { errorHandling } from '@/server/api/errors'
 import { debugController } from '@/server/api/debug/debug.controller'
+import { grammarController } from '@/server/api/grammar/grammar.controller'
 import { readerController } from '@/server/api/reader/reader.controller'
 import { settingsController } from '@/server/api/settings/settings.controller'
 import { statisticsController } from '@/server/api/statistics/statistics.controller'
@@ -61,6 +62,7 @@ export function createApp(options: { staticAssets?: string } = {}) {
     .use(tonesController)
     .use(wordListsController)
     .use(readerController)
+    .use(grammarController)
     .use(suggestionsController)
     .use(statisticsController)
     .use(settingsController)

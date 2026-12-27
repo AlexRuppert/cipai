@@ -1,0 +1,79 @@
+{
+  "id": "you-have",
+  "summary": "A person + 有 + thing: someone has something.",
+  "explanation": "The owner comes first, then 有, then what they have: things, family, time. 有 always keeps the same form. Its negative is 没有, never 不有. In speech, 没有 before a noun is often just 没: 我没钱. After a place, 有 means 'there is' instead.",
+  "words": [
+    "有",
+    "没有"
+  ],
+  "examples": [
+    {
+      "zh": "我有一个哥哥。",
+      "en": "I have an older brother."
+    },
+    {
+      "zh": "你有时间吗？",
+      "en": "Do you have time?"
+    },
+    {
+      "zh": "我没有钱。",
+      "en": "I have no money."
+    },
+    {
+      "zh": "他们有两个孩子。",
+      "en": "They have two children."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "她有很多朋友。",
+      "en": "She has many friends."
+    },
+    {
+      "zh": "你有几个孩子？",
+      "en": "How many children do you have?"
+    },
+    {
+      "zh": "我爸爸没有车。",
+      "en": "My dad doesn't have a car."
+    },
+    {
+      "zh": "我妹妹有一只小猫。",
+      "en": "My little sister has a kitten."
+    },
+    {
+      "zh": "谁有笔？",
+      "en": "Who has a pen?"
+    },
+    {
+      "zh": "你明天有课吗？",
+      "en": "Do you have class tomorrow?"
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "you-exist",
+      "difference": "After a person, 有 means 'have': 我有一本书. After a place, it means 'there is': 桌子上有一本书."
+    }
+  ],
+  "marked": {
+    "我有一个哥哥。": "我|wo3|person 有|you3|有 一|yi1|thing 个|ge4|thing 哥哥|ge1ge5|thing 。",
+    "你有时间吗？": "你|ni3|person 有|you3|有 时间|shi2jian1|thing 吗|ma5 ？",
+    "我没有钱。": "我|wo3|person 没有|mei2you3|有 钱|qian2|thing 。",
+    "他们有两个孩子。": "他们|ta1men5|person 有|you3|有 两|liang3|thing 个|ge4|thing 孩子|hai2zi5|thing 。",
+    "她有很多朋友。": "她|ta1|person 有|you3|有 很|hen3|thing 多|duo1|thing 朋友|peng2you5|thing 。",
+    "你有几个孩子？": "你|ni3|person 有|you3|有 几|ji3|thing 个|ge4|thing 孩子|hai2zi5|thing ？",
+    "我爸爸没有车。": "我|wo3|person 爸爸|ba4ba5|person 没有|mei2you3|有 车|che1|thing 。",
+    "我妹妹有一只小猫。": "我|wo3|person 妹妹|mei4mei5|person 有|you3|有 一|yi1|thing 只|zhi3|thing 小|xiao3|thing 猫|mao1|thing 。",
+    "谁有笔？": "谁|shei2|person 有|you3|有 笔|bi3|thing ？",
+    "你明天有课吗？": "你|ni3|person 明天|ming2tian1 有|you3|有 课|ke4|thing 吗|ma5 ？",
+    "有": "有|you3",
+    "没有": "没有|mei2you3",
+    "不有": "不|bu4 有|you3",
+    "没": "没|mei2",
+    "我没钱": "我|wo3|person 没|mei2|没 钱|qian2|thing",
+    "我有一本书": "我|wo3|person 有|you3|有 一|yi1|thing 本|ben3|thing 书|shu1|thing",
+    "桌子上有一本书": "桌子|zhuo1zi5 上|shang4 有|you3 一|yi1 本|ben3 书|shu1"
+  }
+}

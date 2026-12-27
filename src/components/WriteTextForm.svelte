@@ -18,19 +18,25 @@
   import { Bot } from '@lucide/svelte'
   import type { Snippet } from 'svelte'
   import FilterChip from './FilterChip.svelte'
+  import GrammarWishes from './GrammarWishes.svelte'
   import WritingState from './WritingState.svelte'
 
   interface Props {
     initialWishes: Readonly<TextWishes>
-    onWrite: (wishes: TextWishes, topic: string) => void
+    /** Ids of grammar points that are chosen already. */
+    initialPoints: string[]
+    onWrite: (wishes: TextWishes, topic: string, points: string[]) => void
     onSaveAgain: () => void
     onCancel: () => void
   }
-  let { initialWishes, onWrite, onSaveAgain, onCancel }: Props = $props()
+  let { initialWishes, initialPoints, onWrite, onSaveAgain, onCancel }: Props =
+    $props()
 
   // svelte-ignore state_referenced_locally -- changed here until the text is written
   let wishes = $state.raw<TextWishes>({ ...initialWishes })
   let topic = $state<string>('')
+  // svelte-ignore state_referenced_locally -- only how it starts
+  let points = $state.raw<string[]>(initialPoints)
   let tags = $state.raw<TagDto.Output.Get[] | null>(null)
 
   const usesTags = $derived(wishes.learning > 0 && wishes.source === 'tags')
@@ -64,7 +70,7 @@
 
 {#snippet section(title: string, chips: Snippet)}
   <section>
-    <h2 class="text-sm font-medium">{title}</h2>
+    <h2 class="heading text-sm">{title}</h2>
     <div class="flex flex-wrap gap-x-1.5" role="group" aria-label={title}>
       {@render chips()}
     </div>
@@ -86,7 +92,7 @@
   class="animate-rise-in mx-auto flex h-full w-full max-w-2xl flex-col"
   onsubmit={(event) => {
     event.preventDefault()
-    if (!isBlocked) onWrite({ ...wishes, tagIds }, topic)
+    if (!isBlocked) onWrite({ ...wishes, tagIds }, topic, points)
   }}
 >
   <div class="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-3">
@@ -122,6 +128,11 @@
       {/each}
     {/snippet}
     {@render section('Kind', kinds)}
+
+    {#snippet grammar()}
+      <GrammarWishes chosen={points} onChange={(chosen) => (points = chosen)} />
+    {/snippet}
+    {@render section('Grammar to practice', grammar)}
 
     {#snippet lengths()}{@render numbers(TEXT_LENGTHS, 'length')}{/snippet}
     {@render section('Characters, about', lengths)}

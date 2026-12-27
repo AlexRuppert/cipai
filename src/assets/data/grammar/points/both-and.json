@@ -1,0 +1,81 @@
+{
+  "id": "both-and",
+  "summary": "又 + A + 又 + B says that both A and B are true at once.",
+  "explanation": "A and B are usually adjectives or verbs about the same subject: 又高又大, 又哭又笑. They typically point the same way, such as two good or two bad qualities. The adjectives take no 很. The pattern does not join nouns: 'both he and I' is said with 和 and 都, as in 我和他都喜欢.",
+  "words": [
+    "又"
+  ],
+  "examples": [
+    {
+      "zh": "她又聪明又漂亮。",
+      "en": "She is both smart and pretty."
+    },
+    {
+      "zh": "这个菜又便宜又好吃。",
+      "en": "This dish is both cheap and tasty."
+    },
+    {
+      "zh": "孩子们又唱又跳。",
+      "en": "The children are singing and dancing."
+    },
+    {
+      "zh": "他又累又饿，不想说话。",
+      "en": "He is tired and hungry and doesn't want to talk."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "这个孩子又高又瘦。",
+      "en": "This child is both tall and thin."
+    },
+    {
+      "zh": "外面又刮风又下雨。",
+      "en": "It's both windy and rainy outside."
+    },
+    {
+      "zh": "妈妈又要工作又要做饭。",
+      "en": "Mom has to both work and cook."
+    },
+    {
+      "zh": "他写得又快又好。",
+      "en": "He writes both fast and well."
+    },
+    {
+      "zh": "她又想去又不想去。",
+      "en": "She both wants to go and doesn't want to go."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "while",
+      "difference": "一边…一边 is two actions someone carries on together: 一边走一边唱. 又…又 mostly describes: 又高又瘦."
+    },
+    {
+      "id": "again",
+      "difference": "A single 又 usually means 'again': 他又来了."
+    }
+  ],
+  "marked": {
+    "她又聪明又漂亮。": "她|ta1 又|you4|又 聪明|cong1ming5|A 又|you4|又 漂亮|piao4liang5|B 。",
+    "这个菜又便宜又好吃。": "这|zhe4 个|ge4 菜|cai4 又|you4|又 便宜|pian2yi5|A 又|you4|又 好吃|hao3chi1|B 。",
+    "孩子们又唱又跳。": "孩子|hai2zi5 们|men5 又|you4|又 唱|chang4|A 又|you4|又 跳|tiao4|B 。",
+    "他又累又饿，不想说话。": "他|ta1 又|you4|又 累|lei4|A 又|you4|又 饿|e4|B ， 不|bu4 想|xiang3 说话|shuo1hua4 。",
+    "这个孩子又高又瘦。": "这|zhe4 个|ge4 孩子|hai2zi5 又|you4|又 高|gao1|A 又|you4|又 瘦|shou4|B 。",
+    "外面又刮风又下雨。": "外面|wai4mian4 又|you4|又 刮|gua1|A 风|feng1|A 又|you4|又 下|xia4|B 雨|yu3|B 。",
+    "妈妈又要工作又要做饭。": "妈妈|ma1ma5 又|you4|又 要|yao4|A 工作|gong1zuo4|A 又|you4|又 要|yao4|B 做|zuo4|B 饭|fan4|B 。",
+    "他写得又快又好。": "他|ta1 写|xie3 得|de5 又|you4|又 快|kuai4|A 又|you4|又 好|hao3|B 。",
+    "她又想去又不想去。": "她|ta1 又|you4|又 想|xiang3|A 去|qu4|A 又|you4|又 不|bu4|B 想|xiang3|B 去|qu4|B 。",
+    "又": "又|you4",
+    "又高又大": "又|you4 高|gao1 又|you4 大|da4",
+    "又哭又笑": "又|you4 哭|ku1 又|you4 笑|xiao4",
+    "很": "很|hen3",
+    "和": "和|he2",
+    "都": "都|dou1",
+    "我和他都喜欢": "我|wo3 和|he2 他|ta1 都|dou1 喜欢|xi3huan5",
+    "一边": "一边|yi1bian1",
+    "一边走一边唱": "一边|yi1bian1 走|zou3 一边|yi1bian1 唱|chang4",
+    "又高又瘦": "又|you4 高|gao1 又|you4 瘦|shou4",
+    "他又来了": "他|ta1 又|you4 来|lai2 了|le5"
+  }
+}

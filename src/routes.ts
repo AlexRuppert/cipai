@@ -39,6 +39,13 @@ export const routes = {
     'Train characters',
     () => import('@/views/CharacterTrainer.svelte'),
   ),
+  '/grammar': later('Grammar', () => import('@/views/Grammar.svelte')),
+  // before the route with an id, which would match it too
+  '/grammar/practice': later(
+    'Practice grammar',
+    () => import('@/views/GrammarPractice.svelte'),
+  ),
+  '/grammar/:id': later('Grammar', () => import('@/views/GrammarPoint.svelte')),
   '/tags': later('Tags', () => import('@/views/Tags.svelte')),
   '/lists': later('Lists', () => import('@/views/WordLists.svelte')),
   '/lists/:id': later('List', () => import('@/views/WordList.svelte')),

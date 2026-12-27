@@ -1,0 +1,88 @@
+{
+  "id": "appear",
+  "summary": "Says that someone or something turns up or goes away at a place.",
+  "explanation": "The place or time comes first, usually without 在. Whoever arrives or leaves stands after the verb, although English makes it the subject: 家里来了客人 is 'guests have come to our home'. This person or thing is usually new to the listener, often with a number. Someone already known comes before the verb: 王老师来了. Typical verbs are 来, 走, 多, 少, 丢 and 搬走.",
+  "words": [
+    "来",
+    "走",
+    "多",
+    "少",
+    "丢"
+  ],
+  "examples": [
+    {
+      "zh": "前面来了一辆车。",
+      "en": "There's a car coming up ahead."
+    },
+    {
+      "zh": "书包里少了一本书。",
+      "en": "A book is missing from the school bag."
+    },
+    {
+      "zh": "我们班来了一个新同学。",
+      "en": "A new student has joined our class."
+    },
+    {
+      "zh": "昨天我家来了很多客人。",
+      "en": "A lot of guests came to our home yesterday."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "楼下来了几个人。",
+      "en": "A few people have arrived downstairs."
+    },
+    {
+      "zh": "上个星期我们公司走了两个人。",
+      "en": "Two people left our company last week."
+    },
+    {
+      "zh": "前面出现了一个人。",
+      "en": "Someone appeared up ahead."
+    },
+    {
+      "zh": "昨天这儿发生了一件大事。",
+      "en": "Something big happened here yesterday."
+    },
+    {
+      "zh": "我家多了一只猫。",
+      "en": "We have one more cat at home now."
+    },
+    {
+      "zh": "家里是不是来了客人？",
+      "en": "Do you have visitors at home?"
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "you-exist",
+      "difference": "有 only says that something is there: 桌子上有一本书. 多了 says that it is new there: 桌子上多了一本书."
+    }
+  ],
+  "marked": {
+    "前面来了一辆车。": "前面|qian2mian4|place 来|lai2|verb 了|le5|了 一|yi1|thing 辆|liang4|thing 车|che1|thing 。",
+    "书包里少了一本书。": "书包|shu1bao1|place 里|li3|place 少|shao3|verb 了|le5|了 一|yi1|thing 本|ben3|thing 书|shu1|thing 。",
+    "我们班来了一个新同学。": "我们|wo3men5|place 班|ban1|place 来|lai2|verb 了|le5|了 一|yi1|thing 个|ge4|thing 新|xin1|thing 同学|tong2xue2|thing 。",
+    "昨天我家来了很多客人。": "昨天|zuo2tian1 我|wo3|place 家|jia1|place 来|lai2|verb 了|le5|了 很|hen3|thing 多|duo1|thing 客人|ke4ren2|thing 。",
+    "楼下来了几个人。": "楼|lou2|place 下|xia4|place 来|lai2|verb 了|le5|了 几|ji3|thing 个|ge4|thing 人|ren2|thing 。",
+    "上个星期我们公司走了两个人。": "上|shang4 个|ge4 星期|xing1qi1 我们|wo3men5|place 公司|gong1si1|place 走|zou3|verb 了|le5|了 两|liang3|thing 个|ge4|thing 人|ren2|thing 。",
+    "前面出现了一个人。": "前面|qian2mian4|place 出现|chu1xian4|verb 了|le5|了 一|yi1|thing 个|ge4|thing 人|ren2|thing 。",
+    "昨天这儿发生了一件大事。": "昨天|zuo2tian1 这儿|zhe4r5|place 发生|fa1sheng1|verb 了|le5|了 一|yi1|thing 件|jian4|thing 大|da4|thing 事|shi4|thing 。",
+    "我家多了一只猫。": "我|wo3|place 家|jia1|place 多|duo1|verb 了|le5|了 一|yi1|thing 只|zhi3|thing 猫|mao1|thing 。",
+    "家里是不是来了客人？": "家|jia1|place 里|li3|place 是不是|shi4bu4shi4 来|lai2|verb 了|le5|了 客人|ke4ren2|thing ？",
+    "来": "来|lai2",
+    "走": "走|zou3",
+    "多": "多|duo1",
+    "少": "少|shao3",
+    "丢": "丢|diu1",
+    "在": "在|zai4",
+    "家里来了客人": "家里|jia1li3 来|lai2 了|le5 客人|ke4ren2",
+    "王老师来了": "王|wang2 老师|lao3shi1 来|lai2 了|le5",
+    "搬走": "搬走|ban1zou3",
+    "有": "有|you3",
+    "桌子上有一本书": "桌子|zhuo1zi5 上|shang4 有|you3 一|yi1 本|ben3 书|shu1",
+    "多了": "多|duo1 了|le5",
+    "桌子上多了一本书": "桌子|zhuo1zi5 上|shang4 多|duo1 了|le5 一|yi1 本|ben3 书|shu1"
+  }
+}

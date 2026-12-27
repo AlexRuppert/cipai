@@ -11,7 +11,7 @@
   import { Check, ChevronDown, Clock, EllipsisVertical } from '@lucide/svelte'
   import { Menu } from '@skeletonlabs/skeleton-svelte'
   import AddableWord from './AddableWord.svelte'
-  import FilterChip from './FilterChip.svelte'
+  import ActionButton from './ActionButton.svelte'
   import LazyPopup from './LazyPopup.svelte'
   import NewWordsPicker from './NewWordsPicker.svelte'
   import Notice from './Notice.svelte'
@@ -204,17 +204,21 @@
             </AddableWord>
           {/each}
         </ul>
-        <div class="flex min-h-11 items-center justify-between gap-2 px-3">
+        <div
+          class="flex min-h-11 items-center justify-between gap-1.5 px-3 py-1.5"
+        >
           <p class="min-w-0 flex-1 truncate text-sm opacity-70" role="status">
             {#if last}{last.word.charText} {last.text}{/if}
           </p>
           {#if last?.undo}
-            <FilterChip onclick={undo}>Undo</FilterChip>
+            <ActionButton onclick={undo}>Undo</ActionButton>
           {:else if last && onLearn}
-            <FilterChip onclick={onLearn}>Learn it now</FilterChip>
+            <ActionButton onclick={onLearn}>Learn it now</ActionButton>
           {/if}
           {#if words.length > shown.length}
-            <FilterChip onclick={() => (more += MORE)}>Show more</FilterChip>
+            <ActionButton onclick={() => (more += MORE)}>
+              Show more
+            </ActionButton>
           {/if}
         </div>
       {/if}

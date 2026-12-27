@@ -1,0 +1,91 @@
+{
+  "id": "no-shi",
+  "summary": "An age, date, time or price can follow the noun directly, without 是.",
+  "explanation": "The number itself says something about the noun: 我二十岁 is 'I am twenty'. This also works for weekdays, height and time. The plain negative takes 是: 他不是二十岁. With 了 at the end, it means 'by now': 我三十岁了. 多 after a round number means 'over': 二十多岁 is 'twenty-something'. 是 can appear to confirm or correct something.",
+  "words": [
+    "岁",
+    "号",
+    "点",
+    "块",
+    "钱",
+    "星期"
+  ],
+  "examples": [
+    {
+      "zh": "我儿子五岁。",
+      "en": "My son is five."
+    },
+    {
+      "zh": "今天几号？",
+      "en": "What's the date today?"
+    },
+    {
+      "zh": "这本书三十块钱。",
+      "en": "This book costs thirty yuan."
+    },
+    {
+      "zh": "现在已经八点半了。",
+      "en": "It's already half past eight."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "今天星期几？",
+      "en": "What day of the week is it today?"
+    },
+    {
+      "zh": "你女儿几岁？",
+      "en": "How old is your daughter?"
+    },
+    {
+      "zh": "这杯咖啡二十块。",
+      "en": "This cup of coffee is twenty yuan."
+    },
+    {
+      "zh": "昨天八月三号。",
+      "en": "Yesterday was August 3rd."
+    },
+    {
+      "zh": "苹果多少钱？",
+      "en": "How much are the apples?"
+    },
+    {
+      "zh": "我爷爷今年八十岁了。",
+      "en": "My grandpa is eighty this year."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "shi",
+      "difference": "是 links two nouns and is usually needed: 他是老师. An age or price does without it: 他二十岁."
+    }
+  ],
+  "marked": {
+    "我儿子五岁。": "我|wo3|noun 儿子|er2zi5|noun 五|wu3|number 岁|sui4|number 。",
+    "今天几号？": "今天|jin1tian1|noun 几|ji3|number 号|hao4|number ？",
+    "这本书三十块钱。": "这|zhe4|noun 本|ben3|noun 书|shu1|noun 三十|san1shi2|number 块|kuai4|number 钱|qian2|number 。",
+    "现在已经八点半了。": "现在|xian4zai4|noun 已经|yi3jing1 八|ba1|number 点|dian3|number 半|ban4|number 了|le5 。",
+    "今天星期几？": "今天|jin1tian1|noun 星期|xing1qi1|number 几|ji3|number ？",
+    "你女儿几岁？": "你|ni3|noun 女儿|nv3er2|noun 几|ji3|number 岁|sui4|number ？",
+    "这杯咖啡二十块。": "这|zhe4|noun 杯|bei1|noun 咖啡|ka1fei1|noun 二十|er4shi2|number 块|kuai4|number 。",
+    "昨天八月三号。": "昨天|zuo2tian1|noun 八|ba1|number 月|yue4|number 三|san1|number 号|hao4|number 。",
+    "苹果多少钱？": "苹果|ping2guo3|noun 多少|duo1shao3|number 钱|qian2|number ？",
+    "我爷爷今年八十岁了。": "我|wo3|noun 爷爷|ye2ye5|noun 今年|jin1nian2 八十|ba1shi2|number 岁|sui4|number 了|le5 。",
+    "岁": "岁|sui4",
+    "号": "号|hao4",
+    "点": "点|dian3",
+    "块": "块|kuai4",
+    "钱": "钱|qian2",
+    "星期": "星期|xing1qi1",
+    "是": "是|shi4",
+    "我二十岁": "我|wo3 二十|er4shi2 岁|sui4",
+    "他不是二十岁": "他|ta1 不|bu4 是|shi4 二十|er4shi2 岁|sui4",
+    "了": "了|le5",
+    "我三十岁了": "我|wo3 三十|san1shi2 岁|sui4 了|le5",
+    "多": "多|duo1",
+    "二十多岁": "二十多|er4shi2duo1 岁|sui4",
+    "他是老师": "他|ta1 是|shi4 老师|lao3shi1",
+    "他二十岁": "他|ta1 二十|er4shi2 岁|sui4"
+  }
+}

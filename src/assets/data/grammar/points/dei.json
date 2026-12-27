@@ -1,0 +1,77 @@
+{
+  "id": "dei",
+  "summary": "得 before a verb means have to.",
+  "explanation": "It is common in speech. 'Don't have to' is 不用, not 不得 (bùdé), which is formal and means 'must not'. Before an amount, 得 means 'will take' or 'will need': 得三天 is 'it takes three days'. After a verb, as in 跑得快, 得 is pronounced differently and is another word.",
+  "words": [
+    "得"
+  ],
+  "examples": [
+    {
+      "zh": "我得走了。",
+      "en": "I have to go."
+    },
+    {
+      "zh": "你得多喝水。",
+      "en": "You need to drink more water."
+    },
+    {
+      "zh": "明天我得早起。",
+      "en": "I have to get up early tomorrow."
+    },
+    {
+      "zh": "我们得快一点儿。",
+      "en": "We have to hurry up."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "我得去一下银行。",
+      "en": "I have to go to the bank."
+    },
+    {
+      "zh": "你得吃药。",
+      "en": "You have to take your medicine."
+    },
+    {
+      "zh": "我们得先买票。",
+      "en": "We have to buy tickets first."
+    },
+    {
+      "zh": "你得小心一点儿。",
+      "en": "You have to be a bit careful."
+    },
+    {
+      "zh": "我还得写作业呢。",
+      "en": "I still have to do my homework."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "yinggai",
+      "difference": "应该 says that it would be right. 得 says that there is no way around it."
+    },
+    {
+      "id": "degree-de",
+      "difference": "得 after a verb says how something is done: 他起得很早."
+    }
+  ],
+  "marked": {
+    "我得走了。": "我|wo3 得|dei3|得 走|zou3|verb 了|le5 。",
+    "你得多喝水。": "你|ni3 得|dei3|得 多|duo1 喝|he1|verb 水|shui3 。",
+    "明天我得早起。": "明天|ming2tian1 我|wo3 得|dei3|得 早|zao3 起|qi3|verb 。",
+    "我们得快一点儿。": "我们|wo3men5 得|dei3|得 快|kuai4|verb 一点儿|yi1dian3r5 。",
+    "我得去一下银行。": "我|wo3 得|dei3|得 去|qu4|verb 一下|yi1xia4 银行|yin2hang2 。",
+    "你得吃药。": "你|ni3 得|dei3|得 吃|chi1|verb 药|yao4 。",
+    "我们得先买票。": "我们|wo3men5 得|dei3|得 先|xian1 买|mai3|verb 票|piao4 。",
+    "你得小心一点儿。": "你|ni3 得|dei3|得 小心|xiao3xin1|verb 一点儿|yi1dian3r5 。",
+    "我还得写作业呢。": "我|wo3 还|hai2 得|dei3|得 写|xie3|verb 作业|zuo4ye4 呢|ne5 。",
+    "得": "得|dei3",
+    "不用": "不用|bu4yong4",
+    "不得": "不|bu4 得|de2",
+    "得三天": "得|dei3 三|san1 天|tian1",
+    "跑得快": "跑|pao3 得|de5 快|kuai4",
+    "应该": "应该|ying1gai1",
+    "他起得很早": "他|ta1 起|qi3 得|de5 很|hen3 早|zao3"
+  }
+}

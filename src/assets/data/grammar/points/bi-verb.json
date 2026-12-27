@@ -1,0 +1,96 @@
+{
+  "id": "bi-verb",
+  "summary": "比 and 得 together compare how well or in what way two people do something.",
+  "explanation": "比 with B can stand before the verb or after 得: 他比我跑得快 and 他跑得比我快 mean the same. With an object, the verb is said twice, or the first one is left out: 他汉语说得比我好. 很 and 非常 are not used; 'much' is added after the adjective: 快得多. The negative is usually with 没有: 我没有他跑得快.",
+  "words": [
+    "比",
+    "得",
+    "得多",
+    "多了"
+  ],
+  "examples": [
+    {
+      "zh": "他跑得比我快。",
+      "en": "He runs faster than me."
+    },
+    {
+      "zh": "她比我唱得好。",
+      "en": "She sings better than I do."
+    },
+    {
+      "zh": "爸爸比我起得早。",
+      "en": "Dad gets up earlier than I do."
+    },
+    {
+      "zh": "你做饭做得比我好多了。",
+      "en": "You cook much better than I do."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "我比他来得早。",
+      "en": "I came earlier than he did."
+    },
+    {
+      "zh": "她写得比你好。",
+      "en": "She writes better than you."
+    },
+    {
+      "zh": "弟弟比我吃得多。",
+      "en": "My younger brother eats more than I do."
+    },
+    {
+      "zh": "他说得比老师快。",
+      "en": "He speaks faster than the teacher."
+    },
+    {
+      "zh": "我今天睡得比昨天好。",
+      "en": "I slept better today than yesterday."
+    },
+    {
+      "zh": "他比你考得好吗？",
+      "en": "Did he do better on the exam than you?"
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "degree-de",
+      "difference": "Without 比, 得 just judges the action: 他跑得很快."
+    },
+    {
+      "id": "bi-how-much",
+      "difference": "早, 晚, 多 or 少 can also precede the verb, usually with an amount: 他比我早来了十分钟."
+    }
+  ],
+  "marked": {
+    "他跑得比我快。": "他|ta1|A 跑|pao3|verb 得|de5|得 比|bi3|比 我|wo3|B 快|kuai4|adjective 。",
+    "她比我唱得好。": "她|ta1|A 比|bi3|比 我|wo3|B 唱|chang4|verb 得|de5|得 好|hao3|adjective 。",
+    "爸爸比我起得早。": "爸爸|ba4ba5|A 比|bi3|比 我|wo3|B 起|qi3|verb 得|de5|得 早|zao3|adjective 。",
+    "你做饭做得比我好多了。": "你|ni3|A 做|zuo4 饭|fan4 做|zuo4|verb 得|de5|得 比|bi3|比 我|wo3|B 好|hao3|adjective 多|duo1 了|le5 。",
+    "我比他来得早。": "我|wo3|A 比|bi3|比 他|ta1|B 来|lai2|verb 得|de5|得 早|zao3|adjective 。",
+    "她写得比你好。": "她|ta1|A 写|xie3|verb 得|de5|得 比|bi3|比 你|ni3|B 好|hao3|adjective 。",
+    "弟弟比我吃得多。": "弟弟|di4di5|A 比|bi3|比 我|wo3|B 吃|chi1|verb 得|de5|得 多|duo1|adjective 。",
+    "他说得比老师快。": "他|ta1|A 说|shuo1|verb 得|de5|得 比|bi3|比 老师|lao3shi1|B 快|kuai4|adjective 。",
+    "我今天睡得比昨天好。": "我|wo3|A 今天|jin1tian1 睡|shui4|verb 得|de5|得 比|bi3|比 昨天|zuo2tian1|B 好|hao3|adjective 。",
+    "他比你考得好吗？": "他|ta1|A 比|bi3|比 你|ni3|B 考|kao3|verb 得|de5|得 好|hao3|adjective 吗|ma5 ？",
+    "比": "比|bi3",
+    "得": "得|de5",
+    "得多": "得|de5 多|duo1",
+    "多了": "多|duo1 了|le5",
+    "他比我跑得快": "他|ta1 比|bi3 我|wo3 跑|pao3 得|de5 快|kuai4",
+    "他跑得比我快": "他|ta1 跑|pao3 得|de5 比|bi3 我|wo3 快|kuai4",
+    "他汉语说得比我好": "他|ta1 汉语|han4yu3 说|shuo1 得|de5 比|bi3 我|wo3 好|hao3",
+    "很": "很|hen3",
+    "非常": "非常|fei1chang2",
+    "快得多": "快|kuai4 得|de5 多|duo1",
+    "没有": "没有|mei2you3",
+    "我没有他跑得快": "我|wo3 没有|mei2you3 他|ta1 跑|pao3 得|de5 快|kuai4",
+    "他跑得很快": "他|ta1 跑|pao3 得|de5 很|hen3 快|kuai4",
+    "早": "早|zao3",
+    "晚": "晚|wan3",
+    "多": "多|duo1",
+    "少": "少|shao3",
+    "他比我早来了十分钟": "他|ta1 比|bi3 我|wo3 早来|zao3lai2 了|le5 十|shi2 分钟|fen1zhong1"
+  }
+}

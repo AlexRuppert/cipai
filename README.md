@@ -27,6 +27,7 @@ bun run build  # UI, server, dictionary seed files, and CLI
 - [Concepts and product intent](docs/concepts.md)
 - [Current behavior and workflows](docs/business-logic.md)
 - [Roadmap: known gaps, open topics and next steps](docs/roadmap.md)
+- [Grammar catalogue: sources and what was left out](docs/grammar-catalogue.md)
 - [Architecture and data model](docs/architecture.md)
 - [Technical stack and coding guide for agents](docs/technical-guide.md)
 - [Development, configuration, and operations](docs/development.md)

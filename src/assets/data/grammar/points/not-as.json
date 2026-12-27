@@ -1,0 +1,106 @@
+{
+  "id": "not-as",
+  "summary": "A + 没有 + B + adjective says that A is less so than B.",
+  "explanation": "我没有他高 is 'I am not as tall as he is', so he is taller. Here 没有 does not mean 'not have'; the adjective after B shows this. In speech it is often just 没. 那么 before the adjective is optional and means 'so' or 'that': 我没有他那么高. The adjective has no 很.",
+  "words": [
+    "没有",
+    "那么"
+  ],
+  "examples": [
+    {
+      "zh": "我没有他高。",
+      "en": "I am not as tall as he is."
+    },
+    {
+      "zh": "今天没有昨天那么冷。",
+      "en": "Today is not as cold as yesterday."
+    },
+    {
+      "zh": "这本书没有那本有意思。",
+      "en": "This book is not as interesting as that one."
+    },
+    {
+      "zh": "你没有他高吗？",
+      "en": "Aren't you as tall as he is?"
+    }
+  ],
+  "practice": [
+    {
+      "zh": "我没有你忙。",
+      "en": "I'm not as busy as you."
+    },
+    {
+      "zh": "这儿没有北京那么热闹。",
+      "en": "It's not as lively here as in Beijing."
+    },
+    {
+      "zh": "坐车没有坐地铁快。",
+      "en": "Going by car isn't as fast as the subway."
+    },
+    {
+      "zh": "我的房间没有你的干净。",
+      "en": "My room isn't as clean as yours."
+    },
+    {
+      "zh": "考试没有我想的那么难。",
+      "en": "The exam wasn't as hard as I thought."
+    },
+    {
+      "zh": "他没有你说的那么坏。",
+      "en": "He isn't as bad as you say."
+    },
+    {
+      "zh": "弟弟没有哥哥聪明吗？",
+      "en": "Isn't the younger brother as smart as the older one?"
+    }
+  ],
+  "mistakes": [
+    {
+      "wrong": "我没有他一样高。",
+      "right": "我没有他高。",
+      "en": "I am not as tall as he is.",
+      "why": "Between B and the adjective, 那么 or 这么 can stand, but not 一样."
+    }
+  ],
+  "compare": [
+    {
+      "id": "bi",
+      "difference": "比 says who has more: 他比我高. 没有 says who has less: 我没有他高."
+    },
+    {
+      "id": "bu-bi",
+      "difference": "我没有他高 means that he is taller. 我不比他高 only says that I am not taller."
+    },
+    {
+      "id": "buru",
+      "difference": "不如 can stand without an adjective: 我不如他 is 'I am not as good as he is'. 没有 normally needs one."
+    }
+  ],
+  "marked": {
+    "我没有他高。": "我|wo3|A 没有|mei2you3|没有 他|ta1|B 高|gao1|adjective 。",
+    "今天没有昨天那么冷。": "今天|jin1tian1|A 没有|mei2you3|没有 昨天|zuo2tian1|B 那么|na4me5|那么 冷|leng3|adjective 。",
+    "这本书没有那本有意思。": "这|zhe4|A 本|ben3|A 书|shu1|A 没有|mei2you3|没有 那|na4|B 本|ben3|B 有|you3|adjective 意思|yi4si5|adjective 。",
+    "你没有他高吗？": "你|ni3|A 没有|mei2you3|没有 他|ta1|B 高|gao1|adjective 吗|ma5 ？",
+    "我没有你忙。": "我|wo3|A 没有|mei2you3|没有 你|ni3|B 忙|mang2|adjective 。",
+    "这儿没有北京那么热闹。": "这儿|zhe4r5|A 没有|mei2you3|没有 北京|bei3jing1|B 那么|na4me5|那么 热闹|re4nao5|adjective 。",
+    "坐车没有坐地铁快。": "坐|zuo4|A 车|che1|A 没有|mei2you3|没有 坐|zuo4|B 地铁|di4tie3|B 快|kuai4|adjective 。",
+    "我的房间没有你的干净。": "我|wo3|A 的|de5|A 房间|fang2jian1|A 没有|mei2you3|没有 你|ni3|B 的|de5|B 干净|gan1jing4|adjective 。",
+    "考试没有我想的那么难。": "考试|kao3shi4|A 没有|mei2you3|没有 我|wo3|B 想|xiang3|B 的|de5|B 那么|na4me5|那么 难|nan2|adjective 。",
+    "他没有你说的那么坏。": "他|ta1|A 没有|mei2you3|没有 你|ni3|B 说|shuo1|B 的|de5|B 那么|na4me5|那么 坏|huai4|adjective 。",
+    "弟弟没有哥哥聪明吗？": "弟弟|di4di5|A 没有|mei2you3|没有 哥哥|ge1ge5|B 聪明|cong1ming5|adjective 吗|ma5 ？",
+    "我没有他一样高。": "我|wo3|A 没有|mei2you3|没有 他|ta1|B 一样|yi1yang4|一样 高|gao1|adjective 。",
+    "没有": "没有|mei2you3",
+    "那么": "那么|na4me5",
+    "我没有他高": "我|wo3|A 没有|mei2you3|没有 他|ta1|B 高|gao1|adjective",
+    "没": "没|mei2",
+    "我没有他那么高": "我|wo3 没有|mei2you3 他|ta1 那么|na4me5 高|gao1",
+    "很": "很|hen3",
+    "这么": "这么|zhe4me5",
+    "一样": "一样|yi1yang4",
+    "比": "比|bi3",
+    "他比我高": "他|ta1 比|bi3 我|wo3 高|gao1",
+    "我不比他高": "我|wo3 不|bu4 比|bi3 他|ta1 高|gao1",
+    "不如": "不如|bu4ru2",
+    "我不如他": "我|wo3 不如|bu4ru2 他|ta1"
+  }
+}

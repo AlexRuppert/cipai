@@ -212,7 +212,7 @@
           <p class="py-4 text-center text-lg">{wording.allRight}</p>
         {:else}
           <section class="grid grid-cols-[minmax(0,1fr)] gap-2">
-            <h2 class="text-lg font-medium">{wording.missed}</h2>
+            <h2 class="heading text-lg">{wording.missed}</h2>
             <ul
               class="divide-y divide-surface-500/20 rounded-lg bg-surface-500/10"
             >

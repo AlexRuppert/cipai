@@ -1,0 +1,105 @@
+{
+  "id": "direction-as-result",
+  "summary": "上, 下, 出 and 起 after a verb often show a result rather than a real movement.",
+  "explanation": "上 is often about closing, putting on or reaching something: 关上, 穿上, 爱上 'fall in love with'. 下 often keeps or leaves something: 记下, 留下. 出 brings something into view: 说出 'say out loud'. 起 often brings up a subject or memory: 提起 'mention', 想起 'recall'. The meaning depends on the verb, so such pairs are best learned as words.",
+  "words": [
+    "上",
+    "下",
+    "出",
+    "起"
+  ],
+  "examples": [
+    {
+      "zh": "请关上门。",
+      "en": "Please close the door."
+    },
+    {
+      "zh": "请写下你的名字。",
+      "en": "Please write down your name."
+    },
+    {
+      "zh": "他说出了自己的想法。",
+      "en": "He said what he thought."
+    },
+    {
+      "zh": "我想不起他的名字了。",
+      "en": "I can't remember his name."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "穿上衣服吧。",
+      "en": "Put some clothes on."
+    },
+    {
+      "zh": "我没记下他的电话。",
+      "en": "I didn't write down his phone number."
+    },
+    {
+      "zh": "他爱上了一个女孩。",
+      "en": "He fell in love with a girl."
+    },
+    {
+      "zh": "我想起他的名字了。",
+      "en": "I remember his name now."
+    },
+    {
+      "zh": "请留下你的电话。",
+      "en": "Please leave your phone number."
+    },
+    {
+      "zh": "我认不出他了。",
+      "en": "I can't recognize him anymore."
+    },
+    {
+      "zh": "你闭上眼睛。",
+      "en": "Close your eyes."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "direction-compound",
+      "difference": "走上楼 is real movement upward. In 爱上, nothing goes up."
+    },
+    {
+      "id": "chulai",
+      "difference": "看出 usually takes an object; without one, 看出来 is more usual."
+    },
+    {
+      "id": "qilai",
+      "difference": "In 哭起来, 起来 means 'start'. In 想起来, it means the memory comes back."
+    }
+  ],
+  "marked": {
+    "请关上门。": "请|qing3 关|guan1|verb 上|shang4|上 门|men2 。",
+    "请写下你的名字。": "请|qing3 写|xie3|verb 下|xia4|下 你|ni3 的|de5 名字|ming2zi5 。",
+    "他说出了自己的想法。": "他|ta1 说|shuo1|verb 出|chu1|出 了|le5 自己|zi4ji3 的|de5 想法|xiang3fa3 。",
+    "我想不起他的名字了。": "我|wo3 想|xiang3|verb 不|bu4 起|qi3|起 他|ta1 的|de5 名字|ming2zi5 了|le5 。",
+    "穿上衣服吧。": "穿|chuan1|verb 上|shang4|上 衣服|yi1fu5 吧|ba5 。",
+    "我没记下他的电话。": "我|wo3 没|mei2 记|ji4|verb 下|xia4|下 他|ta1 的|de5 电话|dian4hua4 。",
+    "他爱上了一个女孩。": "他|ta1 爱|ai4|verb 上|shang4|上 了|le5 一|yi1 个|ge4 女孩|nv3hai2 。",
+    "我想起他的名字了。": "我|wo3 想|xiang3|verb 起|qi3|起 他|ta1 的|de5 名字|ming2zi5 了|le5 。",
+    "请留下你的电话。": "请|qing3 留|liu2|verb 下|xia4|下 你|ni3 的|de5 电话|dian4hua4 。",
+    "我认不出他了。": "我|wo3 认|ren4|verb 不|bu4 出|chu1|出 他|ta1 了|le5 。",
+    "你闭上眼睛。": "你|ni3 闭|bi4|verb 上|shang4|上 眼睛|yan3jing5 。",
+    "上": "上|shang4",
+    "下": "下|xia4",
+    "出": "出|chu1",
+    "起": "起|qi3",
+    "关上": "关|guan1 上|shang4",
+    "穿上": "穿上|chuan1shang5",
+    "爱上": "爱|ai4 上|shang4",
+    "记下": "记|ji4 下|xia4",
+    "留下": "留下|liu2xia4",
+    "说出": "说出|shuo1chu1",
+    "提起": "提起|ti2qi3",
+    "想起": "想起|xiang3qi3",
+    "走上楼": "走|zou3 上|shang4 楼|lou2",
+    "看出": "看出|kan4chu1",
+    "看出来": "看|kan4 出来|chu1lai5",
+    "哭起来": "哭|ku1 起来|qi3lai5",
+    "起来": "起来|qi3lai5",
+    "想起来": "想起来|xiang3qi5lai5"
+  }
+}

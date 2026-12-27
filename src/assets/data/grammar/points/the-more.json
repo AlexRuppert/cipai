@@ -1,0 +1,78 @@
+{
+  "id": "the-more",
+  "summary": "越 A 越 B means 'the more A, the more B'.",
+  "explanation": "A is what grows, and B changes along with it. With one subject, both follow it: 他越走越快 'the longer he walks, the faster he gets'. The two halves can also have different subjects: 你越说, 我越不懂. No 很 is added. 越早越好 'the sooner the better' is a very common short form.",
+  "words": [
+    "越"
+  ],
+  "examples": [
+    {
+      "zh": "越快越好。",
+      "en": "The faster the better."
+    },
+    {
+      "zh": "雨越下越大。",
+      "en": "The rain is getting heavier and heavier."
+    },
+    {
+      "zh": "中文越学越有意思。",
+      "en": "The more you study Chinese, the more interesting it gets."
+    },
+    {
+      "zh": "你越说，我越不明白。",
+      "en": "The more you say, the less I understand."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "他越跑越快。",
+      "en": "He's running faster and faster."
+    },
+    {
+      "zh": "我越想越生气。",
+      "en": "The more I think about it, the angrier I get."
+    },
+    {
+      "zh": "人越多越好。",
+      "en": "The more people, the better."
+    },
+    {
+      "zh": "这首歌我越听越喜欢。",
+      "en": "The more I listen to this song, the more I like it."
+    },
+    {
+      "zh": "你越着急，越容易做错。",
+      "en": "The more you rush, the easier it is to make mistakes."
+    },
+    {
+      "zh": "衣服越贵越好吗？",
+      "en": "Are clothes better the more expensive they are?"
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "more-and-more",
+      "difference": "越来越冷 is an increase over time. In 越…越…, the first part drives the second."
+    }
+  ],
+  "marked": {
+    "越快越好。": "越|yue4|越 快|kuai4|A 越|yue4|越 好|hao3|B 。",
+    "雨越下越大。": "雨|yu3 越|yue4|越 下|xia4|A 越|yue4|越 大|da4|B 。",
+    "中文越学越有意思。": "中文|zhong1wen2 越|yue4|越 学|xue2|A 越|yue4|越 有|you3|B 意思|yi4si5|B 。",
+    "你越说，我越不明白。": "你|ni3 越|yue4|越 说|shuo1|A ， 我|wo3 越|yue4|越 不|bu4|B 明白|ming2bai5|B 。",
+    "他越跑越快。": "他|ta1 越|yue4|越 跑|pao3|A 越|yue4|越 快|kuai4|B 。",
+    "我越想越生气。": "我|wo3 越|yue4|越 想|xiang3|A 越|yue4|越 生气|sheng1qi4|B 。",
+    "人越多越好。": "人|ren2 越|yue4|越 多|duo1|A 越|yue4|越 好|hao3|B 。",
+    "这首歌我越听越喜欢。": "这|zhe4 首|shou3 歌|ge1 我|wo3 越|yue4|越 听|ting1|A 越|yue4|越 喜欢|xi3huan5|B 。",
+    "你越着急，越容易做错。": "你|ni3 越|yue4|越 着急|zhao2ji2|A ， 越|yue4|越 容易|rong2yi4|B 做|zuo4|B 错|cuo4|B 。",
+    "衣服越贵越好吗？": "衣服|yi1fu5 越|yue4|越 贵|gui4|A 越|yue4|越 好|hao3|B 吗|ma5 ？",
+    "越": "越|yue4",
+    "他越走越快": "他|ta1 越|yue4 走|zou3 越|yue4 快|kuai4",
+    "你越说": "你|ni3 越|yue4 说|shuo1",
+    "我越不懂": "我|wo3 越|yue4 不|bu4 懂|dong3",
+    "很": "很|hen3",
+    "越早越好": "越|yue4 早|zao3 越|yue4 好|hao3",
+    "越来越冷": "越来越|yue4lai2yue4 冷|leng3"
+  }
+}

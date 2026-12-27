@@ -125,6 +125,24 @@ body {
   }
 }
 
+/* Headings differ from the text and entries around them by color and font: on the dark
+   background, shades of gray look the same. */
+@layer components {
+  .heading,
+  .heading-band {
+    color: var(--color-amber-300);
+    font-family: ui-rounded, system-ui, sans-serif;
+    font-weight: 600;
+  }
+
+  /* Above the entries of a list. */
+  .heading-band {
+    border-radius: var(--radius-lg);
+    background-color: --alpha(var(--color-amber-300) / 14%);
+    padding: 0.25rem 0.75rem;
+  }
+}
+
 @layer base {
   /* A popup is above everything that was there before it, also above the popup or dialog it was
      opened from: with the same number, the one that comes later in the page wins. Do not set

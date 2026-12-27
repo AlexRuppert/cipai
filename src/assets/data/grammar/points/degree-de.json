@@ -1,0 +1,103 @@
+{
+  "id": "degree-de",
+  "summary": "Verb + 得 + adjective says how well or in what way something is done.",
+  "explanation": "What follows 得 judges the action or its result: 跑得快 is 'runs fast'. 很 often stands before the adjective without meaning 'very'. With an object, the verb usually appears twice: 他说汉语说得很好. 不 goes before the adjective, not before the verb: 写得不清楚.",
+  "words": [
+    "得"
+  ],
+  "examples": [
+    {
+      "zh": "他跑得很快。",
+      "en": "He runs fast."
+    },
+    {
+      "zh": "她说得很清楚。",
+      "en": "She speaks very clearly."
+    },
+    {
+      "zh": "我今天起得很早。",
+      "en": "I got up very early today."
+    },
+    {
+      "zh": "他写得不清楚。",
+      "en": "He wrote unclearly."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "你说得太快了。",
+      "en": "You speak too fast."
+    },
+    {
+      "zh": "我昨天睡得不好。",
+      "en": "I didn't sleep well yesterday."
+    },
+    {
+      "zh": "她唱得怎么样？",
+      "en": "How well does she sing?"
+    },
+    {
+      "zh": "我们玩得很高兴。",
+      "en": "We had a great time."
+    },
+    {
+      "zh": "他来得很晚。",
+      "en": "He came late."
+    },
+    {
+      "zh": "你吃得太少了。",
+      "en": "You eat too little."
+    },
+    {
+      "zh": "雨下得很大。",
+      "en": "It's raining hard."
+    },
+    {
+      "zh": "他长得很高。",
+      "en": "He's grown tall."
+    }
+  ],
+  "mistakes": [
+    {
+      "wrong": "他跑地很快。",
+      "right": "他跑得很快。",
+      "en": "He runs fast.",
+      "why": "得 links a verb to the description after it; 地 links a description to the verb after it."
+    }
+  ],
+  "compare": [
+    {
+      "id": "potential",
+      "difference": "Here 得 describes, often with 很: 说得很清楚. The 得 of ability never takes 很: 看得清楚 is usually 'can see clearly'."
+    },
+    {
+      "id": "result",
+      "difference": "A result word, as in 跑完, says what the action led to; 跑得快 describes manner, not completion."
+    }
+  ],
+  "marked": {
+    "他跑得很快。": "他|ta1 跑|pao3|verb 得|de5|得 很|hen3|adjective 快|kuai4|adjective 。",
+    "她说得很清楚。": "她|ta1 说|shuo1|verb 得|de5|得 很|hen3|adjective 清楚|qing1chu5|adjective 。",
+    "我今天起得很早。": "我|wo3 今天|jin1tian1 起|qi3|verb 得|de5|得 很|hen3|adjective 早|zao3|adjective 。",
+    "他写得不清楚。": "他|ta1 写|xie3|verb 得|de5|得 不|bu4|adjective 清楚|qing1chu5|adjective 。",
+    "你说得太快了。": "你|ni3 说|shuo1|verb 得|de5|得 太|tai4|adjective 快|kuai4|adjective 了|le5 。",
+    "我昨天睡得不好。": "我|wo3 昨天|zuo2tian1 睡|shui4|verb 得|de5|得 不|bu4|adjective 好|hao3|adjective 。",
+    "她唱得怎么样？": "她|ta1 唱|chang4|verb 得|de5|得 怎么样|zen3me5yang4|adjective ？",
+    "我们玩得很高兴。": "我们|wo3men5 玩|wan2|verb 得|de5|得 很|hen3|adjective 高兴|gao1xing4|adjective 。",
+    "他来得很晚。": "他|ta1 来|lai2|verb 得|de5|得 很|hen3|adjective 晚|wan3|adjective 。",
+    "你吃得太少了。": "你|ni3 吃|chi1|verb 得|de5|得 太|tai4|adjective 少|shao3|adjective 了|le5 。",
+    "雨下得很大。": "雨|yu3 下|xia4|verb 得|de5|得 很|hen3|adjective 大|da4|adjective 。",
+    "他长得很高。": "他|ta1 长|zhang3|verb 得|de5|得 很|hen3|adjective 高|gao1|adjective 。",
+    "他跑地很快。": "他|ta1 跑|pao3 地|de5 很|hen3 快|kuai4 。",
+    "得": "得|de5",
+    "跑得快": "跑|pao3|verb 得|de5|得 快|kuai4|adjective",
+    "很": "很|hen3",
+    "他说汉语说得很好": "他|ta1 说|shuo1 汉语|han4yu3 说|shuo1|verb 得|de5|得 很|hen3 好|hao3|adjective",
+    "不": "不|bu4",
+    "写得不清楚": "写|xie3|verb 得|de5|得 不|bu4|adjective 清楚|qing1chu5|adjective",
+    "地": "地|de5",
+    "说得很清楚": "说|shuo1 得|de5 很|hen3 清楚|qing1chu5",
+    "看得清楚": "看|kan4 得|de5 清楚|qing1chu5",
+    "跑完": "跑|pao3 完|wan2"
+  }
+}

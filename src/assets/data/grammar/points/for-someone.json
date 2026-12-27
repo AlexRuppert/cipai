@@ -1,0 +1,78 @@
+{
+  "id": "for-someone",
+  "summary": "对 + person + 来说 means as far as that person is concerned.",
+  "explanation": "It says from whose point of view a statement holds: 对我来说很难 means that it is hard for me, though maybe not for others. It stands at the start or after the topic: 钱对他来说不重要. Between 对 and 来说, there can also be a group or thing: 对学生来说. 对于 can replace 对. Without 来, 对我说 is simply 'say to me'.",
+  "words": [
+    "对",
+    "来说"
+  ],
+  "examples": [
+    {
+      "zh": "对我来说，汉语不太难。",
+      "en": "For me, Chinese is not too hard."
+    },
+    {
+      "zh": "钱对他来说不重要。",
+      "en": "Money is not important to him."
+    },
+    {
+      "zh": "对学生来说，这本书很贵。",
+      "en": "For students, this book is expensive."
+    },
+    {
+      "zh": "对你来说，什么最重要？",
+      "en": "What matters most to you?"
+    }
+  ],
+  "practice": [
+    {
+      "zh": "对孩子来说，这个字太难了。",
+      "en": "For a child, this character is too difficult."
+    },
+    {
+      "zh": "家对她来说最重要。",
+      "en": "Family is the most important thing to her."
+    },
+    {
+      "zh": "对很多人来说，早起不容易。",
+      "en": "For many people, getting up early isn't easy."
+    },
+    {
+      "zh": "这对你来说难吗？",
+      "en": "Is this difficult for you?"
+    },
+    {
+      "zh": "汉字对外国人来说有点儿难。",
+      "en": "Chinese characters are a bit hard for foreigners."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "dui",
+      "difference": "Plain 对 says who something is aimed at: 他对我很好. 对…来说 says who is judging: 对我来说, 他很好."
+    }
+  ],
+  "marked": {
+    "对我来说，汉语不太难。": "对|dui4|对 我|wo3|person 来|lai2|来说 说|shuo1|来说 ， 汉语|han4yu3 不|bu4 太|tai4 难|nan2 。",
+    "钱对他来说不重要。": "钱|qian2 对|dui4|对 他|ta1|person 来|lai2|来说 说|shuo1|来说 不|bu4 重要|zhong4yao4 。",
+    "对学生来说，这本书很贵。": "对|dui4|对 学生|xue2sheng5|person 来|lai2|来说 说|shuo1|来说 ， 这|zhe4 本|ben3 书|shu1 很|hen3 贵|gui4 。",
+    "对你来说，什么最重要？": "对|dui4|对 你|ni3|person 来|lai2|来说 说|shuo1|来说 ， 什么|shen2me5 最|zui4 重要|zhong4yao4 ？",
+    "对孩子来说，这个字太难了。": "对|dui4|对 孩子|hai2zi5|person 来|lai2|来说 说|shuo1|来说 ， 这|zhe4 个|ge4 字|zi4 太|tai4 难|nan2 了|le5 。",
+    "家对她来说最重要。": "家|jia1 对|dui4|对 她|ta1|person 来|lai2|来说 说|shuo1|来说 最|zui4 重要|zhong4yao4 。",
+    "对很多人来说，早起不容易。": "对|dui4|对 很|hen3|person 多|duo1|person 人|ren2|person 来|lai2|来说 说|shuo1|来说 ， 早|zao3 起|qi3 不|bu4 容易|rong2yi4 。",
+    "这对你来说难吗？": "这|zhe4 对|dui4|对 你|ni3|person 来|lai2|来说 说|shuo1|来说 难|nan2 吗|ma5 ？",
+    "汉字对外国人来说有点儿难。": "汉字|han4zi4 对|dui4|对 外国|wai4guo2|person 人|ren2|person 来|lai2|来说 说|shuo1|来说 有点儿|you3dian3r5 难|nan2 。",
+    "对": "对|dui4",
+    "来说": "来|lai2 说|shuo1",
+    "对我来说很难": "对|dui4 我|wo3 来|lai2 说|shuo1 很|hen3 难|nan2",
+    "钱对他来说不重要": "钱|qian2 对|dui4 他|ta1 来|lai2 说|shuo1 不|bu4 重要|zhong4yao4",
+    "对学生来说": "对|dui4 学生|xue2sheng5 来|lai2 说|shuo1",
+    "对于": "对于|dui4yu2",
+    "来": "来|lai2",
+    "对我说": "对|dui4 我|wo3 说|shuo1",
+    "他对我很好": "他|ta1 对|dui4 我|wo3 很|hen3 好|hao3",
+    "对我来说": "对|dui4 我|wo3 来|lai2 说|shuo1",
+    "他很好": "他|ta1 很|hen3 好|hao3"
+  }
+}

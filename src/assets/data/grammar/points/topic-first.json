@@ -1,0 +1,81 @@
+{
+  "id": "topic-first",
+  "summary": "The thing talked about comes first, followed by a complete sentence.",
+  "explanation": "The first part names what the sentence is about, like 'as for …'. It is usually something already known, or a whole kind of thing. Often it is the object moved to the front, so the first noun need not be the doer: 这个人我不认识 is 'I don't know this person'. It can also set a wider frame, such as a group from which something is then picked. A comma or 呢 may follow it.",
+  "words": [],
+  "examples": [
+    {
+      "zh": "这本书我看过。",
+      "en": "I've read this book."
+    },
+    {
+      "zh": "他的名字我忘了。",
+      "en": "I've forgotten his name."
+    },
+    {
+      "zh": "水果，我最喜欢苹果。",
+      "en": "As for fruit, I like apples best."
+    },
+    {
+      "zh": "这件事你问老师吧。",
+      "en": "Ask the teacher about this."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "那个电影我不想看。",
+      "en": "That movie, I don't want to see."
+    },
+    {
+      "zh": "汉字我会写一点儿。",
+      "en": "Characters, I can write a little."
+    },
+    {
+      "zh": "北京你去过吗？",
+      "en": "Beijing – have you ever been there?"
+    },
+    {
+      "zh": "晚饭我已经做好了。",
+      "en": "Dinner, I've already made."
+    },
+    {
+      "zh": "咖啡他喝了三杯。",
+      "en": "As for coffee, he had three cups."
+    },
+    {
+      "zh": "作业你写完了吗？",
+      "en": "Your homework – have you finished it?"
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "ba",
+      "difference": "把 also puts the object before the verb, but after the doer: 我把作业做完了. A topic usually precedes the doer: 作业我做完了."
+    },
+    {
+      "id": "passive-without-bei",
+      "difference": "饭我吃了 keeps the doer, so 饭 is a topic. 饭吃了, without a doer, reads as 'the food has been eaten'."
+    }
+  ],
+  "marked": {
+    "这本书我看过。": "这|zhe4|topic 本|ben3|topic 书|shu1|topic 我|wo3|whole sentence 看|kan4|whole sentence 过|guo5|whole sentence 。",
+    "他的名字我忘了。": "他|ta1|topic 的|de5|topic 名字|ming2zi5|topic 我|wo3|whole sentence 忘|wang4|whole sentence 了|le5|whole sentence 。",
+    "水果，我最喜欢苹果。": "水果|shui3guo3|topic ， 我|wo3|whole sentence 最|zui4|whole sentence 喜欢|xi3huan5|whole sentence 苹果|ping2guo3|whole sentence 。",
+    "这件事你问老师吧。": "这|zhe4|topic 件|jian4|topic 事|shi4|topic 你|ni3|whole sentence 问|wen4|whole sentence 老师|lao3shi1|whole sentence 吧|ba5|whole sentence 。",
+    "那个电影我不想看。": "那|na4|topic 个|ge4|topic 电影|dian4ying3|topic 我|wo3|whole sentence 不|bu4|whole sentence 想|xiang3|whole sentence 看|kan4|whole sentence 。",
+    "汉字我会写一点儿。": "汉字|han4zi4|topic 我|wo3|whole sentence 会|hui4|whole sentence 写|xie3|whole sentence 一点儿|yi1dian3r5|whole sentence 。",
+    "北京你去过吗？": "北京|bei3jing1|topic 你|ni3|whole sentence 去|qu4|whole sentence 过|guo5|whole sentence 吗|ma5|whole sentence ？",
+    "晚饭我已经做好了。": "晚饭|wan3fan4|topic 我|wo3|whole sentence 已经|yi3jing1|whole sentence 做|zuo4|whole sentence 好|hao3|whole sentence 了|le5|whole sentence 。",
+    "咖啡他喝了三杯。": "咖啡|ka1fei1|topic 他|ta1|whole sentence 喝|he1|whole sentence 了|le5|whole sentence 三|san1|whole sentence 杯|bei1|whole sentence 。",
+    "作业你写完了吗？": "作业|zuo4ye4|topic 你|ni3|whole sentence 写|xie3|whole sentence 完|wan2|whole sentence 了|le5|whole sentence 吗|ma5|whole sentence ？",
+    "这个人我不认识": "这|zhe4 个|ge4 人|ren2 我|wo3 不|bu4 认识|ren4shi5",
+    "呢": "呢|ne5",
+    "把": "把|ba3",
+    "我把作业做完了": "我|wo3 把|ba3 作业|zuo4ye4 做|zuo4 完|wan2 了|le5",
+    "作业我做完了": "作业|zuo4ye4 我|wo3 做|zuo4 完|wan2 了|le5",
+    "饭我吃了": "饭|fan4 我|wo3 吃|chi1 了|le5",
+    "饭": "饭|fan4",
+    "饭吃了": "饭|fan4 吃|chi1 了|le5"
+  }
+}

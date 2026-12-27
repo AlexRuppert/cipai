@@ -1,0 +1,73 @@
+{
+  "id": "what-do-you-mean",
+  "summary": "A + 什么 rejects a word or an action: what do you mean, A?",
+  "explanation": "The speaker throws back what someone said: 好什么 is 'what's good about it?'. About what someone is doing or feeling, it says there is no reason: 急什么 is 'what's the hurry?'. 啊 adds feeling. It can sound blunt. After an action verb, it may be a real question: 你吃什么 asks what you are eating.",
+  "words": [
+    "什么",
+    "啊"
+  ],
+  "examples": [
+    {
+      "zh": "急什么，时间还早。",
+      "en": "What's the hurry? It's still early."
+    },
+    {
+      "zh": "客气什么，都是朋友。",
+      "en": "No need to be so polite, we are friends."
+    },
+    {
+      "zh": "好什么啊，太贵了。",
+      "en": "What's good about it? It's too expensive."
+    },
+    {
+      "zh": "累什么啊，才走了十分钟。",
+      "en": "Tired? We've only walked for ten minutes."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "怕什么，有我呢。",
+      "en": "What's there to be afraid of? I'm here."
+    },
+    {
+      "zh": "哭什么，妈妈在这儿。",
+      "en": "What are you crying for? Mommy's here."
+    },
+    {
+      "zh": "贵什么啊，才十块钱。",
+      "en": "What do you mean, expensive? It's only ten yuan."
+    },
+    {
+      "zh": "忙什么啊，他天天在家睡觉。",
+      "en": "Busy? He's at home sleeping every day."
+    },
+    {
+      "zh": "漂亮什么，我都老了。",
+      "en": "Beautiful? I'm old already."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "question-words",
+      "difference": "你买什么？ asks for an answer. 急什么 expects none."
+    }
+  ],
+  "marked": {
+    "急什么，时间还早。": "急|ji2|A 什么|shen2me5|什么 ， 时间|shi2jian1 还|hai2 早|zao3 。",
+    "客气什么，都是朋友。": "客气|ke4qi5|A 什么|shen2me5|什么 ， 都|dou1 是|shi4 朋友|peng2you5 。",
+    "好什么啊，太贵了。": "好|hao3|A 什么|shen2me5|什么 啊|a5|啊 ， 太|tai4 贵|gui4 了|le5 。",
+    "累什么啊，才走了十分钟。": "累|lei4|A 什么|shen2me5|什么 啊|a5|啊 ， 才|cai2 走|zou3 了|le5 十|shi2 分钟|fen1zhong1 。",
+    "怕什么，有我呢。": "怕|pa4|A 什么|shen2me5|什么 ， 有|you3 我|wo3 呢|ne5 。",
+    "哭什么，妈妈在这儿。": "哭|ku1|A 什么|shen2me5|什么 ， 妈妈|ma1ma5 在|zai4 这儿|zhe4r5 。",
+    "贵什么啊，才十块钱。": "贵|gui4|A 什么|shen2me5|什么 啊|a5|啊 ， 才|cai2 十|shi2 块|kuai4 钱|qian2 。",
+    "忙什么啊，他天天在家睡觉。": "忙|mang2|A 什么|shen2me5|什么 啊|a5|啊 ， 他|ta1 天天|tian1tian1 在|zai4 家|jia1 睡觉|shui4jiao4 。",
+    "漂亮什么，我都老了。": "漂亮|piao4liang5|A 什么|shen2me5|什么 ， 我|wo3 都|dou1 老|lao3 了|le5 。",
+    "什么": "什么|shen2me5",
+    "啊": "啊|a5",
+    "好什么": "好|hao3 什么|shen2me5",
+    "急什么": "急|ji2 什么|shen2me5",
+    "你吃什么": "你|ni3 吃|chi1 什么|shen2me5",
+    "你买什么": "你|ni3 买|mai3 什么|shen2me5"
+  }
+}

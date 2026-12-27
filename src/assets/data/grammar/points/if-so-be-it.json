@@ -1,0 +1,69 @@
+{
+  "id": "if-so-be-it",
+  "summary": "A + 就 + A + 吧 accepts something with a shrug: so be it.",
+  "explanation": "A is repeated, usually a verb, adjective or short phrase just mentioned: 贵就贵吧 is 'so it's expensive, never mind'. The speaker does not mind, or gives in. A reason or 没关系 often follows. With 不, it can accept a refusal: 不来就不来吧 is 'if he won't come, fine'.",
+  "words": [
+    "就",
+    "吧"
+  ],
+  "examples": [
+    {
+      "zh": "贵就贵吧，我喜欢。",
+      "en": "So it's expensive. I like it."
+    },
+    {
+      "zh": "走就走吧，我不管了。",
+      "en": "If he wants to go, let him. I don't care."
+    },
+    {
+      "zh": "输就输吧，没关系。",
+      "en": "If we lose, we lose. It doesn't matter."
+    },
+    {
+      "zh": "不来就不来吧。",
+      "en": "If they won't come, fine."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "晚就晚吧，没关系。",
+      "en": "If it's late, it's late. It doesn't matter."
+    },
+    {
+      "zh": "不买就不买吧。",
+      "en": "If we don't buy it, then we don't."
+    },
+    {
+      "zh": "走路就走路吧，也不远。",
+      "en": "If we have to walk, we'll walk. It's not far anyway."
+    },
+    {
+      "zh": "一个人就一个人吧。",
+      "en": "If I'm on my own, so be it."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "whatever-you",
+      "difference": "想吃什么就吃什么 leaves the choice free. Here one particular thing is accepted."
+    }
+  ],
+  "marked": {
+    "贵就贵吧，我喜欢。": "贵|gui4|A 就|jiu4|就 贵|gui4|A 吧|ba5|吧 ， 我|wo3 喜欢|xi3huan5 。",
+    "走就走吧，我不管了。": "走|zou3|A 就|jiu4|就 走|zou3|A 吧|ba5|吧 ， 我|wo3 不|bu4 管|guan3 了|le5 。",
+    "输就输吧，没关系。": "输|shu1|A 就|jiu4|就 输|shu1|A 吧|ba5|吧 ， 没关系|mei2guan1xi5 。",
+    "不来就不来吧。": "不|bu4|A 来|lai2|A 就|jiu4|就 不|bu4|A 来|lai2|A 吧|ba5|吧 。",
+    "晚就晚吧，没关系。": "晚|wan3|A 就|jiu4|就 晚|wan3|A 吧|ba5|吧 ， 没关系|mei2guan1xi5 。",
+    "不买就不买吧。": "不|bu4|A 买|mai3|A 就|jiu4|就 不|bu4|A 买|mai3|A 吧|ba5|吧 。",
+    "走路就走路吧，也不远。": "走路|zou3lu4|A 就|jiu4|就 走路|zou3lu4|A 吧|ba5|吧 ， 也|ye3 不|bu4 远|yuan3 。",
+    "一个人就一个人吧。": "一|yi1|A 个|ge4|A 人|ren2|A 就|jiu4|就 一|yi1|A 个|ge4|A 人|ren2|A 吧|ba5|吧 。",
+    "就": "就|jiu4",
+    "吧": "吧|ba5",
+    "贵就贵吧": "贵|gui4 就|jiu4 贵|gui4 吧|ba5",
+    "没关系": "没关系|mei2guan1xi5",
+    "不": "不|bu4",
+    "不来就不来吧": "不|bu4 来|lai2 就|jiu4 不|bu4 来|lai2 吧|ba5",
+    "想吃什么就吃什么": "想|xiang3 吃|chi1 什么|shen2me5 就|jiu4 吃|chi1 什么|shen2me5"
+  }
+}

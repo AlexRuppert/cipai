@@ -1,0 +1,90 @@
+{
+  "id": "more-and-more",
+  "summary": "越来越 means that something keeps increasing over time: more and more.",
+  "explanation": "It comes after the subject and before an adjective, or a verb of feeling or ability: 越来越冷, 越来越喜欢, 越来越会说话. No 很 is added. 了 often ends the sentence and shows the change. For a growing number or amount, 越来越多 is used: 人越来越多, or 越来越多的人 'more and more people'.",
+  "words": [
+    "越来越",
+    "多",
+    "了"
+  ],
+  "examples": [
+    {
+      "zh": "天气越来越冷了。",
+      "en": "The weather is getting colder and colder."
+    },
+    {
+      "zh": "他的汉语越来越好了。",
+      "en": "His Chinese is getting better and better."
+    },
+    {
+      "zh": "你越来越漂亮了。",
+      "en": "You are getting prettier and prettier."
+    },
+    {
+      "zh": "学中文的人越来越多。",
+      "en": "More and more people are learning Chinese."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "雨越来越大了。",
+      "en": "The rain is getting heavier and heavier."
+    },
+    {
+      "zh": "我越来越喜欢北京了。",
+      "en": "I like Beijing more and more."
+    },
+    {
+      "zh": "东西越来越贵了。",
+      "en": "Things are getting more and more expensive."
+    },
+    {
+      "zh": "他来得越来越晚。",
+      "en": "He comes later and later."
+    },
+    {
+      "zh": "我的头发越来越少了。",
+      "en": "I have less and less hair."
+    },
+    {
+      "zh": "你怎么越来越瘦了？",
+      "en": "Why are you getting thinner and thinner?"
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "the-more",
+      "difference": "越…越… ties one change to another: 越走越远. 越来越 only needs time to pass."
+    },
+    {
+      "id": "qilai",
+      "difference": "冷起来 marks that it has begun to get cold; 越来越冷 stresses the steady increase."
+    }
+  ],
+  "marked": {
+    "天气越来越冷了。": "天气|tian1qi4 越来越|yue4lai2yue4|越来越 冷|leng3|adjective 了|le5 。",
+    "他的汉语越来越好了。": "他|ta1 的|de5 汉语|han4yu3 越来越|yue4lai2yue4|越来越 好|hao3|adjective 了|le5 。",
+    "你越来越漂亮了。": "你|ni3 越来越|yue4lai2yue4|越来越 漂亮|piao4liang5|adjective 了|le5 。",
+    "学中文的人越来越多。": "学|xue2 中文|zhong1wen2 的|de5 人|ren2 越来越|yue4lai2yue4|越来越 多|duo1|adjective 。",
+    "雨越来越大了。": "雨|yu3 越来越|yue4lai2yue4|越来越 大|da4|adjective 了|le5 。",
+    "我越来越喜欢北京了。": "我|wo3 越来越|yue4lai2yue4|越来越 喜欢|xi3huan5|adjective 北京|bei3jing1 了|le5 。",
+    "东西越来越贵了。": "东西|dong1xi5 越来越|yue4lai2yue4|越来越 贵|gui4|adjective 了|le5 。",
+    "他来得越来越晚。": "他|ta1 来|lai2 得|de5 越来越|yue4lai2yue4|越来越 晚|wan3|adjective 。",
+    "我的头发越来越少了。": "我|wo3 的|de5 头发|tou2fa5 越来越|yue4lai2yue4|越来越 少|shao3|adjective 了|le5 。",
+    "你怎么越来越瘦了？": "你|ni3 怎么|zen3me5 越来越|yue4lai2yue4|越来越 瘦|shou4|adjective 了|le5 ？",
+    "越来越": "越来越|yue4lai2yue4",
+    "多": "多|duo1",
+    "了": "了|le5",
+    "越来越冷": "越来越|yue4lai2yue4 冷|leng3",
+    "越来越喜欢": "越来越|yue4lai2yue4 喜欢|xi3huan5",
+    "越来越会说话": "越来越|yue4lai2yue4 会|hui4 说话|shuo1hua4",
+    "很": "很|hen3",
+    "越来越多": "越来越|yue4lai2yue4 多|duo1",
+    "人越来越多": "人|ren2 越来越|yue4lai2yue4 多|duo1",
+    "越来越多的人": "越来越|yue4lai2yue4 多|duo1 的|de5 人|ren2",
+    "越": "越|yue4",
+    "越走越远": "越|yue4 走|zou3 越|yue4 远|yuan3",
+    "冷起来": "冷|leng3 起来|qi3lai5"
+  }
+}

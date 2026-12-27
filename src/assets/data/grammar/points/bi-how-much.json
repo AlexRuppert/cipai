@@ -1,0 +1,103 @@
+{
+  "id": "bi-how-much",
+  "summary": "In a 比 sentence, the size of the difference comes after the adjective.",
+  "explanation": "一点儿 or 一些 means 'a little', 得多, 多了 or 很多 'much': 贵一点儿, 贵得多. An exact amount stands in the same place: 大两岁, 贵十块钱. Words for 'very', such as 很, 非常 and 太, are not used before the adjective here. With an action, 早, 晚, 多 or 少 goes before the verb and the amount after it.",
+  "words": [
+    "比",
+    "一点儿",
+    "一些",
+    "得多",
+    "多了"
+  ],
+  "examples": [
+    {
+      "zh": "今天比昨天冷一点儿。",
+      "en": "Today is a little colder than yesterday."
+    },
+    {
+      "zh": "他比我大两岁。",
+      "en": "He is two years older than me."
+    },
+    {
+      "zh": "这个比那个贵得多。",
+      "en": "This one is much more expensive than that one."
+    },
+    {
+      "zh": "我比他早到了十分钟。",
+      "en": "I arrived ten minutes earlier than him."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "我比你高一点儿。",
+      "en": "I'm a little taller than you."
+    },
+    {
+      "zh": "这双鞋比那双贵五十块。",
+      "en": "This pair of shoes is fifty yuan more expensive than that pair."
+    },
+    {
+      "zh": "他的房间比我的大得多。",
+      "en": "His room is much bigger than mine."
+    },
+    {
+      "zh": "坐地铁比坐车快得多。",
+      "en": "The subway is much faster than going by car."
+    },
+    {
+      "zh": "你姐姐比你大几岁？",
+      "en": "How many years older than you is your sister?"
+    },
+    {
+      "zh": "我比他晚来了半个小时。",
+      "en": "I came half an hour later than he did."
+    },
+    {
+      "zh": "这本书比那本难一点儿。",
+      "en": "This book is a little harder than that one."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "bi-even",
+      "difference": "更 means 'even more'. It says nothing about how big the difference is."
+    },
+    {
+      "id": "you-dianr",
+      "difference": "有点儿贵 is a mild complaint. 贵一点儿, with the word after the adjective, is 'a bit more expensive'."
+    }
+  ],
+  "marked": {
+    "今天比昨天冷一点儿。": "今天|jin1tian1|A 比|bi3|比 昨天|zuo2tian1|B 冷|leng3|adjective 一点儿|yi1dian3r5|一点儿 。",
+    "他比我大两岁。": "他|ta1|A 比|bi3|比 我|wo3|B 大|da4|adjective 两|liang3|amount 岁|sui4|amount 。",
+    "这个比那个贵得多。": "这|zhe4|A 个|ge4|A 比|bi3|比 那|na4|B 个|ge4|B 贵|gui4|adjective 得|de5|得多 多|duo1|得多 。",
+    "我比他早到了十分钟。": "我|wo3|A 比|bi3|比 他|ta1|B 早|zao3|adjective 到|dao4 了|le5 十|shi2|amount 分钟|fen1zhong1|amount 。",
+    "我比你高一点儿。": "我|wo3|A 比|bi3|比 你|ni3|B 高|gao1|adjective 一点儿|yi1dian3r5|一点儿 。",
+    "这双鞋比那双贵五十块。": "这|zhe4|A 双|shuang1|A 鞋|xie2|A 比|bi3|比 那|na4|B 双|shuang1|B 贵|gui4|adjective 五十|wu3shi2|amount 块|kuai4|amount 。",
+    "他的房间比我的大得多。": "他|ta1|A 的|de5|A 房间|fang2jian1|A 比|bi3|比 我|wo3|B 的|de5|B 大|da4|adjective 得|de5|得多 多|duo1|得多 。",
+    "坐地铁比坐车快得多。": "坐|zuo4|A 地铁|di4tie3|A 比|bi3|比 坐|zuo4|B 车|che1|B 快|kuai4|adjective 得|de5|得多 多|duo1|得多 。",
+    "你姐姐比你大几岁？": "你|ni3|A 姐姐|jie3jie5|A 比|bi3|比 你|ni3|B 大|da4|adjective 几|ji3|amount 岁|sui4|amount ？",
+    "我比他晚来了半个小时。": "我|wo3|A 比|bi3|比 他|ta1|B 晚|wan3|adjective 来|lai2 了|le5 半|ban4|amount 个|ge4|amount 小时|xiao3shi2|amount 。",
+    "这本书比那本难一点儿。": "这|zhe4|A 本|ben3|A 书|shu1|A 比|bi3|比 那|na4|B 本|ben3|B 难|nan2|adjective 一点儿|yi1dian3r5|一点儿 。",
+    "比": "比|bi3",
+    "一点儿": "一点儿|yi1dian3r5",
+    "一些": "一些|yi1xie1",
+    "得多": "得|de5 多|duo1",
+    "多了": "多|duo1 了|le5",
+    "很多": "很|hen3 多|duo1",
+    "贵一点儿": "贵|gui4 一点儿|yi1dian3r5",
+    "贵得多": "贵|gui4 得|de5 多|duo1",
+    "大两岁": "大|da4 两|liang3 岁|sui4",
+    "贵十块钱": "贵|gui4 十|shi2 块|kuai4 钱|qian2",
+    "很": "很|hen3",
+    "非常": "非常|fei1chang2",
+    "太": "太|tai4",
+    "早": "早|zao3",
+    "晚": "晚|wan3",
+    "多": "多|duo1",
+    "少": "少|shao3",
+    "更": "更|geng4",
+    "有点儿贵": "有点儿|you3dian3r5 贵|gui4"
+  }
+}

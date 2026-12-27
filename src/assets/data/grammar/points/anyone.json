@@ -1,0 +1,109 @@
+{
+  "id": "anyone",
+  "summary": "Use a question word with 都/也 to say anyone/anything/anywhere; negative: no one/nothing/nowhere.",
+  "explanation": "谁, 什么, 哪儿 followed by 都 or 也 mean 'any' or 'every': 谁都可以 (anyone can), 什么都行 (anything is fine), 哪儿都行 (anywhere is fine). With 不/没 before the verb, it becomes 'not any': 谁都不知道 (no one knows), 什么都没买 (bought nothing). 都 is common in positive sentences, 也 often appears in negative ones. Without 都/也, these words often ask a real question.",
+  "words": [
+    "谁",
+    "什么",
+    "哪儿",
+    "都",
+    "也",
+    "不",
+    "没"
+  ],
+  "examples": [
+    {
+      "zh": "谁都喜欢他。",
+      "en": "Everyone likes him."
+    },
+    {
+      "zh": "我什么都吃。",
+      "en": "I eat everything."
+    },
+    {
+      "zh": "他哪儿都去过。",
+      "en": "He has been everywhere."
+    },
+    {
+      "zh": "我谁也不认识。",
+      "en": "I don't know anyone."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "谁都不知道。",
+      "en": "Nobody knows."
+    },
+    {
+      "zh": "他什么也没说。",
+      "en": "He didn't say anything."
+    },
+    {
+      "zh": "我今天哪儿也不去。",
+      "en": "I'm not going anywhere today."
+    },
+    {
+      "zh": "你什么时候都可以来。",
+      "en": "You can come any time."
+    },
+    {
+      "zh": "这个字怎么写都不对。",
+      "en": "However I write this character, it's wrong."
+    },
+    {
+      "zh": "我什么都不想吃。",
+      "en": "I don't feel like eating anything."
+    },
+    {
+      "zh": "哪个都行。",
+      "en": "Any of them will do."
+    }
+  ],
+  "mistakes": [
+    {
+      "wrong": "我吃什么都。",
+      "right": "我什么都吃。",
+      "en": "I eat everything.",
+      "why": "都 needs a verb after it, so 什么 goes in front of both."
+    }
+  ],
+  "compare": [
+    {
+      "id": "question-words",
+      "difference": "Without 都/也, 谁/什么/哪儿 often ask a question (你找谁？); with 都/也 they state every/any (谁都可以)."
+    },
+    {
+      "id": "someone",
+      "difference": "In statements like 我想吃点什么, 什么 means 'something', not 'anything/everything'; 什么都 emphasizes 'everything'."
+    }
+  ],
+  "marked": {
+    "谁都喜欢他。": "谁|shei2|question word 都|dou1|都 喜欢|xi3huan5|verb 他|ta1 。",
+    "我什么都吃。": "我|wo3 什么|shen2me5|question word 都|dou1|都 吃|chi1|verb 。",
+    "他哪儿都去过。": "他|ta1 哪儿|na3r5|question word 都|dou1|都 去|qu4|verb 过|guo5 。",
+    "我谁也不认识。": "我|wo3 谁|shei2|question word 也|ye3|也 不|bu4 认识|ren4shi5|verb 。",
+    "谁都不知道。": "谁|shei2|question word 都|dou1|都 不|bu4 知道|zhi1dao4|verb 。",
+    "他什么也没说。": "他|ta1 什么|shen2me5|question word 也|ye3|也 没|mei2 说|shuo1|verb 。",
+    "我今天哪儿也不去。": "我|wo3 今天|jin1tian1 哪儿|na3r5|question word 也|ye3|也 不|bu4 去|qu4|verb 。",
+    "你什么时候都可以来。": "你|ni3 什么|shen2me5|question word 时候|shi2hou5|question word 都|dou1|都 可以|ke3yi3 来|lai2|verb 。",
+    "这个字怎么写都不对。": "这|zhe4 个|ge4 字|zi4 怎么|zen3me5|question word 写|xie3|verb 都|dou1|都 不|bu4 对|dui4 。",
+    "我什么都不想吃。": "我|wo3 什么|shen2me5|question word 都|dou1|都 不|bu4 想|xiang3|verb 吃|chi1 。",
+    "哪个都行。": "哪|na3|question word 个|ge4|question word 都|dou1|都 行|xing2|verb 。",
+    "我吃什么都。": "我|wo3 吃|chi1 什么|shen2me5 都|dou1 。",
+    "谁": "谁|shei2",
+    "什么": "什么|shen2me5",
+    "哪儿": "哪儿|na3r5",
+    "都": "都|dou1",
+    "也": "也|ye3",
+    "不": "不|bu4",
+    "没": "没|mei2",
+    "谁都可以": "谁|shei2|question word 都|dou1|都 可以|ke3yi3|verb",
+    "什么都行": "什么|shen2me5|question word 都|dou1|都 行|xing2|verb",
+    "哪儿都行": "哪儿|na3r5|question word 都|dou1|都 行|xing2|verb",
+    "谁都不知道": "谁|shei2|question word 都|dou1|都 不|bu4 知道|zhi1dao4|verb",
+    "什么都没买": "什么|shen2me5|question word 都|dou1|都 没|mei2 买|mai3|verb",
+    "你找谁": "你|ni3 找|zhao3 谁|shei2",
+    "我想吃点什么": "我|wo3 想|xiang3 吃|chi1 点|dian3 什么|shen2me5",
+    "什么都": "什么|shen2me5 都|dou1"
+  }
+}

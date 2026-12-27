@@ -19,7 +19,8 @@ const checks: Record<string, string[]> = {
   lint: ['oxlint', '--format', 'unix', '--deny-warnings'],
   // the cache is in node_modules/.cache/prettier, which is safe to delete
   format: ['prettier', '--list-different', '--cache', '.'],
-  tests: ['bun', 'test', '--only-failures'],
+  // four are enough to halve the time, next to the other checks
+  tests: ['bun', 'test', '--only-failures', '--parallel=4'],
   migrations: ['bun', 'run', 'scripts/check-migrations.ts'],
 }
 

@@ -1,0 +1,87 @@
+{
+  "id": "ne-and-you",
+  "summary": "Noun + 呢 asks 'and what about …?' or 'where is …?'.",
+  "explanation": "The context completes the question. After a statement, it asks the same about someone or something else: 我喝茶，你呢 is 'I'm having tea, and you?'. With nothing said before, it usually asks where someone or something is: 我的手机呢, 妈妈呢. 那, 'so' or 'then', often comes first: 那明天呢.",
+  "words": [
+    "呢",
+    "那"
+  ],
+  "examples": [
+    {
+      "zh": "我很好，你呢？",
+      "en": "I'm fine, and you?"
+    },
+    {
+      "zh": "我的书呢？",
+      "en": "Where's my book?"
+    },
+    {
+      "zh": "今天很忙，明天呢？",
+      "en": "I'm busy today. What about tomorrow?"
+    },
+    {
+      "zh": "我们都到了，小王呢？",
+      "en": "We're all here. Where's Xiao Wang?"
+    }
+  ],
+  "practice": [
+    {
+      "zh": "他喜欢猫，你呢？",
+      "en": "He likes cats. What about you?"
+    },
+    {
+      "zh": "你妈妈呢？",
+      "en": "Where's your mom?"
+    },
+    {
+      "zh": "这个太贵了，那个呢？",
+      "en": "This one is too expensive. How about that one?"
+    },
+    {
+      "zh": "我去北京，你们呢？",
+      "en": "I'm going to Beijing. What about you?"
+    },
+    {
+      "zh": "米饭有了，菜呢？",
+      "en": "We've got the rice, but what about the food to go with it?"
+    },
+    {
+      "zh": "你星期六没时间，星期天呢？",
+      "en": "You have no time on Saturday. How about Sunday?"
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "ma",
+      "difference": "吗 turns a full statement into a question: 你好吗. 呢 after a noun takes the question from the context: 你呢."
+    },
+    {
+      "id": "zai-doing",
+      "difference": "In a statement, 呢 after an action often says that it is going on: 他睡觉呢. After a noun alone, it asks: 他呢？"
+    }
+  ],
+  "marked": {
+    "我很好，你呢？": "我|wo3 很|hen3 好|hao3 ， 你|ni3|noun 呢|ne5|呢 ？",
+    "我的书呢？": "我|wo3|noun 的|de5|noun 书|shu1|noun 呢|ne5|呢 ？",
+    "今天很忙，明天呢？": "今天|jin1tian1 很|hen3 忙|mang2 ， 明天|ming2tian1|noun 呢|ne5|呢 ？",
+    "我们都到了，小王呢？": "我们|wo3men5 都|dou1 到|dao4 了|le5 ， 小|xiao3|noun 王|wang2|noun 呢|ne5|呢 ？",
+    "他喜欢猫，你呢？": "他|ta1 喜欢|xi3huan5 猫|mao1 ， 你|ni3|noun 呢|ne5|呢 ？",
+    "你妈妈呢？": "你|ni3|noun 妈妈|ma1ma5|noun 呢|ne5|呢 ？",
+    "这个太贵了，那个呢？": "这|zhe4 个|ge4 太|tai4 贵|gui4 了|le5 ， 那|na4|noun 个|ge4|noun 呢|ne5|呢 ？",
+    "我去北京，你们呢？": "我|wo3 去|qu4 北京|bei3jing1 ， 你们|ni3men5|noun 呢|ne5|呢 ？",
+    "米饭有了，菜呢？": "米饭|mi3fan4 有|you3 了|le5 ， 菜|cai4|noun 呢|ne5|呢 ？",
+    "你星期六没时间，星期天呢？": "你|ni3 星期六|xing1qi1liu4 没|mei2 时间|shi2jian1 ， 星期天|xing1qi1tian1|noun 呢|ne5|呢 ？",
+    "呢": "呢|ne5",
+    "那": "那|na4",
+    "我喝茶": "我|wo3 喝|he1 茶|cha2",
+    "你呢": "你|ni3 呢|ne5",
+    "我的手机呢": "我|wo3 的|de5 手机|shou3ji1 呢|ne5",
+    "妈妈呢": "妈妈|ma1ma5 呢|ne5",
+    "那明天呢": "那|na4 明天|ming2tian1 呢|ne5",
+    "吗": "吗|ma5",
+    "你好吗": "你好|ni3hao3 吗|ma5",
+    "他睡觉呢": "他|ta1 睡觉|shui4jiao4 呢|ne5",
+    "他呢": "他|ta1 呢|ne5"
+  }
+}

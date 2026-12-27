@@ -1,0 +1,88 @@
+{
+  "id": "or",
+  "summary": "A + 或者 + B says that either of two things will do, or is possible.",
+  "explanation": "或者 joins choices in statements and suggestions: 今天或者明天. To ask someone to choose, 还是 is used instead. 都 often follows when either choice is fine. It can be doubled: 或者你来，或者我去, 'either you come or I go'. 或 is a shorter, more written form. Before a verb, a single 或者 can mean 'perhaps'.",
+  "words": [
+    "或者",
+    "或"
+  ],
+  "examples": [
+    {
+      "zh": "我早上喝茶或者咖啡。",
+      "en": "In the morning I drink tea or coffee."
+    },
+    {
+      "zh": "你今天或者明天来吧。",
+      "en": "Come today or tomorrow."
+    },
+    {
+      "zh": "坐车或者走路都可以。",
+      "en": "You can take the bus or walk; either is fine."
+    },
+    {
+      "zh": "或者你来，或者我去。",
+      "en": "Either you come or I go."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "周末我在家看书或者看电视。",
+      "en": "On weekends I read or watch TV at home."
+    },
+    {
+      "zh": "你可以打电话或者发短信。",
+      "en": "You can call or send a text message."
+    },
+    {
+      "zh": "我想去北京或者上海。",
+      "en": "I want to go to Beijing or Shanghai."
+    },
+    {
+      "zh": "今天或者明天都行。",
+      "en": "Today or tomorrow, either is fine."
+    },
+    {
+      "zh": "请用中文或者英文写。",
+      "en": "Please write in Chinese or English."
+    },
+    {
+      "zh": "你问老师或者同学吧。",
+      "en": "Ask the teacher or a classmate."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "haishi-or",
+      "difference": "还是 asks which one: 你喝茶还是咖啡？ 或者 says either: 茶或者咖啡都行."
+    },
+    {
+      "id": "either-or",
+      "difference": "不是…就是 says it is one of the two, often as a complaint: 不是下雨就是刮风."
+    }
+  ],
+  "marked": {
+    "我早上喝茶或者咖啡。": "我|wo3 早上|zao3shang5 喝|he1 茶|cha2|A 或者|huo4zhe3|或者 咖啡|ka1fei1|B 。",
+    "你今天或者明天来吧。": "你|ni3 今天|jin1tian1|A 或者|huo4zhe3|或者 明天|ming2tian1|B 来|lai2 吧|ba5 。",
+    "坐车或者走路都可以。": "坐|zuo4|A 车|che1|A 或者|huo4zhe3|或者 走|zou3|B 路|lu4|B 都|dou1 可以|ke3yi3 。",
+    "或者你来，或者我去。": "或者|huo4zhe3|或者 你|ni3|A 来|lai2|A ， 或者|huo4zhe3|或者 我|wo3|B 去|qu4|B 。",
+    "周末我在家看书或者看电视。": "周末|zhou1mo4 我|wo3 在|zai4 家|jia1 看|kan4|A 书|shu1|A 或者|huo4zhe3|或者 看|kan4|B 电视|dian4shi4|B 。",
+    "你可以打电话或者发短信。": "你|ni3 可以|ke3yi3 打|da3|A 电话|dian4hua4|A 或者|huo4zhe3|或者 发|fa1|B 短信|duan3xin4|B 。",
+    "我想去北京或者上海。": "我|wo3 想|xiang3 去|qu4 北京|bei3jing1|A 或者|huo4zhe3|或者 上海|shang4hai3|B 。",
+    "今天或者明天都行。": "今天|jin1tian1|A 或者|huo4zhe3|或者 明天|ming2tian1|B 都|dou1 行|xing2 。",
+    "请用中文或者英文写。": "请|qing3 用|yong4 中文|zhong1wen2|A 或者|huo4zhe3|或者 英文|ying1wen2|B 写|xie3 。",
+    "你问老师或者同学吧。": "你|ni3 问|wen4 老师|lao3shi1|A 或者|huo4zhe3|或者 同学|tong2xue2|B 吧|ba5 。",
+    "或者": "或者|huo4zhe3",
+    "或": "或|huo4",
+    "今天或者明天": "今天|jin1tian1 或者|huo4zhe3 明天|ming2tian1",
+    "还是": "还是|hai2shi5",
+    "都": "都|dou1",
+    "或者你来": "或者|huo4zhe3 你|ni3 来|lai2",
+    "或者我去": "或者|huo4zhe3 我|wo3 去|qu4",
+    "你喝茶还是咖啡": "你|ni3 喝|he1 茶|cha2 还是|hai2shi5 咖啡|ka1fei1",
+    "茶或者咖啡都行": "茶|cha2 或者|huo4zhe3 咖啡|ka1fei1 都|dou1 行|xing2",
+    "不是": "不|bu4 是|shi4",
+    "就是": "就|jiu4 是|shi4",
+    "不是下雨就是刮风": "不|bu4 是|shi4 下雨|xia4yu3 就|jiu4 是|shi4 刮风|gua1feng1"
+  }
+}

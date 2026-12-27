@@ -1,0 +1,81 @@
+{
+  "id": "xiang",
+  "summary": "想 + verb says what someone would like to do.",
+  "explanation": "The negative is 不想, and 很想 makes the wish stronger. For a thing instead of an action, 想要 or 要 is used: 我想要这个. Without a verb, 想 is 'to miss' or 'to think of': 我想你. Before a whole sentence it can mean 'I think': 我想他会来.",
+  "words": [
+    "想"
+  ],
+  "examples": [
+    {
+      "zh": "我想喝水。",
+      "en": "I'd like to drink some water."
+    },
+    {
+      "zh": "你想不想去？",
+      "en": "Would you like to go?"
+    },
+    {
+      "zh": "他不想回家。",
+      "en": "He doesn't want to go home."
+    },
+    {
+      "zh": "我们想去看电影。",
+      "en": "We would like to go see a movie."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "你想吃什么？",
+      "en": "What would you like to eat?"
+    },
+    {
+      "zh": "我想买一件新衣服。",
+      "en": "I want to buy a new piece of clothing."
+    },
+    {
+      "zh": "他想当医生。",
+      "en": "He wants to be a doctor."
+    },
+    {
+      "zh": "我今天不想做饭。",
+      "en": "I don't feel like cooking today."
+    },
+    {
+      "zh": "谁想去？",
+      "en": "Who wants to go?"
+    },
+    {
+      "zh": "我想睡觉。",
+      "en": "I want to sleep."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "yao",
+      "difference": "想 is a wish and sounds softer: 我想去. 要 is firmer, often already a plan: 我要去."
+    }
+  ],
+  "marked": {
+    "我想喝水。": "我|wo3 想|xiang3|想 喝|he1|verb 水|shui3 。",
+    "你想不想去？": "你|ni3 想|xiang3|想 不|bu4 想|xiang3|想 去|qu4|verb ？",
+    "他不想回家。": "他|ta1 不|bu4 想|xiang3|想 回|hui2|verb 家|jia1 。",
+    "我们想去看电影。": "我们|wo3men5 想|xiang3|想 去|qu4|verb 看|kan4|verb 电影|dian4ying3 。",
+    "你想吃什么？": "你|ni3 想|xiang3|想 吃|chi1|verb 什么|shen2me5 ？",
+    "我想买一件新衣服。": "我|wo3 想|xiang3|想 买|mai3|verb 一|yi1 件|jian4 新|xin1 衣服|yi1fu5 。",
+    "他想当医生。": "他|ta1 想|xiang3|想 当|dang1|verb 医生|yi1sheng1 。",
+    "我今天不想做饭。": "我|wo3 今天|jin1tian1 不|bu4 想|xiang3|想 做|zuo4|verb 饭|fan4 。",
+    "谁想去？": "谁|shei2 想|xiang3|想 去|qu4|verb ？",
+    "我想睡觉。": "我|wo3 想|xiang3|想 睡觉|shui4jiao4|verb 。",
+    "想": "想|xiang3",
+    "不想": "不|bu4 想|xiang3",
+    "很想": "很|hen3 想|xiang3",
+    "想要": "想要|xiang3yao4",
+    "要": "要|yao4",
+    "我想要这个": "我|wo3 想要|xiang3yao4 这|zhe4 个|ge4",
+    "我想你": "我|wo3 想|xiang3 你|ni3",
+    "我想他会来": "我|wo3 想|xiang3 他|ta1 会|hui4 来|lai2",
+    "我想去": "我|wo3 想|xiang3|想 去|qu4|verb",
+    "我要去": "我|wo3 要|yao4 去|qu4"
+  }
+}

@@ -16,6 +16,8 @@ import * as wordFamilyTs from '@/../llm/system-prompts/word-family.ts?raw'
 import * as wordFamily from '@/../llm/system-prompts/word-family.md?raw'
 import * as tagWordsTs from '@/../llm/system-prompts/tag-words.ts?raw'
 import * as tagWords from '@/../llm/system-prompts/tag-words.md?raw'
+import * as grammarSentencesTs from '@/../llm/system-prompts/grammar-sentences.ts?raw'
+import * as grammarSentences from '@/../llm/system-prompts/grammar-sentences.md?raw'
 import { withTypes } from './with-types'
 
 export const systemPrompts = {
@@ -33,5 +35,9 @@ export const systemPrompts = {
   characterAid: withTypes(characterAidTs.default, characterAid.default),
   wordFamily: withTypes(wordFamilyTs.default, wordFamily.default),
   tagWords: withTypes(tagWordsTs.default, tagWords.default),
+  grammarSentences: withTypes(
+    grammarSentencesTs.default,
+    grammarSentences.default,
+  ),
   writeText: withTypes(writeTextTs.default, writeText.default),
 }

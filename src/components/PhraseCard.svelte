@@ -17,6 +17,7 @@
   import CorrectButton from './CorrectButton.svelte'
   import Disclosure from './Disclosure.svelte'
   import ExampleTranslation from './ExampleTranslation.svelte'
+  import GrammarLinks from './GrammarLinks.svelte'
   import ReadButton from './ReadButton.svelte'
   import { assign } from 'radashi'
   import Pronounce from './Pronounce.svelte'
@@ -229,6 +230,7 @@
     {/if}
     <hr class="hr" />
     {@render definitionsElement(phrase.definitions)}
+    <GrammarLinks word={phrase} />
     {#if phrase.example}
       <hr class="hr" />
       {@render exampleElement(phrase.example, exampleTranslation)}

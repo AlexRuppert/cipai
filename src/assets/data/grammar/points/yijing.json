@@ -1,0 +1,88 @@
+{
+  "id": "yijing",
+  "summary": "已经 says that something has already happened or is already so.",
+  "explanation": "已经 stands before the verb, and 了 usually ends the sentence. It also works with adjectives, amounts and times: 已经八点了. 已经不…了 means 'not any more': 我已经不生气了. A question can end in 吗: 你已经吃了吗. The opposite, 'not yet', is 还没, without 已经.",
+  "words": [
+    "已经",
+    "了"
+  ],
+  "examples": [
+    {
+      "zh": "他已经走了。",
+      "en": "He has already left."
+    },
+    {
+      "zh": "天已经黑了。",
+      "en": "It's already dark."
+    },
+    {
+      "zh": "你已经到家了吗？",
+      "en": "Are you home already?"
+    },
+    {
+      "zh": "我们已经认识十年了。",
+      "en": "We have known each other for ten years."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "电影已经开始了。",
+      "en": "The movie has already started."
+    },
+    {
+      "zh": "我已经告诉他了。",
+      "en": "I've already told him."
+    },
+    {
+      "zh": "饭已经做好了。",
+      "en": "The food is already done."
+    },
+    {
+      "zh": "她已经不住这儿了。",
+      "en": "She doesn't live here anymore."
+    },
+    {
+      "zh": "你已经买票了吗？",
+      "en": "Have you already bought the ticket?"
+    },
+    {
+      "zh": "他已经是爸爸了。",
+      "en": "He's already a father."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "dou-le",
+      "difference": "已经十点了 can simply state the time. 都十点了 shows surprise or complaint that it is so late."
+    },
+    {
+      "id": "hai-still",
+      "difference": "他已经来了 means that he is here. 他还没来 means that he is not here yet."
+    }
+  ],
+  "marked": {
+    "他已经走了。": "他|ta1 已经|yi3jing1|已经 走|zou3|verb 了|le5|了 。",
+    "天已经黑了。": "天|tian1 已经|yi3jing1|已经 黑|hei1|verb 了|le5|了 。",
+    "你已经到家了吗？": "你|ni3 已经|yi3jing1|已经 到|dao4|verb 家|jia1 了|le5|了 吗|ma5 ？",
+    "我们已经认识十年了。": "我们|wo3men5 已经|yi3jing1|已经 认识|ren4shi5|verb 十|shi2 年|nian2 了|le5|了 。",
+    "电影已经开始了。": "电影|dian4ying3 已经|yi3jing1|已经 开始|kai1shi3|verb 了|le5|了 。",
+    "我已经告诉他了。": "我|wo3 已经|yi3jing1|已经 告诉|gao4su5|verb 他|ta1 了|le5|了 。",
+    "饭已经做好了。": "饭|fan4 已经|yi3jing1|已经 做|zuo4|verb 好|hao3 了|le5|了 。",
+    "她已经不住这儿了。": "她|ta1 已经|yi3jing1|已经 不|bu4 住|zhu4|verb 这儿|zhe4r5 了|le5|了 。",
+    "你已经买票了吗？": "你|ni3 已经|yi3jing1|已经 买|mai3|verb 票|piao4 了|le5|了 吗|ma5 ？",
+    "他已经是爸爸了。": "他|ta1 已经|yi3jing1|已经 是|shi4|verb 爸爸|ba4ba5 了|le5|了 。",
+    "已经": "已经|yi3jing1",
+    "了": "了|le5",
+    "已经八点了": "已经|yi3jing1 八|ba1 点|dian3 了|le5",
+    "已经不": "已经|yi3jing1 不|bu4",
+    "我已经不生气了": "我|wo3 已经|yi3jing1 不|bu4 生气|sheng1qi4 了|le5",
+    "吗": "吗|ma5",
+    "你已经吃了吗": "你|ni3 已经|yi3jing1 吃|chi1 了|le5 吗|ma5",
+    "还没": "还|hai2 没|mei2",
+    "已经十点了": "已经|yi3jing1 十|shi2 点|dian3 了|le5",
+    "都十点了": "都|dou1 十|shi2 点|dian3 了|le5",
+    "他已经来了": "他|ta1 已经|yi3jing1 来|lai2 了|le5",
+    "他还没来": "他|ta1 还|hai2 没|mei2 来|lai2"
+  }
+}

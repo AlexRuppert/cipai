@@ -1,0 +1,51 @@
+{
+  "id": "why-not",
+  "summary": "不…白不… means it would be a waste not to take the chance.",
+  "explanation": "The same verb appears twice: 不吃白不吃 is 'if you don't eat it, you waste the chance'. 白 here means 'in vain'. It is said of things that are free or cost no effort, and sounds casual, a little cheeky. Elsewhere, 白 before a verb also means 'for nothing': 我白去了, 'I went for nothing'.",
+  "words": [
+    "不",
+    "白"
+  ],
+  "examples": [
+    {
+      "zh": "不吃白不吃。",
+      "en": "It's free food, so why not eat it?"
+    },
+    {
+      "zh": "免费的，不要白不要。",
+      "en": "It's free, you might as well take it."
+    },
+    {
+      "zh": "他请客，不去白不去。",
+      "en": "He's paying, so we'd be silly not to go."
+    },
+    {
+      "zh": "有票，不看白不看。",
+      "en": "We have tickets, so we might as well watch."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "免费的咖啡，不喝白不喝。",
+      "en": "It's free coffee, you'd be silly not to drink it."
+    },
+    {
+      "zh": "今天不上班，不玩白不玩。",
+      "en": "No work today, so why not have some fun."
+    }
+  ],
+  "mistakes": [],
+  "marked": {
+    "不吃白不吃。": "不|bu4|不 吃|chi1|A 白|bai2|白 不|bu4|不 吃|chi1|A 。",
+    "免费的，不要白不要。": "免费|mian3fei4 的|de5 ， 不|bu4|不 要|yao4|A 白|bai2|白 不|bu4|不 要|yao4|A 。",
+    "他请客，不去白不去。": "他|ta1 请客|qing3ke4 ， 不|bu4|不 去|qu4|A 白|bai2|白 不|bu4|不 去|qu4|A 。",
+    "有票，不看白不看。": "有|you3 票|piao4 ， 不|bu4|不 看|kan4|A 白|bai2|白 不|bu4|不 看|kan4|A 。",
+    "免费的咖啡，不喝白不喝。": "免费|mian3fei4 的|de5 咖啡|ka1fei1 ， 不|bu4|不 喝|he1|A 白|bai2|白 不|bu4|不 喝|he1|A 。",
+    "今天不上班，不玩白不玩。": "今天|jin1tian1 不|bu4 上班|shang4ban1 ， 不|bu4|不 玩|wan2|A 白|bai2|白 不|bu4|不 玩|wan2|A 。",
+    "不": "不|bu4",
+    "白": "白|bai2",
+    "白不": "白|bai2 不|bu4",
+    "不吃白不吃": "不|bu4 吃|chi1 白|bai2 不|bu4 吃|chi1",
+    "我白去了": "我|wo3 白|bai2 去|qu4 了|le5"
+  }
+}

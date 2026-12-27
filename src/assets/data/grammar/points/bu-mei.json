@@ -1,0 +1,103 @@
+{
+  "id": "bu-mei",
+  "summary": "Both mean 'not': 不 for habits, plans and wishes, 没 for what did not happen.",
+  "explanation": "不 + verb says that someone does not, will not or does not want to do something. 没, short for 没有, says that it did not happen or has not happened yet. The past alone does not decide: 我昨天不想去 has 不, because wanting is not an event. 是 and adjectives usually take 不; 有 always takes 没.",
+  "words": [
+    "不",
+    "没",
+    "没有"
+  ],
+  "examples": [
+    {
+      "zh": "我不喝茶。",
+      "en": "I don't drink tea."
+    },
+    {
+      "zh": "明天我不去。",
+      "en": "I'm not going tomorrow."
+    },
+    {
+      "zh": "他昨天没来。",
+      "en": "He didn't come yesterday."
+    },
+    {
+      "zh": "你没吃饭吗？",
+      "en": "Haven't you eaten?"
+    }
+  ],
+  "practice": [
+    {
+      "zh": "我昨天没去学校。",
+      "en": "I didn't go to school yesterday."
+    },
+    {
+      "zh": "他不喜欢狗。",
+      "en": "He doesn't like dogs."
+    },
+    {
+      "zh": "我还没写作业。",
+      "en": "I haven't done my homework yet."
+    },
+    {
+      "zh": "我不会开车。",
+      "en": "I can't drive."
+    },
+    {
+      "zh": "他今天没吃早饭。",
+      "en": "He didn't have breakfast today."
+    },
+    {
+      "zh": "我没有时间。",
+      "en": "I don't have time."
+    },
+    {
+      "zh": "你明天不上班吗？",
+      "en": "Aren't you working tomorrow?"
+    },
+    {
+      "zh": "昨天没下雨。",
+      "en": "It didn't rain yesterday."
+    }
+  ],
+  "mistakes": [
+    {
+      "wrong": "我昨天没买了书。",
+      "right": "我昨天没买书。",
+      "en": "I didn't buy any books yesterday.",
+      "why": "After 没, the verb has no 了 for completion."
+    }
+  ],
+  "compare": [
+    {
+      "id": "bie",
+      "difference": "别 tells someone not to do something: 别去. 不 and 没 only state it: 我不去, 我没去."
+    }
+  ],
+  "marked": {
+    "我不喝茶。": "我|wo3 不|bu4|不 喝|he1|verb 茶|cha2 。",
+    "明天我不去。": "明天|ming2tian1 我|wo3 不|bu4|不 去|qu4|verb 。",
+    "他昨天没来。": "他|ta1 昨天|zuo2tian1 没|mei2|没 来|lai2|verb 。",
+    "你没吃饭吗？": "你|ni3 没|mei2|没 吃|chi1|verb 饭|fan4 吗|ma5 ？",
+    "我昨天没去学校。": "我|wo3 昨天|zuo2tian1 没|mei2|没 去|qu4|verb 学校|xue2xiao4 。",
+    "他不喜欢狗。": "他|ta1 不|bu4|不 喜欢|xi3huan5|verb 狗|gou3 。",
+    "我还没写作业。": "我|wo3 还|hai2 没|mei2|没 写|xie3|verb 作业|zuo4ye4 。",
+    "我不会开车。": "我|wo3 不|bu4|不 会|hui4|verb 开车|kai1che1 。",
+    "他今天没吃早饭。": "他|ta1 今天|jin1tian1 没|mei2|没 吃|chi1|verb 早饭|zao3fan4 。",
+    "我没有时间。": "我|wo3 没|mei2|没 有|you3|verb 时间|shi2jian1 。",
+    "你明天不上班吗？": "你|ni3 明天|ming2tian1 不|bu4|不 上班|shang4ban1|verb 吗|ma5 ？",
+    "昨天没下雨。": "昨天|zuo2tian1 没|mei2|没 下雨|xia4yu3|verb 。",
+    "我昨天没买书。": "我|wo3 昨天|zuo2tian1 没|mei2|没 买|mai3|verb 书|shu1 。",
+    "我昨天没买了书。": "我|wo3 昨天|zuo2tian1 没|mei2|没 买|mai3|verb 了|le5 书|shu1 。",
+    "不": "不|bu4",
+    "没": "没|mei2",
+    "没有": "没有|mei2you3",
+    "我昨天不想去": "我|wo3 昨天|zuo2tian1 不|bu4|不 想|xiang3|verb 去|qu4",
+    "是": "是|shi4",
+    "有": "有|you3",
+    "了": "了|le5",
+    "别": "别|bie2",
+    "别去": "别|bie2 去|qu4",
+    "我不去": "我|wo3 不|bu4|不 去|qu4|verb",
+    "我没去": "我|wo3 没|mei2|没 去|qu4|verb"
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "id": "adjective-double",
+  "summary": "A doubled adjective describes vividly, often with a warm or fond tone.",
+  "explanation": "A one-character adjective is repeated: 红红的. A two-character one usually repeats each character: 高兴 becomes 高高兴兴. Not every adjective can be doubled. A doubled one takes no 很 or other word of degree. It usually has 的, and before a verb often 地: 慢慢地走. Some have set meanings: 好好学习 is 'study hard'.",
+  "words": [
+    "的",
+    "地"
+  ],
+  "examples": [
+    {
+      "zh": "他个子高高的。",
+      "en": "He's nice and tall."
+    },
+    {
+      "zh": "她有一双大大的眼睛。",
+      "en": "She has lovely big eyes."
+    },
+    {
+      "zh": "房间里干干净净的。",
+      "en": "The room is spotlessly clean."
+    },
+    {
+      "zh": "孩子们高高兴兴地回家了。",
+      "en": "The children went home happily."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "他认认真真地写完了作业。",
+      "en": "He finished his homework conscientiously."
+    },
+    {
+      "zh": "她的头发长长的。",
+      "en": "Her hair is nice and long."
+    },
+    {
+      "zh": "教室里安安静静的。",
+      "en": "The classroom is nice and quiet."
+    },
+    {
+      "zh": "她穿得漂漂亮亮的。",
+      "en": "She's dressed beautifully."
+    },
+    {
+      "zh": "我们舒舒服服地睡了一觉。",
+      "en": "We had a nice, comfortable sleep."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "hen-adjective",
+      "difference": "他很高 states that he is tall. 他个子高高的 paints a picture of him."
+    },
+    {
+      "id": "verb-double",
+      "difference": "看看 doubles a verb and means 'have a look'. A doubled adjective describes something."
+    }
+  ],
+  "marked": {
+    "他个子高高的。": "他|ta1 个子|ge4zi5 高|gao1|高高的 高|gao1|高高的 的|de5|高高的 。",
+    "她有一双大大的眼睛。": "她|ta1 有|you3 一|yi1 双|shuang1 大|da4|高高的 大|da4|高高的 的|de5|高高的 眼睛|yan3jing5 。",
+    "房间里干干净净的。": "房间|fang2jian1 里|li3 干|gan1|漂漂亮亮的 干|gan1|漂漂亮亮的 净|jing4|漂漂亮亮的 净|jing4|漂漂亮亮的 的|de5|漂漂亮亮的 。",
+    "孩子们高高兴兴地回家了。": "孩子|hai2zi5 们|men5 高高兴兴|gao1gao1xing4xing4|漂漂亮亮的 地|de5|地 回|hui2 家|jia1 了|le5 。",
+    "他认认真真地写完了作业。": "他|ta1 认|ren4|漂漂亮亮的 认|ren4|漂漂亮亮的 真|zhen1|漂漂亮亮的 真|zhen1|漂漂亮亮的 地|de5|地 写|xie3 完|wan2 了|le5 作业|zuo4ye4 。",
+    "她的头发长长的。": "她|ta1 的|de5 头发|tou2fa5 长|chang2|高高的 长|chang2|高高的 的|de5|高高的 。",
+    "教室里安安静静的。": "教室|jiao4shi4 里|li3 安|an1|漂漂亮亮的 安|an1|漂漂亮亮的 静|jing4|漂漂亮亮的 静|jing4|漂漂亮亮的 的|de5|漂漂亮亮的 。",
+    "她穿得漂漂亮亮的。": "她|ta1 穿|chuan1 得|de5 漂|piao4|漂漂亮亮的 漂|piao4|漂漂亮亮的 亮|liang4|漂漂亮亮的 亮|liang4|漂漂亮亮的 的|de5|漂漂亮亮的 。",
+    "我们舒舒服服地睡了一觉。": "我们|wo3men5 舒舒服服|shu1shu5fu5fu5|漂漂亮亮的 地|de5|地 睡|shui4 了|le5 一|yi1 觉|jiao4 。",
+    "的": "的|de5",
+    "地": "地|de5",
+    "红红的": "红|hong2 红|hong2 的|de5",
+    "高兴": "高兴|gao1xing4",
+    "高高兴兴": "高高兴兴|gao1gao1xing4xing4",
+    "很": "很|hen3",
+    "慢慢地走": "慢慢|man4man4 地|de5 走|zou3",
+    "好好学习": "好好|hao3hao3 学习|xue2xi2",
+    "他很高": "他|ta1 很|hen3 高|gao1",
+    "他个子高高的": "他|ta1 个子|ge4zi5 高|gao1 高|gao1 的|de5",
+    "看看": "看看|kan4kan5"
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "id": "seems",
+  "summary": "看起来 and 看上去 mean 'looks' or 'seems', judging by what one sees or knows.",
+  "explanation": "It gives an impression, which may be wrong. It can follow the subject or start the sentence: 他看起来很累, 看起来要下雨. 看起来 and 看上去 are mostly interchangeable. The description can be an adjective, 像 with a noun, or a whole statement. It is different from 看起书来 'start reading', where 书 stands between 起 and 来.",
+  "words": [
+    "看起来",
+    "看上去",
+    "像"
+  ],
+  "examples": [
+    {
+      "zh": "你看起来很累。",
+      "en": "You look tired."
+    },
+    {
+      "zh": "他看上去像学生。",
+      "en": "He looks like a student."
+    },
+    {
+      "zh": "看起来要下雨了。",
+      "en": "It looks as if it is going to rain."
+    },
+    {
+      "zh": "这个菜看上去很好吃。",
+      "en": "This dish looks delicious."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "他看起来很年轻。",
+      "en": "He looks young."
+    },
+    {
+      "zh": "你妈妈看上去不太高兴。",
+      "en": "Your mom doesn't look very happy."
+    },
+    {
+      "zh": "这件衣服看上去很贵。",
+      "en": "These clothes look expensive."
+    },
+    {
+      "zh": "看起来他不想来。",
+      "en": "It looks like he doesn't want to come."
+    },
+    {
+      "zh": "这些苹果看起来不新鲜。",
+      "en": "These apples don't look fresh."
+    },
+    {
+      "zh": "今天看起来不会下雨。",
+      "en": "It doesn't look like it will rain today."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "qilai",
+      "difference": "听起来 'sounds' works like 看起来. With most other verbs, 起来 has another meaning, often 'start'."
+    },
+    {
+      "id": "as-if",
+      "difference": "像…一样 compares with something for effect: 他像个孩子一样. 看起来 reports an impression."
+    }
+  ],
+  "marked": {
+    "你看起来很累。": "你|ni3 看起来|kan4qi3lai5|看起来 很|hen3|description 累|lei4|description 。",
+    "他看上去像学生。": "他|ta1 看上去|kan4shang5qu5|看上去 像|xiang4|description 学生|xue2sheng5|description 。",
+    "看起来要下雨了。": "看起来|kan4qi3lai5|看起来 要|yao4|description 下雨|xia4yu3|description 了|le5|description 。",
+    "这个菜看上去很好吃。": "这|zhe4 个|ge4 菜|cai4 看上去|kan4shang5qu5|看上去 很|hen3|description 好吃|hao3chi1|description 。",
+    "他看起来很年轻。": "他|ta1 看起来|kan4qi3lai5|看起来 很|hen3|description 年轻|nian2qing1|description 。",
+    "你妈妈看上去不太高兴。": "你|ni3 妈妈|ma1ma5 看上去|kan4shang5qu5|看上去 不|bu4|description 太|tai4|description 高兴|gao1xing4|description 。",
+    "这件衣服看上去很贵。": "这|zhe4 件|jian4 衣服|yi1fu5 看上去|kan4shang5qu5|看上去 很|hen3|description 贵|gui4|description 。",
+    "看起来他不想来。": "看起来|kan4qi3lai5|看起来 他|ta1|description 不|bu4|description 想|xiang3|description 来|lai2|description 。",
+    "这些苹果看起来不新鲜。": "这些|zhe4xie1 苹果|ping2guo3 看起来|kan4qi3lai5|看起来 不|bu4|description 新鲜|xin1xian1|description 。",
+    "今天看起来不会下雨。": "今天|jin1tian1 看起来|kan4qi3lai5|看起来 不|bu4|description 会|hui4|description 下雨|xia4yu3|description 。",
+    "看起来": "看起来|kan4qi3lai5",
+    "看上去": "看上去|kan4shang5qu5",
+    "像": "像|xiang4",
+    "他看起来很累": "他|ta1 看起来|kan4qi3lai5 很|hen3 累|lei4",
+    "看起来要下雨": "看起来|kan4qi3lai5 要|yao4 下雨|xia4yu3",
+    "看起书来": "看|kan4 起|qi3 书|shu1 来|lai2",
+    "书": "书|shu1",
+    "起": "起|qi3",
+    "来": "来|lai2",
+    "听起来": "听起来|ting1qi5lai5",
+    "起来": "起来|qi3lai5",
+    "一样": "一样|yi1yang4",
+    "他像个孩子一样": "他|ta1 像|xiang4 个|ge4 孩子|hai2zi5 一样|yi1yang4"
+  }
+}

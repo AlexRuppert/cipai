@@ -188,22 +188,30 @@ export function describeText({
 /** Closing quotes and repeated marks belong to the sentence before them. */
 const SENTENCE_END = /[。！？!?；;]+[”’」』）)》】]*|\n/g
 
-/** The sentence around a piece of the text, for reading it aloud or explaining it. */
-export function sentenceAt(tokens: TextToken[], index: number): string {
-  const start = tokens
-    .slice(0, index)
-    .map(({ text }) => text)
-    .join('')
-  const text = tokens.map((token) => token.text).join('')
+const joinTokens = (tokens: TextToken[]) =>
+  tokens.map(({ text }) => text).join('')
+
+/** Where the sentence around a token starts and ends in the text, without spaces around it. */
+export function sentenceRange(
+  tokens: TextToken[],
+  index: number,
+): [from: number, to: number] {
+  const start = joinTokens(tokens.slice(0, index))
+  const text = joinTokens(tokens)
   const before = [...start.matchAll(SENTENCE_END)].at(-1)
   const [after] = text.slice(start.length).matchAll(SENTENCE_END)
-  return text
-    .slice(
-      before ? before.index + before[0].length : 0,
-      after && start.length + after.index + after[0].length,
-    )
-    .trim()
+  const from = before ? before.index + before[0].length : 0
+  const sentence = text.slice(
+    from,
+    after && start.length + after.index + after[0].length,
+  )
+  const spaces = sentence.length - sentence.trimStart().length
+  return [from + spaces, from + spaces + sentence.trim().length]
 }
+
+/** The sentence around a token, for reading it aloud or explaining it. */
+export const sentenceAt = (tokens: TextToken[], index: number) =>
+  joinTokens(tokens).slice(...sentenceRange(tokens, index))
 
 /** A word or other piece, with the punctuation that must stay on the same line. */
 export interface LinePart {

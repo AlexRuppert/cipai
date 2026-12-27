@@ -1,0 +1,99 @@
+{
+  "id": "about-number",
+  "summary": "几, 多 and 左右 make numbers rough: 'some', 'more than' and 'about'.",
+  "explanation": "十几个 is between ten and twenty, and 几十个 is 'dozens'. 多 means 'and more'. After 10, 20 or 100 it usually stands before the measure word: 十多个. Behind the measure word, it adds only part of one: 三个多小时 is less than four hours. 左右 follows the whole amount: 二十个左右. Two numbers in a row also give an estimate: 三四天 is 'three or four days'.",
+  "words": [
+    "几",
+    "多",
+    "左右"
+  ],
+  "examples": [
+    {
+      "zh": "我买了几本书。",
+      "en": "I bought a few books."
+    },
+    {
+      "zh": "他二十多岁。",
+      "en": "He is in his twenties."
+    },
+    {
+      "zh": "我晚上八点左右回家。",
+      "en": "I get home around eight in the evening."
+    },
+    {
+      "zh": "我们等了三个多小时。",
+      "en": "We waited for more than three hours."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "他四十多岁了。",
+      "en": "He's over forty now."
+    },
+    {
+      "zh": "我有十几本中文书。",
+      "en": "I have ten-odd Chinese books."
+    },
+    {
+      "zh": "教室里有三十个人左右。",
+      "en": "There are around thirty people in the classroom."
+    },
+    {
+      "zh": "我们下午三点左右见。",
+      "en": "We'll meet around three in the afternoon."
+    },
+    {
+      "zh": "这个包一百多块钱。",
+      "en": "This bag costs a bit over a hundred yuan."
+    },
+    {
+      "zh": "我去过北京几次。",
+      "en": "I've been to Beijing a few times."
+    },
+    {
+      "zh": "还有几个人没来。",
+      "en": "A few people still haven't come."
+    },
+    {
+      "zh": "他学了一年多中文。",
+      "en": "He studied Chinese for over a year."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "question-words",
+      "difference": "你买了几本书？ asks how many. In a statement, 几本书 is 'a few books'."
+    },
+    {
+      "id": "duo-adjective",
+      "difference": "多 before an adjective asks 'how': 多大. After a number it means 'more than'."
+    }
+  ],
+  "marked": {
+    "我买了几本书。": "我|wo3 买|mai3 了|le5 几|ji3|几 本|ben3 书|shu1 。",
+    "他二十多岁。": "他|ta1 二十|er4shi2 多|duo1|多 岁|sui4 。",
+    "我晚上八点左右回家。": "我|wo3 晚上|wan3shang5 八|ba1 点|dian3 左右|zuo3you4|左右 回|hui2 家|jia1 。",
+    "我们等了三个多小时。": "我们|wo3men5 等|deng3 了|le5 三|san1 个|ge4 多|duo1|多 小时|xiao3shi2 。",
+    "他四十多岁了。": "他|ta1 四十|si4shi2 多|duo1|多 岁|sui4 了|le5 。",
+    "我有十几本中文书。": "我|wo3 有|you3 十|shi2 几|ji3|几 本|ben3 中文|zhong1wen2 书|shu1 。",
+    "教室里有三十个人左右。": "教室|jiao4shi4 里|li3 有|you3 三十|san1shi2 个|ge4 人|ren2 左右|zuo3you4|左右 。",
+    "我们下午三点左右见。": "我们|wo3men5 下午|xia4wu3 三|san1 点|dian3 左右|zuo3you4|左右 见|jian4 。",
+    "这个包一百多块钱。": "这|zhe4 个|ge4 包|bao1 一|yi1 百|bai3 多|duo1|多 块|kuai4 钱|qian2 。",
+    "我去过北京几次。": "我|wo3 去|qu4 过|guo5 北京|bei3jing1 几|ji3|几 次|ci4 。",
+    "还有几个人没来。": "还|hai2 有|you3 几|ji3|几 个|ge4 人|ren2 没|mei2 来|lai2 。",
+    "他学了一年多中文。": "他|ta1 学|xue2 了|le5 一|yi1 年|nian2 多|duo1|多 中文|zhong1wen2 。",
+    "几": "几|ji3",
+    "多": "多|duo1",
+    "左右": "左右|zuo3you4",
+    "十几个": "十|shi2 几|ji3 个|ge4",
+    "几十个": "几|ji3 十|shi2 个|ge4",
+    "十多个": "十|shi2 多|duo1 个|ge4",
+    "三个多小时": "三|san1 个|ge4 多|duo1 小时|xiao3shi2",
+    "二十个左右": "二十|er4shi2 个|ge4 左右|zuo3you4",
+    "三四天": "三|san1 四|si4 天|tian1",
+    "你买了几本书": "你|ni3 买|mai3 了|le5 几|ji3 本|ben3 书|shu1",
+    "几本书": "几|ji3 本|ben3 书|shu1",
+    "多大": "多|duo1 大|da4"
+  }
+}

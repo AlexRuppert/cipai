@@ -1,0 +1,115 @@
+{
+  "id": "result",
+  "summary": "Verb + 完/好/懂/错 says whether an action finished, succeeded, was understood, or went wrong.",
+  "explanation": "The verb names the action, the short word after it the outcome: 完 finished, 好 done and ready, 懂 understood, 错 done wrong. Many other words can stand there too. 了 and the object come after both. To say that it did not happen, 没 is used, not 不: 我没听懂.",
+  "words": [
+    "完",
+    "好",
+    "懂",
+    "错",
+    "到",
+    "见"
+  ],
+  "examples": [
+    {
+      "zh": "我写完了作业。",
+      "en": "I finished writing the homework."
+    },
+    {
+      "zh": "妈妈做好了饭。",
+      "en": "Mom finished cooking the meal."
+    },
+    {
+      "zh": "我听懂了老师的话。",
+      "en": "I understood what the teacher said."
+    },
+    {
+      "zh": "我没听懂。",
+      "en": "I didn't understand (what I heard)."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "你说错了。",
+      "en": "You said it wrong."
+    },
+    {
+      "zh": "我看完了这本书。",
+      "en": "I finished reading this book."
+    },
+    {
+      "zh": "作业写好了吗？",
+      "en": "Is your homework done?"
+    },
+    {
+      "zh": "你看懂了吗？",
+      "en": "Did you understand what you read?"
+    },
+    {
+      "zh": "我打错了电话。",
+      "en": "I dialed the wrong number."
+    },
+    {
+      "zh": "晚饭还没做好。",
+      "en": "Dinner isn't ready yet."
+    },
+    {
+      "zh": "我没吃完。",
+      "en": "I didn't finish eating."
+    },
+    {
+      "zh": "你准备好了吗？",
+      "en": "Are you ready?"
+    }
+  ],
+  "mistakes": [
+    {
+      "wrong": "我正在写完作业。",
+      "right": "我正在写作业。",
+      "en": "I am doing my homework.",
+      "why": "正在 is for something still going on, but 完 says that it is over."
+    }
+  ],
+  "compare": [
+    {
+      "id": "potential",
+      "difference": "我听懂了 says what happened: 'I understood'. With 得 or 不 in between, it says whether it can happen: 我听得懂, 'I can understand'."
+    },
+    {
+      "id": "le-completed",
+      "difference": "了 alone says done; result words add the outcome: 我写了作业 'I did homework' vs 我写完了作业 'I finished it'."
+    }
+  ],
+  "marked": {
+    "我写完了作业。": "我|wo3 写|xie3|verb 完|wan2|完 了|le5 作业|zuo4ye4 。",
+    "妈妈做好了饭。": "妈妈|ma1ma5 做|zuo4|verb 好|hao3|好 了|le5 饭|fan4 。",
+    "我听懂了老师的话。": "我|wo3 听|ting1|verb 懂|dong3|懂 了|le5 老师|lao3shi1 的|de5 话|hua4 。",
+    "我没听懂。": "我|wo3 没|mei2 听|ting1|verb 懂|dong3|懂 。",
+    "你说错了。": "你|ni3 说|shuo1|verb 错|cuo4|错 了|le5 。",
+    "我看完了这本书。": "我|wo3 看|kan4|verb 完|wan2|完 了|le5 这|zhe4 本|ben3 书|shu1 。",
+    "作业写好了吗？": "作业|zuo4ye4 写|xie3|verb 好|hao3|好 了|le5 吗|ma5 ？",
+    "你看懂了吗？": "你|ni3 看|kan4|verb 懂|dong3|懂 了|le5 吗|ma5 ？",
+    "我打错了电话。": "我|wo3 打|da3|verb 错|cuo4|错 了|le5 电话|dian4hua4 。",
+    "晚饭还没做好。": "晚饭|wan3fan4 还|hai2 没|mei2 做|zuo4|verb 好|hao3|好 。",
+    "我没吃完。": "我|wo3 没|mei2 吃|chi1|verb 完|wan2|完 。",
+    "你准备好了吗？": "你|ni3 准备|zhun3bei4|verb 好|hao3|好 了|le5 吗|ma5 ？",
+    "我正在写作业。": "我|wo3 正在|zheng4zai4 写|xie3 作业|zuo4ye4 。",
+    "我正在写完作业。": "我|wo3 正在|zheng4zai4 写|xie3 完|wan2 作业|zuo4ye4 。",
+    "完": "完|wan2",
+    "好": "好|hao3",
+    "懂": "懂|dong3",
+    "错": "错|cuo4",
+    "到": "到|dao4",
+    "见": "见|jian4",
+    "了": "了|le5",
+    "没": "没|mei2",
+    "不": "不|bu4",
+    "我没听懂": "我|wo3 没|mei2 听|ting1|verb 懂|dong3|懂",
+    "正在": "正在|zheng4zai4",
+    "我听懂了": "我|wo3 听|ting1|verb 懂|dong3|懂 了|le5",
+    "得": "得|de5",
+    "我听得懂": "我|wo3 听|ting1|verb 得|de5 懂|dong3|懂",
+    "我写了作业": "我|wo3 写|xie3 了|le5 作业|zuo4ye4",
+    "我写完了作业": "我|wo3 写|xie3|verb 完|wan2|完 了|le5 作业|zuo4ye4"
+  }
+}

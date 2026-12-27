@@ -1,0 +1,79 @@
+{
+  "id": "shi-really",
+  "summary": "是 before a verb or adjective confirms that something really is so.",
+  "explanation": "Normally no 是 is needed here, so adding it, stressed in speech, insists or agrees: 我是不知道 is 'I really don't know'. It often answers a doubt or admits a point before 但是. English uses 'really', 'do' or stress. 不是 denies what someone assumed: 我不是怕 is 'it's not that I'm afraid'.",
+  "words": [
+    "是"
+  ],
+  "examples": [
+    {
+      "zh": "我是不知道。",
+      "en": "I really don't know."
+    },
+    {
+      "zh": "他是喜欢你。",
+      "en": "He does like you."
+    },
+    {
+      "zh": "今天是很冷。",
+      "en": "It's certainly cold today."
+    },
+    {
+      "zh": "我是说过，可是我忘了。",
+      "en": "I did say that, but I forgot."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "这个菜是很好吃。",
+      "en": "This dish really is delicious."
+    },
+    {
+      "zh": "我是想去，可是没时间。",
+      "en": "I do want to go, but I don't have time."
+    },
+    {
+      "zh": "汉字是很难，不过很有意思。",
+      "en": "Characters are indeed hard, but interesting."
+    },
+    {
+      "zh": "昨天是下了一点儿雨。",
+      "en": "It did rain a little yesterday."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "shi",
+      "difference": "Before a noun, 是 is the ordinary be and stresses nothing: 他是学生."
+    },
+    {
+      "id": "shi-de-opinion",
+      "difference": "是…的 presents a considered opinion: 他是会来的, he will surely come."
+    },
+    {
+      "id": "true-but",
+      "difference": "好是好，就是太贵 repeats the word to admit it before an objection."
+    }
+  ],
+  "marked": {
+    "我是不知道。": "我|wo3 是|shi4|是 不|bu4 知道|zhi1dao4|verb 。",
+    "他是喜欢你。": "他|ta1 是|shi4|是 喜欢|xi3huan5|verb 你|ni3 。",
+    "今天是很冷。": "今天|jin1tian1 是|shi4|是 很|hen3 冷|leng3|adjective 。",
+    "我是说过，可是我忘了。": "我|wo3 是|shi4|是 说|shuo1|verb 过|guo5 ， 可是|ke3shi4 我|wo3 忘|wang4 了|le5 。",
+    "这个菜是很好吃。": "这|zhe4 个|ge4 菜|cai4 是|shi4|是 很|hen3 好吃|hao3chi1|adjective 。",
+    "我是想去，可是没时间。": "我|wo3 是|shi4|是 想|xiang3|verb 去|qu4 ， 可是|ke3shi4 没|mei2 时间|shi2jian1 。",
+    "汉字是很难，不过很有意思。": "汉字|han4zi4 是|shi4|是 很|hen3 难|nan2|adjective ， 不过|bu4guo4 很|hen3 有|you3 意思|yi4si5 。",
+    "昨天是下了一点儿雨。": "昨天|zuo2tian1 是|shi4|是 下|xia4|verb 了|le5 一点儿|yi1dian3r5 雨|yu3 。",
+    "是": "是|shi4",
+    "我是不知道": "我|wo3 是|shi4 不|bu4 知道|zhi1dao4",
+    "但是": "但是|dan4shi4",
+    "不是": "不|bu4 是|shi4",
+    "我不是怕": "我|wo3 不|bu4 是|shi4 怕|pa4",
+    "他是学生": "他|ta1 是|shi4 学生|xue2sheng5",
+    "的": "的|de5",
+    "他是会来的": "他|ta1 是|shi4 会|hui4 来|lai2 的|de5",
+    "好是好": "好|hao3 是|shi4 好|hao3",
+    "就是太贵": "就|jiu4 是|shi4 太|tai4 贵|gui4"
+  }
+}

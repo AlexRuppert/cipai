@@ -1,0 +1,81 @@
+{
+  "id": "from-to",
+  "summary": "从 + A + 到 + B means from one place or time to another.",
+  "explanation": "It works for places, times and ranges: 从八点到十二点 is 'from eight to twelve', and 从大人到孩子 is 'from adults to children'. The phrase usually stands before what happens there or then, not after it as in English. Either half also occurs alone: 我从北京来 is 'I come from Beijing', and 到北京去 is 'go to Beijing'.",
+  "words": [
+    "从",
+    "到"
+  ],
+  "examples": [
+    {
+      "zh": "从八点到十二点我有课。",
+      "en": "I have class from eight to twelve."
+    },
+    {
+      "zh": "从我家到学校很近。",
+      "en": "It's not far from my home to the school."
+    },
+    {
+      "zh": "他每天从早到晚工作。",
+      "en": "He works from morning to night every day."
+    },
+    {
+      "zh": "从这儿到机场要多长时间？",
+      "en": "How long does it take from here to the airport?"
+    }
+  ],
+  "practice": [
+    {
+      "zh": "我从星期一到星期五上班。",
+      "en": "I work from Monday to Friday."
+    },
+    {
+      "zh": "从北京到上海要五个小时。",
+      "en": "It takes five hours from Beijing to Shanghai."
+    },
+    {
+      "zh": "从一月到三月这儿很冷。",
+      "en": "It's cold here from January to March."
+    },
+    {
+      "zh": "从这儿到那儿有多远？",
+      "en": "How far is it from here to there?"
+    },
+    {
+      "zh": "从小到大，我都住在这儿。",
+      "en": "I've lived here ever since I was little."
+    },
+    {
+      "zh": "她从一数到十。",
+      "en": "She counted from one to ten."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "li",
+      "difference": "从…到 covers the way from start to end: 从我家到学校要十分钟. 离 only gives the distance between two points, without 到: 我家离学校很近."
+    }
+  ],
+  "marked": {
+    "从八点到十二点我有课。": "从|cong2|从 八|ba1|A 点|dian3|A 到|dao4|到 十二|shi2er4|B 点|dian3|B 我|wo3 有|you3 课|ke4 。",
+    "从我家到学校很近。": "从|cong2|从 我|wo3|A 家|jia1|A 到|dao4|到 学校|xue2xiao4|B 很|hen3 近|jin4 。",
+    "他每天从早到晚工作。": "他|ta1 每天|mei3tian1 从|cong2|从 早|zao3|A 到|dao4|到 晚|wan3|B 工作|gong1zuo4 。",
+    "从这儿到机场要多长时间？": "从|cong2|从 这儿|zhe4r5|A 到|dao4|到 机场|ji1chang3|B 要|yao4 多|duo1 长|chang2 时间|shi2jian1 ？",
+    "我从星期一到星期五上班。": "我|wo3 从|cong2|从 星期一|xing1qi1yi1|A 到|dao4|到 星期五|xing1qi1wu3|B 上班|shang4ban1 。",
+    "从北京到上海要五个小时。": "从|cong2|从 北京|bei3jing1|A 到|dao4|到 上海|shang4hai3|B 要|yao4 五|wu3 个|ge4 小时|xiao3shi2 。",
+    "从一月到三月这儿很冷。": "从|cong2|从 一|yi1|A 月|yue4|A 到|dao4|到 三|san1|B 月|yue4|B 这儿|zhe4r5 很|hen3 冷|leng3 。",
+    "从这儿到那儿有多远？": "从|cong2|从 这儿|zhe4r5|A 到|dao4|到 那儿|na4r5|B 有|you3 多|duo1 远|yuan3 ？",
+    "从小到大，我都住在这儿。": "从|cong2|从 小|xiao3|A 到|dao4|到 大|da4|B ， 我|wo3 都|dou1 住|zhu4 在|zai4 这儿|zhe4r5 。",
+    "她从一数到十。": "她|ta1 从|cong2|从 一|yi1|A 数|shu3 到|dao4|到 十|shi2|B 。",
+    "从": "从|cong2",
+    "到": "到|dao4",
+    "从八点到十二点": "从|cong2 八|ba1 点|dian3 到|dao4 十二|shi2er4 点|dian3",
+    "从大人到孩子": "从|cong2 大人|da4ren5 到|dao4 孩子|hai2zi5",
+    "我从北京来": "我|wo3 从|cong2 北京|bei3jing1 来|lai2",
+    "到北京去": "到|dao4 北京|bei3jing1 去|qu4",
+    "从我家到学校要十分钟": "从|cong2 我|wo3 家|jia1 到|dao4 学校|xue2xiao4 要|yao4 十|shi2 分钟|fen1zhong1",
+    "离": "离|li2",
+    "我家离学校很近": "我|wo3 家|jia1 离|li2 学校|xue2xiao4 很|hen3 近|jin4"
+  }
+}

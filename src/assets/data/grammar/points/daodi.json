@@ -1,0 +1,78 @@
+{
+  "id": "daodi",
+  "summary": "到底 or 究竟 presses for the real answer: 'on earth', 'actually'.",
+  "explanation": "It is used after unclear answers, or when the speaker is puzzled or impatient. It stands before the verb or the question word: 你到底想要什么, 到底谁去. The question usually has a question word, 还是 or a verb said twice, rather than 吗. It also works inside a statement: 我不知道他到底来不来. 究竟 is more formal. In other statements, 到底 can mean 'in the end' or 'after all'.",
+  "words": [
+    "到底",
+    "究竟"
+  ],
+  "examples": [
+    {
+      "zh": "你到底去不去？",
+      "en": "Are you going or not?"
+    },
+    {
+      "zh": "这到底是什么？",
+      "en": "What on earth is this?"
+    },
+    {
+      "zh": "到底谁说得对？",
+      "en": "So who is actually right?"
+    },
+    {
+      "zh": "你究竟喜欢他还是我？",
+      "en": "Who do you actually like, him or me?"
+    }
+  ],
+  "practice": [
+    {
+      "zh": "你到底想说什么？",
+      "en": "What on earth are you trying to say?"
+    },
+    {
+      "zh": "你到底有没有钱？",
+      "en": "Do you have money or not?"
+    },
+    {
+      "zh": "他到底是谁？",
+      "en": "Who on earth is he?"
+    },
+    {
+      "zh": "你们到底什么时候来？",
+      "en": "When exactly are you coming?"
+    },
+    {
+      "zh": "昨天到底发生了什么？",
+      "en": "What exactly happened yesterday?"
+    },
+    {
+      "zh": "这件事究竟是谁做的？",
+      "en": "Who exactly did this?"
+    },
+    {
+      "zh": "你到底爱不爱我？",
+      "en": "Do you love me or not?"
+    }
+  ],
+  "mistakes": [],
+  "marked": {
+    "你到底去不去？": "你|ni3 到底|dao4di3|到底 去|qu4|question 不|bu4|question 去|qu4|question ？",
+    "这到底是什么？": "这|zhe4 到底|dao4di3|到底 是|shi4|question 什么|shen2me5|question ？",
+    "到底谁说得对？": "到底|dao4di3|到底 谁|shei2|question 说|shuo1|question 得|de5|question 对|dui4|question ？",
+    "你究竟喜欢他还是我？": "你|ni3 究竟|jiu1jing4|究竟 喜欢|xi3huan5|question 他|ta1|question 还是|hai2shi5|question 我|wo3|question ？",
+    "你到底想说什么？": "你|ni3 到底|dao4di3|到底 想|xiang3|question 说|shuo1|question 什么|shen2me5|question ？",
+    "你到底有没有钱？": "你|ni3 到底|dao4di3|到底 有|you3|question 没|mei2|question 有|you3|question 钱|qian2|question ？",
+    "他到底是谁？": "他|ta1 到底|dao4di3|到底 是|shi4|question 谁|shei2|question ？",
+    "你们到底什么时候来？": "你们|ni3men5 到底|dao4di3|到底 什么|shen2me5|question 时候|shi2hou5|question 来|lai2|question ？",
+    "昨天到底发生了什么？": "昨天|zuo2tian1 到底|dao4di3|到底 发生|fa1sheng1|question 了|le5|question 什么|shen2me5|question ？",
+    "这件事究竟是谁做的？": "这|zhe4 件|jian4 事|shi4 究竟|jiu1jing4|究竟 是|shi4|question 谁|shei2|question 做|zuo4|question 的|de5|question ？",
+    "你到底爱不爱我？": "你|ni3 到底|dao4di3|到底 爱|ai4|question 不|bu4|question 爱|ai4|question 我|wo3|question ？",
+    "到底": "到底|dao4di3",
+    "究竟": "究竟|jiu1jing4",
+    "你到底想要什么": "你|ni3 到底|dao4di3 想要|xiang3yao4 什么|shen2me5",
+    "到底谁去": "到底|dao4di3 谁|shei2 去|qu4",
+    "还是": "还是|hai2shi5",
+    "吗": "吗|ma5",
+    "我不知道他到底来不来": "我|wo3 不|bu4 知道|zhi1dao4 他|ta1 到底|dao4di3 来|lai2 不|bu4 来|lai2"
+  }
+}

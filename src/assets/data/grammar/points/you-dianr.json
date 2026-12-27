@@ -1,0 +1,100 @@
+{
+  "id": "you-dianr",
+  "summary": "有点儿 before an adjective means 'a bit', usually about something unwelcome.",
+  "explanation": "It softens a complaint or worry: 有点儿贵. With a good quality it sounds odd, unless the speaker minds it. It also goes with 不 and with feelings: 有点儿不舒服, 有点儿担心. It is also said and written as 有点 or 有一点儿. Before a noun it is not this pattern but 'have a little': 我有点儿事 (I have something to do).",
+  "words": [
+    "有点儿",
+    "有点"
+  ],
+  "examples": [
+    {
+      "zh": "这个有点儿贵。",
+      "en": "That's a bit expensive."
+    },
+    {
+      "zh": "我今天有点儿累。",
+      "en": "I'm a bit tired today."
+    },
+    {
+      "zh": "他有点儿不高兴。",
+      "en": "He's a bit upset."
+    },
+    {
+      "zh": "你是不是有点儿紧张？",
+      "en": "Are you a bit nervous?"
+    }
+  ],
+  "practice": [
+    {
+      "zh": "外面有点儿冷。",
+      "en": "It's a bit cold outside."
+    },
+    {
+      "zh": "这双鞋有点儿大。",
+      "en": "These shoes are a bit big."
+    },
+    {
+      "zh": "我有点儿饿了。",
+      "en": "I'm getting a bit hungry."
+    },
+    {
+      "zh": "他今天有点儿不舒服。",
+      "en": "He's not feeling very well today."
+    },
+    {
+      "zh": "这个字有点儿难。",
+      "en": "This character is a bit difficult."
+    },
+    {
+      "zh": "房间有点儿小，可是很干净。",
+      "en": "The room is a bit small, but clean."
+    }
+  ],
+  "mistakes": [
+    {
+      "wrong": "这个一点儿贵。",
+      "right": "这个有点儿贵。",
+      "en": "That's a bit expensive.",
+      "why": "To say 'a bit', 一点儿 cannot stand before an adjective."
+    }
+  ],
+  "compare": [
+    {
+      "id": "bi-how-much",
+      "difference": "贵一点儿 compares: 'a bit more expensive'. 有点儿贵 judges: 'a bit too expensive'."
+    },
+    {
+      "id": "tai-le",
+      "difference": "有点儿贵 is a mild complaint. 太贵了 is a strong one."
+    },
+    {
+      "id": "ting-de",
+      "difference": "挺好的 is praise. 有点儿 mostly complains, so it does not suit plain praise."
+    }
+  ],
+  "marked": {
+    "这个有点儿贵。": "这|zhe4 个|ge4 有点儿|you3dian3r5|有点儿 贵|gui4|adjective 。",
+    "我今天有点儿累。": "我|wo3 今天|jin1tian1 有点儿|you3dian3r5|有点儿 累|lei4|adjective 。",
+    "他有点儿不高兴。": "他|ta1 有点儿|you3dian3r5|有点儿 不|bu4|adjective 高兴|gao1xing4|adjective 。",
+    "你是不是有点儿紧张？": "你|ni3 是不是|shi4bu4shi4 有点儿|you3dian3r5|有点儿 紧张|jin3zhang1|adjective ？",
+    "外面有点儿冷。": "外面|wai4mian4 有点儿|you3dian3r5|有点儿 冷|leng3|adjective 。",
+    "这双鞋有点儿大。": "这|zhe4 双|shuang1 鞋|xie2 有点儿|you3dian3r5|有点儿 大|da4|adjective 。",
+    "我有点儿饿了。": "我|wo3 有点儿|you3dian3r5|有点儿 饿|e4|adjective 了|le5 。",
+    "他今天有点儿不舒服。": "他|ta1 今天|jin1tian1 有点儿|you3dian3r5|有点儿 不|bu4|adjective 舒服|shu1fu5|adjective 。",
+    "这个字有点儿难。": "这|zhe4 个|ge4 字|zi4 有点儿|you3dian3r5|有点儿 难|nan2|adjective 。",
+    "房间有点儿小，可是很干净。": "房间|fang2jian1 有点儿|you3dian3r5|有点儿 小|xiao3|adjective ， 可是|ke3shi4 很|hen3 干净|gan1jing4 。",
+    "这个一点儿贵。": "这|zhe4 个|ge4 一点儿|yi1dian3r5 贵|gui4 。",
+    "有点儿": "有点儿|you3dian3r5",
+    "有点": "有点|you3dian3",
+    "有点儿贵": "有点儿|you3dian3r5 贵|gui4",
+    "不": "不|bu4",
+    "有点儿不舒服": "有点儿|you3dian3r5 不|bu4 舒服|shu1fu5",
+    "有点儿担心": "有点儿|you3dian3r5 担心|dan1xin1",
+    "有一点儿": "有一点儿|you3yi1dian3r5",
+    "我有点儿事": "我|wo3 有点儿|you3dian3r5 事|shi4",
+    "一点儿": "一点儿|yi1dian3r5",
+    "贵一点儿": "贵|gui4 一点儿|yi1dian3r5",
+    "太贵了": "太|tai4 贵|gui4 了|le5",
+    "挺好的": "挺|ting3 好|hao3 的|de5"
+  }
+}

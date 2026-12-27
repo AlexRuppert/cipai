@@ -7,6 +7,8 @@ import {
   type BackupAnswer,
   type BackupDirection,
   type BackupEntry,
+  type BackupGrammar,
+  type BackupGrammarSentence,
   type BackupSchedule,
   type BackupTag,
   type BackupText,
@@ -20,6 +22,7 @@ import {
 } from '@/server/db/schema'
 import { Value } from '@sinclair/typebox/value'
 import { t, type Static, type TSchema } from 'elysia'
+import { GrammarDto } from '../grammar/grammar.schema'
 import { ReaderDto } from '../reader/reader.schema'
 import { oneOf } from '../schema'
 import { TagDto } from '../tags/tags.schema'
@@ -36,6 +39,8 @@ export const BackupDto = {
     texts: items,
     skippedWords: items,
     lists: items,
+    grammar: items,
+    grammarSentences: items,
   }),
 } as const
 export namespace BackupDto {
@@ -69,6 +74,9 @@ const schemas = {
   tagName: TagDto.input.post.properties.name,
   color: t.String({ format: 'hex-color' }),
   emoji: t.String({ maxLength: 32 }),
+  grammarPoint: GrammarDto.pointId,
+  grammarState: GrammarDto.state,
+  grammarSentence: GrammarDto.sentence,
   listName: WordListDto.input.post.properties.name,
   title: visible(MAX_TITLE_LENGTH),
   content: visible(MAX_TEXT_LENGTH),
@@ -281,4 +289,25 @@ export function readSkipped(item: unknown) {
   const name = readName(item)
   const until = readTime(toFields(item).until)
   return name && until && { ...name, until }
+}
+
+export function readGrammar(item: unknown): BackupGrammar | undefined {
+  const saved = toFields(item)
+  return complete({
+    point: read('grammarPoint', saved.point),
+    state: read('grammarState', saved.state),
+  })
+}
+
+export function readGrammarSentence(
+  item: unknown,
+  now: Date,
+): BackupGrammarSentence | undefined {
+  const sentence = read('grammarSentence', item)
+  return (
+    sentence && {
+      ...sentence,
+      createdAt: readTime(toFields(item).createdAt) ?? now,
+    }
+  )
 }

@@ -3,7 +3,7 @@
   import type { Snippet } from 'svelte'
 
   interface Props {
-    /** Undefined for a chip that is a plain button. */
+    /** Undefined for a chip that only changes or removes filters. For actions, use ActionButton. */
     isOn?: boolean
     label?: string
     /** Color of the outline while it is off. */

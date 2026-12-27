@@ -1,0 +1,102 @@
+{
+  "id": "dui",
+  "summary": "对 + person or thing says what an attitude, feeling or effect is aimed at.",
+  "explanation": "What follows is a verb or an adjective: 他对我很好 is 'he is good to me'. Depending on the word, English uses 'to', 'for', 'in', 'with' or 'about'. 很 and 不 usually stand before the adjective, after the person or thing. 对 by itself also means 'correct', and 对了 often means 'oh, by the way'.",
+  "words": [
+    "对",
+    "感兴趣",
+    "满意"
+  ],
+  "examples": [
+    {
+      "zh": "老师对我们很好。",
+      "en": "The teacher is very good to us."
+    },
+    {
+      "zh": "抽烟对身体不好。",
+      "en": "Smoking is bad for your health."
+    },
+    {
+      "zh": "你对这个工作满意吗？",
+      "en": "Are you satisfied with this job?"
+    },
+    {
+      "zh": "我对中国历史很感兴趣。",
+      "en": "I am very interested in Chinese history."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "多喝水对身体好。",
+      "en": "Drinking a lot of water is good for your health."
+    },
+    {
+      "zh": "她对我笑了。",
+      "en": "She smiled at me."
+    },
+    {
+      "zh": "你对什么感兴趣？",
+      "en": "What are you interested in?"
+    },
+    {
+      "zh": "看手机太久对眼睛不好。",
+      "en": "Looking at your phone too long is bad for your eyes."
+    },
+    {
+      "zh": "他对谁都很客气。",
+      "en": "He's polite to everyone."
+    },
+    {
+      "zh": "这本书对我很有用。",
+      "en": "This book is useful to me."
+    },
+    {
+      "zh": "我对牛奶过敏。",
+      "en": "I'm allergic to milk."
+    }
+  ],
+  "mistakes": [
+    {
+      "wrong": "我很感兴趣历史。",
+      "right": "我对历史很感兴趣。",
+      "en": "I am very interested in history.",
+      "why": "感兴趣 takes no object after it; the thing goes after 对."
+    }
+  ],
+  "compare": [
+    {
+      "id": "gei",
+      "difference": "给 does something for or to someone: 他给我做饭. 对 shows how one behaves toward them: 他对我很好."
+    },
+    {
+      "id": "for-someone",
+      "difference": "对…来说 says from whose point of view: 对我来说很难. Plain 对 says who something is aimed at: 他对我很好."
+    }
+  ],
+  "marked": {
+    "老师对我们很好。": "老师|lao3shi1 对|dui4|对 我们|wo3men5|person 很|hen3 好|hao3|adjective 。",
+    "抽烟对身体不好。": "抽烟|chou1yan1 对|dui4|对 身体|shen1ti3|thing 不|bu4 好|hao3|adjective 。",
+    "你对这个工作满意吗？": "你|ni3 对|dui4|对 这|zhe4|thing 个|ge4|thing 工作|gong1zuo4|thing 满意|man3yi4|adjective 吗|ma5 ？",
+    "我对中国历史很感兴趣。": "我|wo3 对|dui4|对 中国|zhong1guo2|thing 历史|li4shi3|thing 很|hen3 感|gan3|verb 兴趣|xing4qu4|verb 。",
+    "多喝水对身体好。": "多|duo1 喝|he1 水|shui3 对|dui4|对 身体|shen1ti3|thing 好|hao3|adjective 。",
+    "她对我笑了。": "她|ta1 对|dui4|对 我|wo3|person 笑|xiao4|verb 了|le5 。",
+    "你对什么感兴趣？": "你|ni3 对|dui4|对 什么|shen2me5|thing 感|gan3|verb 兴趣|xing4qu4|verb ？",
+    "看手机太久对眼睛不好。": "看|kan4 手机|shou3ji1 太|tai4 久|jiu3 对|dui4|对 眼睛|yan3jing5|thing 不|bu4 好|hao3|adjective 。",
+    "他对谁都很客气。": "他|ta1 对|dui4|对 谁|shei2|person 都|dou1 很|hen3 客气|ke4qi5|adjective 。",
+    "这本书对我很有用。": "这|zhe4 本|ben3 书|shu1 对|dui4|对 我|wo3|person 很|hen3 有用|you3yong4|adjective 。",
+    "我对牛奶过敏。": "我|wo3 对|dui4|对 牛奶|niu2nai3|thing 过敏|guo4min3|verb 。",
+    "我对历史很感兴趣。": "我|wo3 对|dui4|对 历史|li4shi3|thing 很|hen3 感|gan3|verb 兴趣|xing4qu4|verb 。",
+    "我很感兴趣历史。": "我|wo3 很|hen3 感|gan3 兴趣|xing4qu4 历史|li4shi3 。",
+    "对": "对|dui4",
+    "感兴趣": "感|gan3 兴趣|xing4qu4",
+    "满意": "满意|man3yi4",
+    "他对我很好": "他|ta1 对|dui4 我|wo3 很|hen3 好|hao3",
+    "很": "很|hen3",
+    "不": "不|bu4",
+    "对了": "对|dui4 了|le5",
+    "给": "给|gei3",
+    "他给我做饭": "他|ta1 给|gei3 我|wo3 做饭|zuo4fan4",
+    "来说": "来|lai2 说|shuo1",
+    "对我来说很难": "对|dui4 我|wo3 来|lai2 说|shuo1 很|hen3 难|nan2"
+  }
+}

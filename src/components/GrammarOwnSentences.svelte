@@ -1,0 +1,88 @@
+<!-- The sentences that AI wrote for a grammar point with the words of the user, and asking for more. -->
+<script lang="ts">
+  import { readWords, type GrammarPoint } from '@/lib/grammar/grammar'
+  import { GrammarWords } from '@/lib/grammar/grammar-words.svelte'
+  import {
+    MAX_OWN_SENTENCES,
+    SENTENCES_AT_ONCE,
+  } from '@/lib/grammar/own-sentences'
+  import {
+    loadOwnSentences,
+    ownSentences,
+    removeSentence,
+    saveSentencesAgain,
+    sentenceWriting,
+    writeSentences,
+  } from '@/stores/grammar-sentences'
+  import { Bot, Trash2 } from '@lucide/svelte'
+  import ActionButton from './ActionButton.svelte'
+  import GrammarSentence from './GrammarSentence.svelte'
+  import { aiBadge } from './InfoCard.svelte'
+  import SentenceWritingState from './SentenceWritingState.svelte'
+
+  interface Props {
+    point: GrammarPoint
+  }
+  let { point }: Props = $props()
+
+  loadOwnSentences()
+
+  const own = $derived(
+    (ownSentences.value ?? []).filter((item) => item.point === point.id),
+  )
+  const words = $derived(loadWords(own.map(({ marked }) => marked)))
+
+  function loadWords(marked: string[]) {
+    const words = new GrammarWords()
+    if (marked.length) words.load(marked.flatMap(readWords))
+    return words
+  }
+</script>
+
+<div class="border-t border-surface-300-700 py-2">
+  <div class="flex min-h-11 items-center justify-between gap-2">
+    <h3 class="heading">
+      With your words
+      {#if own.length}
+        <span class="text-sm tabular-nums">
+          {own.length}/{MAX_OWN_SENTENCES}
+        </span>
+      {/if}
+    </h3>
+    <ActionButton
+      label="New sentences with your words with AI"
+      isDisabled={!!sentenceWriting.value.isBusy ||
+        own.length >= MAX_OWN_SENTENCES}
+      onclick={() => writeSentences([point], SENTENCES_AT_ONCE)}
+    >
+      <Bot class="size-4" />
+      New sentences
+    </ActionButton>
+  </div>
+  <SentenceWritingState onSaveAgain={saveSentencesAgain} />
+  {#if own.length >= MAX_OWN_SENTENCES}
+    <p class="text-sm">Delete some to make room for new ones.</p>
+  {/if}
+  <ul class="divide-y divide-surface-300-700">
+    {#each own as sentence (sentence.id)}
+      <li class="animate-rise-in py-2">
+        <GrammarSentence marked={sentence.marked} {words} />
+        <div class="flex items-center">
+          <p class="min-w-0 flex-1">
+            <span class="opacity-80">{sentence.en}</span>
+            {@render aiBadge()}
+          </p>
+          <button
+            type="button"
+            class="btn-icon size-11 shrink-0"
+            aria-label="Delete this sentence"
+            title="Delete this sentence"
+            onclick={() => removeSentence(sentence)}
+          >
+            <Trash2 class="size-4 opacity-60" />
+          </button>
+        </div>
+      </li>
+    {/each}
+  </ul>
+</div>

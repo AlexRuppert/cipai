@@ -1,0 +1,102 @@
+{
+  "id": "hai-still",
+  "summary": "还 says that something is still so; 还没 says that it has not happened yet.",
+  "explanation": "还 stands before the verb, often before 在: 他还在睡觉. 还没 means 'not yet', often with 呢 at the end, and the verb takes no 了. 还不 is 'still not', as in 我还不知道, but 还不错 means 'not bad'. 还 can also mean 'also' or 'in addition': 我还买了一本书. Read huán, the same character is the verb 'give back'.",
+  "words": [
+    "还",
+    "没"
+  ],
+  "examples": [
+    {
+      "zh": "他还在睡觉。",
+      "en": "He is still sleeping."
+    },
+    {
+      "zh": "我还没吃饭呢。",
+      "en": "I haven't eaten yet."
+    },
+    {
+      "zh": "你还在北京吗？",
+      "en": "Are you still in Beijing?"
+    },
+    {
+      "zh": "他还不知道这件事。",
+      "en": "He doesn't know about this yet."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "她还没来。",
+      "en": "She hasn't come yet."
+    },
+    {
+      "zh": "你还想去吗？",
+      "en": "Do you still want to go?"
+    },
+    {
+      "zh": "外面还在下雨吗？",
+      "en": "Is it still raining outside?"
+    },
+    {
+      "zh": "你还记得我吗？",
+      "en": "Do you still remember me?"
+    },
+    {
+      "zh": "我还没想好。",
+      "en": "I haven't decided yet."
+    },
+    {
+      "zh": "他们还没结婚。",
+      "en": "They aren't married yet."
+    },
+    {
+      "zh": "我还不饿。",
+      "en": "I'm not hungry yet."
+    },
+    {
+      "zh": "你还没睡吗？",
+      "en": "Are you not asleep yet?"
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "bu-mei",
+      "difference": "我还没去: I have not gone yet, but may still go. 我没去: I did not go."
+    },
+    {
+      "id": "yijing",
+      "difference": "已经 means 'already' and 还没 'not yet': 已经来了, 还没来."
+    }
+  ],
+  "marked": {
+    "他还在睡觉。": "他|ta1 还|hai2|还 在|zai4 睡觉|shui4jiao4|verb 。",
+    "我还没吃饭呢。": "我|wo3 还|hai2|还 没|mei2|没 吃|chi1|verb 饭|fan4 呢|ne5 。",
+    "你还在北京吗？": "你|ni3 还|hai2|还 在|zai4|verb 北京|bei3jing1 吗|ma5 ？",
+    "他还不知道这件事。": "他|ta1 还|hai2|还 不|bu4 知道|zhi1dao4|verb 这|zhe4 件|jian4 事|shi4 。",
+    "她还没来。": "她|ta1 还|hai2|还 没|mei2|没 来|lai2|verb 。",
+    "你还想去吗？": "你|ni3 还|hai2|还 想|xiang3|verb 去|qu4 吗|ma5 ？",
+    "外面还在下雨吗？": "外面|wai4mian4 还|hai2|还 在|zai4|verb 下雨|xia4yu3 吗|ma5 ？",
+    "你还记得我吗？": "你|ni3 还|hai2|还 记得|ji4de5|verb 我|wo3 吗|ma5 ？",
+    "我还没想好。": "我|wo3 还|hai2|还 没|mei2|没 想|xiang3|verb 好|hao3 。",
+    "他们还没结婚。": "他们|ta1men5 还|hai2|还 没|mei2|没 结婚|jie2hun1|verb 。",
+    "我还不饿。": "我|wo3 还|hai2|还 不|bu4 饿|e4|verb 。",
+    "你还没睡吗？": "你|ni3 还|hai2|还 没|mei2|没 睡|shui4|verb 吗|ma5 ？",
+    "还": "还|hai2",
+    "没": "没|mei2",
+    "还没": "还|hai2 没|mei2",
+    "在": "在|zai4",
+    "他还在睡觉": "他|ta1 还|hai2 在|zai4 睡觉|shui4jiao4",
+    "呢": "呢|ne5",
+    "了": "了|le5",
+    "还不": "还|hai2 不|bu4",
+    "我还不知道": "我|wo3 还|hai2 不|bu4 知道|zhi1dao4",
+    "还不错": "还|hai2 不错|bu4cuo4",
+    "我还买了一本书": "我|wo3 还|hai2 买|mai3 了|le5 一|yi1 本|ben3 书|shu1",
+    "我还没去": "我|wo3 还|hai2 没|mei2 去|qu4",
+    "我没去": "我|wo3 没|mei2 去|qu4",
+    "已经": "已经|yi3jing1",
+    "已经来了": "已经|yi3jing1 来|lai2 了|le5",
+    "还没来": "还|hai2 没|mei2 来|lai2"
+  }
+}

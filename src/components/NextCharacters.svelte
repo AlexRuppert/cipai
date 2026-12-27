@@ -14,7 +14,7 @@
 </script>
 
 <section class="grid grid-cols-[minmax(0,1fr)] gap-1">
-  <h2 class="text-lg font-medium">Next most common characters</h2>
+  <h2 class="heading text-lg">Next most common characters</h2>
   <p class="text-sm opacity-70">
     The most frequent in Chinese books that are in none of your words yet. Tap
     one to find a word with it to add.

@@ -1,0 +1,86 @@
+{
+  "id": "hui-future",
+  "summary": "会 + verb says that something will probably happen, or promises it.",
+  "explanation": "It is used for what the speaker expects, and for promises. 的 at the end is optional and adds certainty: 我会来的. The negative is 不会. Not every sentence about the future needs 会: for a plan, a time word is often enough, as in 我明天去北京.",
+  "words": [
+    "会",
+    "的"
+  ],
+  "examples": [
+    {
+      "zh": "明天不会下雨。",
+      "en": "It will not rain tomorrow."
+    },
+    {
+      "zh": "他会来吗？",
+      "en": "Will he come?"
+    },
+    {
+      "zh": "我会告诉你的。",
+      "en": "I will tell you."
+    },
+    {
+      "zh": "妈妈晚上会回来。",
+      "en": "Mom will come back tonight."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "他一定会来的。",
+      "en": "He will definitely come."
+    },
+    {
+      "zh": "你会喜欢这儿的。",
+      "en": "You'll like it here."
+    },
+    {
+      "zh": "今天会下雨吗？",
+      "en": "Will it rain today?"
+    },
+    {
+      "zh": "你觉得她会同意吗？",
+      "en": "Do you think she'll agree?"
+    },
+    {
+      "zh": "他们不会知道的。",
+      "en": "They won't find out."
+    },
+    {
+      "zh": "我不会忘的。",
+      "en": "I won't forget."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "hui-skill",
+      "difference": "他明天会来 is a prediction. 他会开车 is a skill: 'he knows how to drive'."
+    },
+    {
+      "id": "yao",
+      "difference": "会 is an expectation or promise: 他会来的. 要 is a wish or plan: 他要来."
+    }
+  ],
+  "marked": {
+    "明天不会下雨。": "明天|ming2tian1 不|bu4 会|hui4|会 下|xia4|verb 雨|yu3|verb 。",
+    "他会来吗？": "他|ta1 会|hui4|会 来|lai2|verb 吗|ma5 ？",
+    "我会告诉你的。": "我|wo3 会|hui4|会 告诉|gao4su5|verb 你|ni3 的|de5|的 。",
+    "妈妈晚上会回来。": "妈妈|ma1ma5 晚上|wan3shang5 会|hui4|会 回|hui2|verb 来|lai2|verb 。",
+    "他一定会来的。": "他|ta1 一定|yi1ding4 会|hui4|会 来|lai2|verb 的|de5|的 。",
+    "你会喜欢这儿的。": "你|ni3 会|hui4|会 喜欢|xi3huan5|verb 这儿|zhe4r5 的|de5|的 。",
+    "今天会下雨吗？": "今天|jin1tian1 会|hui4|会 下雨|xia4yu3|verb 吗|ma5 ？",
+    "你觉得她会同意吗？": "你|ni3 觉得|jue2de5 她|ta1 会|hui4|会 同意|tong2yi4|verb 吗|ma5 ？",
+    "他们不会知道的。": "他们|ta1men5 不|bu4 会|hui4|会 知道|zhi1dao4|verb 的|de5|的 。",
+    "我不会忘的。": "我|wo3 不|bu4 会|hui4|会 忘|wang4|verb 的|de5|的 。",
+    "会": "会|hui4",
+    "的": "的|de5",
+    "我会来的": "我|wo3 会|hui4|会 来|lai2|verb 的|de5|的",
+    "不会": "不|bu4 会|hui4|会",
+    "我明天去北京": "我|wo3 明天|ming2tian1 去|qu4 北京|bei3jing1",
+    "他明天会来": "他|ta1 明天|ming2tian1 会|hui4|会 来|lai2|verb",
+    "他会开车": "他|ta1 会|hui4 开|kai1 车|che1",
+    "他会来的": "他|ta1 会|hui4|会 来|lai2|verb 的|de5|的",
+    "要": "要|yao4",
+    "他要来": "他|ta1 要|yao4 来|lai2"
+  }
+}

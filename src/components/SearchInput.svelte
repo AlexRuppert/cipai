@@ -68,7 +68,7 @@
     class={[
       roundedClass,
       'relative flex flex-col sm:flex-row sm:items-center bg-surface-50-950 ring-inset transition-shadow duration-150 focus-within:ring-2 focus-within:ring-primary-500 motion-reduce:transition-none',
-      leading ? 'px-1 pt-1 sm:pt-0' : 'pr-1',
+      leading && 'px-1 pt-1 sm:pt-0',
       !coloredBorder && 'ring-1 ring-surface-300-700',
     ]}
   >

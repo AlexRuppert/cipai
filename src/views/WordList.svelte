@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ChoiceSheet from '@/components/ChoiceSheet.svelte'
   import ConfirmDialog from '@/components/ConfirmDialog.svelte'
   import FilterChip from '@/components/FilterChip.svelte'
   import ListDialog from '@/components/ListDialog.svelte'
@@ -19,7 +20,13 @@
   import { library } from '@/stores/library'
   import { lookedUpCount } from '@/stores/list-lookup'
   import { loadWordLists, wordLists } from '@/stores/word-lists'
-  import { LibraryBig, Pencil, Plus, SquareLibrary } from '@lucide/svelte'
+  import {
+    ChevronDown,
+    LibraryBig,
+    Pencil,
+    Plus,
+    SquareLibrary,
+  } from '@lucide/svelte'
   import { push, replace, router } from 'svelte-spa-router'
   import { untrack } from 'svelte'
   import { SvelteSet } from 'svelte/reactivity'
@@ -32,6 +39,7 @@
   let { params }: Props = $props()
 
   const NEXT_WORDS = 10
+  const ALL_SECTIONS = 'All sections'
 
   const lookedUp = new LookedUp()
   const chosenIds = new SvelteSet<number>()
@@ -46,6 +54,7 @@
   let tab = $state<ListTab>('all')
   let due = $state<number>(0)
   let isEditing = $state<boolean>(false)
+  let isChoosingSection = $state<boolean>(false)
   let removing = $state.raw<Word | null>(null)
 
   const listId = $derived(Number(params?.id))
@@ -229,19 +238,15 @@
     </header>
 
     {#if sections.length}
-      <div
-        class="mx-auto flex w-full max-w-3xl shrink-0 gap-1.5 overflow-x-auto overscroll-x-contain px-2 [scrollbar-width:none]"
-        role="group"
-        aria-label="Sections"
-      >
-        <FilterChip isOn={!section} onclick={() => showSection()}>
-          All sections
+      <div class="mx-auto w-full max-w-3xl shrink-0 px-2">
+        <FilterChip
+          isOn={!!section}
+          label={`Section: ${section?.name ?? ALL_SECTIONS}`}
+          onclick={() => (isChoosingSection = true)}
+        >
+          <span class="truncate">{section?.name ?? ALL_SECTIONS}</span>
+          <ChevronDown class="size-4 shrink-0" />
         </FilterChip>
-        {#each sections as { id, name } (id)}
-          <FilterChip isOn={section?.id === id} onclick={() => showSection(id)}>
-            <span class="max-w-48 truncate">{name}</span>
-          </FilterChip>
-        {/each}
       </div>
     {/if}
 
@@ -315,5 +320,18 @@
     confirmLabel="Remove"
     onConfirm={() => remove(word)}
     onClose={() => (removing = null)}
+  />
+{/if}
+
+{#if isChoosingSection}
+  <ChoiceSheet
+    title="Sections"
+    options={[
+      { value: null, label: ALL_SECTIONS },
+      ...sections.map(({ id, name }) => ({ value: id, label: name })),
+    ]}
+    value={section?.id ?? null}
+    onChoose={(id) => showSection(id ?? undefined)}
+    onClose={() => (isChoosingSection = false)}
   />
 {/if}

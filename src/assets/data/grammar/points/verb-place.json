@@ -1,0 +1,95 @@
+{
+  "id": "verb-place",
+  "summary": "在 or 到 with a place after a verb says where someone or something ends up.",
+  "explanation": "到 stresses getting there: 走到学校 'walk to the school'. 在 gives the position that results: 坐在椅子上 'sit on the chair'. The verbs are mostly about movement or position. After an everyday thing such as a chair, a word such as 上 or 里 is usually needed. 了 does not go between the verb and 在 or 到: 走到了学校.",
+  "words": [
+    "在",
+    "到",
+    "上",
+    "里"
+  ],
+  "examples": [
+    {
+      "zh": "我住在北京。",
+      "en": "I live in Beijing."
+    },
+    {
+      "zh": "别坐在地上。",
+      "en": "Don't sit on the floor."
+    },
+    {
+      "zh": "他的名字写在书上。",
+      "en": "His name is written in the book."
+    },
+    {
+      "zh": "我们终于走到学校了。",
+      "en": "We have finally reached the school on foot."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "他坐在我旁边。",
+      "en": "He's sitting next to me."
+    },
+    {
+      "zh": "书放在哪儿？",
+      "en": "Where should I put the book?"
+    },
+    {
+      "zh": "孩子睡在沙发上。",
+      "en": "The child is sleeping on the sofa."
+    },
+    {
+      "zh": "车停在外面。",
+      "en": "The car is parked outside."
+    },
+    {
+      "zh": "他跑到公园去了。",
+      "en": "He ran to the park."
+    },
+    {
+      "zh": "请写在这儿。",
+      "en": "Please write it here."
+    },
+    {
+      "zh": "她出生在上海。",
+      "en": "She was born in Shanghai."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "zai-place",
+      "difference": "Before the verb, 在 says where the action happens: 在床上跳 'jump on the bed', but 跳到床上 'jump onto it'."
+    },
+    {
+      "id": "ba-place",
+      "difference": "To say which thing is put there, 把 is often used: 把书放在桌子上."
+    }
+  ],
+  "marked": {
+    "我住在北京。": "我|wo3 住|zhu4|verb 在|zai4|在 北京|bei3jing1|place 。",
+    "别坐在地上。": "别|bie2 坐|zuo4|verb 在|zai4|在 地上|di4shang5|place 。",
+    "他的名字写在书上。": "他|ta1 的|de5 名字|ming2zi5 写|xie3|verb 在|zai4|在 书|shu1|place 上|shang4|place 。",
+    "我们终于走到学校了。": "我们|wo3men5 终于|zhong1yu2 走|zou3|verb 到|dao4|到 学校|xue2xiao4|place 了|le5 。",
+    "他坐在我旁边。": "他|ta1 坐|zuo4|verb 在|zai4|在 我|wo3|place 旁边|pang2bian1|place 。",
+    "书放在哪儿？": "书|shu1 放|fang4|verb 在|zai4|在 哪儿|na3r5|place ？",
+    "孩子睡在沙发上。": "孩子|hai2zi5 睡|shui4|verb 在|zai4|在 沙发|sha1fa1|place 上|shang4|place 。",
+    "车停在外面。": "车|che1 停|ting2|verb 在|zai4|在 外面|wai4mian4|place 。",
+    "他跑到公园去了。": "他|ta1 跑|pao3|verb 到|dao4|到 公园|gong1yuan2|place 去|qu4 了|le5 。",
+    "请写在这儿。": "请|qing3 写|xie3|verb 在|zai4|在 这儿|zhe4r5|place 。",
+    "她出生在上海。": "她|ta1 出生|chu1sheng1|verb 在|zai4|在 上海|shang4hai3|place 。",
+    "在": "在|zai4",
+    "到": "到|dao4",
+    "上": "上|shang4",
+    "里": "里|li3",
+    "走到学校": "走|zou3 到|dao4 学校|xue2xiao4",
+    "坐在椅子上": "坐|zuo4 在|zai4 椅子|yi3zi5 上|shang4",
+    "了": "了|le5",
+    "走到了学校": "走|zou3 到|dao4 了|le5 学校|xue2xiao4",
+    "在床上跳": "在|zai4 床|chuang2 上|shang4 跳|tiao4",
+    "跳到床上": "跳|tiao4 到|dao4 床|chuang2 上|shang4",
+    "把": "把|ba3",
+    "把书放在桌子上": "把|ba3 书|shu1 放|fang4 在|zai4 桌子|zhuo1zi5 上|shang4"
+  }
+}

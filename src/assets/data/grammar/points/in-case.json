@@ -1,0 +1,73 @@
+{
+  "id": "in-case",
+  "summary": "万一 + A, then 就 + B: if A should happen, B.",
+  "explanation": "万一 supposes something unlikely and usually unwanted. The second part says what happens then or what to do, often with 就, or asks about it: 万一他不来，怎么办. 万一 can stand before or after the subject. The fixed phrase 以防万一 means 'just in case'.",
+  "words": [
+    "万一",
+    "就"
+  ],
+  "examples": [
+    {
+      "zh": "万一下雨，我们就不去了。",
+      "en": "If it should rain, we won't go."
+    },
+    {
+      "zh": "万一迟到了，就给我打电话。",
+      "en": "If you do end up late, give me a call."
+    },
+    {
+      "zh": "万一他忘了，你就提醒他。",
+      "en": "If he happens to forget, remind him."
+    },
+    {
+      "zh": "万一找不到，我们就回来。",
+      "en": "If by any chance we can't find it, we'll come back."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "万一他不来，怎么办？",
+      "en": "What if he doesn't come?"
+    },
+    {
+      "zh": "万一丢了，就再买一个。",
+      "en": "If it gets lost, buy another one."
+    },
+    {
+      "zh": "万一没车了，我就走路回家。",
+      "en": "If there are no more buses, I'll walk home."
+    },
+    {
+      "zh": "万一有事，就来找我。",
+      "en": "In case something comes up, come to me."
+    },
+    {
+      "zh": "带上伞吧，万一下雨呢？",
+      "en": "Take an umbrella – what if it rains?"
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "if",
+      "difference": "如果 supposes any case. 万一 adds that it is unlikely and would usually be trouble."
+    }
+  ],
+  "marked": {
+    "万一下雨，我们就不去了。": "万一|wan4yi1|万一 下|xia4|A 雨|yu3|A ， 我们|wo3men5 就|jiu4|就 不|bu4|B 去|qu4|B 了|le5|B 。",
+    "万一迟到了，就给我打电话。": "万一|wan4yi1|万一 迟到|chi2dao4|A 了|le5|A ， 就|jiu4|就 给|gei3|B 我|wo3|B 打|da3|B 电话|dian4hua4|B 。",
+    "万一他忘了，你就提醒他。": "万一|wan4yi1|万一 他|ta1|A 忘|wang4|A 了|le5|A ， 你|ni3 就|jiu4|就 提醒|ti2xing3|B 他|ta1|B 。",
+    "万一找不到，我们就回来。": "万一|wan4yi1|万一 找|zhao3|A 不|bu4|A 到|dao4|A ， 我们|wo3men5 就|jiu4|就 回来|hui2lai5|B 。",
+    "万一他不来，怎么办？": "万一|wan4yi1|万一 他|ta1|A 不|bu4|A 来|lai2|A ， 怎么|zen3me5 办|ban4 ？",
+    "万一丢了，就再买一个。": "万一|wan4yi1|万一 丢|diu1|A 了|le5|A ， 就|jiu4|就 再|zai4|B 买|mai3|B 一|yi1|B 个|ge4|B 。",
+    "万一没车了，我就走路回家。": "万一|wan4yi1|万一 没|mei2|A 车|che1|A 了|le5|A ， 我|wo3 就|jiu4|就 走路|zou3lu4|B 回|hui2|B 家|jia1|B 。",
+    "万一有事，就来找我。": "万一|wan4yi1|万一 有|you3|A 事|shi4|A ， 就|jiu4|就 来|lai2|B 找|zhao3|B 我|wo3|B 。",
+    "带上伞吧，万一下雨呢？": "带|dai4 上|shang4 伞|san3 吧|ba5 ， 万一|wan4yi1|万一 下雨|xia4yu3|A 呢|ne5 ？",
+    "万一": "万一|wan4yi1",
+    "就": "就|jiu4",
+    "万一他不来": "万一|wan4yi1 他|ta1 不|bu4 来|lai2",
+    "怎么办": "怎么办|zen3me5ban4",
+    "以防万一": "以防万一|yi3fang2wan4yi1",
+    "如果": "如果|ru2guo3"
+  }
+}

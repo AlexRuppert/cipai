@@ -1,0 +1,69 @@
+{
+  "id": "call-that",
+  "summary": "还…呢 mocks a name or description that does not fit.",
+  "explanation": "A is often a word just used, or what someone is supposed to be: 还老师呢 is 'and you call yourself a teacher!'. The proof that it does not fit usually comes just before or after. It is scornful or teasing. It differs from 还小呢, which simply means 'is still young'; the situation and tone decide.",
+  "words": [
+    "还",
+    "呢"
+  ],
+  "examples": [
+    {
+      "zh": "还老师呢，这个字都不会！",
+      "en": "Call yourself a teacher? You don't even know this character!"
+    },
+    {
+      "zh": "还朋友呢，一点儿忙都不帮！",
+      "en": "Some friend! He won't help at all!"
+    },
+    {
+      "zh": "还好看呢，难看死了！",
+      "en": "Pretty, you say? It's hideous!"
+    },
+    {
+      "zh": "还大学生呢，这都不知道！",
+      "en": "And you call yourself a university student? You don't even know that!"
+    }
+  ],
+  "practice": [
+    {
+      "zh": "还医生呢，自己天天抽烟！",
+      "en": "Some doctor – he smokes every day himself!"
+    },
+    {
+      "zh": "还新手机呢，三天就坏了！",
+      "en": "Some new phone – it broke after three days!"
+    },
+    {
+      "zh": "还便宜呢，比别的店都贵！",
+      "en": "Cheap? It's pricier than all the other stores!"
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "hai-still",
+      "difference": "还没来呢 and 还早呢 state that something is still so. Nothing is mocked."
+    },
+    {
+      "id": "what-do-you-mean",
+      "difference": "好看什么 rejects the word bluntly; 还好看呢 ridicules it."
+    }
+  ],
+  "marked": {
+    "还老师呢，这个字都不会！": "还|hai2|还 老师|lao3shi1|A 呢|ne5|呢 ， 这|zhe4 个|ge4 字|zi4 都|dou1 不|bu4 会|hui4 ！",
+    "还朋友呢，一点儿忙都不帮！": "还|hai2|还 朋友|peng2you5|A 呢|ne5|呢 ， 一点儿|yi1dian3r5 忙|mang2 都|dou1 不|bu4 帮|bang1 ！",
+    "还好看呢，难看死了！": "还|hai2|还 好看|hao3kan4|A 呢|ne5|呢 ， 难看|nan2kan4 死|si3 了|le5 ！",
+    "还大学生呢，这都不知道！": "还|hai2|还 大学生|da4xue2sheng1|A 呢|ne5|呢 ， 这|zhe4 都|dou1 不|bu4 知道|zhi1dao4 ！",
+    "还医生呢，自己天天抽烟！": "还|hai2|还 医生|yi1sheng1|A 呢|ne5|呢 ， 自己|zi4ji3 天天|tian1tian1 抽烟|chou1yan1 ！",
+    "还新手机呢，三天就坏了！": "还|hai2|还 新|xin1|A 手机|shou3ji1|A 呢|ne5|呢 ， 三|san1 天|tian1 就|jiu4 坏|huai4 了|le5 ！",
+    "还便宜呢，比别的店都贵！": "还|hai2|还 便宜|pian2yi5|A 呢|ne5|呢 ， 比|bi3 别的|bie2de5 店|dian4 都|dou1 贵|gui4 ！",
+    "还": "还|hai2",
+    "呢": "呢|ne5",
+    "还老师呢": "还|hai2 老师|lao3shi1 呢|ne5",
+    "还小呢": "还|hai2 小|xiao3 呢|ne5",
+    "还没来呢": "还|hai2 没|mei2 来|lai2 呢|ne5",
+    "还早呢": "还|hai2 早|zao3 呢|ne5",
+    "好看什么": "好看|hao3kan4 什么|shen2me5",
+    "还好看呢": "还|hai2 好看|hao3kan4 呢|ne5"
+  }
+}

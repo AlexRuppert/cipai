@@ -1,0 +1,87 @@
+{
+  "id": "time-position",
+  "summary": "Words that say when, such as 明天 or 八点, stand before the verb, not at the end.",
+  "explanation": "They follow the subject or start the sentence: 我明天去 and 明天我去 mean the same. Usually no word for 'on' or 'at' is needed. The larger unit comes first: 明天晚上八点 is 'at eight tomorrow evening'. A question keeps the order: 你什么时候去.",
+  "words": [],
+  "examples": [
+    {
+      "zh": "我今天去商店。",
+      "en": "I'm going to the store today."
+    },
+    {
+      "zh": "明天他不来。",
+      "en": "He is not coming tomorrow."
+    },
+    {
+      "zh": "你什么时候回家？",
+      "en": "When are you going home?"
+    },
+    {
+      "zh": "我们晚上八点吃饭。",
+      "en": "We eat at eight in the evening."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "我早上七点起床。",
+      "en": "I get up at seven in the morning."
+    },
+    {
+      "zh": "她星期天不工作。",
+      "en": "She doesn't work on Sundays."
+    },
+    {
+      "zh": "下个月我去中国。",
+      "en": "I'm going to China next month."
+    },
+    {
+      "zh": "你几点睡觉？",
+      "en": "What time do you go to bed?"
+    },
+    {
+      "zh": "他昨天晚上没睡觉。",
+      "en": "He didn't sleep last night."
+    },
+    {
+      "zh": "你们明天做什么？",
+      "en": "What are you doing tomorrow?"
+    },
+    {
+      "zh": "我妈妈每天都喝茶。",
+      "en": "My mom drinks tea every day."
+    },
+    {
+      "zh": "爸爸下午三点到北京。",
+      "en": "Dad arrives in Beijing at three in the afternoon."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "duration",
+      "difference": "When something happens comes before the verb: 我八点学习. How long it goes on usually comes after it: 我学了八个小时."
+    }
+  ],
+  "marked": {
+    "我今天去商店。": "我|wo3|subject 今天|jin1tian1|time 去|qu4|verb 商店|shang1dian4 。",
+    "明天他不来。": "明天|ming2tian1|time 他|ta1|subject 不|bu4 来|lai2|verb 。",
+    "你什么时候回家？": "你|ni3|subject 什么|shen2me5|time 时候|shi2hou5|time 回|hui2|verb 家|jia1 ？",
+    "我们晚上八点吃饭。": "我们|wo3men5|subject 晚上|wan3shang5|time 八|ba1|time 点|dian3|time 吃|chi1|verb 饭|fan4 。",
+    "我早上七点起床。": "我|wo3|subject 早上|zao3shang5|time 七|qi1|time 点|dian3|time 起床|qi3chuang2|verb 。",
+    "她星期天不工作。": "她|ta1|subject 星期天|xing1qi1tian1|time 不|bu4 工作|gong1zuo4|verb 。",
+    "下个月我去中国。": "下|xia4|time 个|ge4|time 月|yue4|time 我|wo3|subject 去|qu4|verb 中国|zhong1guo2 。",
+    "你几点睡觉？": "你|ni3|subject 几|ji3|time 点|dian3|time 睡觉|shui4jiao4|verb ？",
+    "他昨天晚上没睡觉。": "他|ta1|subject 昨天|zuo2tian1|time 晚上|wan3shang5|time 没|mei2 睡觉|shui4jiao4|verb 。",
+    "你们明天做什么？": "你们|ni3men5|subject 明天|ming2tian1|time 做|zuo4|verb 什么|shen2me5 ？",
+    "我妈妈每天都喝茶。": "我|wo3|subject 妈妈|ma1ma5|subject 每天|mei3tian1|time 都|dou1 喝|he1|verb 茶|cha2 。",
+    "爸爸下午三点到北京。": "爸爸|ba4ba5|subject 下午|xia4wu3|time 三|san1|time 点|dian3|time 到|dao4|verb 北京|bei3jing1 。",
+    "明天": "明天|ming2tian1",
+    "八点": "八|ba1 点|dian3",
+    "我明天去": "我|wo3|subject 明天|ming2tian1|time 去|qu4|verb",
+    "明天我去": "明天|ming2tian1|time 我|wo3|subject 去|qu4|verb",
+    "明天晚上八点": "明天|ming2tian1 晚上|wan3shang5 八|ba1 点|dian3",
+    "你什么时候去": "你|ni3|subject 什么|shen2me5|time 时候|shi2hou5|time 去|qu4|verb",
+    "我八点学习": "我|wo3|subject 八|ba1|time 点|dian3|time 学习|xue2xi2|verb",
+    "我学了八个小时": "我|wo3|subject 学|xue2|verb 了|le5 八|ba1 个|ge4 小时|xiao3shi2"
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "id": "not-even-one",
+  "summary": "一 + measure word + 也/都 + 不/没 means 'not a single one' or 'not at all'.",
+  "explanation": "The counted thing comes before the verb, followed by 也 or 都, which mean the same here: 他一句话也没说. It can also be the doer: 一个人也没来 is 'nobody came'. 一点儿 is used for things that are not counted. Before an adjective, or a verb such as 喜欢 or 知道, 一点儿也不 means 'not at all': 一点儿也不贵.",
+  "words": [
+    "一",
+    "点儿",
+    "也",
+    "都",
+    "不",
+    "没"
+  ],
+  "examples": [
+    {
+      "zh": "我一点儿也不累。",
+      "en": "I'm not tired at all."
+    },
+    {
+      "zh": "教室里一个人也没有。",
+      "en": "There isn't a single person in the classroom."
+    },
+    {
+      "zh": "他一口饭也没吃。",
+      "en": "He didn't eat a single bite."
+    },
+    {
+      "zh": "这件事我一点儿都不知道。",
+      "en": "I know nothing at all about this."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "我一个字也不认识。",
+      "en": "I can't read a single character."
+    },
+    {
+      "zh": "冰箱里一瓶水都没有。",
+      "en": "There isn't a single bottle of water in the fridge."
+    },
+    {
+      "zh": "他一句话也没说。",
+      "en": "He didn't say a single word."
+    },
+    {
+      "zh": "今天一点儿也不冷。",
+      "en": "It's not cold at all today."
+    },
+    {
+      "zh": "这个月我一天也没休息。",
+      "en": "I haven't had a single day off this month."
+    },
+    {
+      "zh": "那儿我一次也没去过。",
+      "en": "I've never been there, not even once."
+    },
+    {
+      "zh": "她一分钱都没花。",
+      "en": "She didn't spend a single cent."
+    },
+    {
+      "zh": "你一点儿都不饿吗？",
+      "en": "Aren't you hungry at all?"
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "even",
+      "difference": "连…都 picks out a surprising case: 连老师都没来. 一…都 means none at all: 一个人都没来."
+    },
+    {
+      "id": "you-dianr",
+      "difference": "有点儿累 is 'a bit tired'. 一点儿也不累 is 'not tired at all'."
+    }
+  ],
+  "marked": {
+    "我一点儿也不累。": "我|wo3 一|yi1|一 点儿|dian3r5|点儿 也|ye3|也 不|bu4|不 累|lei4 。",
+    "教室里一个人也没有。": "教室|jiao4shi4 里|li3 一|yi1|一 个|ge4|measure word 人|ren2 也|ye3|也 没|mei2|没 有|you3 。",
+    "他一口饭也没吃。": "他|ta1 一|yi1|一 口|kou3|measure word 饭|fan4 也|ye3|也 没|mei2|没 吃|chi1 。",
+    "这件事我一点儿都不知道。": "这|zhe4 件|jian4 事|shi4 我|wo3 一|yi1|一 点儿|dian3r5|点儿 都|dou1|都 不|bu4|不 知道|zhi1dao4 。",
+    "我一个字也不认识。": "我|wo3 一|yi1|一 个|ge4|measure word 字|zi4 也|ye3|也 不|bu4|不 认识|ren4shi5 。",
+    "冰箱里一瓶水都没有。": "冰箱|bing1xiang1 里|li3 一|yi1|一 瓶|ping2|measure word 水|shui3 都|dou1|都 没|mei2|没 有|you3 。",
+    "他一句话也没说。": "他|ta1 一|yi1|一 句|ju4|measure word 话|hua4 也|ye3|也 没|mei2|没 说|shuo1 。",
+    "今天一点儿也不冷。": "今天|jin1tian1 一|yi1|一 点儿|dian3r5|点儿 也|ye3|也 不|bu4|不 冷|leng3 。",
+    "这个月我一天也没休息。": "这|zhe4 个|ge4 月|yue4 我|wo3 一|yi1|一 天|tian1|measure word 也|ye3|也 没|mei2|没 休息|xiu1xi5 。",
+    "那儿我一次也没去过。": "那儿|na4r5 我|wo3 一|yi1|一 次|ci4|measure word 也|ye3|也 没|mei2|没 去|qu4 过|guo5 。",
+    "她一分钱都没花。": "她|ta1 一|yi1|一 分|fen1|measure word 钱|qian2 都|dou1|都 没|mei2|没 花|hua1 。",
+    "你一点儿都不饿吗？": "你|ni3 一|yi1|一 点儿|dian3r5|点儿 都|dou1|都 不|bu4|不 饿|e4 吗|ma5 ？",
+    "一": "一|yi1",
+    "点儿": "点儿|dian3r5",
+    "也": "也|ye3",
+    "都": "都|dou1",
+    "不": "不|bu4",
+    "没": "没|mei2",
+    "他一句话也没说": "他|ta1 一|yi1 句|ju4 话|hua4 也|ye3 没|mei2 说|shuo1",
+    "一个人也没来": "一|yi1 个|ge4 人|ren2 也|ye3 没|mei2 来|lai2",
+    "一点儿": "一点儿|yi1dian3r5",
+    "喜欢": "喜欢|xi3huan5",
+    "知道": "知道|zhi1dao4",
+    "一点儿也不": "一点儿|yi1dian3r5 也|ye3 不|bu4",
+    "一点儿也不贵": "一点儿|yi1dian3r5 也|ye3 不|bu4 贵|gui4",
+    "连": "连|lian2",
+    "连老师都没来": "连|lian2 老师|lao3shi1 都|dou1 没|mei2 来|lai2",
+    "一个人都没来": "一|yi1 个|ge4 人|ren2 都|dou1 没|mei2 来|lai2",
+    "有点儿累": "有点儿|you3dian3r5 累|lei4",
+    "一点儿也不累": "一点儿|yi1dian3r5 也|ye3 不|bu4 累|lei4"
+  }
+}

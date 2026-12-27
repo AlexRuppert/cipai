@@ -117,7 +117,7 @@
         {/if}
 
         <section class="grid grid-cols-[minmax(0,1fr)] gap-2">
-          <h2 class="text-lg font-medium">How well you know your words</h2>
+          <h2 class="heading text-lg">How well you know your words</h2>
           <p class="text-sm opacity-70">
             Known words are at least Familiar: you should still know them after
             a week. Tap a level to see its words.
@@ -127,7 +127,7 @@
 
         {#if forgotten.words.length > 0}
           <section class="grid grid-cols-[minmax(0,1fr)] gap-2">
-            <h2 class="text-lg font-medium">Often forgotten</h2>
+            <h2 class="heading text-lg">Often forgotten</h2>
             <ul
               class="divide-y divide-surface-500/20 rounded-lg bg-surface-500/10"
             >
@@ -242,7 +242,7 @@
 
         {#if hasRemembered}
           <section class="grid grid-cols-[minmax(0,1fr)] gap-2">
-            <h2 class="text-lg font-medium">What you remember</h2>
+            <h2 class="heading text-lg">What you remember</h2>
             <p class="text-sm opacity-70">
               Learned answers that you still knew when they came up, in the last
               90 days. The line marks the {Math.round(data.retention * 100)}%

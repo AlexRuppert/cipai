@@ -1,0 +1,90 @@
+{
+  "id": "hui-skill",
+  "summary": "会 + verb says that someone knows how to do something because they learned it.",
+  "explanation": "It is used for skills such as languages, swimming, driving or cooking. The negative is 不会. The name of a language can follow without a verb: 他会中文. 很会 means 'good at': 她很会做饭. If the sentence is about the future, 会 usually means 'will' instead.",
+  "words": [
+    "会"
+  ],
+  "examples": [
+    {
+      "zh": "我会游泳。",
+      "en": "I can swim."
+    },
+    {
+      "zh": "他会开车。",
+      "en": "He knows how to drive."
+    },
+    {
+      "zh": "我不会做饭。",
+      "en": "I don't know how to cook."
+    },
+    {
+      "zh": "你会说中文吗？",
+      "en": "Can you speak Chinese?"
+    }
+  ],
+  "practice": [
+    {
+      "zh": "我妹妹会跳舞。",
+      "en": "My little sister can dance."
+    },
+    {
+      "zh": "他不会写汉字。",
+      "en": "He can't write characters."
+    },
+    {
+      "zh": "你儿子会走路了吗？",
+      "en": "Can your son walk yet?"
+    },
+    {
+      "zh": "我只会说一点儿中文。",
+      "en": "I can only speak a little Chinese."
+    },
+    {
+      "zh": "谁会修车？",
+      "en": "Who knows how to fix cars?"
+    },
+    {
+      "zh": "她会做中国菜。",
+      "en": "She can cook Chinese food."
+    },
+    {
+      "zh": "你会不会游泳？",
+      "en": "Can you swim?"
+    }
+  ],
+  "mistakes": [],
+  "marked": {
+    "我会游泳。": "我|wo3 会|hui4|会 游泳|you2yong3|verb 。",
+    "他会开车。": "他|ta1 会|hui4|会 开车|kai1che1|verb 。",
+    "我不会做饭。": "我|wo3 不|bu4 会|hui4|会 做饭|zuo4fan4|verb 。",
+    "你会说中文吗？": "你|ni3 会|hui4|会 说|shuo1|verb 中文|zhong1wen2 吗|ma5 ？",
+    "我妹妹会跳舞。": "我|wo3 妹妹|mei4mei5 会|hui4|会 跳舞|tiao4wu3|verb 。",
+    "他不会写汉字。": "他|ta1 不|bu4 会|hui4|会 写|xie3|verb 汉字|han4zi4 。",
+    "你儿子会走路了吗？": "你|ni3 儿子|er2zi5 会|hui4|会 走路|zou3lu4|verb 了|le5 吗|ma5 ？",
+    "我只会说一点儿中文。": "我|wo3 只|zhi3 会|hui4|会 说|shuo1|verb 一点儿|yi1dian3r5 中文|zhong1wen2 。",
+    "谁会修车？": "谁|shei2 会|hui4|会 修|xiu1|verb 车|che1 ？",
+    "她会做中国菜。": "她|ta1 会|hui4|会 做|zuo4|verb 中国|zhong1guo2 菜|cai4 。",
+    "你会不会游泳？": "你|ni3 会|hui4|会 不|bu4 会|hui4|会 游泳|you2yong3|verb ？",
+    "会": "会|hui4",
+    "不会": "不|bu4 会|hui4",
+    "他会中文": "他|ta1 会|hui4 中文|zhong1wen2",
+    "很会": "很|hen3 会|hui4",
+    "她很会做饭": "她|ta1 很|hen3 会|hui4|会 做饭|zuo4fan4|verb",
+    "他会开车": "他|ta1 会|hui4|会 开车|kai1che1|verb",
+    "他明天会来": "他|ta1 明天|ming2tian1 会|hui4 来|lai2",
+    "我会游泳": "我|wo3 会|hui4|会 游泳|you2yong3|verb",
+    "能": "能|neng2",
+    "我今天不能游泳": "我|wo3 今天|jin1tian1 不|bu4 能|neng2 游泳|you2yong3"
+  },
+  "compare": [
+    {
+      "id": "hui-future",
+      "difference": "他会开车 is a skill. 他明天会来 is a prediction: 'he will come tomorrow'."
+    },
+    {
+      "id": "neng",
+      "difference": "会 is a learned skill: 我会游泳. 能 says whether the situation allows it: 我今天不能游泳."
+    }
+  ]
+}

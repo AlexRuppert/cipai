@@ -1,0 +1,92 @@
+{
+  "id": "question-words",
+  "summary": "Question words such as 谁, 什么 and 哪儿 stay where the answer would be.",
+  "explanation": "The word order is that of the answer: 你去哪儿 has the same order as 我去学校. Nothing moves to the front as in English. 哪儿 and 哪里 both mean 'where', and 哪 is 'which', usually with a measure word: 哪本书. The question usually has no 吗. With 吗, they often mean 'something' or 'someone': 你想喝什么吗. After 知道 or 告诉, they often keep their meaning: 你知道他是谁吗 is 'do you know who he is?'.",
+  "words": [
+    "谁",
+    "什么",
+    "哪儿",
+    "哪里",
+    "哪"
+  ],
+  "examples": [
+    {
+      "zh": "这是什么？",
+      "en": "What is this?"
+    },
+    {
+      "zh": "你去哪儿？",
+      "en": "Where are you going?"
+    },
+    {
+      "zh": "谁是你的老师？",
+      "en": "Who is your teacher?"
+    },
+    {
+      "zh": "你喜欢哪本书？",
+      "en": "Which book do you like?"
+    }
+  ],
+  "practice": [
+    {
+      "zh": "那个人是谁？",
+      "en": "Who is that person?"
+    },
+    {
+      "zh": "你想吃什么？",
+      "en": "What do you want to eat?"
+    },
+    {
+      "zh": "你什么时候有时间？",
+      "en": "When do you have time?"
+    },
+    {
+      "zh": "你的房间在哪儿？",
+      "en": "Where is your room?"
+    },
+    {
+      "zh": "他是哪国人？",
+      "en": "What country is he from?"
+    },
+    {
+      "zh": "你家有几口人？",
+      "en": "How many people are in your family?"
+    },
+    {
+      "zh": "这本书多少钱？",
+      "en": "How much is this book?"
+    },
+    {
+      "zh": "你为什么不高兴？",
+      "en": "Why are you unhappy?"
+    }
+  ],
+  "mistakes": [],
+  "marked": {
+    "这是什么？": "这|zhe4 是|shi4 什么|shen2me5|什么 ？",
+    "你去哪儿？": "你|ni3 去|qu4 哪儿|na3r5|哪儿 ？",
+    "谁是你的老师？": "谁|shei2|谁 是|shi4 你|ni3 的|de5 老师|lao3shi1 ？",
+    "你喜欢哪本书？": "你|ni3 喜欢|xi3huan5 哪|na3|哪 本|ben3 书|shu1 ？",
+    "那个人是谁？": "那|na4 个|ge4 人|ren2 是|shi4 谁|shei2|谁 ？",
+    "你想吃什么？": "你|ni3 想|xiang3 吃|chi1 什么|shen2me5|什么 ？",
+    "你什么时候有时间？": "你|ni3 什么|shen2me5|什么 时候|shi2hou5 有|you3 时间|shi2jian1 ？",
+    "你的房间在哪儿？": "你|ni3 的|de5 房间|fang2jian1 在|zai4 哪儿|na3r5|哪儿 ？",
+    "他是哪国人？": "他|ta1 是|shi4 哪|na3|哪 国|guo2 人|ren2 ？",
+    "你家有几口人？": "你|ni3 家|jia1 有|you3 几|ji3|几 口|kou3 人|ren2 ？",
+    "这本书多少钱？": "这|zhe4 本|ben3 书|shu1 多少|duo1shao3|多少 钱|qian2 ？",
+    "你为什么不高兴？": "你|ni3 为什么|wei4shen2me5|为什么 不|bu4 高兴|gao1xing4 ？",
+    "谁": "谁|shei2",
+    "什么": "什么|shen2me5",
+    "哪儿": "哪儿|na3r5",
+    "哪里": "哪里|na3li3",
+    "哪": "哪|na3",
+    "你去哪儿": "你|ni3 去|qu4 哪儿|na3r5|哪儿",
+    "我去学校": "我|wo3 去|qu4 学校|xue2xiao4",
+    "哪本书": "哪|na3|哪 本|ben3 书|shu1",
+    "吗": "吗|ma5",
+    "你想喝什么吗": "你|ni3 想|xiang3 喝|he1 什么|shen2me5|什么 吗|ma5",
+    "知道": "知道|zhi1dao4",
+    "告诉": "告诉|gao4su5",
+    "你知道他是谁吗": "你|ni3 知道|zhi1dao4 他|ta1 是|shi4 谁|shei2 吗|ma5"
+  }
+}

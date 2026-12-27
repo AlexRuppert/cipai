@@ -133,7 +133,7 @@
 
       {#if characters.length}
         <section class="grid gap-2" aria-label="Your characters">
-          <h2 class="text-lg font-medium">Your characters</h2>
+          <h2 class="heading text-lg">Your characters</h2>
           <div class="flex flex-wrap gap-x-2" role="group" aria-label="Show">
             {#each ['known', 'learning', 'discover'] as const as filter (filter)}
               <FilterChip

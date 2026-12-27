@@ -1,0 +1,81 @@
+{
+  "id": "neither-nor",
+  "summary": "不 + A + 不 + B means 'neither A nor B', or 'just right'.",
+  "explanation": "A and B are usually words of one syllable. With opposite adjectives it often means a comfortable middle: 不冷不热 is pleasantly mild, 不多不少 is just the right amount. With two related verbs it means doing neither: 不吃不喝. In some fixed sayings it means 'no B without A': 不见不散, said when arranging to meet, is 'I'll wait until you come'. Longer words usually take 既不…也不.",
+  "words": [
+    "不"
+  ],
+  "examples": [
+    {
+      "zh": "今天不冷不热。",
+      "en": "It's neither too cold nor too hot today."
+    },
+    {
+      "zh": "这件衣服不大不小。",
+      "en": "This piece of clothing is just the right size."
+    },
+    {
+      "zh": "他两天不吃不喝了。",
+      "en": "He hasn't eaten or drunk for two days."
+    },
+    {
+      "zh": "明天八点，不见不散。",
+      "en": "Eight o'clock tomorrow. I won't leave until you're there."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "他不抽烟不喝酒。",
+      "en": "He neither smokes nor drinks."
+    },
+    {
+      "zh": "水不冷不热，正好。",
+      "en": "The water is neither cold nor hot, just right."
+    },
+    {
+      "zh": "你来得不早不晚。",
+      "en": "You came neither early nor late."
+    },
+    {
+      "zh": "他坐在那儿，不说不笑。",
+      "en": "He sits there, neither talking nor laughing."
+    },
+    {
+      "zh": "她不高不矮。",
+      "en": "She's neither tall nor short."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "both-and",
+      "difference": "又…又 says that both are true: 又便宜又好. 不…不 rules both out."
+    },
+    {
+      "id": "a-not-a",
+      "difference": "好不好 repeats one word and asks a question. 不好不坏 has two different words and states: so-so."
+    }
+  ],
+  "marked": {
+    "今天不冷不热。": "今天|jin1tian1 不|bu4|不 冷|leng3|A 不|bu4|不 热|re4|B 。",
+    "这件衣服不大不小。": "这|zhe4 件|jian4 衣服|yi1fu5 不|bu4|不 大|da4|A 不|bu4|不 小|xiao3|B 。",
+    "他两天不吃不喝了。": "他|ta1 两|liang3 天|tian1 不|bu4|不 吃|chi1|A 不|bu4|不 喝|he1|B 了|le5 。",
+    "明天八点，不见不散。": "明天|ming2tian1 八|ba1 点|dian3 ， 不|bu4|不 见|jian4|A 不|bu4|不 散|san4|B 。",
+    "他不抽烟不喝酒。": "他|ta1 不|bu4|不 抽烟|chou1yan1|A 不|bu4|不 喝|he1|B 酒|jiu3|B 。",
+    "水不冷不热，正好。": "水|shui3 不|bu4|不 冷|leng3|A 不|bu4|不 热|re4|B ， 正好|zheng4hao3 。",
+    "你来得不早不晚。": "你|ni3 来|lai2 得|de5 不|bu4|不 早|zao3|A 不|bu4|不 晚|wan3|B 。",
+    "他坐在那儿，不说不笑。": "他|ta1 坐|zuo4 在|zai4 那儿|na4r5 ， 不|bu4|不 说|shuo1|A 不|bu4|不 笑|xiao4|B 。",
+    "她不高不矮。": "她|ta1 不|bu4|不 高|gao1|A 不|bu4|不 矮|ai3|B 。",
+    "不": "不|bu4",
+    "不冷不热": "不|bu4 冷|leng3 不|bu4 热|re4",
+    "不多不少": "不|bu4 多|duo1 不|bu4 少|shao3",
+    "不吃不喝": "不|bu4 吃|chi1 不|bu4 喝|he1",
+    "不见不散": "不|bu4 见|jian4 不|bu4 散|san4",
+    "既不": "既|ji4 不|bu4",
+    "也不": "也|ye3 不|bu4",
+    "又": "又|you4",
+    "又便宜又好": "又|you4 便宜|pian2yi5 又|you4 好|hao3",
+    "好不好": "好|hao3 不|bu4 好|hao3",
+    "不好不坏": "不|bu4 好|hao3 不|bu4 坏|huai4"
+  }
+}

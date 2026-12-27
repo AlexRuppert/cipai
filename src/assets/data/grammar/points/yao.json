@@ -1,0 +1,81 @@
+{
+  "id": "yao",
+  "summary": "要 + verb says that someone wants to do something or is going to.",
+  "explanation": "Which one is meant depends on the situation, and often it is both. It can also mean 'should' or 'have to', often after 'you': 你要多喝水 is 'you should drink a lot of water'. 'Not want to' is usually 不想, because 不要 before a verb mostly means 'don't'. Before a noun, 要 is often 'to want' (我要这个), before a price or length of time 'to cost' or 'to take'.",
+  "words": [
+    "要"
+  ],
+  "examples": [
+    {
+      "zh": "我要喝水。",
+      "en": "I want to drink water."
+    },
+    {
+      "zh": "她要去北京。",
+      "en": "She is going to Beijing."
+    },
+    {
+      "zh": "你要吃什么？",
+      "en": "What do you want to eat?"
+    },
+    {
+      "zh": "我们明天要去爬山。",
+      "en": "We are going hiking tomorrow."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "我要买两张票。",
+      "en": "I want to buy two tickets."
+    },
+    {
+      "zh": "他明天要考试。",
+      "en": "He has an exam tomorrow."
+    },
+    {
+      "zh": "你要去哪儿？",
+      "en": "Where are you going?"
+    },
+    {
+      "zh": "你要不要喝茶？",
+      "en": "Do you want some tea?"
+    },
+    {
+      "zh": "她要学开车。",
+      "en": "She's going to learn to drive."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "xiang",
+      "difference": "要 is firmer, often already a plan: 我要去. 想 is a wish and sounds softer: 我想去."
+    },
+    {
+      "id": "hui-future",
+      "difference": "要 is a wish or plan: 他要来. 会 is an expectation or promise: 他会来的."
+    }
+  ],
+  "marked": {
+    "我要喝水。": "我|wo3 要|yao4|要 喝|he1|verb 水|shui3 。",
+    "她要去北京。": "她|ta1 要|yao4|要 去|qu4|verb 北京|bei3jing1 。",
+    "你要吃什么？": "你|ni3 要|yao4|要 吃|chi1|verb 什么|shen2me5 ？",
+    "我们明天要去爬山。": "我们|wo3men5 明天|ming2tian1 要|yao4|要 去|qu4|verb 爬|pa2|verb 山|shan1 。",
+    "我要买两张票。": "我|wo3 要|yao4|要 买|mai3|verb 两|liang3 张|zhang1 票|piao4 。",
+    "他明天要考试。": "他|ta1 明天|ming2tian1 要|yao4|要 考试|kao3shi4|verb 。",
+    "你要去哪儿？": "你|ni3 要|yao4|要 去|qu4|verb 哪儿|na3r5 ？",
+    "你要不要喝茶？": "你|ni3 要|yao4|要 不|bu4 要|yao4|要 喝|he1|verb 茶|cha2 ？",
+    "她要学开车。": "她|ta1 要|yao4|要 学|xue2|verb 开车|kai1che1 。",
+    "要": "要|yao4",
+    "你要多喝水": "你|ni3 要|yao4|要 多|duo1 喝|he1|verb 水|shui3",
+    "不想": "不|bu4 想|xiang3",
+    "不要": "不|bu4 要|yao4",
+    "我要这个": "我|wo3 要|yao4 这|zhe4 个|ge4",
+    "我要去": "我|wo3 要|yao4|要 去|qu4|verb",
+    "想": "想|xiang3",
+    "我想去": "我|wo3 想|xiang3 去|qu4",
+    "他要来": "他|ta1 要|yao4|要 来|lai2|verb",
+    "会": "会|hui4",
+    "他会来的": "他|ta1 会|hui4 来|lai2 的|de5"
+  }
+}

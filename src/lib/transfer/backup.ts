@@ -7,6 +7,8 @@ import type {
   SegmentsType,
 } from '@/server/db/schema'
 import { getKey } from '../dictionary/dictionary'
+import type { OwnSentence } from '../grammar/own-sentences'
+import type { GrammarState } from '../grammar/states'
 import type { SentenceExplanation } from '../reader/sentence-explanation'
 import type { TextOrigin } from '../reader/text-origin'
 import { packZip, unpackZip } from './zip'
@@ -96,6 +98,17 @@ export interface BackupList {
   sections: { name: string; words: WordName[] }[]
 }
 
+/** What the user said about a point of the grammar catalogue. */
+export interface BackupGrammar {
+  point: string
+  state: GrammarState
+}
+
+/** A sentence that AI wrote for a grammar point with the words of the user. */
+export interface BackupGrammarSentence extends OwnSentence {
+  createdAt: Date
+}
+
 type WordName = Pick<BackupEntry, 'charText' | 'pinyinText'>
 
 /** What the server stores. */
@@ -107,6 +120,9 @@ export interface ServerBackup {
   texts: BackupText[]
   skippedWords: (WordName & { until: Date })[]
   lists: BackupList[]
+  grammar: BackupGrammar[]
+  /** Missing in backups from before them. */
+  grammarSentences: BackupGrammarSentence[]
 }
 
 /** What only the device stores, as its stores keep it. */
@@ -114,6 +130,8 @@ export interface DeviceTraining {
   characters: unknown
   hearTones: unknown
   speakTones: unknown
+  /** Results of practicing grammar; missing in backups from before it. */
+  grammar: unknown
 }
 
 const LISTS = [
@@ -123,6 +141,8 @@ const LISTS = [
   'texts',
   'skippedWords',
   'lists',
+  'grammar',
+  'grammarSentences',
 ] as const
 
 /** What was read from a file. The server checks each item when it is loaded. */
@@ -149,11 +169,29 @@ const toJson = (value: unknown) => JSON.stringify(value, null, 1)
 
 /** Several files, so that damage in one leaves the others readable. */
 export function packBackup(
-  { words, tags, texts, knownWords, skippedWords, lists }: ServerBackup,
+  {
+    words,
+    tags,
+    texts,
+    knownWords,
+    skippedWords,
+    lists,
+    grammar,
+    grammarSentences,
+  }: ServerBackup,
   training: DeviceTraining,
   now = new Date(),
 ): Promise<Blob> {
-  const all = { tags, words, knownWords, texts, skippedWords, lists }
+  const all = {
+    tags,
+    words,
+    knownWords,
+    texts,
+    skippedWords,
+    lists,
+    grammar,
+    grammarSentences,
+  }
   const counts = Object.fromEntries(
     LISTS.map((name) => [name, all[name].length]),
   )
@@ -168,7 +206,7 @@ export function packBackup(
     tags,
     texts,
     lists,
-    other: { knownWords, skippedWords },
+    other: { knownWords, skippedWords, grammar, grammarSentences },
     training,
   }
   return packZip(
@@ -298,6 +336,7 @@ export async function readBackup(
       characters: training.characters,
       hearTones: training.hearTones,
       speakTones: training.speakTones,
+      grammar: training.grammar,
     },
     isIncomplete:
       LISTS.some((name) => lists[name].length < Number(counts[name] ?? 0)) ||

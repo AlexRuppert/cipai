@@ -1,0 +1,88 @@
+{
+  "id": "ba-guess",
+  "summary": "吧 at the end of a question asks to confirm what the speaker assumes.",
+  "explanation": "The speaker already thinks something is true and checks it, like 'right?' or 'I suppose'. 吧 takes the place of 吗; the two are not used together. With a negative sentence, it often shows hope that something is not so: 你没忘吧 is 'you haven't forgotten, have you?'. 不会吧 is an exclamation: 'no way!'.",
+  "words": [
+    "吧"
+  ],
+  "examples": [
+    {
+      "zh": "你是学生吧？",
+      "en": "You're a student, right?"
+    },
+    {
+      "zh": "你累了吧？",
+      "en": "You must be tired."
+    },
+    {
+      "zh": "他已经走了吧？",
+      "en": "He has left already, I suppose?"
+    },
+    {
+      "zh": "你没忘记我的生日吧？",
+      "en": "You haven't forgotten my birthday, have you?"
+    }
+  ],
+  "practice": [
+    {
+      "zh": "这是你的手机吧？",
+      "en": "This is your phone, right?"
+    },
+    {
+      "zh": "你饿了吧？",
+      "en": "You must be hungry, right?"
+    },
+    {
+      "zh": "他是你弟弟吧？",
+      "en": "He's your little brother, isn't he?"
+    },
+    {
+      "zh": "明天不会下雨吧？",
+      "en": "It won't rain tomorrow, will it?"
+    },
+    {
+      "zh": "你很忙吧？",
+      "en": "You're busy, I suppose?"
+    },
+    {
+      "zh": "你去过北京吧？",
+      "en": "You've been to Beijing, haven't you?"
+    },
+    {
+      "zh": "你们不认识吧？",
+      "en": "You don't know each other, do you?"
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "ma",
+      "difference": "吗 asks without assuming: 你是学生吗？ 吧 expects agreement: 你是学生吧？"
+    },
+    {
+      "id": "ba-suggest",
+      "difference": "A guess is about how things are: 他走了吧？ A suggestion is about what to do: 我们走吧."
+    }
+  ],
+  "marked": {
+    "你是学生吧？": "你|ni3|sentence 是|shi4|sentence 学生|xue2sheng5|sentence 吧|ba5|吧? ？",
+    "你累了吧？": "你|ni3|sentence 累|lei4|sentence 了|le5|sentence 吧|ba5|吧? ？",
+    "他已经走了吧？": "他|ta1|sentence 已经|yi3jing1|sentence 走|zou3|sentence 了|le5|sentence 吧|ba5|吧? ？",
+    "你没忘记我的生日吧？": "你|ni3|sentence 没|mei2|sentence 忘记|wang4ji4|sentence 我|wo3|sentence 的|de5|sentence 生日|sheng1ri4|sentence 吧|ba5|吧? ？",
+    "这是你的手机吧？": "这|zhe4|sentence 是|shi4|sentence 你|ni3|sentence 的|de5|sentence 手机|shou3ji1|sentence 吧|ba5|吧? ？",
+    "你饿了吧？": "你|ni3|sentence 饿|e4|sentence 了|le5|sentence 吧|ba5|吧? ？",
+    "他是你弟弟吧？": "他|ta1|sentence 是|shi4|sentence 你|ni3|sentence 弟弟|di4di5|sentence 吧|ba5|吧? ？",
+    "明天不会下雨吧？": "明天|ming2tian1|sentence 不|bu4|sentence 会|hui4|sentence 下雨|xia4yu3|sentence 吧|ba5|吧? ？",
+    "你很忙吧？": "你|ni3|sentence 很|hen3|sentence 忙|mang2|sentence 吧|ba5|吧? ？",
+    "你去过北京吧？": "你|ni3|sentence 去|qu4|sentence 过|guo5|sentence 北京|bei3jing1|sentence 吧|ba5|吧? ？",
+    "你们不认识吧？": "你们|ni3men5|sentence 不|bu4|sentence 认识|ren4shi5|sentence 吧|ba5|吧? ？",
+    "吧": "吧|ba5",
+    "吗": "吗|ma5",
+    "你没忘吧": "你|ni3 没|mei2 忘|wang4 吧|ba5",
+    "不会吧": "不|bu4 会|hui4 吧|ba5",
+    "你是学生吗": "你|ni3 是|shi4 学生|xue2sheng5 吗|ma5",
+    "你是学生吧": "你|ni3 是|shi4 学生|xue2sheng5 吧|ba5",
+    "他走了吧": "他|ta1 走|zou3 了|le5 吧|ba5",
+    "我们走吧": "我们|wo3men5 走|zou3 吧|ba5"
+  }
+}

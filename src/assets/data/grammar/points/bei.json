@@ -1,0 +1,118 @@
+{
+  "id": "bei",
+  "summary": "被, 叫 or 让 says what is done to someone or something, like English 'was stolen'.",
+  "explanation": "The one affected comes first, then 被, the doer, and usually a verb with a result, 了 or 过. The doer can be left out after 被: 手机被偷了. In speech, 叫 or 让 often replace 被, and then the doer is normally named. These two also mean 'to tell' or 'to let' someone do something, so check who is affected. Often, but not always, the event is unwelcome.",
+  "words": [
+    "被",
+    "叫",
+    "让"
+  ],
+  "examples": [
+    {
+      "zh": "我的手机被偷了。",
+      "en": "My phone was stolen."
+    },
+    {
+      "zh": "门被风吹开了。",
+      "en": "The door was blown open by the wind."
+    },
+    {
+      "zh": "他的自行车被撞坏了。",
+      "en": "His bicycle was hit and damaged."
+    },
+    {
+      "zh": "我的自行车让弟弟骑走了。",
+      "en": "My younger brother rode off on my bicycle."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "我被老师批评了。",
+      "en": "I was criticized by the teacher."
+    },
+    {
+      "zh": "蛋糕被弟弟吃完了。",
+      "en": "The cake was all eaten by my little brother."
+    },
+    {
+      "zh": "书被他拿走了。",
+      "en": "The book was taken away by him."
+    },
+    {
+      "zh": "我的车没被偷。",
+      "en": "My car wasn't stolen."
+    },
+    {
+      "zh": "他被狗咬了。",
+      "en": "He was bitten by a dog."
+    },
+    {
+      "zh": "杯子叫孩子打破了。",
+      "en": "The glass was broken by the child."
+    },
+    {
+      "zh": "窗户被谁打破了？",
+      "en": "Who was the window broken by?"
+    },
+    {
+      "zh": "我的名字被写错了。",
+      "en": "My name was written wrong."
+    }
+  ],
+  "mistakes": [
+    {
+      "wrong": "我被这件事感兴趣。",
+      "right": "我对这件事感兴趣。",
+      "en": "I am interested in this matter.",
+      "why": "被 requires an action done to the subject; 感兴趣 uses 对, not 被."
+    },
+    {
+      "wrong": "我的手机没被偷了。",
+      "right": "我的手机没被偷。",
+      "en": "My phone wasn't stolen.",
+      "why": "没 says that the theft did not happen, so there is no 了 for completion."
+    }
+  ],
+  "compare": [
+    {
+      "id": "ba",
+      "difference": "把: doer + 把 + object; 被: object + 被 + doer. 我把水喝了; 水被我喝了."
+    },
+    {
+      "id": "make-someone",
+      "difference": "With 让 or 叫, the rest of the sentence decides: 车让他骑走了 (he rode off on it), 我让他骑车 (I let him ride)."
+    }
+  ],
+  "marked": {
+    "我的手机被偷了。": "我|wo3 的|de5 手机|shou3ji1 被|bei4|被 偷|tou1|verb 了|le5|了 。",
+    "门被风吹开了。": "门|men2 被|bei4|被 风|feng1|doer 吹|chui1|verb 开|kai1|result 了|le5|了 。",
+    "他的自行车被撞坏了。": "他|ta1 的|de5 自行车|zi4xing2che1 被|bei4|被 撞|zhuang4|verb 坏|huai4|result 了|le5|了 。",
+    "我的自行车让弟弟骑走了。": "我|wo3 的|de5 自行车|zi4xing2che1 让|rang4|让 弟弟|di4di5|doer 骑|qi2|verb 走|zou3|result 了|le5|了 。",
+    "我被老师批评了。": "我|wo3 被|bei4|被 老师|lao3shi1|doer 批评|pi1ping2|verb 了|le5|了 。",
+    "蛋糕被弟弟吃完了。": "蛋糕|dan4gao1 被|bei4|被 弟弟|di4di5|doer 吃|chi1|verb 完|wan2|result 了|le5|了 。",
+    "书被他拿走了。": "书|shu1 被|bei4|被 他|ta1|doer 拿|na2|verb 走|zou3|result 了|le5|了 。",
+    "我的车没被偷。": "我|wo3 的|de5 车|che1 没|mei2 被|bei4|被 偷|tou1|verb 。",
+    "他被狗咬了。": "他|ta1 被|bei4|被 狗|gou3|doer 咬|yao3|verb 了|le5|了 。",
+    "杯子叫孩子打破了。": "杯子|bei1zi5 叫|jiao4|叫 孩子|hai2zi5|doer 打|da3|verb 破|po4|result 了|le5|了 。",
+    "窗户被谁打破了？": "窗户|chuang1hu5 被|bei4|被 谁|shei2|doer 打|da3|verb 破|po4|result 了|le5|了 ？",
+    "我的名字被写错了。": "我|wo3 的|de5 名字|ming2zi5 被|bei4|被 写|xie3|verb 错|cuo4|result 了|le5|了 。",
+    "我对这件事感兴趣。": "我|wo3 对|dui4 这|zhe4 件|jian4 事|shi4 感|gan3 兴趣|xing4qu4 。",
+    "我的手机没被偷。": "我|wo3 的|de5 手机|shou3ji1 没|mei2 被|bei4|被 偷|tou1|verb 。",
+    "我被这件事感兴趣。": "我|wo3 被|bei4 这|zhe4 件|jian4 事|shi4 感|gan3 兴趣|xing4qu4 。",
+    "我的手机没被偷了。": "我|wo3 的|de5 手机|shou3ji1 没|mei2 被|bei4|被 偷|tou1|verb 了|le5|了 。",
+    "被": "被|bei4",
+    "叫": "叫|jiao4",
+    "让": "让|rang4",
+    "了": "了|le5",
+    "过": "过|guo5",
+    "手机被偷了": "手机|shou3ji1 被|bei4|被 偷|tou1|verb 了|le5|了",
+    "感兴趣": "感|gan3 兴趣|xing4qu4",
+    "对": "对|dui4",
+    "没": "没|mei2",
+    "把": "把|ba3",
+    "我把水喝了": "我|wo3 把|ba3 水|shui3 喝|he1 了|le5",
+    "水被我喝了": "水|shui3 被|bei4|被 我|wo3|doer 喝|he1|verb 了|le5|了",
+    "车让他骑走了": "车|che1 让|rang4|让 他|ta1|doer 骑|qi2|verb 走|zou3|result 了|le5|了",
+    "我让他骑车": "我|wo3 让|rang4 他|ta1 骑|qi2 车|che1"
+  }
+}

@@ -7,7 +7,8 @@
     done: number
     /** 0 while there is no round. */
     total: number
-    choiceLabel: string
+    /** Needed with `onChoose`. */
+    choiceLabel?: string
     onLeave: () => void
     /** Opens the choices; undefined while there is nothing to choose. */
     onChoose?: () => void

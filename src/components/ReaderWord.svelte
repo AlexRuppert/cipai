@@ -4,6 +4,7 @@
   import { LEVEL_NAMES } from '@/lib/flashcard/knowledge'
   import { pushWithQueryParams } from '@/lib/query-params'
   import { statusOf } from '@/lib/reader/reading'
+  import type { SentencePiece } from '@/lib/reader/sentence-parts'
   import type { ReaderDto } from '@/server/api/reader/reader.schema'
   import { Check, Search, X } from '@lucide/svelte'
   import FilterChip from './FilterChip.svelte'
@@ -22,6 +23,8 @@
     readings: ReaderDto.Word[]
     /** The sentence around it. */
     sentence: string
+    /** Its words, as the text shows them. */
+    pieces: SentencePiece<ReaderDto.Word>[]
     textId: number | null
     /** Of the whole text. */
     words: ReaderDto.Word[]
@@ -37,6 +40,7 @@
     pinyinText = '',
     readings,
     sentence,
+    pieces,
     textId,
     words,
     addedKeys,
@@ -95,12 +99,19 @@
   <div class="min-h-0 overflow-y-auto pb-2">
     <!-- an answer is folded again for the next word -->
     {#key `${text} ${sentence}`}
-      <ReaderSentence {sentence} {textId} {words} {addedKeys} {onAdded} />
+      <ReaderSentence
+        {sentence}
+        {pieces}
+        {textId}
+        {words}
+        {addedKeys}
+        {onAdded}
+      />
     {/key}
     {#if word}
       {#if readings.length > 1}
         <div
-          class="flex gap-1 overflow-x-auto px-3"
+          class="flex flex-wrap gap-x-1 px-3"
           role="group"
           aria-label="Reading in this text"
         >

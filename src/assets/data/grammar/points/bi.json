@@ -1,0 +1,101 @@
+{
+  "id": "bi",
+  "summary": "Use 比 to say one person or thing has more of a quality than another.",
+  "explanation": "A + 比 + B + adjective means A has more of that quality than B. The adjective follows directly without 是 or 很. Time expressions can fill either side, e.g. 今天比昨天热. For equality, 一样 is used, and for less, 没有.",
+  "words": [
+    "比"
+  ],
+  "examples": [
+    {
+      "zh": "我比他高。",
+      "en": "I am taller than him."
+    },
+    {
+      "zh": "今天比昨天热。",
+      "en": "Today is hotter than yesterday."
+    },
+    {
+      "zh": "我的房间比你的大。",
+      "en": "My room is bigger than yours."
+    },
+    {
+      "zh": "你比我大吗？",
+      "en": "Are you older than me?"
+    }
+  ],
+  "practice": [
+    {
+      "zh": "坐飞机比坐火车快。",
+      "en": "Flying is faster than taking the train."
+    },
+    {
+      "zh": "这件比那件便宜。",
+      "en": "This one is cheaper than that one."
+    },
+    {
+      "zh": "今年比去年冷吗？",
+      "en": "Is it colder this year than last year?"
+    },
+    {
+      "zh": "他的汉语比我的好。",
+      "en": "His Chinese is better than mine."
+    },
+    {
+      "zh": "狗比猫听话。",
+      "en": "Dogs are more obedient than cats."
+    },
+    {
+      "zh": "现在比以前方便。",
+      "en": "Things are more convenient now than before."
+    },
+    {
+      "zh": "家里比外面暖和。",
+      "en": "It's warmer at home than outside."
+    }
+  ],
+  "mistakes": [
+    {
+      "wrong": "他比我非常高。",
+      "right": "他比我高多了。",
+      "en": "He is much taller than me.",
+      "why": "'Much' comes after the adjective: 高多了. 非常 does not fit with 比."
+    }
+  ],
+  "compare": [
+    {
+      "id": "not-as",
+      "difference": "比 says A has more of a quality than B; 没有 says A does not reach B's level. 他比我高 vs 他没有我高."
+    },
+    {
+      "id": "bi-even",
+      "difference": "比 alone states the difference; 更 or 还 adds 'even': B has the quality too, and A has more of it."
+    }
+  ],
+  "marked": {
+    "我比他高。": "我|wo3|A 比|bi3|比 他|ta1|B 高|gao1|adjective 。",
+    "今天比昨天热。": "今天|jin1tian1|A 比|bi3|比 昨天|zuo2tian1|B 热|re4|adjective 。",
+    "我的房间比你的大。": "我|wo3|A 的|de5|A 房间|fang2jian1|A 比|bi3|比 你|ni3|B 的|de5|B 大|da4|adjective 。",
+    "你比我大吗？": "你|ni3|A 比|bi3|比 我|wo3|B 大|da4|adjective 吗|ma5 ？",
+    "坐飞机比坐火车快。": "坐|zuo4|A 飞机|fei1ji1|A 比|bi3|比 坐|zuo4|B 火车|huo3che1|B 快|kuai4|adjective 。",
+    "这件比那件便宜。": "这|zhe4|A 件|jian4|A 比|bi3|比 那|na4|B 件|jian4|B 便宜|pian2yi5|adjective 。",
+    "今年比去年冷吗？": "今年|jin1nian2|A 比|bi3|比 去年|qu4nian2|B 冷|leng3|adjective 吗|ma5 ？",
+    "他的汉语比我的好。": "他|ta1|A 的|de5|A 汉语|han4yu3|A 比|bi3|比 我|wo3|B 的|de5|B 好|hao3|adjective 。",
+    "狗比猫听话。": "狗|gou3|A 比|bi3|比 猫|mao1|B 听话|ting1hua4|adjective 。",
+    "现在比以前方便。": "现在|xian4zai4|A 比|bi3|比 以前|yi3qian2|B 方便|fang1bian4|adjective 。",
+    "家里比外面暖和。": "家|jia1|A 里|li3|A 比|bi3|比 外面|wai4mian4|B 暖和|nuan3huo5|adjective 。",
+    "他比我高多了。": "他|ta1|A 比|bi3|比 我|wo3|B 高|gao1|adjective 多|duo1 了|le5 。",
+    "他比我非常高。": "他|ta1 比|bi3 我|wo3 非常|fei1chang2 高|gao1 。",
+    "比": "比|bi3",
+    "是": "是|shi4",
+    "很": "很|hen3",
+    "今天比昨天热": "今天|jin1tian1|A 比|bi3|比 昨天|zuo2tian1|B 热|re4|adjective",
+    "一样": "一样|yi1yang4",
+    "没有": "没有|mei2you3",
+    "高多了": "高|gao1 多|duo1 了|le5",
+    "非常": "非常|fei1chang2",
+    "他比我高": "他|ta1|A 比|bi3|比 我|wo3|B 高|gao1|adjective",
+    "他没有我高": "他|ta1 没有|mei2you3 我|wo3 高|gao1",
+    "更": "更|geng4",
+    "还": "还|hai2"
+  }
+}

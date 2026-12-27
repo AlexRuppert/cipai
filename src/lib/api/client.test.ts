@@ -801,3 +801,18 @@ test('word lists are kept, changed and read', async () => {
   expect(await WordListsApi.getWords(id)).toBe('gone')
   expect(toastError).toHaveBeenCalledTimes(1)
 })
+
+test('sentences for grammar are kept and removed', async () => {
+  const { GrammarApi } = await import('./grammar')
+  const sentence = {
+    point: 'ba',
+    marked: '把|ba3|把 门|men2|object 关|guan1|verb 上|shang4|result',
+    en: 'Close the door.',
+  }
+  const [added] = (await GrammarApi.addSentences([sentence]))!
+  expect(await GrammarApi.sentences()).toEqual([added!])
+  expect(await GrammarApi.addSentences([sentence])).toEqual([])
+  expect(await GrammarApi.removeSentence(added!.id)).toBe(true)
+  expect(await GrammarApi.removeSentence(added!.id)).toBe(true)
+  expect(await GrammarApi.sentences()).toEqual([])
+})

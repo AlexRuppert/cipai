@@ -35,7 +35,7 @@
 <TrainingStep label="Result">
   {#if missed.length}
     <section>
-      <h2 class="pb-2 text-lg font-medium">Worth another look</h2>
+      <h2 class="heading pb-2 text-lg">Worth another look</h2>
       <ul class="divide-y divide-surface-500/20 rounded-lg bg-surface-500/10">
         {#each missed as character (character.char)}
           {const reading = $derived(character.readings[0])}

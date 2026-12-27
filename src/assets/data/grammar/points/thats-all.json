@@ -1,0 +1,60 @@
+{
+  "id": "thats-all",
+  "summary": "就是了 at the end says that something is simple and settled: just do it, that's all.",
+  "explanation": "It presents something as simple, with no need to worry or discuss: 你问他就是了 is 'just ask him'. Depending on the tone, it reassures or sounds impatient. It ends advice, a reassurance, or giving in: 我不说就是了. Do not confuse it with 就是 in the middle of a sentence, as in 他就是我老师, 'he is my teacher'.",
+  "words": [
+    "就是了"
+  ],
+  "examples": [
+    {
+      "zh": "你放心就是了。",
+      "en": "Just relax, there is nothing to worry about."
+    },
+    {
+      "zh": "你等着就是了。",
+      "en": "Just wait, you will see."
+    },
+    {
+      "zh": "有问题问他就是了。",
+      "en": "If you have a question, just ask him."
+    },
+    {
+      "zh": "不喜欢，不买就是了。",
+      "en": "If you don't like it, just don't buy it."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "我去就是了，你别说了。",
+      "en": "Fine, I'll go, now stop talking about it."
+    },
+    {
+      "zh": "别理他就是了。",
+      "en": "Just ignore him."
+    },
+    {
+      "zh": "我不说就是了。",
+      "en": "I just won't say anything, then."
+    },
+    {
+      "zh": "明天早点儿来就是了。",
+      "en": "Just come a bit earlier tomorrow."
+    }
+  ],
+  "mistakes": [],
+  "marked": {
+    "你放心就是了。": "你|ni3|sentence 放心|fang4xin1|sentence 就是|jiu4shi4|就是了 了|le5|就是了 。",
+    "你等着就是了。": "你|ni3|sentence 等|deng3|sentence 着|zhe5|sentence 就是|jiu4shi4|就是了 了|le5|就是了 。",
+    "有问题问他就是了。": "有|you3|sentence 问题|wen4ti2|sentence 问|wen4|sentence 他|ta1|sentence 就是|jiu4shi4|就是了 了|le5|就是了 。",
+    "不喜欢，不买就是了。": "不|bu4|sentence 喜欢|xi3huan5|sentence ， 不|bu4|sentence 买|mai3|sentence 就是|jiu4shi4|就是了 了|le5|就是了 。",
+    "我去就是了，你别说了。": "我|wo3|sentence 去|qu4|sentence 就是|jiu4shi4|就是了 了|le5|就是了 ， 你|ni3 别|bie2 说|shuo1 了|le5 。",
+    "别理他就是了。": "别|bie2|sentence 理|li3|sentence 他|ta1|sentence 就是|jiu4shi4|就是了 了|le5|就是了 。",
+    "我不说就是了。": "我|wo3|sentence 不|bu4|sentence 说|shuo1|sentence 就是|jiu4shi4|就是了 了|le5|就是了 。",
+    "明天早点儿来就是了。": "明天|ming2tian1|sentence 早|zao3|sentence 点儿|dian3r5|sentence 来|lai2|sentence 就是|jiu4shi4|就是了 了|le5|就是了 。",
+    "就是了": "就是|jiu4shi4 了|le5",
+    "你问他就是了": "你|ni3 问|wen4 他|ta1 就|jiu4 是|shi4 了|le5",
+    "我不说就是了": "我|wo3 不|bu4 说|shuo1 就|jiu4 是|shi4 了|le5",
+    "就是": "就|jiu4 是|shi4",
+    "他就是我老师": "他|ta1 就|jiu4 是|shi4 我|wo3 老师|lao3shi1"
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "id": "so-that",
+  "summary": "得 followed by a result shows how strong a state or action is: so ... that.",
+  "explanation": "What follows 得 shows the degree by its effect: 累得走不动 is 'so tired that one cannot walk'. It can be a phrase or a whole sentence with its own subject, as in 热得我睡不着 'so hot that I cannot sleep'. Such results are often exaggerations. No separate word for 'so' or 'that' is needed.",
+  "words": [
+    "得"
+  ],
+  "examples": [
+    {
+      "zh": "我累得走不动了。",
+      "en": "I'm so tired that I can't walk any further."
+    },
+    {
+      "zh": "她高兴得跳了起来。",
+      "en": "She was so happy that she jumped up."
+    },
+    {
+      "zh": "天气热得我睡不着。",
+      "en": "It's so hot that I can't sleep."
+    },
+    {
+      "zh": "他忙得没时间吃饭。",
+      "en": "He is so busy that he has no time to eat."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "他气得说不出话来。",
+      "en": "He was so angry he couldn't speak."
+    },
+    {
+      "zh": "我忙得忘了吃饭。",
+      "en": "I was so busy I forgot to eat."
+    },
+    {
+      "zh": "孩子吓得哭了。",
+      "en": "The child was so scared it cried."
+    },
+    {
+      "zh": "她笑得肚子疼。",
+      "en": "She laughed so hard her stomach hurt."
+    },
+    {
+      "zh": "外面冷得没人出去。",
+      "en": "It's so cold outside that nobody goes out."
+    },
+    {
+      "zh": "教室安静得没有一点儿声音。",
+      "en": "The classroom is so quiet there isn't a sound."
+    }
+  ],
+  "mistakes": [
+    {
+      "wrong": "我很累得走不动了。",
+      "right": "我累得走不动了。",
+      "en": "I'm so tired that I can't walk any further.",
+      "why": "很 is not used: the result after 得 already shows the degree."
+    }
+  ],
+  "compare": [
+    {
+      "id": "degree-de",
+      "difference": "A single adjective after 得 says how: 跑得快. A described result says how much."
+    },
+    {
+      "id": "potential",
+      "difference": "走得动 means 'able to walk'. In 累得走不动, 得 introduces the result 走不动."
+    },
+    {
+      "id": "extremely",
+      "difference": "热得很 only means 'very hot' and names no result."
+    }
+  ],
+  "marked": {
+    "我累得走不动了。": "我|wo3 累|lei4|adjective 得|de5|得 走|zou3|sentence 不|bu4|sentence 动|dong4|sentence 了|le5|sentence 。",
+    "她高兴得跳了起来。": "她|ta1 高兴|gao1xing4|adjective 得|de5|得 跳|tiao4|sentence 了|le5|sentence 起来|qi3lai5|sentence 。",
+    "天气热得我睡不着。": "天气|tian1qi4 热|re4|adjective 得|de5|得 我|wo3|sentence 睡|shui4|sentence 不|bu4|sentence 着|zhao2|sentence 。",
+    "他忙得没时间吃饭。": "他|ta1 忙|mang2|adjective 得|de5|得 没|mei2|sentence 时间|shi2jian1|sentence 吃|chi1|sentence 饭|fan4|sentence 。",
+    "他气得说不出话来。": "他|ta1 气|qi4|adjective 得|de5|得 说|shuo1|sentence 不|bu4|sentence 出|chu1|sentence 话|hua4|sentence 来|lai2|sentence 。",
+    "我忙得忘了吃饭。": "我|wo3 忙|mang2|adjective 得|de5|得 忘|wang4|sentence 了|le5|sentence 吃|chi1|sentence 饭|fan4|sentence 。",
+    "孩子吓得哭了。": "孩子|hai2zi5 吓|xia4|adjective 得|de5|得 哭|ku1|sentence 了|le5|sentence 。",
+    "她笑得肚子疼。": "她|ta1 笑|xiao4|adjective 得|de5|得 肚子|du4zi5|sentence 疼|teng2|sentence 。",
+    "外面冷得没人出去。": "外面|wai4mian4 冷|leng3|adjective 得|de5|得 没|mei2|sentence 人|ren2|sentence 出去|chu1qu4|sentence 。",
+    "教室安静得没有一点儿声音。": "教室|jiao4shi4 安静|an1jing4|adjective 得|de5|得 没有|mei2you3|sentence 一点儿|yi1dian3r5|sentence 声音|sheng1yin1|sentence 。",
+    "我很累得走不动了。": "我|wo3 很|hen3 累|lei4 得|de5 走|zou3 不|bu4 动|dong4 了|le5 。",
+    "得": "得|de5",
+    "累得走不动": "累|lei4 得|de5 走|zou3 不|bu4 动|dong4",
+    "热得我睡不着": "热|re4 得|de5 我|wo3 睡|shui4 不|bu4 着|zhao2",
+    "很": "很|hen3",
+    "跑得快": "跑|pao3 得|de5 快|kuai4",
+    "走得动": "走|zou3 得|de5 动|dong4",
+    "走不动": "走|zou3 不|bu4 动|dong4",
+    "热得很": "热|re4 得|de5 很|hen3"
+  }
+}

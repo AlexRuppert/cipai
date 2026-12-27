@@ -1,0 +1,112 @@
+{
+  "id": "le-change",
+  "summary": "了 at the end of a sentence often says that the situation has changed.",
+  "explanation": "A sentence-final 了 often says that the situation is now different. With actions, it can also just report that something happened: 我昨天去商店了. It often appears with adjectives (他饿了, 天黑了), weather (下雨了), time (八点了), and with 不 to mean 'no longer' (我不去了). It can also signal something is about to happen when used with 要/快 (要下雨了).",
+  "words": [
+    "了"
+  ],
+  "examples": [
+    {
+      "zh": "下雨了。",
+      "en": "It's raining now."
+    },
+    {
+      "zh": "我饿了。",
+      "en": "I'm hungry now."
+    },
+    {
+      "zh": "他不去了。",
+      "en": "He's not going anymore."
+    },
+    {
+      "zh": "你累了吗？",
+      "en": "Are you tired?"
+    }
+  ],
+  "practice": [
+    {
+      "zh": "天黑了。",
+      "en": "It's gotten dark."
+    },
+    {
+      "zh": "我没有钱了。",
+      "en": "I don't have any money left."
+    },
+    {
+      "zh": "她有男朋友了。",
+      "en": "She has a boyfriend now."
+    },
+    {
+      "zh": "现在十点了。",
+      "en": "It's ten o'clock now."
+    },
+    {
+      "zh": "我不想吃了。",
+      "en": "I don't want to eat anymore."
+    },
+    {
+      "zh": "他是大学生了。",
+      "en": "He's a college student now."
+    },
+    {
+      "zh": "雨停了吗？",
+      "en": "Has the rain stopped?"
+    },
+    {
+      "zh": "你的孩子会走路了吗？",
+      "en": "Can your child walk yet?"
+    }
+  ],
+  "mistakes": [
+    {
+      "wrong": "我不有时间了。",
+      "right": "我没有时间了。",
+      "en": "I don't have time anymore.",
+      "why": "有 is always negated with 没, also when 了 says that the situation is new."
+    }
+  ],
+  "compare": [
+    {
+      "id": "le-completed",
+      "difference": "了 right after the verb marks a completed action (我买了三本书); at the end it marks a new situation (我饿了). In 他走了 it can be both."
+    },
+    {
+      "id": "about-to",
+      "difference": "下雨了 usually reports a change that has happened, 要下雨了 one still to come. But 我走了 can also mean 'I'm leaving now'."
+    }
+  ],
+  "doubts": "Some textbooks treat sentence-final 了 as marking both change and completion, while others restrict it to change; examples like 我吃饭了 are ambiguous.",
+  "marked": {
+    "下雨了。": "下|xia4|sentence 雨|yu3|sentence 了|le5|了 。",
+    "我饿了。": "我|wo3|sentence 饿|e4|sentence 了|le5|了 。",
+    "他不去了。": "他|ta1|sentence 不|bu4|sentence 去|qu4|sentence 了|le5|了 。",
+    "你累了吗？": "你|ni3|sentence 累|lei4|sentence 了|le5|了 吗|ma5 ？",
+    "天黑了。": "天|tian1|sentence 黑|hei1|sentence 了|le5|了 。",
+    "我没有钱了。": "我|wo3|sentence 没有|mei2you3|sentence 钱|qian2|sentence 了|le5|了 。",
+    "她有男朋友了。": "她|ta1|sentence 有|you3|sentence 男朋友|nan2peng2you5|sentence 了|le5|了 。",
+    "现在十点了。": "现在|xian4zai4|sentence 十|shi2|sentence 点|dian3|sentence 了|le5|了 。",
+    "我不想吃了。": "我|wo3|sentence 不|bu4|sentence 想|xiang3|sentence 吃|chi1|sentence 了|le5|了 。",
+    "他是大学生了。": "他|ta1|sentence 是|shi4|sentence 大学生|da4xue2sheng1|sentence 了|le5|了 。",
+    "雨停了吗？": "雨|yu3|sentence 停|ting2|sentence 了|le5|了 吗|ma5 ？",
+    "你的孩子会走路了吗？": "你|ni3|sentence 的|de5|sentence 孩子|hai2zi5|sentence 会|hui4|sentence 走路|zou3lu4|sentence 了|le5|了 吗|ma5 ？",
+    "我没有时间了。": "我|wo3|sentence 没有|mei2you3|sentence 时间|shi2jian1|sentence 了|le5|了 。",
+    "我不有时间了。": "我|wo3|sentence 不|bu4|sentence 有|you3|sentence 时间|shi2jian1|sentence 了|le5|了 。",
+    "了": "了|le5",
+    "我昨天去商店了": "我|wo3 昨天|zuo2tian1 去|qu4 商店|shang1dian4 了|le5",
+    "他饿了": "他|ta1|sentence 饿|e4|sentence 了|le5|了",
+    "天黑了": "天|tian1|sentence 黑|hei1|sentence 了|le5|了",
+    "下雨了": "下|xia4|sentence 雨|yu3|sentence 了|le5|了",
+    "八点了": "八|ba1|sentence 点|dian3|sentence 了|le5|了",
+    "不": "不|bu4",
+    "我不去了": "我|wo3|sentence 不|bu4|sentence 去|qu4|sentence 了|le5|了",
+    "要": "要|yao4",
+    "快": "快|kuai4",
+    "要下雨了": "要|yao4|sentence 下|xia4|sentence 雨|yu3|sentence 了|le5|了",
+    "有": "有|you3",
+    "没": "没|mei2",
+    "我买了三本书": "我|wo3 买|mai3 了|le5 三|san1 本|ben3 书|shu1",
+    "我饿了": "我|wo3|sentence 饿|e4|sentence 了|le5|了",
+    "他走了": "他|ta1|sentence 走|zou3|sentence 了|le5|了",
+    "我走了": "我|wo3 走|zou3 了|le5"
+  }
+}

@@ -89,7 +89,7 @@
   <div class="grid grid-cols-[minmax(0,1fr)] gap-2">
     {#if levels.length}
       <section>
-        <h3 class="text-sm font-medium">HSK level</h3>
+        <h3 class="heading text-sm">HSK level</h3>
         <div
           class="flex flex-wrap gap-x-1.5"
           role="group"
@@ -111,7 +111,7 @@
     {/if}
     {#if tags.length}
       <section>
-        <h3 class="text-sm font-medium">Tags</h3>
+        <h3 class="heading text-sm">Tags</h3>
         <div role="group" aria-label="Tags with due words">
           <TagFilter
             inline
@@ -125,7 +125,7 @@
     {/if}
     {#if lists.length}
       <section>
-        <h3 class="text-sm font-medium">Lists</h3>
+        <h3 class="heading text-sm">Lists</h3>
         <div role="group" aria-label="Lists with due words">
           <ListFilter
             inline

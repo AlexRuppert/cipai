@@ -1,6 +1,7 @@
 import { FlashcardsApi } from '@/lib/api/flashcards'
 import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
 import { characterTraining, loadCharacterTraining } from '@/stores/characters'
+import { grammarResults, loadGrammarResults } from '@/stores/grammar-results'
 import { toneProgress } from '@/stores/tones'
 import { toAnkiFile } from './anki'
 import { packBackup, toParts, type ReadBackup } from './backup'
@@ -20,6 +21,7 @@ export async function createBackupFile() {
     characters: characterTraining.value,
     hearTones: toneProgress.hear.training,
     speakTones: toneProgress.speak.training,
+    grammar: grammarResults.value,
   })
   return new File([zip], datedName('backup', 'zip'), { type: zip.type })
 }
@@ -37,6 +39,7 @@ export async function loadBackup(
     loadCharacterTraining(training.characters)
     toneProgress.hear.load(training.hearTones)
     toneProgress.speak.load(training.speakTones)
+    loadGrammarResults(training.grammar)
   }
   return result
 }

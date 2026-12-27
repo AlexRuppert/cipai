@@ -1,0 +1,92 @@
+{
+  "id": "tai-le",
+  "summary": "太 + adjective + 了 means 'too' or, as praise, 'so'.",
+  "explanation": "Whether it is a complaint or praise depends on the adjective and the situation: 太贵了 is 'too expensive', 太好了 is 'great'. 了 belongs to the pattern here and does not mean that something changed. It is sometimes left out. 不太 needs no 了 and is mild: 不太好 is 'not very good'.",
+  "words": [
+    "太",
+    "了"
+  ],
+  "examples": [
+    {
+      "zh": "太好了！",
+      "en": "Great!"
+    },
+    {
+      "zh": "这个太贵了。",
+      "en": "This is too expensive."
+    },
+    {
+      "zh": "今天太热了。",
+      "en": "It's too hot today."
+    },
+    {
+      "zh": "你太聪明了！",
+      "en": "You are so smart!"
+    }
+  ],
+  "practice": [
+    {
+      "zh": "你来得太晚了。",
+      "en": "You came too late."
+    },
+    {
+      "zh": "这个菜太辣了。",
+      "en": "This dish is too spicy."
+    },
+    {
+      "zh": "这双鞋太小了。",
+      "en": "These shoes are too small."
+    },
+    {
+      "zh": "我太累了。",
+      "en": "I'm too tired."
+    },
+    {
+      "zh": "太谢谢你了！",
+      "en": "Thank you so much!"
+    },
+    {
+      "zh": "这本书太有意思了！",
+      "en": "This book is so interesting!"
+    },
+    {
+      "zh": "他说得太快了，我没听懂。",
+      "en": "He spoke too fast, I didn't understand."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "hen-adjective",
+      "difference": "很 only describes: 这个很贵. 太…了 judges or shows feeling: 这个太贵了."
+    },
+    {
+      "id": "you-dianr",
+      "difference": "有点儿 is a mild complaint: 有点儿贵 is 'a bit expensive'. 太贵了 is a strong one."
+    }
+  ],
+  "marked": {
+    "太好了！": "太|tai4|太 好|hao3|adjective 了|le5|了 ！",
+    "这个太贵了。": "这|zhe4 个|ge4 太|tai4|太 贵|gui4|adjective 了|le5|了 。",
+    "今天太热了。": "今天|jin1tian1 太|tai4|太 热|re4|adjective 了|le5|了 。",
+    "你太聪明了！": "你|ni3 太|tai4|太 聪明|cong1ming5|adjective 了|le5|了 ！",
+    "你来得太晚了。": "你|ni3 来|lai2 得|de5 太|tai4|太 晚|wan3|adjective 了|le5|了 。",
+    "这个菜太辣了。": "这|zhe4 个|ge4 菜|cai4 太|tai4|太 辣|la4|adjective 了|le5|了 。",
+    "这双鞋太小了。": "这|zhe4 双|shuang1 鞋|xie2 太|tai4|太 小|xiao3|adjective 了|le5|了 。",
+    "我太累了。": "我|wo3 太|tai4|太 累|lei4|adjective 了|le5|了 。",
+    "太谢谢你了！": "太|tai4|太 谢谢|xie4xie5|adjective 你|ni3 了|le5|了 ！",
+    "这本书太有意思了！": "这|zhe4 本|ben3 书|shu1 太|tai4|太 有|you3|adjective 意思|yi4si5|adjective 了|le5|了 ！",
+    "他说得太快了，我没听懂。": "他|ta1 说|shuo1 得|de5 太|tai4|太 快|kuai4|adjective 了|le5|了 ， 我|wo3 没|mei2 听|ting1 懂|dong3 。",
+    "太": "太|tai4",
+    "了": "了|le5",
+    "太贵了": "太|tai4|太 贵|gui4|adjective 了|le5|了",
+    "太好了": "太|tai4|太 好|hao3|adjective 了|le5|了",
+    "不太": "不|bu4 太|tai4",
+    "不太好": "不|bu4 太|tai4 好|hao3",
+    "很": "很|hen3",
+    "这个很贵": "这|zhe4 个|ge4 很|hen3 贵|gui4",
+    "这个太贵了": "这|zhe4 个|ge4 太|tai4|太 贵|gui4|adjective 了|le5|了",
+    "有点儿": "有点儿|you3dian3r5",
+    "有点儿贵": "有点儿|you3dian3r5 贵|gui4"
+  }
+}

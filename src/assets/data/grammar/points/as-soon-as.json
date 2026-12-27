@@ -1,0 +1,93 @@
+{
+  "id": "as-soon-as",
+  "summary": "一 + A + 就 + B: B follows as soon as A happens, or every time it does.",
+  "explanation": "一 and 就 stand before the two verbs, after any subject. 一 does not mean 'one' here. The two parts can have different subjects: 你一叫，他就来. A single past event often ends in 了: 我一到家就睡了. A habit usually does not: 他一喝酒就脸红. 一看就懂 means that one look is enough to understand.",
+  "words": [
+    "一",
+    "就"
+  ],
+  "examples": [
+    {
+      "zh": "我一到家就睡了。",
+      "en": "I went to sleep as soon as I got home."
+    },
+    {
+      "zh": "他一喝酒就脸红。",
+      "en": "His face turns red whenever he drinks."
+    },
+    {
+      "zh": "天一黑，我们就回家。",
+      "en": "We go home as soon as it gets dark."
+    },
+    {
+      "zh": "你一看就知道了。",
+      "en": "You'll know as soon as you see it."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "他一下课就去打球。",
+      "en": "As soon as class is over, he goes to play ball."
+    },
+    {
+      "zh": "她一看见狗就跑。",
+      "en": "As soon as she sees a dog, she runs."
+    },
+    {
+      "zh": "我一有消息就告诉你。",
+      "en": "I'll tell you as soon as I have news."
+    },
+    {
+      "zh": "你一到北京就给我打电话。",
+      "en": "Call me as soon as you get to Beijing."
+    },
+    {
+      "zh": "我一喝咖啡就睡不着。",
+      "en": "Whenever I drink coffee, I can't sleep."
+    },
+    {
+      "zh": "天气一冷，他就感冒。",
+      "en": "He catches a cold as soon as the weather turns cold."
+    },
+    {
+      "zh": "孩子一看见妈妈就不哭了。",
+      "en": "The child stopped crying as soon as it saw its mother."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "after-that",
+      "difference": "verb + 了…就 gives the order, B once A is done. 一…就 stresses that B follows at once."
+    },
+    {
+      "id": "not-even-one",
+      "difference": "一 + measure word + 也 or 都 + 不 means 'not a single one': 一个也不认识."
+    }
+  ],
+  "marked": {
+    "我一到家就睡了。": "我|wo3 一|yi1|一 到|dao4|A 家|jia1|A 就|jiu4|就 睡|shui4|B 了|le5|B 。",
+    "他一喝酒就脸红。": "他|ta1 一|yi1|一 喝|he1|A 酒|jiu3|A 就|jiu4|就 脸|lian3|B 红|hong2|B 。",
+    "天一黑，我们就回家。": "天|tian1 一|yi1|一 黑|hei1|A ， 我们|wo3men5 就|jiu4|就 回|hui2|B 家|jia1|B 。",
+    "你一看就知道了。": "你|ni3 一|yi1|一 看|kan4|A 就|jiu4|就 知道|zhi1dao4|B 了|le5|B 。",
+    "他一下课就去打球。": "他|ta1 一|yi1|一 下|xia4|A 课|ke4|A 就|jiu4|就 去|qu4|B 打|da3|B 球|qiu2|B 。",
+    "她一看见狗就跑。": "她|ta1 一|yi1|一 看见|kan4jian4|A 狗|gou3|A 就|jiu4|就 跑|pao3|B 。",
+    "我一有消息就告诉你。": "我|wo3 一|yi1|一 有|you3|A 消息|xiao1xi5|A 就|jiu4|就 告诉|gao4su5|B 你|ni3|B 。",
+    "你一到北京就给我打电话。": "你|ni3 一|yi1|一 到|dao4|A 北京|bei3jing1|A 就|jiu4|就 给|gei3|B 我|wo3|B 打|da3|B 电话|dian4hua4|B 。",
+    "我一喝咖啡就睡不着。": "我|wo3 一|yi1|一 喝|he1|A 咖啡|ka1fei1|A 就|jiu4|就 睡|shui4|B 不|bu4|B 着|zhao2|B 。",
+    "天气一冷，他就感冒。": "天气|tian1qi4 一|yi1|一 冷|leng3|A ， 他|ta1 就|jiu4|就 感冒|gan3mao4|B 。",
+    "孩子一看见妈妈就不哭了。": "孩子|hai2zi5 一|yi1|一 看见|kan4jian4|A 妈妈|ma1ma5|A 就|jiu4|就 不|bu4|B 哭|ku1|B 了|le5|B 。",
+    "一": "一|yi1",
+    "就": "就|jiu4",
+    "你一叫": "你|ni3 一|yi1 叫|jiao4",
+    "他就来": "他|ta1 就|jiu4 来|lai2",
+    "了": "了|le5",
+    "我一到家就睡了": "我|wo3 一|yi1 到家|dao4jia1 就|jiu4 睡|shui4 了|le5",
+    "他一喝酒就脸红": "他|ta1 一|yi1 喝酒|he1jiu3 就|jiu4 脸红|lian3hong2",
+    "一看就懂": "一|yi1 看|kan4 就|jiu4 懂|dong3",
+    "也": "也|ye3",
+    "都": "都|dou1",
+    "不": "不|bu4",
+    "一个也不认识": "一|yi1 个|ge4 也|ye3 不|bu4 认识|ren4shi5"
+  }
+}

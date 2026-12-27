@@ -1,0 +1,101 @@
+{
+  "id": "sooner-later",
+  "summary": "就 after a time means early or soon; 才 means late.",
+  "explanation": "Both stand after the time and before the verb. 就 says it happens earlier or sooner than expected, often with 了: 他七点就来了. 才 says it happens later than expected, or not until then: 明天才走 is 'not leaving until tomorrow'. Before a number or time, 才 can mean 'only': 才五点 is 'it's only five'.",
+  "words": [
+    "就",
+    "才"
+  ],
+  "examples": [
+    {
+      "zh": "我马上就来。",
+      "en": "I'll be right there."
+    },
+    {
+      "zh": "他六点就起床了。",
+      "en": "He got up as early as six."
+    },
+    {
+      "zh": "他十点才起床。",
+      "en": "He didn't get up until ten."
+    },
+    {
+      "zh": "电影八点半才开始。",
+      "en": "The movie doesn't start until half past eight."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "我昨天九点就睡了。",
+      "en": "I went to bed as early as nine yesterday."
+    },
+    {
+      "zh": "他三岁就会写字了。",
+      "en": "He could already write when he was three."
+    },
+    {
+      "zh": "她四十岁才结婚。",
+      "en": "She didn't get married until she was forty."
+    },
+    {
+      "zh": "你怎么现在才来？",
+      "en": "Why are you only coming now?"
+    },
+    {
+      "zh": "商店八点就关门了。",
+      "en": "The store closed as early as eight."
+    },
+    {
+      "zh": "我昨天才知道这件事。",
+      "en": "I only found out about this yesterday."
+    },
+    {
+      "zh": "坐飞机两个小时就到了。",
+      "en": "By plane you're there in just two hours."
+    }
+  ],
+  "mistakes": [
+    {
+      "wrong": "他昨天十点才起床了。",
+      "right": "他昨天十点才起床。",
+      "en": "He didn't get up until ten yesterday.",
+      "why": "When 才 means late, there is normally no 了, even about the past."
+    }
+  ],
+  "compare": [
+    {
+      "id": "only-if",
+      "difference": "只有…才 gives a condition, not a time: 只有你去，我才去."
+    },
+    {
+      "id": "as-soon-as",
+      "difference": "一…就 links two actions: 他一到家就睡觉, he sleeps as soon as he gets home."
+    }
+  ],
+  "marked": {
+    "我马上就来。": "我|wo3 马上|ma3shang4|time 就|jiu4|就 来|lai2|verb 。",
+    "他六点就起床了。": "他|ta1 六|liu4|time 点|dian3|time 就|jiu4|就 起床|qi3chuang2|verb 了|le5 。",
+    "他十点才起床。": "他|ta1 十|shi2|time 点|dian3|time 才|cai2|才 起床|qi3chuang2|verb 。",
+    "电影八点半才开始。": "电影|dian4ying3 八|ba1|time 点|dian3|time 半|ban4|time 才|cai2|才 开始|kai1shi3|verb 。",
+    "我昨天九点就睡了。": "我|wo3 昨天|zuo2tian1 九|jiu3|time 点|dian3|time 就|jiu4|就 睡|shui4|verb 了|le5 。",
+    "他三岁就会写字了。": "他|ta1 三|san1|time 岁|sui4|time 就|jiu4|就 会|hui4|verb 写|xie3 字|zi4 了|le5 。",
+    "她四十岁才结婚。": "她|ta1 四十|si4shi2|time 岁|sui4|time 才|cai2|才 结婚|jie2hun1|verb 。",
+    "你怎么现在才来？": "你|ni3 怎么|zen3me5 现在|xian4zai4|time 才|cai2|才 来|lai2|verb ？",
+    "商店八点就关门了。": "商店|shang1dian4 八|ba1|time 点|dian3|time 就|jiu4|就 关门|guan1men2|verb 了|le5 。",
+    "我昨天才知道这件事。": "我|wo3 昨天|zuo2tian1|time 才|cai2|才 知道|zhi1dao4|verb 这|zhe4 件|jian4 事|shi4 。",
+    "坐飞机两个小时就到了。": "坐|zuo4 飞机|fei1ji1 两|liang3|time 个|ge4|time 小时|xiao3shi2|time 就|jiu4|就 到|dao4|verb 了|le5 。",
+    "他昨天十点才起床。": "他|ta1 昨天|zuo2tian1|time 十|shi2|time 点|dian3|time 才|cai2|才 起床|qi3chuang2|verb 。",
+    "他昨天十点才起床了。": "他|ta1 昨天|zuo2tian1 十|shi2 点|dian3 才|cai2 起床|qi3chuang2 了|le5 。",
+    "就": "就|jiu4",
+    "才": "才|cai2",
+    "了": "了|le5",
+    "他七点就来了": "他|ta1 七|qi1 点|dian3 就|jiu4 来|lai2 了|le5",
+    "明天才走": "明天|ming2tian1 才|cai2 走|zou3",
+    "才五点": "才|cai2 五|wu3 点|dian3",
+    "只有": "只|zhi3 有|you3",
+    "只有你去": "只|zhi3 有|you3 你|ni3 去|qu4",
+    "我才去": "我|wo3 才|cai2 去|qu4",
+    "一": "一|yi1",
+    "他一到家就睡觉": "他|ta1 一|yi1 到家|dao4jia1 就|jiu4 睡觉|shui4jiao4"
+  }
+}

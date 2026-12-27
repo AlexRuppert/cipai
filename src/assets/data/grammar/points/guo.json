@@ -1,0 +1,97 @@
+{
+  "id": "guo",
+  "summary": "Verb + 过 says that someone has done something at least once before.",
+  "explanation": "过 after a verb tells of an experience: it happened at some time before now, and when is not the point. The object follows 过. With 没 (not 不), it means never having done it: 他没看过这本书. Yes-or-no questions often end in 吗 or 没有. With 了, 过 can mean 'done': 我吃过了 is 'I've already eaten'. The situation is usually over: 我在北京住过三年 suggests that I no longer live there.",
+  "words": [
+    "过",
+    "没"
+  ],
+  "examples": [
+    {
+      "zh": "我去过中国。",
+      "en": "I have been to China."
+    },
+    {
+      "zh": "你吃过饺子吗？",
+      "en": "Have you ever eaten dumplings?"
+    },
+    {
+      "zh": "他没看过这本书。",
+      "en": "He has not read this book."
+    },
+    {
+      "zh": "我在北京住过三年。",
+      "en": "I lived in Beijing for three years."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "我没坐过飞机。",
+      "en": "I've never been on a plane."
+    },
+    {
+      "zh": "你看过这个电影吗？",
+      "en": "Have you seen this movie?"
+    },
+    {
+      "zh": "她学过日语。",
+      "en": "She has studied Japanese before."
+    },
+    {
+      "zh": "我以前养过一只狗。",
+      "en": "I used to have a dog."
+    },
+    {
+      "zh": "我见过你妈妈。",
+      "en": "I've met your mom."
+    },
+    {
+      "zh": "他没说过这句话。",
+      "en": "He never said that."
+    },
+    {
+      "zh": "你们去过长城没有？",
+      "en": "Have you been to the Great Wall?"
+    }
+  ],
+  "mistakes": [
+    {
+      "wrong": "他看了过这本书。",
+      "right": "他看过这本书。",
+      "en": "He has read this book.",
+      "why": "了 cannot stand between the verb and 过."
+    }
+  ],
+  "compare": [
+    {
+      "id": "le-completed",
+      "difference": "了 marks a specific completed action; 过 marks experience: 我去了北京 (went) vs 我去过北京 (have been)."
+    }
+  ],
+  "marked": {
+    "我去过中国。": "我|wo3 去|qu4|verb 过|guo5|过 中国|zhong1guo2 。",
+    "你吃过饺子吗？": "你|ni3 吃|chi1|verb 过|guo5|过 饺子|jiao3zi5 吗|ma5 ？",
+    "他没看过这本书。": "他|ta1 没|mei2 看|kan4|verb 过|guo5|过 这|zhe4 本|ben3 书|shu1 。",
+    "我在北京住过三年。": "我|wo3 在|zai4 北京|bei3jing1 住|zhu4|verb 过|guo5|过 三|san1 年|nian2 。",
+    "我没坐过飞机。": "我|wo3 没|mei2 坐|zuo4|verb 过|guo5|过 飞机|fei1ji1 。",
+    "你看过这个电影吗？": "你|ni3 看|kan4|verb 过|guo5|过 这|zhe4 个|ge4 电影|dian4ying3 吗|ma5 ？",
+    "她学过日语。": "她|ta1 学|xue2|verb 过|guo5|过 日语|ri4yu3 。",
+    "我以前养过一只狗。": "我|wo3 以前|yi3qian2 养|yang3|verb 过|guo5|过 一|yi1 只|zhi3 狗|gou3 。",
+    "我见过你妈妈。": "我|wo3 见|jian4|verb 过|guo5|过 你|ni3 妈妈|ma1ma5 。",
+    "他没说过这句话。": "他|ta1 没|mei2 说|shuo1|verb 过|guo5|过 这|zhe4 句|ju4 话|hua4 。",
+    "你们去过长城没有？": "你们|ni3men5 去|qu4|verb 过|guo5|过 长城|chang2cheng2 没有|mei2you3 ？",
+    "他看过这本书。": "他|ta1 看|kan4|verb 过|guo5|过 这|zhe4 本|ben3 书|shu1 。",
+    "他看了过这本书。": "他|ta1 看|kan4 了|le5 过|guo5 这|zhe4 本|ben3 书|shu1 。",
+    "过": "过|guo5|过",
+    "没": "没|mei2",
+    "不": "不|bu4",
+    "他没看过这本书": "他|ta1 没|mei2 看|kan4|verb 过|guo5|过 这|zhe4 本|ben3 书|shu1",
+    "吗": "吗|ma5",
+    "没有": "没有|mei2you3",
+    "了": "了|le5",
+    "我吃过了": "我|wo3 吃|chi1 过|guo5 了|le5",
+    "我在北京住过三年": "我|wo3 在|zai4 北京|bei3jing1 住|zhu4|verb 过|guo5|过 三|san1 年|nian2",
+    "我去了北京": "我|wo3 去|qu4 了|le5 北京|bei3jing1",
+    "我去过北京": "我|wo3 去|qu4|verb 过|guo5|过 北京|bei3jing1"
+  }
+}

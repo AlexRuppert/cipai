@@ -1,0 +1,91 @@
+{
+  "id": "haishi-or",
+  "summary": "A + 还是 + B asks which of two it is.",
+  "explanation": "还是 stands between the two choices, which can be nouns, verbs or whole phrases. It also occurs inside a statement if the choice is open: 我不知道他来还是不来. Without a choice, 还是 means something else, usually 'still': 他还是没来 is 'he still hasn't come'.",
+  "words": [
+    "还是"
+  ],
+  "examples": [
+    {
+      "zh": "你喝茶还是咖啡？",
+      "en": "Will you have tea or coffee?"
+    },
+    {
+      "zh": "他是老师还是学生？",
+      "en": "Is he a teacher or a student?"
+    },
+    {
+      "zh": "你去北京还是上海？",
+      "en": "Are you going to Beijing or Shanghai?"
+    },
+    {
+      "zh": "我们坐火车还是飞机？",
+      "en": "Do we take the train or the plane?"
+    }
+  ],
+  "practice": [
+    {
+      "zh": "你今天去还是明天去？",
+      "en": "Are you going today or tomorrow?"
+    },
+    {
+      "zh": "这是你的还是他的？",
+      "en": "Is this yours or his?"
+    },
+    {
+      "zh": "你想吃米饭还是面条？",
+      "en": "Do you want to eat rice or noodles?"
+    },
+    {
+      "zh": "你做饭还是我做饭？",
+      "en": "Are you cooking, or am I?"
+    },
+    {
+      "zh": "你喜欢猫还是狗？",
+      "en": "Do you like cats or dogs?"
+    },
+    {
+      "zh": "我们在家吃还是去外面吃？",
+      "en": "Shall we eat at home or go out?"
+    },
+    {
+      "zh": "你要大的还是小的？",
+      "en": "Do you want the big one or the small one?"
+    }
+  ],
+  "mistakes": [
+    {
+      "wrong": "你喝茶还是咖啡吗？",
+      "right": "你喝茶还是咖啡？",
+      "en": "Will you have tea or coffee?",
+      "why": "还是 already makes it a question, so 吗 is not added."
+    }
+  ],
+  "compare": [
+    {
+      "id": "or",
+      "difference": "还是 asks for a choice: 你喝茶还是咖啡？ 或者 says that either is possible: 喝茶或者咖啡都可以."
+    }
+  ],
+  "marked": {
+    "你喝茶还是咖啡？": "你|ni3 喝|he1 茶|cha2|A 还是|hai2shi5|还是 咖啡|ka1fei1|B ？",
+    "他是老师还是学生？": "他|ta1 是|shi4 老师|lao3shi1|A 还是|hai2shi5|还是 学生|xue2sheng5|B ？",
+    "你去北京还是上海？": "你|ni3 去|qu4 北京|bei3jing1|A 还是|hai2shi5|还是 上海|shang4hai3|B ？",
+    "我们坐火车还是飞机？": "我们|wo3men5 坐|zuo4 火车|huo3che1|A 还是|hai2shi5|还是 飞机|fei1ji1|B ？",
+    "你今天去还是明天去？": "你|ni3 今天|jin1tian1|A 去|qu4|A 还是|hai2shi5|还是 明天|ming2tian1|B 去|qu4|B ？",
+    "这是你的还是他的？": "这|zhe4 是|shi4 你|ni3|A 的|de5|A 还是|hai2shi5|还是 他|ta1|B 的|de5|B ？",
+    "你想吃米饭还是面条？": "你|ni3 想|xiang3 吃|chi1 米饭|mi3fan4|A 还是|hai2shi5|还是 面条|mian4tiao2|B ？",
+    "你做饭还是我做饭？": "你|ni3|A 做|zuo4|A 饭|fan4|A 还是|hai2shi5|还是 我|wo3|B 做|zuo4|B 饭|fan4|B ？",
+    "你喜欢猫还是狗？": "你|ni3 喜欢|xi3huan5 猫|mao1|A 还是|hai2shi5|还是 狗|gou3|B ？",
+    "我们在家吃还是去外面吃？": "我们|wo3men5 在|zai4|A 家|jia1|A 吃|chi1|A 还是|hai2shi5|还是 去|qu4|B 外面|wai4mian4|B 吃|chi1|B ？",
+    "你要大的还是小的？": "你|ni3 要|yao4 大|da4|A 的|de5|A 还是|hai2shi5|还是 小|xiao3|B 的|de5|B ？",
+    "你喝茶还是咖啡吗？": "你|ni3 喝|he1 茶|cha2|A 还是|hai2shi5|还是 咖啡|ka1fei1|B 吗|ma5 ？",
+    "还是": "还是|hai2shi5",
+    "我不知道他来还是不来": "我|wo3 不|bu4 知道|zhi1dao4 他|ta1 来|lai2|A 还是|hai2shi5|还是 不|bu4|B 来|lai2|B",
+    "他还是没来": "他|ta1 还是|hai2shi5 没|mei2 来|lai2",
+    "吗": "吗|ma5",
+    "你喝茶还是咖啡": "你|ni3 喝|he1 茶|cha2|A 还是|hai2shi5|还是 咖啡|ka1fei1|B",
+    "或者": "或者|huo4zhe3",
+    "喝茶或者咖啡都可以": "喝|he1 茶|cha2 或者|huo4zhe3 咖啡|ka1fei1 都|dou1 可以|ke3yi3"
+  }
+}

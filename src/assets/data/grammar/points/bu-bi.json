@@ -1,0 +1,67 @@
+{
+  "id": "bu-bi",
+  "summary": "不比 says that A is not more than B: they may be equal, or B more.",
+  "explanation": "他不比我高 means 'he is not taller than me'; we may well be the same height. It is often used to reject what someone thinks or said: 我不比他差 'I am no worse than he is'. The adjective takes no 很.",
+  "words": [
+    "不比"
+  ],
+  "examples": [
+    {
+      "zh": "我不比他差。",
+      "en": "I'm no worse than he is."
+    },
+    {
+      "zh": "今天不比昨天冷。",
+      "en": "Today is no colder than yesterday."
+    },
+    {
+      "zh": "他不比你忙。",
+      "en": "He is no busier than you are."
+    },
+    {
+      "zh": "坐火车不比坐飞机慢。",
+      "en": "Going by train is no slower than flying."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "女孩不比男孩差。",
+      "en": "Girls are no worse than boys."
+    },
+    {
+      "zh": "我的工作不比你的轻松。",
+      "en": "My job is no easier than yours."
+    },
+    {
+      "zh": "这个不比那个便宜。",
+      "en": "This one is no cheaper than that one."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "not-as",
+      "difference": "我没有他高 means he is taller. 我不比他高 only says I am not taller."
+    },
+    {
+      "id": "buru",
+      "difference": "我不如他 puts me below him. 我不比他差 says I am at least as good."
+    }
+  ],
+  "marked": {
+    "我不比他差。": "我|wo3|A 不比|bu4bi3|不比 他|ta1|B 差|cha4|adjective 。",
+    "今天不比昨天冷。": "今天|jin1tian1|A 不比|bu4bi3|不比 昨天|zuo2tian1|B 冷|leng3|adjective 。",
+    "他不比你忙。": "他|ta1|A 不比|bu4bi3|不比 你|ni3|B 忙|mang2|adjective 。",
+    "坐火车不比坐飞机慢。": "坐|zuo4|A 火车|huo3che1|A 不比|bu4bi3|不比 坐|zuo4|B 飞机|fei1ji1|B 慢|man4|adjective 。",
+    "女孩不比男孩差。": "女孩|nv3hai2|A 不比|bu4bi3|不比 男孩|nan2hai2|B 差|cha4|adjective 。",
+    "我的工作不比你的轻松。": "我|wo3|A 的|de5|A 工作|gong1zuo4|A 不比|bu4bi3|不比 你|ni3|B 的|de5|B 轻松|qing1song1|adjective 。",
+    "这个不比那个便宜。": "这|zhe4|A 个|ge4|A 不比|bu4bi3|不比 那|na4|B 个|ge4|B 便宜|pian2yi5|adjective 。",
+    "不比": "不比|bu4bi3",
+    "他不比我高": "他|ta1 不比|bu4bi3 我|wo3 高|gao1",
+    "我不比他差": "我|wo3 不比|bu4bi3 他|ta1 差|cha4",
+    "很": "很|hen3",
+    "我没有他高": "我|wo3 没有|mei2you3 他|ta1 高|gao1",
+    "我不比他高": "我|wo3 不比|bu4bi3 他|ta1 高|gao1",
+    "我不如他": "我|wo3 不如|bu4ru2 他|ta1"
+  }
+}

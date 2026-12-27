@@ -170,6 +170,8 @@ describe('backup', () => {
       texts: [],
       skippedWords: [],
       lists: [],
+      grammar: [],
+      grammarSentences: [],
     })
   })
 

@@ -1,0 +1,93 @@
+{
+  "id": "chulai",
+  "summary": "出来 after a verb often means recognizing, working out or producing something.",
+  "explanation": "With verbs such as 看, 听 and 吃, it means telling something from what one sees, hears or tastes. With 想, 写 and 做, something new comes into being: 想出来 'think up'. A noun object may split it: 想出一个办法来. 看得出来 and 看不出来 say whether one can tell. With verbs of movement, 出来 is literal: 走出来 'walk out'.",
+  "words": [
+    "出来",
+    "看",
+    "听",
+    "想",
+    "写",
+    "做"
+  ],
+  "examples": [
+    {
+      "zh": "我听出来是你了。",
+      "en": "I could tell by the sound that it was you."
+    },
+    {
+      "zh": "你看出来了吗？",
+      "en": "Did you notice it?"
+    },
+    {
+      "zh": "这个办法是谁想出来的？",
+      "en": "Who came up with this idea?"
+    },
+    {
+      "zh": "我喝不出来这是什么茶。",
+      "en": "I can't tell by the taste what tea this is."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "你能听出来他是哪国人吗？",
+      "en": "Can you tell by listening what country he's from?"
+    },
+    {
+      "zh": "我没看出来他生气了。",
+      "en": "I couldn't tell that he was angry."
+    },
+    {
+      "zh": "你猜出来了吗？",
+      "en": "Have you figured it out?"
+    },
+    {
+      "zh": "这个字我认不出来。",
+      "en": "I can't make out this character."
+    },
+    {
+      "zh": "他想出来一个好办法。",
+      "en": "He came up with a good idea."
+    },
+    {
+      "zh": "你说出来吧。",
+      "en": "Go ahead and say it."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "direction-as-result",
+      "difference": "想起来 is recalling something one knew; 想出来 is coming up with something new."
+    },
+    {
+      "id": "direction-compound",
+      "difference": "走出来 is real movement out of a place. In 想出来, nothing moves."
+    }
+  ],
+  "marked": {
+    "我听出来是你了。": "我|wo3 听|ting1|verb 出来|chu1lai5|出来 是|shi4 你|ni3 了|le5 。",
+    "你看出来了吗？": "你|ni3 看|kan4|verb 出来|chu1lai5|出来 了|le5 吗|ma5 ？",
+    "这个办法是谁想出来的？": "这|zhe4 个|ge4 办法|ban4fa3 是|shi4 谁|shei2 想|xiang3|verb 出来|chu1lai5|出来 的|de5 ？",
+    "我喝不出来这是什么茶。": "我|wo3 喝|he1|verb 不|bu4 出来|chu1lai5|出来 这|zhe4 是|shi4 什么|shen2me5 茶|cha2 。",
+    "你能听出来他是哪国人吗？": "你|ni3 能|neng2 听|ting1|verb 出来|chu1lai5|出来 他|ta1 是|shi4 哪|na3 国|guo2 人|ren2 吗|ma5 ？",
+    "我没看出来他生气了。": "我|wo3 没|mei2 看|kan4|verb 出来|chu1lai5|出来 他|ta1 生气|sheng1qi4 了|le5 。",
+    "你猜出来了吗？": "你|ni3 猜|cai1|verb 出来|chu1lai5|出来 了|le5 吗|ma5 ？",
+    "这个字我认不出来。": "这|zhe4 个|ge4 字|zi4 我|wo3 认|ren4|verb 不|bu4 出来|chu1lai5|出来 。",
+    "他想出来一个好办法。": "他|ta1 想|xiang3|verb 出来|chu1lai5|出来 一|yi1 个|ge4 好|hao3 办法|ban4fa3 。",
+    "你说出来吧。": "你|ni3 说|shuo1|verb 出来|chu1lai5|出来 吧|ba5 。",
+    "出来": "出来|chu1lai5",
+    "看": "看|kan4",
+    "听": "听|ting1",
+    "想": "想|xiang3",
+    "写": "写|xie3",
+    "做": "做|zuo4",
+    "吃": "吃|chi1",
+    "想出来": "想|xiang3 出来|chu1lai5",
+    "想出一个办法来": "想|xiang3 出|chu1 一|yi1 个|ge4 办法|ban4fa3 来|lai2",
+    "看得出来": "看|kan4 得|de5 出来|chu1lai5",
+    "看不出来": "看|kan4 不|bu4 出来|chu1lai5",
+    "走出来": "走|zou3 出来|chu1lai5",
+    "想起来": "想起来|xiang3qi5lai5"
+  }
+}

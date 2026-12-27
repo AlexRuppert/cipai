@@ -10,14 +10,16 @@
     value: T
     options: { value: T; label: string; icon?: LucideIcon }[]
     onChange: (value: T) => void
+    /** As wide as its place, with equal parts. */
+    isWide?: boolean
   }
-  let { value, options, onChange }: Props = $props()
+  let { value, options, onChange, isWide = false }: Props = $props()
 </script>
 
 <SegmentedControl
   {value}
   onValueChange={(details) => onChange(details.value as T)}
-  class="mx-auto w-fit shrink-0 sm:mx-0"
+  class={isWide ? 'w-full' : 'mx-auto w-fit shrink-0 sm:mx-0'}
 >
   <SegmentedControl.Control class="rounded-full border-0 p-0.5">
     <SegmentedControl.Indicator class="rounded-full bg-surface-200-800!" />
@@ -26,7 +28,10 @@
         {value}
         title={label}
         aria-label={label}
-        class="relative h-7 flex-1 px-3 before:absolute before:inset-x-0 before:-inset-y-2 sm:h-8 sm:px-2.5 sm:before:-inset-y-1.5"
+        class={[
+          'relative h-7 flex-1 before:absolute before:inset-x-0 before:-inset-y-2 sm:h-8 sm:before:-inset-y-1.5',
+          isWide ? 'basis-0 px-1' : 'px-3 sm:px-2.5',
+        ]}
       >
         <SegmentedControl.ItemText
           class="text-surface-950-50! data-[state=unchecked]:opacity-60"

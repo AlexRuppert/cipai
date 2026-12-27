@@ -1,0 +1,95 @@
+{
+  "id": "qilai",
+  "summary": "起来 after a verb or adjective often means that something starts and goes on.",
+  "explanation": "笑起来 is 'start laughing', 热起来 'get hot'. An object goes between 起 and 来: 下起雨来. 了 is common. 起来 also has other meanings: upward, as in 站起来 'stand up'; together, as in 加起来 'add up'; and 'when one does it', as in 说起来容易 'easy to say'. 想起来 means 'remember'.",
+  "words": [
+    "起来"
+  ],
+  "examples": [
+    {
+      "zh": "天气热起来了。",
+      "en": "The weather is getting hot."
+    },
+    {
+      "zh": "听了这句话，她笑了起来。",
+      "en": "When she heard this, she started laughing."
+    },
+    {
+      "zh": "外面下起雨来了。",
+      "en": "It has started to rain outside."
+    },
+    {
+      "zh": "大家都唱起歌来。",
+      "en": "Everyone started singing."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "孩子们唱了起来。",
+      "en": "The children started singing."
+    },
+    {
+      "zh": "天气暖和起来了。",
+      "en": "The weather is getting warm."
+    },
+    {
+      "zh": "大家聊起来了。",
+      "en": "Everyone started chatting."
+    },
+    {
+      "zh": "听到这个消息，她哭了起来。",
+      "en": "When she heard the news, she started crying."
+    },
+    {
+      "zh": "他最近忙起来了。",
+      "en": "He's gotten busy lately."
+    },
+    {
+      "zh": "两个人聊起天来。",
+      "en": "The two of them started chatting."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "le-change",
+      "difference": "天气热了 says it is hot now; 热起来了 says it is warming up."
+    },
+    {
+      "id": "more-and-more",
+      "difference": "热起来 marks that warming has begun; 越来越热 stresses that it keeps increasing."
+    },
+    {
+      "id": "seems",
+      "difference": "看起来 and 听起来 usually mean 'looks' and 'sounds', not 'starts to'."
+    }
+  ],
+  "marked": {
+    "天气热起来了。": "天气|tian1qi4 热|re4|adjective 起来|qi3lai5|起来 了|le5 。",
+    "听了这句话，她笑了起来。": "听|ting1 了|le5 这|zhe4 句|ju4 话|hua4 ， 她|ta1 笑|xiao4|verb 了|le5 起来|qi3lai5|起来 。",
+    "外面下起雨来了。": "外面|wai4mian4 下|xia4|verb 起|qi3|起来 雨|yu3 来|lai2|起来 了|le5 。",
+    "大家都唱起歌来。": "大家|da4jia1 都|dou1 唱|chang4|verb 起|qi3|起来 歌|ge1 来|lai2|起来 。",
+    "孩子们唱了起来。": "孩子|hai2zi5 们|men5 唱|chang4|verb 了|le5 起来|qi3lai5|起来 。",
+    "天气暖和起来了。": "天气|tian1qi4 暖和|nuan3huo5|verb 起来|qi3lai5|起来 了|le5 。",
+    "大家聊起来了。": "大家|da4jia1 聊|liao2|verb 起来|qi3lai5|起来 了|le5 。",
+    "听到这个消息，她哭了起来。": "听到|ting1dao4 这|zhe4 个|ge4 消息|xiao1xi5 ， 她|ta1 哭|ku1|verb 了|le5 起来|qi3lai5|起来 。",
+    "他最近忙起来了。": "他|ta1 最近|zui4jin4 忙|mang2|verb 起来|qi3lai5|起来 了|le5 。",
+    "两个人聊起天来。": "两|liang3 个|ge4 人|ren2 聊|liao2|verb 起|qi3|起来 天|tian1 来|lai2|起来 。",
+    "起来": "起来|qi3lai5",
+    "笑起来": "笑|xiao4 起来|qi3lai5",
+    "热起来": "热|re4 起来|qi3lai5",
+    "起": "起|qi3",
+    "来": "来|lai2",
+    "下起雨来": "下|xia4|verb 起|qi3|起来 雨|yu3 来|lai2|起来",
+    "了": "了|le5",
+    "站起来": "站起来|zhan4qi3lai5",
+    "加起来": "加|jia1 起来|qi3lai5",
+    "说起来容易": "说|shuo1 起来|qi3lai5 容易|rong2yi4",
+    "想起来": "想起来|xiang3qi5lai5",
+    "天气热了": "天气|tian1qi4 热|re4 了|le5",
+    "热起来了": "热|re4 起来|qi3lai5 了|le5",
+    "越来越热": "越来越|yue4lai2yue4 热|re4",
+    "看起来": "看起来|kan4qi3lai5",
+    "听起来": "听起来|ting1qi5lai5"
+  }
+}

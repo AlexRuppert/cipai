@@ -1,0 +1,74 @@
+{
+  "id": "otherwise",
+  "summary": "A, then 否则 + B: B is what happens if A is not so.",
+  "explanation": "The first part says what is or should be the case, and 否则 gives the result of the opposite, often an unwanted one. It means 'or else' or 'otherwise' and is a bit formal; in speech 不然 or 要不然 are more usual. 就 often follows: 否则就来不及了.",
+  "words": [
+    "否则",
+    "不然",
+    "要不然"
+  ],
+  "examples": [
+    {
+      "zh": "快走，否则要迟到了。",
+      "en": "Hurry up, or we'll be late."
+    },
+    {
+      "zh": "你得早点儿睡，否则明天会很累。",
+      "en": "You should go to bed early, or you'll be tired tomorrow."
+    },
+    {
+      "zh": "幸好你告诉我，否则我就忘了。",
+      "en": "Luckily you told me, or I'd have forgotten."
+    },
+    {
+      "zh": "他一定有事，否则不会不来。",
+      "en": "Something must have come up, or he would be here."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "多穿点儿，否则会感冒。",
+      "en": "Dress warmer, otherwise you'll catch a cold."
+    },
+    {
+      "zh": "别告诉他，否则他会生气。",
+      "en": "Don't tell him, otherwise he'll be angry."
+    },
+    {
+      "zh": "你得吃药，否则不会好。",
+      "en": "You have to take your medicine, otherwise you won't get better."
+    },
+    {
+      "zh": "小声一点儿，否则孩子会醒。",
+      "en": "Keep your voice down, otherwise the child will wake up."
+    },
+    {
+      "zh": "我得写下来，否则会忘。",
+      "en": "I have to write it down, otherwise I'll forget."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "or",
+      "difference": "或者 offers a choice between equals. 否则 warns or explains what would happen otherwise."
+    }
+  ],
+  "marked": {
+    "快走，否则要迟到了。": "快|kuai4|A 走|zou3|A ， 否则|fou3ze2|否则 要|yao4|B 迟到|chi2dao4|B 了|le5|B 。",
+    "你得早点儿睡，否则明天会很累。": "你|ni3|A 得|dei3|A 早|zao3|A 点儿|dian3r5|A 睡|shui4|A ， 否则|fou3ze2|否则 明天|ming2tian1|B 会|hui4|B 很|hen3|B 累|lei4|B 。",
+    "幸好你告诉我，否则我就忘了。": "幸好|xing4hao3|A 你|ni3|A 告诉|gao4su5|A 我|wo3|A ， 否则|fou3ze2|否则 我|wo3|B 就|jiu4|B 忘|wang4|B 了|le5|B 。",
+    "他一定有事，否则不会不来。": "他|ta1|A 一定|yi1ding4|A 有|you3|A 事|shi4|A ， 否则|fou3ze2|否则 不|bu4|B 会|hui4|B 不|bu4|B 来|lai2|B 。",
+    "多穿点儿，否则会感冒。": "多|duo1|A 穿|chuan1|A 点儿|dian3r5|A ， 否则|fou3ze2|否则 会|hui4|B 感冒|gan3mao4|B 。",
+    "别告诉他，否则他会生气。": "别|bie2|A 告诉|gao4su5|A 他|ta1|A ， 否则|fou3ze2|否则 他|ta1|B 会|hui4|B 生气|sheng1qi4|B 。",
+    "你得吃药，否则不会好。": "你|ni3|A 得|dei3|A 吃|chi1|A 药|yao4|A ， 否则|fou3ze2|否则 不|bu4|B 会|hui4|B 好|hao3|B 。",
+    "小声一点儿，否则孩子会醒。": "小声|xiao3sheng1|A 一点儿|yi1dian3r5|A ， 否则|fou3ze2|否则 孩子|hai2zi5|B 会|hui4|B 醒|xing3|B 。",
+    "我得写下来，否则会忘。": "我|wo3|A 得|dei3|A 写|xie3|A 下来|xia4lai5|A ， 否则|fou3ze2|否则 会|hui4|B 忘|wang4|B 。",
+    "否则": "否则|fou3ze2",
+    "不然": "不然|bu4ran2",
+    "要不然": "要不然|yao4bu4ran2",
+    "就": "就|jiu4",
+    "否则就来不及了": "否则|fou3ze2 就|jiu4 来不及|lai2bu5ji2 了|le5",
+    "或者": "或者|huo4zhe3"
+  }
+}

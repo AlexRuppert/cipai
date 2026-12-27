@@ -1,0 +1,80 @@
+{
+  "id": "parts-and-times",
+  "summary": "分之 makes fractions and percentages, whole first; 倍 means 'times'.",
+  "explanation": "三分之一 is literally 'of three parts, one': one third. 百分之十 is ten percent; here 百分之 stays and only the last number changes. 两倍 is 'twice as much'. 增加了两倍 strictly means up by twice the amount, so three times as much, though not everyone is careful. 增加到两倍 means 'doubled'. 'Half' is usually 一半.",
+  "words": [
+    "分之",
+    "百分之",
+    "倍",
+    "一半"
+  ],
+  "examples": [
+    {
+      "zh": "我们班三分之一是女生。",
+      "en": "One third of our class are girls."
+    },
+    {
+      "zh": "百分之八十的人同意。",
+      "en": "Eighty percent of people agree."
+    },
+    {
+      "zh": "他的工资是我的两倍。",
+      "en": "His salary is twice mine."
+    },
+    {
+      "zh": "这里的房价涨了百分之十。",
+      "en": "House prices here have gone up by ten percent."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "我花了四分之一的钱。",
+      "en": "I spent a quarter of the money."
+    },
+    {
+      "zh": "百分之五十的学生是女生。",
+      "en": "Fifty percent of the students are female."
+    },
+    {
+      "zh": "我的书是他的三倍。",
+      "en": "I have three times as many books as he does."
+    },
+    {
+      "zh": "水果便宜了百分之二十。",
+      "en": "Fruit has become twenty percent cheaper."
+    },
+    {
+      "zh": "这本书我看了三分之二。",
+      "en": "I've read two thirds of this book."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "bi-how-much",
+      "difference": "是我的两倍 is clearly twice mine. 比我多两倍 is strictly three times, but is often meant as twice."
+    }
+  ],
+  "marked": {
+    "我们班三分之一是女生。": "我们|wo3men5 班|ban1 三|san1|三分之一 分之|fen1zhi1|三分之一 一|yi1|三分之一 是|shi4 女生|nv3sheng1 。",
+    "百分之八十的人同意。": "百分之|bai3fen1zhi1|百分之十 八十|ba1shi2|百分之十 的|de5 人|ren2 同意|tong2yi4 。",
+    "他的工资是我的两倍。": "他|ta1 的|de5 工资|gong1zi1 是|shi4 我|wo3 的|de5 两|liang3|两倍 倍|bei4|两倍 。",
+    "这里的房价涨了百分之十。": "这里|zhe4li3 的|de5 房价|fang2jia4 涨|zhang3 了|le5 百分之|bai3fen1zhi1|百分之十 十|shi2|百分之十 。",
+    "我花了四分之一的钱。": "我|wo3 花|hua1 了|le5 四|si4|三分之一 分之|fen1zhi1|三分之一 一|yi1|三分之一 的|de5 钱|qian2 。",
+    "百分之五十的学生是女生。": "百分之|bai3fen1zhi1|百分之十 五十|wu3shi2|百分之十 的|de5 学生|xue2sheng5 是|shi4 女生|nv3sheng1 。",
+    "我的书是他的三倍。": "我|wo3 的|de5 书|shu1 是|shi4 他|ta1 的|de5 三|san1|两倍 倍|bei4|两倍 。",
+    "水果便宜了百分之二十。": "水果|shui3guo3 便宜|pian2yi5 了|le5 百分之|bai3fen1zhi1|百分之十 二十|er4shi2|百分之十 。",
+    "这本书我看了三分之二。": "这|zhe4 本|ben3 书|shu1 我|wo3 看|kan4 了|le5 三|san1|三分之一 分之|fen1zhi1|三分之一 二|er4|三分之一 。",
+    "分之": "分之|fen1zhi1",
+    "百分之": "百分之|bai3fen1zhi1",
+    "倍": "倍|bei4",
+    "一半": "一半|yi1ban4",
+    "三分之一": "三分之一|san1fen1zhi1yi1",
+    "百分之十": "百分之|bai3fen1zhi1 十|shi2",
+    "两倍": "两倍|liang3bei4",
+    "增加了两倍": "增加|zeng1jia1 了|le5 两倍|liang3bei4",
+    "增加到两倍": "增加|zeng1jia1 到|dao4 两倍|liang3bei4",
+    "是我的两倍": "是|shi4 我|wo3 的|de5 两倍|liang3bei4",
+    "比我多两倍": "比|bi3 我|wo3 多|duo1 两倍|liang3bei4"
+  }
+}

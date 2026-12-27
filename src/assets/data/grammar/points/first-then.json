@@ -1,0 +1,92 @@
+{
+  "id": "first-then",
+  "summary": "先 marks what is done first, and 再 or 然后 what comes next.",
+  "explanation": "先 and 再 stand before the verbs, after the subject. 然后 starts the second part, before any subject, and is often combined with 再: 然后再走. For plans, requests and habits both work. For a sequence that already happened, 然后 is the usual choice: 我先吃了饭，然后走了. 你先走 on its own means 'you go ahead'.",
+  "words": [
+    "先",
+    "再",
+    "然后"
+  ],
+  "examples": [
+    {
+      "zh": "你先洗手，再吃饭。",
+      "en": "Wash your hands first, then eat."
+    },
+    {
+      "zh": "我先想一想，再告诉你。",
+      "en": "Let me think first, then I'll tell you."
+    },
+    {
+      "zh": "我们先吃饭，然后看电影。",
+      "en": "We'll eat first and then watch a film."
+    },
+    {
+      "zh": "他先去了北京，然后去了上海。",
+      "en": "He went to Beijing first and then to Shanghai."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "我们先买票，再进去。",
+      "en": "We'll buy tickets first and then go in."
+    },
+    {
+      "zh": "你先说，我再说。",
+      "en": "You speak first, then I'll speak."
+    },
+    {
+      "zh": "我每天先跑步，然后吃早饭。",
+      "en": "Every day I first go for a run, then have breakfast."
+    },
+    {
+      "zh": "先坐地铁，再坐公共汽车。",
+      "en": "First take the subway, then the bus."
+    },
+    {
+      "zh": "他先看了看我，然后笑了。",
+      "en": "He first looked at me, then smiled."
+    },
+    {
+      "zh": "先写完作业，再看电视。",
+      "en": "Finish your homework first, then watch TV."
+    },
+    {
+      "zh": "我们先去哪儿，再去哪儿？",
+      "en": "Where do we go first, and where after that?"
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "again",
+      "difference": "Without a first step, 再 often means 'again': 再说一次. After a 先 part it means 'then'."
+    },
+    {
+      "id": "after-that",
+      "difference": "verb + 了…就 stresses that B follows once A is done. 先…再 simply sets the order."
+    }
+  ],
+  "marked": {
+    "你先洗手，再吃饭。": "你|ni3 先|xian1|先 洗|xi3|A 手|shou3|A ， 再|zai4|再 吃|chi1|B 饭|fan4|B 。",
+    "我先想一想，再告诉你。": "我|wo3 先|xian1|先 想|xiang3|A 一|yi1|A 想|xiang3|A ， 再|zai4|再 告诉|gao4su5|B 你|ni3|B 。",
+    "我们先吃饭，然后看电影。": "我们|wo3men5 先|xian1|先 吃|chi1|A 饭|fan4|A ， 然后|ran2hou4|然后 看|kan4|B 电影|dian4ying3|B 。",
+    "他先去了北京，然后去了上海。": "他|ta1 先|xian1|先 去|qu4|A 了|le5|A 北京|bei3jing1|A ， 然后|ran2hou4|然后 去|qu4|B 了|le5|B 上海|shang4hai3|B 。",
+    "我们先买票，再进去。": "我们|wo3men5 先|xian1|先 买|mai3|A 票|piao4|A ， 再|zai4|再 进去|jin4qu4|B 。",
+    "你先说，我再说。": "你|ni3 先|xian1|先 说|shuo1|A ， 我|wo3 再|zai4|再 说|shuo1|B 。",
+    "我每天先跑步，然后吃早饭。": "我|wo3 每天|mei3tian1 先|xian1|先 跑步|pao3bu4|A ， 然后|ran2hou4|然后 吃|chi1|B 早饭|zao3fan4|B 。",
+    "先坐地铁，再坐公共汽车。": "先|xian1|先 坐|zuo4|A 地铁|di4tie3|A ， 再|zai4|再 坐|zuo4|B 公共汽车|gong1gong4qi4che1|B 。",
+    "他先看了看我，然后笑了。": "他|ta1 先|xian1|先 看|kan4|A 了|le5|A 看|kan4|A 我|wo3|A ， 然后|ran2hou4|然后 笑|xiao4|B 了|le5|B 。",
+    "先写完作业，再看电视。": "先|xian1|先 写|xie3|A 完|wan2|A 作业|zuo4ye4|A ， 再|zai4|再 看|kan4|B 电视|dian4shi4|B 。",
+    "我们先去哪儿，再去哪儿？": "我们|wo3men5 先|xian1|先 去|qu4|A 哪儿|na3r5|A ， 再|zai4|再 去|qu4|B 哪儿|na3r5|B ？",
+    "先": "先|xian1",
+    "再": "再|zai4",
+    "然后": "然后|ran2hou4",
+    "然后再走": "然后|ran2hou4 再|zai4 走|zou3",
+    "我先吃了饭": "我|wo3 先|xian1 吃|chi1 了|le5 饭|fan4",
+    "然后走了": "然后|ran2hou4 走|zou3 了|le5",
+    "你先走": "你|ni3 先|xian1 走|zou3",
+    "再说一次": "再|zai4 说|shuo1 一|yi1 次|ci4",
+    "了": "了|le5",
+    "就": "就|jiu4"
+  }
+}

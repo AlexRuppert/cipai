@@ -1,0 +1,81 @@
+{
+  "id": "weile",
+  "summary": "为了 + goal names the aim of what someone does.",
+  "explanation": "The goal usually comes first and the action follows. It can be a thing, a person or an action: 为了健康, 为了你, 为了学汉语. 为了不 means 'so as not to'. The goal can also come last with 是为了: 我这么做是为了你 is 'I am doing this for you'.",
+  "words": [
+    "为了"
+  ],
+  "examples": [
+    {
+      "zh": "为了健康，他不抽烟了。",
+      "en": "For the sake of his health, he has stopped smoking."
+    },
+    {
+      "zh": "为了学好汉语，她每天看电视。",
+      "en": "To learn Chinese well, she watches TV every day."
+    },
+    {
+      "zh": "为了不迟到，我们走得很快。",
+      "en": "So as not to be late, we walked fast."
+    },
+    {
+      "zh": "为了这次考试，你准备了多久？",
+      "en": "How long did you prepare for this exam?"
+    }
+  ],
+  "practice": [
+    {
+      "zh": "为了孩子，她不工作了。",
+      "en": "For the sake of her child, she stopped working."
+    },
+    {
+      "zh": "为了省钱，我们在家吃饭。",
+      "en": "To save money, we eat at home."
+    },
+    {
+      "zh": "为了见你，我坐了五个小时火车。",
+      "en": "To see you, I sat on a train for five hours."
+    },
+    {
+      "zh": "为了买房子，他们每天工作很久。",
+      "en": "To buy a house, they work long hours every day."
+    },
+    {
+      "zh": "为了明天的考试，他没睡觉。",
+      "en": "He didn't sleep because of tomorrow's exam."
+    },
+    {
+      "zh": "我这样做是为了你。",
+      "en": "I'm doing this for you."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "because",
+      "difference": "为了 gives a goal still to be reached: 为了钱. 因为 gives a cause: 因为没有钱."
+    }
+  ],
+  "marked": {
+    "为了健康，他不抽烟了。": "为了|wei4le5|为了 健康|jian4kang1|goal ， 他|ta1|sentence 不|bu4|sentence 抽烟|chou1yan1|sentence 了|le5|sentence 。",
+    "为了学好汉语，她每天看电视。": "为了|wei4le5|为了 学|xue2|goal 好|hao3|goal 汉语|han4yu3|goal ， 她|ta1|sentence 每天|mei3tian1|sentence 看|kan4|sentence 电视|dian4shi4|sentence 。",
+    "为了不迟到，我们走得很快。": "为了|wei4le5|为了 不|bu4|goal 迟到|chi2dao4|goal ， 我们|wo3men5|sentence 走|zou3|sentence 得|de5|sentence 很|hen3|sentence 快|kuai4|sentence 。",
+    "为了这次考试，你准备了多久？": "为了|wei4le5|为了 这|zhe4|goal 次|ci4|goal 考试|kao3shi4|goal ， 你|ni3|sentence 准备|zhun3bei4|sentence 了|le5|sentence 多|duo1|sentence 久|jiu3|sentence ？",
+    "为了孩子，她不工作了。": "为了|wei4le5|为了 孩子|hai2zi5|goal ， 她|ta1|sentence 不|bu4|sentence 工作|gong1zuo4|sentence 了|le5|sentence 。",
+    "为了省钱，我们在家吃饭。": "为了|wei4le5|为了 省|sheng3|goal 钱|qian2|goal ， 我们|wo3men5|sentence 在|zai4|sentence 家|jia1|sentence 吃|chi1|sentence 饭|fan4|sentence 。",
+    "为了见你，我坐了五个小时火车。": "为了|wei4le5|为了 见|jian4|goal 你|ni3|goal ， 我|wo3|sentence 坐|zuo4|sentence 了|le5|sentence 五|wu3|sentence 个|ge4|sentence 小时|xiao3shi2|sentence 火车|huo3che1|sentence 。",
+    "为了买房子，他们每天工作很久。": "为了|wei4le5|为了 买|mai3|goal 房子|fang2zi5|goal ， 他们|ta1men5|sentence 每天|mei3tian1|sentence 工作|gong1zuo4|sentence 很|hen3|sentence 久|jiu3|sentence 。",
+    "为了明天的考试，他没睡觉。": "为了|wei4le5|为了 明天|ming2tian1|goal 的|de5|goal 考试|kao3shi4|goal ， 他|ta1|sentence 没|mei2|sentence 睡觉|shui4jiao4|sentence 。",
+    "我这样做是为了你。": "我|wo3 这样|zhe4yang4 做|zuo4 是|shi4 为了|wei4le5|为了 你|ni3|goal 。",
+    "为了": "为了|wei4le5",
+    "为了健康": "为了|wei4le5 健康|jian4kang1",
+    "为了你": "为了|wei4le5 你|ni3",
+    "为了学汉语": "为了|wei4le5 学|xue2 汉语|han4yu3",
+    "为了不": "为了|wei4le5 不|bu4",
+    "是为了": "是|shi4 为了|wei4le5",
+    "我这么做是为了你": "我|wo3 这么|zhe4me5 做|zuo4 是|shi4 为了|wei4le5 你|ni3",
+    "为了钱": "为了|wei4le5 钱|qian2",
+    "因为": "因为|yin1wei4",
+    "因为没有钱": "因为|yin1wei4 没有|mei2you3 钱|qian2"
+  }
+}

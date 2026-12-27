@@ -318,11 +318,7 @@
     </div>
 
     <div class={['m-4 p-4 mt-6 rounded-xl border border-surface-300-700']}>
-      <h2
-        class="mb-3 text-sm font-medium uppercase tracking-[0.12em] opacity-70"
-      >
-        Add Tag
-      </h2>
+      <h2 class="heading mb-3">Add Tag</h2>
       <div
         class="flex flex-col gap-8
       "

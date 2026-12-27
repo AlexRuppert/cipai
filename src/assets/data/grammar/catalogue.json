@@ -1,0 +1,235 @@
+[
+  {
+    "title": "Basic sentences",
+    "points": [
+      {"id":"shi","title":"A is B","pattern":"A + 是 + B","words":["是"],"level":1,"terms":["to be"]},
+      {"id":"you-have","title":"Having something","pattern":"person + 有 + thing","words":["有"],"level":1,"terms":["have","possession"]},
+      {"id":"you-exist","title":"There is something somewhere","pattern":"place + 有 + thing","words":["有"],"level":1,"terms":["there is","there are"]},
+      {"id":"hen-adjective","title":"Describing without 是","pattern":"noun + 很 + adjective","words":["很"],"level":1,"terms":["very","adjectives"]},
+      {"id":"no-shi","title":"Age, date and price without 是","pattern":"noun + number","words":[],"level":2},
+      {"id":"two-objects","title":"Giving someone something","pattern":"verb (+ 给) + person + thing","words":["给|gei3"],"level":2,"terms":["give","double object","indirect object"]},
+      {"id":"verb-series","title":"Several verbs in a row","pattern":"去 + place + verb","words":[],"level":2,"terms":["serial verbs"]},
+      {"id":"place-zhe","title":"What stands, lies or hangs somewhere","pattern":"place + verb + 着 + thing","words":["着|zhe5"],"level":2},
+      {"id":"topic-first","title":"Topic first","pattern":"topic + whole sentence","words":[],"level":3,"terms":["topic comment"]},
+      {"id":"appear","title":"Something appears or disappears","pattern":"place + verb + 了 + thing","words":[],"level":4}
+    ]
+  },
+  {
+    "title": "Questions",
+    "points": [
+      {"id":"ma","title":"Yes or no?","pattern":"sentence + 吗","words":["吗|ma5"],"level":1,"terms":["question","yes no question"]},
+      {"id":"a-not-a","title":"Yes or no, with the verb twice","pattern":"verb + 不/没 + verb","words":[],"level":1,"terms":["question","yes no question","a not a"]},
+      {"id":"question-words","title":"Question words stay in place","pattern":"谁, 什么, 哪儿 where the answer would be","words":["谁","什么","哪儿","哪里","哪|na3","几|ji3","多少"],"level":1,"terms":["question words","who","what","where","which","question"]},
+      {"id":"zenme","title":"How, and how come","pattern":"怎么 + verb","words":["怎么"],"level":1,"terms":["how","how come"]},
+      {"id":"duo-adjective","title":"How old, how tall","pattern":"多 + adjective","words":["多"],"level":1,"terms":["how old","how tall","how long","how far"]},
+      {"id":"haishi-or","title":"This or that?","pattern":"A + 还是 + B","words":["还是"],"level":1,"terms":["or","choice question"]},
+      {"id":"ne-and-you","title":"And you? Where is it?","pattern":"noun + 呢","words":["呢|ne5"],"level":2,"terms":["and you","what about"]},
+      {"id":"shi-bu-shi","title":"Is it true that?","pattern":"是不是 + verb","words":["是不是"],"level":2,"terms":["is it true","question"]},
+      {"id":"ba-guess","title":"Asking to confirm a guess","pattern":"sentence + 吧?","words":["吧|ba5"],"level":2,"terms":["tag question"]},
+      {"id":"hao-ma","title":"Is that okay?","pattern":"suggestion, + 好吗/可以吗/怎么样","words":["好吗","怎么样"],"level":2,"terms":["okay","tag question","how about"]},
+      {"id":"daodi","title":"What on earth?","pattern":"到底/究竟 + question","words":["到底","究竟"],"level":3,"terms":["on earth","after all"]},
+      {"id":"rhetorical","title":"Questions that mean the opposite","pattern":"不是…吗, 谁/哪儿 + verb","words":[],"level":3,"terms":["rhetorical question"]}
+    ]
+  },
+  {
+    "title": "Saying no",
+    "points": [
+      {"id":"bu-mei","title":"不 or 没","pattern":"不/没 + verb","words":["不","没|mei2","没有"],"level":1,"terms":["not","negation","negative"]},
+      {"id":"bie","title":"Don't, and stop doing","pattern":"别/不要 + verb (+ 了)","words":["别|bie2","不要"],"level":1,"terms":["don't","do not","stop doing","negative command","prohibition"]},
+      {"id":"not-even-one","title":"Not even one, not at all","pattern":"一 + measure word/点儿 + 也/都 + 不/没","words":[],"level":3,"terms":["not at all","not even","none"]},
+      {"id":"conglai","title":"Never","pattern":"从来 + 不 + verb, 从来 + 没 + verb + 过","words":["从来"],"level":3,"terms":["never","always"]},
+      {"id":"bing-bu","title":"Contrary to what you think","pattern":"并 + 不/没 + verb","words":["并"],"level":3,"terms":["actually not","not actually"]},
+      {"id":"neither-nor","title":"Neither A nor B","pattern":"不 + A + 不 + B","words":[],"level":3,"terms":["neither nor"]},
+      {"id":"double-no","title":"Two negatives","pattern":"不得不, 没有…不","words":["不得不"],"level":4,"terms":["double negative","have to","cannot but"]}
+    ]
+  },
+  {
+    "title": "Time and completion",
+    "points": [
+      {"id":"le-completed","title":"Completed action","pattern":"verb + 了 + object","words":["了|le5"],"level":1,"terms":["past tense","past","completed action","perfective"]},
+      {"id":"le-change","title":"New situation","pattern":"sentence + 了","words":["了|le5"],"level":1,"terms":["change of state","new situation","no longer","not anymore","anymore"]},
+      {"id":"zai-doing","title":"Doing it right now","pattern":"在/正在 + verb (+ 呢)","words":["在","正在"],"level":1,"terms":["progressive","continuous","present continuous","ing","right now"]},
+      {"id":"time-position","title":"Time comes before the verb","pattern":"(time) + subject + (time) + verb","words":[],"level":1,"terms":["time words","word order","when"]},
+      {"id":"guo","title":"Having done it before","pattern":"verb + 过","words":["过|guo5"],"level":2,"terms":["experience","ever","have been","have done","past"]},
+      {"id":"zhe-state","title":"A state that continues","pattern":"verb + 着","words":["着|zhe5"],"level":2,"terms":["continuous","ongoing state"]},
+      {"id":"about-to","title":"About to happen","pattern":"快要/就要/快 + verb + 了","words":["快要","就要","快"],"level":2,"terms":["about to","soon","going to"]},
+      {"id":"yijing","title":"Already","pattern":"已经 + verb + 了","words":["已经"],"level":2,"terms":["already"]},
+      {"id":"gang","title":"Just now","pattern":"刚 + verb, 刚才 + sentence","words":["刚","刚才"],"level":2,"terms":["just","just now"]},
+      {"id":"hai-still","title":"Still, not yet","pattern":"还 (+ 没) + verb","words":["还|hai2"],"level":2,"terms":["still","not yet","yet"]},
+      {"id":"again","title":"Again: 再 or 又","pattern":"再/又 + verb","words":["再","又"],"level":2,"terms":["again"]},
+      {"id":"times","title":"How many times","pattern":"verb + 了/过 + number + 次","words":["次"],"level":2,"terms":["times","how often"]},
+      {"id":"before-after","title":"Before and after","pattern":"event/duration + 以前/以后","words":["以前","以后"],"level":2,"terms":["before","after","ago","later"]},
+      {"id":"de-shihou","title":"When something happens","pattern":"sentence + 的时候","words":["时候"],"level":2,"terms":["when","while"]},
+      {"id":"duration","title":"For how long","pattern":"verb + 了 + duration (+ object)","words":[],"level":3,"terms":["duration","for how long","how long"]},
+      {"id":"duration-until-now","title":"For how long until now","pattern":"verb + 了 + duration + 了","words":[],"level":3,"terms":["duration","how long","have been doing"]},
+      {"id":"duration-since","title":"How long ago it happened","pattern":"verb + object + duration + 了","words":[],"level":3,"terms":["duration","since","ago"]},
+      {"id":"zhe-while","title":"Doing one thing while in a state","pattern":"verb 1 + 着 + verb 2","words":["着|zhe5"],"level":3,"terms":["while","manner"]},
+      {"id":"dou-le","title":"Already, with emphasis","pattern":"都 + time/state + 了","words":["都|dou1"],"level":3,"terms":["already"]},
+      {"id":"yilai","title":"Ever since","pattern":"(自) + time/event + 以来","words":["以来"],"level":4,"terms":["since","ever since"]}
+    ]
+  },
+  {
+    "title": "Describing things",
+    "points": [
+      {"id":"de-possession","title":"Whose it is, and when 的 is left out","pattern":"person (+ 的) + noun","words":["的|de5"],"level":1,"terms":["possession","possessive","my","genitive","'s"]},
+      {"id":"measure-words","title":"Counting things","pattern":"number/这/那 + measure word + noun","words":["个"],"level":1,"terms":["measure word","measure words","classifier"]},
+      {"id":"de-adverb","title":"How something is done","pattern":"adjective + 地 + verb","words":["地|de5"],"level":1,"terms":["adverb","adverbs","ly"]},
+      {"id":"tai-le","title":"Too much","pattern":"太 + adjective + 了","words":["太"],"level":1,"terms":["too","too much","so"]},
+      {"id":"de-without-noun","title":"The red one, what I bought","pattern":"description + 的","words":["的|de5"],"level":2,"terms":["the one","noun phrase"]},
+      {"id":"adjective-double","title":"Doubled adjectives","pattern":"高高的, 漂漂亮亮的","words":[],"level":2,"terms":["reduplication","adjective reduplication"]},
+      {"id":"you-dianr","title":"A bit, in a bad way","pattern":"有点儿 + adjective","words":["有点儿","有点"],"level":2,"terms":["a bit","a little","somewhat"]},
+      {"id":"ting-de","title":"Quite","pattern":"挺 + adjective + 的","words":["挺"],"level":2,"terms":["quite","rather","pretty"]},
+      {"id":"about-number","title":"About, more than","pattern":"几, 多, 左右 with a number","words":["几|ji3","多","左右"],"level":2,"terms":["about","approximately","more than","several","approximate numbers"]},
+      {"id":"de-clause","title":"Long descriptions before a noun","pattern":"verb phrase/sentence + 的 + noun","words":["的|de5"],"level":3,"terms":["relative clause","that","which","who"]},
+      {"id":"every","title":"Every","pattern":"每 + measure word (+ noun) + 都","words":["每"],"level":3,"terms":["every","each"]},
+      {"id":"measure-double","title":"Each and every one","pattern":"measure word twice (+ 都)","words":[],"level":3,"terms":["every","each","reduplication"]},
+      {"id":"extremely","title":"Extremely","pattern":"adjective + 极了/死了/得很","words":["极了"],"level":3,"terms":["extremely"]},
+      {"id":"description-order","title":"Order of several descriptions","pattern":"whose + which + how many + what kind + noun","words":[],"level":4,"terms":["word order","adjective order"]},
+      {"id":"parts-and-times","title":"Fractions, percent, times as much","pattern":"三分之一, 百分之十, 两倍","words":["分之","百分之","倍"],"level":4,"terms":["fraction","fractions","percent","percentage","half","times as much"]}
+    ]
+  },
+  {
+    "title": "What follows the verb",
+    "points": [
+      {"id":"result","title":"Result of an action","pattern":"verb + 完/好/懂/错","words":["完","好|hao3","懂","错"],"level":2,"terms":["result complement","resultative complement","complement"]},
+      {"id":"degree-de","title":"How well it is done","pattern":"verb + 得 + adjective","words":["得|de5"],"level":2,"terms":["degree complement","complement","how well","adverb"]},
+      {"id":"direction-simple","title":"Toward or away from me","pattern":"verb + 来/去","words":["来","去"],"level":2,"terms":["directional complement","complement"]},
+      {"id":"verb-double","title":"Doing it briefly","pattern":"verb (+ 一/了) + verb","words":[],"level":2,"terms":["reduplication","verb reduplication","briefly"]},
+      {"id":"yixia","title":"Just quickly","pattern":"verb + 一下","words":["一下"],"level":2,"terms":["briefly","a bit","quickly"]},
+      {"id":"direction-compound","title":"Up, out, back, and toward whom","pattern":"verb + 出/上/回… + 来/去","words":["上|shang4","下","进","出","回","来","去"],"level":3,"terms":["directional complement","complement"]},
+      {"id":"potential","title":"Able or unable to reach a result","pattern":"verb + 得/不 + result","words":["得|de5"],"level":3,"terms":["potential complement","complement","can","be able to"]},
+      {"id":"verb-place","title":"Where something ends up","pattern":"verb + 在/到 + place","words":["在","到"],"level":3,"terms":["complement"]},
+      {"id":"result-dao","title":"Managing, holding, leaving","pattern":"verb + 到/住/走","words":["到","住","走"],"level":3,"terms":["result complement","manage to"]},
+      {"id":"verb-twice","title":"Object and description together","pattern":"verb + object + verb + 得 + adjective","words":["得|de5"],"level":3,"terms":["verb copying","repeat the verb","degree complement"]},
+      {"id":"so-that","title":"So much that","pattern":"adjective/verb + 得 + sentence","words":["得|de5"],"level":3,"terms":["so that","degree complement"]},
+      {"id":"seems","title":"It looks as if","pattern":"看起来/看上去 + description","words":["看起来","看上去"],"level":3,"terms":["seem","look like","it seems","looks like"]},
+      {"id":"chulai","title":"Working out or recognizing","pattern":"verb + 出来","words":["出来|chu5lai5"],"level":3,"terms":["recognize","figure out","make out"]},
+      {"id":"separable","title":"Verbs that split","pattern":"见 + 了/过/一次 + 面","words":["见面"],"level":3,"terms":["separable verbs","separable verb","split verbs","verb object"]},
+      {"id":"direction-as-result","title":"Directions with another meaning","pattern":"verb + 上/下/出/起","words":["上|shang4","下","出","起"],"level":4,"terms":["directional complement","complement"]},
+      {"id":"qilai","title":"Starting to","pattern":"verb/adjective + 起来","words":["起来|qi5lai5"],"level":4,"terms":["start","start to","begin","begin to"]},
+      {"id":"in-time","title":"In time or too late","pattern":"来得及/来不及 + verb","words":["来得及","来不及"],"level":4,"terms":["in time","too late"]}
+    ]
+  },
+  {
+    "title": "Can, must, want",
+    "points": [
+      {"id":"hui-skill","title":"Knowing how to","pattern":"会 + verb","words":["会|hui4"],"level":1,"terms":["can","know how to","be able to","modal verb"]},
+      {"id":"hui-future","title":"Will probably","pattern":"会 + verb (+ 的)","words":["会|hui4"],"level":1,"terms":["will","future","future tense","probably","likely"]},
+      {"id":"neng","title":"Being able to","pattern":"能 + verb","words":["能"],"level":1,"terms":["can","be able to","could","modal verb"]},
+      {"id":"xiang","title":"Would like to","pattern":"想 + verb","words":["想"],"level":1,"terms":["want","want to","would like","modal verb"]},
+      {"id":"yao","title":"Wanting to, going to","pattern":"要 + verb","words":["要|yao4"],"level":1,"terms":["want","want to","going to","will","future","future tense","modal verb"]},
+      {"id":"keyi","title":"Being allowed to","pattern":"可以 + verb","words":["可以"],"level":2,"terms":["may","can","be allowed","permission","modal verb"]},
+      {"id":"yinggai","title":"Should","pattern":"应该/该 + verb","words":["应该","该"],"level":2,"terms":["should","ought to","supposed to","modal verb"]},
+      {"id":"keneng","title":"Maybe","pattern":"可能 + verb/sentence","words":["可能"],"level":2,"terms":["maybe","may","might","perhaps","possibly","probably"]},
+      {"id":"gai-le","title":"It is time to","pattern":"该 + verb + 了","words":["该"],"level":2,"terms":["time to","should"]},
+      {"id":"had-better","title":"Had better","pattern":"还是 + verb + 吧","words":["还是"],"level":2,"terms":["had better"]},
+      {"id":"dei","title":"Have to","pattern":"得 (děi) + verb","words":["得|dei3"],"level":4,"terms":["must","have to","need to","modal verb"]}
+    ]
+  },
+  {
+    "title": "Where, when, with whom",
+    "points": [
+      {"id":"zai-place","title":"Doing something somewhere","pattern":"在 + place + verb","words":["在"],"level":1,"terms":["at","in","preposition"]},
+      {"id":"position-words","title":"On, in, under","pattern":"noun + 上/里/下面","words":["上|shang4","里","下面","上面","里面","前面","后面","旁边"],"level":1,"terms":["on","in","under","above","position words","preposition"]},
+      {"id":"with","title":"Together with","pattern":"跟/和 + person (+ 一起) + verb","words":["跟","和|he2","一起"],"level":1,"terms":["with","and","together"]},
+      {"id":"from-to","title":"From here to there","pattern":"从 + A + 到 + B","words":["从","到"],"level":2,"terms":["from","from to","until"]},
+      {"id":"li","title":"How far away","pattern":"A + 离 + B + 远/近/distance","words":["离|li2"],"level":2,"terms":["far","far from","away from"]},
+      {"id":"toward","title":"In a direction","pattern":"往/向/朝 + direction + verb","words":["往","向","朝|chao2"],"level":2,"terms":["toward","towards"]},
+      {"id":"gei","title":"For or to someone","pattern":"给 + person + verb","words":["给|gei3"],"level":2,"terms":["for","to someone","preposition"]},
+      {"id":"dui","title":"Toward someone, about something","pattern":"对 + person/thing + verb/adjective","words":["对"],"level":2,"terms":["to someone","towards","toward"]},
+      {"id":"from-on","title":"From then on","pattern":"从 + time + 起/开始","words":["从","起","开始"],"level":3,"terms":["from on","starting from","since"]},
+      {"id":"weile","title":"In order to","pattern":"为了 + goal, + sentence","words":["为了"],"level":3,"terms":["in order to","for","purpose"]},
+      {"id":"for-someone","title":"As far as someone is concerned","pattern":"对 + person + 来说","words":["来说"],"level":3,"terms":["as for","for someone"]},
+      {"id":"chule","title":"Except, besides","pattern":"除了 + A + (以外), + 都/还/也","words":["除了","以外"],"level":3,"terms":["except","besides","apart from","in addition to"]},
+      {"id":"according-to","title":"According to","pattern":"按照/根据 + basis","words":["按照","根据"],"level":3,"terms":["according to","based on"]},
+      {"id":"about-topic","title":"About, regarding","pattern":"关于/对于 + topic","words":["关于","对于"],"level":4,"terms":["about","regarding","concerning"]},
+      {"id":"in-respect","title":"In terms of, under, during","pattern":"在 + noun + 上/中/下/方面","words":["方面"],"level":4,"terms":["in terms of","with regard to","under"]},
+      {"id":"you-agent","title":"Whose job it is","pattern":"由 + person + verb","words":["由"],"level":4,"terms":["by"]}
+    ]
+  },
+  {
+    "title": "Comparing",
+    "points": [
+      {"id":"bi","title":"More than","pattern":"A + 比 + B + adjective","words":["比|bi3"],"level":1,"terms":["than","more than","comparison","comparative"]},
+      {"id":"not-as","title":"Not as much as","pattern":"A + 没有 + B (+ 那么) + adjective","words":["没有"],"level":1,"terms":["not as","less than","comparison","as as"]},
+      {"id":"zui","title":"The most","pattern":"最 + adjective/verb","words":["最"],"level":1,"terms":["most","superlative","best"]},
+      {"id":"bi-how-much","title":"How much more","pattern":"A + 比 + B + adjective + 一点儿/得多/amount","words":["比|bi3","一点儿"],"level":2,"terms":["much more","a bit more","comparison"]},
+      {"id":"bi-even","title":"Even more","pattern":"A + 比 + B + 更/还 + adjective","words":["更|geng4","比|bi3"],"level":2,"terms":["even more","comparison"]},
+      {"id":"same-as","title":"The same as","pattern":"A + 跟 + B + 一样 (+ adjective)","words":["一样"],"level":2,"terms":["same","same as","as as","equal","comparison"]},
+      {"id":"buru","title":"Not as good as","pattern":"A + 不如 + B (+ adjective)","words":["不如"],"level":2,"terms":["not as good as","worse than","comparison"]},
+      {"id":"more-and-more","title":"More and more","pattern":"越来越 + adjective","words":["越来越"],"level":2,"terms":["more and more","increasingly"]},
+      {"id":"the-more","title":"The more, the more","pattern":"越 + A + 越 + B","words":["越"],"level":3,"terms":["the more the more"]},
+      {"id":"bi-verb","title":"Doing it better than someone","pattern":"A + 比 + B + verb + 得 + adjective","words":["比|bi3"],"level":3,"terms":["comparison","better than"]},
+      {"id":"bu-bi","title":"Not more than","pattern":"A + 不比 + B + adjective","words":["不比"],"level":3,"terms":["not more than","comparison"]},
+      {"id":"day-by-day","title":"More with each one","pattern":"一 + measure word + 比 + 一 + measure word","words":[],"level":4,"terms":["day by day","comparison"]},
+      {"id":"as-if","title":"As if","pattern":"像 + A + 似的/一样","words":["像","似的","一样"],"level":4,"terms":["as if","like","similar to"]}
+    ]
+  },
+  {
+    "title": "Special patterns",
+    "points": [
+      {"id":"shi-de","title":"When, where or how it happened","pattern":"是 + detail + verb + 的","words":["是","的|de5"],"level":2,"terms":["emphasis","past","cleft sentence"]},
+      {"id":"ba","title":"Doing something to a thing","pattern":"把 + object + verb + result/了","words":["把|ba3"],"level":3,"terms":["ba sentence","ba construction","disposal"]},
+      {"id":"ba-place","title":"Putting a thing somewhere","pattern":"把 + object + verb + 在/到 + place","words":["把|ba3"],"level":3,"terms":["ba sentence","put"]},
+      {"id":"ba-give","title":"Handing a thing to someone","pattern":"把 + object + verb + 给 + person","words":["把|ba3"],"level":3,"terms":["ba sentence","give"]},
+      {"id":"bei","title":"Something is done to it","pattern":"被/叫/让 (+ doer) + verb + result/了","words":["被","叫","让"],"level":3,"terms":["passive","passive voice","by"]},
+      {"id":"make-someone","title":"Letting, asking or making someone do it","pattern":"让/叫/请/使 + person + verb/adjective","words":["让","叫","请","使"],"level":3,"terms":["make","let","ask someone","causative","make someone"]},
+      {"id":"ba-as","title":"Treating or calling it something","pattern":"把 + A + 当作/叫作 + B","words":["当作","叫作","把|ba3"],"level":4,"terms":["regard as","treat as","ba sentence"]},
+      {"id":"passive-without-bei","title":"Passive without 被","pattern":"object + verb + result/了","words":[],"level":4,"terms":["passive","passive voice"]},
+      {"id":"shi-de-opinion","title":"Stressing an opinion","pattern":"是 + opinion + 的","words":["是","的|de5"],"level":4,"terms":["emphasis"]}
+    ]
+  },
+  {
+    "title": "Connecting sentences",
+    "points": [
+      {"id":"while","title":"Two things at once","pattern":"一边 + A + 一边 + B","words":["一边"],"level":1,"terms":["while","at the same time","simultaneously"]},
+      {"id":"because","title":"Because, so","pattern":"因为/由于 + A, + 所以/因此 + B","words":["因为","由于","所以","因此"],"level":2,"terms":["because","because so"]},
+      {"id":"although","title":"Although, but","pattern":"虽然/尽管 + A, + 但是/可是/不过 + B","words":["虽然","尽管","但是","可是","不过"],"level":2,"terms":["although","though","even though","but","however"]},
+      {"id":"if","title":"If, then","pattern":"如果/要是 + A (+ 的话), + 就 + B","words":["如果","要是","的话"],"level":2,"terms":["if","if then","conditional"]},
+      {"id":"as-soon-as","title":"As soon as, whenever","pattern":"一 + A + 就 + B","words":["一","就"],"level":2,"terms":["as soon as","once","whenever"]},
+      {"id":"first-then","title":"First, then","pattern":"先 + A, + 再/然后 + B","words":["先","再","然后"],"level":2,"terms":["first then","then"]},
+      {"id":"not-only","title":"Not only, but also","pattern":"不但/不仅 + A, + 而且/还/也 + B","words":["不但","不仅","而且"],"level":2,"terms":["not only but also","not only"]},
+      {"id":"both-and","title":"Both, and","pattern":"又 + A + 又 + B","words":["又"],"level":2,"terms":["both and"]},
+      {"id":"as-long-as","title":"As long as","pattern":"只要 + A, + 就 + B","words":["只要"],"level":2,"terms":["as long as","conditional"]},
+      {"id":"or","title":"Or: 或者, not 还是","pattern":"A + 或者 + B","words":["或者"],"level":2,"terms":["or"]},
+      {"id":"only-if","title":"Only if","pattern":"只有 + A, + 才 + B","words":["只有","才"],"level":3,"terms":["only if","unless","conditional"]},
+      {"id":"after-that","title":"Once that is done","pattern":"verb + 了 (+ object) + 就 + B","words":["就"],"level":3,"terms":["after","once","then"]},
+      {"id":"either-or","title":"Either, or","pattern":"不是 + A, + 就是 + B","words":["就是"],"level":3,"terms":["either or"]},
+      {"id":"sometimes","title":"Now this, now that","pattern":"一会儿 + A, + 一会儿 + B","words":["一会儿"],"level":3,"terms":["sometimes","now and then"]},
+      {"id":"two-sides","title":"On the one hand","pattern":"一方面 + A, + 另一方面 + B","words":["一方面"],"level":3,"terms":["on the one hand","on the other hand"]},
+      {"id":"true-but","title":"True, but","pattern":"A + 是 + A, + 就是/不过 + B","words":[],"level":3,"terms":["true but","but"]},
+      {"id":"whatever-you","title":"Whatever you want","pattern":"question word + A + 就 + same question word + B","words":[],"level":3,"terms":["whatever","wherever","whoever"]},
+      {"id":"not-but","title":"Not this, but that","pattern":"不是 + A, + 而是 + B","words":["而是"],"level":4,"terms":["not but","instead"]},
+      {"id":"as-well-as","title":"Both, and, in writing","pattern":"既 + A, + 又/也 + B","words":["既"],"level":4,"terms":["as well as","both and"]},
+      {"id":"no-matter","title":"No matter","pattern":"不管/无论 + question, + 都/也 + B","words":["不管","无论"],"level":4,"terms":["no matter","regardless","whether or not"]},
+      {"id":"since","title":"Since that is so","pattern":"既然 + A, + 就 + B","words":["既然"],"level":4,"terms":["since","now that"]},
+      {"id":"even-if","title":"Even if","pattern":"即使/哪怕 + A, + 也 + B","words":["即使","哪怕"],"level":4,"terms":["even if","even though"]},
+      {"id":"however-much","title":"However much","pattern":"再 + A + 也 + B","words":["再"],"level":4,"terms":["no matter how","however"]},
+      {"id":"otherwise","title":"Otherwise","pattern":"A, + 否则 + B","words":["否则"],"level":4,"terms":["otherwise","or else"]},
+      {"id":"in-case","title":"In case","pattern":"万一 + A, + 就 + B","words":["万一"],"level":4,"terms":["in case","what if"]},
+      {"id":"therefore","title":"So, thereupon","pattern":"A, + 于是 + B","words":["于是"],"level":4,"terms":["therefore","so","thereupon"]},
+      {"id":"que","title":"Yet","pattern":"subject + 却 + verb","words":["却"],"level":4,"terms":["but","yet","however"]},
+      {"id":"firstly","title":"Firstly, secondly","pattern":"首先 + A, + 其次 + B","words":["首先","其次"],"level":4,"terms":["firstly","secondly","first of all"]}
+    ]
+  },
+  {
+    "title": "Emphasis and tone",
+    "points": [
+      {"id":"ba-suggest","title":"Let's, go ahead","pattern":"sentence + 吧","words":["吧|ba5"],"level":1,"terms":["let's","suggestion","imperative"]},
+      {"id":"a-tone","title":"Lively or friendly tone","pattern":"sentence + 啊","words":["啊|a5"],"level":2,"terms":["exclamation","particle"]},
+      {"id":"sooner-later","title":"Sooner or later than expected","pattern":"time + 就/才 + verb","words":["就","才"],"level":2,"terms":["only then","not until","as early as","sooner","later"]},
+      {"id":"anyone","title":"Anyone, anything, anywhere","pattern":"question word + 都/也 + verb","words":["都|dou1","也","谁","什么","哪儿"],"level":3,"terms":["anyone","anything","anywhere","everyone","everything","nobody","nothing","no one"]},
+      {"id":"someone","title":"Someone, something","pattern":"question word inside a statement","words":["谁","什么","哪儿"],"level":3,"terms":["someone","something","somewhere","anything"]},
+      {"id":"nandao","title":"Surely not?","pattern":"难道 + sentence + 吗","words":["难道"],"level":3,"terms":["rhetorical question","don't tell me","could it be"]},
+      {"id":"shi-really","title":"It really is","pattern":"是 + verb/adjective","words":["是"],"level":3,"terms":["emphasis","really","indeed"]},
+      {"id":"if-so-be-it","title":"Fine, so be it","pattern":"A + 就 + A + 吧","words":[],"level":3,"terms":["so be it"]},
+      {"id":"what-do-you-mean","title":"What do you mean, A?","pattern":"A + 什么 (+ 啊)","words":["什么"],"level":3,"terms":["what do you mean"]},
+      {"id":"even","title":"Even","pattern":"连 + A + 都/也 + verb","words":["连","都|dou1","也"],"level":4,"terms":["even"]},
+      {"id":"nothing-to","title":"Nothing worth doing","pattern":"(没)有什么好 + verb + 的","words":[],"level":4,"terms":["nothing to","no point"]},
+      {"id":"why-not","title":"A free chance is not to be missed","pattern":"不 + A + 白不 + A","words":["白"],"level":4,"terms":["might as well"]},
+      {"id":"like-it-or-not","title":"Like it or not","pattern":"A + 也得 + A, + 不 + A + 也得 + A","words":[],"level":4,"terms":["like it or not","have to"]},
+      {"id":"call-that","title":"And you call that A!","pattern":"还 + A + 呢","words":[],"level":4,"terms":["sarcasm","irony"]},
+      {"id":"thats-all","title":"That's all there is to it","pattern":"sentence + 就是了","words":["就是了"],"level":4,"terms":["that's all"]}
+    ]
+  }
+]

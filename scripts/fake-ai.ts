@@ -10,6 +10,17 @@ export const FAKE_AI = `(() => {
   window.calls = []
   const example = { sentence: '这是例子。', pinyinToneNumbersText: 'zhe4 shi4 li4zi5.', translation: 'Fake example.' }
   const answer = (input) => {
+    if (input.points && !input.sentence) return { sentences: Object.entries(input.points).flatMap(([point, { example, count, not }]) =>
+      Array.from({ length: count }, (_, n) => ({
+        point,
+        en: 'Fake sentence ' + calls.length + '.' + n + '.',
+        // the example with another first word each time, so that it has all parts
+        words: [
+          ['猫', '人', '车', '书', '狗', '鱼', '鸟', '花', '树', '山'].map((zh, i) => [zh, ['mao1', 'ren2', 'che1', 'shu1', 'gou3', 'yu2', 'niao3', 'hua1', 'shu4', 'shan1'][i]])[(not.split(' ').length - 4 + n) % 10],
+          ...example.split(' ').map((word) => word.includes('|') ? word.split('|') : [word, '']),
+        ],
+        gap: point === 'ba' ? { word: '把', wrong: [['很', 'hen3'], ['也', 'ye3'], ['都', 'dou1']] } : undefined,
+      }))) }
     if (input.vocabulary) {
       const has = (name) => input.tags.includes(name)
       const all = input.vocabulary.map(({ n }) => n)
@@ -23,7 +34,11 @@ export const FAKE_AI = `(() => {
     }
     if (input.sentence) return {
       translation: 'Fake translation ' + calls.length + '.',
-      grammar: [{ pattern: 'fake + pattern', explanation: 'Fake grammar.' }],
+      parts: (input.sentence.match(/\\p{Script=Han}{1,3}/gu) ?? []).map((text, n) => [text, 'fake part ' + n]),
+      grammar: [
+        { explanation: 'Fake grammar.', point: 'ba' },
+        { pattern: 'fake + pattern', explanation: 'Fake grammar without a point.' },
+      ],
       words: [{ word: input.sentence.slice(0, 2), meaning: 'Fake sense.' }],
     }
     if (input.kind) return { title: '假的故事', text: '我喜欢学习。\\n我去图书馆' + calls.length + '。' }

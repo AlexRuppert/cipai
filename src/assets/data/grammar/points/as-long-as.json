@@ -1,0 +1,74 @@
+{
+  "id": "as-long-as",
+  "summary": "只要 + A, then 就 + B: A is all that is needed for B.",
+  "explanation": "只要 names a condition that is enough, often an easy one. It can stand before or after the first subject, and 就 stands before the second verb, after its subject. The condition can also come last: 我去，只要你也去. 只要 can also be 'only want': 我只要这个 means 'I only want this one'.",
+  "words": [
+    "只要",
+    "就"
+  ],
+  "examples": [
+    {
+      "zh": "只要有时间，我就看书。",
+      "en": "As long as I have time, I read."
+    },
+    {
+      "zh": "只要不下雨，我们就去。",
+      "en": "As long as it doesn't rain, we'll go."
+    },
+    {
+      "zh": "只要你来，我就很高兴。",
+      "en": "As long as you come, I'll be happy."
+    },
+    {
+      "zh": "只要多练习，就能学会。",
+      "en": "As long as you practise a lot, you'll learn it."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "只要你喜欢，我就买。",
+      "en": "As long as you like it, I'll buy it."
+    },
+    {
+      "zh": "只要吃药，病就会好。",
+      "en": "As long as you take medicine, you'll get better."
+    },
+    {
+      "zh": "只要有你，我就不怕。",
+      "en": "As long as I have you, I'm not afraid."
+    },
+    {
+      "zh": "只要不太贵，就可以。",
+      "en": "As long as it's not too expensive, it's fine."
+    },
+    {
+      "zh": "只要天气好，他就去跑步。",
+      "en": "As long as the weather is good, he goes running."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "only-if",
+      "difference": "只要 gives a condition that is enough; others may work too. 只有…才 gives the only one that works."
+    }
+  ],
+  "marked": {
+    "只要有时间，我就看书。": "只要|zhi3yao4|只要 有|you3|A 时间|shi2jian1|A ， 我|wo3 就|jiu4|就 看|kan4|B 书|shu1|B 。",
+    "只要不下雨，我们就去。": "只要|zhi3yao4|只要 不|bu4|A 下|xia4|A 雨|yu3|A ， 我们|wo3men5 就|jiu4|就 去|qu4|B 。",
+    "只要你来，我就很高兴。": "只要|zhi3yao4|只要 你|ni3|A 来|lai2|A ， 我|wo3 就|jiu4|就 很|hen3|B 高兴|gao1xing4|B 。",
+    "只要多练习，就能学会。": "只要|zhi3yao4|只要 多|duo1|A 练习|lian4xi2|A ， 就|jiu4|就 能|neng2|B 学会|xue2hui4|B 。",
+    "只要你喜欢，我就买。": "只要|zhi3yao4|只要 你|ni3|A 喜欢|xi3huan5|A ， 我|wo3 就|jiu4|就 买|mai3|B 。",
+    "只要吃药，病就会好。": "只要|zhi3yao4|只要 吃|chi1|A 药|yao4|A ， 病|bing4 就|jiu4|就 会|hui4|B 好|hao3|B 。",
+    "只要有你，我就不怕。": "只要|zhi3yao4|只要 有|you3|A 你|ni3|A ， 我|wo3 就|jiu4|就 不|bu4|B 怕|pa4|B 。",
+    "只要不太贵，就可以。": "只要|zhi3yao4|只要 不|bu4|A 太|tai4|A 贵|gui4|A ， 就|jiu4|就 可以|ke3yi3|B 。",
+    "只要天气好，他就去跑步。": "只要|zhi3yao4|只要 天气|tian1qi4|A 好|hao3|A ， 他|ta1 就|jiu4|就 去|qu4|B 跑步|pao3bu4|B 。",
+    "只要": "只要|zhi3yao4",
+    "就": "就|jiu4",
+    "我去": "我|wo3 去|qu4",
+    "只要你也去": "只要|zhi3yao4 你|ni3 也|ye3 去|qu4",
+    "我只要这个": "我|wo3 只要|zhi3yao4 这|zhe4 个|ge4",
+    "只有": "只|zhi3 有|you3",
+    "才": "才|cai2"
+  }
+}

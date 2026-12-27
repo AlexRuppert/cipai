@@ -1,0 +1,91 @@
+{
+  "id": "rhetorical",
+  "summary": "Some questions expect no answer and mean the opposite of what they ask.",
+  "explanation": "不是…吗 insists that something is so, often with surprise: 你不是喜欢吃鱼吗 means 'you like fish, don't you?'. 谁 + verb can mean 'nobody': 谁知道 is 'who knows?'. 哪儿 + verb is a strong denial: 我哪儿知道 is 'how would I know?'. With 不, the meaning flips to yes: 谁不喜欢 is 'everybody likes it'. Tone and context tell these from real questions.",
+  "words": [
+    "不是",
+    "吗",
+    "谁",
+    "哪儿"
+  ],
+  "examples": [
+    {
+      "zh": "我哪儿知道？",
+      "en": "How would I know?"
+    },
+    {
+      "zh": "你不是学生吗？",
+      "en": "Aren't you a student?"
+    },
+    {
+      "zh": "谁不喜欢放假？",
+      "en": "Who doesn't like holidays?"
+    },
+    {
+      "zh": "我哪儿有时间看电视？",
+      "en": "When would I have time to watch TV?"
+    }
+  ],
+  "practice": [
+    {
+      "zh": "谁知道他去哪儿了？",
+      "en": "Who knows where he went?"
+    },
+    {
+      "zh": "我哪儿有钱啊？",
+      "en": "Where would I get money?"
+    },
+    {
+      "zh": "你不是说不来吗？",
+      "en": "Didn't you say you weren't coming?"
+    },
+    {
+      "zh": "这不是你的手机吗？",
+      "en": "Isn't this your phone?"
+    },
+    {
+      "zh": "他哪儿会做饭？",
+      "en": "Since when can he cook?"
+    },
+    {
+      "zh": "谁不想有钱？",
+      "en": "Who doesn't want to have money?"
+    },
+    {
+      "zh": "我不是已经告诉你了吗？",
+      "en": "Haven't I already told you?"
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "nandao",
+      "difference": "难道…吗 voices disbelief: 难道你忘了吗？ 不是…吗 reminds of a known fact: 你不是知道吗？"
+    }
+  ],
+  "marked": {
+    "我哪儿知道？": "我|wo3 哪儿|na3r5|哪儿 知道|zhi1dao4|verb ？",
+    "你不是学生吗？": "你|ni3 不|bu4|不是 是|shi4|不是 学生|xue2sheng5 吗|ma5|吗 ？",
+    "谁不喜欢放假？": "谁|shei2|谁 不|bu4 喜欢|xi3huan5|verb 放假|fang4jia4 ？",
+    "我哪儿有时间看电视？": "我|wo3 哪儿|na3r5|哪儿 有|you3|verb 时间|shi2jian1 看|kan4 电视|dian4shi4 ？",
+    "谁知道他去哪儿了？": "谁|shei2|谁 知道|zhi1dao4|verb 他|ta1 去|qu4 哪儿|na3r5 了|le5 ？",
+    "我哪儿有钱啊？": "我|wo3 哪儿|na3r5|哪儿 有|you3|verb 钱|qian2 啊|a5 ？",
+    "你不是说不来吗？": "你|ni3 不|bu4|不是 是|shi4|不是 说|shuo1|verb 不|bu4 来|lai2 吗|ma5|吗 ？",
+    "这不是你的手机吗？": "这|zhe4 不|bu4|不是 是|shi4|不是 你|ni3 的|de5 手机|shou3ji1 吗|ma5|吗 ？",
+    "他哪儿会做饭？": "他|ta1 哪儿|na3r5|哪儿 会|hui4|verb 做|zuo4 饭|fan4 ？",
+    "谁不想有钱？": "谁|shei2|谁 不|bu4 想|xiang3|verb 有|you3 钱|qian2 ？",
+    "我不是已经告诉你了吗？": "我|wo3 不|bu4|不是 是|shi4|不是 已经|yi3jing1 告诉|gao4su5|verb 你|ni3 了|le5 吗|ma5|吗 ？",
+    "不是": "不|bu4 是|shi4",
+    "吗": "吗|ma5",
+    "谁": "谁|shei2",
+    "哪儿": "哪儿|na3r5",
+    "你不是喜欢吃鱼吗": "你|ni3 不|bu4 是|shi4 喜欢|xi3huan5 吃|chi1 鱼|yu2 吗|ma5",
+    "谁知道": "谁|shei2 知道|zhi1dao4",
+    "我哪儿知道": "我|wo3 哪儿|na3r5 知道|zhi1dao4",
+    "不": "不|bu4",
+    "谁不喜欢": "谁|shei2 不|bu4 喜欢|xi3huan5",
+    "难道": "难道|nan2dao4",
+    "难道你忘了吗": "难道|nan2dao4 你|ni3 忘|wang4 了|le5 吗|ma5",
+    "你不是知道吗": "你|ni3 不|bu4 是|shi4 知道|zhi1dao4 吗|ma5"
+  }
+}

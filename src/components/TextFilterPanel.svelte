@@ -39,7 +39,7 @@
 
 {#snippet section(title: string, hint: string, chips: Snippet)}
   <section>
-    <h3 class="text-sm font-medium">{title}</h3>
+    <h3 class="heading text-sm">{title}</h3>
     {#if hint}
       <p class="text-xs opacity-60">{hint}</p>
     {/if}

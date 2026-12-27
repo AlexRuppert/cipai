@@ -1,0 +1,90 @@
+{
+  "id": "zui",
+  "summary": "最 before an adjective or verb means 'the most'.",
+  "explanation": "It needs no other word for the comparison: 最大 is 'the biggest'. The verbs are mostly those of feeling or ability, such as 喜欢 and 会. Before a noun, 的 usually follows: 最大的房间. 最不 means 'the least': 我最不喜欢下雨. Before an amount, 最多 is 'at most': 最多三个. Before a verb, 最好 is 'had better'.",
+  "words": [
+    "最"
+  ],
+  "examples": [
+    {
+      "zh": "这个最便宜。",
+      "en": "This one is the cheapest."
+    },
+    {
+      "zh": "我最喜欢吃面条。",
+      "en": "I like eating noodles the most."
+    },
+    {
+      "zh": "他是我最好的朋友。",
+      "en": "He is my best friend."
+    },
+    {
+      "zh": "谁最会唱歌？",
+      "en": "Who is the best at singing?"
+    }
+  ],
+  "practice": [
+    {
+      "zh": "他跑得最快。",
+      "en": "He runs the fastest."
+    },
+    {
+      "zh": "你最喜欢什么颜色？",
+      "en": "What's your favorite color?"
+    },
+    {
+      "zh": "我们班他最高。",
+      "en": "He's the tallest in our class."
+    },
+    {
+      "zh": "今天是一年里最冷的一天。",
+      "en": "Today is the coldest day of the year."
+    },
+    {
+      "zh": "谁来得最早？",
+      "en": "Who came the earliest?"
+    },
+    {
+      "zh": "我最不喜欢考试。",
+      "en": "What I like least is exams."
+    },
+    {
+      "zh": "你最想去哪儿？",
+      "en": "Where do you want to go most?"
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "bi",
+      "difference": "最 is the top of a group: 他最高. 比 compares two: 他比我高."
+    }
+  ],
+  "marked": {
+    "这个最便宜。": "这|zhe4 个|ge4 最|zui4|最 便宜|pian2yi5|adjective 。",
+    "我最喜欢吃面条。": "我|wo3 最|zui4|最 喜欢|xi3huan5|verb 吃|chi1 面条|mian4tiao2 。",
+    "他是我最好的朋友。": "他|ta1 是|shi4 我|wo3 最|zui4|最 好|hao3|adjective 的|de5 朋友|peng2you5 。",
+    "谁最会唱歌？": "谁|shei2 最|zui4|最 会|hui4|verb 唱歌|chang4ge1|verb ？",
+    "他跑得最快。": "他|ta1 跑|pao3 得|de5 最|zui4|最 快|kuai4|adjective 。",
+    "你最喜欢什么颜色？": "你|ni3 最|zui4|最 喜欢|xi3huan5|verb 什么|shen2me5 颜色|yan2se4 ？",
+    "我们班他最高。": "我们|wo3men5 班|ban1 他|ta1 最|zui4|最 高|gao1|adjective 。",
+    "今天是一年里最冷的一天。": "今天|jin1tian1 是|shi4 一|yi1 年|nian2 里|li3 最|zui4|最 冷|leng3|adjective 的|de5 一|yi1 天|tian1 。",
+    "谁来得最早？": "谁|shei2 来|lai2 得|de5 最|zui4|最 早|zao3|adjective ？",
+    "我最不喜欢考试。": "我|wo3 最|zui4|最 不|bu4 喜欢|xi3huan5|verb 考试|kao3shi4 。",
+    "你最想去哪儿？": "你|ni3 最|zui4|最 想|xiang3|verb 去|qu4 哪儿|na3r5 ？",
+    "最": "最|zui4",
+    "最大": "最|zui4|最 大|da4|adjective",
+    "喜欢": "喜欢|xi3huan5",
+    "会": "会|hui4",
+    "的": "的|de5",
+    "最大的房间": "最|zui4|最 大|da4|adjective 的|de5 房间|fang2jian1",
+    "最不": "最|zui4|最 不|bu4",
+    "我最不喜欢下雨": "我|wo3 最|zui4|最 不|bu4|verb 喜欢|xi3huan5|verb 下雨|xia4yu3",
+    "最多": "最|zui4|最 多|duo1|adjective",
+    "最多三个": "最|zui4|最 多|duo1|adjective 三|san1 个|ge4",
+    "最好": "最|zui4 好|hao3",
+    "他最高": "他|ta1 最|zui4|最 高|gao1|adjective",
+    "比": "比|bi3",
+    "他比我高": "他|ta1 比|bi3 我|wo3 高|gao1"
+  }
+}

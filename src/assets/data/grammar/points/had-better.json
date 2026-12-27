@@ -1,0 +1,90 @@
+{
+  "id": "had-better",
+  "summary": "还是 + verb + 吧 proposes what seems the better choice: had better.",
+  "explanation": "The speaker has thought it over and prefers this: 我们还是走吧 is 'we'd better go'. The subject usually stands before 还是, but after it if the point is who: 还是我来吧. 还是别 or 还是不 advises against something. 吧 makes it a gentle suggestion and can be left out, especially about oneself: 我还是不去了, 'I think I won't go after all'.",
+  "words": [
+    "还是",
+    "吧"
+  ],
+  "examples": [
+    {
+      "zh": "我们还是坐地铁吧。",
+      "en": "We'd better take the subway."
+    },
+    {
+      "zh": "你还是去看看医生吧。",
+      "en": "You'd better go and see a doctor."
+    },
+    {
+      "zh": "还是明天再去吧。",
+      "en": "Let's go tomorrow instead."
+    },
+    {
+      "zh": "下雨了，你还是别走了。",
+      "en": "It's raining, you'd better not leave."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "还是你说吧。",
+      "en": "You'd better be the one to say it."
+    },
+    {
+      "zh": "天黑了，我们还是回家吧。",
+      "en": "It's dark, we'd better go home."
+    },
+    {
+      "zh": "你还是问老师吧。",
+      "en": "You'd better ask the teacher."
+    },
+    {
+      "zh": "我们还是在家吃吧。",
+      "en": "Let's eat at home instead."
+    },
+    {
+      "zh": "太贵了，还是买那个吧。",
+      "en": "It's too expensive, let's buy that one instead."
+    },
+    {
+      "zh": "你还是多穿一点儿吧。",
+      "en": "You'd better dress a bit warmer."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "haishi-or",
+      "difference": "Between two choices, 还是 asks which one: 你走还是我走？"
+    },
+    {
+      "id": "hai-still",
+      "difference": "还是 can also mean still: 他还是没来, he still has not come."
+    },
+    {
+      "id": "ba-suggest",
+      "difference": "我们走吧 simply suggests. 我们还是走吧 says that leaving is better than the other choice."
+    }
+  ],
+  "marked": {
+    "我们还是坐地铁吧。": "我们|wo3men5 还是|hai2shi5|还是 坐|zuo4|verb 地铁|di4tie3 吧|ba5|吧 。",
+    "你还是去看看医生吧。": "你|ni3 还是|hai2shi5|还是 去|qu4|verb 看看|kan4kan5|verb 医生|yi1sheng1 吧|ba5|吧 。",
+    "还是明天再去吧。": "还是|hai2shi5|还是 明天|ming2tian1 再|zai4 去|qu4|verb 吧|ba5|吧 。",
+    "下雨了，你还是别走了。": "下|xia4 雨|yu3 了|le5 ， 你|ni3 还是|hai2shi5|还是 别|bie2 走|zou3|verb 了|le5 。",
+    "还是你说吧。": "还是|hai2shi5|还是 你|ni3 说|shuo1|verb 吧|ba5|吧 。",
+    "天黑了，我们还是回家吧。": "天|tian1 黑|hei1 了|le5 ， 我们|wo3men5 还是|hai2shi5|还是 回|hui2|verb 家|jia1 吧|ba5|吧 。",
+    "你还是问老师吧。": "你|ni3 还是|hai2shi5|还是 问|wen4|verb 老师|lao3shi1 吧|ba5|吧 。",
+    "我们还是在家吃吧。": "我们|wo3men5 还是|hai2shi5|还是 在|zai4|verb 家|jia1 吃|chi1 吧|ba5|吧 。",
+    "太贵了，还是买那个吧。": "太|tai4 贵|gui4 了|le5 ， 还是|hai2shi5|还是 买|mai3|verb 那|na4 个|ge4 吧|ba5|吧 。",
+    "你还是多穿一点儿吧。": "你|ni3 还是|hai2shi5|还是 多|duo1 穿|chuan1|verb 一点儿|yi1dian3r5 吧|ba5|吧 。",
+    "还是": "还是|hai2shi5",
+    "吧": "吧|ba5",
+    "我们还是走吧": "我们|wo3men5 还是|hai2shi5 走|zou3 吧|ba5",
+    "还是我来吧": "还是|hai2shi5 我|wo3 来|lai2 吧|ba5",
+    "还是别": "还是|hai2shi5 别|bie2",
+    "还是不": "还是|hai2shi5 不|bu4",
+    "我还是不去了": "我|wo3 还是|hai2shi5 不|bu4 去|qu4 了|le5",
+    "你走还是我走": "你|ni3 走|zou3 还是|hai2shi5 我|wo3 走|zou3",
+    "他还是没来": "他|ta1 还是|hai2shi5 没|mei2 来|lai2",
+    "我们走吧": "我们|wo3men5 走|zou3 吧|ba5"
+  }
+}

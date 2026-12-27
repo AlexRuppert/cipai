@@ -1,0 +1,84 @@
+{
+  "id": "chule",
+  "summary": "除了 + A means except A or besides A, depending on what follows.",
+  "explanation": "With 都, A is left out of the group: 除了他, 我们都去了 means that he did not go. With 还 or 也, something is added to A: 除了他, 我也去了 means that he went and so did I. Before 没人, it means 'nobody but': 除了他, 没人知道 is 'only he knows'. 以外 adds nothing and can be left out.",
+  "words": [
+    "除了",
+    "以外",
+    "都",
+    "还",
+    "也"
+  ],
+  "examples": [
+    {
+      "zh": "除了他，我们都去了。",
+      "en": "We all went except him."
+    },
+    {
+      "zh": "除了汉语，她还会说日语。",
+      "en": "Besides Chinese, she can also speak Japanese."
+    },
+    {
+      "zh": "除了星期天以外，我每天都工作。",
+      "en": "I work every day except Sunday."
+    },
+    {
+      "zh": "除了苹果，你还喜欢吃什么？",
+      "en": "What else do you like to eat besides apples?"
+    }
+  ],
+  "practice": [
+    {
+      "zh": "除了星期一，这家店每天都开门。",
+      "en": "This store is open every day except Monday."
+    },
+    {
+      "zh": "他除了工作，什么都不想。",
+      "en": "Apart from work, he thinks about nothing."
+    },
+    {
+      "zh": "除了茶以外，我也喝咖啡。",
+      "en": "Besides tea, I also drink coffee."
+    },
+    {
+      "zh": "除了小王，大家都同意。",
+      "en": "Everyone agrees except Xiao Wang."
+    },
+    {
+      "zh": "除了中国，你还去过哪儿？",
+      "en": "Besides China, where else have you been?"
+    },
+    {
+      "zh": "除了我以外，没有人知道。",
+      "en": "Nobody knows except me."
+    },
+    {
+      "zh": "房间里除了一张床，什么都没有。",
+      "en": "Apart from a bed, there's nothing in the room."
+    }
+  ],
+  "mistakes": [],
+  "marked": {
+    "除了他，我们都去了。": "除了|chu2le5|除了 他|ta1|A ， 我们|wo3men5 都|dou1|都 去|qu4 了|le5 。",
+    "除了汉语，她还会说日语。": "除了|chu2le5|除了 汉语|han4yu3|A ， 她|ta1 还|hai2|还 会|hui4 说|shuo1 日语|ri4yu3 。",
+    "除了星期天以外，我每天都工作。": "除了|chu2le5|除了 星期天|xing1qi1tian1|A 以外|yi3wai4|以外 ， 我|wo3 每天|mei3tian1 都|dou1|都 工作|gong1zuo4 。",
+    "除了苹果，你还喜欢吃什么？": "除了|chu2le5|除了 苹果|ping2guo3|A ， 你|ni3 还|hai2|还 喜欢|xi3huan5 吃|chi1 什么|shen2me5 ？",
+    "除了星期一，这家店每天都开门。": "除了|chu2le5|除了 星期一|xing1qi1yi1|A ， 这|zhe4 家|jia1 店|dian4 每天|mei3tian1 都|dou1|都 开门|kai1men2 。",
+    "他除了工作，什么都不想。": "他|ta1 除了|chu2le5|除了 工作|gong1zuo4|A ， 什么|shen2me5 都|dou1|都 不|bu4 想|xiang3 。",
+    "除了茶以外，我也喝咖啡。": "除了|chu2le5|除了 茶|cha2|A 以外|yi3wai4|以外 ， 我|wo3 也|ye3|也 喝|he1 咖啡|ka1fei1 。",
+    "除了小王，大家都同意。": "除了|chu2le5|除了 小|xiao3|A 王|wang2|A ， 大家|da4jia1 都|dou1|都 同意|tong2yi4 。",
+    "除了中国，你还去过哪儿？": "除了|chu2le5|除了 中国|zhong1guo2|A ， 你|ni3 还|hai2|还 去|qu4 过|guo5 哪儿|na3r5 ？",
+    "除了我以外，没有人知道。": "除了|chu2le5|除了 我|wo3|A 以外|yi3wai4|以外 ， 没有|mei2you3 人|ren2 知道|zhi1dao4 。",
+    "房间里除了一张床，什么都没有。": "房间|fang2jian1 里|li3 除了|chu2le5|除了 一|yi1|A 张|zhang1|A 床|chuang2|A ， 什么|shen2me5 都|dou1|都 没有|mei2you3 。",
+    "除了": "除了|chu2le5",
+    "以外": "以外|yi3wai4",
+    "都": "都|dou1",
+    "还": "还|hai2",
+    "也": "也|ye3",
+    "除了他": "除了|chu2le5 他|ta1",
+    "我们都去了": "我们|wo3men5 都|dou1 去|qu4 了|le5",
+    "我也去了": "我|wo3 也|ye3 去|qu4 了|le5",
+    "没人": "没|mei2 人|ren2",
+    "没人知道": "没|mei2 人|ren2 知道|zhi1dao4"
+  }
+}

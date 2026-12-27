@@ -1,0 +1,76 @@
+{
+  "id": "nothing-to",
+  "summary": "没有什么好…的 says that there is no reason to do something.",
+  "explanation": "With a verb such as 看, 说 or 怕, it means 'there is nothing to…' or 'it is not worth…'. Without 没, it is a challenging question: 这有什么好笑的 is 'what's so funny about that?'. 没什么好…的 is a common short form. But 有什么好吃的 usually asks what good food there is, and 有什么好看的 what is worth watching.",
+  "words": [
+    "没有",
+    "有",
+    "什么",
+    "好",
+    "的"
+  ],
+  "examples": [
+    {
+      "zh": "没有什么好怕的。",
+      "en": "There is nothing to be afraid of."
+    },
+    {
+      "zh": "这有什么好笑的？",
+      "en": "What's so funny about that?"
+    },
+    {
+      "zh": "我跟他没有什么好说的。",
+      "en": "I have nothing to say to him."
+    },
+    {
+      "zh": "这种事有什么好哭的？",
+      "en": "Why cry over something like that?"
+    }
+  ],
+  "practice": [
+    {
+      "zh": "没有什么好担心的。",
+      "en": "There's nothing to worry about."
+    },
+    {
+      "zh": "没有什么好奇怪的。",
+      "en": "There's nothing strange about it."
+    },
+    {
+      "zh": "一个人去有什么好怕的？",
+      "en": "What's so scary about going alone?"
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "what-do-you-mean",
+      "difference": "怕什么 is shorter and more direct. 有什么好怕的 asks what reason there could be."
+    }
+  ],
+  "marked": {
+    "没有什么好怕的。": "没有|mei2you3|没 什么|shen2me5|什么 好|hao3|好 怕|pa4|verb 的|de5|的 。",
+    "这有什么好笑的？": "这|zhe4 有|you3|有 什么|shen2me5|什么 好|hao3|好 笑|xiao4|verb 的|de5|的 ？",
+    "我跟他没有什么好说的。": "我|wo3 跟|gen1 他|ta1 没有|mei2you3|没 什么|shen2me5|什么 好|hao3|好 说|shuo1|verb 的|de5|的 。",
+    "这种事有什么好哭的？": "这|zhe4 种|zhong3 事|shi4 有|you3|有 什么|shen2me5|什么 好|hao3|好 哭|ku1|verb 的|de5|的 ？",
+    "没有什么好担心的。": "没有|mei2you3|没 什么|shen2me5|什么 好|hao3|好 担心|dan1xin1|verb 的|de5|的 。",
+    "没有什么好奇怪的。": "没有|mei2you3|没 什么|shen2me5|什么 好|hao3|好 奇怪|qi2guai4|verb 的|de5|的 。",
+    "一个人去有什么好怕的？": "一|yi1 个|ge4 人|ren2 去|qu4 有|you3|有 什么|shen2me5|什么 好|hao3|好 怕|pa4|verb 的|de5|的 ？",
+    "没有": "没有|mei2you3",
+    "有": "有|you3",
+    "什么": "什么|shen2me5",
+    "好": "好|hao3",
+    "的": "的|de5",
+    "没有什么好": "没有|mei2you3 什么|shen2me5 好|hao3",
+    "看": "看|kan4",
+    "说": "说|shuo1",
+    "怕": "怕|pa4",
+    "没": "没|mei2",
+    "这有什么好笑的": "这|zhe4 有|you3 什么|shen2me5 好笑|hao3xiao4 的|de5",
+    "没什么好": "没什么|mei2shen2me5 好|hao3",
+    "有什么好吃的": "有|you3 什么|shen2me5 好吃|hao3chi1 的|de5",
+    "有什么好看的": "有|you3 什么|shen2me5 好看|hao3kan4 的|de5",
+    "怕什么": "怕|pa4 什么|shen2me5",
+    "有什么好怕的": "有|you3 什么|shen2me5 好|hao3 怕|pa4 的|de5"
+  }
+}

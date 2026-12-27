@@ -1,0 +1,92 @@
+{
+  "id": "de-without-noun",
+  "summary": "A description with 的 but no noun means 'the one that fits it': the red one, what I bought.",
+  "explanation": "When the noun is clear, it is left out: 红的 (the red one), 我买的 (what I bought). The description can be an adjective, a person or a whole action. Some such phrases name people by what they do: 卖菜的 is a vegetable seller. 这个, 那个 or 一个 can stand before them: 那个大的.",
+  "words": [
+    "的"
+  ],
+  "examples": [
+    {
+      "zh": "我要那个红的。",
+      "en": "I want the red one."
+    },
+    {
+      "zh": "你说的不对。",
+      "en": "What you're saying isn't right."
+    },
+    {
+      "zh": "有没有大一点儿的？",
+      "en": "Do you have a bigger one?"
+    },
+    {
+      "zh": "开车的是我爸爸。",
+      "en": "The one driving is my dad."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "我喜欢甜的。",
+      "en": "I like sweet ones."
+    },
+    {
+      "zh": "哪个是你的？",
+      "en": "Which one is yours?"
+    },
+    {
+      "zh": "蓝的比红的好看。",
+      "en": "The blue one is prettier than the red one."
+    },
+    {
+      "zh": "这是昨天买的。",
+      "en": "This is one I bought yesterday."
+    },
+    {
+      "zh": "教我们中文的是王老师。",
+      "en": "The one who teaches us Chinese is Teacher Wang."
+    },
+    {
+      "zh": "穿红衣服的是谁？",
+      "en": "Who's the one in red?"
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "de-clause",
+      "difference": "我买的书 names the noun: the book I bought. 我买的 leaves it out: what I bought."
+    },
+    {
+      "id": "de-possession",
+      "difference": "我的书 is 'my book'. 我的 alone is 'mine'."
+    },
+    {
+      "id": "shi-de",
+      "difference": "这是新的 says what kind it is. 我是昨天来的 stresses when something happened."
+    }
+  ],
+  "marked": {
+    "我要那个红的。": "我|wo3 要|yao4 那|na4 个|ge4 红|hong2|description 的|de5|的 。",
+    "你说的不对。": "你|ni3|description 说|shuo1|description 的|de5|的 不|bu4 对|dui4 。",
+    "有没有大一点儿的？": "有没有|you3mei2you3 大|da4|description 一点儿|yi1dian3r5|description 的|de5|的 ？",
+    "开车的是我爸爸。": "开车|kai1che1|description 的|de5|的 是|shi4 我|wo3 爸爸|ba4ba5 。",
+    "我喜欢甜的。": "我|wo3 喜欢|xi3huan5 甜|tian2|description 的|de5|的 。",
+    "哪个是你的？": "哪|na3 个|ge4 是|shi4 你|ni3|description 的|de5|的 ？",
+    "蓝的比红的好看。": "蓝|lan2|description 的|de5|的 比|bi3 红|hong2 的|de5 好看|hao3kan4 。",
+    "这是昨天买的。": "这|zhe4 是|shi4 昨天|zuo2tian1|description 买|mai3|description 的|de5|的 。",
+    "教我们中文的是王老师。": "教|jiao1|description 我们|wo3men5|description 中文|zhong1wen2|description 的|de5|的 是|shi4 王|wang2 老师|lao3shi1 。",
+    "穿红衣服的是谁？": "穿|chuan1|description 红|hong2|description 衣服|yi1fu5|description 的|de5|的 是|shi4 谁|shei2 ？",
+    "的": "的|de5",
+    "红的": "红|hong2 的|de5",
+    "我买的": "我|wo3 买|mai3 的|de5",
+    "卖菜的": "卖|mai4 菜|cai4 的|de5",
+    "这个": "这|zhe4 个|ge4",
+    "那个": "那|na4 个|ge4",
+    "一个": "一|yi1 个|ge4",
+    "那个大的": "那|na4 个|ge4 大|da4 的|de5",
+    "我买的书": "我|wo3 买|mai3 的|de5 书|shu1",
+    "我的书": "我|wo3 的|de5 书|shu1",
+    "我的": "我|wo3 的|de5",
+    "这是新的": "这|zhe4 是|shi4 新|xin1 的|de5",
+    "我是昨天来的": "我|wo3 是|shi4 昨天|zuo2tian1 来|lai2 的|de5"
+  }
+}

@@ -200,7 +200,13 @@ describe('what AI says about an example', () => {
   }
   const explanation = {
     translation: 'He closed the door.',
-    grammar: [{ pattern: '把 + object', explanation: 'Moves it forward.' }],
+    grammar: [
+      {
+        pattern: '把 + object',
+        explanation: 'Moves it forward.',
+        point: 'ba',
+      },
+    ],
   }
   const sentence = example.charText
   const save = (user: TestUser, body: object) =>

@@ -1,0 +1,89 @@
+{
+  "id": "every",
+  "summary": "每…都 means 'every': each one without exception.",
+  "explanation": "每 usually needs a measure word before the noun: 每个人, 每本书. 天 and 年 need none. 都 stands before the verb and sums up all of them; it is sometimes left out. The place of 不 matters: 每个人都不去 means that nobody goes, but 不是每个人都去 means that not everyone goes.",
+  "words": [
+    "每",
+    "都"
+  ],
+  "examples": [
+    {
+      "zh": "每个人都喜欢他。",
+      "en": "Everyone likes him."
+    },
+    {
+      "zh": "我每天都喝咖啡。",
+      "en": "I drink coffee every day."
+    },
+    {
+      "zh": "他每次来都带水果。",
+      "en": "He brings fruit every time he comes."
+    },
+    {
+      "zh": "这里的每件衣服都很贵。",
+      "en": "Every piece of clothing here is expensive."
+    }
+  ],
+  "practice": [
+    {
+      "zh": "每个孩子都有一本书。",
+      "en": "Every child has a book."
+    },
+    {
+      "zh": "我们每天都见面。",
+      "en": "We see each other every day."
+    },
+    {
+      "zh": "他每年都去中国。",
+      "en": "He goes to China every year."
+    },
+    {
+      "zh": "我每个星期都给妈妈打电话。",
+      "en": "I call my mom every week."
+    },
+    {
+      "zh": "你每天都起得这么早吗？",
+      "en": "Do you get up this early every day?"
+    },
+    {
+      "zh": "她的每本书我都看过。",
+      "en": "I've read every one of her books."
+    }
+  ],
+  "mistakes": [],
+  "compare": [
+    {
+      "id": "measure-double",
+      "difference": "个个都 is a livelier way to say 每个都, for a group that is already known."
+    },
+    {
+      "id": "anyone",
+      "difference": "谁都 means 'anyone at all'. 每个人都 goes through the people one by one."
+    }
+  ],
+  "marked": {
+    "每个人都喜欢他。": "每|mei3|每 个|ge4|measure word 人|ren2|noun 都|dou1|都 喜欢|xi3huan5 他|ta1 。",
+    "我每天都喝咖啡。": "我|wo3 每|mei3|每 天|tian1|measure word 都|dou1|都 喝|he1 咖啡|ka1fei1 。",
+    "他每次来都带水果。": "他|ta1 每|mei3|每 次|ci4|measure word 来|lai2 都|dou1|都 带|dai4 水果|shui3guo3 。",
+    "这里的每件衣服都很贵。": "这里|zhe4li3 的|de5 每|mei3|每 件|jian4|measure word 衣服|yi1fu5|noun 都|dou1|都 很|hen3 贵|gui4 。",
+    "每个孩子都有一本书。": "每|mei3|每 个|ge4|measure word 孩子|hai2zi5|noun 都|dou1|都 有|you3 一|yi1 本|ben3 书|shu1 。",
+    "我们每天都见面。": "我们|wo3men5 每|mei3|每 天|tian1|measure word 都|dou1|都 见面|jian4mian4 。",
+    "他每年都去中国。": "他|ta1 每|mei3|每 年|nian2|measure word 都|dou1|都 去|qu4 中国|zhong1guo2 。",
+    "我每个星期都给妈妈打电话。": "我|wo3 每|mei3|每 个|ge4|measure word 星期|xing1qi1|noun 都|dou1|都 给|gei3 妈妈|ma1ma5 打|da3 电话|dian4hua4 。",
+    "你每天都起得这么早吗？": "你|ni3 每|mei3|每 天|tian1|measure word 都|dou1|都 起|qi3 得|de5 这么|zhe4me5 早|zao3 吗|ma5 ？",
+    "她的每本书我都看过。": "她|ta1 的|de5 每|mei3|每 本|ben3|measure word 书|shu1|noun 我|wo3 都|dou1|都 看|kan4 过|guo5 。",
+    "每": "每|mei3",
+    "都": "都|dou1",
+    "每个人": "每|mei3 个|ge4 人|ren2",
+    "每本书": "每|mei3 本|ben3 书|shu1",
+    "天": "天|tian1",
+    "年": "年|nian2",
+    "不": "不|bu4",
+    "每个人都不去": "每|mei3 个|ge4 人|ren2 都|dou1 不|bu4 去|qu4",
+    "不是每个人都去": "不|bu4 是|shi4 每|mei3 个|ge4 人|ren2 都|dou1 去|qu4",
+    "个个都": "个个|ge4ge4 都|dou1",
+    "每个都": "每|mei3 个|ge4 都|dou1",
+    "谁都": "谁|shei2 都|dou1",
+    "每个人都": "每个人|mei3ge5ren2 都|dou1"
+  }
+}
