@@ -1,13 +1,15 @@
 <script lang="ts">
   import BulkTagging from '@/components/BulkTagging.svelte'
+  import CompactCard from '@/components/CompactCard.svelte'
   import Flashcard from '@/components/Flashcard.svelte'
   import LibraryFilterBar from '@/components/LibraryFilterBar.svelte'
   import LibraryFilterPanel from '@/components/LibraryFilterPanel.svelte'
+  import LibrarySelection from '@/components/LibrarySelection.svelte'
   import LoadingBar from '@/components/LoadingBar.svelte'
   import Notice from '@/components/Notice.svelte'
   import SearchInput from '@/components/SearchInput.svelte'
   import SearchModeSwitch from '@/components/SearchModeSwitch.svelte'
-  import SkillsDialog from '@/components/SkillsDialog.svelte'
+  import SelectionHeader from '@/components/SelectionHeader.svelte'
   import { FlashcardsApi } from '@/lib/api/flashcards'
   import { TagsApi } from '@/lib/api/tags'
   import { CardList } from '@/lib/flashcard/card-list.svelte'
@@ -22,26 +24,23 @@
     type CardFilter,
     type Sort,
   } from '@/lib/flashcard/filter'
-  import {
-    isExcluded,
-    SKILL_NAMES,
-    type Skill,
-  } from '@/lib/flashcard/directions'
+  import { isExcluded } from '@/lib/flashcard/directions'
   import { groupByDay } from '@/lib/flashcard/knowledge'
   import { isOutdated } from '@/lib/flashcard/outdated'
   import { PAGE_SIZE } from '@/lib/flashcard/pages'
   import { planPath } from '@/lib/flashcard/session-plan'
   import { pushWithQueryParams } from '@/lib/query-params'
+  import { createLatest } from '@/lib/search/search-state'
+  import { countHidden, toggleSelected, type Selected } from '@/lib/selection'
   import type { CustomElement } from '@/lib/svelte.svelte'
-  import { loadAnkiFile } from '@/lib/transfer/anki-file'
   import { arrangeTags, mergeTags } from '@/lib/tags/arrange-tags'
   import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
   import type { TagDto } from '@/server/api/tags/tags.schema'
   import { bulkTagging } from '@/stores/bulk-tagging'
   import { library, saveSort } from '@/stores/library'
   import { loadWordLists, wordLists } from '@/stores/word-lists'
-  import { userSettings } from '@/stores/user-settings'
   import SvelteVirtualList from '@humanspeak/svelte-virtual-list'
+  import { tick } from 'svelte'
   import { push } from 'svelte-spa-router'
   import {
     CalendarClock,
@@ -72,8 +71,21 @@
   }
 
   let isPanelOpen = $state<boolean>(false)
-  /** Those to start with while skills are chosen for many words. */
-  let skillsToChoose = $state.raw<Skill[] | null>(null)
+  /** Null unless words are being selected. Stays when other words are searched for. */
+  let selected = $state.raw<Selected | null>(null)
+  /** All words that fit, also those not loaded yet, while words are being selected. */
+  let shownIds = $state.raw<number[] | null>(null)
+  const latestIds = createLatest()
+  let virtualList = $state<{
+    scroll: (to: {
+      index: number
+      smoothScroll: boolean
+      shouldThrowOnBounds: boolean
+      align: 'top'
+    }) => Promise<void>
+  }>()
+  /** The first row on the screen, or a few before it. */
+  let firstRow = 0
   let isTagging = $state<boolean>(false)
   let tags = $state.raw<TagDto.Output.Get[]>([])
 
@@ -84,6 +96,7 @@
     isGone = true
     lists.all.stop()
     lists.scheduled.stop()
+    latestIds.start()
   })
 
   const mode = $derived(library.value.mode)
@@ -132,7 +145,48 @@
     }
   }
 
-  const load = () => list.load(currentQuery())
+  function load() {
+    loadIds()
+    return list.load(currentQuery())
+  }
+
+  function reload() {
+    loadIds()
+    return list.reload()
+  }
+
+  async function loadIds() {
+    if (!selected) return
+    const isCurrent = latestIds.start()
+    shownIds = null
+    const { sort: _, ...query } = currentQuery()
+    const loaded = await FlashcardsApi.getIds({
+      ...query,
+      ...(mode === 'scheduled' && { dueInDays: SCHEDULED_DAYS }),
+    })
+    if (isCurrent()) shownIds = loaded
+  }
+
+  /** The rows get another height, so the list is built anew, but at the same words. */
+  async function changeSelecting(next: Selected | null, row = firstRow) {
+    selected = next
+    if (next) loadIds()
+    else latestIds.start()
+    await tick()
+    if (row > 0)
+      await virtualList?.scroll({
+        index: row,
+        smoothScroll: false,
+        shouldThrowOnBounds: false,
+        align: 'top',
+      })
+  }
+
+  const startSelecting = (id: number) =>
+    changeSelecting(
+      new Set([id]),
+      rows.findIndex(({ card }) => card.id === id),
+    )
 
   /** Which words are shown, in any order. */
   function shownWords() {
@@ -157,6 +211,7 @@
     library.value.mode = next
     // what is due changes with time
     if (next === 'scheduled' || !list.has(currentQuery())) load()
+    else loadIds()
   }
 
   function applyFilter(next: CardFilter) {
@@ -183,26 +238,15 @@
     if (known !== filter) applyFilter(known)
   }
 
-  function showTagging() {
-    isPanelOpen = false
-    isTagging = true
-  }
-
-  function handleTagged() {
+  function handleChanged() {
     if (isGone) return
-    list.reload()
+    reload()
     loadTags()
   }
 
-  function chooseSkills(initial: Skill[]) {
-    isPanelOpen = false
-    skillsToChoose = initial
-  }
-
-  async function applySkills(skills: Skill[]) {
-    const count = await FlashcardsApi.setSkillsOfMany(shownWords(), skills)
-    if (count !== null && !isGone) list.reload()
-    return count !== null
+  function handleRemoved() {
+    changeSelecting(null)
+    handleChanged()
   }
 
   /**
@@ -226,7 +270,7 @@
     if (document.visibilityState !== 'visible') return
     returnedAt = new Date()
     if (list.hasFailed || (!list.isLoading && isOutdated(list.loadedAt)))
-      list.reload()
+      reload()
   }
 
   load()
@@ -288,6 +332,9 @@
         excluded={mode === 'all' ? list.page?.excluded : 0}
         onChange={applyFilter}
         onOpenPanel={() => (isPanelOpen = true)}
+        onSelect={!selected && total > 0
+          ? () => changeSelecting(new Set())
+          : undefined}
       />
     </div>
   {/if}
@@ -297,13 +344,23 @@
     {#if list.isLoading}
       <LoadingBar />
     {/if}
+    {#if selected}
+      <div class="flex shrink-0 flex-wrap gap-1.5 pt-1.5 pb-1">
+        <SelectionHeader
+          {selected}
+          shown={shownIds}
+          onSelect={(next) => (selected = next)}
+          onStop={() => changeSelecting(null)}
+        />
+      </div>
+    {/if}
     {#if list.hasFailed}
       <Notice
         text="Your words could not be loaded."
         action="Try again"
-        onAction={() => list.reload()}
+        onAction={reload}
       />
-    {:else if list.page && (total > 0 || hasFilter)}
+    {:else if list.page && (total > 0 || hasFilter) && !selected}
       <div class="flex h-8 shrink-0 items-center justify-center gap-1 text-sm">
         <p class="opacity-60" aria-live="polite">
           {total}
@@ -324,7 +381,7 @@
         {/if}
       </div>
     {/if}
-    {#if (dueCount > 0 && (hasFilter || list.shown.phraseQuery)) || canPractice || canTag}
+    {#if !selected && ((dueCount > 0 && (hasFilter || list.shown.phraseQuery)) || canPractice || canTag)}
       <div
         class="animate-rise-in flex shrink-0 flex-wrap justify-center gap-2 pb-1"
       >
@@ -338,7 +395,7 @@
           <button
             type="button"
             class="btn preset-tonal h-11 rounded-full px-4 text-sm text-violet-200"
-            onclick={showTagging}
+            onclick={() => (isTagging = true)}
           >
             <Sparkles class="size-4" />
             {#if !bulkTagging.value}
@@ -354,7 +411,7 @@
     {/if}
     {#if rows.length > 0}
       <!-- only the cards on screen exist; each mode and filter starts at the top -->
-      {#key `${mode} ${list.shownKey}`}
+      {#key `${mode} ${!!selected} ${list.shownKey}`}
         <div
           class={[
             'flex-1 min-h-0 transition-opacity duration-150 motion-reduce:transition-none',
@@ -362,10 +419,13 @@
           ]}
         >
           <SvelteVirtualList
+            bind:this={virtualList}
             items={rows}
             itemKey={(row) => row.card.id}
-            defaultEstimatedItemHeight={280}
-            bufferSize={3}
+            defaultEstimatedItemHeight={selected ? 60 : 280}
+            bufferSize={selected ? 10 : 3}
+            onRangeChange={({ start, atTop }) =>
+              (firstRow = atTop ? 0 : start + (selected ? 10 : 3))}
             onLoadMore={() => list.loadMore()}
             hasMore={list.hasMore}
           >
@@ -375,12 +435,22 @@
                   {heading}
                 </h2>
               {/if}
-              <Flashcard
-                class="mb-2"
-                flashcard={card}
-                onChanged={replaceFlashcard}
-                onRemoved={dropFlashcard}
-              />
+              {#if selected}
+                <CompactCard
+                  flashcard={card}
+                  isSelected={selected.has(card.id)}
+                  onToggle={() =>
+                    (selected = selected && toggleSelected(selected, card.id))}
+                />
+              {:else}
+                <Flashcard
+                  class="mb-2"
+                  flashcard={card}
+                  onChanged={replaceFlashcard}
+                  onRemoved={dropFlashcard}
+                  onSelect={() => startSelecting(card.id)}
+                />
+              {/if}
             {/snippet}
           </SvelteVirtualList>
         </div>
@@ -420,6 +490,16 @@
       {/if}
     {/if}
   </div>
+  {#if selected}
+    <LibrarySelection
+      ids={[...selected]}
+      hidden={shownIds ? countHidden(selected, shownIds) : 0}
+      {tags}
+      sort={library.value.sort}
+      onChanged={handleChanged}
+      onRemoved={handleRemoved}
+    />
+  {/if}
 </div>
 
 {#if isPanelOpen}
@@ -431,33 +511,15 @@
     total={list.isLoading || !list.page ? null : total}
     onChange={applyFilter}
     onSort={changeSort}
-    onChooseSkills={mode === 'all'
-      ? () => chooseSkills([...SKILL_NAMES])
-      : undefined}
-    onToggleReview={() =>
-      chooseSkills(
-        filter.turnedOff === 'all' ? userSettings.value.newWordSkills : [],
-      )}
-    onTag={showTagging}
-    onLoadFile={mode === 'all' ? () => loadAnkiFile(list.shown) : undefined}
     onClose={() => (isPanelOpen = false)}
   />
 {/if}
 
 {#if isTagging}
   <BulkTagging
-    query={shownWords()}
+    cards={shownWords()}
     {tags}
-    onApplied={handleTagged}
+    onApplied={handleChanged}
     onClose={() => (isTagging = false)}
-  />
-{/if}
-
-{#if skillsToChoose}
-  <SkillsDialog
-    {total}
-    initial={skillsToChoose}
-    onApply={applySkills}
-    onClose={() => (skillsToChoose = null)}
   />
 {/if}

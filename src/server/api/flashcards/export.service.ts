@@ -76,7 +76,7 @@ const toDirection = (
 export abstract class ExportService {
   /** The words that fit a text and a filter, in the given order. */
   static async words(
-    { sort, ...cards }: FlashcardDto.Input.ExportQuery,
+    { sort, ...cards }: FlashcardDto.Input.Export,
     userId: string,
   ): Promise<ExportedWord[]> {
     const found = await FlashcardsService.find(userId, cards, sort)

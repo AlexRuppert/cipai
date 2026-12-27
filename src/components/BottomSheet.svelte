@@ -5,16 +5,24 @@
 
   interface Props {
     title: string
+    /** A menu that opened it takes the focus back, which must not close it. */
+    isFromMenu?: boolean
     onClose: () => void
     children: Snippet
     /** Buttons that stay visible below. */
     footer: Snippet
   }
-  let { title, onClose, children, footer }: Props = $props()
+  let { title, isFromMenu, onClose, children, footer }: Props = $props()
+
+  function keepOpen(event: Event) {
+    if (isFromMenu) event.preventDefault()
+  }
 </script>
 
 <Dialog
   open
+  onFocusOutside={keepOpen}
+  onRequestDismiss={keepOpen}
   onOpenChange={({ open }) => {
     if (!open) onClose()
   }}

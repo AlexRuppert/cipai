@@ -1,4 +1,5 @@
 import db, { type DbExecutor } from '@/server/db/connection'
+import { listed } from '@/server/db/listed'
 import {
   CardDirectionEnum,
   flashcardDirectionsTable,
@@ -207,12 +208,14 @@ export abstract class FsrsService {
   static reset(ids: number[], now: Date, executor: DbExecutor) {
     executor
       .delete(flashcardReviewLogsTable)
-      .where(inArray(flashcardReviewLogsTable.flashcardDirectionId, ids))
+      .where(
+        inArray(flashcardReviewLogsTable.flashcardDirectionId, listed(ids)),
+      )
       .run()
     executor
       .update(flashcardDirectionsTable)
       .set({ ...newSchedule(), revokedAt: now })
-      .where(inArray(flashcardDirectionsTable.id, ids))
+      .where(inArray(flashcardDirectionsTable.id, listed(ids)))
       .run()
   }
 

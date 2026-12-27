@@ -253,15 +253,29 @@ then creates or reuses the user's flashcard. The Add button opens a popup with t
 selection; adding without tags needs no further choice. "Only save, no review" adds the word [excluded from review](#excluded-from-review). Existing user tags may be attached;
 the picker can also create tags. The popup can switch to lists, for the same choice. Tags have a name of up to 100 characters, color and optional emoji,
 and can be assigned to or removed from cards. Deleting a tag removes its card
-associations. The last deletion on the Tags screen, of one or several tags, can be undone until the
+associations. "Select" on the Tags screen deletes several tags at once, or merges them: one of them stays as it is, and the words of the others
+get it. The last deletion or merge can be undone until the
 screen is left; the tags return to their cards. The tag picker can undo the last removal from a word.
+
+### Selecting many words
+
+"Select", next to "Filter" in the library or in the menu of a card, turns the cards into short rows with the meaning, the weakest answer of
+each skill, and the tags. A tap selects a word; "All" selects every word that fits the search and filter, also those not loaded yet. The
+selection stays while the user searches, filters or switches to the scheduled view, and says how many of its words are not shown. It ends with X, after a
+removal, or when the library is left. The buttons at the bottom take the place of the footer:
+
+- **Tags** and **Lists** show for each whether all, some or none of the words have it. A tap adds it to all, or removes it if all have it. Both can create
+  new ones. The last change can be undone until the sheet is closed; words put back into a list are then at its end.
+- **Tag with AI** as [below](#tags-by-ai), for these words, also if they have tags.
+- **Review** sets the same skills for all, or excludes them from review.
+- **More** exports them for Anki. Below a divider, it [resets or removes](#reset-and-remove) them.
 
 ### Tags by AI
 
 - **One word.** "Suggest tags" in the tag picker of a card or when adding a word shows up to three tags. A tap adds one;
-  a new tag is created only then. The X next to a new tag rejects it. The picker for several new words does not have this.
-- **Many words.** "Tag with AI" is in the filter panel of the library and, with the filter "Untagged", above the words. It takes the words
-  shown: those without tags, or all. With tags chosen under "Only these tags", which can be typed too, AI looks only for words
+  a new tag is created only then. "Tag with AI" in the menu of a card opens the same and asks at once. The X next to a new tag rejects it. The picker for several new words does not have this.
+- **Many words.** "Tag with AI" is among the buttons for [selected words](#selecting-many-words) and, with the filter "Untagged", above the words, where it takes
+  those shown. With tags chosen under "Only these tags", which can be typed too, AI looks only for words
   that fit them, also among tagged words.
 - **Progress.** 40 words are asked about at a time. Closing the dialog does not stop it; a button above the words leads back. After
   "Stop" or an error, the answers so far stay and "Continue" asks about the rest. Closing the app loses them.
@@ -286,7 +300,8 @@ opens the import, which puts the words directly into that list or section.
 
 A list shows its sections at the top, one of them or all together, and then its words in tabs:
 
-- **All**, in the order of the list, with a dot for how well each is known. A tap opens the entry; words can be removed.
+- **All**, in the order of the list, with a dot for how well each is known. A tap opens the entry; words can be removed. The icon "Select" next to the tabs
+  selects several, to remove them or to move them to the end of any list or section. A word that is there already is not doubled.
 - **New**, those not in the library. Nothing is chosen in advance; "Next 10" chooses the first ten. They are added as after an import.
 - **To choose**, words with several readings. The choice is saved in the list.
 - **Not found**, words that the dictionary lacks. One button asks AI for all of them, five at a time, with progress and a
@@ -311,7 +326,7 @@ created for words that are not in the dictionary. Up to 2,000 words can be impor
 "Keep as list" saves all of them, also those not in the dictionary, in a new [list](#lists) or one that exists. In the text, a line
 such as "# Lesson 1" begins a section.
 
-The same place exports all words as a text file for Anki. The library's filter panel exports only the words that are shown.
+The same place exports all words as a text file for Anki. In the library, "More" exports only the [selected words](#selecting-many-words).
 On phones, files are handed to the share sheet; elsewhere they are downloaded.
 
 "Save a backup" writes a ZIP file with readable JSON: words with notes, tags, schedules and all answers, lists, texts with their
@@ -360,8 +375,7 @@ given before can still be undone, which leaves the skill off.
 - **Reset** and adding the word again keep the choice.
 
 "Skills for new words" in the settings decides what a word starts with when it is added; it
-does not change existing words. To change many at once, "Filter" in the library has "Choose skills", which
-sets the same skills for all words shown there, not only those already loaded.
+does not change existing words. To change many at once, [select them](#selecting-many-words) and tap "Review".
 
 ### Excluded from review
 
@@ -369,7 +383,7 @@ A word with all three skills off is excluded: it stays in the library with its t
 comes up. Its card says "Excluded" instead of showing the bars. A word can be excluded
 
 - in the card's "More actions" menu, or in the details behind the bars;
-- for all words shown in the library, with "Filter", then "Exclude from review";
+- for many words, by [selecting them](#selecting-many-words), then "Review";
 - in a review, below the answer, but not in practice. The word leaves the session without a rating, and "Undo
   last answer" brings it back with the skills it had;
 - when it is added, with "Only save, no review". A word already in the library keeps its choice.
@@ -383,7 +397,8 @@ and reader. One that was never reviewed is in no level.
 
 ### Reset and remove
 
-The card's "More actions" menu also has "Exclude from review", Reset, which is disabled for a word never reviewed, and Remove. After a confirmation, Reset makes all directions new
+Both are behind "Reset or remove" at the end of the card's "More actions" menu, which then shows only these two, and for [selected words](#selecting-many-words) in "More". The
+confirmation for many words names the first five, how many are not shown, and how many have progress or notes to lose. Reset is disabled if no word was ever reviewed. After a confirmation, Reset makes all directions new
 and due now and deletes the review history; tags and the note stay. Remove, also
 after a confirmation, deletes the card with its schedules, history, note and tag
 assignments. The phrase stays in the dictionary, unless it was retired and nothing

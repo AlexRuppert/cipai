@@ -18,6 +18,7 @@
   import type { ReaderDto } from '@/server/api/reader/reader.schema'
   import { textList } from '@/stores/reader'
   import { createLatest } from '@/lib/search/search-state'
+  import { toggleSelected, type Selected } from '@/lib/selection'
   import { NO_ROOM, writing, writtenCount } from '@/stores/written-text'
   import SvelteVirtualList from '@humanspeak/svelte-virtual-list'
   import {
@@ -37,6 +38,7 @@
   import Notice from './Notice.svelte'
   import ReaderTextCard from './ReaderTextCard.svelte'
   import SearchInput from './SearchInput.svelte'
+  import SelectionHeader from './SelectionHeader.svelte'
   import TextFilterPanel from './TextFilterPanel.svelte'
   import { toaster } from './Toaster.svelte'
   import WritingState from './WritingState.svelte'
@@ -79,7 +81,7 @@
   let isPanelOpen = $state<boolean>(false)
   let deleting = $state.raw<{ ids: number[]; title: string } | null>(null)
   /** Null unless several texts are being selected. */
-  let selected = $state.raw<ReadonlySet<number> | null>(null)
+  let selected = $state.raw<Selected | null>(null)
   /** What the server found, and for which query. */
   let matches = $state.raw<{
     query: string
@@ -164,9 +166,7 @@
   }
 
   function toggle(id: number) {
-    const next = new Set(selected)
-    if (!next.delete(id)) next.add(id)
-    selected = next
+    if (selected) selected = toggleSelected(selected, id)
   }
 
   async function keep(id: number) {
@@ -229,16 +229,12 @@
 <div class="mx-auto w-full max-w-5xl">
   <div class="flex flex-wrap gap-1.5 px-2">
     {#if selected}
-      <ActionButton label="Stop selecting" onclick={() => (selected = null)}>
-        <X class="size-4" />
-        {chosenIds.length} selected
-      </ActionButton>
-      <ActionButton
-        isDisabled={chosenIds.length === found.length}
-        onclick={() => (selected = new Set(found.map(({ id }) => id)))}
-      >
-        All {found.length}
-      </ActionButton>
+      <SelectionHeader
+        selected={new Set(chosenIds)}
+        shown={found.map(({ id }) => id)}
+        onSelect={(next) => (selected = next)}
+        onStop={() => (selected = null)}
+      />
       <ActionButton
         isDisabled={!chosenIds.length}
         onclick={() =>

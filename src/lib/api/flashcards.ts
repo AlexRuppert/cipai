@@ -6,6 +6,7 @@ import type { FlashcardDirectionsDto } from '@/server/api/fsrs/fsrs.schema'
 import type {
   FlashcardDto,
   MixedPracticeDto,
+  SelectionDto,
 } from '@/server/api/flashcards/flashcards.schema'
 import type { Skill } from '../flashcard/directions'
 import type { CardFilter } from '../flashcard/filter'
@@ -107,17 +108,77 @@ export class FlashcardsApi {
   }
 
   /** The words that fit, for a file. Null if it failed. */
-  static async getExport(query: FlashcardDto.Input.ExportQuery = {}) {
-    const { data, error } = await client.api.flashcards.export.get({ query })
+  static async getExport(cards: FlashcardDto.Input.Export = {}) {
+    const { data, error } = await client.api.flashcards.export.post(cards)
     return errorHandler(null, data, error)
   }
 
   /** The words that fit, for AI to choose tags. Null if it failed. */
-  static async getForTagging(query: FlashcardDto.Input.TaggingQuery) {
-    const { data, error } = await client.api.flashcards['for-tagging'].get({
-      query,
-    })
+  static async getForTagging(cards: FlashcardDto.Input.Cards) {
+    const { data, error } =
+      await client.api.flashcards['for-tagging'].post(cards)
     return errorHandler(null, data, error)
+  }
+
+  /** All words that fit, in order. Null if it failed. */
+  static async getIds(
+    query: FlashcardDto.Input.IdsQuery,
+  ): Promise<number[] | null> {
+    const { data, error } = await client.api.flashcards.many.ids.get({ query })
+    return errorHandler<number[] | null>(null, data, error)
+  }
+
+  /** What selected words have in common and could lose. Null if it failed. */
+  static async getSelection(ids: number[]): Promise<SelectionDto | null> {
+    const { data, error } = await client.api.flashcards.many.summary.post({
+      ids,
+    })
+    return errorHandler<SelectionDto | null>(null, data, error)
+  }
+
+  /** Returns the ids of the words that changed, or null if it failed. */
+  static async setTagOfMany(
+    ids: number[],
+    tagId: number,
+    isOn: boolean,
+  ): Promise<number[] | null> {
+    const { data, error } = await client.api.flashcards.many.tag.put({
+      ids,
+      tagId,
+      isOn,
+    })
+    return errorHandler<number[] | null>(null, data?.changed, error)
+  }
+
+  /** The same for a word list or section. */
+  static async setListOfMany(
+    ids: number[],
+    listId: number,
+    isOn: boolean,
+  ): Promise<number[] | null> {
+    const { data, error } = await client.api.flashcards.many.list.put({
+      ids,
+      listId,
+      isOn,
+    })
+    return errorHandler<number[] | null>(null, data?.changed, error)
+  }
+
+  /** Makes words new again and deletes their history. Returns how many, or null. */
+  static async resetMany(ids: number[]): Promise<number | null> {
+    const { data, error } = await client.api.flashcards.many.reset.post({ ids })
+    if (!error) unsent.forgetCards(ids)
+    return errorHandler<number | null>(null, data?.count, error)
+  }
+
+  /** Deletes cards with their history. Returns how many were left to delete, or null. */
+  static async removeMany(ids: number[]): Promise<number | null> {
+    const { data, error } = await client.api.flashcards.many.remove.post({
+      ids,
+    })
+    LocalDictionaryApi.forgetSearches()
+    if (!error) unsent.forgetCards(ids)
+    return errorHandler<number | null>(null, data?.count, error)
   }
 
   /** What the server has stored for this user. Null if it failed. */
@@ -252,7 +313,7 @@ export class FlashcardsApi {
     let { data, error } = await client.api
       .flashcards({ id: flashcardId })
       .reset.post()
-    if (!error) unsent.forgetCard(flashcardId)
+    if (!error) unsent.forgetCards([flashcardId])
     data = errorHandler(null, data, error)
     return data
   }
@@ -280,13 +341,10 @@ export class FlashcardsApi {
     return errorHandler<FlashcardDto.Output.Get | null>(null, data, error)
   }
 
-  /** The same for all words that fit. Returns how many, or null if it failed. */
-  static async setSkillsOfMany(
-    cards: CardFilter & { phraseQuery?: string },
-    skills: Skill[],
-  ) {
-    const { data, error } = await client.api.flashcards.skills.put({
-      cards,
+  /** The same for many words. Returns how many, or null if it failed. */
+  static async setSkillsOfMany(ids: number[], skills: Skill[]) {
+    const { data, error } = await client.api.flashcards.many.skills.put({
+      ids,
       skills,
     })
     return errorHandler<number | null>(null, data?.count, error)
@@ -297,7 +355,7 @@ export class FlashcardsApi {
     const { error } = await client.api.flashcards({ id: flashcardId }).delete()
     LocalDictionaryApi.forgetSearches()
     if (!error || error.status === 404) {
-      unsent.forgetCard(flashcardId)
+      unsent.forgetCards([flashcardId])
       return true
     }
     errorHandler(null, null, error)

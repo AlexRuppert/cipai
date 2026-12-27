@@ -72,6 +72,13 @@ export const tagsController = new Elysia({ prefix: '/tags' })
     },
   )
   .post(
+    'merge',
+    ({ body, user, status }) => TagsService.merge(body, user.id) ?? status(404),
+    {
+      body: TagDto.input.merge,
+    },
+  )
+  .post(
     'assign',
     ({ body, user, status }) => {
       TagsService.assignToCards(body, user.id)

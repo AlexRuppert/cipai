@@ -1,4 +1,5 @@
 import db, { type DbExecutor } from '@/server/db/connection'
+import { listed } from '@/server/db/listed'
 import {
   AI_SOURCE,
   flashcardDirectionsTable,
@@ -38,7 +39,6 @@ import {
   isFiltered,
   matchesFilter,
   sortCards,
-  type CardFilter,
   type CardOutline,
   type Sort,
 } from '@/lib/flashcard/filter'
@@ -173,7 +173,7 @@ export abstract class FlashcardsService {
    */
   static async find(
     userId: string,
-    { phraseQuery, ...filter }: CardFilter & { phraseQuery?: string } = {},
+    { phraseQuery, ids, ...filter }: FlashcardDto.Input.Cards = {},
     sort: Sort = 'added',
   ): Promise<CardOutline[]> {
     const phraseIds = phraseQuery?.trim()
@@ -182,9 +182,12 @@ export abstract class FlashcardsService {
           ...FlashcardsService.searchNotes(phraseQuery, userId),
         ])
       : null
+    const chosen = ids && new Set(ids)
     const cards = FlashcardsService.outlines(userId).filter(
       ({ phraseId, ...card }) =>
-        (!phraseIds || phraseIds.has(phraseId)) && matchesFilter(card, filter),
+        (!chosen || chosen.has(card.id)) &&
+        (!phraseIds || phraseIds.has(phraseId)) &&
+        matchesFilter(card, filter),
     )
     return sortCards(cards, sort, filter.skill)
   }
@@ -218,7 +221,7 @@ export abstract class FlashcardsService {
       .map(({ phraseId }) => phraseId)
   }
 
-  private static dueBy(cards: CardOutline[], until: Date, skill?: Skill) {
+  static dueBy(cards: CardOutline[], until: Date, skill?: Skill) {
     return cards.filter(({ directions }) => {
       const due = nextDue(directions, skill)
       return due && due <= until
@@ -306,7 +309,7 @@ export abstract class FlashcardsService {
 
   /** Only what AI needs to choose tags for the words that fit. */
   static async forTagging(
-    query: FlashcardDto.Input.TaggingQuery,
+    query: FlashcardDto.Input.Cards,
     userId: string,
   ): Promise<TaggableWord[]> {
     const found = await FlashcardsService.find(userId, query)
@@ -565,7 +568,7 @@ export abstract class FlashcardsService {
           .from(flashcardsToTagsTable)
           .where(eq(flashcardsToTagsTable.flashcardId, card.id))
           .get()
-      if (isUntouched) FlashcardsService.delete(card.id, userId)
+      if (isUntouched) FlashcardsService.delete([card.id], userId)
     }
   }
 
@@ -582,19 +585,17 @@ export abstract class FlashcardsService {
       .all()
   }
 
-  /** The user no longer knows the word of this card, or starts over with it. */
-  private static forgetKnown(id: number, userId: string, tx: DbExecutor) {
-    const phraseId = tx
+  /** The user no longer knows the words of these cards, or starts over with them. */
+  private static forgetKnown(ids: number[], userId: string, tx: DbExecutor) {
+    const phraseIds = tx
       .select({ id: flashcardsTable.phraseId })
       .from(flashcardsTable)
-      .where(
-        and(eq(flashcardsTable.id, id), eq(flashcardsTable.userId, userId)),
-      )
+      .where(FlashcardsService.isOwn(ids, userId))
     tx.delete(knownPhrasesTable)
       .where(
         and(
           eq(knownPhrasesTable.userId, userId),
-          inArray(knownPhrasesTable.phraseId, phraseId),
+          inArray(knownPhrasesTable.phraseId, phraseIds),
         ),
       )
       .run()
@@ -625,7 +626,7 @@ export abstract class FlashcardsService {
       if (directions.size !== ratings.length) return 'conflict'
 
       if (ratings.some(({ rating }) => rating === 'again')) {
-        FlashcardsService.forgetKnown(id, userId, tx)
+        FlashcardsService.forgetKnown([id], userId, tx)
       }
 
       const { retention } = SettingsService.get(userId, tx)
@@ -714,18 +715,35 @@ export abstract class FlashcardsService {
     })
   }
 
-  /** Makes the word new again and deletes its review history. Tags and the note stay. */
-  static reset(id: number, userId: string, now = new Date()): boolean {
+  private static isOwn(ids: number[], userId: string) {
+    return and(
+      eq(flashcardsTable.userId, userId),
+      inArray(flashcardsTable.id, listed(ids)),
+    )
+  }
+
+  /**
+   * Makes words new again and deletes their review history. Tags and notes stay. Returns
+   * how many of the cards are the user's.
+   */
+  static reset(ids: number[], userId: string, now = new Date()): number {
     return db.transaction((tx) => {
-      const rows = FlashcardsService.ownDirections(id, userId, tx)
-      if (!rows.length) return false
-      FlashcardsService.forgetKnown(id, userId, tx)
-      FsrsService.reset(
-        rows.map((row) => row.id),
-        now,
-        tx,
-      )
-      return true
+      const rows = tx
+        .select({
+          id: flashcardDirectionsTable.id,
+          flashcardId: flashcardDirectionsTable.flashcardId,
+        })
+        .from(flashcardDirectionsTable)
+        .innerJoin(
+          flashcardsTable,
+          eq(flashcardDirectionsTable.flashcardId, flashcardsTable.id),
+        )
+        .where(FlashcardsService.isOwn(ids, userId))
+        .all()
+      if (!rows.length) return 0
+      FlashcardsService.forgetKnown(ids, userId, tx)
+      FsrsService.reset(mapProp(rows, 'id'), now, tx)
+      return new Set(mapProp(rows, 'flashcardId')).size
     })
   }
 
@@ -764,19 +782,20 @@ export abstract class FlashcardsService {
     })
   }
 
-  /** Removes the card with its schedules, history and tag assignments. */
-  static delete(id: number, userId: string): boolean {
+  /**
+   * Removes cards with their schedules, history and tag assignments. Returns how many of
+   * them were the user's.
+   */
+  static delete(ids: number[], userId: string): number {
     return db.transaction((tx) => {
-      FlashcardsService.forgetKnown(id, userId, tx)
+      FlashcardsService.forgetKnown(ids, userId, tx)
       const removed = tx
         .delete(flashcardsTable)
-        .where(
-          and(eq(flashcardsTable.id, id), eq(flashcardsTable.userId, userId)),
-        )
+        .where(FlashcardsService.isOwn(ids, userId))
         .returning({ id: flashcardsTable.id })
         .all()
       PhraseMaintenance.removeUnusedRetired(tx)
-      return removed.length > 0
+      return removed.length
     })
   }
 

@@ -7,10 +7,15 @@
   import {
     CalendarOff,
     CalendarPlus,
+    ChevronLeft,
+    ChevronRight,
     EllipsisVertical,
     Lightbulb,
+    ListChecks,
     RotateCcw,
+    Sparkles,
     Trash2,
+    TriangleAlert,
   } from '@lucide/svelte'
   import { Menu } from '@skeletonlabs/skeleton-svelte'
   import ConfirmDialog, { type Confirmation } from './ConfirmDialog.svelte'
@@ -22,9 +27,20 @@
     /** After a reset, or after the word was excluded from review or included again. */
     onChanged?: (flashcard: FlashcardDto.Output.Get) => void
     onRemoved?: () => void
+    /** Asks AI for tags for this word. */
+    onTag: () => void
+    /** Offers to select several words, beginning with this one. */
+    onSelect?: () => void
     class?: string
   }
-  let { flashcard, onChanged, onRemoved, class: className }: Props = $props()
+  let {
+    flashcard,
+    onChanged,
+    onRemoved,
+    onTag,
+    onSelect,
+    class: className,
+  }: Props = $props()
 
   const note = $derived(noteOf(flashcard))
   /** A new word has nothing to reset. */
@@ -46,6 +62,8 @@
     onChanged?.(updated)
   }
 
+  /** The menu shows what deletes something, instead of the everyday actions. */
+  let isDangerous = $state<boolean>(false)
   let confirmation = $state.raw<Confirmation | null>(null)
 
   function confirmReset() {
@@ -76,6 +94,10 @@
   const ACTIONS: Record<string, () => void> = {
     note: () => editNote(flashcard),
     review: toggleReview,
+    tag: () => onTag(),
+    select: () => onSelect?.(),
+    dangerous: () => (isDangerous = true),
+    everyday: () => (isDangerous = false),
     reset: confirmReset,
     remove: confirmRemove,
   }
@@ -85,6 +107,7 @@
   kind="menu"
   placement="top-end"
   onSelect={(value) => ACTIONS[value]?.()}
+  onOpenChange={() => (isDangerous = false)}
   class={['btn-icon size-11 shrink-0 opacity-60', className]}
   aria-label="More actions"
   title="More actions"
@@ -92,30 +115,64 @@
   {#snippet trigger()}<EllipsisVertical class="size-4" />{/snippet}
 
   <Menu.Content class="animate-rise-in">
-    <Menu.Item value="note" class="h-11">
-      <Lightbulb class="size-4" />
-      <Menu.ItemText>{note ? 'Change note…' : 'Add a note…'}</Menu.ItemText>
-    </Menu.Item>
-    <Menu.Item value="review" class="h-11">
-      {#if isOut}
-        <CalendarPlus class="size-4" />
-      {:else}
-        <CalendarOff class="size-4" />
-      {/if}
-      <Menu.ItemText>
-        {isOut ? 'Include in review' : 'Exclude from review'}
-      </Menu.ItemText>
-    </Menu.Item>
-    <Menu.Item value="reset" class="h-11" disabled={!canReset}>
-      <RotateCcw class="size-4" />
-      <Menu.ItemText>Reset…</Menu.ItemText>
-    </Menu.Item>
-    <Menu.Item value="remove" class="h-11 text-error-100">
-      <Trash2 class="size-4" />
-      <Menu.ItemText>Remove…</Menu.ItemText>
-    </Menu.Item>
+    {#if isDangerous}
+      {@render dangerous()}
+    {:else}
+      {@render everyday()}
+    {/if}
   </Menu.Content>
 </LazyPopup>
+
+{#snippet everyday()}
+  <Menu.Item value="note" class="h-11">
+    <Lightbulb class="size-4" />
+    <Menu.ItemText>{note ? 'Change note…' : 'Add a note…'}</Menu.ItemText>
+  </Menu.Item>
+  <Menu.Item value="review" class="h-11">
+    {#if isOut}
+      <CalendarPlus class="size-4" />
+    {:else}
+      <CalendarOff class="size-4" />
+    {/if}
+    <Menu.ItemText>
+      {isOut ? 'Include in review' : 'Exclude from review'}
+    </Menu.ItemText>
+  </Menu.Item>
+  <Menu.Item value="tag" class="h-11 text-violet-200">
+    <Sparkles class="size-4" />
+    <Menu.ItemText>Tag with AI…</Menu.ItemText>
+  </Menu.Item>
+  {#if onSelect}
+    <Menu.Item value="select" class="h-11">
+      <ListChecks class="size-4" />
+      <Menu.ItemText>Select</Menu.ItemText>
+    </Menu.Item>
+  {/if}
+  <!-- apart from the others and one step further, against wrong taps -->
+  <Menu.Separator class="my-2" />
+  <Menu.Item value="dangerous" class="h-11" closeOnSelect={false}>
+    <TriangleAlert class="size-4" />
+    <Menu.ItemText>Reset or remove</Menu.ItemText>
+    <ChevronRight class="ml-auto size-4 opacity-60" />
+  </Menu.Item>
+{/snippet}
+
+{#snippet dangerous()}
+  <Menu.Item value="reset" class="h-11" disabled={!canReset}>
+    <RotateCcw class="size-4" />
+    <Menu.ItemText>Reset…</Menu.ItemText>
+  </Menu.Item>
+  <Menu.Item value="remove" class="h-11 text-error-100">
+    <Trash2 class="size-4" />
+    <Menu.ItemText>Remove…</Menu.ItemText>
+  </Menu.Item>
+  <Menu.Separator class="my-2" />
+  <!-- at the end, where the finger is, so that a double tap does no harm -->
+  <Menu.Item value="everyday" class="h-11" closeOnSelect={false}>
+    <ChevronLeft class="size-4" />
+    <Menu.ItemText>Back</Menu.ItemText>
+  </Menu.Item>
+{/snippet}
 
 {#if confirmation}
   <ConfirmDialog {...confirmation} onClose={() => (confirmation = null)} />

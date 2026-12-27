@@ -1,4 +1,4 @@
-<!-- Chooses skills. -->
+<!-- Chooses skills. The last one stays on. -->
 <script lang="ts">
   import { SKILL_NAMES, type Skill } from '@/lib/flashcard/directions'
   import { SKILL_ICONS } from '@/lib/flashcard/skill-icons'
@@ -8,15 +8,13 @@
   interface Props {
     skills: Skill[]
     label: string
-    /** Otherwise the last one stays on. */
-    canBeEmpty?: boolean
     onChange: (skills: Skill[]) => void
   }
-  let { skills, label, canBeEmpty = false, onChange }: Props = $props()
+  let { skills, label, onChange }: Props = $props()
 
   function toggle(skill: Skill) {
     const next = toggleSkill(skills, skill)
-    if (next.length || canBeEmpty) onChange(next)
+    if (next.length) onChange(next)
   }
 </script>
 

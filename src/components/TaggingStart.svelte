@@ -1,7 +1,7 @@
 <!-- Which words AI should tag, and with which tags. -->
 <script lang="ts">
   import { FlashcardsApi } from '@/lib/api/flashcards'
-  import type { CardFilter } from '@/lib/flashcard/filter'
+  import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
   import { count } from '@/lib/statistics/texts'
   import type { KnownTag, TaggableWord } from '@/lib/tags/tagging'
   import type { TagDto } from '@/server/api/tags/tags.schema'
@@ -16,18 +16,19 @@
   import TagsPicker, { type TagCreateInput } from './TagsPicker.svelte'
 
   interface Props {
-    query: CardFilter & { phraseQuery?: string }
+    cards: FlashcardDto.Input.Cards
     tags: TagDto.Output.Get[]
     onClose: () => void
   }
-  let { query, tags, onClose }: Props = $props()
+  let { cards, tags, onClose }: Props = $props()
 
   /** `isTyped`: does not exist yet, so its id is only for this dialog. */
   type Chosen = KnownTag & { id: number; isTyped?: boolean }
 
   let words = $state.raw<TaggableWord[] | null>(null)
   let hasFailed = $state<boolean>(false)
-  let isAll = $state<boolean>(false)
+  /** Who selected words means these, also if they have tags. */
+  let isAll = $state<boolean>(untrack(() => !!cards.ids))
   let chosen = $state.raw<Chosen[]>([])
   let needsKey = $state<boolean>(false)
 
@@ -45,7 +46,7 @@
 
   async function load() {
     hasFailed = false
-    words = await FlashcardsApi.getForTagging(query)
+    words = await FlashcardsApi.getForTagging(cards)
     hasFailed = !words
   }
   untrack(() => void load())

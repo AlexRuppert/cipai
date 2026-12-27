@@ -38,6 +38,11 @@ const dto = {
     removeWords: t.Object({
       wordIds: t.Array(t.Integer(), { minItems: 1 }),
     }),
+    move: t.Object({
+      wordIds: t.Array(t.Integer(), { minItems: 1 }),
+      /** A list or section. */
+      to: t.Integer(),
+    }),
     /** Says which entry a word means. */
     reading: t.Object({
       wordId: t.Integer(),
@@ -79,6 +84,7 @@ export namespace WordListDto {
     export type Post = Static<typeof dto.input.post>
     export type Put = Static<typeof dto.input.put>
     export type Word = Static<typeof dto.input.addWords>['words'][number]
+    export type Move = Static<typeof dto.input.move>
     export type Reading = Static<typeof dto.input.reading>
   }
   export namespace Output {

@@ -207,12 +207,12 @@ async function simulate(seed: number, steps: number) {
       outdate(target!, isRead ? undefined : names)
     },
     async reset(_: Device, word: Word) {
-      FlashcardsService.reset(word.id, user.id, new Date(now))
+      FlashcardsService.reset([word.id], user.id, new Date(now))
       for (const name of word.history.keys()) word.history.set(name, [])
       outdate(word)
     },
     async remove(_: Device, word: Word) {
-      FlashcardsService.delete(word.id, user.id)
+      FlashcardsService.delete([word.id], user.id)
       words[words.indexOf(word)] = await add(word.phraseId)
     },
     async skills(_: Device, word: Word) {

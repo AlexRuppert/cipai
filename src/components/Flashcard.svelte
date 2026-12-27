@@ -2,6 +2,7 @@
   import type { CustomElement } from '@/lib/svelte.svelte'
   import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
   import type { TagDto } from '@/server/api/tags/tags.schema'
+  import AiTagsSheet from './AiTagsSheet.svelte'
   import CardLists from './CardLists.svelte'
   import CardNote from './CardNote.svelte'
   import FlashcardMenu from './FlashcardMenu.svelte'
@@ -18,12 +19,15 @@
     flashcard: FlashcardDto.Output.Get
     onChanged?: (flashcard: FlashcardDto.Output.Get) => void
     onRemoved?: (flashcardId: number) => void
+    /** Offers to select several words, beginning with this one. */
+    onSelect?: () => void
   }
 
   let {
     flashcard,
     onChanged,
     onRemoved,
+    onSelect,
     class: className,
     ...rest
   }: Props = $props()
@@ -32,16 +36,14 @@
 
   const FADE_MS = 150
   let isLeaving = $state<boolean>(false)
+  let isAskingAi = $state<boolean>(false)
 
   function fadeOut() {
     isLeaving = true
     setTimeout(() => onRemoved?.(flashcard.id), FADE_MS)
   }
 
-  async function handleAssignTags(
-    flashcardId: number,
-    tags: TagDto.Output.Get[],
-  ) {
+  async function handleAssignTags(flashcardId: number, tags: { id: number }[]) {
     const updated = await FlashcardsApi.assignTags(
       flashcardId,
       tags.map((tag) => tag.id),
@@ -50,10 +52,7 @@
     return !!updated
   }
 
-  async function handleRemoveTags(
-    flashcardId: number,
-    tags: TagDto.Output.Get[],
-  ) {
+  async function handleRemoveTags(flashcardId: number, tags: { id: number }[]) {
     const updated = await FlashcardsApi.removeTags(
       flashcardId,
       tags.map((tag) => tag.id),
@@ -111,6 +110,23 @@
       <span class="max-[359px]:sr-only">Added</span>
       {shortDate(flashcard.createdAt)}
     </span>
-    <FlashcardMenu {flashcard} {onChanged} onRemoved={fadeOut} />
+    <FlashcardMenu
+      {flashcard}
+      {onChanged}
+      {onSelect}
+      onTag={() => (isAskingAi = true)}
+      onRemoved={fadeOut}
+    />
   </div>
 </div>
+
+{#if isAskingAi}
+  <AiTagsSheet
+    phrase={flashcard.phrase}
+    tags={flashcard.tags}
+    onAssignTags={(tags) => handleAssignTags(flashcard.id, tags)}
+    onRemoveTags={(tags) => handleRemoveTags(flashcard.id, tags)}
+    onCreateTags={handleCreateTags}
+    onClose={() => (isAskingAi = false)}
+  />
+{/if}

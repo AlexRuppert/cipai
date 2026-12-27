@@ -22,17 +22,10 @@
   import { SKILL_ICONS } from '@/lib/flashcard/skill-icons'
   import type { NamedList } from '@/lib/word-lists/word-lists'
   import type { TagDto } from '@/server/api/tags/tags.schema'
-  import {
-    CalendarOff,
-    CalendarPlus,
-    SlidersHorizontal,
-    Sparkles,
-  } from '@lucide/svelte'
   import { Dialog } from '@skeletonlabs/skeleton-svelte'
   import type { Snippet } from 'svelte'
   import BottomSheet from './BottomSheet.svelte'
   import FilterChip from './FilterChip.svelte'
-  import SaveFileButton from './SaveFileButton.svelte'
   import ListFilter from './ListFilter.svelte'
   import TagFilter from './TagFilter.svelte'
 
@@ -46,30 +39,10 @@
     total: number | null
     onChange: (filter: CardFilter) => void
     onSort: (sort: Sort) => void
-    /** Offers to change the skills of all words that are shown. */
-    onChooseSkills?: () => void
-    /** Offers to exclude them from review, or to include them if they are excluded. */
-    onToggleReview?: () => void
-    /** Offers to let AI choose tags for them. */
-    onTag?: () => void
-    /** Offers all words that are shown as a file for Anki. */
-    onLoadFile?: () => Promise<File | null>
     onClose: () => void
   }
-  let {
-    filter,
-    tags,
-    lists,
-    sort,
-    total,
-    onChange,
-    onSort,
-    onChooseSkills,
-    onToggleReview,
-    onTag,
-    onLoadFile,
-    onClose,
-  }: Props = $props()
+  let { filter, tags, lists, sort, total, onChange, onSort, onClose }: Props =
+    $props()
 
   const set = (patch: CardFilter) => onChange(changeFilter(filter, patch))
 </script>
@@ -201,55 +174,6 @@
         <ListFilter inline {lists} {filter} {onChange} />
       {/snippet}
       {@render section('Lists', '', listFilter)}
-    {/if}
-
-    {#if onChooseSkills && onLoadFile}
-      <section class="mt-2 border-t border-surface-500/20 pt-3 pb-1">
-        <h3 class="heading pb-2 text-sm">
-          With {total === 1 ? 'this word' : `these ${total ?? ''} words`}
-        </h3>
-        <div class="flex flex-wrap gap-2">
-          <button
-            type="button"
-            class="btn preset-tonal h-11 text-sm"
-            disabled={!total}
-            onclick={onChooseSkills}
-          >
-            <SlidersHorizontal class="size-4" />
-            Choose skills
-          </button>
-          <button
-            type="button"
-            class="btn preset-tonal h-11 text-sm"
-            disabled={!total}
-            onclick={onToggleReview}
-          >
-            {#if filter.turnedOff === 'all'}
-              <CalendarPlus class="size-4" />
-              Include in review
-            {:else}
-              <CalendarOff class="size-4" />
-              Exclude from review
-            {/if}
-          </button>
-          <button
-            type="button"
-            class="btn preset-tonal h-11 text-sm text-violet-200"
-            disabled={!total}
-            onclick={onTag}
-          >
-            <Sparkles class="size-4" />
-            Tag with AI
-          </button>
-          {#key filter}
-            <SaveFileButton
-              label="Export for Anki"
-              disabled={!total}
-              load={onLoadFile}
-            />
-          {/key}
-        </div>
-      </section>
     {/if}
   </div>
   {#snippet footer()}

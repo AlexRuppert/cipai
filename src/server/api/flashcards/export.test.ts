@@ -75,8 +75,8 @@ beforeAll(async () => {
 })
 
 describe('words for a file', () => {
-  const load = async (user: TestUser, query = '') =>
-    (await user.request<ExportedWord[]>('GET', `/flashcards/export${query}`))
+  const load = async (user: TestUser, cards: object = {}) =>
+    (await user.request<ExportedWord[]>('POST', '/flashcards/export', cards))
       .body
 
   test('have everything for a card in Anki', async () => {
@@ -101,16 +101,16 @@ describe('words for a file', () => {
   })
 
   test('fit the filter, the text and the order', async () => {
-    const chars = async (query: string) =>
-      (await load(alice, query)).map((w) => w.charText)
-    expect(await chars(`?tagIds=${tagId}`)).toEqual(['骆驼'])
-    expect(await chars('?phraseQuery=lizard')).toEqual(['蜥蜴'])
-    expect(await chars('?sort=pinyin')).toEqual(['刺猬', '骆驼', '蜥蜴'])
+    const chars = async (cards: object) =>
+      (await load(alice, cards)).map((w) => w.charText)
+    expect(await chars({ tagIds: [tagId] })).toEqual(['骆驼'])
+    expect(await chars({ phraseQuery: 'lizard' })).toEqual(['蜥蜴'])
+    expect(await chars({ sort: 'pinyin' })).toEqual(['刺猬', '骆驼', '蜥蜴'])
   })
 
   test('are never those of another user', async () => {
     expect(await load(bob)).toEqual([])
-    expect(await load(bob, `?tagIds=${tagId}`)).toEqual([])
+    expect(await load(bob, { tagIds: [tagId] })).toEqual([])
   })
 })
 

@@ -147,11 +147,11 @@ test('undo restores the exact schedule, which always matches the history', async
       change()
       expect(await load(card.id)).toEqual(after)
     } else if (action === 'reset') {
-      expect(FlashcardsService.reset(card.id, user.id)).toBe(true)
+      expect(FlashcardsService.reset([card.id], user.id)).toBe(1)
       card.answers = []
       expect((await load(card.id)).every((d) => d.reps === 0)).toBe(true)
     } else {
-      expect(FlashcardsService.delete(card.id, user.id)).toBe(true)
+      expect(FlashcardsService.delete([card.id], user.id)).toBe(1)
       for (const { id } of directions) expect(logsOf.all(id)).toEqual([])
       cards[index] = await add(card.phraseId)
     }

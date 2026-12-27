@@ -38,6 +38,18 @@ export class TagsApi {
     return data && typeof data === 'object' ? data.flashcardIds : []
   }
 
+  /**
+   * Gives the words of these tags the tag `into` and deletes the others. Returns the
+   * deleted ones, for `assignToCards`, and the cards that got the tag. Null if it failed.
+   */
+  static async merge(
+    ids: number[],
+    into: number,
+  ): Promise<TagDto.Output.Merged | null> {
+    const { data, error } = await client.api.tags.merge.post({ ids, into })
+    return errorHandler<TagDto.Output.Merged | null>(null, data, error)
+  }
+
   static async assignToCards(
     tags: TagDto.Input.Assign['tags'],
   ): Promise<boolean> {

@@ -236,34 +236,28 @@ test('new words get the skills chosen in the settings', async () => {
   ).toHaveLength(3)
 })
 
-test('many words can be changed at once, but only the own ones that fit', async () => {
+test('many words can be changed at once, but only the own ones', async () => {
   const other = await createUser()
   const foreign = await add(phraseIds[1]!, other)
   const second = await add(phraseIds[1]!)
   const third = await add(phraseIds[2]!)
-  const setAll = (cards: object, skills: string[]) =>
-    owner.request<{ count: number }>('PUT', '/flashcards/skills', {
-      cards,
-      skills,
-    })
+  const setAll = async (ids: number[], skills: string[]) =>
+    (
+      await owner.request<{ count: number }>('PUT', '/flashcards/many/skills', {
+        ids,
+        skills,
+      })
+    ).body.count
   const skillsOf = async (id: number) =>
     skillsTurnedOn((await get(id)).directions)
 
-  expect((await setAll({ phraseQuery: 'speak' }, ['Listen'])).body).toEqual({
-    count: 1,
-  })
+  expect(await setAll([second.id, card.id, foreign.id], ['Listen'])).toBe(2)
   expect(await skillsOf(second.id)).toEqual(['Listen'])
+  expect(await skillsOf(card.id)).toEqual(['Listen'])
   expect(await skillsOf(third.id)).toHaveLength(3)
-
-  await rate('Read', 'good')
-  expect((await setAll({ levels: [0] }, ['Read'])).body).toEqual({ count: 2 })
-  expect(await skillsOf(card.id)).toHaveLength(3)
-  expect(await skillsOf(second.id)).toEqual(['Read'])
-  expect((await setAll({}, ['Speak'])).body).toEqual({ count: 3 })
-  expect((await setAll({ phraseQuery: 'speak' }, [])).body.count).toBe(1)
+  expect(await setAll([second.id], [])).toBe(1)
   expect(await skillsOf(second.id)).toEqual([])
-  expect((await setAll({ turnedOff: 'all' }, ['Read'])).body.count).toBe(1)
-  expect(await skillsOf(second.id)).toEqual(['Read'])
+  expect(await setAll([foreign.id], ['Read'])).toBe(0)
 
   const untouched = rawDb
     .query<{ n: number }, [number]>(

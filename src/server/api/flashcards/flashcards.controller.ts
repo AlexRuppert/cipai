@@ -8,14 +8,15 @@ import {
 import { idColumn } from '@/server/api/schema'
 import { subSeconds } from 'date-fns'
 import Elysia, { NotFoundError } from 'elysia'
+import { BulkService } from './bulk.service'
 import { FlashcardsService } from './flashcards.service'
 import { BackupDto } from './backup.schema'
 import { ExportService } from './export.service'
 import { ImportService } from './import.service'
 import { MixedPracticeService } from './mixed-practice.service'
 import { PracticeService } from './practice.service'
-import { mapProp } from '../collection'
 import { stripToSchema } from '../response'
+import { refuse } from '../word-lists/word-lists.controller'
 
 export const flashcardsController = new Elysia({ prefix: '/flashcards' })
   .derive(deriveUserHelper)
@@ -55,14 +56,23 @@ export const flashcardsController = new Elysia({ prefix: '/flashcards' })
     },
   )
   .get('mixed-practice', ({ user }) => MixedPracticeService.choose(user.id))
-  .get('export', ({ query, user }) => ExportService.words(query, user.id), {
-    query: FlashcardDto.input.exportQuery,
+  // these only read, but a selection is too long for an address
+  .post('export', ({ body, user }) => ExportService.words(body, user.id), {
+    body: FlashcardDto.input.export,
   })
-  .get(
+  .post(
     'for-tagging',
-    ({ query, user }) => FlashcardsService.forTagging(query, user.id),
-    { query: FlashcardDto.input.taggingQuery },
+    ({ body, user }) => FlashcardsService.forTagging(body, user.id),
+    { body: FlashcardDto.input.cards },
   )
+  .post(
+    'many/summary',
+    ({ body, user }) => BulkService.summary(body.ids, user.id),
+    { body: FlashcardDto.input.many },
+  )
+  .get('many/ids', ({ query, user }) => BulkService.ids(query, user.id), {
+    query: FlashcardDto.input.idsQuery,
+  })
   .get('backup', ({ user }) => ExportService.backup(user.id))
   .post('backup', ({ body, user }) => ImportService.load(body, user.id), {
     body: BackupDto.part,
@@ -101,7 +111,7 @@ export const flashcardsController = new Elysia({ prefix: '/flashcards' })
   .delete(
     ':id',
     ({ params, user, status }) => {
-      if (!FlashcardsService.delete(params.id, user.id)) return status(404)
+      if (!FlashcardsService.delete([params.id], user.id)) return status(404)
     },
     {
       params: idColumn,
@@ -152,7 +162,7 @@ export const flashcardsController = new Elysia({ prefix: '/flashcards' })
   .post(
     ':id/reset',
     async ({ params, user, status }) => {
-      if (!FlashcardsService.reset(params.id, user.id)) return status(404)
+      if (!FlashcardsService.reset([params.id], user.id)) return status(404)
       const flashcard = await FlashcardsService.get(params.id, user.id)
       if (!flashcard) return status(404)
       return stripToSchema(FlashcardDto.output.get, flashcard)
@@ -186,15 +196,41 @@ export const flashcardsController = new Elysia({ prefix: '/flashcards' })
     },
   )
   .put(
-    'skills',
-    async ({ body, user }) => {
-      const cards = await FlashcardsService.find(user.id, body.cards)
-      const ids = mapProp(cards, 'id')
-      return { count: FlashcardsService.setSkills(ids, body.skills, user.id) }
+    'many/skills',
+    ({ body, user }) => ({
+      count: FlashcardsService.setSkills(body.ids, body.skills, user.id),
+    }),
+    { body: FlashcardDto.input.skillsOfMany },
+  )
+  .put(
+    'many/tag',
+    ({ body, user, status }) => {
+      const changed = BulkService.setTag(body, user.id)
+      return changed ? { changed } : status(404)
     },
-    {
-      body: FlashcardDto.input.skillsOfMany,
+    { body: FlashcardDto.input.tagOfMany },
+  )
+  .put(
+    'many/list',
+    ({ body, user }) => {
+      const changed = BulkService.setList(body, user.id)
+      return typeof changed === 'string' ? refuse(changed) : { changed }
     },
+    { body: FlashcardDto.input.listOfMany },
+  )
+  .post(
+    'many/reset',
+    ({ body, user }) => ({
+      count: FlashcardsService.reset(body.ids, user.id),
+    }),
+    { body: FlashcardDto.input.many },
+  )
+  .post(
+    'many/remove',
+    ({ body, user }) => ({
+      count: FlashcardsService.delete(body.ids, user.id),
+    }),
+    { body: FlashcardDto.input.many },
   )
   .post(
     ':id/tags',

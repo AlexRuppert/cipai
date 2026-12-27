@@ -50,6 +50,8 @@ Not planned or decided; discuss before building.
   [complete-hsk-vocabulary](https://github.com/drkameleon/complete-hsk-vocabulary) has usable ones; the sizes in its
   `wordlists/exclusive/newest` fit the syllabus of November 2025. Our dictionary lacks 65 of the words, 55 of them in the highest level.
 
+- **Selecting in search:** add several results to the library at once, with the selection that the library has.
+
 ### Technical improvements
 
 None of these blocks the product work.
@@ -65,6 +67,8 @@ None of these blocks the product work.
 - **Hardening:** forbid inline scripts, because the AI key is in local storage; limit the length of dictionary entries
   sent to the server; keep the snapshots of the Fly volume for 30 days instead of five; pin the action of the deploy
   workflow to a commit; copy the database before migrations run.
+- **Tests in one process:** plain `bun test` without `--parallel` fails two tests in `tones.test.ts`, because all files then share one
+  database. `verify` runs them in parallel and passes.
 - **Large files:** split `flashcards.service.ts`, `Review.svelte` and `Reader.svelte` when next working on them.
 
 ### Possible optimizations

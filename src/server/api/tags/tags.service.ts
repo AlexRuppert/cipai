@@ -1,7 +1,9 @@
-import { and, eq, inArray } from 'drizzle-orm/sqlite-core/expressions'
+import { getColumns } from 'drizzle-orm'
+import { and, eq, inArray, ne } from 'drizzle-orm/sqlite-core/expressions'
 
 import db, { type DbExecutor } from '../../db/connection'
 import { contains } from '../../db/contains'
+import { listed } from '../../db/listed'
 import {
   flashcardsTable,
   flashcardsToTagsTable,
@@ -140,16 +142,81 @@ export abstract class TagsService {
             and(eq(tagsTable.userId, userId), eq(tagsTable.name, tag.name)),
           )
           .get()!
-        const links = unique(flashcardIds)
-          .filter((id) => own.has(id))
-          .map((flashcardId) => ({ flashcardId, tagId }))
-        // a statement can have only so many values
-        for (const some of cluster(links, 1000)) {
-          tx.insert(flashcardsToTagsTable)
-            .values(some)
-            .onConflictDoNothing()
-            .run()
-        }
+        TagsService.link(
+          tagId,
+          unique(flashcardIds).filter((id) => own.has(id)),
+          tx,
+        )
+      }
+    })
+  }
+
+  static isOwn(id: number, userId: string, executor: DbExecutor = db): boolean {
+    return !!executor
+      .select({ id: tagsTable.id })
+      .from(tagsTable)
+      .where(and(eq(tagsTable.id, id), eq(tagsTable.userId, userId)))
+      .get()
+  }
+
+  /**
+   * Adds one tag to many cards. Both must belong to the user already. Returns the cards
+   * that did not have it.
+   */
+  static link(
+    tagId: number,
+    flashcardIds: number[],
+    executor: DbExecutor = db,
+  ): number[] {
+    // a statement can have only so many values
+    return cluster(flashcardIds, 1000).flatMap((some) =>
+      executor
+        .insert(flashcardsToTagsTable)
+        .values(some.map((flashcardId) => ({ flashcardId, tagId })))
+        .onConflictDoNothing()
+        .returning({ id: flashcardsToTagsTable.flashcardId })
+        .all()
+        .map(({ id }) => id),
+    )
+  }
+
+  /**
+   * Gives the words of some tags another one and deletes these tags. Returns what undo
+   * needs: the deleted tags for `assignToCards`, and the cards that got the other tag.
+   */
+  static merge(
+    { ids, into }: TagDto.Input.Merge,
+    userId: string,
+  ): TagDto.Output.Merged | undefined {
+    return db.transaction((tx) => {
+      if (!TagsService.isOwn(into, userId, tx)) return undefined
+      const merged = and(
+        eq(tagsTable.userId, userId),
+        inArray(tagsTable.id, listed(ids)),
+        ne(tagsTable.id, into),
+      )
+      const rows = tx.select().from(tagsTable).where(merged).all()
+      const links = tx
+        .delete(flashcardsToTagsTable)
+        .where(
+          inArray(flashcardsToTagsTable.tagId, listed(mapProp(rows, 'id'))),
+        )
+        .returning(getColumns(flashcardsToTagsTable))
+        .all()
+      tx.delete(tagsTable).where(merged).run()
+      const cards = Map.groupBy(links, ({ tagId }) => tagId)
+      return {
+        tags: rows.map(({ id, name, color, emoji }) => ({
+          name,
+          color,
+          emoji,
+          flashcardIds: mapProp(cards.get(id) ?? [], 'flashcardId'),
+        })),
+        added: TagsService.link(
+          into,
+          unique(mapProp(links, 'flashcardId')),
+          tx,
+        ),
       }
     })
   }

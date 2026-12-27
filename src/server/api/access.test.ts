@@ -93,6 +93,7 @@ const BODIES: Record<string, unknown> = {
   'GET /word-lists/:id/words': undefined,
   'PUT /word-lists/:id': { name: 'stolen' },
   'POST /word-lists/:id/words': { words: [{ charText: '偷' }] },
+  'PUT /word-lists/:id/words/move': { wordIds: [1], to: 1 },
   'PUT /word-lists/:id/words/reading': {
     wordId: 1,
     charText: '偷',

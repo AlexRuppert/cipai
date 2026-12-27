@@ -6,7 +6,9 @@ import { stripToSchema } from '../response'
 import { WordListDto, WordListsDto } from './word-lists.schema'
 import { WordListsService } from './word-lists.service'
 
-const refuse = (problem: 'taken' | 'full' | 'not-found' | 'too-deep') => {
+export const refuse = (
+  problem: 'taken' | 'full' | 'not-found' | 'too-deep',
+) => {
   if (problem === 'not-found')
     return status(404, 'This list does not exist any more.')
   if (problem === 'taken')
@@ -81,6 +83,14 @@ export const wordListsController = new Elysia({ prefix: '/word-lists' })
         ? { isSaved: true }
         : refuse('not-found'),
     { params: idColumn, body: WordListDto.input.removeWords },
+  )
+  .put(
+    ':id/words/move',
+    ({ params, body, user }) => {
+      const result = WordListsService.moveWords(params.id, body, user.id)
+      return result === 'saved' ? { isSaved: true } : refuse(result)
+    },
+    { params: idColumn, body: WordListDto.input.move },
   )
   .put(
     ':id/words/reading',

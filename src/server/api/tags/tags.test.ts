@@ -142,14 +142,15 @@ test('tags are added to own words that fit a filter, and others stay', async () 
     phraseInput('发烧', 'fa1shao1', 'to have a fever'),
     [],
   )
-  const list = async (asker: TestUser, query = '') =>
+  const list = async (asker: TestUser, cards: object = {}) =>
     (
       await asker.request<TaggableWord[]>(
-        'GET',
-        `/flashcards/for-tagging${query}`,
+        'POST',
+        '/flashcards/for-tagging',
+        cards,
       )
     ).body
-  expect(await list(user, '?untagged=true')).toEqual([
+  expect(await list(user, { untagged: true })).toEqual([
     {
       id: fever,
       charText: '发烧',
@@ -190,4 +191,59 @@ test('an emoji can be removed again', async () => {
   })
   expect(updated.status).toBe(200)
   expect(updated.body.emoji).toBeNull()
+})
+
+test('tags can be merged into one of them, and separated again', async () => {
+  const user = await createUser()
+  const { body: phrases } = await user.request<{ id: number }[]>(
+    'POST',
+    '/dictionary/phrases',
+    {
+      phrases: [
+        phraseInput('米饭', 'mi3fan4', 'cooked rice'),
+        phraseInput('面条', 'mian4tiao2', 'noodles'),
+      ],
+    },
+  )
+  const create = async (name: string) =>
+    (await user.request<Tag>('POST', '/tags', { name })).body
+  const meals = await create('meals')
+  const dishes = await create('dishes')
+  const add = async (index: number, tagNames: string[]) =>
+    (
+      await user.request<{ id: number }>('POST', '/flashcards', {
+        phraseId: phrases[index]!.id,
+        tagNames,
+      })
+    ).body.id
+  const both = await add(0, ['meals', 'dishes'])
+  const one = await add(1, ['dishes'])
+  const namesOf = async (id: number) =>
+    (await user.request<{ tags: Tag[] }>('GET', `/flashcards/${id}`)).body.tags
+      .map(({ name }) => name)
+      .toSorted()
+
+  const body = { ids: [meals.id, dishes.id], into: meals.id }
+  expect((await bob.request('POST', '/tags/merge', body)).status).toBe(404)
+  // a foreign tag among the others is left alone
+  const { body: merged } = await user.request<TagDto.Output.Merged>(
+    'POST',
+    '/tags/merge',
+    { ...body, ids: [...body.ids, tag.id] },
+  )
+  expect((await alice.request('GET', `/tags/${tag.id}`)).status).toBe(200)
+  expect(merged.added).toEqual([one])
+  expect(await namesOf(both)).toEqual(['meals'])
+  expect(await namesOf(one)).toEqual(['meals'])
+  expect((await user.request<Tag[]>('GET', '/tags')).body).toHaveLength(1)
+
+  await user.request('POST', '/tags/assign', { tags: merged.tags })
+  await user.request('PUT', '/flashcards/many/tag', {
+    ids: merged.added,
+    tagId: meals.id,
+    isOn: false,
+  })
+  expect(await namesOf(both)).toEqual(['dishes', 'meals'])
+  expect(await namesOf(one)).toEqual(['dishes'])
+  expect(findOrphans()).toEqual([])
 })

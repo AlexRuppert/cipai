@@ -1,32 +1,43 @@
 <script lang="ts">
+  import BottomSheet from '@/components/BottomSheet.svelte'
   import ChoiceSheet from '@/components/ChoiceSheet.svelte'
   import ConfirmDialog from '@/components/ConfirmDialog.svelte'
   import FilterChip from '@/components/FilterChip.svelte'
   import ListDialog from '@/components/ListDialog.svelte'
   import ListedWords, { type ListTab } from '@/components/ListedWords.svelte'
   import ListLookup from '@/components/ListLookup.svelte'
+  import ListPicker from '@/components/ListPicker.svelte'
   import ListRows, { type ListRow } from '@/components/ListRows.svelte'
   import LoadingBar from '@/components/LoadingBar.svelte'
   import Notice from '@/components/Notice.svelte'
+  import SelectionBar from '@/components/SelectionBar.svelte'
+  import SelectionHeader from '@/components/SelectionHeader.svelte'
+  import { toaster } from '@/components/Toaster.svelte'
   import { FlashcardsApi } from '@/lib/api/flashcards'
   import { WordListsApi } from '@/lib/api/word-lists'
   import { planPath } from '@/lib/flashcard/session-plan'
   import { parseQueryString } from '@/lib/query-params'
   import { createLatest } from '@/lib/search/search-state'
+  import { toggleSelected, type Selected } from '@/lib/selection'
+  import { count } from '@/lib/statistics/texts'
   import { LookedUp } from '@/lib/transfer/looked-up.svelte'
   import { entryOf, sortWords, type ListedWord } from '@/lib/transfer/word-list'
-  import { fullName } from '@/lib/word-lists/word-lists'
+  import { fullName, namesOf } from '@/lib/word-lists/word-lists'
   import type { WordListDto } from '@/server/api/word-lists/word-lists.schema'
   import { library } from '@/stores/library'
   import { lookedUpCount } from '@/stores/list-lookup'
   import { loadWordLists, wordLists } from '@/stores/word-lists'
   import {
     ChevronDown,
+    FolderInput,
     LibraryBig,
+    ListChecks,
     Pencil,
     Plus,
     SquareLibrary,
+    Trash2,
   } from '@lucide/svelte'
+  import { Dialog } from '@skeletonlabs/skeleton-svelte'
   import { push, replace, router } from 'svelte-spa-router'
   import { untrack } from 'svelte'
   import { SvelteSet } from 'svelte/reactivity'
@@ -55,7 +66,11 @@
   let due = $state<number>(0)
   let isEditing = $state<boolean>(false)
   let isChoosingSection = $state<boolean>(false)
-  let removing = $state.raw<Word | null>(null)
+  let removing = $state.raw<Word[] | null>(null)
+  /** Null unless words are being selected. */
+  let selected = $state.raw<Selected | null>(null)
+  let isMoving = $state<boolean>(false)
+  let isSavingMove = $state<boolean>(false)
 
   const listId = $derived(Number(params?.id))
   const list = $derived(wordLists.value?.find(({ id }) => id === listId))
@@ -151,14 +166,37 @@
       if (!(await WordListsApi.setReading(listId, word.id, entry))) return
   }
 
-  async function remove(word: Word) {
-    if (!(await WordListsApi.removeWords(listId, [word.id]))) return false
-    words = words?.filter(({ id }) => id !== word.id) ?? null
+  const selectedWords = $derived(
+    shownWords.filter(({ id }) => selected?.has(id)),
+  )
+
+  async function remove(gone: Word[]) {
+    const ids = new Set(gone.map(({ id }) => id))
+    if (!(await WordListsApi.removeWords(listId, [...ids]))) return false
+    words = words?.filter(({ id }) => !ids.has(id)) ?? null
+    selected = null
     loadWordLists()
     return true
   }
 
+  async function move(to: number) {
+    if (isSavingMove) return
+    isSavingMove = true
+    const ids = selectedWords.map(({ id }) => id)
+    const isMoved = await WordListsApi.moveWords(listId, ids, to)
+    isSavingMove = false
+    if (!isMoved) return
+    isMoving = false
+    selected = null
+    toaster.success({
+      title: `Moved ${count(ids.length, 'word')}`,
+      description: `To ${namesOf(wordLists.value ?? []).get(to) ?? 'the list'}.`,
+    })
+    load()
+  }
+
   function showSection(id?: number) {
+    selected = null
     chosenIds.clear()
     replace(id ? `/lists/${listId}?section=${id}` : `/lists/${listId}`)
   }
@@ -250,7 +288,7 @@
       </div>
     {/if}
 
-    {#if due}
+    {#if due && !selected}
       <div class="animate-rise-in flex shrink-0 justify-center">
         <button
           type="button"
@@ -281,25 +319,71 @@
             {rows}
             onAdded={(key) => lookedUp.markAdded(key)}
             onClear={({ isOpen }) => (tab = isOpen ? 'readings' : 'unknown')}
-            onRemove={(word) => (removing = word)}
+            onRemove={(word) => (removing = [word])}
+            {selected}
+            onToggle={(id) =>
+              (selected = selected && toggleSelected(selected, id))}
           />
         {/key}
       {/snippet}
       {#snippet aboveUnknown()}
         <ListLookup {listId} words={missing} />
       {/snippet}
-      <ListedWords
-        {sorted}
-        bind:tab
-        {readings}
-        {chosenIds}
-        nextWords={NEXT_WORDS}
-        onChoose={choose}
-        onAdd={(words, tagNames) => lookedUp.add(words, tagNames)}
-        onKnown={(words) => lookedUp.markKnown(words)}
-        all={{ count: shownWords.length, content: everything }}
-        {aboveUnknown}
-      />
+      {#if selected}
+        <div
+          class="mx-auto flex w-full max-w-3xl shrink-0 flex-wrap gap-1.5 px-2 pt-1 pb-1"
+        >
+          <SelectionHeader
+            {selected}
+            shown={shownWords.map(({ id }) => id)}
+            onSelect={(next) => (selected = next)}
+            onStop={() => (selected = null)}
+          />
+        </div>
+        <div class="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col">
+          {@render everything()}
+        </div>
+        <SelectionBar
+          isEmpty={!selectedWords.length}
+          actions={[
+            {
+              label: 'Move to…',
+              icon: FolderInput,
+              onclick: () => (isMoving = true),
+            },
+            {
+              label: 'Remove from list',
+              icon: Trash2,
+              onclick: () => (removing = selectedWords),
+            },
+          ]}
+        />
+      {:else}
+        <ListedWords
+          {sorted}
+          bind:tab
+          {readings}
+          {chosenIds}
+          nextWords={NEXT_WORDS}
+          onChoose={choose}
+          onAdd={(words, tagNames) => lookedUp.add(words, tagNames)}
+          onKnown={(words) => lookedUp.markKnown(words)}
+          all={{ count: shownWords.length, content: everything }}
+          {aboveUnknown}
+        >
+          {#snippet actions()}
+            <button
+              type="button"
+              class="btn-icon size-11 shrink-0"
+              aria-label="Select several words"
+              title="Select"
+              onclick={() => (selected = new Set())}
+            >
+              <ListChecks class="size-5 opacity-60" />
+            </button>
+          {/snippet}
+        </ListedWords>
+      {/if}
     {/if}
   {/if}
 </div>
@@ -313,14 +397,31 @@
 {/if}
 
 {#if removing}
-  {const word = $derived(removing)}
+  {const gone = $derived(removing)}
+  {const name = $derived(
+    gone.length === 1 ? gone[0]!.charText : count(gone.length, 'word'),
+  )}
   <ConfirmDialog
-    title={`Remove ${word.charText} from the list?`}
-    description="It stays in your library if it is there."
+    title={`Remove ${name} from the list?`}
+    description="What is in your library stays there."
     confirmLabel="Remove"
-    onConfirm={() => remove(word)}
+    onConfirm={() => remove(gone)}
     onClose={() => (removing = null)}
   />
+{/if}
+
+{#if isMoving}
+  <BottomSheet
+    title={`Move ${count(selectedWords.length, 'word')} to`}
+    onClose={() => (isMoving = false)}
+  >
+    <ListPicker chosenIds={[]} isDisabled={isSavingMove} onToggle={move} />
+    {#snippet footer()}
+      <Dialog.CloseTrigger class="btn preset-tonal h-11 flex-1">
+        Cancel
+      </Dialog.CloseTrigger>
+    {/snippet}
+  </BottomSheet>
 {/if}
 
 {#if isChoosingSection}

@@ -134,8 +134,8 @@ test('restoring brings the same state back and changes nobody else', async () =>
   const before = await snapshot()
 
   const due = (await FlashcardsService.getScheduled(tester.id, 0)).items
-  await FlashcardsService.delete(due[0].id, tester.id)
-  await FlashcardsService.reset(due[1].id, tester.id)
+  FlashcardsService.delete([due[0].id], tester.id)
+  FlashcardsService.reset([due[1].id], tester.id)
   await tester.request('POST', '/tags', { name: 'my own' })
   await tester.request('PATCH', '/settings', { retention: 'thorough' })
   await tester.request('POST', '/debug/advance', { days: 30 })

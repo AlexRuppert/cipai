@@ -41,6 +41,12 @@ const cardsQuery = {
   turnedOff: t.Optional(oneOf(TURNED_OFF)),
 }
 
+/** The words that the user selected. */
+const ids = t.Array(t.Integer(), { minItems: 1 })
+
+/** Words that fit, and with `ids` only those among them. */
+const cards = { ...cardsQuery, ids: t.Optional(ids) }
+
 const flashcardRow = {
   create: createInsertSchema(flashcardsTable),
   update: createUpdateSchema(flashcardsTable),
@@ -86,7 +92,16 @@ export const FlashcardDto = {
       before: t.Nullable(t.String()),
     }),
     skills: t.Object({ skills: skillsOn }),
-    skillsOfMany: t.Object({ skills: skillsOn, cards: t.Object(cardsQuery) }),
+    cards: t.Object(cards),
+    idsQuery: t.Object({
+      ...cardsQuery,
+      /** Only those that a scheduled view for so many days has. */
+      dueInDays: t.Optional(t.Number({ minimum: 0 })),
+    }),
+    many: t.Object({ ids }),
+    skillsOfMany: t.Object({ ids, skills: skillsOn }),
+    tagOfMany: t.Object({ ids, tagId: t.Integer(), isOn: t.Boolean() }),
+    listOfMany: t.Object({ ids, listId: t.Integer(), isOn: t.Boolean() }),
     scheduledQuery: t.Object({
       ...cardsQuery,
       dueInDays: t.Optional(t.Number({ minimum: 0 })),
@@ -94,8 +109,7 @@ export const FlashcardDto = {
       intervals: t.Optional(t.Boolean()),
       ...pageQuery,
     }),
-    exportQuery: t.Object({ ...cardsQuery, sort: t.Optional(oneOf(SORTS)) }),
-    taggingQuery: t.Object(cardsQuery),
+    export: t.Object({ ...cards, sort: t.Optional(oneOf(SORTS)) }),
     practiceQuery: t.Object({ ...cardsQuery, ...pageQuery }),
     query: t.Object({
       ...pageQuery,
@@ -116,6 +130,22 @@ export const FlashcardDto = {
     ]),
   },
 } as const
+
+const counts = t.Array(t.Object({ id: t.Integer(), words: t.Integer() }))
+/** What the selected words have in common, and what they could lose. */
+export const SelectionDto = t.Object({
+  total: t.Integer(),
+  /** Reviewed at least once. */
+  withProgress: t.Integer(),
+  withNote: t.Integer(),
+  excluded: t.Integer(),
+  /** The first few, to recognize the selection. */
+  examples: t.Array(t.String()),
+  /** Only tags and lists that at least one of them has. A section does not count for its list. */
+  tags: counts,
+  lists: counts,
+})
+export type SelectionDto = Static<typeof SelectionDto>
 
 const flashcardPage = t.Object({
   items: t.Array(FlashcardDto.output.get),
@@ -188,8 +218,11 @@ export namespace FlashcardDto {
       typeof FlashcardDto.input.scheduledQuery
     >
     export type PracticeQuery = Static<typeof FlashcardDto.input.practiceQuery>
-    export type TaggingQuery = Static<typeof FlashcardDto.input.taggingQuery>
-    export type ExportQuery = Static<typeof FlashcardDto.input.exportQuery>
+    export type TagOfMany = Static<typeof FlashcardDto.input.tagOfMany>
+    export type ListOfMany = Static<typeof FlashcardDto.input.listOfMany>
+    export type Cards = Static<typeof FlashcardDto.input.cards>
+    export type IdsQuery = Static<typeof FlashcardDto.input.idsQuery>
+    export type Export = Static<typeof FlashcardDto.input.export>
     export type Query = Static<typeof FlashcardDto.input.query>
   }
 

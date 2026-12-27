@@ -70,8 +70,9 @@ export function createUnsentAnswers(
     forget(answer: UnsentAnswer) {
       save(all().filter((a) => !isSame(a, answer)))
     },
-    forgetCard(flashcardId: number) {
-      const rest = all().filter((a) => a.flashcardId !== flashcardId)
+    forgetCards(flashcardIds: number[]) {
+      const gone = new Set(flashcardIds)
+      const rest = all().filter((a) => !gone.has(a.flashcardId))
       if (rest.length < all().length) save(rest)
     },
   }

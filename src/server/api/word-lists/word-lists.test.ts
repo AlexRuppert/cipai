@@ -287,3 +287,34 @@ test('the library can be limited to lists, with their sections', async () => {
   // another user does not find anything with the ids
   expect(await cards(alice, `?listIds=${book.id}`)).toEqual([])
 })
+
+test('many words move to another list or section, without doubles', async () => {
+  const user = await createUser()
+  const book = await create(user, {
+    name: 'Book',
+    words: [
+      { charText: '猫', pinyinText: 'mao1' },
+      { charText: '狗', section: 'One' },
+      { charText: '鸟', section: 'One' },
+    ],
+  })
+  const other = await create(user, {
+    name: 'Animals',
+    words: [{ charText: '狗', pinyinText: 'gou3' }],
+  })
+  const [cat, dog, bird] = await wordsOf(user, book.id)
+  const move = (asker: TestUser, to: number) =>
+    asker.request('PUT', `/word-lists/${book.id}/words/move`, {
+      wordIds: [cat!.id, dog!.id],
+      to,
+    })
+  expect((await move(bob, other.id)).status).toBe(404)
+  const foreign = await create(bob, { name: 'Of Bob' })
+  expect((await move(user, foreign.id)).status).toBe(404)
+  expect(await wordsOf(user, book.id)).toHaveLength(3)
+
+  expect((await move(user, other.id)).status).toBe(200)
+  expect(texts(await wordsOf(user, other.id))).toEqual(['狗gou3', '猫mao1'])
+  expect(await wordsOf(user, book.id)).toEqual([bird!])
+  expect(findOrphans()).toEqual([])
+})

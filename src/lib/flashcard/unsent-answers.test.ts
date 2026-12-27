@@ -33,7 +33,7 @@ test('a later answer to the same question replaces the earlier one', () => {
   expect(unsent.all()).toEqual([other, answer(1, 2)])
   unsent.forget(answer(1, 1)) // confirmed late
   expect(unsent.has(answer(1, 2))).toBe(true)
-  unsent.forgetCard(1)
+  unsent.forgetCards([1])
   expect(unsent.all()).toEqual([])
 })
 

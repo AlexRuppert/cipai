@@ -159,7 +159,19 @@ Users can:
 - turn Read, Speak or Listen on or off for each flashcard;
 - exclude a word from review completely, and include it again. The library is then also a place for
   notes and phrases that are too advanced to learn. An excluded word keeps the level it reached;
-- filter the library by tags, for words with any or with all of them, by lists and by HSK level.
+- filter the library by tags, for words with any or with all of them, by lists and by HSK level;
+- select many words and change all of them at once.
+
+#### Many at once
+
+What can be done with one word should be possible for many, without opening a menu for each.
+
+- **The same everywhere:** "Select" turns a list into short rows, a tap marks one, "All" marks everything that fits the search and filter, and the
+  actions are at the bottom, near the thumb.
+- **Exactly what is selected:** an action never reaches words that the user did not see being selected. A selection stays when the library is searched
+  again, and says how many of its words are not shown.
+- **What deletes something is set apart** from everyday actions, one step further, also for a single word. It is confirmed with the number of words
+  and what is lost. Other changes need no confirmation; those to tags and lists can be undone.
 
 ### Lists
 
@@ -626,6 +638,10 @@ any other phrase.
 | 2026-12-27 | Search keeps its text and results, including answers of AI, while the user looks at another screen. |
 | 2026-12-27 | A new reader text or topic that was typed but not used yet survives a change of screen. |
 | 2026-12-27 | Leaving a review returns to the screen from which it was started, not always to the library. |
+| 2026-12-27 | Many words can be selected in the library, as short rows, for tags, lists, skills, AI tags, export, reset and removal. The same selection works for the words of a list and for tags. |
+| 2026-12-27 | Reset and Remove are one step deeper than everyday actions, behind a divider, against wrong taps. They are confirmed but cannot be undone. |
+| 2026-12-27 | "Tag with AI" is an everyday action of a card and of a selection, not hidden with rare ones. |
+| 2026-12-27 | Tags can be merged into one of them. |
 
 Add a row when a product decision is made or reversed, and update the rules
 above to match.

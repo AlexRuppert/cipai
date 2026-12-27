@@ -299,6 +299,69 @@ export abstract class WordListsService {
     })
   }
 
+  /**
+   * Adds entries to exactly this list or section, or removes them. Returns the ids of the
+   * entries for which something changed.
+   */
+  static setEntries(
+    id: number,
+    entries: (ListWord & { id: number })[],
+    isOn: boolean,
+    userId: string,
+  ): number[] | Result {
+    return db.transaction((tx) => {
+      if (!WordListsService.find(id, userId, tx)) return 'not-found'
+      const find = createWordIndex(
+        tx.select().from(listWords).where(eq(listWords.listId, id)).all(),
+      )
+      const changed = entries.filter((entry) => !!find(entry).length !== isOn)
+      if (isOn) {
+        if (!WordListsService.hasRoomForWords(userId, changed.length, tx))
+          return 'full'
+        WordListsService.insertInto(id, changed, tx)
+      } else {
+        const rows = changed.flatMap((entry) => find(entry))
+        tx.delete(listWords)
+          .where(inArray(listWords.id, listed(rows.map((row) => row.id))))
+          .run()
+      }
+      return changed.map((entry) => entry.id)
+    })
+  }
+
+  /** Moves words of a list or its sections to the end of another list or section. */
+  static moveWords(
+    id: number,
+    { wordIds, to }: WordListDto.Input.Move,
+    userId: string,
+  ): 'saved' | Result {
+    return db.transaction((tx) => {
+      if (
+        !WordListsService.find(id, userId, tx) ||
+        !WordListsService.find(to, userId, tx)
+      )
+        return 'not-found'
+      const chosen = new Set(wordIds)
+      const from = [id, ...WordListsService.sectionIds(id, tx)]
+      const moved = from
+        .filter((listId) => listId !== to)
+        .flatMap((listId) =>
+          tx
+            .select()
+            .from(listWords)
+            .where(eq(listWords.listId, listId))
+            .orderBy(asc(listWords.position), asc(listWords.id))
+            .all(),
+        )
+        .filter((word) => chosen.has(word.id))
+      tx.delete(listWords)
+        .where(inArray(listWords.id, listed(moved.map((word) => word.id))))
+        .run()
+      WordListsService.insertInto(to, moved, tx)
+      return 'saved'
+    })
+  }
+
   static removeWords(id: number, wordIds: number[], userId: string): boolean {
     if (!WordListsService.find(id, userId)) return false
     db.delete(listWords)

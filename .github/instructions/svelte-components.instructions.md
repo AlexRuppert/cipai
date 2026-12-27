@@ -70,6 +70,9 @@ Popovers and menus in lists must use
 tap. Skeleton does work for every closed popup, and a card has about six of them: without
 this, scrolling the library takes a third longer.
 
+Do not nest menus: a submenu always opens sideways and does not fit on a phone. Switch the items of the same menu instead, as
+[FlashcardMenu.svelte](../../src/components/FlashcardMenu.svelte) does.
+
 Lists of cards use a virtual list for speed. Fix or configure it; do not replace it
 with an `{#each}`. Test it also with one or two cards that fit the screen and then
 grow. The list destroys rows that are scrolled away, so keep changes in the parent's
@@ -96,9 +99,10 @@ exists only as markup, extract it instead of writing a second version.
 | [TrainingStep](../../src/components/TrainingStep.svelte), [AnswerOptions](../../src/components/AnswerOptions.svelte), [GapSentence](../../src/components/GapSentence.svelte), [NextButton](../../src/components/NextButton.svelte) | A question of a training: its layout, the choices, a missing word, and the way on |
 | [TagFilter](../../src/components/TagFilter.svelte) | Limits words to any or all of some tags |
 | [SearchModeSwitch](../../src/components/SearchModeSwitch.svelte) | Switches between two views of a screen |
+| [SelectionHeader](../../src/components/SelectionHeader.svelte), [SelectionBar](../../src/components/SelectionBar.svelte), [SelectMark](../../src/components/SelectMark.svelte) | Selecting several rows of a list and acting on them |
 | [BottomSheet](../../src/components/BottomSheet.svelte) | A dialog with choices |
 | [ChoiceSheet](../../src/components/ChoiceSheet.svelte) | A vertical menu to choose one of many |
-| [FormDialog](../../src/components/FormDialog.svelte) | A dialog to type in; the only one that a menu may open besides ConfirmDialog, because a menu closes other dialogs that it opens |
+| [FormDialog](../../src/components/FormDialog.svelte) | A dialog to type in; the only one that a menu may open besides ConfirmDialog, because a menu closes other dialogs that it opens. A BottomSheet needs `isFromMenu` for that |
 
 Buttons that stay at the bottom of a screen get `{@attach keepToastsAbove}` from
 [toast-room.ts](../../src/lib/toast-room.ts), so that messages do not cover them.

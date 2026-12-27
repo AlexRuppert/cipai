@@ -65,6 +65,19 @@ export class WordListsApi {
     return hasWorked(error)
   }
 
+  /** To the end of another list or section. */
+  static async moveWords(
+    id: number,
+    wordIds: number[],
+    to: number,
+  ): Promise<boolean> {
+    const { error } = await client.api['word-lists']({ id }).words.move.put({
+      wordIds,
+      to,
+    })
+    return hasWorked(error)
+  }
+
   /** Stores which entry a word of the list means. */
   static async setReading(
     id: number,

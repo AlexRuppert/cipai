@@ -32,12 +32,28 @@ const dto = {
         { minItems: 1 },
       ),
     }),
+    /** Those of `ids` other than `into` are deleted, and their words get that one. */
+    merge: t.Object({
+      ids: t.Array(t.Integer(), { minItems: 1 }),
+      into: t.Integer(),
+    }),
     query: t.Object({
       name: t.Optional(t.String()),
     }),
   },
   output: {
     get: t.Omit(row.select, ['userId']),
+    merged: t.Object({
+      tags: t.Array(
+        t.Object({
+          name: t.String(),
+          color: t.String(),
+          emoji: t.Nullable(t.String()),
+          flashcardIds: t.Array(t.Integer()),
+        }),
+      ),
+      added: t.Array(t.Integer()),
+    }),
   },
 } as const
 export const TagDto = dto
@@ -55,10 +71,12 @@ export namespace TagDto {
     export type Post = Static<typeof dto.input.post>
     export type Put = Static<typeof dto.input.put>
     export type Assign = Static<typeof dto.input.assign>
+    export type Merge = Static<typeof dto.input.merge>
     export type Query = Static<typeof dto.input.query>
   }
 
   export namespace Output {
     export type Get = Static<typeof dto.output.get>
+    export type Merged = Static<typeof dto.output.merged>
   }
 }

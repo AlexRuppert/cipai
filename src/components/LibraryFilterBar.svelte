@@ -8,7 +8,7 @@
   } from '@/lib/flashcard/filter'
   import type { NamedList } from '@/lib/word-lists/word-lists'
   import type { TagDto } from '@/server/api/tags/tags.schema'
-  import { CalendarOff, SlidersHorizontal, X } from '@lucide/svelte'
+  import { CalendarOff, ListChecks, SlidersHorizontal, X } from '@lucide/svelte'
   import ActionButton from './ActionButton.svelte'
   import FilterChip from './FilterChip.svelte'
   import ListFilter from './ListFilter.svelte'
@@ -22,6 +22,8 @@
     excluded?: number
     onChange: (filter: CardFilter) => void
     onOpenPanel: () => void
+    /** Offers to select several words. */
+    onSelect?: () => void
   }
   let {
     filter,
@@ -30,6 +32,7 @@
     excluded = 0,
     onChange,
     onOpenPanel,
+    onSelect,
   }: Props = $props()
 </script>
 
@@ -38,6 +41,12 @@
     <SlidersHorizontal class="size-4" />
     Filter
   </ActionButton>
+  {#if onSelect}
+    <ActionButton onclick={onSelect} label="Select several words">
+      <ListChecks class="size-4" />
+      Select
+    </ActionButton>
+  {/if}
   <TagFilter {tags} {filter} {onChange} />
   <ListFilter {lists} {filter} {onChange} />
   {#if excluded > 0 && filter.turnedOff !== 'all'}

@@ -255,10 +255,12 @@ test('skills can be turned off for one card and for many', async () => {
   const updated = await FlashcardsApi.setSkills(card!.id, ['Read'])
   expect(skillsTurnedOn(updated!.directions)).toEqual(['Read'])
   const only = { phraseQuery: '技能' }
-  expect(await FlashcardsApi.setSkillsOfMany(only, ['Listen'])).toBe(1)
+  const ids = (await FlashcardsApi.getIds(only))!
+  expect(ids).toEqual([card!.id])
+  expect(await FlashcardsApi.setSkillsOfMany(ids, ['Listen'])).toBe(1)
   const page = await FlashcardsApi.getFlashcards(only)
   expect(skillsTurnedOn(page!.items[0]!.directions)).toEqual(['Listen'])
-  expect(await FlashcardsApi.setSkillsOfMany(only, [])).toBe(1)
+  expect(await FlashcardsApi.setSkillsOfMany(ids, [])).toBe(1)
   const excluded = await FlashcardsApi.getFlashcards({ turnedOff: 'all' })
   expect(excluded).toMatchObject({ total: 1, excluded: 1 })
 })
@@ -333,6 +335,43 @@ test('a flashcard can be removed, also when it is already gone', async () => {
   ).toEqual([])
   expect(await FlashcardsApi.remove(card!.id)).toBe(true)
   expect(toastError).toHaveBeenCalledTimes(1)
+})
+
+test('many words get a tag, are reset and removed, with their unsent answers', async () => {
+  const { FlashcardsApi } = await import('./flashcards')
+  const { TagsApi } = await import('./tags')
+  const add = async (charText: string, pinyinText: string) =>
+    (await FlashcardsApi.createFlashcard({
+      ...phraseInput(charText, pinyinText, 'many'),
+      segments: [],
+    } as never))!.id
+  const ids = [await add('众多', 'zhong4duo1'), await add('大量', 'da4liang4')]
+  const tag = (await TagsApi.create({ name: 'bulk' }))!
+  expect(await FlashcardsApi.setTagOfMany(ids, tag.id, true)).toHaveLength(2)
+  expect(await FlashcardsApi.getSelection(ids)).toMatchObject({
+    total: 2,
+    tags: [{ id: tag.id, words: 2 }],
+  })
+
+  const answerOffline = (id: number) =>
+    withFetch(offline, () =>
+      FlashcardsApi.review(id, [
+        { direction: 'hanzi_to_meaning', rating: 'good', reps: 0 },
+      ]),
+    )
+  const waiting = () => JSON.stringify([...saved.values()])
+  await answerOffline(ids[0]!)
+  expect(waiting()).toContain('hanzi_to_meaning')
+  expect(await FlashcardsApi.resetMany(ids)).toBe(2)
+  expect(waiting()).not.toContain('hanzi_to_meaning')
+  await answerOffline(ids[1]!)
+  expect(
+    await withFetch(offline, () => FlashcardsApi.removeMany(ids)),
+  ).toBeNull()
+  expect(waiting()).toContain('hanzi_to_meaning')
+  expect(await FlashcardsApi.removeMany(ids)).toBe(2)
+  expect(waiting()).not.toContain('hanzi_to_meaning')
+  expect(await FlashcardsApi.getIds({ tagIds: [tag.id] })).toEqual([])
 })
 
 test('a filter arrives at the server as chosen', async () => {
