@@ -26,3 +26,32 @@ export function putInto(places: Places, tile: number, target: number): Places {
   } else result[target] = tile
   return result
 }
+
+/** Which parts are out of place: the fewest that must move to get the right order. */
+export function misplaced(
+  placed: readonly string[],
+  right: readonly string[],
+): boolean[] {
+  // the parts of the longest common order, from each pair of places on
+  const kept = Array.from({ length: placed.length + 1 }, () =>
+    Array<number>(right.length + 1).fill(0),
+  )
+  for (let i = placed.length - 1; i >= 0; i--)
+    for (let j = right.length - 1; j >= 0; j--)
+      kept[i]![j] =
+        placed[i] === right[j]
+          ? kept[i + 1]![j + 1]! + 1
+          : Math.max(kept[i + 1]![j]!, kept[i]![j + 1]!)
+  let j = 0
+  return placed.map((part, i) => {
+    while (
+      j < right.length &&
+      part !== right[j] &&
+      kept[i]![j + 1] === kept[i]![j]
+    )
+      j++
+    if (part !== right[j]) return true
+    j++
+    return false
+  })
+}

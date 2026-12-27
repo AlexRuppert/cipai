@@ -32,6 +32,8 @@ About 30 very basic words, such as 我, 的 or 不, never count as missing; they
 - **Order:** the parts of a pattern are mixed with two that do not belong. The English meaning is shown, and the pattern with blanks for its Chinese words. A tap puts a part
   into the next empty place or takes it back; dragging puts it anywhere, and the parts there move over. The other words stay in place, because they could often stand elsewhere. Other
   right orders count too, such as 今天我去 for 我今天去.
+- **Pinyin and tones** can be switched in the header, as in [mixed practice](review.md#mixed-practice). After the answer, new words of the sentence can be added,
+  and parts that were put in the wrong place are marked.
 - **Sentences:** the four examples of a point, up to eight more that only practice has, and the user's [own](#sentences-by-ai).
 - **Gap:** a fixed word of the pattern is missing, with four choices. The wrong ones were chosen by hand for each sentence.
 - **Pick:** the wrong and the right sentence of "Watch out".

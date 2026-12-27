@@ -87,7 +87,13 @@
 <TrainingStep label={TITLES[question.kind]}>
   <p class="heading">{TITLES[question.kind]}</p>
   {#if isDone}
-    <MixedAnswer {question} isRight={!wrong.length} {words} {onRemove} />
+    <MixedAnswer
+      {question}
+      isRight={!wrong.length}
+      chosen={wrong}
+      {words}
+      {onRemove}
+    />
   {:else if question.kind === 'riddle'}
     <ol class="grid gap-4" aria-live="polite">
       {#each clues.slice(0, shownClues) as { zh }}

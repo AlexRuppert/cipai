@@ -1,5 +1,9 @@
 import { SKILL_NAMES, type Skill } from '../flashcard/directions'
 import type { Strictness } from '../tones/strictness'
+import {
+  DEFAULT_MIXED_WISHES,
+  type MixedWishes,
+} from '../mixed-practice/wishes'
 import { DEFAULT_TEXT_WISHES, type TextWishes } from '../reader/text-wishes'
 
 /**
@@ -45,6 +49,8 @@ export interface UserSettings {
   toneStrictness: Strictness
   /** What was chosen for the last text by AI; also used for the text of the day. */
   textWishes: Readonly<TextWishes>
+  /** What was chosen for the last round of mixed practice. */
+  mixedWishes: Readonly<MixedWishes>
 }
 
 export const DEFAULT_USER_SETTINGS: Readonly<UserSettings> = {
@@ -59,4 +65,5 @@ export const DEFAULT_USER_SETTINGS: Readonly<UserSettings> = {
   weeklyDays: 0,
   toneStrictness: 'normal',
   textWishes: DEFAULT_TEXT_WISHES,
+  mixedWishes: DEFAULT_MIXED_WISHES,
 }

@@ -6,6 +6,7 @@ import type { FlashcardDirectionsDto } from '@/server/api/fsrs/fsrs.schema'
 import type {
   FlashcardDto,
   MixedPracticeDto,
+  MixedPracticeInput,
   SelectionDto,
 } from '@/server/api/flashcards/flashcards.schema'
 import type { Skill } from '../flashcard/directions'
@@ -263,8 +264,9 @@ export class FlashcardsApi {
   }
 
   /** Words for a round of mixed practice. Null if it failed. */
-  static async getMixedPractice() {
-    const { data, error } = await client.api.flashcards['mixed-practice'].get()
+  static async getMixedPractice(input: MixedPracticeInput) {
+    const { data, error } =
+      await client.api.flashcards['mixed-practice'].post(input)
     return errorHandler<MixedPracticeDto | null>(null, data, error)
   }
 

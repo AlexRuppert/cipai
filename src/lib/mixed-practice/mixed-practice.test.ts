@@ -1,12 +1,19 @@
 import { joinWords } from '@/lib/grammar/grammar'
 import { describe, expect, test } from 'bun:test'
-import { pickTheme, planRound, SAVED_ROUNDS, THEMES } from './plan'
+import {
+  minQuestions,
+  pickTheme,
+  planRound,
+  SAVED_ROUNDS,
+  THEMES,
+} from './plan'
 import {
   highlight,
   isAsHeard,
   isFinished,
   joinSplitWords,
   missedWords,
+  mistakesOf,
   mixedPieces,
   optionsOf,
   piecesOf,
@@ -28,7 +35,8 @@ import {
   type SentenceQuestion,
 } from './round'
 import { parseRounds } from './saved-rounds'
-import { findSaved } from './saved-sentences'
+import { findSaved, withSaved } from './saved-sentences'
+import { QuestionKinds, switchFormat } from './wishes'
 
 const word = (text: string) => ({ word: text, pinyin: 'x1', meaning: text })
 const WORDS = ['a', 'b', 'c', 'd'].map(word)
@@ -95,8 +103,8 @@ describe('the plan', () => {
     for (const plan of [
       planRound(WORDS),
       planRound(WORDS, word('s')),
-      planRound(WORDS, undefined, false),
-      planRound(WORDS, word('s'), false),
+      planRound(WORDS, undefined, { canHear: false }),
+      planRound(WORDS, word('s'), { canHear: false }),
     ]) {
       expect(plan).toHaveLength(9)
       expect(plan.at(-1)!.kind).toBe('mystery')
@@ -112,7 +120,7 @@ describe('the plan', () => {
 
   test('has nothing to hear without a voice', () => {
     const hasListen = (canHear?: boolean) =>
-      planRound(WORDS, undefined, canHear).some((q) => q.kind === 'listen')
+      planRound(WORDS, undefined, { canHear }).some((q) => q.kind === 'listen')
     expect(hasListen()).toBeTrue()
     expect(hasListen(false)).toBeFalse()
   })
@@ -128,6 +136,50 @@ describe('the plan', () => {
       ['s', 'a'],
     ])
     expect(planRound(WORDS.slice(1))).toEqual([])
+  })
+
+  test('asks only in the formats that are on', () => {
+    for (const similar of [undefined, word('s')])
+      for (const isShort of [false, true])
+        for (const off of QuestionKinds) {
+          const formats = switchFormat(QuestionKinds, off)
+          const plan = planRound(WORDS, similar, { formats, isShort })
+          const kinds = plan.map(({ kind }) => kind)
+          expect(plan).toHaveLength(isShort ? 5 : 9)
+          expect(kinds).not.toContain(off)
+          expect(neighborsDiffer(kinds)).toBeTrue()
+          expect(neighborsDiffer(plan.map((q) => q.word.word))).toBeTrue()
+          expect(new Set(plan.map((q) => q.word.word)).size).toBe(
+            similar && !isShort && off !== 'duel' ? 5 : 4,
+          )
+        }
+  })
+
+  test('can have a single format, and a riddle if that cannot be heard', () => {
+    const kinds = (canHear: boolean) => [
+      ...new Set(
+        planRound(WORDS, word('s'), { formats: ['listen'], canHear }).map(
+          ({ kind }) => kind,
+        ),
+      ),
+    ]
+    expect(kinds(true)).toEqual(['listen'])
+    expect(kinds(false)).toEqual(['riddle'])
+  })
+
+  test('keeps a format that can fill a round', () => {
+    expect(switchFormat(['gap', 'duel', 'mystery'], 'gap')).toEqual([
+      'gap',
+      'duel',
+      'mystery',
+    ])
+    expect(switchFormat(['gap', 'riddle'], 'gap')).toEqual(['riddle'])
+    expect(switchFormat(['riddle'], 'gap')).toEqual(['gap', 'riddle'])
+  })
+
+  test('needs fewer usable questions if it is short', () => {
+    expect(minQuestions(planRound(WORDS))).toBe(4)
+    expect(minQuestions(planRound(WORDS, undefined, { isShort: true }))).toBe(3)
   })
 
   test('takes a theme that the last rounds did not have', () => {
@@ -242,6 +294,24 @@ describe('a sentence to hear', () => {
   })
 })
 
+test('a saved sentence is heard only once in a round', () => {
+  const planned = [0, 1].map(() => ({
+    kind: 'listen' as const,
+    word: { word: '盐', pinyin: 'yan2', meaning: 'salt' },
+  }))
+  const ready = withSaved(planned, [round('1')], []).map((q) => !!q.ready)
+  expect(ready).toEqual([true, false])
+})
+
+test('a mistake comes with its reason, if there is one', () => {
+  const question = { ...GAP, whys: { 糖: 'Sugar is sweet.' } }
+  expect(mistakesOf(question, ['醋', '糖'])).toEqual([
+    { zh: '醋|cu4', why: undefined },
+    { zh: '糖|tang2', why: 'Sugar is sweet.' },
+  ])
+  expect(mistakesOf(ODD, ['我'])).toEqual([])
+})
+
 describe('a round', () => {
   test('ends with the words that were missed, each once', () => {
     const done = round('1', {
@@ -295,6 +365,14 @@ test('damaged rounds on the device are skipped', () => {
     answers: [true],
   })
   expect(parseRounds(JSON.parse(JSON.stringify([good])))).toEqual([good])
+  const explained = {
+    ...good,
+    questions: [
+      { ...GAP, whys: { 糖: 'Too sweet.' } },
+      { ...ODD, why: 'Nobody drinks tables.' },
+    ],
+  }
+  expect(parseRounds([explained])).toEqual([explained])
   expect(
     parseRounds([
       null,
@@ -303,6 +381,8 @@ test('damaged rounds on the device are skipped', () => {
       { ...good, questions: [{ ...RIDDLE, clues: [{}] }] },
       { ...good, questions: [{ ...ODD, odd: undefined }] },
       { ...good, answers: ['yes'] },
+      { ...good, questions: [{ ...GAP, whys: { 糖: 1 } }] },
+      { ...good, questions: [{ ...ODD, why: {} }] },
       { ...good, questions: [{ ...REPLY, reply: undefined }] },
       { ...good, questions: [{ ...MYSTERY, proof: 2 }] },
       { ...good, questions: [{ ...MYSTERY, answer: '' }] },

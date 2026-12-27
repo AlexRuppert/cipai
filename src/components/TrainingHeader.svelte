@@ -3,6 +3,7 @@
   import SlidersHorizontal from '@lucide/svelte/icons/sliders-horizontal'
   import X from '@lucide/svelte/icons/x'
   import { Progress } from '@skeletonlabs/skeleton-svelte'
+  import type { Snippet } from 'svelte'
 
   interface Props {
     done: number
@@ -13,8 +14,11 @@
     onLeave: () => void
     /** Opens the choices; undefined while there is nothing to choose. */
     onChoose?: () => void
+    /** Buttons on the right. */
+    children?: Snippet
   }
-  let { done, total, choiceLabel, onLeave, onChoose }: Props = $props()
+  let { done, total, choiceLabel, onLeave, onChoose, children }: Props =
+    $props()
 </script>
 
 <div class="flex shrink-0 items-center gap-1 p-2 sm:gap-2">
@@ -36,6 +40,7 @@
       {done}/{total}
     </p>
   {/if}
+  {@render children?.()}
   {#if onChoose}
     <button
       type="button"

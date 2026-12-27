@@ -195,6 +195,9 @@ To load a file, name it: `bun run ui settings "file=src/lib/transfer/samples/ver
 To start with something stored on the device, set it and reload; stores read it only once:
 `"eval=(localStorage.setItem('cipai.mixed-practice.v1', '[…]'), location.reload(), 1)" "wait=Text"`.
 
+To practice grammar, put a point into learning first, then reload and use `goto=grammar/practice`:
+`"eval=fetch('/api/grammar/states',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({changes:[{id:'ba',state:'learning'}]})}).then(r=>r.text())"`.
+
 To lose the connection, replace `fetch` before the screen is opened, and set `off` to 0 to get it back:
 `"eval=(window.send=window.fetch, window.off=1, window.fetch=(...a)=>window.off?Promise.reject(new TypeError('Load failed')):window.send(...a), 1)"`.
 A promise that never resolves imitates a request that hangs.

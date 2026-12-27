@@ -1,6 +1,7 @@
 <!-- After an answer in the grammar practice: the right sentence with its pattern, and why. -->
 <script lang="ts">
   import { entryOf } from '@/lib/grammar/catalogue'
+  import { readWords } from '@/lib/grammar/grammar'
   import type { GrammarWords } from '@/lib/grammar/grammar-words.svelte'
   import { grammarPoints } from '@/lib/grammar/points'
   import type { GrammarQuestion } from '@/lib/grammar/practice'
@@ -11,6 +12,7 @@
   import GrammarSentence from './GrammarSentence.svelte'
   import GrammarText from './GrammarText.svelte'
   import { aiBadge } from './InfoCard.svelte'
+  import NewWords from './NewWords.svelte'
 
   interface Props {
     question: GrammarQuestion
@@ -57,6 +59,7 @@
     </div>
   {/if}
   <p><GrammarText {text} marked={point?.marked ?? {}} {words} /></p>
+  <NewWords shown={readWords(question.marked)} {words} />
   <button
     type="button"
     class="flex min-h-11 w-full items-center text-left text-primary-300"

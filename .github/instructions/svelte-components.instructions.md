@@ -96,6 +96,9 @@ exists only as markup, extract it instead of writing a second version.
 | [AddableWord](../../src/components/AddableWord.svelte) | A word in a list that can be added |
 | [NamedWord](../../src/components/NamedWord.svelte) | A word that AI named, which the dictionary may lack |
 | [SharedAnswer](../../src/components/SharedAnswer.svelte) | What AI says about a character for everyone, with asking again and deleting |
+| [NewWords](../../src/components/NewWords.svelte) | The words of a sentence that are not in the library, to add with one tap; for every screen that brings new words |
+| [ChipSection](../../src/components/ChipSection.svelte), [TagChips](../../src/components/TagChips.svelte) | A titled group of chips, and tags as chips |
+| [DisplayButton](../../src/components/DisplayButton.svelte), [PinyinButton](../../src/components/PinyinButton.svelte) | Switches how Chinese is shown, as in the reader |
 | [FilterChip](../../src/components/FilterChip.svelte) | A choice that is on or off; not for switching views |
 | [Dial](../../src/components/Dial.svelte) | Buttons in a quarter circle under the thumb, on phones; change its shapes for all screens in [dial.ts](../../src/lib/dial.ts) |
 | [TrainingStep](../../src/components/TrainingStep.svelte), [AnswerOptions](../../src/components/AnswerOptions.svelte), [GapSentence](../../src/components/GapSentence.svelte), [TileOrder](../../src/components/TileOrder.svelte), [NextButton](../../src/components/NextButton.svelte) | A question of a training: its layout, the choices, a missing word, tiles to put in order, and the way on |

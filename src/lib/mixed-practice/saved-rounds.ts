@@ -12,6 +12,13 @@ const areTranslated = (value: unknown): value is unknown[] =>
 
 function isQuestion(value: unknown): value is MixedQuestion {
   if (!isRecord(value) || !isText(value.word)) return false
+  // rounds from before there were reasons have none
+  if (value.why !== undefined && !isText(value.why)) return false
+  if (
+    value.whys !== undefined &&
+    !(isRecord(value.whys) && Object.values(value.whys).every(isText))
+  )
+    return false
   if (value.kind === 'riddle')
     return areTexts(value.wrong) && areTranslated(value.clues)
   if (value.kind === 'mystery')

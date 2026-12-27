@@ -10,6 +10,11 @@ import {
   TextKinds,
   WordSources,
 } from '@/lib/reader/text-wishes'
+import {
+  Difficulties,
+  QuestionKinds,
+  RoundSources,
+} from '@/lib/mixed-practice/wishes'
 import { Strictnesses } from '@/lib/tones/strictness'
 import { oneOf, oneOrMoreSkills } from '../schema'
 import { t, type Static, type TSchema } from 'elysia'
@@ -36,6 +41,16 @@ const settings = {
     source: oneOf(WordSources),
     tagIds: t.Array(t.Integer(), { maxItems: MAX_WISHED_TAGS }),
     kind: oneOf(TextKinds),
+  }),
+  mixedWishes: t.Object({
+    difficulty: oneOf(Difficulties),
+    source: oneOf(RoundSources),
+    tagIds: t.Array(t.Integer(), { maxItems: MAX_WISHED_TAGS }),
+    formats: t.Array(oneOf(QuestionKinds), {
+      minItems: 1,
+      maxItems: QuestionKinds.length,
+    }),
+    isShort: t.Boolean(),
   }),
 } as const satisfies Record<keyof UserSettings, TSchema>
 

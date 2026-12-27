@@ -51,6 +51,8 @@ test('refuse invalid values', async () => {
     { leftHanded: 'left' },
     { readOnTap: 'no' },
     { weeklyDays: 8 },
+    { mixedWishes: { ...DEFAULT_USER_SETTINGS.mixedWishes, formats: [] } },
+    { mixedWishes: { ...DEFAULT_USER_SETTINGS.mixedWishes, source: 'all' } },
   ]) {
     expect((await user.request('PATCH', '/settings', body)).status).toBe(422)
   }

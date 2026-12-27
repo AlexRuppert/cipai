@@ -17,9 +17,11 @@
   import { writing } from '@/stores/written-text'
   import Bot from '@lucide/svelte/icons/bot'
   import { keepDraft, readerDrafts } from '@/stores/reader-drafts'
-  import { untrack, type Snippet } from 'svelte'
+  import { untrack } from 'svelte'
+  import ChipSection from './ChipSection.svelte'
   import FilterChip from './FilterChip.svelte'
   import GrammarWishes from './GrammarWishes.svelte'
+  import TagChips from './TagChips.svelte'
   import WritingState from './WritingState.svelte'
 
   interface Props {
@@ -53,13 +55,6 @@
 
   const set = (patch: Partial<TextWishes>) => (wishes = { ...wishes, ...patch })
 
-  const toggleTag = (id: number) =>
-    set({
-      tagIds: tagIds.includes(id)
-        ? tagIds.filter((other) => other !== id)
-        : [...tagIds, id],
-    })
-
   $effect(() => {
     keepDraft({ topic })
   })
@@ -72,15 +67,6 @@
     if (usesTags) loadTags()
   })
 </script>
-
-{#snippet section(title: string, chips: Snippet)}
-  <section>
-    <h2 class="heading text-sm">{title}</h2>
-    <div class="flex flex-wrap gap-x-1.5" role="group" aria-label={title}>
-      {@render chips()}
-    </div>
-  </section>
-{/snippet}
 
 {#snippet numbers(values: number[], key: 'length' | 'learning' | 'newWords')}
   {#each values as value (value)}
@@ -125,69 +111,55 @@
       </div>
     </div>
 
-    {#snippet kinds()}
+    <ChipSection title="Kind">
       {#each TextKinds as kind (kind)}
         <FilterChip isOn={wishes.kind === kind} onclick={() => set({ kind })}>
           {KIND_LABELS[kind]}
         </FilterChip>
       {/each}
-    {/snippet}
-    {@render section('Kind', kinds)}
+    </ChipSection>
 
-    {#snippet grammar()}
+    <ChipSection title="Grammar to practice">
       <GrammarWishes chosen={points} onChange={(chosen) => (points = chosen)} />
-    {/snippet}
-    {@render section('Grammar to practice', grammar)}
+    </ChipSection>
 
-    {#snippet lengths()}{@render numbers(TEXT_LENGTHS, 'length')}{/snippet}
-    {@render section('Characters, about', lengths)}
+    <ChipSection title="Characters, about">
+      {@render numbers(TEXT_LENGTHS, 'length')}
+    </ChipSection>
 
-    {#snippet learning()}{@render numbers(
-        LEARNING_COUNTS,
-        'learning',
-      )}{/snippet}
-    {@render section('Words you are learning', learning)}
+    <ChipSection title="Words you are learning">
+      {@render numbers(LEARNING_COUNTS, 'learning')}
+    </ChipSection>
 
     {#if wishes.learning > 0}
-      {#snippet sources()}
-        {#each WordSources as source (source)}
-          <FilterChip
-            isOn={wishes.source === source}
-            onclick={() => set({ source })}
-          >
-            {SOURCE_LABELS[source]}
-          </FilterChip>
-        {/each}
-      {/snippet}
       <div class="animate-rise-in">
-        {@render section('Which of them', sources)}
+        <ChipSection title="Which of them">
+          {#each WordSources as source (source)}
+            <FilterChip
+              isOn={wishes.source === source}
+              onclick={() => set({ source })}
+            >
+              {SOURCE_LABELS[source]}
+            </FilterChip>
+          {/each}
+        </ChipSection>
       </div>
     {/if}
     {#if usesTags && tags}
-      {#snippet tagChips()}
-        {#each tags ?? [] as tag (tag.id)}
-          <FilterChip
-            isOn={tagIds.includes(tag.id)}
-            onclick={() => toggleTag(tag.id)}
-          >
-            <span class="max-w-48 truncate">
-              {tag.emoji ? `${tag.emoji} ` : ''}{tag.name}
-            </span>
-          </FilterChip>
-        {:else}
-          <p class="py-2 text-sm opacity-70">You have no tags yet.</p>
-        {/each}
-      {/snippet}
       <div class="animate-rise-in">
-        {@render section('Any of these tags', tagChips)}
+        <ChipSection title="Any of these tags">
+          <TagChips
+            {tags}
+            chosen={tagIds}
+            onChange={(chosen) => set({ tagIds: chosen })}
+          />
+        </ChipSection>
       </div>
     {/if}
 
-    {#snippet newWords()}{@render numbers(
-        NEW_WORD_COUNTS,
-        'newWords',
-      )}{/snippet}
-    {@render section('New words', newWords)}
+    <ChipSection title="New words">
+      {@render numbers(NEW_WORD_COUNTS, 'newWords')}
+    </ChipSection>
   </div>
 
   <div class="flex flex-col gap-2 border-t border-surface-300-700 p-3">

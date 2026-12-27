@@ -13,6 +13,8 @@
     onAdded?: (key: string) => void
     /** Inside an English text. */
     isSmall?: boolean
+    hasPinyin?: boolean
+    hasTones?: boolean
   }
   let {
     text,
@@ -21,6 +23,8 @@
     addedKeys,
     onAdded,
     isSmall = false,
+    hasPinyin = true,
+    hasTones = true,
   }: Props = $props()
 
   const characterList = $derived(tokenizeChinese(text, pinyin))
@@ -35,7 +39,11 @@
     <CharacterDisplay
       {char}
       pinyin={syllable}
-      viewOptions={{ showColor: true, showPinyin: true, isPinyinSmall: true }}
+      viewOptions={{
+        showColor: hasTones,
+        showPinyin: hasPinyin,
+        isPinyinSmall: true,
+      }}
     />
   {/each}
 {/snippet}

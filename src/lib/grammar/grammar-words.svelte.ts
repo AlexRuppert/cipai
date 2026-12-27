@@ -25,16 +25,17 @@ export class GrammarWords {
     return findEntry(word, this.#entries.get(word.text) ?? [])
   }
 
-  /** The entries that are neither in the library, marked as known nor very basic, each once. */
-  missing(words: MarkedWord[]): ReaderDto.Word[] {
+  /** Like `missing`, with those that were added here. */
+  newIn(words: MarkedWord[]): ReaderDto.Word[] {
     const entries = words.flatMap((word) => this.entry(word) ?? [])
     return [...new Set(entries)].filter(
-      (entry) =>
-        statusOf(entry) === 'new' &&
-        !isBasicWord(entry.charText) &&
-        !this.addedKeys.has(entry.key),
+      (entry) => statusOf(entry) === 'new' && !isBasicWord(entry.charText),
     )
   }
+
+  /** The entries that are neither in the library, marked as known nor very basic, each once. */
+  missing = (words: MarkedWord[]): ReaderDto.Word[] =>
+    this.newIn(words).filter(({ key }) => !this.addedKeys.has(key))
 
   /** False also while loading, and for words that the dictionary lacks. */
   hasAll = (words: MarkedWord[]) =>

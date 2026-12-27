@@ -166,6 +166,11 @@
 | 2026-12-27 | The length can be changed for one session at its start, with one tap. |
 | 2026-12-27 | Well-known words are a choice at the end of sessions of eight minutes or more, never added by themselves. They count for the schedule. |
 | 2026-12-27 | HSK 1 to 4 are offered as ready-made lists, in sections of about 25 words by frequency instead of by topic. A tap makes a normal list of the user. This replaces the decision against built-in HSK lists. |
+| 2026-12-27 | In mixed practice and grammar practice, pinyin and tone colors can be switched at any time, as in the reader. Reviews and the training of characters and tones stay as they are, because these are the answer there. |
+| 2026-12-27 | Before a round of mixed practice, the user can choose difficulty, words, formats, theme and length. Everything is chosen already, so one tap is enough. |
+| 2026-12-27 | A harder round has longer sentences, richer grammar, up to two new words in a sentence and closer wrong answers. |
+| 2026-12-27 | At every difficulty, a wrong answer in mixed practice is explained briefly, not only corrected. |
+| 2026-12-27 | Wherever the app brings new words, they can be added to the library with one tap. |
 
 Add a row when a product decision is made or reversed, and update the rules
 in [concepts](../concepts.md) or [AI](ai.md) to match.

@@ -8,7 +8,8 @@ import { withTypes } from '@/lib/llm/with-types'
 
 const PROMPTS = 'llm/system-prompts'
 const ANSWERS = join('node_modules', '.cache', 'ai')
-const MAX_TOKENS = 4000
+// as much as the longest answer, a round of mixed practice, may take
+const MAX_TOKENS = 9000
 
 function fail(message: string): never {
   console.error(message)

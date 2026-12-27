@@ -6,7 +6,12 @@
   import { createDoubleTapGuard } from '@/lib/double-tap'
   import { draggable, type Point } from '@/lib/drag'
   import { joinWords, type WordGroup } from '@/lib/grammar/grammar'
-  import { putInto, takeOut, type Places } from '@/lib/grammar/places'
+  import {
+    misplaced,
+    putInto,
+    takeOut,
+    type Places,
+  } from '@/lib/grammar/places'
   import { shortcutKey } from '@/lib/shortcuts'
   import GrammarPlain from './GrammarPlain.svelte'
   import TrainingStep from './TrainingStep.svelte'
@@ -58,6 +63,17 @@
     groups.map(({ isMoved }, index) =>
       isMoved ? groups.slice(0, index).filter((g) => g.isMoved).length : null,
     ),
+  )
+  /** By place, after a wrong answer. */
+  const wrongPlaces = $derived(
+    isRight === false
+      ? misplaced(
+          places.map((tile) => joinWords(tiles[tile!]!.words)),
+          groups
+            .filter(({ isMoved }) => isMoved)
+            .map(({ words }) => joinWords(words)),
+        )
+      : [],
   )
   const TILE =
     'flex min-h-12 min-w-11 items-center justify-center rounded-lg px-2 py-1 ring-1 ring-surface-300-700 ring-inset'
@@ -117,16 +133,22 @@
 
 <svelte:window onkeydown={handleKey} />
 
-{#snippet tile(number: number, isOut: boolean, onclick: () => void)}
+{#snippet tile(
+  number: number,
+  isOut: boolean,
+  onclick: () => void,
+  isWrong = false,
+)}
   {const { words: group } = $derived(tiles[number]!)}
   <button
     type="button"
     class={[
       TILE,
-      'touch-none bg-surface-500/15 transition-opacity duration-150 select-none [-webkit-touch-callout:none] motion-reduce:transition-none',
+      isWrong ? 'bg-error-500/25 ring-error-400!' : 'bg-surface-500/15',
+      'touch-none transition-opacity duration-150 select-none [-webkit-touch-callout:none] motion-reduce:transition-none',
       (isOut || drag?.tile === number) && 'opacity-20',
     ]}
-    aria-label={joinWords(group)}
+    aria-label={joinWords(group) + (isWrong ? ', does not belong here' : '')}
     disabled={isOut || isRight !== null}
     {onclick}
     {@attach draggable({
@@ -188,6 +210,7 @@
                     number,
                     false,
                     () => (places = takeOut(places, number)),
+                    wrongPlaces[place],
                   )}
                 </span>
               {/key}

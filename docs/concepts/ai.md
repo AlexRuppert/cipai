@@ -136,6 +136,10 @@ telling similar words apart, and understanding without English.
   absurd word to find, a sentence to hear and build, the reply that fits in a chat, and a mini mystery at the end. A theme holds the sentences of a round together.
 - **Saved sentences first:** what the user hears can be a sentence that AI wrote before, which costs nothing.
 - **The app checks the answers,** as it knows them. AI judges nothing.
+- **The user can choose** difficulty, words, formats, theme and length before a round, but need not: the last choice is kept.
+- **Harder** means longer sentences, richer grammar, a few new words and wrong answers that are close to the right one. Easier means short,
+  simple sentences. The formats are the same.
+- **A wrong answer is explained** in a short sentence, which AI writes together with the question. New words can be added after the answer.
 - **Fair choices:** a word that means the same as the right one is never offered as wrong.
 - **The app chooses the words:** often forgotten ones first, then the least known. What is due is left out, because its review comes first.
 - **No schedule changes,** and nothing becomes due.

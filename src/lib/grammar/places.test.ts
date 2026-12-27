@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { putInto, takeOut } from './places'
+import { misplaced, putInto, takeOut } from './places'
 
 test('a tile goes into an empty place', () => {
   expect(putInto([null, null, null], 4, 1)).toEqual([null, 4, null])
@@ -25,4 +25,13 @@ test('a new tile replaces one if there is no room', () => {
 
 test('a tile can be taken out', () => {
   expect(takeOut([0, 1, 2], 1)).toEqual([0, null, 2])
+})
+
+test('only the parts that must move are out of place', () => {
+  const wrong = (placed: string) => misplaced([...placed], [...'abcd'])
+  expect(wrong('abcd')).toEqual([false, false, false, false])
+  expect(wrong('dabc')).toEqual([true, false, false, false])
+  expect(wrong('bcda')).toEqual([false, false, false, true])
+  expect(wrong('abxd')).toEqual([false, false, true, false])
+  expect(misplaced([...'aab'], [...'aba']).filter(Boolean)).toHaveLength(1)
 })

@@ -3,21 +3,28 @@
   import { scrollToShow, takeFocus } from '@/lib/focus'
   import type { GrammarWords } from '@/lib/grammar/grammar-words.svelte'
   import {
+    allWords,
     highlight,
+    mistakesOf,
     textOf,
     type MixedQuestion,
   } from '@/lib/mixed-practice/round'
   import Trash2 from '@lucide/svelte/icons/trash-2'
   import GrammarSentence from './GrammarSentence.svelte'
   import { aiBadge } from './InfoCard.svelte'
+  import NewWords from './NewWords.svelte'
 
   interface Props {
     question: MixedQuestion
     isRight: boolean
+    /** The choices that were wrong. */
+    chosen?: readonly string[]
     words: GrammarWords
     onRemove: () => void
   }
-  let { question, isRight, words, onRemove }: Props = $props()
+  let { question, isRight, chosen = [], words, onRemove }: Props = $props()
+
+  const mistakes = $derived(mistakesOf(question, chosen))
 </script>
 
 {#snippet translated(zh: string, en: string)}
@@ -39,8 +46,15 @@
     tabindex="-1"
     {@attach takeFocus}
   >
-    {isRight ? 'Right' : 'Not quite. This is right:'}
+    {isRight ? 'Right' : 'Not quite'}
   </h2>
+  {#each mistakes as { zh, why } (zh)}
+    <div class="border-l-2 border-error-400 pl-3">
+      <GrammarSentence marked={zh} {words} isWrong />
+      {#if why}<p>{why}</p>{/if}
+    </div>
+  {/each}
+  {#if !isRight}<h3 class="heading">This is right</h3>{/if}
   {#if question.kind === 'riddle'}
     <GrammarSentence marked={question.word} {words} />
     {#each question.clues as { zh, en }}
@@ -57,6 +71,7 @@
     {const proof = $derived(question.story[question.proof]!)}
     {@render translated(question.ask.zh, question.ask.en)}
     <p class="font-medium">{question.answer}</p>
+    {#if question.why}<p>{question.why}</p>{/if}
     <div class="rounded-lg px-2 ring-1 ring-success-400 ring-inset">
       {@render translated(proof.zh, proof.en)}
     </div>
@@ -73,7 +88,14 @@
       {words}
     />
     <p>{question.en}</p>
+    {#if question.kind === 'odd' && question.why}
+      <div class="border-l-2 border-error-400 pl-3">
+        <GrammarSentence marked={question.odd} {words} isWrong />
+        <p>{question.why}</p>
+      </div>
+    {/if}
   {/if}
+  <NewWords shown={allWords(question)} {words} />
   <div class="flex items-center justify-between gap-2">
     {@render aiBadge()}
     <button

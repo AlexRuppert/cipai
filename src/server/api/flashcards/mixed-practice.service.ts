@@ -5,10 +5,11 @@ import { isBasicWord } from '@/lib/grammar/grammar'
 import { WORDS_IN_ROUND } from '@/lib/mixed-practice/plan'
 import { shuffle } from '@/lib/training/certainty'
 import { describeWords, knownMaterial } from './ai-material'
-import type { MixedPracticeDto } from './flashcards.schema'
+import type { MixedPracticeDto, MixedPracticeInput } from './flashcards.schema'
 import { FlashcardsService } from './flashcards.service'
 import { ownWords, type LibraryWord } from './own-words'
 import { PracticeService } from './practice.service'
+import { fromSource } from './word-sources'
 
 /** Chosen from this many times as many, so that the next round has other words. */
 const VARIETY = 3
@@ -17,12 +18,19 @@ const MAX_WORD_LENGTH = 4
 
 /** Chooses the words of the user from which AI writes a round of mixed practice. */
 export abstract class MixedPracticeService {
-  static async choose(userId: string): Promise<MixedPracticeDto> {
+  static async choose(
+    wishes: MixedPracticeInput,
+    userId: string,
+  ): Promise<MixedPracticeDto> {
     const own = ownWords(userId).filter(
       ({ charText }) => charText.length <= MAX_WORD_LENGTH,
     )
     const met = own.filter(({ isReviewed, isMarked }) => isReviewed || isMarked)
-    const candidates = await MixedPracticeService.candidates(userId, own)
+    const candidates = await MixedPracticeService.candidates(
+      wishes,
+      userId,
+      own,
+    )
 
     // a word that is mixed up with another one comes first, for the duel
     const alike = shuffle(candidates).flatMap((word) => {
@@ -56,8 +64,15 @@ export abstract class MixedPracticeService {
     }
   }
 
-  /** Often forgotten words first, then the least known. What is due is left to its review. */
-  private static async candidates(userId: string, own: LibraryWord[]) {
+  /**
+   * The least known first; if the user chose nothing else, after those often forgotten. What is due
+   * is left to its review.
+   */
+  private static async candidates(
+    { source, tagIds }: MixedPracticeInput,
+    userId: string,
+    own: LibraryWord[],
+  ) {
     const found = await FlashcardsService.find(userId, {}, 'known')
     const cards = PracticeService.notDue(found, new Date())
     const [difficult, others] = [true, false].map((isWanted) =>
@@ -65,9 +80,14 @@ export abstract class MixedPracticeService {
     )
     const byId = new Map(own.map((word) => [word.id, word]))
     const phraseIds = FlashcardsService.phraseIds(userId)
-    const words = [...difficult!, ...others!]
+    const isWanted =
+      source === 'suggested'
+        ? () => true
+        : fromSource({ source, tagIds }, userId)
+    const sorted = source === 'suggested' ? [...difficult!, ...others!] : cards
+    const words = sorted
       .flatMap(({ id }) => byId.get(phraseIds.get(id) ?? -1) ?? [])
-      .filter(({ charText }) => !isBasicWord(charText))
+      .filter(({ id, charText }) => !isBasicWord(charText) && isWanted(id))
     // the same Hanzi with another reading would be asked like the same word
     return [
       ...new Map(words.map((word) => [word.charText, word])).values(),

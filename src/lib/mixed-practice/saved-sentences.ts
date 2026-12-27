@@ -25,6 +25,8 @@ export function findSaved(
   rounds: readonly MixedRound[],
   own: readonly OwnSentence[],
   random: () => number = Math.random,
+  /** Chosen for this round already. */
+  taken: ReadonlySet<string> = new Set(),
 ): ListenQuestion | undefined {
   const questions = rounds.flatMap((round) => round.questions)
   const heard = new Set(
@@ -44,6 +46,7 @@ export function findSaved(
     const isUsable =
       same.length === 1 &&
       !heard.has(text) &&
+      !taken.has(text) &&
       [...text].length <= MAX_LENGTH &&
       piecesOf(sentence).length >= MIN_HEARD_WORDS
     return isUsable
@@ -57,11 +60,14 @@ export const withSaved = (
   planned: PlannedQuestion[],
   rounds: readonly MixedRound[],
   own: readonly OwnSentence[],
-): PlannedQuestion[] =>
-  planned.map((question) => {
+): PlannedQuestion[] => {
+  const taken = new Set<string>()
+  return planned.map((question) => {
     const ready =
       question.kind === 'listen'
-        ? findSaved(question.word, rounds, own)
+        ? findSaved(question.word, rounds, own, Math.random, taken)
         : undefined
+    if (ready) taken.add(textOf(ready.sentence))
     return ready ? { ...question, ready } : question
   })
+}

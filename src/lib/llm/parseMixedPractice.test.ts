@@ -56,7 +56,7 @@ const isDropped = (question: unknown) =>
   parse(question, { ...DUEL }).length === 1
 
 test('sends the plan and only what the user knows of the words', () => {
-  const request = mixedPracticeRequest('A theme', PLAN, {
+  const request = mixedPracticeRequest('A theme', 'normal', PLAN, {
     known: ['我', '有'],
     knownWords: 2,
     knownCharacters: 200,
@@ -67,6 +67,7 @@ test('sends the plan and only what the user knows of the words', () => {
     known: '我 有',
     knownIsAll: true,
   })
+  expect(request).not.toHaveProperty('difficulty')
   expect(request.questions[0]).toEqual({ id: 0, kind: 'gap', ...SALT })
   expect(request.questions[3]).toMatchObject({ other: '卖 (to sell)' })
 })
@@ -106,6 +107,32 @@ test('reads all formats in the order of the plan', () => {
       wrong: ['卖|mai4'],
     },
   ])
+})
+
+test('reads why the choices are wrong', () => {
+  const wrong = WRONG.map((item, i) => (i ? item : [...item, ' Too sweet. ']))
+  expect(
+    parse(
+      { ...GAP, wrong },
+      { ...RIDDLE, wrong },
+      { ...ODD, swap: { ...ODD!.swap, why: 'Not food.' } },
+      { ...DUEL, why: 'You have none to sell.' },
+    ),
+  ).toMatchObject([
+    { whys: { 糖: 'Too sweet.' } },
+    { whys: { 糖: 'Too sweet.' } },
+    { why: 'Not food.' },
+    { whys: { 卖: 'You have none to sell.' } },
+  ])
+})
+
+test('allows longer sentences only in a harder round', () => {
+  const words = [['盐', 'yan2'], ...Array(24).fill(['加', 'jia1'])]
+  const read = (difficulty?: 'easier' | 'harder') =>
+    parseMixedPractice({ questions: [{ ...GAP, words }, DUEL] }, PLAN, difficulty)
+  expect(read()).toHaveLength(1)
+  expect(read('easier')).toHaveLength(1)
+  expect(read('harder')).toHaveLength(2)
 })
 
 test('drops questions that are unfair or broken', () => {
@@ -198,9 +225,37 @@ describe('replies, stories and sentences to hear', () => {
     ])
   })
 
+  test('have reasons for the wrong replies and the proof', () => {
+    const [right, ...wrong] = reply.replies
+    const replies = [right, wrong[0], { ...wrong[1], why: 'Not small.' }]
+    expect(
+      parseMixedPractice(
+        {
+          questions: [{ ...reply, replies }],
+          mystery: { ...mystery, why: 'Cats like fish.' },
+        },
+        plan,
+      ),
+    ).toMatchObject([{ whys: { 小: 'Not small.' } }, { why: 'Cats like fish.' }])
+  })
+
   test('may repeat the proof as a sentence', () => {
     const story = { ...mystery, proof: mystery.story[2] }
     expect(kinds([listen], plan, story)).toEqual(['mystery', 'listen'])
+  })
+
+  test('may have the proof in English', () => {
+    const en = 'The cat is small.'
+    const story = mystery.story.with(2, { ...mystery.story[2]!, en })
+    const read = parseMixedPractice(
+      { questions: [listen], mystery: { ...mystery, story, proof: en } },
+      plan,
+    )
+    expect(read[0]).toMatchObject({ kind: 'mystery', proof: 2 })
+  })
+
+  test('may have the story among the questions', () => {
+    expect(kinds([listen, { ...mystery, id: 1 }])).toEqual(['mystery', 'listen'])
   })
 
   test('are dropped if they cannot be answered', () => {
@@ -229,11 +284,12 @@ describe('replies, stories and sentences to hear', () => {
   test('are not asked for if a saved sentence is there', () => {
     const [ready] = parseMixedPractice({ questions: [listen] }, plan)
     const planned = plan.with(2, { ...plan[2]!, ready } as never)
-    const sent = mixedPracticeRequest('A theme', planned, {
+    const sent = mixedPracticeRequest('A theme', 'harder', planned, {
       known: [],
       knownWords: 0,
       knownCharacters: 0,
     })
+    expect(sent).toMatchObject({ difficulty: 'harder' })
     expect(sent.questions.map(({ id }) => id)).toEqual([0, 1])
     expect(kinds([reply], planned)).toEqual(['reply', 'listen'])
     expect(() => kinds([], planned)).toThrow('unexpected format')

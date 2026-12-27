@@ -132,7 +132,15 @@ something due is left out, because its review comes first.
 "Mixed practice" in the More menu and at the end of a review opens a start screen. "New round" there asks DeepSeek for up to nine questions about four
 words; opening the screen asks nothing.
 
-- **Words.** Reviewed at least once, not excluded and not due, with up to four Hanzi. Often forgotten words that are still Shaky or Familiar come first, then
+- **Choices before a round.** All but the theme are stored with the account and used until they are changed.
+  - **Difficulty:** Easier asks for sentences of 6 to 12 characters without new words, Normal for 8 to 18, Harder for 14 to 26 with richer grammar, up to two new
+    words and wrong answers close to the right one. AI does not always keep to the length.
+  - **Words:** Suggested, Least known, Often forgotten, Last reviewed (within 12 hours of the last review) or With tags. With fewer than four such words, a message asks for another choice.
+  - **Length:** nine questions, or five: each word once and the mystery.
+  - **Formats:** any can be turned off, and others take their place. One besides the duel and the mystery stays on.
+  - **Theme:** one of those offered or typed. Left empty, the app chooses one that the last rounds did not have.
+
+- **Suggested words.** Reviewed at least once, not excluded and not due, with up to four Hanzi. Often forgotten words that are still Shaky or Familiar come first, then
   the least known. Four are drawn from the first twelve. If one of these has a [similar word](#practice) that the user has met, it comes first.
 - **Formats.** Each word is asked in two of them. A word with a similar one has two duels instead, one sentence for each of both. A mini mystery ends the round.
   - **Gap:** a sentence without the word, its English meaning, and four words.
@@ -144,11 +152,14 @@ words; opening the screen asks nothing.
     [sentences for grammar](grammar.md#sentences-by-ai) have one with the word that was not heard yet, it is used instead of asking AI. Without a Chinese voice, there is a riddle instead.
   - **Reply:** a line of a chat with the word, and three replies. No English.
   - **Mini mystery:** a story of four to seven sentences and a question. The user taps the sentence from which the answer follows.
-- **The answer** shows the right sentence or all clues with their meaning. A tap on a word opens its entry. "Remove question" deletes a bad question and its answer.
+- **Pinyin and tones** can be switched in the header at any time: all pinyin, only for words that are not known yet, or none, and tone colors or not. The device
+  keeps this for mixed practice and [grammar practice](grammar.md#grammar-practice) together, apart from the reader.
+- **The answer** says why each chosen word or reply was wrong, why the absurd word is absurd and why the sentence of the mystery proves the answer, if AI gave a reason. In a sentence to build, the
+  words out of place are marked. New words are listed with a button to add each or all. It shows the right sentence or all clues with their meaning. A tap on a word opens its entry. "Remove question" deletes a bad question and its answer.
 - **What is sent.** A theme chosen by the app, the four words and the similar one with pinyin and meaning, up to 150 random known words and a rough level.
   It takes a key, at least 30 known words and four to ask about.
 - **What is checked.** A question is dropped if its word is missing, a clue has one of its characters, wrong choices are too few, or a sentence is longer than 20
-  characters (28 in a story) or has more than one new word. Wrong choices that share an English meaning with the right word in the dictionary are left out, as is a
-  duel of two such words. A story needs exactly one sentence that proves the answer. With fewer than four questions left, there is an error. Whether another wrong choice would fit too is not checked.
+  characters (28 in a story; 30 and 34 if harder) or has more than one new word (two if harder). Wrong choices that share an English meaning with the right word in the dictionary are left out, as is a
+  duel of two such words. A story needs exactly one sentence that proves the answer. With fewer than four questions left, or three in a short round, there is an error. Whether another wrong choice would fit too is not checked.
 - **Keeping.** The last five rounds and their answers are stored on the device only and are not in a backup. A round that was left continues; a finished one can be
   played again and keeps its result until the first new answer. If the user leaves while AI writes, a message says when the round is ready.

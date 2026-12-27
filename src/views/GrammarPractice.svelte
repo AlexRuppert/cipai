@@ -5,6 +5,7 @@
   import GrammarRoundResult from '@/components/GrammarRoundResult.svelte'
   import LoadingBar from '@/components/LoadingBar.svelte'
   import Notice from '@/components/Notice.svelte'
+  import PracticeOptions from '@/components/PracticeOptions.svelte'
   import SentenceWritingState from '@/components/SentenceWritingState.svelte'
   import { toaster } from '@/components/Toaster.svelte'
   import TrainingHeader from '@/components/TrainingHeader.svelte'
@@ -22,6 +23,7 @@
   import { resultInRound, sortForPractice } from '@/lib/grammar/results'
   import { goRoute } from '@/routes'
   import { grammarStates, loadGrammarStates } from '@/stores/grammar'
+  import { followPracticeDisplay } from '@/stores/practice-display'
   import { syncTraining } from '@/stores/training'
   import {
     correctGrammarResult,
@@ -49,6 +51,8 @@
   /** From before the round, in case its answers do not count after all. */
   let resultsBefore = grammarResults.value
   let words = $state.raw(new GrammarWords())
+
+  followPracticeDisplay(() => words)
 
   const current = $derived(round[position])
   const learning = $derived(
@@ -169,7 +173,9 @@
     done={position}
     total={round.length}
     onLeave={() => goRoute('/grammar')}
-  />
+  >
+    {#if current}<PracticeOptions />{/if}
+  </TrainingHeader>
   {#if current && position === 0}
     <div class="shrink-0 px-4 md:mx-auto md:w-full md:max-w-lg">
       {#if !sentenceWriting.value.isBusy}

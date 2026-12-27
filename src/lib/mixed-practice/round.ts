@@ -14,6 +14,10 @@ import { SAVED_ROUNDS } from './plan'
 interface Asked {
   /** What the question is about: "知道|zhi1dao4". */
   word: string
+  /** Why the absurd word is wrong, or what a sentence of a story tells. In English; AI may omit it. */
+  why?: string
+  /** Why each wrong choice is wrong, by its text. */
+  whys?: Record<string, string>
 }
 export type SentenceQuestion = Asked & {
   kind: 'gap' | 'duel'
@@ -103,6 +107,18 @@ export const optionsOf = (
   random: () => number = Math.random,
 ): MarkedWord[][] =>
   shuffle([rightOf(question), ...question.wrong], random).map(readWords)
+
+/** The wrong choices that were made, with why they are wrong. */
+export const mistakesOf = (
+  question: MixedQuestion,
+  chosen: readonly string[],
+): { zh: string; why?: string }[] =>
+  'wrong' in question
+    ? chosen.flatMap((text) => {
+        const zh = question.wrong.find((marked) => textOf(marked) === text)
+        return zh ? { zh, why: question.whys?.[text] } : []
+      })
+    : []
 
 /** Fewer words say nothing about what was heard. */
 export const MIN_HEARD_WORDS = 4

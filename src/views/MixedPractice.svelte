@@ -5,6 +5,8 @@
   import MixedMystery from '@/components/MixedMystery.svelte'
   import MixedOdd from '@/components/MixedOdd.svelte'
   import MixedResult from '@/components/MixedResult.svelte'
+  import MixedWishes from '@/components/MixedWishes.svelte'
+  import PracticeOptions from '@/components/PracticeOptions.svelte'
   import { toaster } from '@/components/Toaster.svelte'
   import TrainingHeader from '@/components/TrainingHeader.svelte'
   import { GrammarWords } from '@/lib/grammar/grammar-words.svelte'
@@ -26,16 +28,24 @@
     saveRound,
     writeRound,
   } from '@/stores/mixed-practice'
+  import { followPracticeDisplay } from '@/stores/practice-display'
+  import { updateUserSettings, userSettings } from '@/stores/user-settings'
   import Bot from '@lucide/svelte/icons/bot'
   import ChevronRight from '@lucide/svelte/icons/chevron-right'
 
   let openId = $state<string | null>(null)
   let position = $state<number>(0)
   let words = $state.raw(new GrammarWords())
+  /** Only for the next rounds, until the user leaves the screen. */
+  let theme = $state<string>('')
   let isGone = false
+
+  followPracticeDisplay(() => words)
 
   const round = $derived(mixedRounds.value.find(({ id }) => id === openId))
   const current = $derived(round?.questions[position])
+  const wishes = $derived(userSettings.value.mixedWishes)
+  const lacksTags = $derived(wishes.source === 'tags' && !wishes.tagIds.length)
   const unfinished = $derived(
     mixedRounds.value.find((saved) => !isFinished(saved)),
   )
@@ -70,7 +80,7 @@
 
   async function write() {
     const before = openId
-    const written = await writeRound()
+    const written = await writeRound(theme)
     // the user may be in another round or on another screen by now
     if (written && !isGone && openId === before) open(written)
     else if (written)
@@ -123,7 +133,7 @@
       'btn w-full max-w-sm rounded-full text-base',
       isMain ? 'preset-filled-primary-500 h-14' : 'preset-tonal h-12',
     ]}
-    disabled={roundWriting.value.isBusy}
+    disabled={roundWriting.value.isBusy || lacksTags}
     onclick={write}
   >
     <Bot
@@ -145,7 +155,9 @@
       done={position}
       total={round.questions.length}
       onLeave={leave}
-    />
+    >
+      <PracticeOptions />
+    </TrainingHeader>
     {#if current}
       {const shared = $derived({
         words,
@@ -179,13 +191,19 @@
         class="animate-rise-in mx-auto grid max-w-md grid-cols-[minmax(0,1fr)] gap-6"
       >
         <p>
-          Gaps, riddles, similar words, absurd sentences, chat replies, a
-          sentence to hear and a little mystery. AI writes them about words that
-          you are still learning. Your schedule does not change.
+          AI writes questions about words that you are still learning. Your
+          schedule does not change.
         </p>
+        <MixedWishes
+          {wishes}
+          {theme}
+          onChange={(patch) =>
+            updateUserSettings({ mixedWishes: { ...wishes, ...patch } })}
+          onTheme={(next) => (theme = next)}
+        />
         <p class="text-sm">
-          A new round sends AI up to 150 words that you know and the words it is
-          about.
+          A new round sends AI these choices, up to 150 words that you know and
+          the words it is about.
         </p>
         {#if mixedRounds.value.length}
           <section class="grid grid-cols-[minmax(0,1fr)] gap-2">

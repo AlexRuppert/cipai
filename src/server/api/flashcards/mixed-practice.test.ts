@@ -1,7 +1,7 @@
 import { rawDb } from '@/server/db/connection'
 import { createUser, phraseInput, type TestUser } from '@/test/api'
 import { beforeAll, expect, test } from 'bun:test'
-import type { MixedPracticeDto } from './flashcards.schema'
+import type { MixedPracticeDto, MixedPracticeInput } from './flashcards.schema'
 
 interface Card {
   text: string
@@ -52,10 +52,14 @@ async function addCards(user: TestUser, cards: Card[]) {
   }
 }
 
-async function choose(user: TestUser) {
+async function choose(
+  user: TestUser,
+  wishes: Partial<MixedPracticeInput> = {},
+) {
   const { status, body } = await user.request<MixedPracticeDto>(
-    'GET',
+    'POST',
     '/flashcards/mixed-practice',
+    { source: 'suggested', tagIds: [], ...wishes },
   )
   expect(status).toBe(200)
   return { ...body, texts: body.words.map(({ word }) => word) }
@@ -142,4 +146,57 @@ test('has no pair of words that mean the same', async () => {
   const { texts, similar } = await choose(user)
   expect(texts).toHaveLength(2)
   expect(similar).toBeUndefined()
+})
+
+test('takes words only from the source that was chosen', async () => {
+  const user = await createUser()
+  await addCards(user, [
+    { text: '骆驼', pinyin: 'luo4 tuo5', lapses: 3 },
+    { text: '刺猬', pinyin: 'ci4 wei5' },
+    { text: '乌龟', pinyin: 'wu1 gui1' },
+    { text: '海豚', pinyin: 'hai3 tun2', lapses: 3, dueInDays: -1 },
+  ])
+  const review = (text: string, daysAgo: number) =>
+    rawDb.run(
+      `UPDATE flashcard_directions SET last_review = ? WHERE flashcard_id IN
+         (SELECT f.id FROM flashcards f JOIN phrases p ON p.id = f.phrase_id
+          WHERE f.user_id = ? AND p.char_text = ?)`,
+      [
+        new Date(Date.now() - daysAgo * 86_400_000).toISOString(),
+        user.id,
+        text,
+      ],
+    )
+  review('骆驼', 5)
+  review('刺猬', 5)
+  review('乌龟', 0)
+  review('海豚', 0)
+  const texts = async (wishes: Partial<MixedPracticeInput>, by = user) =>
+    (await choose(by, wishes)).texts.toSorted()
+  expect(await texts({ source: 'shaky' })).toHaveLength(3)
+  expect(await texts({ source: 'forgotten' })).toEqual(['骆驼'])
+  expect(await texts({ source: 'recent' })).toEqual(['乌龟'])
+
+  const { body: tag } = await user.request<{ id: number }>('POST', '/tags', {
+    name: 'animals',
+  })
+  rawDb.run(
+    `INSERT INTO flashcards_to_tags (flashcard_id, tag_id)
+       SELECT f.id, ? FROM flashcards f JOIN phrases p ON p.id = f.phrase_id
+       WHERE f.user_id = ? AND p.char_text = '刺猬'`,
+    [tag.id, user.id],
+  )
+  const tagged = { source: 'tags', tagIds: [tag.id] } as const
+  expect(await texts({ ...tagged, tagIds: [tag.id] })).toEqual(['刺猬'])
+  expect(await texts({ source: 'tags' })).toEqual([])
+  // the tag of somebody else has none of the own words
+  expect(await texts({ ...tagged, tagIds: [tag.id] }, alice)).toEqual([])
+})
+
+test('refuses an unknown source', async () => {
+  const { status } = await alice.request('POST', '/flashcards/mixed-practice', {
+    source: 'all',
+    tagIds: [],
+  })
+  expect(status).toBe(422)
 })

@@ -14,6 +14,7 @@ import { FlashcardsService } from './flashcards.service'
 import { BackupDto } from './backup.schema'
 import { ExportService } from './export.service'
 import { ImportService } from './import.service'
+import { MixedPracticeInput } from './flashcards.schema'
 import { MixedPracticeService } from './mixed-practice.service'
 import { PracticeService } from './practice.service'
 import { WellKnownService } from './well-known.service'
@@ -68,8 +69,12 @@ export const flashcardsController = new Elysia({ prefix: '/flashcards' })
       query: FlashcardDto.input.wellKnownQuery,
     },
   )
-  .get('mixed-practice', ({ user }) => MixedPracticeService.choose(user.id))
   // these only read, but a selection is too long for an address
+  .post(
+    'mixed-practice',
+    ({ body, user }) => MixedPracticeService.choose(body, user.id),
+    { body: MixedPracticeInput },
+  )
   .post('export', ({ body, user }) => ExportService.words(body, user.id), {
     body: FlashcardDto.input.export,
   })

@@ -3,6 +3,8 @@ import { SKILL_NAMES } from '@/lib/flashcard/directions'
 import { HSK_LEVELS, SORTS, TURNED_OFF } from '@/lib/flashcard/filter'
 import { MAX_NOTE_LENGTH } from '@/lib/flashcard/notes'
 import { MAX_WORDS_AT_ONCE } from '@/lib/reader/reading'
+import { RoundSources } from '@/lib/mixed-practice/wishes'
+import { MAX_WISHED_TAGS } from '@/lib/reader/text-wishes'
 import { LEVEL_NAMES } from '@/lib/flashcard/knowledge'
 import { flashcardsTable } from '@/server/db/schema'
 import {
@@ -195,6 +197,12 @@ const describedWord = t.Object({
   pinyin: t.String(),
   meaning: t.String(),
 })
+/** Which words a round of mixed practice is about. */
+export const MixedPracticeInput = t.Object({
+  source: oneOf(RoundSources),
+  tagIds: t.Array(t.Integer(), { maxItems: MAX_WISHED_TAGS }),
+})
+export type MixedPracticeInput = Static<typeof MixedPracticeInput>
 /** From what AI writes a round of mixed practice. */
 export const MixedPracticeDto = t.Object({
   /** How many words the user knows, of which `known` is a sample. */

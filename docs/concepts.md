@@ -155,6 +155,11 @@ safeguard against forgetting them unnoticed. They are chosen at random, a little
 A session covers all of the user's cards by default. The user may limit it to
 chosen HSK levels, tags and lists, to words with any or with all of the tags.
 
+### New words anywhere
+
+Wherever the app brings words that the user does not have, such as in a sentence by AI or as a suggestion, they can be added to the library
+there with one tap.
+
 ### Controlling the library
 
 Users can:
@@ -232,6 +237,7 @@ is not a course. It helps first to **understand** sentences; looking up how to b
 - **A point is short:** the pattern, what it does, a few examples, what to watch out for, and similar points. Mistakes that beginners often make
   are useful only if they tell something new. A point has none rather than one that repeats the explanation.
 - **All Chinese can be read and tapped as in the reader,** also inside explanations and in wrong sentences: with pinyin, and with the entry of each word.
+  In practice, pinyin and tone colors can be switched, so that the user can read Hanzi alone; the same holds for mixed practice.
 - **The pattern is highlighted in the sentences:** its fixed words and what fills each place, such as the object.
 - **Words of a point:** some patterns need particular words, such as 完 or 懂 for results. The user sees which of them are missing in the library, for
   one point and across all points, and can add them. Very basic words, such as 的 or 不, never count as missing.
