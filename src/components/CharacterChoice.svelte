@@ -118,7 +118,7 @@
     </section>
   {/if}
   {#snippet actions()}
-    <div class="grid w-full max-w-sm grid-cols-2 gap-3">
+    <div class="grid w-full max-w-sm grid-cols-4 gap-2">
       {#each question.options as option (option)}
         {const isRight = $derived(!!chosen && option === right)}
         {const isWrong = $derived(option === chosen && option !== right)}

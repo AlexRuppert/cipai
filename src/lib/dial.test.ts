@@ -1,12 +1,13 @@
 import { expect, test } from 'bun:test'
 import {
-  DIAL_HEIGHT,
   DIAL_LIFT,
   DIAL_SIZE,
   dialBackground,
+  dialHeight,
   dialHub,
   dialLeg,
   dialSector,
+  dialWidthAt,
   hubLeg,
   ringRadii,
   type DialShape,
@@ -120,7 +121,7 @@ test('the legs are as wide as what they continue', () => {
 test('the dial fits a narrow phone', () => {
   const { side, width, bottom, height } = dialBackground(ringRadii(0, 2))
   expect(side + width).toBeLessThanOrEqual(DIAL_SIZE)
-  expect(bottom + height + DIAL_LIFT).toBeLessThanOrEqual(DIAL_HEIGHT)
+  expect(bottom + height + DIAL_LIFT).toBeLessThanOrEqual(dialHeight(2))
   expect(DIAL_SIZE).toBeLessThan(320)
 })
 
@@ -135,5 +136,23 @@ test('the left hand gets the mirror image', () => {
       labelY: shape.labelY,
     })
     expect(left.labelX).toBeCloseTo(shape.width - shape.labelX, 1)
+  }
+})
+
+test('a single ring is lower and leaves more room for the card', () => {
+  const top = (count: number) => {
+    const { bottom, height } = dialBackground(ringRadii(0, count))
+    return bottom + height + DIAL_LIFT
+  }
+  expect(dialHeight(2)).toBeCloseTo(top(2), 1)
+  expect(dialHeight(1)).toBeCloseTo(top(1), 1)
+  expect(dialHeight(1)).toBeLessThan(dialHeight(2))
+})
+
+test('both buttons to hear a word fit beside the dial, as in ToneQuestion', () => {
+  const [INSET, LARGE, GAP, SMALL] = [4, 56, 8, 48]
+  for (const rings of [1, 2]) {
+    const free = 320 - dialWidthAt(dialHeight(rings) - LARGE, rings)
+    expect(free).toBeGreaterThanOrEqual(INSET + LARGE + GAP + SMALL)
   }
 })

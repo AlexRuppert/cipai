@@ -5,7 +5,7 @@
 
   interface Props {
     main: string
-    /** Above the main button; its place stays free without it. */
+    /** Above the main button; the content above gets its place without it. */
     second?: string
     isDisabled?: boolean
     onMain: () => void
@@ -30,20 +30,19 @@
 
 <svelte:window onkeydown={handleKey} />
 
+{#if second}
+  <button
+    type="button"
+    class="btn h-14 w-full max-w-sm shrink-0 rounded-full preset-tonal text-base"
+    disabled={isDisabled}
+    onclick={() => handleTap(onSecond)}
+  >
+    {second}
+  </button>
+{/if}
 <button
   type="button"
-  class={[
-    'btn h-14 w-full max-w-sm rounded-full preset-tonal text-base',
-    !second && 'invisible',
-  ]}
-  disabled={isDisabled}
-  onclick={() => handleTap(onSecond)}
->
-  {second}
-</button>
-<button
-  type="button"
-  class="btn h-14 w-full max-w-sm rounded-full preset-filled-primary-500 text-base"
+  class="btn h-14 w-full max-w-sm shrink-0 rounded-full preset-filled-primary-500 text-base"
   disabled={isDisabled}
   onclick={() => handleTap(onMain)}
 >

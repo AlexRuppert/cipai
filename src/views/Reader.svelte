@@ -8,12 +8,13 @@
 </script>
 
 <script lang="ts">
+  import ActionMenu from '@/components/ActionMenu.svelte'
   import KnownBar from '@/components/KnownBar.svelte'
   import LoadingBar from '@/components/LoadingBar.svelte'
+  import PinyinButton from '@/components/PinyinButton.svelte'
   import ReaderInput from '@/components/ReaderInput.svelte'
   import NewWordsPicker from '@/components/NewWordsPicker.svelte'
   import Notice from '@/components/Notice.svelte'
-  import ReaderOptions from '@/components/ReaderOptions.svelte'
   import ReaderText from '@/components/ReaderText.svelte'
   import ReaderTexts from '@/components/ReaderTexts.svelte'
   import ReaderWord from '@/components/ReaderWord.svelte'
@@ -72,6 +73,9 @@
   import BookmarkPlus from '@lucide/svelte/icons/bookmark-plus'
   import Check from '@lucide/svelte/icons/check'
   import Circle from '@lucide/svelte/icons/circle'
+  import Highlighter from '@lucide/svelte/icons/highlighter'
+  import Palette from '@lucide/svelte/icons/palette'
+  import Volume2 from '@lucide/svelte/icons/volume-2'
   import Pencil from '@lucide/svelte/icons/pencil'
   import { tick, untrack } from 'svelte'
   import { SvelteSet } from 'svelte/reactivity'
@@ -359,6 +363,40 @@
     })
   }
 
+  const textActions = $derived.by(() => {
+    const { sound, tones, levels } = savedText.value
+    const display = [
+      {
+        label: 'Read tapped words aloud',
+        icon: Volume2,
+        isOn: sound,
+        onSelect: () => updateSavedText({ sound: !sound }),
+      },
+      {
+        label: 'Color by tone',
+        icon: Palette,
+        isOn: tones,
+        onSelect: () => updateSavedText({ tones: !tones }),
+      },
+      {
+        label: 'Mark new and learning',
+        icon: Highlighter,
+        isOn: levels,
+        onSelect: () => updateSavedText({ levels: !levels }),
+      },
+    ]
+    return [
+      ...(tab === 'text' ? display : []),
+      {
+        label: 'Change this text',
+        icon: Pencil,
+        onSelect: () => {
+          if (!isSaving) mode = 'edit'
+        },
+      },
+    ]
+  })
+
   $effect(() => {
     const wanted = text
     untrack(() => load(wanted))
@@ -473,20 +511,15 @@
           <BookmarkPlus class="size-5" />
         </button>
       {/if}
-      <button
-        type="button"
-        class="btn-icon size-11 shrink-0"
-        aria-label="Change this text"
-        title="Change this text"
-        disabled={isSaving}
-        onclick={() => (mode = 'edit')}
-      >
-        <Pencil class="size-5" />
-      </button>
+      {#if tab === 'text'}
+        <PinyinButton
+          class="w-15 shrink-0"
+          mode={savedText.value.pinyin}
+          onChange={(pinyin) => updateSavedText({ pinyin })}
+        />
+      {/if}
+      <ActionMenu label="Display and changes" actions={textActions} />
     </div>
-    {#if tab === 'text'}
-      <ReaderOptions display={savedText.value} onChange={updateSavedText} />
-    {/if}
 
     <div class="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col">
       {#if !result}

@@ -17,7 +17,6 @@ export const RIM = 2
 export const DIAL_SIZE = OUTER.outer + RIM
 /** How far the corner of the circle is above the safe area; the legs fill the space. */
 export const DIAL_LIFT = 28
-export const DIAL_HEIGHT = DIAL_SIZE + DIAL_LIFT
 
 export interface DialShape {
   /** Distances of the box from the corner. */
@@ -120,6 +119,17 @@ function shapeOf(
 /** Ring 0 is the outer one. A single ring is the inner one, which is nearer to the thumb. */
 export const ringRadii = (ring: number, count: number): Radii =>
   ring === 0 && count > 1 ? OUTER : INNER
+
+/** From the safe area to the highest point. */
+export const dialHeight = (ringCount: number) =>
+  ringRadii(0, ringCount).outer + RIM + DIAL_LIFT
+
+/** How much of the width the dial takes at a height above the safe area. */
+export function dialWidthAt(height: number, ringCount: number) {
+  const radius = ringRadii(0, ringCount).outer + RIM
+  const above = Math.max(0, height - DIAL_LIFT)
+  return above >= radius ? 0 : Math.sqrt(radius ** 2 - above ** 2)
+}
 
 /** Any part of a ring. */
 export const dialSector = (sector: Sector, isLeft = false): DialShape =>

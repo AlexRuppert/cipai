@@ -1,20 +1,22 @@
-<!-- A card of the library in one row, to select it: a tap anywhere turns it on or off. -->
+<!-- A card of the library in one row. A tap anywhere selects it or, if nothing is being selected, opens it. -->
 <script lang="ts">
   import { isExcluded, SKILLS } from '@/lib/flashcard/directions'
   import { knowledgeLevel, LEVEL_NAMES } from '@/lib/flashcard/knowledge'
   import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
   import { withCorrections } from '@/stores/corrections'
   import CalendarOff from '@lucide/svelte/icons/calendar-off'
+  import ChevronDown from '@lucide/svelte/icons/chevron-down'
   import KnowledgeMeter from './KnowledgeMeter.svelte'
   import SelectMark from './SelectMark.svelte'
   import WordLines from './WordLines.svelte'
 
   interface Props {
     flashcard: FlashcardDto.Output.Get
-    isSelected: boolean
-    onToggle: () => void
+    /** Undefined unless words are being selected. */
+    isSelected?: boolean
+    onTap: () => void
   }
-  let { flashcard, isSelected, onToggle }: Props = $props()
+  let { flashcard, isSelected, onTap }: Props = $props()
 
   const MAX_TAGS = 3
 
@@ -38,9 +40,12 @@
     isSelected ? 'bg-primary-500/25' : 'bg-surface-500/10',
   ]}
   aria-pressed={isSelected}
-  onclick={onToggle}
+  aria-expanded={isSelected === undefined ? false : undefined}
+  onclick={onTap}
 >
-  <SelectMark isOn={isSelected} />
+  {#if isSelected !== undefined}
+    <SelectMark isOn={isSelected} />
+  {/if}
   <WordLines word={withCorrections(flashcard.phrase)} />
   <span class="flex shrink-0 flex-col items-end gap-1.5">
     {#if isExcluded(flashcard.directions)}
@@ -81,4 +86,7 @@
       </span>
     {/if}
   </span>
+  {#if isSelected === undefined}
+    <ChevronDown class="-mr-1 size-4 shrink-0 opacity-50" />
+  {/if}
 </button>

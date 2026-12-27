@@ -21,7 +21,7 @@
     $props()
 </script>
 
-<div class="flex shrink-0 items-center gap-1 p-2 sm:gap-2">
+<div class="flex shrink-0 items-center gap-1 px-2 pt-2 pb-1 sm:gap-2">
   <button
     type="button"
     class="btn-icon size-11 shrink-0 rounded-full hover:preset-tonal"

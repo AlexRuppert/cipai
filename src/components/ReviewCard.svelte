@@ -1,23 +1,17 @@
 <script lang="ts">
   import { convertPinyinToToneMarks } from '@/lib/dictionary/pinyin'
-  import { createDoubleTapGuard } from '@/lib/double-tap'
-  import { inPractice } from '@/lib/flashcard/directions'
-  import { OFTEN_FORGOTTEN, timesForgotten } from '@/lib/flashcard/filter'
   import type { ReviewItem } from '@/lib/flashcard/review'
   import { SKILL_ICONS } from '@/lib/flashcard/skill-icons'
   import { shortcutKey } from '@/lib/shortcuts'
   import { hasChineseVoice, readAloud } from '@/lib/speech/tts'
   import type { CustomElement } from '@/lib/svelte.svelte'
-  import { openComparison } from '@/stores/comparison'
   import { withCorrections } from '@/stores/corrections'
   import { noteOf } from '@/stores/notes'
   import { userSettings } from '@/stores/user-settings'
   import AudioLines from '@lucide/svelte/icons/audio-lines'
-  import CalendarOff from '@lucide/svelte/icons/calendar-off'
-  import GitCompareArrows from '@lucide/svelte/icons/git-compare-arrows'
+  import type { Snippet } from 'svelte'
   import Card from './Card.svelte'
   import CardNote from './CardNote.svelte'
-  import CorrectButton from './CorrectButton.svelte'
   import { aiBadge, definitionsElement } from './InfoCard.svelte'
   import OtherReadings from './OtherReadings.svelte'
   import ReadButton from './ReadButton.svelte'
@@ -29,9 +23,8 @@
     /** Shown at the top instead of the skill. */
     label?: string
     onReveal?: () => void
-    /** Offers, with the answer, to never ask this word again. */
-    onExclude?: () => void
-    isDisabled?: boolean
+    /** At the top, with the answer. */
+    menu?: Snippet
   }
 
   let {
@@ -39,27 +32,15 @@
     isRevealed = false,
     label,
     onReveal,
-    onExclude,
-    isDisabled = false,
+    menu,
     class: className,
     ...rest
   }: Props = $props()
 
   let phrase = $derived(withCorrections(item.flashcard.phrase))
   const note = $derived(noteOf(item.flashcard))
-  /** It helps most with a word that does not stick. The library offers it for every word. */
-  const isNoteOffered = $derived(
-    timesForgotten(inPractice(item.flashcard.directions)) >= OFTEN_FORGOTTEN,
-  )
   let hasVoice = $state<boolean>(true)
   const SkillIcon = $derived(SKILL_ICONS[item.skill])
-
-  /** The second tap of a double tap on the card must not exclude the word or ask AI. */
-  const isSecondTap = createDoubleTapGuard()
-  function handleReveal() {
-    isSecondTap()
-    onReveal?.()
-  }
 
   let isShown = true
   $effect(() => () => {
@@ -97,7 +78,7 @@
     <TextDisplay
       class={[
         'cursor-pointer grow',
-        phrase.charText.length <= 4 ? 'text-5xl' : 'text-4xl',
+        phrase.charText.length <= 4 ? 'text-4xl' : 'text-[1.6875rem]',
         phrase.charText.length <= 5 && 'place-content-center',
       ]}
       charText={phrase.charText}
@@ -111,7 +92,7 @@
 {/snippet}
 
 {#snippet pinyin()}
-  <p class="text-3xl text-center font-light">
+  <p class="text-2xl text-center font-light">
     {convertPinyinToToneMarks(phrase.pinyinText)}
   </p>
 {/snippet}
@@ -137,18 +118,19 @@
     className,
   ]}
   border
-  onclick={isRevealed ? undefined : handleReveal}
+  onclick={isRevealed ? undefined : onReveal}
   {...rest}
 >
-  <p class="flex h-10 items-center gap-1.5 px-4 text-sm opacity-60">
+  <p class="flex h-9 items-center gap-1.5 px-4 text-sm opacity-60">
     <SkillIcon class="size-4" />
     {label ?? item.skill}
+    {#if isRevealed && phrase.source === 'LLM'}{@render aiBadge()}{/if}
   </p>
-  <div class="px-4 pb-4">
+  <div class="px-4 pb-3">
     {#if item.skill === 'Speak'}
       {@render definitionsElement(
         phrase.definitions,
-        'py-2! text-xl leading-6',
+        'py-1! text-lg leading-6',
       )}
     {:else if item.skill === 'Read' || isRevealed}
       {@render hanzi()}
@@ -160,61 +142,31 @@
 
     <div aria-live="polite">
       {#if isRevealed}
-        <ReadButton
-          class="absolute right-0 top-0 size-11 text-secondary-200"
-          charText={phrase.charText}
-          pinyinText={phrase.pinyinText}
-        />
+        <div class="absolute top-0 right-0 flex">
+          <ReadButton
+            class="size-11 text-secondary-200"
+            charText={phrase.charText}
+            pinyinText={phrase.pinyinText}
+          />
+          {@render menu?.()}
+        </div>
 
-        <hr class="hr py-2 mt-4 -mx-4 w-[calc(100%+2rem)]" />
+        <hr class="hr py-1 mt-3 -mx-4 w-[calc(100%+2rem)]" />
         <div class="animate-rise-in">
           {#if item.skill === 'Speak'}
             {@render hanzi()}
           {:else}
-            {@render definitionsElement(phrase.definitions, 'py-2!')}
+            {@render definitionsElement(phrase.definitions, 'py-1!')}
           {/if}
           {#if item.isNewWord}
             <OtherReadings word={phrase} class="pb-2" />
           {/if}
-          {#if note || isNoteOffered}
+          {#if note}
             <CardNote flashcard={item.flashcard} {note} />
           {/if}
-          {#if onExclude}
-            <button
-              type="button"
-              class="flex h-11 items-center gap-2 text-sm opacity-60"
-              disabled={isDisabled}
-              onclick={() => {
-                if (!isSecondTap()) onExclude()
-              }}
-            >
-              <CalendarOff class="size-4" />
-              Exclude from review
-            </button>
-          {/if}
-          {#if phrase.source === 'LLM'}
-            <div class="-mr-2 -mb-2 flex items-center justify-between">
-              {@render aiBadge()}
-              <CorrectButton entry={phrase} />
-            </div>
-          {/if}
           {#if item.similar?.length}
-            <div class="mt-3 border-t border-surface-500/20 pt-1 text-sm">
-              <div class="-mr-4 flex items-center justify-between">
-                <p class="opacity-60">Easy to mix up with</p>
-                <button
-                  type="button"
-                  class="btn-icon size-11 shrink-0"
-                  aria-label="Compare these words"
-                  title="Compare"
-                  onclick={() => {
-                    if (!isSecondTap())
-                      openComparison([phrase, ...(item.similar ?? [])])
-                  }}
-                >
-                  <GitCompareArrows class="size-4 opacity-60" />
-                </button>
-              </div>
+            <div class="mt-1 border-t border-surface-500/20 pt-2 text-sm">
+              <p class="text-xs opacity-60">Easy to mix up with</p>
               <ul>
                 {#each item.similar as word (word.id)}
                   <li class="truncate">

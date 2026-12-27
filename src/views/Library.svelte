@@ -19,7 +19,6 @@
     isFiltered,
     keepKnownLists,
     keepKnownTags,
-    SORT_LABELS,
     type CardFilter,
     type Sort,
   } from '@/lib/flashcard/filter'
@@ -40,9 +39,11 @@
   import {
     library,
     libraryPlace,
+    openCards,
     openLists,
     saveSort,
     SCHEDULED_DAYS,
+    setCompact,
     showOnly,
   } from '@/stores/library'
   import { loadWordLists, wordLists } from '@/stores/word-lists'
@@ -80,6 +81,8 @@
   }>()
   /** The first row on the screen, or a few before it. */
   let firstRow = 0
+  /** Opened with the last tap; only this card is animated, not those that scroll into view. */
+  let justOpened = $state<number | null>(null)
   let isTagging = $state<boolean>(false)
   let tags = $state.raw<TagDto.Output.Get[]>([])
 
@@ -102,6 +105,13 @@
     ...describeTags(filter, tags),
     ...describeLists(filter, knownLists),
   ])
+  const isCompact = $derived(library.value.isCompact)
+  /** For the virtual list, before it has measured the rows. */
+  const rowGuess = $derived(
+    selected || isCompact
+      ? { height: 60, buffer: 10 }
+      : { height: 280, buffer: 3 },
+  )
   const list = $derived(lists[mode])
   const total = $derived(list.page?.total ?? 0)
   const rows = $derived.by(() => {
@@ -124,6 +134,27 @@
   const canTag = $derived(
     mode === 'all' && (!!bulkTagging.value || (!!filter.untagged && total > 0)),
   )
+  const hasDueButton = $derived(
+    dueCount > 0 && (hasFilter || !!list.shown.phraseQuery),
+  )
+  const hasStatus = $derived(
+    !selected &&
+      !!list.page &&
+      !list.hasFailed &&
+      ((hasFilter && total > 0) ||
+        (!!list.shown.phraseQuery && total > 0) ||
+        canPractice ||
+        canTag),
+  )
+  /** Without a filter, the number of words needs no row of its own. */
+  const placeholder = $derived.by(() => {
+    const isCounted =
+      !!list.page && total > 0 && !hasFilter && !list.shown.phraseQuery
+    if (mode === 'scheduled')
+      return isCounted ? `Search ${total} scheduled` : 'Search scheduled'
+    if (!isCounted) return 'Search library'
+    return `Search ${total} ${total === 1 ? 'word' : 'words'}`
+  })
   const isEmptyLibrary = $derived(
     mode === 'all' &&
       !!list.page &&
@@ -219,11 +250,27 @@
     returningTo = null
   }
 
-  /** The rows get another height, so the list is built anew, but at the same words. */
-  async function changeSelecting(next: Selected | null, row = firstRow) {
+  function changeSelecting(next: Selected | null, row = firstRow) {
     selected = next
     if (next) loadIds()
     else latestIds.start()
+    return keepRow(row)
+  }
+
+  function toggleCompact() {
+    const row = firstRow
+    justOpened = null
+    setCompact(!isCompact)
+    keepRow(row)
+  }
+
+  function toggleOpen(id: number) {
+    openCards.value = toggleSelected(openCards.value, id)
+    justOpened = openCards.value.has(id) ? id : null
+  }
+
+  /** The rows get another height, so the list is built anew, but at the same words. */
+  async function keepRow(row: number) {
     await tick()
     if (row > 0)
       await virtualList?.scroll({
@@ -346,6 +393,7 @@
       { value: 'scheduled', label: 'Scheduled', icon: CalendarClock },
     ]}
     onChange={changeMode}
+    iconsOnly
   />
 {/snippet}
 
@@ -353,10 +401,10 @@
   {const Icon = $derived(isPractice ? Dumbbell : SquareLibrary)}
   <button
     type="button"
-    class="btn preset-tonal-primary h-11 rounded-full px-4 text-sm"
+    class="btn preset-tonal-primary h-11 rounded-full px-3 text-sm sm:px-4"
     onclick={() => startSession(isPractice)}
   >
-    <Icon class="size-4" />
+    <Icon class="hidden size-4 sm:block" />
     {label}
   </button>
 {/snippet}
@@ -371,24 +419,29 @@
   <h1 class="sr-only">Library</h1>
   <div class="p-2 pb-1">
     <SearchInput
-      placeholder={mode === 'all' ? 'Search library' : 'Search scheduled'}
+      {placeholder}
       bind:searchQuery={library.value.text}
       onSubmit={(text) => {
         library.value.text = text
         load()
       }}
       leading={modeSwitch}
+      isLeadingInline
     />
   </div>
   {#if !isEmptyLibrary}
     <div class="w-full max-w-5xl mx-auto">
       <LibraryFilterBar
         {filter}
+        names={filterNames}
         {tags}
         lists={knownLists}
         excluded={mode === 'all' ? list.page?.excluded : 0}
+        sort={mode === 'all' ? library.value.sort : undefined}
+        {isCompact}
         onChange={applyFilter}
         onOpenPanel={() => (isPanelOpen = true)}
+        onToggleCompact={!selected && total > 0 ? toggleCompact : undefined}
         onSelect={!selected && total > 0
           ? () => changeSelecting(new Set())
           : undefined}
@@ -417,33 +470,32 @@
         action="Try again"
         onAction={reload}
       />
-    {:else if list.page && (total > 0 || hasFilter) && !selected}
-      <div class="flex h-8 shrink-0 items-center justify-center gap-1 text-sm">
-        <p class="opacity-60" aria-live="polite">
+    {/if}
+    <p class="sr-only" aria-live="polite">
+      {list.page ? `${total} ${total === 1 ? 'word' : 'words'}` : ''}
+    </p>
+    {#if hasStatus}
+      <!-- short enough for one row on a phone, so that the words keep their space -->
+      <div
+        class="animate-rise-in flex shrink-0 flex-wrap items-center justify-center gap-x-1.5 text-sm"
+      >
+        <span class="px-1 opacity-60" aria-hidden="true">
           {total}
-          {total === 1
-            ? 'word'
-            : 'words'}{#if list.shown.sort && list.shown.sort !== 'added'},
-            {SORT_LABELS[list.shown.sort].toLowerCase()}{/if}
-        </p>
-        {#if hasFilter && total > 0}
+          {total === 1 ? 'word' : 'words'}
+        </span>
+        {#if hasFilter}
           <button
             type="button"
-            class="animate-rise-in flex h-11 items-center gap-1 px-2 text-primary-400"
+            class="flex h-11 items-center gap-1 px-1 text-primary-400"
+            aria-label="Clear filters"
             onclick={() => applyFilter({})}
           >
             <X class="size-3.5" />
-            Clear filters
+            Clear
           </button>
         {/if}
-      </div>
-    {/if}
-    {#if !selected && ((dueCount > 0 && (hasFilter || list.shown.phraseQuery)) || canPractice || canTag)}
-      <div
-        class="animate-rise-in flex shrink-0 flex-wrap justify-center gap-2 pb-1"
-      >
-        {#if dueCount > 0}
-          {@render sessionButton(`Review these: ${dueCount} due`, false)}
+        {#if hasDueButton}
+          {@render sessionButton(`Review ${dueCount} due`, false)}
         {/if}
         {#if canPractice}
           {@render sessionButton('Practice', true)}
@@ -468,7 +520,7 @@
     {/if}
     {#if rows.length > 0}
       <!-- only the cards on screen exist; each mode and filter starts at the top -->
-      {#key `${!!selected} ${listKey}`}
+      {#key `${!!selected} ${isCompact} ${listKey}`}
         <div
           class={[
             'flex-1 min-h-0 transition-opacity duration-150 motion-reduce:transition-none',
@@ -481,10 +533,10 @@
             bind:this={virtualList}
             items={rows}
             itemKey={(row) => row.card.id}
-            defaultEstimatedItemHeight={selected ? 60 : 280}
-            bufferSize={selected ? 10 : 3}
+            defaultEstimatedItemHeight={rowGuess.height}
+            bufferSize={rowGuess.buffer}
             onRangeChange={({ start, atTop }) =>
-              (firstRow = atTop ? 0 : start + (selected ? 10 : 3))}
+              (firstRow = atTop ? 0 : start + rowGuess.buffer)}
             onLoadMore={() => list.loadMore()}
             hasMore={list.hasMore}
           >
@@ -498,15 +550,21 @@
                 <CompactCard
                   flashcard={card}
                   isSelected={selected.has(card.id)}
-                  onToggle={() =>
+                  onTap={() =>
                     (selected = selected && toggleSelected(selected, card.id))}
+                />
+              {:else if isCompact && !openCards.value.has(card.id)}
+                <CompactCard
+                  flashcard={card}
+                  onTap={() => toggleOpen(card.id)}
                 />
               {:else}
                 <Flashcard
-                  class="mb-2"
+                  class={['mb-2', justOpened === card.id && 'animate-rise-in']}
                   flashcard={card}
                   onChanged={replaceFlashcard}
                   onRemoved={dropFlashcard}
+                  onCollapse={isCompact ? () => toggleOpen(card.id) : undefined}
                   onSelect={() => startSelecting(card.id)}
                   onOpenTag={openTag}
                 />

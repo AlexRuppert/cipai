@@ -48,7 +48,7 @@
   </LazyPopup>
   {#each filter.listIds ?? [] as id (id)}
     {const name = $derived(names.get(id) ?? '')}
-    <span class="animate-rise-in max-w-full shrink-0">
+    <span class="animate-rise-in order-first max-w-full shrink-0">
       <FilterChip
         isOn
         label={`Remove filter ${name}`}

@@ -6,7 +6,8 @@ Hanzi, or one with two or more that finds nothing, offers "Read this text".
 - **Start.** The reader starts with "My texts" each time the app starts. Coming back from another screen
   shows the text that was left open, or the list if the user had returned to it. What was typed for a new text, or as
   the topic of a text by AI, is still in the form until it is used or cancelled, or the app is closed.
-- **My texts.** Up to 500 texts are saved in the account, changed and deleted, also several at once with "Select".
+- **My texts.** Up to 500 texts are saved in the account, changed and deleted, also several at once with the list icon. Their number is
+  in the search field, and the limit is shown once 90% of it is used.
   A new text is saved by itself; one from the search only with "Save this text". Without room, a text can
   still be read. A text can have a title, which is not part of what is read; without
   one, the list shows the start of the first line, at most 20 characters. How far each was read and the chosen readings stay on the device.
@@ -24,11 +25,12 @@ Hanzi, or one with two or more that finds nothing, offers "Read this text".
   on which texts were added. The order is the newest, the most known or the lowest level first. All of this is kept until the
   app is closed; a new text clears search and filters.
 - **Finished.** A button below a saved text marks it as finished, or takes that back. The list shows it.
-- **Display.** Characters have the colors of their tones, with pinyin below all, only the unknown or no words.
+- **Display.** Characters have the colors of their tones, with pinyin below all, only the unknown or no words. Pinyin changes with a button at the top;
+  tone colors and the marks for new words and those being learned are in the menu next to it, as is changing the text.
   New words have a dark blue background with a dashed line, words being learned or not reviewed yet a dark
-  amber one with a solid line, and known words nothing. "Tones" and "Levels" in the row above the text turn
+  amber one with a solid line, and known words nothing. "Color by tone" and "Mark new and learning" in the menu turn
   the colors and these marks off.
-- **Sound.** A tapped word is read aloud, unless "Sound" in the same row is off.
+- **Sound.** A tapped word is read aloud, unless "Read tapped words aloud" in the menu is off.
 - **Known with another reading.** In a word that is not known, a violet dot marks each character that the user
   [knows](characters.md#characters) with another reading only. "Levels" turns it off too. The details of the word say it in a sentence, such as
   "You know 行 as háng, from 银行. Here it is xíng." The neutral tone does not count as another reading.

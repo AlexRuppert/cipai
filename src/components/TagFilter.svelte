@@ -49,7 +49,7 @@
 
 {#snippet chips()}
   {#if chosen.length > 1}
-    <span class="animate-rise-in shrink-0">
+    <span class="animate-rise-in order-first shrink-0">
       <FilterChip
         label={filter.allTags
           ? 'Words with all of these tags. Show those with any'
@@ -63,7 +63,7 @@
     </span>
   {/if}
   {#each chosen as tag (tag.id)}
-    <span class="animate-rise-in max-w-full shrink-0">
+    <span class="animate-rise-in order-first max-w-full shrink-0">
       <FilterChip
         isOn
         label={`Remove filter ${tag.name}`}

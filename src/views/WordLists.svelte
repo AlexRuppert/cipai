@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ActionMenu from '@/components/ActionMenu.svelte'
   import Card from '@/components/Card.svelte'
   import ListDialog from '@/components/ListDialog.svelte'
   import LoadingBar from '@/components/LoadingBar.svelte'
@@ -159,25 +160,26 @@
             <span class="block font-medium wrap-anywhere">{list.name}</span>
             {@render amount(words, inLibrary)}
           </a>
-          <button
-            type="button"
-            class="btn-icon size-11 shrink-0"
-            aria-label={`New section in ${list.name}`}
-            title="New section"
-            onclick={() => (dialog = { list: null, parentId: list.id })}
-          >
-            <FolderPlus class="size-4 opacity-60" />
-          </button>
-          <button
-            type="button"
-            class="btn-icon size-11 shrink-0"
-            aria-label={`Add words to ${list.name}`}
-            title="Add words"
-            onclick={() => push(`/import?list=${list.id}`)}
-          >
-            <Plus class="size-5" />
-          </button>
-          {@render edit(list)}
+          <ActionMenu
+            label={`More actions for ${list.name}`}
+            actions={[
+              {
+                label: 'Add words',
+                icon: Plus,
+                onSelect: () => push(`/import?list=${list.id}`),
+              },
+              {
+                label: 'New section…',
+                icon: FolderPlus,
+                onSelect: () => (dialog = { list: null, parentId: list.id }),
+              },
+              {
+                label: 'Change this list…',
+                icon: Pencil,
+                onSelect: () => (dialog = { list }),
+              },
+            ]}
+          />
         </div>
         {#each shown as section (section.id)}
           <div class="flex items-center border-t border-surface-500/20 pr-1">

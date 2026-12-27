@@ -1,6 +1,7 @@
 <script lang="ts">
   import LoadingBar from '@/components/LoadingBar.svelte'
   import ReviewCard from '@/components/ReviewCard.svelte'
+  import ReviewCardMenu from '@/components/ReviewCardMenu.svelte'
   import ReviewControl from '@/components/ReviewControl.svelte'
   import ReviewHelp from '@/components/ReviewHelp.svelte'
   import ReviewFilterDialog from '@/components/ReviewFilterDialog.svelte'
@@ -16,6 +17,7 @@
     nextSteps,
     type NextStep,
   } from '@/lib/flashcard/next-steps'
+  import { dialHeight } from '@/lib/dial'
   import { isOutdated } from '@/lib/flashcard/outdated'
   import { afterPractice, countPracticeSteps } from '@/lib/flashcard/practice'
   import type { Skill } from '@/lib/flashcard/directions'
@@ -65,10 +67,16 @@
   import Undo2 from '@lucide/svelte/icons/undo-2'
   import X from '@lucide/svelte/icons/x'
   import { Progress } from '@skeletonlabs/skeleton-svelte'
+  import { MediaQuery } from 'svelte/reactivity'
   import { replace, router } from 'svelte-spa-router'
 
   interface Props extends CustomElement {}
   let { class: className, ...rest }: Props = $props()
+
+  /** Tailwind's `md`, where panels take the place of the dial. */
+  const isWide = new MediaQuery('width >= 48rem')
+  /** Between the card and the highest point of the dial, in pixels. */
+  const CARD_GAP = 4
 
   type Ratings = Parameters<typeof FlashcardsApi.review>[1]
 
@@ -426,6 +434,49 @@
   }
 </script>
 
+<!-- in the space above the buttons that the answer does not need yet -->
+{#snippet aboutSession()}
+  {#if left.isBack && isEncouraging && doneCount === 0}
+    <p class="animate-rise-in px-4 text-center text-sm">
+      Welcome back! One session is enough for today.
+    </p>
+  {/if}
+  {#if plan.only && !plan.isPractice}
+    <div class="flex max-w-full items-center justify-center gap-1 px-2 text-sm">
+      <p class="min-w-0 truncate opacity-70">
+        Only: {plan.names?.join(', ') || 'chosen words'}
+      </p>
+      <button
+        type="button"
+        class="h-11 shrink-0 px-2 text-primary-400"
+        onclick={() => changePlan({})}
+      >
+        All words
+      </button>
+    </div>
+  {/if}
+  {#if !plan.isPractice && left.resize && doneCount === 0 && !previous}
+    <div
+      class="animate-rise-in w-full max-w-lg px-1 py-2"
+      role="group"
+      aria-labelledby="session-length"
+    >
+      <p id="session-length" class="mb-1.5 text-center text-sm">
+        Length of this session
+      </p>
+      <SearchModeSwitch
+        isWide
+        value={String(minutes)}
+        options={SESSION_MINUTES.map((minutes) => ({
+          value: String(minutes),
+          label: `${minutes} min`,
+        }))}
+        onChange={(value) => changeLength(Number(value))}
+      />
+    </div>
+  {/if}
+{/snippet}
+
 <svelte:window onkeydown={handleKey} ononline={handleReturn} />
 <svelte:document onvisibilitychange={handleReturn} />
 
@@ -437,7 +488,7 @@
   {...rest}
 >
   {#if currentStep || doneCount > 0 || previous}
-    <div class="flex items-center gap-1 p-2 sm:gap-2">
+    <div class="flex items-center gap-1 px-2 pt-2 pb-1 sm:gap-2">
       <button
         type="button"
         class="btn-icon size-11 shrink-0 hover:preset-tonal rounded-full"
@@ -509,57 +560,24 @@
     </div>
   {/if}
 
-  {#if currentStep && !isLoading && !plan.isPractice && left.resize && doneCount === 0 && !previous}
-    <div
-      class="animate-rise-in mx-auto w-full max-w-lg px-3 py-2"
-      role="group"
-      aria-label="Length of this session"
-    >
-      <SearchModeSwitch
-        isWide
-        value={String(minutes)}
-        options={SESSION_MINUTES.map((minutes) => ({
-          value: String(minutes),
-          label: `${minutes} min`,
-        }))}
-        onChange={(value) => changeLength(Number(value))}
-      />
-    </div>
-  {/if}
-
-  {#if left.isBack && isEncouraging && currentStep && doneCount === 0}
-    <p class="animate-rise-in px-4 pb-1 text-center text-sm">
-      Welcome back! One session is enough for today.
-    </p>
-  {/if}
-
-  {#if plan.isPractice}
-    <p class="px-4 text-center text-sm opacity-70">
-      Practice only: your schedule stays the same
-    </p>
-  {:else if plan.only}
-    <div class="flex items-center justify-center gap-1 px-4 text-sm">
-      <p class="min-w-0 truncate opacity-70">
-        Only: {plan.names?.join(', ') || 'chosen words'}
-      </p>
-      <button
-        type="button"
-        class="h-11 shrink-0 px-2 text-primary-400"
-        onclick={() => changePlan({})}
-      >
-        All words
-      </button>
-    </div>
-  {/if}
-
   {#if currentStep && !isLoading}
     <!-- on a wide screen the buttons stay near the card, otherwise near the thumb -->
     <div
       class="flex min-h-0 grow flex-col md:mx-auto md:max-h-160 md:w-full md:max-w-lg"
     >
       {#key currentStep.id}
+        {const isDial = $derived(!buttons && !isWide.current)}
+        {#snippet cardMenu()}
+          <ReviewCardMenu
+            item={currentStep.item}
+            onExclude={plan.isPractice
+              ? undefined
+              : () => excludeWord(currentStep)}
+            onSkip={currentStep.isRepeat && !buttons ? skipRepeat : undefined}
+          />
+        {/snippet}
         <div
-          class="flex min-h-0 grow flex-col overflow-y-auto p-2 outline-none"
+          class="flex min-h-0 grow flex-col overflow-y-auto px-2 pt-1 outline-none"
           role="group"
           aria-label={`Card ${doneCount + 1} of ${total}`}
           tabindex="-1"
@@ -574,21 +592,33 @@
                 : 'New word'}
             isRevealed={isRevealed || isPracticeLook}
             onReveal={() => (revealedStepId = currentStep.id)}
-            onExclude={plan.isPractice
-              ? undefined
-              : () => excludeWord(currentStep)}
-            isDisabled={isBusy}
+            menu={cardMenu}
           />
         </div>
-        <!-- always as high as the ratings, so that nothing moves -->
+        <!-- as high as the ratings also before they appear, so that nothing moves -->
         <div
-          class="relative flex h-[calc(--spacing(82)+env(safe-area-inset-bottom))] md:h-[calc(--spacing(62)+env(safe-area-inset-bottom))] w-full shrink-0 flex-col items-center justify-end gap-3 px-2 pb-[calc(--spacing(5)+env(safe-area-inset-bottom))]"
+          class={[
+            'relative flex w-full shrink-0 flex-col items-center justify-end gap-3 px-2 pt-1 pb-[calc(--spacing(5)+env(safe-area-inset-bottom))]',
+            isWide.current &&
+              'min-h-[calc(--spacing(62)+env(safe-area-inset-bottom))]',
+          ]}
+          style:min-height={isDial
+            ? `calc(${dialHeight(currentStep.item.directions.length) + CARD_GAP}px + env(safe-area-inset-bottom))`
+            : undefined}
           {@attach keepToastsAbove}
         >
+          {#if plan.isPractice}
+            <p class="px-2 text-center text-sm opacity-70">
+              Practice only: your schedule stays the same
+            </p>
+          {/if}
+          {#if !isRevealed && !isPracticeLook}
+            {@render aboutSession()}
+          {/if}
           {#if buttons}
             <StepButtons {...buttons} isDisabled={isBusy} />
           {:else}
-            {#if currentStep.isRepeat}
+            {#if currentStep.isRepeat && !isRevealed}
               <button
                 type="button"
                 class={[
@@ -604,6 +634,7 @@
             <ReviewControl
               directions={currentStep.item.directions}
               {isRevealed}
+              isWide={isWide.current}
               isDisabled={isBusy || currentStep.waitsFor !== undefined}
               onReveal={() => (revealedStepId = currentStep.id)}
               onSubmitRating={submitFor(currentStep)}

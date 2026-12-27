@@ -7,8 +7,8 @@ unless their skill is [turned off](library.md#skills-that-are-turned-off).
 
 A prompt (Read, Speak or Listen) is due when at least one of its answers is. A session
 takes as many as fit in the chosen length, five minutes by default, assuming 17
-seconds each: 18 prompts. The lengths are 3, 5, 8, 10 and 15 minutes. Above the first card, one tap changes the length of
-this session only, using what is loaded; the row is there until the first answer, and only if more is due than fits in three
+seconds each: 18 prompts. The lengths are 3, 5, 8, 10 and 15 minutes. Above the button of the first card, one tap changes the length of
+this session only, using what is loaded; the row is there until the first answer is shown, and only if more is due than fits in three
 minutes. If not all fit, reviews are taken before new prompts. Those
 taken are asked longest due first.
 A new word counts as three prompts, so a session starts at most six. Every card gets its first prompt before any card gets its second, because
@@ -48,7 +48,10 @@ The user rates (Again, Good or Easy) every active answer that shares the prompt,
 including those not due yet, each in its own ring of a quarter circle in the bottom right corner, or
 bottom left with the left-handed setting. A single answer has the inner ring. The buttons show icons and intervals, and each ring continues
 down to the edge of the screen with the symbol of its answer; "?" at the top explains them.
-Screens at least 768 pixels wide have a rectangular panel per answer below the card instead. The last rating moves on by itself. With "Confirm ratings with a button",
+"More actions" at the top of the card, once
+the answer is shown, has what is rarely needed: skip a repetition, add a note to a word that is often forgotten, compare similar words, correct an
+AI entry and exclude the word.
+Screens at least 768 pixels wide have a rectangular panel per answer below the card instead of the rings. The last rating moves on by itself. With "Confirm ratings with a button",
 at the top of a review and in the settings, ratings can be changed until the button in the corner is tapped;
 leaving before that saves nothing. With a keyboard, Space shows the answer and later confirms, but never rates,
 1 to 3 rate the outlined answer, the left and right arrows outline another one and Enter also confirms. "?" also lists all shortcuts.
@@ -84,11 +87,11 @@ rating button shows its interval, calculated by the server when the card was loa
 A session covers all words unless the user limits it. The filter icon at the top of a review
 shows the HSK levels, tags and lists that have due words, with their number, and starts a session with
 words that have one of the chosen levels, are in one of the chosen lists, and have any or, after a switch, all of the chosen tags. It is
-only there before the first answer and if a due word has a level or a tag or is in a list. In the library, "Review
-these" starts a session with the words that fit the filter and text search, if one of them is due; with the
+only there before the first answer and if a due word has a level or a tag or is in a list. In the library, "Review … due"
+starts a session with the words that fit the filter and text search, if one of them is due; with the
 filter "Skill", only that skill is asked.
 
-A limited session names its tags, lists or conditions at the top, next to "All words", which starts a
+A limited session names its tags, lists or conditions above the button that shows the answer, next to "All words", which starts a
 normal session with one tap. Its end screen counts what is still due in the chosen words
 and in all words. The limit is part of the address and ends when the session is left: the Review
 tab always starts with all words.
@@ -121,7 +124,7 @@ one skill of each word that was forgotten most often. The word is shown with
 its answer first, then asked until it was right twice, with five other steps in between. The
 user only says "I knew it" or "Not yet". Up to two words of the library that are easy to mix up
 with it are shown with the answer: those with the same Hanzi and another reading, those that sound
-the same apart from the tone, or that have one other character. The compare icon above them compares the word
+the same apart from the tone, or that have one other character. "Compare with similar words" in the menu compares the word
 with all of them at once; see [comparing words](dictionary.md#explaining-and-comparing-words).
 
 Practice changes neither the schedule nor the history, and the screen says so. A word with

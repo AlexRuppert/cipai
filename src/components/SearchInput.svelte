@@ -16,6 +16,8 @@
     onLeave?: () => void
     /** Controls inside the box: above the text on phones, else before it. */
     leading?: Snippet
+    /** Before the text on phones too, which saves a line. */
+    isLeadingInline?: boolean
   }
   let {
     placeholder,
@@ -26,11 +28,14 @@
     onType,
     onLeave,
     leading,
+    isLeadingInline = false,
     ...rest
   }: Props = $props()
 
   const roundedClass = $derived(
-    leading ? 'rounded-3xl sm:rounded-full' : 'rounded-full',
+    leading && !isLeadingInline
+      ? 'rounded-3xl sm:rounded-full'
+      : 'rounded-full',
   )
 
   let input = $state<HTMLInputElement>()
@@ -68,13 +73,15 @@
     onsubmit={submit}
     class={[
       roundedClass,
-      'relative flex flex-col sm:flex-row sm:items-center bg-surface-50-950 ring-inset transition-shadow duration-150 focus-within:ring-2 focus-within:ring-primary-500 motion-reduce:transition-none',
-      leading && 'px-1 pt-1 sm:pt-0',
+      'relative flex sm:flex-row sm:items-center bg-surface-50-950 ring-inset transition-shadow duration-150 focus-within:ring-2 focus-within:ring-primary-500 motion-reduce:transition-none',
+      isLeadingInline ? 'items-center' : 'flex-col',
+      leading && 'px-1',
+      leading && !isLeadingInline && 'pt-1 sm:pt-0',
       !coloredBorder && 'ring-1 ring-surface-300-700',
     ]}
   >
     {@render leading?.()}
-    <div class="flex h-11 min-w-0 items-center sm:grow">
+    <div class="flex h-11 min-w-0 grow items-center">
       <button
         type="submit"
         class="flex h-full w-11 shrink-0 items-center justify-center opacity-60"

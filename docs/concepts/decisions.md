@@ -171,6 +171,10 @@
 | 2026-12-27 | A harder round has longer sentences, richer grammar, up to two new words in a sentence and closer wrong answers. |
 | 2026-12-27 | At every difficulty, a wrong answer in mixed practice is explained briefly, not only corrected. |
 | 2026-12-27 | Wherever the app brings new words, they can be added to the library with one tap. |
+| 2026-12-27 | Height on phones belongs to the content: one row of controls above the library, lists and texts. |
+| 2026-12-27 | What is not done all the time, such as adding a note or excluding a word in a review, is in a menu with words instead of a row of icons. |
+| 2026-12-27 | The library is compact by default: short rows that open with a tap and stay open until closed. They have no button to hear the word. |
+| 2026-12-27 | Characters on review cards have about 75% of their former size, so that cards rarely scroll. |
 
 Add a row when a product decision is made or reversed, and update the rules
 in [concepts](../concepts.md) or [AI](ai.md) to match.

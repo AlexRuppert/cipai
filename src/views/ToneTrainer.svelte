@@ -239,22 +239,9 @@
     {/if}
   {:else}
     <div
-      class="mx-auto flex w-full max-w-md shrink-0 items-center justify-between py-2 pr-2 pl-4"
+      class="mx-auto flex min-h-15 w-full max-w-md shrink-0 items-center gap-2 py-2 pr-2 pl-4"
     >
-      <h1 class="text-2xl font-semibold">Train tones</h1>
-      {#if words?.length && canTrain}
-        <button
-          type="button"
-          class="btn-icon size-11 rounded-full hover:preset-tonal"
-          aria-label="Which tones are asked"
-          title="Which tones are asked"
-          onclick={() => (isChoosing = true)}
-        >
-          <SlidersHorizontal class="size-5" />
-        </button>
-      {/if}
-    </div>
-    <div class="mx-auto w-full max-w-md px-4 pb-3">
+      <h1 class="min-w-0 flex-1 truncate text-lg font-semibold">Train tones</h1>
       <SearchModeSwitch
         value={skill}
         options={SKILLS.map((value) => ({
@@ -263,6 +250,17 @@
         }))}
         onChange={(chosen) => saveToneSettings({ skill: chosen })}
       />
+      {#if words?.length && canTrain}
+        <button
+          type="button"
+          class="btn-icon size-11 shrink-0 rounded-full hover:preset-tonal"
+          aria-label="Which tones are asked"
+          title="Which tones are asked"
+          onclick={() => (isChoosing = true)}
+        >
+          <SlidersHorizontal class="size-5" />
+        </button>
+      {/if}
     </div>
     {#if words && !canTrain}
       <div class="animate-rise-in mx-auto grid max-w-md gap-4 p-4">

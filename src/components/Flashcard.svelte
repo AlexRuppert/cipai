@@ -14,11 +14,14 @@
   import { TagsApi } from '@/lib/api/tags'
   import { shortDate } from '@/lib/short-date'
   import { noteOf } from '@/stores/notes'
+  import ChevronUp from '@lucide/svelte/icons/chevron-up'
 
   interface Props extends CustomElement {
     flashcard: FlashcardDto.Output.Get
     onChanged?: (flashcard: FlashcardDto.Output.Get) => void
     onRemoved?: (flashcardId: number) => void
+    /** Offers to show it as a short row again. */
+    onCollapse?: () => void
     /** Offers to select several words, beginning with this one. */
     onSelect?: () => void
     /** Shows the words with a tag. */
@@ -29,6 +32,7 @@
     flashcard,
     onChanged,
     onRemoved,
+    onCollapse,
     onSelect,
     onOpenTag,
     class: className,
@@ -109,6 +113,18 @@
           onCreateTags={async (tagInputs) => handleCreateTags(tagInputs)}
         />
       </div>
+      {#if onCollapse}
+        <button
+          type="button"
+          class="btn-icon -mr-2 size-11 shrink-0 sm:mr-0"
+          aria-label={`Close ${flashcard.phrase.charText}`}
+          title="Close"
+          aria-expanded="true"
+          onclick={onCollapse}
+        >
+          <ChevronUp class="size-5 opacity-70" />
+        </button>
+      {/if}
     </div>
     <span class="ml-auto text-[0.6875rem] whitespace-nowrap opacity-60">
       <span class="max-[359px]:sr-only">Added</span>

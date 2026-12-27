@@ -65,6 +65,8 @@ section that matter instead of whole files, and do not print several large files
   pull request or a schedule.
 - Minimize taps: keep common actions visible instead of behind menus, and open a dialog
   ready to use.
+- Height is scarce on phones: one row of controls above the content, and use free space, such as the corner
+  beside the dial, before the content gives up any.
 - Answer user interactions in the UI with subtle, short transitions and animations,
   never annoying or distracting ones, and respect the user's reduced-motion setting.
 - Prefer the platform, Svelte or an existing dependency over a new one.

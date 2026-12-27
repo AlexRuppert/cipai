@@ -11,13 +11,14 @@
   import { shortcutKey } from '@/lib/shortcuts'
   import type { CardDirection } from '@/server/db/schema'
   import { userSettings } from '@/stores/user-settings'
-  import { MediaQuery } from 'svelte/reactivity'
   import RatingDial from './RatingDial.svelte'
   import RatingPanels from './RatingPanels.svelte'
 
   interface Props {
     directions: ReviewItem['directions']
     isRevealed: boolean
+    /** Panels instead of the dial. */
+    isWide?: boolean
     /** Ratings can be chosen, but are only submitted once this is over. */
     isDisabled?: boolean
     onReveal: () => void
@@ -30,13 +31,11 @@
   let {
     directions,
     isRevealed,
+    isWide = false,
     isDisabled = false,
     onReveal,
     onSubmitRating,
   }: Props = $props()
-
-  /** Tailwind's `md`, as for the layout in Review.svelte. */
-  const isWide = new MediaQuery('width >= 48rem')
 
   /** Long enough to see what was chosen. */
   const HIGHLIGHT_MS = 200
@@ -114,7 +113,7 @@
     onRate: rate,
     onConfirm: confirm,
   })}
-  {#if isWide.current}
+  {#if isWide}
     <RatingPanels {...shared} />
   {:else}
     <RatingDial {...shared} isLeft={userSettings.value.leftHanded} />

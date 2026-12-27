@@ -9,16 +9,21 @@ associations. "Select" on the Tags screen deletes several tags at once, or merge
 get it. The last deletion or merge can be undone until the
 screen is left; the tags return to their cards. The tag picker can undo the last removal from a word.
 
-A tap on a tag, on the Tags screen or on a library card, shows its words in the library. This replaces the search and filter there. "Review these" and
+A tap on a tag, on the Tags screen or on a library card, shows its words in the library. This replaces the search and filter there. "Review … due" and
 [Practice](review.md#practice) then ask only these words.
 
 The library comes back as it was left, at the same card and with as many cards loaded, after a visit to another screen. It shows what it had at once and loads it
 again, as other screens may have changed it. Another filter, search or order starts at the top, as does the app after it was closed.
 
+## Compact view
+
+Words are short rows with the meaning, the weakest answer of each skill, and the tags. A tap opens the whole card in its place. Any number of
+cards can be open; the arrow in the last line of a card closes it. Open cards stay open while the user looks at another screen, until the app
+is closed. The icon with three rows, next to the filters, switches to whole cards and back, at the same word, and closes all. The device keeps this choice.
+
 ## Selecting many words
 
-"Select", next to "Filter" in the library or in the menu of a card, turns the cards into short rows with the meaning, the weakest answer of
-each skill, and the tags. A tap selects a word; "All" selects every word that fits the search and filter, also those not loaded yet. The
+The list icon next to the filters, or "Select" in the menu of a card, turns all cards into short rows. A tap selects a word; "All" selects every word that fits the search and filter, also those not loaded yet. The
 selection stays while the user searches, filters or switches to the scheduled view, and says how many of its words are not shown. It ends with X, after a
 removal, or when the library is left. The buttons at the bottom take the place of the footer:
 
@@ -53,7 +58,7 @@ statistics, the date added with its year, and a switch for each skill.
 ## Lists
 
 The Lists screen, in the More menu, shows the user's lists with their sections, the number of words and how many of
-them are in the library. Lists and sections are created, renamed, moved and, after a confirmation, deleted there. "Add words"
+them are in the library. Lists and sections are created, renamed, moved and, after a confirmation, deleted there, all in the menu of a list. "Add words"
 opens the import, which puts the words directly into that list or section. A list with more than five sections shows only the first
 one that still has words to add, until it is unfolded.
 
@@ -62,7 +67,7 @@ frequent first, and opens it. Nothing is added to the library. A level is not of
 
 A list shows its sections at the top, one of them or all together, and then its words in tabs:
 
-- **All**, in the order of the list, with a dot for how well each is known. A tap opens the entry; words can be removed. The icon "Select" next to the tabs
+- **All**, in the order of the list, with a dot for how well each is known. A tap opens the entry; words can be removed. "Select several words" in the menu at the top
   selects several, to remove them or to move them to the end of any list or section. A word that is there already is not doubled.
 - **New**, those not in the library. Nothing is chosen in advance; "Next 10" chooses the first ten. They are added as after an import.
 - **To choose**, words with several readings. The choice is saved in the list.
@@ -71,7 +76,8 @@ A list shows its sections at the top, one of them or all together, and then its 
   everyone, but not added to the library. After an error, what was found stays, and an answer that could not be saved is not asked for again.
 - **You have**, those in the library or marked as known.
 
-"Review these" starts a session with the due words, and an icon opens the library with the list as filter.
+"Review … due", next to the choice of section, starts a session with the due words. The menu at the top opens the library with the list as filter
+and changes the list.
 
 A word of a list means an entry with the same Hanzi, and the same pinyin unless its reading is still open; then
 it means all readings. Library cards show the lists of their word, and a tap changes them. A user can have
@@ -175,13 +181,15 @@ The library switches between all cards and a scheduled view, and a text search c
 chosen one. It looks in the entries and in the user's notes. The scheduled view has the cards with an active direction due within seven days,
 in the order of their next review, under a heading for each day; what is already due,
 new words included, comes first as "Due now".
-Both load 500 cards at a time, more while scrolling, and show the total. A review
+Both load 500 cards at a time, more while scrolling, and show the total: in the search field or, with a filter or search, in a row above the words. A review
 session loads all due cards.
 
-Both views can be filtered, together with the text search. A row of chips below the search
-shows the filters that are on; a tap removes one. "Tag" opens the tag picker, with a search, to
+Both views can be filtered, together with the text search. One row below the search
+has everything for this. On phones, one filter is shown as a chip that a tap removes; several share a chip with their number and
+names, which opens the panel. They take the place of "Tag" and "List", which are in the panel too. Wide screens
+show all of it, with a chip for each filter. An order other than the default colors the filter icon. "Tag" opens the tag picker, with a search, to
 add tags. With several, "Any of" in front of them switches to "All of": words with any or with
-all of the tags. "List" does the same for lists, always with any of them. "Filter" opens a panel with everything, tags and lists included. All conditions
+all of the tags. "List" does the same for lists, always with any of them. The filter icon opens a panel with everything, tags and lists included. All conditions
 that are set must be met:
 
 - **How well known:** the levels of the bars on the card. A word counts as its weakest

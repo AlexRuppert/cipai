@@ -12,8 +12,16 @@
     onChange: (value: T) => void
     /** As wide as its place, with equal parts. */
     isWide?: boolean
+    /** Without the labels on phones too, where height matters more. */
+    iconsOnly?: boolean
   }
-  let { value, options, onChange, isWide = false }: Props = $props()
+  let {
+    value,
+    options,
+    onChange,
+    isWide = false,
+    iconsOnly = false,
+  }: Props = $props()
 </script>
 
 <SegmentedControl
@@ -30,7 +38,11 @@
         aria-label={label}
         class={[
           'relative h-7 flex-1 before:absolute before:inset-x-0 before:-inset-y-2 sm:h-8 sm:before:-inset-y-1.5',
-          isWide ? 'basis-0 px-1' : 'px-3 sm:px-2.5',
+          isWide
+            ? 'basis-0 px-1'
+            : iconsOnly
+              ? 'px-4 sm:px-2.5'
+              : 'px-3 sm:px-2.5',
         ]}
       >
         <SegmentedControl.ItemText
@@ -38,7 +50,12 @@
         >
           <span class="flex items-center justify-center gap-1.5">
             {#if Icon}<Icon class="size-3.5 sm:size-4" />{/if}
-            <span class={['text-xs sm:text-sm', Icon && 'sm:hidden']}>
+            <span
+              class={[
+                'text-xs sm:text-sm',
+                Icon && (iconsOnly ? 'hidden' : 'sm:hidden'),
+              ]}
+            >
               {label}
             </span>
           </span>

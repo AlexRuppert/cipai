@@ -24,6 +24,9 @@ second. Only the latest iOS version matters: everyone keeps their phone updated.
 
 The app is always dark, whatever the device prefers.
 
+Height is scarce on a phone and belongs to the content. Controls above it take one row, a second one only while there is
+something to say, and free space, such as the corner beside the rating dial, is used before the content gives up any.
+
 ## Core concepts
 
 | Term | Meaning |
@@ -173,6 +176,7 @@ Users can:
 - filter the library by tags, for words with any or with all of them, by lists and by HSK level;
 - tap a tag to see its words, and review or practice just these;
 - look at another screen and find the library as they left it, at the same word;
+- see many words at once, as short rows that open with a tap; this compact view is the default and can be turned off;
 - select many words and change all of them at once.
 
 #### Many at once

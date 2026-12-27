@@ -22,7 +22,7 @@ the chosen group on the device only.
 - **Reason.** The answer says why the tones were picked. The question does not, because that could give them away.
 - **Screen.** A round has no footer and keeps its buttons in place. On a phone, the tones are a quarter circle in the corner of the thumb, as for the
   [ratings](review.md#review): read from left to right, with the first syllable in the outer ring for the right hand and in the inner one for the left, and the way on in the corner. It is the same circle, with the same sizes, as for ratings. The left-handed
-  setting applies. Wide screens have rectangles. The buttons to hear the word again or slowly are centered above. A chosen tone is filled. The
+  setting applies. Wide screens have rectangles. The buttons to hear the word again or slowly are in the free corner beside it, on wide screens centered above. A chosen tone is filled. The
   start screen stays, because Safari allows sound only after a tap.
 - **After a mistake** two buttons side by side play the word and a real word with the chosen tones, to go back and forth between them. It has the same
   syllables if the dictionary has such a word, however rare. Otherwise the voice says these syllables in the chosen tones, from characters with a

@@ -302,7 +302,7 @@ async function tryInBrowser() {
   const find = (text: string, isControl: boolean) => {
     const [, name, index = '1'] = text.match(/^(.*?)(?:#(\d+))?$/)!
     return view.evaluate<{ x: number; y: number } | null>(`(() => {
-      const controls = 'button, a, label, input, select, summary, [role=button], [role=menuitem], [role=img]'
+      const controls = 'button, a, label, input, select, summary, [role=button], [role^=menuitem], [role=img]'
       const open = [...document.querySelectorAll('[data-part=content][data-state=open]')]
         .filter((e) => e.matches('[role=dialog], [role=alertdialog], [role=menu]')).at(-1)
       const page = [...document.querySelectorAll(${isControl} ? controls : 'body *')]
@@ -452,7 +452,7 @@ async function tryInBrowser() {
   /** The controls and texts of the page, or of the dialog or popup that is open. */
   const readScreen = () =>
     view.evaluate<string>(`(() => {
-      const controls = 'button, a, label, input, select, textarea, summary, [role=button], [role=menuitem]'
+      const controls = 'button, a, label, input, select, textarea, summary, [role=button], [role^=menuitem]'
       const lines = []
       const read = (node) => {
         if (node.nodeType === 3) {

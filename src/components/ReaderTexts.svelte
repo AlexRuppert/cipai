@@ -119,6 +119,8 @@
       : undefined,
   )
   const count = $derived(found.length + (unsaved ? 1 : 0))
+  const savedCount = $derived((texts?.length ?? 0) - (daily ? 1 : 0))
+  const isNearlyFull = $derived(savedCount >= MAX_SAVED_TEXTS * 0.9)
   const chosenIds = $derived(
     found.flatMap(({ id }) => (selected?.has(id) ? [id] : [])),
   )
@@ -219,7 +221,9 @@
 <h1 class="sr-only">My texts</h1>
 <div class="p-2 pb-1">
   <SearchInput
-    placeholder="Search your texts"
+    placeholder={savedCount
+      ? `Search ${savedCount} ${savedCount === 1 ? 'text' : 'texts'}`
+      : 'Search your texts'}
     bind:searchQuery={textList.value.query}
     onSubmit={() => {}}
   />
@@ -245,6 +249,18 @@
         Delete
       </ActionButton>
     {:else}
+      {#if texts?.length}
+        <button
+          type="button"
+          class="btn-icon size-11 shrink-0 preset-tonal"
+          aria-label="Filter and sort"
+          title="Filter and sort"
+          aria-haspopup="dialog"
+          onclick={() => (isPanelOpen = true)}
+        >
+          <SlidersHorizontal class="size-4" />
+        </button>
+      {/if}
       <ActionButton onclick={onNew}>
         <Plus class="size-4" />
         New text
@@ -253,29 +269,17 @@
         <Bot class="size-4" />
         Write
       </ActionButton>
-    {/if}
-    {#if texts?.length && !selected}
-      <ActionButton onclick={() => (isPanelOpen = true)}>
-        <SlidersHorizontal class="size-4" />
-        Filter
-      </ActionButton>
-      <ActionButton
-        label="Select several texts"
-        onclick={() => (selected = new Set())}
-      >
-        <ListChecks class="size-4" />
-        Select
-      </ActionButton>
-      {#each conditions as { label, without } (label)}
-        <FilterChip
-          isOn
-          label={`Remove filter ${label}`}
-          onclick={() => applyFilter(without)}
+      {#if texts?.length}
+        <button
+          type="button"
+          class="btn-icon ml-auto size-11 shrink-0 hover:preset-tonal"
+          aria-label="Select several texts"
+          title="Select several texts"
+          onclick={() => (selected = new Set())}
         >
-          {label}
-          <X class="size-3.5" />
-        </FilterChip>
-      {/each}
+          <ListChecks class="size-5" />
+        </button>
+      {/if}
     {/if}
   </div>
 </div>
@@ -285,24 +289,32 @@
   {#if isLoading || isOpening || isOutdated}
     <LoadingBar />
   {/if}
-  {#if texts}
-    <div class="flex h-8 shrink-0 items-center justify-center gap-1 text-sm">
-      <p class="opacity-60" aria-live="polite">
+  <p class="sr-only" aria-live="polite">
+    {texts ? `${count} ${count === 1 ? 'text' : 'texts'}` : ''}
+  </p>
+  {#if texts && (isLimited || isNearlyFull)}
+    <!-- a row only while there is something to say -->
+    <div
+      class="animate-rise-in flex shrink-0 flex-wrap items-center justify-center gap-x-1.5 text-sm"
+    >
+      <span class="px-1 py-1 opacity-60" aria-hidden={isLimited}>
         {#if isLimited}
           {count} {count === 1 ? 'text' : 'texts'}
         {:else}
-          {texts.length - (daily ? 1 : 0)} of {MAX_SAVED_TEXTS} texts
+          {savedCount} of {MAX_SAVED_TEXTS} texts
         {/if}
-      </p>
-      {#if hasFilter && count > 0}
-        <button
-          type="button"
-          class="animate-rise-in flex h-11 items-center gap-1 px-2 text-primary-400"
-          onclick={() => applyFilter({})}
-        >
-          <X class="size-3.5" />
-          Clear filters
-        </button>
+      </span>
+      {#if !selected}
+        {#each conditions as { label, without } (label)}
+          <FilterChip
+            isOn
+            label={`Remove filter ${label}`}
+            onclick={() => applyFilter(without)}
+          >
+            {label}
+            <X class="size-3.5" />
+          </FilterChip>
+        {/each}
       {/if}
     </div>
   {/if}

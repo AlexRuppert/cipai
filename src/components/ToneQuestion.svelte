@@ -1,6 +1,7 @@
 <!-- One word to hear. Created anew for each word. -->
 <script lang="ts">
   import { convertPinyinToToneMarks } from '@/lib/dictionary/pinyin'
+  import { dialHeight } from '@/lib/dial'
   import { createDoubleTapGuard } from '@/lib/double-tap'
   import { scrollToShow, takeFocus } from '@/lib/focus'
   import { readAloud } from '@/lib/speech/tts'
@@ -218,9 +219,17 @@
     <p class="text-center text-xs opacity-60">Why this one: {reason}</p>
   {/if}
   {#snippet actions()}
-    <div class="flex items-center justify-center gap-4">
-      <!-- keeps the large button in the middle -->
-      <span class="size-12"></span>
+    <!-- on phones in the free corner beside the dial; a test in dial.test.ts checks that they fit -->
+    <div
+      class={[
+        'flex items-center gap-2',
+        !isWide.current && 'absolute top-1',
+        !isWide.current &&
+          (userSettings.value.leftHanded
+            ? 'right-1 flex-row-reverse'
+            : 'left-1'),
+      ]}
+    >
       <button
         type="button"
         class="btn-icon preset-tonal-secondary size-14 rounded-full"
@@ -250,8 +259,11 @@
     {#if isWide.current}
       <TonePanels {...answers} />
     {:else}
-      <!-- the room for the dial, which lies in the corner -->
-      <div class="h-76 shrink-0"></div>
+      <!-- the room for the dial, which lies in the corner, without the space below all buttons -->
+      <div
+        class="-mb-5 shrink-0"
+        style:height="{dialHeight(syllables.length)}px"
+      ></div>
       <ToneDial {...answers} isLeft={userSettings.value.leftHanded} />
     {/if}
   {/snippet}

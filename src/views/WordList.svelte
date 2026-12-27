@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ActionMenu from '@/components/ActionMenu.svelte'
   import BottomSheet from '@/components/BottomSheet.svelte'
   import ChoiceSheet from '@/components/ChoiceSheet.svelte'
   import ConfirmDialog from '@/components/ConfirmDialog.svelte'
@@ -204,6 +205,28 @@
     push('/library')
   }
 
+  const listActions = $derived([
+    ...(shownWords.length && !selected
+      ? [
+          {
+            label: 'Select several words',
+            icon: ListChecks,
+            onSelect: () => (selected = new Set()),
+          },
+        ]
+      : []),
+    {
+      label: 'Show in the library',
+      icon: LibraryBig,
+      onSelect: () => shown && showInLibrary(shown.id),
+    },
+    {
+      label: section ? 'Change this section…' : 'Change this list…',
+      icon: Pencil,
+      onSelect: () => (isEditing = true),
+    },
+  ])
+
   // also when AI found some of the words
   $effect(() => {
     void listId
@@ -242,58 +265,47 @@
       <button
         type="button"
         class="btn-icon size-11 shrink-0"
-        aria-label="Show in the library"
-        title="Show in the library"
-        onclick={() => showInLibrary(shown.id)}
-      >
-        <LibraryBig class="size-5" />
-      </button>
-      <button
-        type="button"
-        class="btn-icon size-11 shrink-0"
         aria-label={`Add words to ${shownName}`}
         title="Add words"
         onclick={() => push(`/import?list=${shown.id}`)}
       >
         <Plus class="size-5" />
       </button>
-      <button
-        type="button"
-        class="btn-icon -mr-2 size-11 shrink-0"
-        aria-label={`Change ${shownName}`}
-        title="Change"
-        onclick={() => (isEditing = true)}
-      >
-        <Pencil class="size-4 opacity-60" />
-      </button>
+      <ActionMenu actions={listActions} class="-mr-2" />
     </header>
 
-    {#if sections.length}
-      <div class="mx-auto w-full max-w-3xl shrink-0 px-2">
-        <FilterChip
-          isOn={!!section}
-          label={`Section: ${section?.name ?? ALL_SECTIONS}`}
-          onclick={() => (isChoosingSection = true)}
-        >
-          <span class="truncate">{section?.name ?? ALL_SECTIONS}</span>
-          <ChevronDown class="size-4 shrink-0" />
-        </FilterChip>
-      </div>
-    {/if}
-
-    {#if due && !selected}
-      <div class="animate-rise-in flex shrink-0 justify-center">
-        <button
-          type="button"
-          class="btn preset-tonal-primary h-11 rounded-full px-4 text-sm"
-          onclick={() =>
-            push(
-              planPath({ only: { listIds: [shown.id] }, names: [shownName] }),
-            )}
-        >
-          <SquareLibrary class="size-4" />
-          Review these: {due} due
-        </button>
+    {#if sections.length || (due && !selected)}
+      <div
+        class="mx-auto flex w-full max-w-3xl shrink-0 items-center gap-2 px-2"
+      >
+        {#if sections.length}
+          <div class="min-w-0">
+            <FilterChip
+              isOn={!!section}
+              label={`Section: ${section?.name ?? ALL_SECTIONS}`}
+              onclick={() => (isChoosingSection = true)}
+            >
+              <span class="truncate">{section?.name ?? ALL_SECTIONS}</span>
+              <ChevronDown class="size-4 shrink-0" />
+            </FilterChip>
+          </div>
+        {/if}
+        {#if due && !selected}
+          <button
+            type="button"
+            class={[
+              'btn animate-rise-in preset-tonal-primary h-11 shrink-0 rounded-full px-4 text-sm',
+              sections.length ? 'ml-auto' : 'mx-auto',
+            ]}
+            onclick={() =>
+              push(
+                planPath({ only: { listIds: [shown.id] }, names: [shownName] }),
+              )}
+          >
+            <SquareLibrary class="size-4" />
+            Review {due} due
+          </button>
+        {/if}
       </div>
     {/if}
 
@@ -363,19 +375,7 @@
           onKnown={(words) => lookedUp.markKnown(words)}
           all={{ count: shownWords.length, content: everything }}
           {aboveUnknown}
-        >
-          {#snippet actions()}
-            <button
-              type="button"
-              class="btn-icon size-11 shrink-0"
-              aria-label="Select several words"
-              title="Select"
-              onclick={() => (selected = new Set())}
-            >
-              <ListChecks class="size-5 opacity-60" />
-            </button>
-          {/snippet}
-        </ListedWords>
+        ></ListedWords>
       {/if}
     {/if}
   {/if}

@@ -5,10 +5,10 @@
 -->
 <script lang="ts" generics="Button extends DialButton">
   import {
-    DIAL_HEIGHT,
     DIAL_LIFT,
     DIAL_SIZE,
     dialBackground,
+    dialHeight,
     dialHub,
     dialLeg,
     dialSector,
@@ -68,7 +68,7 @@
     isLeft ? 'left-0' : 'right-0',
   ]}
   style:width="{DIAL_SIZE}px"
-  style:height={above(DIAL_HEIGHT)}
+  style:height={above(dialHeight(rings.length))}
 >
   <div class="animate-rise-in absolute inset-0">
     {#each rings as ring, index (ring.label)}
