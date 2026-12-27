@@ -32,6 +32,17 @@ document.addEventListener('visibilitychange', lookForUpdate)
 
 keepStorage()
 
+/** Dictionary data was kept there before; now it is only in memory. */
+async function deleteOldCaches() {
+  try {
+    for (const name of await caches.keys())
+      if (name.startsWith('api-cache-')) await caches.delete(name)
+  } catch {
+    // they only take room
+  }
+}
+deleteOldCaches()
+
 const app = mount(App, {
   target: document.getElementById('app')!,
 })

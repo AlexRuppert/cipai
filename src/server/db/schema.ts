@@ -5,8 +5,10 @@ import type {
   SentenceExplanation,
 } from '@/lib/reader/sentence-explanation'
 import type { OwnSentence } from '@/lib/grammar/own-sentences'
+import type { DayResult } from '@/lib/grammar/results'
 import { GrammarStates } from '@/lib/grammar/states'
 import { TextOrigins } from '@/lib/reader/text-origin'
+import { TRAININGS } from '@/lib/training/trainings'
 import { sql } from 'drizzle-orm'
 import {
   customType,
@@ -405,6 +407,34 @@ export const grammarSentencesTable = snakeCase.table(
       table.pointId,
       table.zh,
     ),
+  ],
+)
+
+/**
+ * The last answers and the choices about one item of a training, such as a character or a pair
+ * of tones. An item without a row was neither asked nor chosen.
+ */
+export const trainingItemsTable = snakeCase.table(
+  'training_items',
+  {
+    userId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    training: text({ enum: TRAININGS }).notNull(),
+    /** The character, the tones such as "2-4", or the id of the grammar point. */
+    item: text().notNull(),
+    /** The latest at the end. */
+    answers: text({ mode: 'json' }).$type<boolean[] | DayResult[]>().notNull(),
+    /** In the next round. */
+    isSoon: integer({ mode: 'boolean' }).notNull(),
+    /** In no round. */
+    isLeftOut: integer({ mode: 'boolean' }).notNull(),
+  },
+  (table) => [
+    primaryKey({
+      name: 'training_items_pk',
+      columns: [table.userId, table.training, table.item],
+    }),
   ],
 )
 

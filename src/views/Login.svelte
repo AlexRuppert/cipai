@@ -7,6 +7,7 @@
   import { rememberUser } from '@/lib/auth/user-change'
   import { LocalDictionaryApi } from '@/lib/api/dictionary'
   import { FlashcardsApi } from '@/lib/api/flashcards'
+  import { sendTraining, syncTraining } from '@/stores/training'
   import { loadUserSettings } from '@/stores/user-settings'
   import {
     Eye,
@@ -19,9 +20,14 @@
   } from '@lucide/svelte'
   import { push } from 'svelte-spa-router'
   // screens that load later; what they keep on the device must be known to `rememberUser`
+  import '@/stores/characters'
+  import '@/stores/grammar-results'
+  import '@/stores/library'
   import '@/stores/mixed-practice'
   import '@/stores/reader'
+  import '@/stores/recent-searches'
   import '@/stores/tones'
+  import '@/stores/training-sync'
 
   let username = $state('')
   let password = $state('')
@@ -60,6 +66,7 @@
       LocalDictionaryApi.forgetSearches()
       rememberUser(username)
       FlashcardsApi.sendUnsent()
+      syncTraining()
       loadUserSettings(true)
       onSuccess?.()
       push('/search')
@@ -79,6 +86,7 @@
     // whoever signed in before the app remembered it
     const name = await AuthClient.getUserName().catch(() => null)
     if (name) rememberUser(name)
+    await sendTraining()
     const result = await AuthClient.signOut().catch(() => null)
     if (!result || result.error) {
       toaster.error({

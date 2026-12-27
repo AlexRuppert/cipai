@@ -150,7 +150,15 @@ test('using the app keeps the user signed in', async () => {
       }),
     )
   expect((await open()).headers.getSetCookie()).toEqual([])
-  // signed in five days ago, of seven
+  const { expires_at } = rawDb
+    .query<{ expires_at: number }, [string]>(
+      'SELECT expires_at FROM session WHERE user_id = ?',
+    )
+    .get(user.id)!
+  const days = (expires_at - Date.now()) / 86_400_000
+  expect(days).toBeGreaterThan(29)
+  expect(days).toBeLessThan(31)
+  // from when a login lasted only seven days
   const at = Date.now() + 2 * 86_400_000
   rawDb.run('UPDATE session SET expires_at = ? WHERE user_id = ?', [
     at,
@@ -158,7 +166,9 @@ test('using the app keeps the user signed in', async () => {
   ])
   const response = await open()
   expect(response.status).toBe(200)
-  expect(response.headers.getSetCookie().join()).toContain('session_token=')
+  const cookies = response.headers.getSetCookie().join()
+  expect(cookies).toContain('session_token=')
+  expect(cookies).toContain(`Max-Age=${30 * 86_400}`)
 })
 
 describe('unusual input', () => {

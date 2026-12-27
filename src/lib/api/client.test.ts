@@ -9,16 +9,6 @@ mock.module('@/components/Toaster.svelte', () => ({
   toaster: { error: toastError },
 }))
 
-const store = new Map<string, string>()
-const fakeCache = {
-  match: async (key: string) =>
-    store.has(key) ? new Response(store.get(key)) : undefined,
-  put: async (key: string, response: Response) => {
-    store.set(key, await response.text())
-  },
-  delete: async (key: string) => store.delete(key),
-}
-
 const originalFetch = globalThis.fetch
 let user: TestUser
 
@@ -53,7 +43,6 @@ beforeAll(async () => {
     window: { location },
     location,
     localStorage: fakeStorage,
-    caches: { open: async () => fakeCache },
     fetch: async (input: string | URL | Request, init?: RequestInit) => {
       const request = new Request(input, init)
       request.headers.set('cookie', user.cookie)
@@ -64,13 +53,12 @@ beforeAll(async () => {
 
 afterAll(() => {
   globalThis.fetch = originalFetch
-  for (const name of ['window', 'location', 'localStorage', 'caches']) {
+  for (const name of ['window', 'location', 'localStorage']) {
     Reflect.deleteProperty(globalThis, name)
   }
 })
 
 beforeEach(() => {
-  store.clear()
   saved.clear()
   toastError.mockClear()
 })
@@ -149,24 +137,6 @@ test('batch lookups match items by key and omit unknown keys', async () => {
       '水',
       '山',
     ])
-  }
-})
-
-test('lookups work without the cache of the browser', async () => {
-  const { LocalDictionaryApi } = await import('./dictionary')
-  await addCharacters(['火', 'huo3'])
-  const { caches } = globalThis
-  const full = async () => {
-    throw new DOMException('Full', 'QuotaExceededError')
-  }
-  for (const open of [full, async () => ({ ...fakeCache, put: full })]) {
-    Object.assign(globalThis, { caches: { open } })
-    try {
-      const found = await LocalDictionaryApi.getCharactersPinyin(['火'])
-      expect(found.map(({ char }) => char)).toEqual(['火'])
-    } finally {
-      Object.assign(globalThis, { caches })
-    }
   }
 })
 

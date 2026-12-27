@@ -13,6 +13,7 @@
   import { goRoute } from '@/routes'
   import type { CharactersDto } from '@/server/api/characters/characters.schema'
   import { characterOverview } from '@/stores/characters'
+  import { syncTraining } from '@/stores/training'
   import type { ComponentProps } from 'svelte'
 
   type Character = CharactersDto.OwnCharacter
@@ -58,6 +59,7 @@
     isLoading = false
   }
   load()
+  syncTraining()
 
   function select({ char, readings, others, isReviewed }: Character) {
     const own = readings.filter(({ isKnown }) => isKnown)

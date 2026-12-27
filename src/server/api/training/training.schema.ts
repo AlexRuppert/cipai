@@ -1,0 +1,48 @@
+import { KEPT_ANSWERS as KEPT_OF_CHARACTERS } from '@/lib/characters/training'
+import { KEPT_DAYS } from '@/lib/grammar/results'
+import { KEPT_ANSWERS as KEPT_OF_TONES, SOUNDS } from '@/lib/tones/training'
+import { MAX_ITEMS } from '@/lib/training/items'
+import { t, type Static } from 'elysia'
+import { GrammarDto } from '../grammar/grammar.schema'
+import { oneOf } from '../schema'
+
+const choices = { isSoon: t.Boolean(), isLeftOut: t.Boolean() }
+const result = t.Object({
+  day: t.String({ pattern: '^\\d{4}-\\d\\d-\\d\\d$' }),
+  isRight: t.Boolean(),
+})
+
+/** Everything about one item. Without answers and choices, there is nothing to keep. */
+const item = t.Union([
+  t.Object({
+    training: t.Literal('characters'),
+    // rare characters have two UTF-16 units
+    item: t.String({ pattern: '^\\S{1,2}$' }),
+    answers: t.Array(t.Boolean(), { maxItems: KEPT_OF_CHARACTERS }),
+    ...choices,
+  }),
+  t.Object({
+    training: oneOf(['hear', 'speak']),
+    item: oneOf([...SOUNDS] as [string, ...string[]]),
+    answers: t.Array(t.Boolean(), { maxItems: KEPT_OF_TONES }),
+    ...choices,
+  }),
+  t.Object({
+    training: t.Literal('grammar'),
+    item: GrammarDto.pointId,
+    answers: t.Array(result, { maxItems: KEPT_DAYS }),
+    ...choices,
+  }),
+])
+
+export const TrainingDto = {
+  item,
+  input: {
+    put: t.Object({
+      items: t.Array(item, { minItems: 1, maxItems: MAX_ITEMS }),
+    }),
+  },
+} as const
+export namespace TrainingDto {
+  export type Item = Static<typeof TrainingDto.item>
+}

@@ -168,13 +168,12 @@ Preserve the explicitly disabled public sign-up unless requirements change.
   together. Ensure the schema and FTS are initialized before seeding. Back up
   data before any operation that clears or replaces shared dictionary rows.
 
-Some dictionary client calls use browser Cache Storage via
+Some dictionary client calls are kept in memory by
 [item-cache.ts](../src/lib/api/item-cache.ts), with five-minute TTLs configured
 in [dictionary.ts](../src/lib/api/dictionary.ts). Consider stale data and
 invalidation after writes. The batch helper assigns returned items to keys with a
 `matches` function, so results may arrive in any order, and one key may have
-several. Unknown keys are omitted and not cached. Bump the cache name when the
-shape of cached values changes. PWA/service-worker caching is separate, configured in
+several. Unknown keys are omitted and not cached. PWA/service-worker caching is separate, configured in
 [vite.config.ts](../vite.config.ts). HTTP cache headers for the built UI are set in
 [app.ts](../src/server/app.ts): files in `/assets` are cached for good because their
 names contain a hash; everything else is checked on each request. The first start after a
@@ -321,9 +320,9 @@ Explanations in English. All ZH simplified. Strict JSON, omit nulls.
   seeding may set.
 - **Seeding must spare what AI added.** `addCharacters` updates every column that is not excluded, and a
   column that the seeds lack would be cleared, so `memoryAid` and `wordFamily` are excluded there. Do the same for a new one.
-- **Remove a changed item from the device cache** with `forgetCached` in
+- **Remove a changed item from the cache** with `forgetCached` in
   [item-cache.ts](../src/lib/api/item-cache.ts) if it is read through `cachedBatch`, as characters are.
-  Otherwise the app shows the old one after a restart and offers to pay again.
+  Otherwise the app shows the old one for up to five minutes and offers to pay again.
 - **Never call the AI in automated tests or checks.** Replace `fetch` as in
   [deepseek.test.ts](../src/lib/llm/deepseek.test.ts), or pass fixed answers to the parser. Real
   answers cost tokens and differ each time. [preload.ts](../src/test/preload.ts) removes a key
@@ -379,7 +378,9 @@ has to be done by hand. Working in desktop Chrome proves little.
 - **Manifest.** It is generated from [vite.config.ts](../vite.config.ts); do not add
   another file or link.
 - **Storage can be cleared by the system.** Treat Cache Storage and local storage as
-  replaceable; learning data belongs on the server.
+  replaceable; learning data belongs on the server, see [where data is kept](concepts.md#where-data-is-kept).
+- **A store that keeps data of a user in local storage** needs `onOtherUser` and an import in
+  [Login.svelte](../src/views/Login.svelte): a store that is not loaded cannot forget. A test checks the import.
 
 ## Validation
 

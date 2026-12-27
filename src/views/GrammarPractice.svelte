@@ -22,6 +22,7 @@
   import { resultInRound, sortForPractice } from '@/lib/grammar/results'
   import { goRoute } from '@/routes'
   import { grammarStates, loadGrammarStates } from '@/stores/grammar'
+  import { syncTraining } from '@/stores/training'
   import {
     correctGrammarResult,
     grammarResults,
@@ -101,6 +102,7 @@
       grammarStates.value ?? loadGrammarStates(),
       // without them, the round has only the sentences of the app
       loadOwnSentences(),
+      syncTraining(),
     ])
     isLoading = false
     if (learning.length) start()

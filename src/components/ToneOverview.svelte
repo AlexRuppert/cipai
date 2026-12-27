@@ -134,6 +134,6 @@
   </ul>
   <p class="text-xs opacity-70">
     Two third tones in a row sound like a second and a third one. The last five
-    answers count. They stay on this device and do not affect your reviews.
+    answers count. They do not affect your reviews.
   </p>
 </section>

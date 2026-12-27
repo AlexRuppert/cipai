@@ -14,6 +14,8 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
   },
+  // each day of use extends it again
+  session: { expiresIn: 30 * 24 * 60 * 60 },
   plugins: [username()],
   disabledPaths: ['/is-username-available'],
   trustedOrigins: trustedOrigins(process.env),
@@ -34,7 +36,7 @@ export const authMacro = new Elysia().derive(
       returnHeaders: true,
     })
     // Once a day the session is extended. Without its new cookie, the browser would
-    // still sign the user out seven days after the login.
+    // still sign the user out 30 days after the login.
     const cookies = headers.getSetCookie()
     if (session && cookies.length) set.headers['set-cookie'] = cookies
 

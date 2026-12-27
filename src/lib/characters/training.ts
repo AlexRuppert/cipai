@@ -30,7 +30,7 @@ export const EMPTY_TRAINING: CharacterTraining = {
   recent: [],
   ...NO_CHOICES,
 }
-const KEPT_ANSWERS = 5
+export const KEPT_ANSWERS = 5
 export const ROUND_LENGTH = 10
 /** Those of three rounds. */
 const KEPT_RECENT = 3 * ROUND_LENGTH

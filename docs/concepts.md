@@ -285,6 +285,17 @@ of an entry, a flashcard, a tag or a user:
 
 A retired entry is not a leftover: it is kept on purpose while it is in use.
 
+## Where data is kept
+
+- **In the account:** everything a user learned, collected or paid AI for, so that it survives a lost phone and is the same on all devices.
+- **On the device only:** the AI key, how things are shown, where the user stopped in a text and the readings chosen there, recent searches, rounds of mixed practice,
+  and what a training needs only for variety, such as the characters asked lately. Losing it costs little.
+- **On the device until it is sent:** answers of reviews and trainings. They never wait for the connection.
+- **Not kept:** what was not saved, such as results of AI search, comparisons, tags still to be reviewed and typed drafts. It is gone once the app is closed, also if the
+  phone closes it by itself.
+
+A login lasts 30 days without using the app.
+
 ## Backups
 
 A backup protects what a user learned and collected, outside of the app. It must stay loadable as the app develops: a newer
@@ -303,7 +314,7 @@ Loading **adds** to what is there. It never deletes words, tags, lists, notes or
 | List with the same name | The words and sections of both |
 | "I know it" | The app, unless the word or its progress comes from the file |
 | Text | The app; explanations that it lacks are added |
-| Training of characters, tones and grammar | The device, unless it knows nothing about the character, tone or grammar point |
+| Training of characters, tones and grammar | The app, unless it knows nothing about the character, tone or grammar point |
 
 - **Settings** are not part of a backup.
 - **Shared entries** are never changed. An entry that the dictionary lacks is created again.
@@ -549,7 +560,7 @@ any other phrase.
 | 2026-12-24 | The last deletion of tags, and the last removal of a tag from a word, can be undone. Only the last one. |
 | 2026-12-24 | The words to add on the card of a character prefer low HSK levels, and within them frequent words. |
 | 2026-12-24 | A character is known if one word with it is known, in any one reading. |
-| 2026-12-24 | Character training is done in rounds without a schedule, and its results stay on the device. It mixes recalling, filling a gap and telling lookalikes apart. |
+| 2026-12-24 | Character training is done in rounds without a schedule, and its results stay on the device (in the account since 2026-12-27). It mixes recalling, filling a gap and telling lookalikes apart. |
 | 2026-12-24 | The reader, in the text and in the details of a word, and the answer of a new word in a review point out characters known with another reading. Search does not. |
 | 2026-12-24 | Character training starts at once, without a start screen. Each question says why it was picked. The user influences the choice by group, by asking for a character soon and by leaving characters out, not by how common characters are. |
 | 2026-12-24 | Tone training is influenced in the same way, by tone or pair of tones. It keeps its start screen, mixes small groups with other tones, and gives the reason only with the answer, so that listening is still needed. |
@@ -599,7 +610,7 @@ any other phrase.
 | 2026-12-25 | The card of a character shows its word family: the core meaning in one line, folding out to the words with their literal sense. |
 | 2026-12-25 | AI picks the words of a family itself, with hints to choose common ones, instead of getting a list from the app. |
 | 2026-12-25 | Loading a backup adds what is missing and never deletes. For a word in both, the later answer decides for each direction. |
-| 2026-12-25 | A backup includes the character and tone training of the device, but no settings. |
+| 2026-12-25 | A backup includes the character and tone training, but no settings. |
 | 2026-12-25 | A backup is a ZIP file with readable, versioned JSON. Every older version stays loadable, as far as possible: damaged parts are skipped, not fatal. |
 | 2026-12-25 | "Explain" is not offered in reviews. |
 | 2026-12-25 | iOS may refuse speech recognition in the installed app. This is accepted: the app says so and suggests the browser. |
@@ -642,6 +653,9 @@ any other phrase.
 | 2026-12-27 | Reset and Remove are one step deeper than everyday actions, behind a divider, against wrong taps. They are confirmed but cannot be undone. |
 | 2026-12-27 | "Tag with AI" is an everyday action of a card and of a selection, not hidden with rare ones. |
 | 2026-12-27 | Tags can be merged into one of them. |
+| 2026-12-27 | Results and choices of the character, tone and grammar training belong to the account, not to the device. |
+| 2026-12-27 | A login ends after 30 days without using the app, instead of seven. |
+| 2026-12-27 | What was not saved, also paid answers of AI, may be lost when the app is closed. It is not kept on the device. |
 
 Add a row when a product decision is made or reversed, and update the rules
 above to match.

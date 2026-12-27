@@ -43,6 +43,10 @@
   const props: Props = $props()
 
   FlashcardsApi.sendUnsent()
+  // later, so that the app starts with less code
+  import('@/stores/training')
+    .then(({ sendTraining }) => sendTraining())
+    .catch(() => {})
   loadUserSettings(true)
 
   type ViewMode = keyof typeof routes

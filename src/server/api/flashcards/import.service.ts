@@ -22,6 +22,7 @@ import { GrammarSentencesService } from '../grammar/grammar-sentences.service'
 import { GrammarService } from '../grammar/grammar.service'
 import { ReaderTextsService } from '../reader/reader-texts.service'
 import { SettingsService } from '../settings/settings.service'
+import { TrainingService } from '../training/training.service'
 import { WordListsService } from '../word-lists/word-lists.service'
 import {
   readGrammar,
@@ -31,6 +32,7 @@ import {
   readSkipped,
   readTag,
   readText,
+  readTraining,
   readWord,
   type BackupDto,
   type ReadDirection,
@@ -99,6 +101,7 @@ export abstract class ImportService {
     const lists = readAll(part.lists, readList)
     const grammar = readAll(part.grammar, readGrammar)
     const grammarSentences = readAll(part.grammarSentences, readGrammarSentence)
+    const training = readAll(part.training, readTraining)
 
     await ImportService.addMissingEntries(words)
     const keys = unique([...words, ...knownWords, ...skippedWords].map(keyOf))
@@ -173,6 +176,7 @@ export abstract class ImportService {
         if (result === 'full') counts.noRoomSentences++
         else if (result !== 'present') counts.sentences++
       }
+      for (const item of training) TrainingService.restore(item, userId, tx)
       return { ...counts, damaged }
     })
   }

@@ -185,7 +185,11 @@ case only about a second. Do not start several runs at the same time: they all c
 To search, focus the field first; the first `input` of the screen is the mode switch:
 `bun run ui search --test-library "eval=(document.querySelector('input:not([type=radio])').focus(),1)" "type=学习" "press=Enter"`.
 
-To load a file, name it: `bun run ui settings "file=src/lib/transfer/samples/version-4.zip" "wait=2 words" "click=Load"`.
+`restart` also empties local storage, so what is there afterwards came from the account. Signing out is refused in this tool ("Invalid origin").
+When `eval=` clicks by itself, skip buttons that are not visible (`checkVisibility({ visibilityProperty: true })`): the hidden "Next" of a training
+is in the page and would skip the question.
+
+To load a file, name it: `bun run ui settings "file=src/lib/transfer/samples/version-5.zip" "wait=2 words" "click=Load"`.
 
 To start with something stored on the device, set it and reload; stores read it only once:
 `"eval=(localStorage.setItem('cipai.mixed-practice.v1', '[…]'), location.reload(), 1)" "wait=Text"`.

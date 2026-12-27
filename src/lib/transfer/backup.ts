@@ -9,13 +9,14 @@ import type {
 import { getKey } from '../dictionary/dictionary'
 import type { OwnSentence } from '../grammar/own-sentences'
 import type { GrammarState } from '../grammar/states'
+import type { TrainingName } from '../training/trainings'
 import type { SentenceExplanation } from '../reader/sentence-explanation'
 import type { TextOrigin } from '../reader/text-origin'
 import { packZip, unpackZip } from './zip'
 
 export const BACKUP_FORMAT = 'cipai-backup'
 /** Raise it only if a reader of the old version would misunderstand the new content. */
-export const BACKUP_VERSION = 4
+export const BACKUP_VERSION = 5
 /** The model of the schedules. Those of another one are calculated from the answers. */
 export const SCHEDULE_MODEL = 'FSRS-7'
 
@@ -109,6 +110,16 @@ export interface BackupGrammarSentence extends OwnSentence {
   createdAt: Date
 }
 
+/** What is known about one item of a training, such as a character or a pair of tones. */
+export interface BackupTraining {
+  training: TrainingName
+  item: string
+  /** The latest at the end; for grammar with their day. */
+  answers: boolean[] | { day: string; isRight: boolean }[]
+  isSoon: boolean
+  isLeftOut: boolean
+}
+
 type WordName = Pick<BackupEntry, 'charText' | 'pinyinText'>
 
 /** What the server stores. */
@@ -123,15 +134,7 @@ export interface ServerBackup {
   grammar: BackupGrammar[]
   /** Missing in backups from before them. */
   grammarSentences: BackupGrammarSentence[]
-}
-
-/** What only the device stores, as its stores keep it. */
-export interface DeviceTraining {
-  characters: unknown
-  hearTones: unknown
-  speakTones: unknown
-  /** Results of practicing grammar; missing in backups from before it. */
-  grammar: unknown
+  training: BackupTraining[]
 }
 
 const LISTS = [
@@ -143,6 +146,7 @@ const LISTS = [
   'lists',
   'grammar',
   'grammarSentences',
+  'training',
 ] as const
 
 /** What was read from a file. The server checks each item when it is loaded. */
@@ -151,7 +155,6 @@ export type BackupLists = Record<(typeof LISTS)[number], unknown[]>
 export interface ReadBackup {
   createdAt: Date | null
   lists: BackupLists
-  training: DeviceTraining
   /** Whether something that was saved is missing or unreadable. */
   isIncomplete: boolean
 }
@@ -178,8 +181,8 @@ export function packBackup(
     lists,
     grammar,
     grammarSentences,
+    training,
   }: ServerBackup,
-  training: DeviceTraining,
   now = new Date(),
 ): Promise<Blob> {
   const all = {
@@ -191,6 +194,7 @@ export function packBackup(
     lists,
     grammar,
     grammarSentences,
+    training,
   }
   const counts = Object.fromEntries(
     LISTS.map((name) => [name, all[name].length]),
@@ -296,6 +300,46 @@ function from3to4({ skippedSuggestions, ...backup }: Fields): Fields {
   }
 }
 
+/** What the device had is now a list of the account. The group and what was asked lately are left out. */
+function from4to5({ training, ...backup }: Fields): Fields {
+  const saved = toFields(training)
+  const ofDevice = (name: string, field: string) => {
+    const { answers, soon, leftOut } = toFields(saved[field])
+    const all = toFields(answers)
+    return [
+      ...new Set([...Object.keys(all), ...toList(soon), ...toList(leftOut)]),
+    ].map((item) => ({
+      training: name,
+      item,
+      answers: typeof item === 'string' ? (all[item] ?? []) : [],
+      isSoon: toList(soon).includes(item),
+      isLeftOut: toList(leftOut).includes(item),
+    }))
+  }
+  const items = [
+    ...ofDevice('characters', 'characters'),
+    ...ofDevice('hear', 'hearTones'),
+    ...ofDevice('speak', 'speakTones'),
+    ...Object.entries(toFields(saved.grammar)).map(([item, answers]) => ({
+      training: 'grammar',
+      item,
+      answers,
+      isSoon: false,
+      isLeftOut: false,
+    })),
+  ]
+  // version 4 was the first with training, and did not count it
+  const isDamaged = training !== undefined && !isFields(training)
+  return {
+    ...backup,
+    training: items,
+    counts: {
+      ...toFields(backup.counts),
+      training: isDamaged ? 1 : items.length,
+    },
+  }
+}
+
 /**
  * What turns a backup of each version into the next one. Versions 2 and 3 only added
  * fields to the texts, which have defaults. Never change a step: old files stay as they are.
@@ -304,6 +348,7 @@ const UPGRADES: Record<number, (backup: Fields) => Fields> = {
   1: (backup) => backup,
   2: (backup) => backup,
   3: from3to4,
+  4: from4to5,
 }
 
 /** `newer` if only a newer version of the app understands it. */
@@ -325,23 +370,15 @@ export async function readBackup(
 
   const createdAt = new Date(String(backup.createdAt))
   const counts = toFields(backup.counts)
-  const training = toFields(backup.training)
   const lists = Object.fromEntries(
     LISTS.map((name) => [name, toList(backup[name])]),
   ) as BackupLists
   return {
     createdAt: Number.isNaN(createdAt.getTime()) ? null : createdAt,
     lists,
-    training: {
-      characters: training.characters,
-      hearTones: training.hearTones,
-      speakTones: training.speakTones,
-      grammar: training.grammar,
-    },
-    isIncomplete:
-      LISTS.some((name) => lists[name].length < Number(counts[name] ?? 0)) ||
-      // version 4 is the first with training
-      (version >= 4 && !isFields(backup.training)),
+    isIncomplete: LISTS.some(
+      (name) => lists[name].length < Number(counts[name] ?? 0),
+    ),
   }
 }
 

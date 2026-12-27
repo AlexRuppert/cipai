@@ -1,7 +1,6 @@
 import { expect, test } from 'bun:test'
 import {
   addResult,
-  mergeResults,
   parseResults,
   replaceResult,
   resultInRound,
@@ -66,16 +65,11 @@ test('missed points come first, then new ones, then those from the longest ago',
   ])
 })
 
-test('stored nonsense is left out, and the device counts more than a backup', () => {
+test('stored nonsense is left out', () => {
   const day = { day: '2026-12-01', isRight: true }
   expect(parseResults(null)).toEqual({})
   expect(parseResults('x')).toEqual({})
   expect(
     parseResults({ ba: [day, { day: 5 }, null], bei: 'x', guo: [{}] }),
   ).toEqual({ ba: [day] })
-  const own = { ba: [{ ...day, isRight: false }] }
-  expect(mergeResults(own, { ba: [day], guo: [day] })).toEqual({
-    ...own,
-    guo: [day],
-  })
 })

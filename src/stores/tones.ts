@@ -16,34 +16,37 @@ import {
   type Training,
 } from '@/lib/tones/training'
 import {
-  mergeTraining,
   toggleLeftOut,
   toggleSoon,
   type TrainingGroup,
 } from '@/lib/training/choices'
+import { itemsOf, withItems } from '@/lib/training/items'
+import { trainingSync } from './training-sync'
 
 const SETTINGS_KEY = 'cipai.tones.settings.v1'
 
-/** Kept on this device only. */
-function createProgress(key: string) {
+/** The answers and choices for each sound are also in the account, the rest is only here. */
+function createProgress(key: string, skill: Skill) {
   const training = writable<Training>(parseTraining(localStorage.getItem(key)))
-  const save = (changed: Training) => {
+  const show = (changed: Training) => {
     training.value = changed
     store(key, changed)
   }
-  onOtherUser(() => save(EMPTY_TRAINING))
+  const save = (changed: Training) => {
+    const before = itemsOf(skill, training.value)
+    show(changed)
+    trainingSync.changed(before, itemsOf(skill, changed))
+  }
+  trainingSync.register({
+    trainings: [skill],
+    items: () => itemsOf(skill, training.value),
+    show: (items) => show(withItems(training.value, items)),
+  })
+  onOtherUser(() => show(EMPTY_TRAINING))
   return {
     get training() {
       return training.value
     },
-    /** Adds the training of a backup. */
-    load: (saved: unknown) =>
-      save(
-        mergeTraining(
-          training.value,
-          parseTraining(JSON.stringify(saved ?? null)),
-        ),
-      ),
     saveAnswer: (answer: Parameters<typeof addAnswer>[1]) =>
       save(addAnswer(training.value, answer)),
     saveGroup: (group: TrainingGroup) => save({ ...training.value, group }),
@@ -57,8 +60,8 @@ function createProgress(key: string) {
 /** Hearing and speaking are trained apart: who hears a tone well may not speak it well. */
 export type ToneProgress = ReturnType<typeof createProgress>
 export const toneProgress: Record<Skill, ToneProgress> = {
-  hear: createProgress('cipai.tones.v1'),
-  speak: createProgress('cipai.tones.speak.v1'),
+  hear: createProgress('cipai.tones.v1', 'hear'),
+  speak: createProgress('cipai.tones.speak.v1', 'speak'),
 }
 
 export const toneSettings = writable<ToneSettings>(

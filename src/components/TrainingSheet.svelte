@@ -82,8 +82,7 @@
     )}
     {@render chosen('Not asked', choices.leftOut, 'Ask again', onLeaveOut)}
     <p class="text-xs opacity-70">
-      Your answers and choices stay on this device and do not affect your
-      reviews.
+      Your answers and choices do not affect your reviews.
     </p>
   </div>
   {#snippet footer()}

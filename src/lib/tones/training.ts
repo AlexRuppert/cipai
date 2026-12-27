@@ -27,7 +27,7 @@ export const PAIRS: Sound[] = [1, 2, 3, 4].flatMap((first) =>
     .filter((pair) => pair !== '3-3'),
 )
 export const SINGLES: Sound[] = ['1', '2', '3', '4']
-const SOUNDS = new Set([...SINGLES, ...PAIRS])
+export const SOUNDS: ReadonlySet<Sound> = new Set([...SINGLES, ...PAIRS])
 
 export const toSound = (tones: Tone[]): Sound => tones.join('-')
 
@@ -57,7 +57,7 @@ export const EMPTY_TRAINING: Training = {
   recentIds: [],
   ...NO_CHOICES,
 }
-const KEPT_ANSWERS = 8
+export const KEPT_ANSWERS = 8
 const KEPT_WORDS = 80
 
 /** Whatever was stored, the result is usable. */

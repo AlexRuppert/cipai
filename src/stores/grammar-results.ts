@@ -1,21 +1,28 @@
 import { onOtherUser } from '@/lib/auth/user-change'
 import {
   addResult,
-  mergeResults,
   parseResults,
   replaceResult,
   withoutResults,
   type GrammarResults,
 } from '@/lib/grammar/results'
+import { itemsOfGrammar, toGrammarResults } from '@/lib/training/items'
 import { writableRaw } from '@/lib/svelte.svelte'
 import { format } from 'date-fns'
+import { trainingSync } from './training-sync'
 
 const STORAGE_KEY = 'cipai.grammar.v1'
 
-/** Of practicing. Kept on this device only. */
+/** Of practicing. They are also in the account. */
 export const grammarResults = writableRaw<GrammarResults>(read())
 
-onOtherUser(() => save({}))
+trainingSync.register({
+  trainings: ['grammar'],
+  items: () => itemsOfGrammar(grammarResults.value),
+  show: (items) => store(toGrammarResults(items)),
+})
+
+onOtherUser(() => store({}))
 
 export const saveGrammarResult = (id: string, isRight: boolean) =>
   save(
@@ -43,10 +50,6 @@ export function forgetResults(ids: string[]) {
     save(withoutResults(grammarResults.value, ids))
 }
 
-/** Adds the results of a backup. */
-export const loadGrammarResults = (saved: unknown) =>
-  save(mergeResults(grammarResults.value, parseResults(saved)))
-
 function read(): GrammarResults {
   try {
     return parseResults(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null'))
@@ -56,6 +59,12 @@ function read(): GrammarResults {
 }
 
 function save(results: GrammarResults) {
+  const before = itemsOfGrammar(grammarResults.value)
+  store(results)
+  trainingSync.changed(before, itemsOfGrammar(results))
+}
+
+function store(results: GrammarResults) {
   grammarResults.value = results
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(results))

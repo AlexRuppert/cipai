@@ -15,6 +15,7 @@
   } from '@/lib/characters/training'
   import type { Reason } from '@/lib/training/choices'
   import { goRoute } from '@/routes'
+  import { syncTraining } from '@/stores/training'
   import type { CharactersDto } from '@/server/api/characters/characters.schema'
   import {
     characterOverview,
@@ -74,7 +75,8 @@
     position = 0
     missed = []
   }
-  start()
+  // with what was answered on other devices
+  syncTraining().then(start)
 
   function answer(character: Character, isRight: boolean) {
     saveCharacterAnswer(character.char, isRight)

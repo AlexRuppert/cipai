@@ -65,7 +65,7 @@ None of these blocks the product work.
   warning; if it appears, configure the header that Fly sends.
 
 - **Hardening:** forbid inline scripts, because the AI key is in local storage; limit the length of dictionary entries
-  sent to the server; keep the snapshots of the Fly volume for 30 days instead of five; pin the action of the deploy
+  sent to the server; pin the action of the deploy
   workflow to a commit; copy the database before migrations run.
 - **Tests in one process:** plain `bun test` without `--parallel` fails two tests in `tones.test.ts`, because all files then share one
   database. `verify` runs them in parallel and passes.

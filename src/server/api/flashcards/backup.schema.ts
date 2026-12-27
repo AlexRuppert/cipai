@@ -26,6 +26,7 @@ import { GrammarDto } from '../grammar/grammar.schema'
 import { ReaderDto } from '../reader/reader.schema'
 import { oneOf } from '../schema'
 import { TagDto } from '../tags/tags.schema'
+import { TrainingDto } from '../training/training.schema'
 import { WordListDto } from '../word-lists/word-lists.schema'
 
 const items = t.Optional(t.Array(t.Unknown()))
@@ -41,6 +42,7 @@ export const BackupDto = {
     lists: items,
     grammar: items,
     grammarSentences: items,
+    training: items,
   }),
 } as const
 export namespace BackupDto {
@@ -77,6 +79,7 @@ const schemas = {
   grammarPoint: GrammarDto.pointId,
   grammarState: GrammarDto.state,
   grammarSentence: GrammarDto.sentence,
+  training: TrainingDto.item,
   listName: WordListDto.input.post.properties.name,
   title: visible(MAX_TITLE_LENGTH),
   content: visible(MAX_TEXT_LENGTH),
@@ -298,6 +301,8 @@ export function readGrammar(item: unknown): BackupGrammar | undefined {
     state: read('grammarState', saved.state),
   })
 }
+
+export const readTraining = (item: unknown) => read('training', item)
 
 export function readGrammarSentence(
   item: unknown,

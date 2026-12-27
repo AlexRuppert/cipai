@@ -132,6 +132,17 @@ beforeAll(async () => {
     idOf('貂'),
     '2999-01-01T00:00:00.000Z',
   ])
+  await alice.request('PUT', '/training', {
+    items: [
+      {
+        training: 'characters',
+        item: '獭',
+        answers: [true, false],
+        isSoon: true,
+        isLeftOut: false,
+      },
+    ],
+  })
   backup = await save(alice)
 })
 
@@ -197,6 +208,33 @@ describe('a backup', () => {
       history: [{ rating: 'good' }],
     })
     expect(saved.skippedWords).toHaveLength(1)
+    // the training is in backups since version 4
+    expect(saved.training).toHaveLength(name < 'version-4' ? 0 : 4)
+  })
+
+  test('adds only training that the account does not know', async () => {
+    const user = await createUser()
+    const about = (item: string, isRight: boolean) => ({
+      training: 'characters' as const,
+      item,
+      answers: [isRight],
+      isSoon: false,
+      isLeftOut: false,
+    })
+    await user.request('PUT', '/training', { items: [about('河', false)] })
+    const result = await load(user, {
+      training: [
+        about('河', true),
+        about('狸', true),
+        { ...about('5-5', true), training: 'hear' },
+        null,
+      ],
+    })
+    expect(result).toEqual({ ...NOTHING, damaged: 2 })
+    expect((await save(user)).training).toEqual([
+      about('河', false),
+      about('狸', true),
+    ])
   })
 })
 

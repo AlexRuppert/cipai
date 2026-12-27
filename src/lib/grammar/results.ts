@@ -1,7 +1,7 @@
 import { shuffle } from '../training/certainty'
 
 /** The last round of a day with a point: whether all answers about it were right. */
-interface DayResult {
+export interface DayResult {
   /** On the clock of the user: 2026-12-27. */
   day: string
   isRight: boolean
@@ -10,7 +10,7 @@ interface DayResult {
 /** By the id of the point, the latest day at the end. */
 export type GrammarResults = Readonly<Record<string, DayResult[]>>
 
-const KEPT_DAYS = 5
+export const KEPT_DAYS = 5
 /** On so many different days in a row, before the app offers to mark a point as known. */
 const GOOD_DAYS = 2
 
@@ -103,9 +103,3 @@ export function sortForPractice(
     orderOf(a).localeCompare(orderOf(b)),
   )
 }
-
-/** Adds what a backup knows about points of which this device knows nothing. */
-export const mergeResults = (
-  own: GrammarResults,
-  saved: GrammarResults,
-): GrammarResults => ({ ...saved, ...own })

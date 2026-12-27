@@ -6,17 +6,18 @@ import {
   type CharacterTraining,
 } from '@/lib/characters/training'
 import {
-  mergeTraining,
   toggleLeftOut,
   toggleSoon,
   type TrainingGroup,
 } from '@/lib/training/choices'
+import { itemsOf, withItems } from '@/lib/training/items'
 import { writable, writableRaw } from '@/lib/svelte.svelte'
 import type { CharactersDto } from '@/server/api/characters/characters.schema'
+import { trainingSync } from './training-sync'
 
 const STORAGE_KEY = 'cipai.characters.v1'
 
-/** Kept on this device only. */
+/** The answers and choices for each character are also in the account, the rest is only here. */
 export const characterTraining = writable<CharacterTraining>(
   parseTraining(localStorage.getItem(STORAGE_KEY)),
 )
@@ -29,8 +30,14 @@ export const characterOverview = writableRaw<CharactersDto.Overview | null>(
   null,
 )
 
+trainingSync.register({
+  trainings: ['characters'],
+  items: () => itemsOf('characters', characterTraining.value),
+  show: (items) => store(withItems(characterTraining.value, items)),
+})
+
 onOtherUser(() => {
-  save(EMPTY_TRAINING)
+  store(EMPTY_TRAINING)
   characterOverview.value = null
 })
 
@@ -48,16 +55,13 @@ export const switchSoon = (char: string) =>
 export const switchLeftOut = (char: string) =>
   save(toggleLeftOut(characterTraining.value, char))
 
-/** Adds the training of a backup. */
-export const loadCharacterTraining = (saved: unknown) =>
-  save(
-    mergeTraining(
-      characterTraining.value,
-      parseTraining(JSON.stringify(saved ?? null)),
-    ),
-  )
-
 function save(training: CharacterTraining) {
+  const before = itemsOf('characters', characterTraining.value)
+  store(training)
+  trainingSync.changed(before, itemsOf('characters', training))
+}
+
+function store(training: CharacterTraining) {
   characterTraining.value = training
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(training))

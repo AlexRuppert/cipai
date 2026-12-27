@@ -30,6 +30,7 @@
   import type { TonesDto } from '@/server/api/tones/tones.schema'
   import { isFooterHidden } from '@/stores/app'
   import { saveToneSettings, toneProgress, toneSettings } from '@/stores/tones'
+  import { syncTraining } from '@/stores/training'
   import { loadUserSettings } from '@/stores/user-settings'
   import { SlidersHorizontal } from '@lucide/svelte'
 
@@ -77,6 +78,7 @@
       words ?? TonesApi.words(),
       hasChineseVoice(),
       loadUserSettings(),
+      syncTraining(),
     ])
     isLoading = false
   }

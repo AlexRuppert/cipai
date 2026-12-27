@@ -4,7 +4,6 @@ import { join } from 'node:path'
 import {
   BACKUP_VERSION,
   MAX_PART_BYTES,
-  packBackup,
   readBackup,
   toParts,
   type BackupLists,
@@ -65,32 +64,49 @@ describe('backups of every version', () => {
   })
 
   test('have the training since version 4', async () => {
-    const { training } = await read(await sample('version-4.zip'))
-    expect(training).toMatchObject({
-      characters: { answers: { 犰: [true, false] } },
-      hearTones: { answers: { '1': [true] } },
-      speakTones: { soon: ['2-3'] },
-    })
+    for (const name of ['version-4.zip', 'version-5.zip']) {
+      const { lists } = await read(await sample(name))
+      const no = { isSoon: false, isLeftOut: false }
+      expect(lists.training).toEqual([
+        { training: 'characters', item: '犰', answers: [true, false], ...no },
+        {
+          training: 'characters',
+          item: '狳',
+          answers: [],
+          isSoon: false,
+          isLeftOut: true,
+        },
+        { training: 'hear', item: '1', answers: [true], ...no },
+        {
+          training: 'speak',
+          item: '2-3',
+          answers: [],
+          isSoon: true,
+          isLeftOut: false,
+        },
+      ])
+    }
   })
 })
 
-test('the results of practicing grammar are kept', async () => {
-  const grammar = { ba: [{ day: '2026-12-01', isRight: true }] }
-  const zip = await packBackup(
-    {
-      tags: [],
-      words: [],
-      knownWords: [],
-      texts: [],
-      skippedWords: [],
-      lists: [],
-      grammar: [],
-      grammarSentences: [],
-    },
-    { characters: null, hearTones: null, speakTones: null, grammar },
+test('training that only the device had becomes a list', async () => {
+  const days = [{ day: '2026-12-01', isRight: true }]
+  const { lists, isIncomplete } = await read(
+    await zipOf({
+      'backup.json': JSON.stringify({ format: 'cipai-backup', version: 4 }),
+      'training.json': JSON.stringify({
+        characters: { answers: { 好: [true] }, leftOut: ['好', 5], soon: 'x' },
+        hearTones: null,
+        grammar: { ba: days },
+      }),
+    }),
   )
-  const { training } = await read(new Uint8Array(await zip.arrayBuffer()))
-  expect(training.grammar).toEqual(grammar)
+  expect(isIncomplete).toBe(false)
+  expect(lists.training).toMatchObject([
+    { training: 'characters', item: '好', answers: [true], isLeftOut: true },
+    { item: 5 }, // the server refuses it
+    { training: 'grammar', item: 'ba', answers: days },
+  ])
 })
 
 describe('other files', () => {
@@ -158,6 +174,7 @@ describe('parts', () => {
     lists: [],
     grammar: [],
     grammarSentences: [],
+    training: [],
   }
   const bytesOf = (value: unknown) =>
     new TextEncoder().encode(JSON.stringify(value)).length

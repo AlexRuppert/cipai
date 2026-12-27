@@ -12,8 +12,8 @@ migrations and opens the port. The HTTP app itself, defined in
 [app.ts](../src/server/app.ts), serves the built UI and mounts Better Auth and
 Elysia API controllers under `/api`; tests use it without opening a port. During development,
 Vite proxies `/api` to the backend port. Frontend API clients use Elysia Eden
-types derived from the server and call the current origin; some dictionary
-lookups use browser Cache Storage with a time-to-live.
+types derived from the server and call the current origin; characters are kept
+in memory for five minutes.
 
 ```text
 Browser: Svelte views -> src/lib/api -> /api -> Elysia controllers/services
@@ -52,7 +52,8 @@ and validation instructions.
 | Characters | [rules for the overview, training, lookalikes and the hint](../src/lib/characters), [service](../src/server/api/characters/characters.service.ts), [overview](../src/views/Characters.svelte), [training](../src/views/CharacterTrainer.svelte), [hint](../src/components/OtherReadings.svelte) |
 | Suggested words, words with a character | [rules](../src/lib/suggestions), [service](../src/server/api/suggestions/suggestions.service.ts), [on the screens](../src/components/Suggestions.svelte), [in the character card](../src/components/CharacterWords.svelte) |
 | Import and export | [lists, Anki format, backup format, saving files](../src/lib/transfer), [export service](../src/server/api/flashcards/export.service.ts), [loading a backup](../src/server/api/flashcards/import.service.ts), [import view](../src/views/ImportWords.svelte) |
-| Tone training | [spoken tones](../src/lib/tones/tones.ts), [rounds and progress](../src/lib/tones/training.ts), [choices shared with characters](../src/lib/training/choices.ts), [pitch of a recording](../src/lib/tones/pitch.ts), [verdict and its limits](../src/lib/tones/judge-tones.ts), [microphone](../src/lib/speech/recorder.ts), [progress on the device](../src/stores/tones.ts), [service](../src/server/api/tones/tones.service.ts), [view](../src/views/ToneTrainer.svelte) |
+| Tone training | [spoken tones](../src/lib/tones/tones.ts), [rounds and progress](../src/lib/tones/training.ts), [choices shared with characters](../src/lib/training/choices.ts), [pitch of a recording](../src/lib/tones/pitch.ts), [verdict and its limits](../src/lib/tones/judge-tones.ts), [microphone](../src/lib/speech/recorder.ts), [progress](../src/stores/tones.ts), [service](../src/server/api/tones/tones.service.ts), [view](../src/views/ToneTrainer.svelte) |
+| Training results in the account | [items](../src/lib/training/items.ts), [device and account](../src/lib/training/sync.ts), [loading all](../src/stores/training.ts), [service](../src/server/api/training/training.service.ts) |
 | Tags | [tags controller](../src/server/api/tags/tags.controller.ts), [tags service](../src/server/api/tags/tags.service.ts) |
 | Tags by AI | [rules for one and many words](../src/lib/tags/tagging.ts), [request and parser](../src/lib/llm/parseTagging.ts), [one word](../src/stores/tag-suggestions.ts), [many words](../src/stores/bulk-tagging.ts), [dialog](../src/components/BulkTagging.svelte) |
 | Word lists | [matching and names](../src/lib/word-lists/word-lists.ts), [service](../src/server/api/word-lists/word-lists.service.ts), [store](../src/stores/word-lists.ts), [all lists](../src/views/WordLists.svelte), [one list](../src/views/WordList.svelte), [tabs shared with the import](../src/components/ListedWords.svelte), [lookup by AI](../src/stores/list-lookup.ts) |
@@ -82,6 +83,7 @@ Better Auth owns users, sessions and accounts. Application tables include:
   that they are split only when they change. Each has its origin (user or AI) and whether it is finished. One more, the text
   of the day, does not count and is replaced by the next. What AI said about their sentences is stored with them.
 - **Skipped phrases:** suggestions a user does not want now, with the time until which they stay hidden.
+- **Training items:** the last answers and the choices about one character, tone or pair, or grammar point. Such as "hear", "2-4", [true, false].
 - **Tags:** user-owned records joined many-to-many with flashcards.
 - **Word lists:** a list, or a section with the list as its parent, and their words in order. A word is stored as Hanzi and
   pinyin (empty while its reading is open), without a reference to phrases, because the dictionary may not have it yet.
@@ -97,7 +99,7 @@ contains seed data: generation and insertion are separate operations.
 
 Controllers and DTOs live under [src/server/api](../src/server/api); services
 perform database operations. Main API groups are `/api/dictionary`, `/api/characters`,
-`/api/flashcards`, `/api/reader`, `/api/suggestions`, `/api/tags`, `/api/word-lists`, `/api/tones`, `/api/statistics`, `/api/settings` and `/api/debug`, alongside `/api/auth`. The backend resolves
+`/api/flashcards`, `/api/reader`, `/api/suggestions`, `/api/tags`, `/api/word-lists`, `/api/tones`, `/api/training`, `/api/statistics`, `/api/settings` and `/api/debug`, alongside `/api/auth`. The backend resolves
 the Better Auth session for application API calls; user-owned operations use
 the resolved user. Public sign-up is explicitly disabled by the server.
 

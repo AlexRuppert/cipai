@@ -49,7 +49,7 @@ export class LocalDictionaryApi {
       key,
       memoryAid,
     })
-    await forgetCached('dict/characters', char)
+    forgetCached('dict/characters', char)
     return errorHandler(null, data, error) !== null
   }
   /** For everyone; `null` deletes it. Returns whether it was saved. */
@@ -60,7 +60,7 @@ export class LocalDictionaryApi {
     const { data, error } = await client.api.dictionary.characters[
       'word-family'
     ].put({ key, wordFamily })
-    await forgetCached('dict/characters', char)
+    forgetCached('dict/characters', char)
     return errorHandler(null, data, error) !== null
   }
   static async getCharactersPinyin(chars: string[]) {

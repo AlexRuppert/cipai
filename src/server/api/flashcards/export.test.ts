@@ -164,6 +164,7 @@ describe('backup', () => {
     expect(text).not.toContain(alice.name)
     expect(text).not.toMatch(/"(id|\w+Ids?)":/)
     expect(await load(bob)).toEqual({
+      training: [],
       words: [],
       tags: [],
       knownWords: [],

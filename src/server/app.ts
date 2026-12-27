@@ -14,6 +14,7 @@ import { statisticsController } from '@/server/api/statistics/statistics.control
 import { suggestionsController } from '@/server/api/suggestions/suggestions.controller'
 import { tagsController } from '@/server/api/tags/tags.controller'
 import { tonesController } from '@/server/api/tones/tones.controller'
+import { trainingController } from '@/server/api/training/training.controller'
 import { wordListsController } from '@/server/api/word-lists/word-lists.controller'
 import { staticPlugin } from '@elysia/static'
 import { Elysia } from 'elysia'
@@ -60,6 +61,7 @@ export function createApp(options: { staticAssets?: string } = {}) {
     .use(flashcardsController)
     .use(tagsController)
     .use(tonesController)
+    .use(trainingController)
     .use(wordListsController)
     .use(readerController)
     .use(grammarController)

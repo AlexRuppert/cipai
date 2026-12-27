@@ -8,11 +8,11 @@ intended behavior, the [roadmap](roadmap.md) for known gaps, and
 ## Accounts and ownership
 
 - Users sign in with a username and password. Public email sign-up is disabled;
-  accounts are provisioned through the CLI. A login ends after seven days without using the
+  accounts are provisioned through the CLI. A login ends after 30 days without using the
   app. Requests then show "Signed out" with a button to sign in.
-- When a different user signs in on the same device, the search results, reader text and drafts, tone
-  and character training results, rounds of mixed practice, recent searches and library filter of the one before are deleted from it. Answers that were
-  not sent yet and the AI key stay.
+- When a different user signs in on the same device, the search results, reader text and drafts, the
+  copy of the training results, rounds of mixed practice, recent searches and library filter of the one before are deleted from it. Answers that were
+  to reviews that were not sent yet and the AI key stay. Training results are sent before signing out; if the login had ended before that, those not sent yet are lost.
 - Dictionary entries are shared. Flashcards, tags and lists belong to a user. A user
   can have only one flashcard for a given phrase, and tag names are unique per
   user.
@@ -330,7 +330,7 @@ The same place exports all words as a text file for Anki. In the library, "More"
 On phones, files are handed to the share sheet; elsewhere they are downloaded.
 
 "Save a backup" writes a ZIP file with readable JSON: words with notes, tags, schedules and all answers, lists, texts with their
-explanations, skipped suggestions, sentences by AI for grammar, and the character, tone and grammar training of this device. Settings, the AI key and shared AI
+explanations, skipped suggestions, sentences by AI for grammar, and the character, tone and grammar training. Settings, the AI key and shared AI
 answers are not in it.
 
 "Load a backup" takes such a file, also one of an earlier version of the app, shows how many words and texts it has, and adds it by the
@@ -664,7 +664,7 @@ About 30 very basic words, such as 我, 的 or 不, never count as missing; they
 - **Gap:** a fixed word of the pattern is missing, with four choices. The wrong ones were chosen by hand for each sentence.
 - **Pick:** the wrong and the right sentence of "Watch out".
 - **The answer** shows the right sentence with its pattern and why, and leads to the point.
-- **Results.** For each point, the device stores whether all answers of the last round were right, for the last five days it was practiced. A point left
+- **Results.** For each point, the [account](#training-results) stores whether all answers of the last round were right, for the last five days it was practiced. A point left
   before its last question does not count.
 - **Mark as known?** If the last two of these days were good, the result of the round offers it. It can be undone there. A point put into
   learning starts without results.
@@ -706,8 +706,8 @@ character that was ever in a known word.
 ### Character training
 
 "Train characters" asks ten characters from words reviewed at least once or marked as known. It changes neither the schedule nor the history,
-nor what counts as known. The last five answers for each character, the last 30 characters
-and the choices below are stored on the device only.
+nor what counts as known. The last five answers for each character and the choices of characters are stored with the [account](#training-results), the last 30 characters
+and the chosen group on the device only.
 The device therefore chooses the ten characters, and the server makes the questions about them.
 
 - **Recall:** the character alone. The user says "I knew it" or "Not yet" after seeing the answer; one reading is enough.
@@ -730,8 +730,8 @@ The device therefore chooses the ten characters, and the server makes the questi
 
 More, "Train tones" has two sides, "Hear" and "Speak"; the last one used is remembered. Hearing plays words of one or two
 syllables, and the user taps the tones they heard. For speaking, see [below](#speaking-tones). It changes neither
-the schedule nor the history. The last eight answers for each tone or pair, the last 80 words and the choices
-below are stored on the device only.
+the schedule nor the history. The last eight answers for each tone or pair and the choices of tones are stored with the [account](#training-results), the last 80 words and
+the chosen group on the device only.
 
 - **Heard, not written.** Answers are judged by the spoken tones, while pinyin in the dictionary has the unchanged ones. Of two
   third tones, the first becomes a second. 不 before a fourth tone becomes bú. 一 at the start of a word becomes yí before a fourth
@@ -776,6 +776,14 @@ Words, rounds, groups, "Train soon", leaving out and certainty work as for heari
 - **What counts.** The best of the first two clear attempts, saved once it is certain: a first right one at once, a first wrong one after
   the second attempt or when moving on. An unclear recording is no attempt, and a word without any is not saved.
 - **Keys.** Space records, Enter goes on.
+
+## Training results
+
+Answers and choices ("Train soon", "Do not ask") of the character, tone and grammar training belong to the account. The device keeps a copy, so an answer never waits
+for the connection; what could not be sent is sent with the next answer, when a training is opened or when the app starts. Opening a training first loads what was answered on
+other devices. If two devices change the same character, tone or point, the one that sends last counts.
+
+Results from before 2026-12-27 were only on the device. They are added to the account by themselves, except where it already knows something about the same item.
 
 ## Settings and speech
 
