@@ -3,7 +3,7 @@
   import type { SimilarWord } from '@/lib/dictionary/explanation'
   import type { ComparedWord } from '@/lib/llm/parseComparison'
   import { openComparison } from '@/stores/comparison'
-  import { GitCompareArrows } from '@lucide/svelte'
+  import GitCompareArrows from '@lucide/svelte/icons/git-compare-arrows'
   import NamedWord from './NamedWord.svelte'
 
   interface Props {

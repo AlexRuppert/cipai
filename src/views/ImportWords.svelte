@@ -30,7 +30,8 @@
   } from '@/lib/transfer/word-list'
   import { fullName } from '@/lib/word-lists/word-lists'
   import { loadWordLists, wordLists } from '@/stores/word-lists'
-  import { ListPlus, Pencil } from '@lucide/svelte'
+  import ListPlus from '@lucide/svelte/icons/list-plus'
+  import Pencil from '@lucide/svelte/icons/pencil'
   import { push, replace, router } from 'svelte-spa-router'
   import { SvelteSet } from 'svelte/reactivity'
 

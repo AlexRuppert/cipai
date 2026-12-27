@@ -14,7 +14,8 @@
     sentenceWriting,
     writeSentences,
   } from '@/stores/grammar-sentences'
-  import { Bot, Trash2 } from '@lucide/svelte'
+  import Bot from '@lucide/svelte/icons/bot'
+  import Trash2 from '@lucide/svelte/icons/trash-2'
   import ActionButton from './ActionButton.svelte'
   import GrammarSentence from './GrammarSentence.svelte'
   import { aiBadge } from './InfoCard.svelte'

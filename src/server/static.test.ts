@@ -74,3 +74,11 @@ test('files that change with a deployment are always checked', async () => {
     expect(await cacheControl(path)).toContain('no-cache')
   }
 })
+
+test('files do not hide the session', async () => {
+  const response = await app.handle(
+    new Request('http://localhost/api/auth/get-session'),
+  )
+  expect(response.status).toBe(200)
+  expect(await response.json()).toBeNull()
+})

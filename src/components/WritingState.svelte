@@ -1,7 +1,7 @@
 <!-- What became of the text that AI writes, until it is saved. Empty without one. -->
 <script lang="ts">
   import { dismissWriting, writing } from '@/stores/written-text'
-  import { Bot } from '@lucide/svelte'
+  import Bot from '@lucide/svelte/icons/bot'
   import AiKeyNeeded from './AiKeyNeeded.svelte'
 
   interface Props {

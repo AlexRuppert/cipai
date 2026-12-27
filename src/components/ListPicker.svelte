@@ -3,7 +3,9 @@
   import { WordListsApi } from '@/lib/api/word-lists'
   import { namesOf, type NamedList } from '@/lib/word-lists/word-lists'
   import { loadWordLists, wordLists } from '@/stores/word-lists'
-  import { Check, Plus, Search } from '@lucide/svelte'
+  import Check from '@lucide/svelte/icons/check'
+  import Plus from '@lucide/svelte/icons/plus'
+  import Search from '@lucide/svelte/icons/search'
 
   interface Props {
     /** Offers only these, for filters, and creates none. Otherwise all lists. */

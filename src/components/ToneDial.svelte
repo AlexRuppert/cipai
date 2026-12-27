@@ -10,7 +10,7 @@
     type ToneState,
   } from '@/lib/tones/answers'
   import { TONE_NAMES, type Tone } from '@/lib/tones/tones'
-  import { ArrowRight } from '@lucide/svelte'
+  import ArrowRight from '@lucide/svelte/icons/arrow-right'
   import Dial from './Dial.svelte'
   import ToneLabel from './ToneLabel.svelte'
 

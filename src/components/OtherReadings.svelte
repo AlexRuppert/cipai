@@ -4,7 +4,7 @@
   import { convertPinyinToToneMarks } from '@/lib/dictionary/pinyin'
   import type { CustomElement } from '@/lib/svelte.svelte'
   import { knownCharacters } from '@/stores/known-characters'
-  import { Lightbulb } from '@lucide/svelte'
+  import Lightbulb from '@lucide/svelte/icons/lightbulb'
 
   interface Props extends CustomElement {
     word: { charText: string; pinyinText: string }

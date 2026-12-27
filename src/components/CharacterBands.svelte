@@ -2,7 +2,9 @@
 <script lang="ts">
   import { groupByPlace, type Band } from '@/lib/characters/bands'
   import type { CharactersDto } from '@/server/api/characters/characters.schema'
-  import { ChevronDown, ChevronsDownUp, ChevronsUpDown } from '@lucide/svelte'
+  import ChevronDown from '@lucide/svelte/icons/chevron-down'
+  import ChevronsDownUp from '@lucide/svelte/icons/chevrons-down-up'
+  import ChevronsUpDown from '@lucide/svelte/icons/chevrons-up-down'
   import CharacterTiles from './CharacterTiles.svelte'
   import KnownBar from './KnownBar.svelte'
 

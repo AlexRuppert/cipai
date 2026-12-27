@@ -37,7 +37,7 @@
     sentenceWriting,
     writeSentences,
   } from '@/stores/grammar-sentences'
-  import { Bot } from '@lucide/svelte'
+  import Bot from '@lucide/svelte/icons/bot'
 
   let isLoading = $state<boolean>(true)
   let round = $state.raw<GrammarQuestion[]>([])

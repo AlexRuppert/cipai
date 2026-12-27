@@ -11,7 +11,7 @@
     type RecognitionAttemptResult,
   } from '@/lib/speech/speech-recognition'
   import type { CustomElement } from '@/lib/svelte.svelte'
-  import { Mic } from '@lucide/svelte'
+  import Mic from '@lucide/svelte/icons/mic'
 
   interface Props extends CustomElement {
     pinyinText: string

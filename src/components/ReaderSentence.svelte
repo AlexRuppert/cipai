@@ -10,7 +10,8 @@
     explainInText,
     sentenceState,
   } from '@/stores/sentence-explanations'
-  import { AudioLines, Sparkles } from '@lucide/svelte'
+  import AudioLines from '@lucide/svelte/icons/audio-lines'
+  import Sparkles from '@lucide/svelte/icons/sparkles'
   import AiKeyNeeded from './AiKeyNeeded.svelte'
   import Disclosure from './Disclosure.svelte'
   import { aiBadge } from './InfoCard.svelte'

@@ -1,7 +1,8 @@
 <script lang="ts">
   import { createTypedText } from '@/lib/search/typed-text'
   import type { CustomElement } from '@/lib/svelte.svelte'
-  import { Search, X } from '@lucide/svelte'
+  import Search from '@lucide/svelte/icons/search'
+  import X from '@lucide/svelte/icons/x'
   import type { Snippet } from 'svelte'
   interface Props extends CustomElement {
     placeholder: string

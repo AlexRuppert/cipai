@@ -6,7 +6,7 @@
   import { SKILL_ICONS } from '@/lib/flashcard/skill-icons'
   import { skillsTurnedOn, toggleSkill } from '@/lib/flashcard/skills'
   import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
-  import { CalendarOff } from '@lucide/svelte'
+  import CalendarOff from '@lucide/svelte/icons/calendar-off'
   import { Popover } from '@skeletonlabs/skeleton-svelte'
   import KnowledgeMeter from './KnowledgeMeter.svelte'
   import LazyPopup from './LazyPopup.svelte'

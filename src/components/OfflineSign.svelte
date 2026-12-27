@@ -1,7 +1,7 @@
 <!-- Says in the footer that there is no connection. What waits for one is sent as soon as it is back. -->
 <script lang="ts">
   import { FlashcardsApi } from '@/lib/api/flashcards'
-  import { CloudOff } from '@lucide/svelte'
+  import CloudOff from '@lucide/svelte/icons/cloud-off'
   import { prefersReducedMotion } from 'svelte/motion'
   import { online } from 'svelte/reactivity/window'
   import { slide } from 'svelte/transition'

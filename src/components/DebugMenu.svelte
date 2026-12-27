@@ -1,7 +1,9 @@
 <script lang="ts">
   import { DebugApi, type DebugSchedule } from '@/lib/api/debug'
   import ConfirmButton from './ConfirmButton.svelte'
-  import { Bug, ChevronDown, History } from '@lucide/svelte'
+  import Bug from '@lucide/svelte/icons/bug'
+  import ChevronDown from '@lucide/svelte/icons/chevron-down'
+  import History from '@lucide/svelte/icons/history'
   import { prefersReducedMotion } from 'svelte/motion'
   import { slide } from 'svelte/transition'
 

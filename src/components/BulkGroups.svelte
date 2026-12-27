@@ -12,7 +12,11 @@
 <script lang="ts">
   import { shareOf } from '@/lib/selection'
   import { count } from '@/lib/statistics/texts'
-  import { Check, Minus, Plus, Search, Undo2 } from '@lucide/svelte'
+  import Check from '@lucide/svelte/icons/check'
+  import Minus from '@lucide/svelte/icons/minus'
+  import Plus from '@lucide/svelte/icons/plus'
+  import Search from '@lucide/svelte/icons/search'
+  import Undo2 from '@lucide/svelte/icons/undo-2'
   import { Dialog } from '@skeletonlabs/skeleton-svelte'
   import BottomSheet from './BottomSheet.svelte'
   import FilterChip from './FilterChip.svelte'

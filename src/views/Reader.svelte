@@ -68,13 +68,11 @@
     writeText,
     type SavedWrittenText,
   } from '@/stores/written-text'
-  import {
-    ArrowLeft,
-    BookmarkPlus,
-    Check,
-    Circle,
-    Pencil,
-  } from '@lucide/svelte'
+  import ArrowLeft from '@lucide/svelte/icons/arrow-left'
+  import BookmarkPlus from '@lucide/svelte/icons/bookmark-plus'
+  import Check from '@lucide/svelte/icons/check'
+  import Circle from '@lucide/svelte/icons/circle'
+  import Pencil from '@lucide/svelte/icons/pencil'
   import { tick, untrack } from 'svelte'
   import { SvelteSet } from 'svelte/reactivity'
 

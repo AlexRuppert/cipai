@@ -2,7 +2,7 @@
 <script lang="ts">
   import type { Skill } from '@/lib/flashcard/directions'
   import { listSkills } from '@/lib/flashcard/skills'
-  import { CalendarOff } from '@lucide/svelte'
+  import CalendarOff from '@lucide/svelte/icons/calendar-off'
   import { Dialog } from '@skeletonlabs/skeleton-svelte'
   import { untrack } from 'svelte'
   import BottomSheet from './BottomSheet.svelte'

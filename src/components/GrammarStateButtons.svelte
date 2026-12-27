@@ -1,7 +1,8 @@
 <!-- Puts a grammar point into learning or marks it as known. A second tap makes it new again. -->
 <script lang="ts" module>
   import type { GrammarState } from '@/lib/grammar/states'
-  import { CircleCheck, GraduationCap } from '@lucide/svelte'
+  import CircleCheck from '@lucide/svelte/icons/circle-check'
+  import GraduationCap from '@lucide/svelte/icons/graduation-cap'
 
   /** Also for the filter, which explains the icons. */
   export const GRAMMAR_STATES = {

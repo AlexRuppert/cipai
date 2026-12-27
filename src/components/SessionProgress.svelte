@@ -4,7 +4,7 @@
   import type { Session } from '@/lib/flashcard/session'
   import { bestReachedSince } from '@/lib/statistics/progress-texts'
   import type { ProgressDto } from '@/server/api/statistics/statistics.schema'
-  import { Sprout } from '@lucide/svelte'
+  import Sprout from '@lucide/svelte/icons/sprout'
   import WeekDots from './WeekDots.svelte'
 
   interface Props {

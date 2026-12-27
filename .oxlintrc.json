@@ -22,6 +22,11 @@
               "createEventDispatcher"
             ],
             "message": "Use $effect for side effects and callback props for events."
+          },
+          {
+            "name": "@lucide/svelte",
+            "allowTypeImports": true,
+            "message": "Import each icon from @lucide/svelte/icons/<name>. This loads all icons in development."
           }
         ]
       }
@@ -62,6 +67,11 @@
                   "createEventDispatcher"
                 ],
                 "message": "Use $effect for side effects and callback props for events."
+              },
+              {
+                "name": "@lucide/svelte",
+                "allowTypeImports": true,
+                "message": "Import each icon from @lucide/svelte/icons/<name>. This loads all icons in development."
               }
             ],
             "patterns": [

@@ -5,7 +5,7 @@
   import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
   import type { WordListDto } from '@/server/api/word-lists/word-lists.schema'
   import { wordLists } from '@/stores/word-lists'
-  import { ListTree } from '@lucide/svelte'
+  import ListTree from '@lucide/svelte/icons/list-tree'
   import { Popover } from '@skeletonlabs/skeleton-svelte'
   import LazyPopup from './LazyPopup.svelte'
   import ListPicker from './ListPicker.svelte'

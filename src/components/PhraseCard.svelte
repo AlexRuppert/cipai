@@ -21,7 +21,7 @@
   import ReadButton from './ReadButton.svelte'
   import { assign } from 'radashi'
   import Pronounce from './Pronounce.svelte'
-  import { Check } from '@lucide/svelte'
+  import Check from '@lucide/svelte/icons/check'
   import { convertPinyinToToneMarks } from '@/lib/dictionary/pinyin'
   import { characterDisplayOptions } from '@/stores/app'
   import { withCorrections } from '@/stores/corrections'

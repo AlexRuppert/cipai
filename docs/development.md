@@ -232,9 +232,18 @@ For changes to layout, speech, storage or the PWA setup, open the deployed app
 from the home screen and try the affected flow. To try a change
 before deploying, run `bun run dev:server` and `bun run dev:ui --host`, and open the
 network address that Vite prints on the phone. The first load takes seconds with a black screen, because the
-development server sends about 20 MB of unoptimized code. To test at real speed, stop it and
+development server sends about 13 MB of unoptimized code. To test at real speed, stop it and
 run `bun run build:ui` and `bun run preview:ui --host --port 5173` instead; the login only
-accepts that port.
+accepts that port. It is also the way to try the service worker, which `dev:ui` does not have.
+
+If the page stays black for longer, open the address in a private tab and accept the certificate
+warning. If it loads there, Safari kept something old for the address in normal tabs: the exception
+for an earlier certificate, or the service worker of `preview:ui`. Close its tabs,
+delete the address in Settings > Apps > Safari > Advanced > Website Data and close Safari.
+
+The certificate changes when the network addresses of the computer do, so this can come back. To
+avoid the warnings, install `rootCA.pem` from `~/.vite-plugin-mkcert` on the phone and turn it on in
+Settings > General > About > Certificate Trust Settings. Never share `rootCA-key.pem` from the same folder.
 
 ## Upgrading dependencies
 

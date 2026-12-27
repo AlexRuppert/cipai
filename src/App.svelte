@@ -1,20 +1,18 @@
 <script lang="ts">
-  import {
-    BookOpenText,
-    Blocks,
-    ChartColumn,
-    Ear,
-    Ellipsis,
-    Languages,
-    LibraryBig,
-    ListTree,
-    Search,
-    Settings2,
-    Shuffle,
-    SquareLibrary,
-    Tags,
-    UserRound,
-  } from '@lucide/svelte'
+  import BookOpenText from '@lucide/svelte/icons/book-open-text'
+  import Blocks from '@lucide/svelte/icons/blocks'
+  import ChartColumn from '@lucide/svelte/icons/chart-column'
+  import Ear from '@lucide/svelte/icons/ear'
+  import Ellipsis from '@lucide/svelte/icons/ellipsis'
+  import Languages from '@lucide/svelte/icons/languages'
+  import LibraryBig from '@lucide/svelte/icons/library-big'
+  import ListTree from '@lucide/svelte/icons/list-tree'
+  import Search from '@lucide/svelte/icons/search'
+  import Settings2 from '@lucide/svelte/icons/settings-2'
+  import Shuffle from '@lucide/svelte/icons/shuffle'
+  import SquareLibrary from '@lucide/svelte/icons/square-library'
+  import Tags from '@lucide/svelte/icons/tags'
+  import UserRound from '@lucide/svelte/icons/user-round'
 
   import CompareBar from '@/components/CompareBar.svelte'
   import ComparisonSheet from '@/components/ComparisonSheet.svelte'

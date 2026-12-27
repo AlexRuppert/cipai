@@ -3,7 +3,7 @@
   icon buttons (`size-11`) at the edge of the card, so do not build another one.
 -->
 <script lang="ts">
-  import { ChevronDown } from '@lucide/svelte'
+  import ChevronDown from '@lucide/svelte/icons/chevron-down'
   import type { Snippet } from 'svelte'
 
   interface Props {

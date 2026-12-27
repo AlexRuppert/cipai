@@ -2,7 +2,8 @@
 <script lang="ts">
   import { readClipboard } from '@/lib/clipboard'
   import { decodeText, MAX_LIST_LENGTH } from '@/lib/transfer/word-list'
-  import { ClipboardPaste, FolderOpen } from '@lucide/svelte'
+  import ClipboardPaste from '@lucide/svelte/icons/clipboard-paste'
+  import FolderOpen from '@lucide/svelte/icons/folder-open'
 
   interface Props {
     initialText: string

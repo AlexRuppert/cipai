@@ -50,14 +50,12 @@
   import { sleep } from 'radashi'
   import { tick, untrack } from 'svelte'
   import { push } from 'svelte-spa-router'
-  import {
-    CalendarClock,
-    Dumbbell,
-    LibraryBig,
-    Sparkles,
-    SquareLibrary,
-    X,
-  } from '@lucide/svelte'
+  import CalendarClock from '@lucide/svelte/icons/calendar-clock'
+  import Dumbbell from '@lucide/svelte/icons/dumbbell'
+  import LibraryBig from '@lucide/svelte/icons/library-big'
+  import Sparkles from '@lucide/svelte/icons/sparkles'
+  import SquareLibrary from '@lucide/svelte/icons/square-library'
+  import X from '@lucide/svelte/icons/x'
 
   interface Props extends CustomElement {}
   type LibraryMode = typeof library.value.mode

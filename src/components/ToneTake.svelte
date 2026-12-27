@@ -4,7 +4,8 @@
   import { isRightTake, type Take } from '@/lib/tones/takes'
   import type { Tone } from '@/lib/tones/tones'
   import { nameOfSound, toSound } from '@/lib/tones/training'
-  import { Check, X } from '@lucide/svelte'
+  import Check from '@lucide/svelte/icons/check'
+  import X from '@lucide/svelte/icons/x'
   import PitchCurve from './PitchCurve.svelte'
 
   interface Props {

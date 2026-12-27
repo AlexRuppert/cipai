@@ -2,7 +2,8 @@
 <script lang="ts">
   import { writtenAbout } from '@/lib/grammar/catalogue'
   import { openGrammarPoint } from '@/stores/grammar'
-  import { Blocks, ChevronRight } from '@lucide/svelte'
+  import Blocks from '@lucide/svelte/icons/blocks'
+  import ChevronRight from '@lucide/svelte/icons/chevron-right'
   import { router } from 'svelte-spa-router'
 
   interface Props {

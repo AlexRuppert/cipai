@@ -1,7 +1,7 @@
 <!-- Loads a file and opens the share sheet, or downloads the file. -->
 <script lang="ts">
   import { saveFile } from '@/lib/transfer/save-file'
-  import { Download } from '@lucide/svelte'
+  import Download from '@lucide/svelte/icons/download'
 
   interface Props {
     label: string

@@ -2,7 +2,8 @@
 <script lang="ts">
   import type { ToneState } from '@/lib/tones/answers'
   import type { Tone } from '@/lib/tones/tones'
-  import { Check, X } from '@lucide/svelte'
+  import Check from '@lucide/svelte/icons/check'
+  import X from '@lucide/svelte/icons/x'
   import ToneContour from './ToneContour.svelte'
 
   interface Props {

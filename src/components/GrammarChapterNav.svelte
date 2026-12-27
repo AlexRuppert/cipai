@@ -1,7 +1,7 @@
 <!-- Stays at the top of the grammar list, says which chapter is on the screen and opens the menu of all. -->
 <script lang="ts">
   import type { Chapter } from '@/lib/grammar/grammar'
-  import { ChevronDown } from '@lucide/svelte'
+  import ChevronDown from '@lucide/svelte/icons/chevron-down'
   import { untrack } from 'svelte'
   import ChoiceSheet from './ChoiceSheet.svelte'
 

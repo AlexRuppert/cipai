@@ -1,7 +1,7 @@
 <!-- How a training picks what it asks, and what the user can change about it. -->
 <script lang="ts">
   import type { Choices } from '@/lib/training/choices'
-  import { X } from '@lucide/svelte'
+  import X from '@lucide/svelte/icons/x'
   import type { Snippet } from 'svelte'
   import BottomSheet from './BottomSheet.svelte'
   import FilterChip from './FilterChip.svelte'

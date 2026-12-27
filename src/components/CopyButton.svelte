@@ -3,7 +3,7 @@
   import { convertPinyinToToneMarks } from '@/lib/dictionary/pinyin'
   import { pushWithQueryParams } from '@/lib/query-params'
   import type { CustomElement } from '@/lib/svelte.svelte'
-  import { Copy } from '@lucide/svelte'
+  import Copy from '@lucide/svelte/icons/copy'
   import { Menu } from '@skeletonlabs/skeleton-svelte'
   import LazyPopup from './LazyPopup.svelte'
 

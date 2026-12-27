@@ -1,7 +1,11 @@
 <script lang="ts">
   import type { CustomElement } from '@/lib/svelte.svelte'
   import type { TagDto } from '@/server/api/tags/tags.schema'
-  import { Check, Pencil, Search, Trash2, Undo2 } from '@lucide/svelte'
+  import Check from '@lucide/svelte/icons/check'
+  import Pencil from '@lucide/svelte/icons/pencil'
+  import Search from '@lucide/svelte/icons/search'
+  import Trash2 from '@lucide/svelte/icons/trash-2'
+  import Undo2 from '@lucide/svelte/icons/undo-2'
   import { Popover } from '@skeletonlabs/skeleton-svelte'
   import FilterChip from './FilterChip.svelte'
   import LazyPopup from './LazyPopup.svelte'

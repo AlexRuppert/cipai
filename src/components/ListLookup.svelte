@@ -3,7 +3,7 @@
   import { count } from '@/lib/statistics/texts'
   import type { WordListDto } from '@/server/api/word-lists/word-lists.schema'
   import { listLookup, lookUpWords, stopLookup } from '@/stores/list-lookup'
-  import { Sparkles } from '@lucide/svelte'
+  import Sparkles from '@lucide/svelte/icons/sparkles'
   import AiKeyNeeded from './AiKeyNeeded.svelte'
   import LoadingBar from './LoadingBar.svelte'
 

@@ -3,7 +3,7 @@
   import { DIRECTIONS, SKILLS } from '@/lib/flashcard/directions'
   import { RATINGS } from '@/lib/flashcard/rating-keys'
   import { ANSWER_COLORS, RATING_LOOKS } from '@/lib/flashcard/rating-looks'
-  import { ArrowRight } from '@lucide/svelte'
+  import ArrowRight from '@lucide/svelte/icons/arrow-right'
   import BottomSheet from './BottomSheet.svelte'
 
   interface Props {

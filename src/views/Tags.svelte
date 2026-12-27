@@ -15,18 +15,16 @@
   import { FlashcardsApi } from '@/lib/api/flashcards'
   import { TagsApi } from '@/lib/api/tags'
   import type { TagDto } from '@/server/api/tags/tags.schema'
-  import {
-    Check,
-    ChevronRight,
-    ListChecks,
-    Merge,
-    Pencil,
-    Plus,
-    Search,
-    Trash2,
-    Undo2,
-    X,
-  } from '@lucide/svelte'
+  import Check from '@lucide/svelte/icons/check'
+  import ChevronRight from '@lucide/svelte/icons/chevron-right'
+  import ListChecks from '@lucide/svelte/icons/list-checks'
+  import Merge from '@lucide/svelte/icons/merge'
+  import Pencil from '@lucide/svelte/icons/pencil'
+  import Plus from '@lucide/svelte/icons/plus'
+  import Search from '@lucide/svelte/icons/search'
+  import Trash2 from '@lucide/svelte/icons/trash-2'
+  import Undo2 from '@lucide/svelte/icons/undo-2'
+  import X from '@lucide/svelte/icons/x'
   import { takeFocus } from '@/lib/focus'
   import { createLatest } from '@/lib/search/search-state'
   import { toggleSelected, type Selected } from '@/lib/selection'

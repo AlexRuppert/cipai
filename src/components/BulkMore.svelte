@@ -1,7 +1,8 @@
 <!-- What is done rarely with many words. What cannot be undone is set apart at the end. -->
 <script lang="ts">
   import { count } from '@/lib/statistics/texts'
-  import { RotateCcw, Trash2 } from '@lucide/svelte'
+  import RotateCcw from '@lucide/svelte/icons/rotate-ccw'
+  import Trash2 from '@lucide/svelte/icons/trash-2'
   import { Dialog } from '@skeletonlabs/skeleton-svelte'
   import BottomSheet from './BottomSheet.svelte'
   import SaveFileButton from './SaveFileButton.svelte'

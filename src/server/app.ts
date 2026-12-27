@@ -70,9 +70,15 @@ export function createApp(options: { staticAssets?: string } = {}) {
     .use(settingsController)
     .use(debugController)
 
+  // Not `mount` or `all`: outside production, the static files have a route for every GET,
+  // which comes before those for all methods.
+  const handleAuth = ({ request }: { request: Request }) =>
+    auth.handler(request)
+
   return root
     .post('/api/auth/sign-up/email', ({ status }) => status(501)) //disallow sign up for now by overriding the default sign up route
-    .mount(auth.handler)
+    .get('/api/auth/*', handleAuth)
+    .post('/api/auth/*', handleAuth, { parse: 'none' })
     .use(
       elysiaHelmet({
         csp: {

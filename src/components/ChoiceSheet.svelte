@@ -10,7 +10,7 @@
 
 <script lang="ts" generics="T extends string | number | null">
   import { Dialog } from '@skeletonlabs/skeleton-svelte'
-  import { Check } from '@lucide/svelte'
+  import Check from '@lucide/svelte/icons/check'
   import BottomSheet from './BottomSheet.svelte'
 
   interface Props {

@@ -6,7 +6,9 @@
     type CardFilter,
   } from '@/lib/flashcard/filter'
   import type { TagDto } from '@/server/api/tags/tags.schema'
-  import { ArrowLeftRight, Plus, X } from '@lucide/svelte'
+  import ArrowLeftRight from '@lucide/svelte/icons/arrow-left-right'
+  import Plus from '@lucide/svelte/icons/plus'
+  import X from '@lucide/svelte/icons/x'
   import { Popover } from '@skeletonlabs/skeleton-svelte'
   import { ACTION_BUTTON } from './ActionButton.svelte'
   import FilterChip from './FilterChip.svelte'

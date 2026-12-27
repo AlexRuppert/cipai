@@ -26,22 +26,20 @@
     updateUserSettings,
     userSettings,
   } from '@/stores/user-settings'
-  import {
-    Database,
-    AudioLines,
-    Eye,
-    EyeOff,
-    KeyRound,
-    Languages,
-    LibraryBig,
-    ListPlus,
-    Palette,
-    Save,
-    ShieldCheck,
-    Sprout,
-    Trash2,
-    Volume2,
-  } from '@lucide/svelte'
+  import Database from '@lucide/svelte/icons/database'
+  import AudioLines from '@lucide/svelte/icons/audio-lines'
+  import Eye from '@lucide/svelte/icons/eye'
+  import EyeOff from '@lucide/svelte/icons/eye-off'
+  import KeyRound from '@lucide/svelte/icons/key-round'
+  import Languages from '@lucide/svelte/icons/languages'
+  import LibraryBig from '@lucide/svelte/icons/library-big'
+  import ListPlus from '@lucide/svelte/icons/list-plus'
+  import Palette from '@lucide/svelte/icons/palette'
+  import Save from '@lucide/svelte/icons/save'
+  import ShieldCheck from '@lucide/svelte/icons/shield-check'
+  import Sprout from '@lucide/svelte/icons/sprout'
+  import Trash2 from '@lucide/svelte/icons/trash-2'
+  import Volume2 from '@lucide/svelte/icons/volume-2'
 
   let apiKeyInput = $state(llmApiKey.value)
   let revealApiKey = $state(false)

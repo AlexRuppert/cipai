@@ -4,7 +4,7 @@
   import { groupWords, joinWords, readWords } from '@/lib/grammar/grammar'
   import type { GrammarWords } from '@/lib/grammar/grammar-words.svelte'
   import { readAloud } from '@/lib/speech/tts'
-  import { AudioLines } from '@lucide/svelte'
+  import AudioLines from '@lucide/svelte/icons/audio-lines'
   import GrammarWord from './GrammarWord.svelte'
 
   interface Props {

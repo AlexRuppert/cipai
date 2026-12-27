@@ -3,7 +3,7 @@
   import { WordListsApi } from '@/lib/api/word-lists'
   import type { WordListDto } from '@/server/api/word-lists/word-lists.schema'
   import { loadWordLists, wordLists } from '@/stores/word-lists'
-  import { Trash2 } from '@lucide/svelte'
+  import Trash2 from '@lucide/svelte/icons/trash-2'
   import ConfirmDialog from './ConfirmDialog.svelte'
   import FormDialog from './FormDialog.svelte'
 

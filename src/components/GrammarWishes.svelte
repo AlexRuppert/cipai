@@ -3,7 +3,7 @@
   import { entryOf, isWritten } from '@/lib/grammar/catalogue'
   import { MAX_GRAMMAR_POINTS } from '@/lib/reader/text-wishes'
   import { grammarStates, loadGrammarStates } from '@/stores/grammar'
-  import { Plus } from '@lucide/svelte'
+  import Plus from '@lucide/svelte/icons/plus'
   import { Dialog } from '@skeletonlabs/skeleton-svelte'
   import ActionButton from './ActionButton.svelte'
   import BottomSheet from './BottomSheet.svelte'

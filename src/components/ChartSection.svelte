@@ -1,7 +1,7 @@
 <!-- A chart with a title, a sentence that says the main thing, and its numbers as a table. -->
 <script lang="ts">
   import type { ChartColors, ChartOption } from '@/lib/charts/options'
-  import { ChevronDown } from '@lucide/svelte'
+  import ChevronDown from '@lucide/svelte/icons/chevron-down'
   import type { Snippet } from 'svelte'
   import Chart from './Chart.svelte'
 

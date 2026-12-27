@@ -14,7 +14,11 @@
     loadGrammarStates,
     startTextWith,
   } from '@/stores/grammar'
-  import { Bot, Check, ChevronRight, Lightbulb, X } from '@lucide/svelte'
+  import Bot from '@lucide/svelte/icons/bot'
+  import Check from '@lucide/svelte/icons/check'
+  import ChevronRight from '@lucide/svelte/icons/chevron-right'
+  import Lightbulb from '@lucide/svelte/icons/lightbulb'
+  import X from '@lucide/svelte/icons/x'
   import { prefersReducedMotion } from 'svelte/motion'
   import ActionButton from './ActionButton.svelte'
   import GrammarNeededWords from './GrammarNeededWords.svelte'

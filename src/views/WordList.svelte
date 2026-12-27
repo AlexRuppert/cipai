@@ -27,16 +27,14 @@
   import { showOnly } from '@/stores/library'
   import { lookedUpCount } from '@/stores/list-lookup'
   import { loadWordLists, wordLists } from '@/stores/word-lists'
-  import {
-    ChevronDown,
-    FolderInput,
-    LibraryBig,
-    ListChecks,
-    Pencil,
-    Plus,
-    SquareLibrary,
-    Trash2,
-  } from '@lucide/svelte'
+  import ChevronDown from '@lucide/svelte/icons/chevron-down'
+  import FolderInput from '@lucide/svelte/icons/folder-input'
+  import LibraryBig from '@lucide/svelte/icons/library-big'
+  import ListChecks from '@lucide/svelte/icons/list-checks'
+  import Pencil from '@lucide/svelte/icons/pencil'
+  import Plus from '@lucide/svelte/icons/plus'
+  import SquareLibrary from '@lucide/svelte/icons/square-library'
+  import Trash2 from '@lucide/svelte/icons/trash-2'
   import { Dialog } from '@skeletonlabs/skeleton-svelte'
   import { push, replace, router } from 'svelte-spa-router'
   import { untrack } from 'svelte'

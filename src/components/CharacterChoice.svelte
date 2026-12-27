@@ -6,7 +6,8 @@
   import { scrollToShow, takeFocus } from '@/lib/focus'
   import { shortcutKey } from '@/lib/shortcuts'
   import type { CharactersDto } from '@/server/api/characters/characters.schema'
-  import { Check, X } from '@lucide/svelte'
+  import Check from '@lucide/svelte/icons/check'
+  import X from '@lucide/svelte/icons/x'
   import CharacterAnswer from './CharacterAnswer.svelte'
   import TrainingStep from './TrainingStep.svelte'
 

@@ -12,7 +12,7 @@
     type SelectedRatings,
   } from '@/lib/flashcard/review'
   import type { CardDirection } from '@/server/db/schema'
-  import { ArrowRight } from '@lucide/svelte'
+  import ArrowRight from '@lucide/svelte/icons/arrow-right'
   import Dial from './Dial.svelte'
 
   interface Props {

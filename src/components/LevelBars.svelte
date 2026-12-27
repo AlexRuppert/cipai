@@ -2,7 +2,7 @@
 <script lang="ts">
   import { LEVEL_COLORS, LEVEL_NAMES } from '@/lib/flashcard/knowledge'
   import { count } from '@/lib/statistics/texts'
-  import { ChevronRight } from '@lucide/svelte'
+  import ChevronRight from '@lucide/svelte/icons/chevron-right'
 
   interface Props {
     levels: number[]

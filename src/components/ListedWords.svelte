@@ -8,7 +8,7 @@
   import { pushWithQueryParams } from '@/lib/query-params'
   import type { SortedList } from '@/lib/transfer/word-list'
   import type { ReaderDto } from '@/server/api/reader/reader.schema'
-  import { Search } from '@lucide/svelte'
+  import Search from '@lucide/svelte/icons/search'
   import type { Snippet } from 'svelte'
   import type { SvelteSet } from 'svelte/reactivity'
   import FilterChip from './FilterChip.svelte'

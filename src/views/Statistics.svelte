@@ -24,7 +24,7 @@
     StatisticsDto,
   } from '@/server/api/statistics/statistics.schema'
   import { library } from '@/stores/library'
-  import { Dumbbell } from '@lucide/svelte'
+  import Dumbbell from '@lucide/svelte/icons/dumbbell'
   import { SegmentedControl } from '@skeletonlabs/skeleton-svelte'
   import { push } from 'svelte-spa-router'
 

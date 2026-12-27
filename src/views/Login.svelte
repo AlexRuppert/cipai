@@ -9,15 +9,13 @@
   import { FlashcardsApi } from '@/lib/api/flashcards'
   import { sendTraining, syncTraining } from '@/stores/training'
   import { loadUserSettings } from '@/stores/user-settings'
-  import {
-    Eye,
-    EyeOff,
-    LoaderCircle,
-    LogIn,
-    LogOut,
-    ShieldCheck,
-    UserRound,
-  } from '@lucide/svelte'
+  import Eye from '@lucide/svelte/icons/eye'
+  import EyeOff from '@lucide/svelte/icons/eye-off'
+  import LoaderCircle from '@lucide/svelte/icons/loader-circle'
+  import LogIn from '@lucide/svelte/icons/log-in'
+  import LogOut from '@lucide/svelte/icons/log-out'
+  import ShieldCheck from '@lucide/svelte/icons/shield-check'
+  import UserRound from '@lucide/svelte/icons/user-round'
   import { push } from 'svelte-spa-router'
   // screens that load later; what they keep on the device must be known to `rememberUser`
   import '@/stores/characters'

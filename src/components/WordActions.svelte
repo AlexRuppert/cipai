@@ -8,7 +8,8 @@
   import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
   import { wordsToCompare } from '@/stores/comparison'
   import { explain, explanationState } from '@/stores/explanations'
-  import { GitCompareArrows, Sparkles } from '@lucide/svelte'
+  import GitCompareArrows from '@lucide/svelte/icons/git-compare-arrows'
+  import Sparkles from '@lucide/svelte/icons/sparkles'
   import CorrectButton from './CorrectButton.svelte'
   import { toaster } from './Toaster.svelte'
 

@@ -19,7 +19,7 @@
     exampleState,
     explainExample,
   } from '@/stores/example-explanations'
-  import { Sparkles } from '@lucide/svelte'
+  import Sparkles from '@lucide/svelte/icons/sparkles'
   import type { Snippet } from 'svelte'
   import AiKeyNeeded from './AiKeyNeeded.svelte'
   import { aiBadge } from './InfoCard.svelte'

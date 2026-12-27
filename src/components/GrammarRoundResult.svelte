@@ -8,7 +8,10 @@
     openGrammarPoint,
   } from '@/stores/grammar'
   import { grammarResults } from '@/stores/grammar-results'
-  import { Bot, Check, CircleCheck, X } from '@lucide/svelte'
+  import Bot from '@lucide/svelte/icons/bot'
+  import Check from '@lucide/svelte/icons/check'
+  import CircleCheck from '@lucide/svelte/icons/circle-check'
+  import X from '@lucide/svelte/icons/x'
   import { untrack, type Snippet } from 'svelte'
   import ActionButton from './ActionButton.svelte'
   import TrainingStep from './TrainingStep.svelte'

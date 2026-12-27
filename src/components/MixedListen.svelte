@@ -9,7 +9,8 @@
     type ListenQuestion,
   } from '@/lib/mixed-practice/round'
   import { readAloud } from '@/lib/speech/tts'
-  import { Turtle, Volume2 } from '@lucide/svelte'
+  import Turtle from '@lucide/svelte/icons/turtle'
+  import Volume2 from '@lucide/svelte/icons/volume-2'
   import { untrack } from 'svelte'
   import MixedAnswer from './MixedAnswer.svelte'
   import TileOrder from './TileOrder.svelte'

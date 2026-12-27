@@ -30,7 +30,10 @@
     grammarStates,
     loadGrammarStates,
   } from '@/stores/grammar'
-  import { CheckCheck, Dumbbell, EllipsisVertical, Plus } from '@lucide/svelte'
+  import CheckCheck from '@lucide/svelte/icons/check-check'
+  import Dumbbell from '@lucide/svelte/icons/dumbbell'
+  import EllipsisVertical from '@lucide/svelte/icons/ellipsis-vertical'
+  import Plus from '@lucide/svelte/icons/plus'
   import { Menu } from '@skeletonlabs/skeleton-svelte'
   import { goRoute } from '@/routes'
   import { push } from 'svelte-spa-router'

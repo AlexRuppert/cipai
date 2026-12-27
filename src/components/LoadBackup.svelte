@@ -3,7 +3,7 @@
   import { count } from '@/lib/statistics/texts'
   import { readBackup, type ReadBackup } from '@/lib/transfer/backup'
   import { loadBackup } from '@/lib/transfer/files'
-  import { FolderOpen } from '@lucide/svelte'
+  import FolderOpen from '@lucide/svelte/icons/folder-open'
   import { format } from 'date-fns'
 
   let picker = $state<HTMLInputElement>()

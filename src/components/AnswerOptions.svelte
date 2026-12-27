@@ -1,7 +1,8 @@
 <!-- The answers to choose from in a training, with what was right and wrong. -->
 <script lang="ts">
   import { joinWords, type MarkedWord } from '@/lib/grammar/grammar'
-  import { Check, X } from '@lucide/svelte'
+  import Check from '@lucide/svelte/icons/check'
+  import X from '@lucide/svelte/icons/x'
   import GrammarPlain from './GrammarPlain.svelte'
 
   interface Props {

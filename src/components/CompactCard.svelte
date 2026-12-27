@@ -4,7 +4,7 @@
   import { knowledgeLevel, LEVEL_NAMES } from '@/lib/flashcard/knowledge'
   import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
   import { withCorrections } from '@/stores/corrections'
-  import { CalendarOff } from '@lucide/svelte'
+  import CalendarOff from '@lucide/svelte/icons/calendar-off'
   import KnowledgeMeter from './KnowledgeMeter.svelte'
   import SelectMark from './SelectMark.svelte'
   import WordLines from './WordLines.svelte'

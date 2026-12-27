@@ -21,14 +21,12 @@
   import { toggleSelected, type Selected } from '@/lib/selection'
   import { NO_ROOM, writing, writtenCount } from '@/stores/written-text'
   import SvelteVirtualList from '@humanspeak/svelte-virtual-list'
-  import {
-    Bot,
-    ListChecks,
-    Plus,
-    SlidersHorizontal,
-    Trash2,
-    X,
-  } from '@lucide/svelte'
+  import Bot from '@lucide/svelte/icons/bot'
+  import ListChecks from '@lucide/svelte/icons/list-checks'
+  import Plus from '@lucide/svelte/icons/plus'
+  import SlidersHorizontal from '@lucide/svelte/icons/sliders-horizontal'
+  import Trash2 from '@lucide/svelte/icons/trash-2'
+  import X from '@lucide/svelte/icons/x'
   import { isToday } from 'date-fns'
   import { untrack } from 'svelte'
   import ActionButton from './ActionButton.svelte'

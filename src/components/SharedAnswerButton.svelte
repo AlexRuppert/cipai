@@ -2,7 +2,7 @@
 <script lang="ts">
   import type { CharacterDto } from '@/server/api/dictionary/characters/characters.schema'
   import type { SharedAnswer } from '@/stores/character-aids'
-  import { Sparkles } from '@lucide/svelte'
+  import Sparkles from '@lucide/svelte/icons/sparkles'
 
   interface Props {
     label: string

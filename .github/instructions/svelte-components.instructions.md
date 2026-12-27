@@ -134,6 +134,8 @@ Buttons that stay at the bottom of a screen get `{@attach keepToastsAbove}` from
   is only for the button that finally deletes.
 - Corners are `rounded-lg` like the cards. The theme's own radii are far rounder; change them in
   [app.css](../../src/app.css), not in each component.
+- Import each icon by itself, as in `import Check from '@lucide/svelte/icons/check'`. Importing from
+  `@lucide/svelte` makes the development server send all icons, about 10 MB.
 - Next to text, align an icon by its visual weight, not only by its box.
 
 ## Size

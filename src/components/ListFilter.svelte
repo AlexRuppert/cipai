@@ -2,7 +2,8 @@
 <script lang="ts">
   import { toggleList, type CardFilter } from '@/lib/flashcard/filter'
   import { namesOf, type NamedList } from '@/lib/word-lists/word-lists'
-  import { Plus, X } from '@lucide/svelte'
+  import Plus from '@lucide/svelte/icons/plus'
+  import X from '@lucide/svelte/icons/x'
   import { Popover } from '@skeletonlabs/skeleton-svelte'
   import { ACTION_BUTTON } from './ActionButton.svelte'
   import FilterChip from './FilterChip.svelte'

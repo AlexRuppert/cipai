@@ -1,6 +1,7 @@
 <!-- Starts and stops a recording. A ring around it follows the loudness of the voice. -->
 <script lang="ts">
-  import { Mic, Square } from '@lucide/svelte'
+  import Mic from '@lucide/svelte/icons/mic'
+  import Square from '@lucide/svelte/icons/square'
 
   interface Props {
     label: string

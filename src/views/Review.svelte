@@ -59,13 +59,11 @@
   import { goRoute, leaveReview } from '@/routes'
   import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
   import type { ProgressDto } from '@/server/api/statistics/statistics.schema'
-  import {
-    CircleCheckBig,
-    CircleQuestionMark,
-    SlidersHorizontal,
-    Undo2,
-    X,
-  } from '@lucide/svelte'
+  import CircleCheckBig from '@lucide/svelte/icons/circle-check-big'
+  import CircleQuestionMark from '@lucide/svelte/icons/circle-question-mark'
+  import SlidersHorizontal from '@lucide/svelte/icons/sliders-horizontal'
+  import Undo2 from '@lucide/svelte/icons/undo-2'
+  import X from '@lucide/svelte/icons/x'
   import { Progress } from '@skeletonlabs/skeleton-svelte'
   import { replace, router } from 'svelte-spa-router'
 

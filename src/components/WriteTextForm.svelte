@@ -15,7 +15,7 @@
   } from '@/lib/reader/text-wishes'
   import type { TagDto } from '@/server/api/tags/tags.schema'
   import { writing } from '@/stores/written-text'
-  import { Bot } from '@lucide/svelte'
+  import Bot from '@lucide/svelte/icons/bot'
   import { keepDraft, readerDrafts } from '@/stores/reader-drafts'
   import { untrack, type Snippet } from 'svelte'
   import FilterChip from './FilterChip.svelte'

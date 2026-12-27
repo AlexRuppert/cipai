@@ -26,7 +26,8 @@
     saveRound,
     writeRound,
   } from '@/stores/mixed-practice'
-  import { Bot, ChevronRight } from '@lucide/svelte'
+  import Bot from '@lucide/svelte/icons/bot'
+  import ChevronRight from '@lucide/svelte/icons/chevron-right'
 
   let openId = $state<string | null>(null)
   let position = $state<number>(0)

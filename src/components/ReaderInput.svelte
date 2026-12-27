@@ -4,7 +4,7 @@
   import { MAX_TEXT_LENGTH } from '@/lib/reader/reading'
   import { MAX_TITLE_LENGTH } from '@/lib/reader/saved-text'
   import { keepDraft, readerDrafts } from '@/stores/reader-drafts'
-  import { ClipboardPaste } from '@lucide/svelte'
+  import ClipboardPaste from '@lucide/svelte/icons/clipboard-paste'
   import { untrack } from 'svelte'
 
   interface Props {

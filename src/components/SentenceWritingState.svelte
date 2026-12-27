@@ -1,7 +1,7 @@
 <!-- What became of the sentences that AI writes for grammar, until they are saved. Empty without any. -->
 <script lang="ts">
   import { dismissSentences, sentenceWriting } from '@/stores/grammar-sentences'
-  import { Bot } from '@lucide/svelte'
+  import Bot from '@lucide/svelte/icons/bot'
   import AiKeyNeeded from './AiKeyNeeded.svelte'
 
   interface Props {

@@ -4,19 +4,17 @@
   import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
   import { editNote, noteOf } from '@/stores/notes'
   import { userSettings } from '@/stores/user-settings'
-  import {
-    CalendarOff,
-    CalendarPlus,
-    ChevronLeft,
-    ChevronRight,
-    EllipsisVertical,
-    Lightbulb,
-    ListChecks,
-    RotateCcw,
-    Sparkles,
-    Trash2,
-    TriangleAlert,
-  } from '@lucide/svelte'
+  import CalendarOff from '@lucide/svelte/icons/calendar-off'
+  import CalendarPlus from '@lucide/svelte/icons/calendar-plus'
+  import ChevronLeft from '@lucide/svelte/icons/chevron-left'
+  import ChevronRight from '@lucide/svelte/icons/chevron-right'
+  import EllipsisVertical from '@lucide/svelte/icons/ellipsis-vertical'
+  import Lightbulb from '@lucide/svelte/icons/lightbulb'
+  import ListChecks from '@lucide/svelte/icons/list-checks'
+  import RotateCcw from '@lucide/svelte/icons/rotate-ccw'
+  import Sparkles from '@lucide/svelte/icons/sparkles'
+  import Trash2 from '@lucide/svelte/icons/trash-2'
+  import TriangleAlert from '@lucide/svelte/icons/triangle-alert'
   import { Menu } from '@skeletonlabs/skeleton-svelte'
   import ConfirmDialog, { type Confirmation } from './ConfirmDialog.svelte'
   import LazyPopup from './LazyPopup.svelte'

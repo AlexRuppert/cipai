@@ -4,7 +4,7 @@
   import { entryOf } from '@/lib/grammar/catalogue'
   import { grammarPoints } from '@/lib/grammar/points'
   import { goRoute } from '@/routes'
-  import { ArrowLeft } from '@lucide/svelte'
+  import ArrowLeft from '@lucide/svelte/icons/arrow-left'
   import { push } from 'svelte-spa-router'
 
   interface Props {

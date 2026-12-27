@@ -4,7 +4,10 @@
   import { addedAt } from '@/lib/reader/text-filter'
   import { shortDate } from '@/lib/short-date'
   import type { ReaderDto } from '@/server/api/reader/reader.schema'
-  import { Check, Circle, CircleCheck, Trash2 } from '@lucide/svelte'
+  import Check from '@lucide/svelte/icons/check'
+  import Circle from '@lucide/svelte/icons/circle'
+  import CircleCheck from '@lucide/svelte/icons/circle-check'
+  import Trash2 from '@lucide/svelte/icons/trash-2'
   import { aiBadge } from './InfoCard.svelte'
   import KnownBar from './KnownBar.svelte'
 

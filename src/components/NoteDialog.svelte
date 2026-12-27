@@ -18,7 +18,7 @@
     takeMemoryAid,
   } from '@/stores/memory-aids'
   import { noteOf, rememberNote } from '@/stores/notes'
-  import { Sparkles } from '@lucide/svelte'
+  import Sparkles from '@lucide/svelte/icons/sparkles'
   import { Dialog } from '@skeletonlabs/skeleton-svelte'
   import AiKeyNeeded from './AiKeyNeeded.svelte'
   import FormDialog from './FormDialog.svelte'

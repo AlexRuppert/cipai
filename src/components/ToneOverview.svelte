@@ -8,7 +8,11 @@
     type Training,
   } from '@/lib/tones/training'
   import { levelOf, type Certainty } from '@/lib/training/certainty'
-  import { Ban, Check, CircleDashed, Ear, Minus } from '@lucide/svelte'
+  import Ban from '@lucide/svelte/icons/ban'
+  import Check from '@lucide/svelte/icons/check'
+  import CircleDashed from '@lucide/svelte/icons/circle-dashed'
+  import Ear from '@lucide/svelte/icons/ear'
+  import Minus from '@lucide/svelte/icons/minus'
   import type { Component } from 'svelte'
   import ToneContour from './ToneContour.svelte'
 

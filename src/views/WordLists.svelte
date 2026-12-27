@@ -14,13 +14,11 @@
   import { nextSection } from '@/lib/word-lists/word-lists'
   import type { WordListDto } from '@/server/api/word-lists/word-lists.schema'
   import { loadWordLists, wordLists } from '@/stores/word-lists'
-  import {
-    ChevronDown,
-    ClipboardPaste,
-    FolderPlus,
-    Pencil,
-    Plus,
-  } from '@lucide/svelte'
+  import ChevronDown from '@lucide/svelte/icons/chevron-down'
+  import ClipboardPaste from '@lucide/svelte/icons/clipboard-paste'
+  import FolderPlus from '@lucide/svelte/icons/folder-plus'
+  import Pencil from '@lucide/svelte/icons/pencil'
+  import Plus from '@lucide/svelte/icons/plus'
   import { push } from 'svelte-spa-router'
   import { SvelteSet } from 'svelte/reactivity'
 

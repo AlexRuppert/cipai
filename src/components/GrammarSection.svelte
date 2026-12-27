@@ -1,12 +1,10 @@
 <!-- A part of a grammar point, with a colored heading that sets it apart from the others. -->
 <script lang="ts" module>
-  import {
-    BookOpen,
-    GitCompareArrows,
-    LibraryBig,
-    MessageSquareText,
-    TriangleAlert,
-  } from '@lucide/svelte'
+  import BookOpen from '@lucide/svelte/icons/book-open'
+  import GitCompareArrows from '@lucide/svelte/icons/git-compare-arrows'
+  import LibraryBig from '@lucide/svelte/icons/library-big'
+  import MessageSquareText from '@lucide/svelte/icons/message-square-text'
+  import TriangleAlert from '@lucide/svelte/icons/triangle-alert'
 
   /** In the order of the screen. The links to them have the same icons and colors. */
   export const GRAMMAR_SECTIONS = {

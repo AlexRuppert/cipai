@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { CustomElement } from '@/lib/svelte.svelte'
   import type { CharacterDto } from '@/server/api/dictionary/characters/characters.schema'
-  import { ChevronRight } from '@lucide/svelte'
+  import ChevronRight from '@lucide/svelte/icons/chevron-right'
   import {
     TreeView,
     createTreeViewCollection,

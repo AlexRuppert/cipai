@@ -3,7 +3,8 @@
   import { convertPinyinToToneMarks } from '@/lib/dictionary/pinyin'
   import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
   import { withCorrection } from '@/stores/corrections'
-  import { Check, Plus } from '@lucide/svelte'
+  import Check from '@lucide/svelte/icons/check'
+  import Plus from '@lucide/svelte/icons/plus'
   import type { Snippet } from 'svelte'
   import WordPopup from './WordPopup.svelte'
 

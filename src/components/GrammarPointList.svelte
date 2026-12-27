@@ -5,7 +5,7 @@
   import { grammarPoints } from '@/lib/grammar/points'
   import { searchPoints } from '@/lib/grammar/search'
   import { grammarStates } from '@/stores/grammar'
-  import { Check } from '@lucide/svelte'
+  import Check from '@lucide/svelte/icons/check'
   import GrammarPattern from './GrammarPattern.svelte'
   import Notice from './Notice.svelte'
   import SearchInput from './SearchInput.svelte'

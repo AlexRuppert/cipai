@@ -1,7 +1,9 @@
 <!-- How the text is shown. Flat, so that they do not look like the views above them. -->
 <script lang="ts">
   import { PINYIN_MODES, type SavedText } from '@/lib/reader/saved-text'
-  import { Highlighter, Palette, Volume2 } from '@lucide/svelte'
+  import Highlighter from '@lucide/svelte/icons/highlighter'
+  import Palette from '@lucide/svelte/icons/palette'
+  import Volume2 from '@lucide/svelte/icons/volume-2'
 
   type Display = Pick<SavedText, 'pinyin' | 'sound' | 'tones' | 'levels'>
   interface Props {

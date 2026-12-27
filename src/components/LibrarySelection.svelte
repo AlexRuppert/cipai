@@ -14,13 +14,11 @@
   import type { TagDto } from '@/server/api/tags/tags.schema'
   import { userSettings } from '@/stores/user-settings'
   import { loadWordLists, wordLists } from '@/stores/word-lists'
-  import {
-    CalendarCog,
-    Ellipsis,
-    ListTree,
-    Sparkles,
-    Tags,
-  } from '@lucide/svelte'
+  import CalendarCog from '@lucide/svelte/icons/calendar-cog'
+  import Ellipsis from '@lucide/svelte/icons/ellipsis'
+  import ListTree from '@lucide/svelte/icons/list-tree'
+  import Sparkles from '@lucide/svelte/icons/sparkles'
+  import Tags from '@lucide/svelte/icons/tags'
   import BulkGroups from './BulkGroups.svelte'
   import BulkMore from './BulkMore.svelte'
   import BulkTagging from './BulkTagging.svelte'

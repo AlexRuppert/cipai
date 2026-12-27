@@ -1,19 +1,17 @@
 <script lang="ts" module>
   import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
   import type { SegmentsType } from '@/server/db/schema'
-  import {
-    BookOpen,
-    Bot,
-    Calculator,
-    CircleEllipsis,
-    Hand,
-    Link,
-    MessageSquareText,
-    Play,
-    Sparkles,
-    SquareFunction,
-    User,
-  } from '@lucide/svelte'
+  import BookOpen from '@lucide/svelte/icons/book-open'
+  import Bot from '@lucide/svelte/icons/bot'
+  import Calculator from '@lucide/svelte/icons/calculator'
+  import CircleEllipsis from '@lucide/svelte/icons/circle-ellipsis'
+  import Hand from '@lucide/svelte/icons/hand'
+  import Link from '@lucide/svelte/icons/link'
+  import MessageSquareText from '@lucide/svelte/icons/message-square-text'
+  import Play from '@lucide/svelte/icons/play'
+  import Sparkles from '@lucide/svelte/icons/sparkles'
+  import SquareFunction from '@lucide/svelte/icons/square-function'
+  import User from '@lucide/svelte/icons/user'
   import type { Snippet } from 'svelte'
   import CopyButton from './CopyButton.svelte'
   import Disclosure from './Disclosure.svelte'

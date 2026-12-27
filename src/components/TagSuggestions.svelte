@@ -8,7 +8,9 @@
     tagSuggestions,
     type TaggedPhrase,
   } from '@/stores/tag-suggestions'
-  import { Plus, Sparkles, X } from '@lucide/svelte'
+  import Plus from '@lucide/svelte/icons/plus'
+  import Sparkles from '@lucide/svelte/icons/sparkles'
+  import X from '@lucide/svelte/icons/x'
   import AiKeyNeeded from './AiKeyNeeded.svelte'
   import FilterChip from './FilterChip.svelte'
 

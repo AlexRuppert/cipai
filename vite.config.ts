@@ -28,9 +28,6 @@ export default defineConfig({
           purpose: 'maskable' as const,
         })),
       },
-      devOptions: {
-        enabled: true,
-      },
     }),
   ],
   resolve: {

@@ -1,6 +1,7 @@
 <!-- The top of a training that fills the screen. -->
 <script lang="ts">
-  import { SlidersHorizontal, X } from '@lucide/svelte'
+  import SlidersHorizontal from '@lucide/svelte/icons/sliders-horizontal'
+  import X from '@lucide/svelte/icons/x'
   import { Progress } from '@skeletonlabs/skeleton-svelte'
 
   interface Props {

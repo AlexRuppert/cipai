@@ -25,7 +25,10 @@
 
   import SvelteVirtualList from '@humanspeak/svelte-virtual-list'
 
-  import { BookOpenText, BookSearch, Bot, History } from '@lucide/svelte'
+  import BookOpenText from '@lucide/svelte/icons/book-open-text'
+  import BookSearch from '@lucide/svelte/icons/book-search'
+  import Bot from '@lucide/svelte/icons/bot'
+  import History from '@lucide/svelte/icons/history'
   import { untrack } from 'svelte'
   import { push, router } from 'svelte-spa-router'
 

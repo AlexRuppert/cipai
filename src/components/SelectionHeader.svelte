@@ -6,7 +6,8 @@
     toggleAll,
     type Selected,
   } from '@/lib/selection'
-  import { ListChecks, X } from '@lucide/svelte'
+  import ListChecks from '@lucide/svelte/icons/list-checks'
+  import X from '@lucide/svelte/icons/x'
   import type { Snippet } from 'svelte'
   import ActionButton from './ActionButton.svelte'
 

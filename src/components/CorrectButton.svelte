@@ -2,7 +2,7 @@
 <script lang="ts">
   import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
   import { entryToCorrect } from '@/stores/corrections'
-  import { Pencil } from '@lucide/svelte'
+  import Pencil from '@lucide/svelte/icons/pencil'
 
   interface Props {
     entry: PhraseDto.Output.GetNoSegments

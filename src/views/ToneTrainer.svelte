@@ -32,7 +32,7 @@
   import { saveToneSettings, toneProgress, toneSettings } from '@/stores/tones'
   import { syncTraining } from '@/stores/training'
   import { loadUserSettings } from '@/stores/user-settings'
-  import { SlidersHorizontal } from '@lucide/svelte'
+  import SlidersHorizontal from '@lucide/svelte/icons/sliders-horizontal'
 
   const SKILLS: Skill[] = ['hear', 'speak']
   const skill = $derived(toneSettings.value.skill)

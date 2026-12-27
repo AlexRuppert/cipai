@@ -7,7 +7,7 @@
     textOf,
     type MixedQuestion,
   } from '@/lib/mixed-practice/round'
-  import { Trash2 } from '@lucide/svelte'
+  import Trash2 from '@lucide/svelte/icons/trash-2'
   import GrammarSentence from './GrammarSentence.svelte'
   import { aiBadge } from './InfoCard.svelte'
 

@@ -14,7 +14,8 @@
   import { SKILL_ICONS } from '@/lib/flashcard/skill-icons'
   import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
   import { userSettings } from '@/stores/user-settings'
-  import { CalendarOff, CalendarPlus } from '@lucide/svelte'
+  import CalendarOff from '@lucide/svelte/icons/calendar-off'
+  import CalendarPlus from '@lucide/svelte/icons/calendar-plus'
   import { format } from 'date-fns'
   import KnowledgeMeter from './KnowledgeMeter.svelte'
 

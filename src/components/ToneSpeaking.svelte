@@ -28,7 +28,8 @@
     toneSettings,
   } from '@/stores/tones'
   import { userSettings } from '@/stores/user-settings'
-  import { AudioLines, Volume2 } from '@lucide/svelte'
+  import AudioLines from '@lucide/svelte/icons/audio-lines'
+  import Volume2 from '@lucide/svelte/icons/volume-2'
   import RecordButton from './RecordButton.svelte'
   import TextDisplay from './TextDisplay.svelte'
   import ToneTake from './ToneTake.svelte'

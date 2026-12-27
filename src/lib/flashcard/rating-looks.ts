@@ -1,4 +1,6 @@
-import { Check, RotateCcw, Zap } from '@lucide/svelte'
+import Check from '@lucide/svelte/icons/check'
+import RotateCcw from '@lucide/svelte/icons/rotate-ccw'
+import Zap from '@lucide/svelte/icons/zap'
 import type { Component } from 'svelte'
 import type { ReviewRating } from './review'
 

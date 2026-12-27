@@ -3,7 +3,8 @@
   import { linesOf } from '@/lib/flashcard/notes'
   import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
   import { editNote } from '@/stores/notes'
-  import { Lightbulb, Pencil } from '@lucide/svelte'
+  import Lightbulb from '@lucide/svelte/icons/lightbulb'
+  import Pencil from '@lucide/svelte/icons/pencil'
   import { aiBadge } from './InfoCard.svelte'
 
   interface Props {

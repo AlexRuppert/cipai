@@ -7,7 +7,8 @@
     explain,
     explanationState,
   } from '@/stores/explanations'
-  import { RotateCw, Trash2 } from '@lucide/svelte'
+  import RotateCw from '@lucide/svelte/icons/rotate-cw'
+  import Trash2 from '@lucide/svelte/icons/trash-2'
   import AiKeyNeeded from './AiKeyNeeded.svelte'
   import Disclosure from './Disclosure.svelte'
   import { aiBadge } from './InfoCard.svelte'

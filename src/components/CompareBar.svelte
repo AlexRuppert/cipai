@@ -2,7 +2,7 @@
 <script lang="ts">
   import { toggleWord } from '@/lib/llm/word-selection'
   import { openComparison, wordsToCompare } from '@/stores/comparison'
-  import { X } from '@lucide/svelte'
+  import X from '@lucide/svelte/icons/x'
 
   const words = $derived(wordsToCompare.value)
 
