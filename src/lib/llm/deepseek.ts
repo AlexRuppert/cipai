@@ -1,3 +1,5 @@
+import { isRecord, unexpectedFormat } from './checks'
+
 const COMPLETIONS_URL = 'https://api.deepseek.com/chat/completions'
 const TIMEOUT_MS = 60_000
 
@@ -33,6 +35,13 @@ function describeNetworkError(error: unknown): Error {
     { cause: error },
   )
 }
+
+/** Cut off at the limit of tokens; the same request would end like this again. */
+const isCutOff = (completion: unknown) =>
+  isRecord(completion) &&
+  Array.isArray(completion.choices) &&
+  isRecord(completion.choices[0]) &&
+  completion.choices[0].finish_reason === 'length'
 
 async function readText(response: Response): Promise<string> {
   try {
@@ -70,14 +79,19 @@ export async function requestJson(
   }
 
   const text = await readText(response)
+  let isTooLong = false
   try {
     const completion: { choices: { message: { content: string | null } }[] } =
       JSON.parse(text)
+    isTooLong = isCutOff(completion)
     return JSON.parse(completion.choices[0].message.content ?? '[]')
   } catch (error) {
     console.error('Unreadable AI answer:', text)
-    throw new Error('The AI returned an answer in an unexpected format.', {
-      cause: error,
-    })
+    throw isTooLong
+      ? new Error(
+          'The answer of AI was too long and was cut off. The same request may fail again and costs tokens each time.',
+          { cause: error },
+        )
+      : unexpectedFormat(error)
   }
 }

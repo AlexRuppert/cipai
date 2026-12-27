@@ -111,6 +111,7 @@ export const FlashcardDto = {
     }),
     export: t.Object({ ...cards, sort: t.Optional(oneOf(SORTS)) }),
     practiceQuery: t.Object({ ...cardsQuery, ...pageQuery }),
+    wellKnownQuery: t.Object(cardsQuery),
     query: t.Object({
       ...pageQuery,
       ...cardsQuery,
@@ -185,6 +186,10 @@ export const PracticePageDto = t.Object({
   ),
   total: t.Number(),
 })
+/** Words to ask before they are due, each with the skill to ask. */
+export const WellKnownDto = t.Array(
+  t.Object({ skill: oneOf(SKILL_NAMES), flashcard: FlashcardDto.output.get }),
+)
 const describedWord = t.Object({
   word: t.String(),
   pinyin: t.String(),
@@ -218,6 +223,9 @@ export namespace FlashcardDto {
       typeof FlashcardDto.input.scheduledQuery
     >
     export type PracticeQuery = Static<typeof FlashcardDto.input.practiceQuery>
+    export type WellKnownQuery = Static<
+      typeof FlashcardDto.input.wellKnownQuery
+    >
     export type TagOfMany = Static<typeof FlashcardDto.input.tagOfMany>
     export type ListOfMany = Static<typeof FlashcardDto.input.listOfMany>
     export type Cards = Static<typeof FlashcardDto.input.cards>
@@ -230,6 +238,7 @@ export namespace FlashcardDto {
     export type Get = Static<typeof FlashcardDto.output.get>
     export type Page = Static<typeof FlashcardPageDto>
     export type PracticePage = Static<typeof PracticePageDto>
+    export type WellKnown = Static<typeof WellKnownDto>
     export type ScheduledPage = Static<typeof ScheduledPageDto>
   }
 }

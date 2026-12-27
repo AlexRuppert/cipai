@@ -6,7 +6,14 @@ test('large responses are compressed for clients that accept it', async () => {
   const { body } = await user.request<{ id: number }[]>(
     'POST',
     '/dictionary/phrases',
-    { phrases: [phraseInput('压缩', 'ya1 suo1', 'compress '.repeat(200))] },
+    {
+      phrases: [
+        {
+          ...phraseInput('压缩', 'ya1 suo1', ''),
+          definitions: Array(5).fill('compress '.repeat(40)),
+        },
+      ],
+    },
   )
   await user.request('POST', '/flashcards', { phraseId: body[0].id })
   const get = (encoding: string) =>

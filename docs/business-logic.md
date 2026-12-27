@@ -257,6 +257,12 @@ associations. "Select" on the Tags screen deletes several tags at once, or merge
 get it. The last deletion or merge can be undone until the
 screen is left; the tags return to their cards. The tag picker can undo the last removal from a word.
 
+A tap on a tag, on the Tags screen or on a library card, shows its words in the library. This replaces the search and filter there. "Review these" and
+[Practice](#practice) then ask only these words.
+
+The library comes back as it was left, at the same card and with as many cards loaded, after a visit to another screen. It shows what it had at once and loads it
+again, as other screens may have changed it. Another filter, search or order starts at the top, as does the app after it was closed.
+
 ### Selecting many words
 
 "Select", next to "Filter" in the library or in the menu of a card, turns the cards into short rows with the meaning, the weakest answer of
@@ -447,8 +453,10 @@ has its own schedule, which aims for the retention the user chose (93% by defaul
 unless their skill is [turned off](#skills-that-are-turned-off).
 
 A prompt (Read, Speak or Listen) is due when at least one of its answers is. A session
-takes as many as fit in the chosen length, five minutes by default, assuming 15
-seconds each: 20 prompts. If not all fit, reviews are taken before new prompts. Those
+takes as many as fit in the chosen length, five minutes by default, assuming 17
+seconds each: 18 prompts. The lengths are 3, 5, 8, 10 and 15 minutes. Above the first card, one tap changes the length of
+this session only, using what is loaded; the row is there until the first answer, and only if more is due than fits in three
+minutes. If not all fit, reviews are taken before new prompts. Those
 taken are asked longest due first.
 A new word counts as three prompts, so a session starts at most six. Every card gets its first prompt before any card gets its second, because
 the answers of one prompt give away the next. The end screen shows how many words were
@@ -496,7 +504,7 @@ The server reschedules each rated direction and adds the rating to its history, 
 or nothing. The next card is shown while the answer is saved. If saving fails, the card
 comes back after the current one and is rated again. From the moment of the rating until the server confirms the answer, it is
 also kept on the device. If it is not rated again, for example because the app was closed, it is
-sent when the app, the next session or a new login starts, and counts from the time it was given. Leaving
+sent when the app, the next session or a new login starts, or when the connection or the user returns, on any screen, and counts from the time it was given. Leaving
 right after the last rating saves it too. An answer that has to be repeated
 cannot be rated before it is saved. An answer counts once: the server refuses it if the direction was
 reviewed, reset or removed since the card was loaded, for example on another device, and
@@ -539,13 +547,21 @@ X leaves a session for the screen from which the user came, or for the library i
 The end screen names the forgotten words, three at first. A tap on one of them, or on a word that reached a
 higher level, opens its dictionary card in place. The screen offers one next step: another session while
 something is due, or all words after a limited session. Only when nothing is due does it also offer the
-next two days, practice, [mixed practice](#mixed-practice) and a suggested word. Without any words to review in the library, the review leads to the search.
+next two days, practice, [mixed practice](#mixed-practice) and a suggested word.
+
+After a session of eight minutes or more, also if that length was chosen only for this session, the screen offers up to three well-known words as
+well, even while something is due. They are Solid or Strong, not due and not reviewed in the last 24 hours, and
+fit the limit of the session. They are drawn at random; the one not seen for the longest time is twice as likely as the one seen last.
+Each is asked in one skill, the one not reviewed for the longest time. They continue the same session, once, and their ratings count.
+
+ Without any words to review in the library, the review leads to the search.
 
 ### Practice
 
 Words that are often forgotten and still Shaky or Familiar can be practiced on their own. The end
 of a session and the screen shown when nothing is due offer this only if there are such words and nothing is due. In the library, the filter
-"Often forgotten" has a "Practice" button for the words it shows, but not in the scheduled view.
+"Often forgotten" and any filter by tags have a "Practice" button for the words shown, but not in the scheduled view. It appears if at least one of
+them was reviewed before and is not due.
 
 Practice takes as many words as fit in the session length, six in five minutes, most forgotten first. It asks the
 one skill of each word that was forgotten most often. The word is shown with
@@ -560,22 +576,27 @@ something due is left out, because its review comes first.
 
 ### Mixed practice
 
-"Mixed practice" in the More menu and at the end of a review opens a start screen. "New round" there asks DeepSeek for up to eight questions about four
+"Mixed practice" in the More menu and at the end of a review opens a start screen. "New round" there asks DeepSeek for up to nine questions about four
 words; opening the screen asks nothing.
 
 - **Words.** Reviewed at least once, not excluded and not due, with up to four Hanzi. Often forgotten words that are still Shaky or Familiar come first, then
   the least known. Four are drawn from the first twelve. If one of these has a [similar word](#practice) that the user has met, it comes first.
-- **Formats.** Each word is asked in two of them. A word with a similar one has two duels instead, one sentence for each of both.
+- **Formats.** Each word is asked in two of them. A word with a similar one has two duels instead, one sentence for each of both. A mini mystery ends the round.
   - **Gap:** a sentence without the word, its English meaning, and four words.
   - **Riddle:** three clues in Chinese, from vague to obvious, and four words. "Next clue" shows the next one, as does a wrong choice. The answer is right if
     there was no wrong choice, however many clues were shown.
   - **Duel:** a sentence without the word, no English, and the two similar words.
   - **Wrong word:** a sentence in which one word was replaced by an absurd one, which the user taps. No English.
+  - **Listen and build:** a sentence is read aloud, also slowly, and its words are put in order by tapping or dragging. If an earlier round on this device or the
+    [sentences for grammar](#sentences-by-ai) have one with the word that was not heard yet, it is used instead of asking AI. Without a Chinese voice, there is a riddle instead.
+  - **Reply:** a line of a chat with the word, and three replies. No English.
+  - **Mini mystery:** a story of four to seven sentences and a question. The user taps the sentence from which the answer follows.
 - **The answer** shows the right sentence or all clues with their meaning. A tap on a word opens its entry. "Remove question" deletes a bad question and its answer.
 - **What is sent.** A theme chosen by the app, the four words and the similar one with pinyin and meaning, up to 150 random known words and a rough level.
   It takes a key, at least 30 known words and four to ask about.
 - **What is checked.** A question is dropped if its word is missing, a clue has one of its characters, wrong choices are too few, or a sentence is longer than 20
-  characters or has more than one new word. With fewer than four questions left, there is an error. Whether a wrong choice would fit too is not checked.
+  characters (28 in a story) or has more than one new word. Wrong choices that share an English meaning with the right word in the dictionary are left out, as is a
+  duel of two such words. A story needs exactly one sentence that proves the answer. With fewer than four questions left, there is an error. Whether another wrong choice would fit too is not checked.
 - **Keeping.** The last five rounds and their answers are stored on the device only and are not in a backup. A round that was left continues; a finished one can be
   played again and keeps its result until the first new answer. If the user leaves while AI writes, a message says when the round is ready.
 
@@ -780,7 +801,7 @@ Words, rounds, groups, "Train soon", leaving out and certainty work as for heari
 ## Training results
 
 Answers and choices ("Train soon", "Do not ask") of the character, tone and grammar training belong to the account. The device keeps a copy, so an answer never waits
-for the connection; what could not be sent is sent with the next answer, when a training is opened or when the app starts. Opening a training first loads what was answered on
+for the connection; what could not be sent is sent with the next answer, when a training is opened, when the app starts, or when the connection or the user returns. Opening a training first loads what was answered on
 other devices. If two devices change the same character, tone or point, the one that sends last counts.
 
 Results from before 2026-12-27 were only on the device. They are added to the account by themselves, except where it already knows something about the same item.

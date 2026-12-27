@@ -217,7 +217,7 @@ repeats without a tap or appears elsewhere.
 There are no browser tests that run by themselves. When some are added:
 
 - Run them only on demand, through their own command. Keep them out of
-  `bun test`, `verify` and the CI run on each push. They cost too much time, CPU and
+  `bun test`, `verify` and the GitHub workflows. They cost too much time, CPU and
   agent effort to repeat after small changes.
 - Do not name them `*.test.ts` or `*.spec.ts`: `bun test` would run them.
 - Use them for a few important flows, not for logic a unit test can cover.
@@ -283,7 +283,8 @@ First read the [production to-do](production-todo.md) for one-off steps.
 Run `bun run build`, then `fly deploy`, from the repository root. `dist` is not in
 version control and the image is made from it, so an outdated build deploys old
 code. The manually started "Fly Deploy" GitHub workflow verifies, builds and deploys
-the chosen branch instead. For a risky migration, first run
+the chosen branch instead. "Verify" only runs the checks, builds and smoke test. Neither starts by itself,
+which a test enforces. For a risky migration, first run
 `fly volumes snapshots create <volume-id>`.
 
 The [Dockerfile](../Dockerfile) expects `bun run build` output in `dist` and

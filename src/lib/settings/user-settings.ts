@@ -10,6 +10,13 @@ export const RETENTION = { relaxed: 0.9, normal: 0.93, thorough: 0.95 } as const
 export type RetentionLevel = keyof typeof RETENTION
 export const RetentionLevels = ['relaxed', 'normal', 'thorough'] as const
 
+/** The lengths of a review session to choose from. */
+export const SESSION_MINUTES = [3, 5, 8, 10, 15]
+
+/** 30 minutes could be chosen once and may still be saved. */
+export const offeredMinutes = (minutes: number) =>
+  Math.min(minutes, Math.max(...SESSION_MINUTES))
+
 /**
  * Settings that belong to the account and apply on every device. To add one, extend this
  * type, its default and `UserSettingsDto`; the database needs no migration.

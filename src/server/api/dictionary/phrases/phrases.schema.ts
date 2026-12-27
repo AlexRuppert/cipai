@@ -5,6 +5,7 @@ import {
   phrasesToSegmentsTable,
   SegmentsTypeEnum,
 } from '@/server/db/schema'
+import { LIMITS } from '@/lib/dictionary/entry-content'
 import { EXPLANATION_LIMITS } from '@/lib/dictionary/explanation'
 import { createInsertSchema, createSelectSchema } from 'drizzle-typebox'
 import { t, type Static } from 'elysia'
@@ -26,8 +27,23 @@ const phraseExample = t.Object({
   pinyinText: t.String(),
   translation: t.String(),
 })
+/** Limits for new entries only: older ones may be longer and must stay readable. */
 const phraseInputProperties = t.Object({
-  charText: t.String({ minLength: 1 }),
+  charText: t.String({ minLength: 1, maxLength: LIMITS.hanzi }),
+  pinyinText: t.String({ maxLength: LIMITS.pinyin }),
+  measureWord: t.Optional(
+    t.Nullable(t.String({ maxLength: LIMITS.measureWord })),
+  ),
+  definitions: t.Array(t.String({ maxLength: LIMITS.definition }), {
+    maxItems: LIMITS.definitions,
+  }),
+  example: t.Optional(
+    t.Object({
+      charText: t.String({ maxLength: LIMITS.sentence }),
+      pinyinText: t.String({ maxLength: LIMITS.pinyin }),
+      translation: t.String({ maxLength: LIMITS.translation }),
+    }),
+  ),
 })
 const phraseRedefinedProperties = t.Object({
   definitions: t.Array(t.String()),
@@ -67,8 +83,14 @@ const phraseRow = {
 } as const
 
 const phraseInputPostNoSegments = t.Intersect([
-  t.Omit(phraseRow.create, [...phraseRemovedProperties, 'type', 'key']),
-  phraseRedefinedProperties,
+  t.Omit(phraseRow.create, [
+    ...phraseRemovedProperties,
+    'type',
+    'key',
+    'charText',
+    'pinyinText',
+    'measureWord',
+  ]),
   phraseInputProperties,
 ])
 
@@ -110,7 +132,9 @@ export const PhraseDto = {
     post: t.Intersect([
       phraseInputPostNoSegments,
       t.Object({
-        segments: t.Optional(t.Array(segmentInputPost)),
+        segments: t.Optional(
+          t.Array(segmentInputPost, { maxItems: LIMITS.segments }),
+        ),
       }),
     ]),
     correction,

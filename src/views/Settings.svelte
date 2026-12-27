@@ -13,6 +13,8 @@
   import {
     RETENTION,
     RetentionLevels,
+    offeredMinutes,
+    SESSION_MINUTES,
     type RetentionLevel,
   } from '@/lib/settings/user-settings'
   import { count } from '@/lib/statistics/texts'
@@ -61,8 +63,6 @@
     normal: 'Normal',
     thorough: 'Thorough',
   }
-
-  const SESSION_MINUTES = [3, 5, 10, 15, 30]
 
   loadUserSettings()
 
@@ -139,7 +139,7 @@
         <span class="text-sm">Session length</span>
         <select
           class="select h-11 w-auto text-base"
-          value={userSettings.value.sessionMinutes}
+          value={offeredMinutes(userSettings.value.sessionMinutes)}
           onchange={(event) =>
             updateUserSettings({
               sessionMinutes: Number(event.currentTarget.value),

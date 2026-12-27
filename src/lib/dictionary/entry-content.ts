@@ -17,7 +17,10 @@ export type Correction = Partial<EntryContent>
 
 export const FIELDS = ['definitions', 'measureWord', 'example'] as const
 
+/** For every entry that users or AI write. */
 export const LIMITS = {
+  hanzi: 500,
+  segments: 100,
   definitions: 30,
   definition: 500,
   measureWord: 50,

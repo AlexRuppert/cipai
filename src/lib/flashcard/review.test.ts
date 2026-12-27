@@ -148,8 +148,8 @@ describe('a limited session', () => {
     })
   })
 
-  test('of five minutes has about 20 prompts', () => {
-    expect(promptsPerSession(5)).toBe(20)
+  test('of five minutes has 18 prompts', () => {
+    expect(promptsPerSession(5)).toBe(18)
   })
 })
 

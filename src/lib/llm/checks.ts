@@ -21,5 +21,5 @@ export function parseExample(value: unknown): AiExample | undefined {
   return { sentence, pinyinToneNumbersText, translation }
 }
 
-export const unexpectedFormat = () =>
-  new Error('The AI returned an answer in an unexpected format.')
+export const unexpectedFormat = (cause?: unknown) =>
+  new Error('The AI returned an answer in an unexpected format.', { cause })

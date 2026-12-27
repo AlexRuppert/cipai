@@ -1,5 +1,5 @@
 import type { PlannedQuestion } from '@/lib/mixed-practice/plan'
-import { expect, test } from 'bun:test'
+import { describe, expect, test } from 'bun:test'
 import { mixedPracticeRequest, parseMixedPractice } from './parseMixedPractice'
 
 const SALT = { word: '盐', pinyin: 'yan2', meaning: 'salt' }
@@ -78,7 +78,7 @@ test('reads all formats in the order of the plan', () => {
       word: '盐|yan2',
       sentence: '加|jia1 点|dian3 盐|yan2 吧|ba5 。',
       en: 'Add some salt.',
-      wrong: ['糖|tang2', '醋|cu4', '油|you2'],
+      wrong: ['糖|tang2', '醋|cu4', '油|you2', '水|shui3'],
     },
     {
       kind: 'riddle',
@@ -88,7 +88,7 @@ test('reads all formats in the order of the plan', () => {
         { zh: '桌子|zhuo1zi5 上|shang4', en: 'A clue.' },
         { zh: '吃|chi1 菜|cai4', en: 'A clue.' },
       ],
-      wrong: ['糖|tang2', '醋|cu4', '油|you2'],
+      wrong: ['糖|tang2', '醋|cu4', '油|you2', '水|shui3'],
     },
     {
       kind: 'odd',
@@ -137,6 +137,107 @@ test('drops questions that are unfair or broken', () => {
   expect(isDropped({ ...ODD, swap: undefined })).toBeTrue()
   expect(isDropped(null)).toBeTrue()
   expect(isDropped(ODD)).toBeFalse()
+})
+
+describe('replies, stories and sentences to hear', () => {
+  const plan = (['reply', 'mystery', 'listen'] as const).map((kind) => ({
+    kind,
+    word: BUY,
+  }))
+  const buy = clue(['我', 'wo3'], ['买', 'mai3'], ['鱼', 'yu2'], ['了', 'le5'])
+  const other = clue(['好', 'hao3'])
+  const reply = {
+    id: 0,
+    ...buy,
+    replies: [other, clue(['大', 'da4']), clue(['小', 'xiao3'])],
+  }
+  const mystery = {
+    ask: clue(['谁', 'shei2']),
+    answer: 'The cat.',
+    proof: '小。',
+    story: [buy, other, clue(['小', 'xiao3']), other],
+  }
+  const listen = { id: 2, ...buy }
+  const kinds = (
+    questions: unknown[],
+    planned: PlannedQuestion[] = plan,
+    story?: unknown,
+  ) =>
+    parseMixedPractice({ questions, mystery: story }, planned).map(
+      ({ kind }) => kind,
+    )
+
+  test('are read', () => {
+    const sentence = '我|wo3 买|mai3 鱼|yu2 了|le5'
+    const good = { zh: '好|hao3', en: 'A clue.' }
+    expect(
+      parseMixedPractice({ questions: [reply, listen], mystery }, plan),
+    ).toEqual([
+      {
+        kind: 'reply',
+        word: '买|mai3',
+        sentence,
+        en: 'A clue.',
+        reply: good,
+        wrong: ['大|da4', '小|xiao3'],
+      },
+      {
+        kind: 'mystery',
+        word: '买|mai3',
+        ask: { zh: '谁|shei2', en: 'A clue.' },
+        answer: 'The cat.',
+        story: [
+          { zh: sentence, en: 'A clue.' },
+          good,
+          { zh: '小|xiao3', en: 'A clue.' },
+          good,
+        ],
+        proof: 2,
+      },
+      { kind: 'listen', word: '买|mai3', sentence, en: 'A clue.' },
+    ])
+  })
+
+  test('may repeat the proof as a sentence', () => {
+    const story = { ...mystery, proof: mystery.story[2] }
+    expect(kinds([listen], plan, story)).toEqual(['mystery', 'listen'])
+  })
+
+  test('are dropped if they cannot be answered', () => {
+    const bad = [
+      { ...reply, replies: reply.replies.slice(1) },
+      { ...reply, replies: [other, other, reply.replies[1]] },
+      { ...reply, words: other.words },
+    ]
+    const badStories = [
+      { ...mystery, proof: '不' },
+      { ...mystery, proof: '。' },
+      { ...mystery, proof: '好' },
+      { ...mystery, answer: undefined },
+      { ...mystery, story: [...mystery.story, { en: 'No words.' }] },
+      { ...mystery, story: mystery.story.with(0, other) },
+      { ...mystery, ask: undefined },
+    ]
+    for (const question of bad) expect(kinds([question, listen])).toEqual(['listen'])
+    for (const story of badStories)
+      expect(kinds([listen], plan, story)).toEqual(['listen'])
+    expect(
+      kinds([reply, { ...listen, words: [['买', 'mai3'], ['鱼', 'yu2']] }]),
+    ).toEqual(['reply'])
+  })
+
+  test('are not asked for if a saved sentence is there', () => {
+    const [ready] = parseMixedPractice({ questions: [listen] }, plan)
+    const planned = plan.with(2, { ...plan[2]!, ready } as never)
+    const sent = mixedPracticeRequest('A theme', planned, {
+      known: [],
+      knownWords: 0,
+      knownCharacters: 0,
+    })
+    expect(sent.questions.map(({ id }) => id)).toEqual([0, 1])
+    expect(kinds([reply], planned)).toEqual(['reply', 'listen'])
+    expect(() => kinds([], planned)).toThrow('unexpected format')
+  })
 })
 
 test('rejects an answer without any usable question', () => {

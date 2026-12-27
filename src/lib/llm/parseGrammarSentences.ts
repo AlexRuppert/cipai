@@ -15,6 +15,7 @@ import {
 } from '@/lib/grammar/own-sentences'
 import type { ReaderDto } from '@/server/api/reader/reader.schema'
 import { listOf, readAiWord, writeWord } from './ai-words'
+import { areAlike } from '@/lib/dictionary/synonyms'
 import { isRecord, isText, unexpectedFormat } from './checks'
 import { levelOf } from './parseMemoryAid'
 
@@ -113,24 +114,6 @@ export function grammarSentencesRequest(
 export const maxTokensForSentences = (count: number) => 200 + count * 400
 
 const MAX_LENGTH = 20
-
-/** Words that some speakers use for each other, or that often both fit. AI offers them as wrong anyway. */
-const ALIKE = [
-  '把 给 将',
-  '了 过',
-  '和 跟 同 与',
-  '被 让 叫 给',
-  '但是 可是 不过',
-  '虽然 尽管',
-  '完 好',
-  '就 才',
-  '还 再 又',
-  '对 给',
-  '往 向 朝',
-  '吧 吗',
-].map((group) => group.split(' '))
-const areAlike = (one: string, other: string) =>
-  ALIKE.some((group) => group.includes(one) && group.includes(other))
 
 const WRONG_WORDS = 3
 

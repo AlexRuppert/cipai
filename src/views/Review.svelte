@@ -4,6 +4,7 @@
   import ReviewControl from '@/components/ReviewControl.svelte'
   import ReviewHelp from '@/components/ReviewHelp.svelte'
   import ReviewFilterDialog from '@/components/ReviewFilterDialog.svelte'
+  import SearchModeSwitch from '@/components/SearchModeSwitch.svelte'
   import SessionSummary from '@/components/SessionSummary.svelte'
   import Suggestions from '@/components/Suggestions.svelte'
   import StepButtons from '@/components/StepButtons.svelte'
@@ -21,6 +22,7 @@
   import { buildUndo } from '@/lib/flashcard/review'
   import { skillsTurnedOn } from '@/lib/flashcard/skills'
   import {
+    addWellKnown,
     afterExclude,
     afterFailedSave,
     afterLook,
@@ -35,6 +37,7 @@
   import {
     loadDue,
     loadPractice,
+    sessionMinutes,
     type LoadedSession,
   } from '@/lib/flashcard/load-session'
   import {
@@ -44,6 +47,8 @@
     planPath,
     type SessionPlan,
   } from '@/lib/flashcard/session-plan'
+  import { MINUTES_FOR_WELL_KNOWN } from '@/lib/flashcard/well-known'
+  import { SESSION_MINUTES } from '@/lib/settings/user-settings'
   import { loadKnownCharacters } from '@/stores/known-characters'
   import { updateUserSettings, userSettings } from '@/stores/user-settings'
   import { createLatest } from '@/lib/search/search-state'
@@ -79,6 +84,8 @@
   /** Repeats what could not be loaded. */
   let retry = $state.raw<(() => void) | null>(null)
   let session = $state.raw<Session>(createSession([]))
+  /** Chosen for this session only, instead of the length in the settings. */
+  let chosenMinutes = $state<number | null>(null)
   let loadedDays = $state<number>(0)
   let loadedAt = new Date()
   let left = $state.raw<Omit<LoadedSession, 'session'>>({
@@ -119,11 +126,13 @@
     doneCount +
       (plan.isPractice ? countPracticeSteps : countSteps)(session.steps),
   )
+  const minutes = $derived(chosenMinutes ?? sessionMinutes())
   const isBusy = $derived(isUndoing || isExcluding)
   const canUndo = $derived(!!previous && !isLoading && !isBusy)
   const end = $derived(
     nextSteps({
       ...left,
+      wellKnown: left.wellKnown?.length ?? 0,
       hasFailed: !!retry,
       isPractice: !!plan.isPractice,
       isLimited: !!plan.only,
@@ -185,12 +194,13 @@
     isLoading = true
     retry = null
     previous = null
+    if (doneCount > 0) chosenMinutes = null
     session = createSession([])
     await saving // what was just answered is no longer due
     await FlashcardsApi.sendUnsent()
     const next = plan.isPractice
       ? await loadPractice(plan, practicedCount)
-      : await loadDue(plan, days)
+      : await loadDue(plan, { days, minutes: chosenMinutes })
     if (!isCurrent()) return
     isLoading = false
     loadedAt = new Date()
@@ -206,6 +216,23 @@
     if (plan.isPractice) practicedCount += next.session.steps.length
   }
 
+  /** Uses what is loaded already. The card on the screen stays if it is still the first. */
+  function changeLength(minutes: number) {
+    if (isBusy || !left.resize) return
+    const next = left.resize(minutes)
+    const [first, ...rest] = next.session.steps
+    const isSame =
+      first?.item.flashcard.id === currentStep?.item.flashcard.id &&
+      first?.item.skill === currentStep?.item.skill
+    chosenMinutes = minutes
+    left = { ...left, waiting: next.waiting }
+    session =
+      isSame && currentStep
+        ? { ...next.session, steps: [currentStep, ...rest] }
+        : next.session
+    if (session.steps.some(({ item }) => item.isNewWord)) loadKnownCharacters()
+  }
+
   /** Counts what is still due, without starting another session. */
   async function finishSession() {
     if (plan.isPractice) return
@@ -216,7 +243,13 @@
     await saving
     if (!isCurrent()) return
     // a card that could not be saved has come back
-    const next = currentStep ? null : await loadDue(plan, 0, true)
+    const next = currentStep
+      ? null
+      : await loadDue(plan, {
+          isOnlyCount: true,
+          withWellKnown:
+            minutes >= MINUTES_FOR_WELL_KNOWN && !session.isExtended,
+        })
     if (!isCurrent()) return
     isLoading = false
     if (currentStep) return
@@ -252,6 +285,7 @@
   const NEXT_STEPS: Record<NextStep['kind'], () => void> = {
     retry: () => retry?.(),
     session: () => startSession(),
+    'well-known': () => (session = addWellKnown(session, left.wellKnown ?? [])),
     ahead: () => startSession(CONTINUE_DAYS),
     all: () => changePlan({}),
     practice: () =>
@@ -474,6 +508,24 @@
       >
         <Undo2 class="size-5" />
       </button>
+    </div>
+  {/if}
+
+  {#if currentStep && !isLoading && !plan.isPractice && left.resize && doneCount === 0 && !previous}
+    <div
+      class="animate-rise-in mx-auto w-full max-w-lg px-3 py-2"
+      role="group"
+      aria-label="Length of this session"
+    >
+      <SearchModeSwitch
+        isWide
+        value={String(minutes)}
+        options={SESSION_MINUTES.map((minutes) => ({
+          value: String(minutes),
+          label: `${minutes} min`,
+        }))}
+        onChange={(value) => changeLength(Number(value))}
+      />
     </div>
   {/if}
 

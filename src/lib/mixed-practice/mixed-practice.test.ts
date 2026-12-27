@@ -3,23 +3,32 @@ import { describe, expect, test } from 'bun:test'
 import { pickTheme, planRound, SAVED_ROUNDS, THEMES } from './plan'
 import {
   highlight,
+  isAsHeard,
   isFinished,
   joinSplitWords,
   missedWords,
+  mixedPieces,
   optionsOf,
+  piecesOf,
   possibleWords,
   putRound,
+  textOf,
   textsToRead,
   withAnswer,
   withOdd,
   withoutQuestion,
+  withoutSynonyms,
+  type ListenQuestion,
   type MixedQuestion,
   type MixedRound,
+  type MysteryQuestion,
   type OddQuestion,
+  type ReplyQuestion,
   type RiddleQuestion,
   type SentenceQuestion,
 } from './round'
 import { parseRounds } from './saved-rounds'
+import { findSaved } from './saved-sentences'
 
 const word = (text: string) => ({ word: text, pinyin: 'x1', meaning: text })
 const WORDS = ['a', 'b', 'c', 'd'].map(word)
@@ -45,6 +54,31 @@ const ODD: OddQuestion = {
   right: '咖啡|ka1fei1',
   odd: '桌子|zhuo1zi5',
 }
+const LISTEN: ListenQuestion = {
+  kind: 'listen',
+  word: GAP.word,
+  sentence: GAP.sentence,
+  en: GAP.en,
+}
+const REPLY: ReplyQuestion = {
+  kind: 'reply',
+  word: '饿|e4',
+  sentence: '我|wo3 饿|e4 了|le5 。',
+  en: 'I am hungry.',
+  reply: { zh: '我|wo3 也|ye3 饿|e4 。', en: 'Me too.' },
+  wrong: ['他|ta1 很|hen3 高|gao1 。', '下雨|xia4yu3 了|le5 。'],
+}
+const MYSTERY: MysteryQuestion = {
+  kind: 'mystery',
+  word: '鱼|yu2',
+  ask: { zh: '谁|shei2 吃|chi1 了|le5 鱼|yu2 ？', en: 'Who ate the fish?' },
+  answer: 'The cat.',
+  story: [
+    { zh: '家|jia1 里|li3 没|mei2 人|ren2 。', en: 'Nobody was home.' },
+    { zh: '猫|mao1 很|hen3 高兴|gao1xing4 。', en: 'The cat was happy.' },
+  ],
+  proof: 1,
+}
 const round = (id: string, state: Partial<MixedRound> = {}): MixedRound => ({
   id,
   theme: THEMES[0]!,
@@ -58,16 +92,29 @@ describe('the plan', () => {
     values.every((value, index) => value !== values[index + 1])
 
   test('asks each word in two formats, never the same twice in a row', () => {
-    for (const plan of [planRound(WORDS), planRound(WORDS, word('s'))]) {
-      expect(plan).toHaveLength(8)
+    for (const plan of [
+      planRound(WORDS),
+      planRound(WORDS, word('s')),
+      planRound(WORDS, undefined, false),
+      planRound(WORDS, word('s'), false),
+    ]) {
+      expect(plan).toHaveLength(9)
+      expect(plan.at(-1)!.kind).toBe('mystery')
       expect(neighborsDiffer(plan.map(({ kind }) => kind))).toBeTrue()
       expect(neighborsDiffer(plan.map((item) => item.word.word))).toBeTrue()
       for (const [, items] of Map.groupBy(
-        plan.filter(({ kind }) => kind !== 'duel'),
+        plan.filter(({ kind }) => kind !== 'duel' && kind !== 'mystery'),
         (item) => item.word.word,
       ))
         expect(new Set(items.map(({ kind }) => kind)).size).toBe(2)
     }
+  })
+
+  test('has nothing to hear without a voice', () => {
+    const hasListen = (canHear?: boolean) =>
+      planRound(WORDS, undefined, canHear).some((q) => q.kind === 'listen')
+    expect(hasListen()).toBeTrue()
+    expect(hasListen(false)).toBeFalse()
   })
 
   test('has a duel in both directions only with a similar word', () => {
@@ -91,15 +138,35 @@ describe('the plan', () => {
 
 describe('a question', () => {
   test('mixes the right word with the wrong ones', () => {
-    expect(
-      optionsOf(GAP)
-        .map(({ text }) => text)
-        .toSorted(),
-    ).toEqual(['水', '盐', '糖', '醋'].toSorted())
+    expect(optionsOf(GAP).map(joinWords).toSorted()).toEqual(
+      ['水', '盐', '糖', '醋'].toSorted(),
+    )
+    expect(optionsOf(REPLY).map(joinWords).toSorted()).toEqual(
+      ['我也饿。', '他很高。', '下雨了。'].toSorted(),
+    )
   })
 
   test('shows the absurd word instead of the right one', () => {
     expect(joinWords(withOdd(ODD))).toBe('我喝桌子。')
+  })
+
+  test('has no wrong choice that means the same', () => {
+    const wrong = ['糖|tang2', '醋|cu4', '水|shui3', '油|you2']
+    const change = (question: MixedQuestion, same: string) =>
+      withoutSynonyms(question, ({ text }) => [
+        text === textOf(question.word) || text === same ? 'the same' : text,
+      ])
+    expect(change({ ...GAP, wrong }, '醋')).toMatchObject({
+      wrong: ['糖|tang2', '水|shui3', '油|you2'],
+    })
+    expect(change({ ...GAP, wrong }, '山')).toMatchObject({
+      wrong: wrong.slice(0, 3),
+    })
+    expect(change(GAP, '醋')).toBeUndefined()
+    const duel = { ...GAP, kind: 'duel' as const, wrong: ['糖|tang2'] }
+    expect(change(duel, '糖')).toBeUndefined()
+    expect(change(duel, '山')).toEqual(duel)
+    expect(change(ODD, '桌子')).toBe(ODD)
   })
 
   test('marks a word for the answer', () => {
@@ -114,6 +181,8 @@ describe('a question', () => {
     expect(read(GAP)).toEqual(['汤太淡，加吧。'])
     expect(read(ODD)).toEqual(['我咖啡。桌子'])
     expect(read(RIDDLE)).toEqual(['很新鲜。'])
+    expect(read(REPLY)).toEqual(['我了。', '我也。', '他很高。', '下雨了。'])
+    expect(read(MYSTERY)).toEqual(['谁吃了？', '家里没人。', '猫很高兴。'])
   })
 
   test('gets back words that AI split, except those it is about', () => {
@@ -127,6 +196,49 @@ describe('a question', () => {
     expect(join(GAP)).toMatchObject({
       sentence: expect.stringContaining('加|jia1 盐|yan2'),
     })
+  })
+})
+
+describe('a sentence to hear', () => {
+  const { sentence } = GAP
+  test('is built from its words, whose punctuation stays in place', () => {
+    expect(
+      piecesOf(sentence).map(({ words, after }) => joinWords(words) + after),
+    ).toEqual(['汤', '太', '淡，', '加', '盐', '吧。'])
+    expect(isAsHeard(sentence, piecesOf(sentence))).toBeTrue()
+    expect(isAsHeard(sentence, piecesOf(sentence).toReversed())).toBeFalse()
+  })
+
+  test('never starts in the right order', () => {
+    const pieces = mixedPieces(sentence, () => 0)
+    expect(pieces).toHaveLength(6)
+    expect(isAsHeard(sentence, pieces)).toBeFalse()
+  })
+
+  const own = {
+    point: 'ba',
+    marked: '我|wo3|subject 把|ba3|把 盐|yan2|object 吃|chi1|verb 了|le5 。',
+    en: 'I ate the salt.',
+  }
+  const salt = { word: '盐', pinyin: 'yan2', meaning: 'salt' }
+
+  test('is a saved one with the word, unless it was heard already', () => {
+    expect(findSaved(salt, [round('1')], [])).toEqual({
+      kind: 'listen',
+      word: '盐|yan2',
+      sentence,
+      en: GAP.en,
+    })
+    expect(findSaved(salt, [], [own])?.sentence).toBe(
+      '我|wo3 把|ba3 盐|yan2 吃|chi1 了|le5 。',
+    )
+    const heard = round('1', { questions: [GAP, LISTEN] })
+    expect(findSaved(salt, [heard], [])).toBeUndefined()
+    // too short to build
+    expect(
+      findSaved(salt, [], [{ ...own, marked: '吃|chi1 盐|yan2 。' }]),
+    ).toBeUndefined()
+    expect(findSaved(word('山'), [round('1')], [own])).toBeUndefined()
   })
 })
 
@@ -178,7 +290,10 @@ describe('a round', () => {
 })
 
 test('damaged rounds on the device are skipped', () => {
-  const good = round('1', { answers: [true] })
+  const good = round('1', {
+    questions: [GAP, RIDDLE, ODD, LISTEN, REPLY, MYSTERY],
+    answers: [true],
+  })
   expect(parseRounds(JSON.parse(JSON.stringify([good])))).toEqual([good])
   expect(
     parseRounds([
@@ -188,7 +303,10 @@ test('damaged rounds on the device are skipped', () => {
       { ...good, questions: [{ ...RIDDLE, clues: [{}] }] },
       { ...good, questions: [{ ...ODD, odd: undefined }] },
       { ...good, answers: ['yes'] },
-      { ...good, answers: [true, true, true, true] },
+      { ...good, questions: [{ ...REPLY, reply: undefined }] },
+      { ...good, questions: [{ ...MYSTERY, proof: 2 }] },
+      { ...good, questions: [{ ...MYSTERY, answer: '' }] },
+      { ...good, answers: Array(7).fill(true) },
       good,
     ]),
   ).toEqual([good])

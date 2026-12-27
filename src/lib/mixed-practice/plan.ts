@@ -1,7 +1,12 @@
 import { shuffle } from '../training/certainty'
+import type { MixedQuestion } from './round'
 
-/** Missing word, one of two similar words, "What am I?", and a word that does not belong. */
-export type QuestionKind = 'gap' | 'duel' | 'riddle' | 'odd'
+/**
+ * Missing word, one of two similar words, "What am I?", a word that does not belong, a
+ * sentence to hear and build, the reply that fits, and a story with a question.
+ */
+export type QuestionKind =
+  'gap' | 'duel' | 'riddle' | 'odd' | 'listen' | 'reply' | 'mystery'
 
 export const WORDS_IN_ROUND = 4
 /** A round with fewer usable questions is not worth it. */
@@ -47,46 +52,50 @@ export interface PlannedQuestion {
   word: PlannedWord
   /** Of a duel: the word that does not fit. */
   other?: PlannedWord
+  /** From a saved sentence, so that AI need not write it. */
+  ready?: MixedQuestion
 }
 
 // Neither a kind nor a word follows itself. The numbers are places in the list of words.
 const WITH_DUEL: [QuestionKind, number][] = [
   ['gap', 1],
   ['duel', 0],
-  ['riddle', 2],
+  ['reply', 2],
   ['odd', 3],
-  ['riddle', 1],
+  ['listen', 1],
   ['duel', -1],
-  ['odd', 2],
+  ['riddle', 2],
   ['gap', 3],
+  ['mystery', 0],
 ]
 const WITHOUT_DUEL: [QuestionKind, number][] = [
   ['gap', 0],
   ['riddle', 1],
-  ['odd', 2],
-  ['gap', 3],
-  ['odd', 0],
-  ['gap', 1],
-  ['riddle', 2],
+  ['reply', 2],
   ['odd', 3],
+  ['listen', 0],
+  ['gap', 1],
+  ['odd', 2],
+  ['riddle', 3],
+  ['mystery', 0],
 ]
 
 /**
  * Asks about each word in two formats. With a similar word, the first word and that one
- * have a duel each instead.
+ * have a duel each instead. A story about the first word ends the round.
  */
 export function planRound(
   words: readonly PlannedWord[],
   similar?: PlannedWord,
+  /** Without a Chinese voice, there is a riddle instead of a sentence to hear. */
+  canHear = true,
 ): PlannedQuestion[] {
   if (words.length < WORDS_IN_ROUND) return []
-  if (!similar)
-    return WITHOUT_DUEL.map(([kind, index]) => ({ kind, word: words[index]! }))
-  return WITH_DUEL.map(([kind, index]) =>
-    kind === 'duel'
-      ? index < 0
-        ? { kind, word: similar, other: words[0]! }
-        : { kind, word: words[0]!, other: similar }
-      : { kind, word: words[index]! },
-  )
+  return (similar ? WITH_DUEL : WITHOUT_DUEL).map(([planned, index]) => {
+    const kind = planned === 'listen' && !canHear ? 'riddle' : planned
+    if (kind !== 'duel' || !similar) return { kind, word: words[index]! }
+    return index < 0
+      ? { kind, word: similar, other: words[0]! }
+      : { kind, word: words[0]!, other: similar }
+  })
 }

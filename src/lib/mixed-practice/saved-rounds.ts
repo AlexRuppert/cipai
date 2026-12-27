@@ -5,19 +5,28 @@ import type { MixedQuestion, MixedRound } from './round'
 const areTexts = (value: unknown): value is string[] =>
   Array.isArray(value) && value.length > 0 && value.every(isText)
 
+const isTranslated = (value: unknown) =>
+  isRecord(value) && isText(value.zh) && isText(value.en)
+const areTranslated = (value: unknown): value is unknown[] =>
+  Array.isArray(value) && value.length > 0 && value.every(isTranslated)
+
 function isQuestion(value: unknown): value is MixedQuestion {
   if (!isRecord(value) || !isText(value.word)) return false
   if (value.kind === 'riddle')
+    return areTexts(value.wrong) && areTranslated(value.clues)
+  if (value.kind === 'mystery')
     return (
-      areTexts(value.wrong) &&
-      Array.isArray(value.clues) &&
-      value.clues.length > 0 &&
-      value.clues.every(
-        (clue) => isRecord(clue) && isText(clue.zh) && isText(clue.en),
-      )
+      areTranslated(value.story) &&
+      isTranslated(value.ask) &&
+      isText(value.answer) &&
+      typeof value.proof === 'number' &&
+      value.proof in value.story
     )
   if (!isText(value.sentence) || !isText(value.en)) return false
   if (value.kind === 'odd') return isText(value.right) && isText(value.odd)
+  if (value.kind === 'listen') return true
+  if (value.kind === 'reply')
+    return isTranslated(value.reply) && areTexts(value.wrong)
   return (
     (value.kind === 'gap' || value.kind === 'duel') && areTexts(value.wrong)
   )

@@ -18,12 +18,15 @@ export interface SessionEnd {
   dueOverall: number
   /** Words that extra practice would help with, or that are left to practice. */
   toPractice: number
+  /** Words that are not due and can be added to this session. */
+  wellKnown: number
 }
 
 export interface NextStep {
   kind:
     | 'retry'
     | 'session'
+    | 'well-known'
     | 'ahead'
     | 'all'
     | 'practice'
@@ -92,6 +95,11 @@ export function nextSteps(end: SessionEnd): {
   }
   const main = steps.at(0)?.kind ?? 'library'
 
+  if (end.wellKnown > 0 && !end.isPractice && !end.hasFailed)
+    steps.push({
+      kind: 'well-known',
+      label: `Add ${end.wellKnown} well-known word${end.wellKnown === 1 ? '' : 's'}`,
+    })
   if (main === 'library' && !end.isPractice) {
     if (days === 0)
       steps.push({

@@ -12,7 +12,6 @@
   import SelectionHeader from '@/components/SelectionHeader.svelte'
   import { FlashcardsApi } from '@/lib/api/flashcards'
   import { TagsApi } from '@/lib/api/tags'
-  import { CardList } from '@/lib/flashcard/card-list.svelte'
   import {
     describeConditions,
     describeLists,
@@ -27,9 +26,10 @@
   import { isExcluded } from '@/lib/flashcard/directions'
   import { groupByDay } from '@/lib/flashcard/knowledge'
   import { isOutdated } from '@/lib/flashcard/outdated'
-  import { PAGE_SIZE } from '@/lib/flashcard/pages'
+  import { canBePracticed } from '@/lib/flashcard/practice'
   import { planPath } from '@/lib/flashcard/session-plan'
   import { pushWithQueryParams } from '@/lib/query-params'
+  import { alignRow, readPlace } from '@/lib/row-place'
   import { createLatest } from '@/lib/search/search-state'
   import { countHidden, toggleSelected, type Selected } from '@/lib/selection'
   import type { CustomElement } from '@/lib/svelte.svelte'
@@ -37,10 +37,18 @@
   import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
   import type { TagDto } from '@/server/api/tags/tags.schema'
   import { bulkTagging } from '@/stores/bulk-tagging'
-  import { library, saveSort } from '@/stores/library'
+  import {
+    library,
+    libraryPlace,
+    openLists,
+    saveSort,
+    SCHEDULED_DAYS,
+    showOnly,
+  } from '@/stores/library'
   import { loadWordLists, wordLists } from '@/stores/word-lists'
   import SvelteVirtualList from '@humanspeak/svelte-virtual-list'
-  import { tick } from 'svelte'
+  import { sleep } from 'radashi'
+  import { tick, untrack } from 'svelte'
   import { push } from 'svelte-spa-router'
   import {
     CalendarClock,
@@ -56,19 +64,7 @@
 
   let { class: className, ...rest }: Props = $props()
 
-  const SCHEDULED_DAYS = 7
-
-  const lists: Record<LibraryMode, CardList> = {
-    all: new CardList((query) => FlashcardsApi.getFlashcards(query)),
-    scheduled: new CardList((query) =>
-      FlashcardsApi.getScheduledFlashcards(SCHEDULED_DAYS, {
-        offset: 0,
-        limit: PAGE_SIZE,
-        intervals: false,
-        ...query,
-      }),
-    ),
-  }
+  const lists = openLists(currentQuery())
 
   let isPanelOpen = $state<boolean>(false)
   /** Null unless words are being selected. Stays when other words are searched for. */
@@ -120,9 +116,11 @@
   const dueCount = $derived(list.isOutdated ? 0 : (list.page?.due ?? 0))
   const canPractice = $derived(
     mode === 'all' &&
-      !!filter.oftenForgotten &&
+      (!!filter.oftenForgotten || !!filter.tagIds?.length) &&
       !list.isOutdated &&
-      total > dueCount,
+      !!list.page?.items.some(({ directions }) =>
+        canBePracticed(directions, returnedAt),
+      ),
   )
   /** A run that goes on or waits for the user is always in reach. */
   const canTag = $derived(
@@ -165,6 +163,62 @@
       ...(mode === 'scheduled' && { dueInDays: SCHEDULED_DAYS }),
     })
     if (isCurrent()) shownIds = loaded
+  }
+
+  const listKey = $derived(`${mode} ${list.shownKey}`)
+  /** Where the user left; null once the library is there. */
+  let returningTo = $state.raw(
+    libraryPlace.value?.list === untrack(() => listKey)
+      ? libraryPlace.value
+      : null,
+  )
+  const PLACE_INTERVAL_MS = 100
+  const MAX_RETURN_MS = 500
+
+  /** Remembers the place while the user scrolls: when the library is left, its rows are gone already. */
+  function keepPlace(element: HTMLElement) {
+    const list = untrack(() => listKey)
+    const start = untrack(() => returningTo)
+    libraryPlace.value = start
+    if (start) goBackTo(start, element)
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const handleScroll = () => {
+      timer ??= setTimeout(() => {
+        timer = undefined
+        if (returningTo) return
+        const place = readPlace(element)
+        const id = place && rows[place.index]?.card.id
+        // the short rows for selecting have another height
+        const inset = selected ? 0 : (place?.inset ?? 0)
+        libraryPlace.value = place && id ? { ...place, inset, list, id } : null
+      }, PLACE_INTERVAL_MS)
+    }
+    // scrolling does not bubble
+    element.addEventListener('scroll', handleScroll, { capture: true })
+    return () => {
+      clearTimeout(timer)
+      element.removeEventListener('scroll', handleScroll, { capture: true })
+    }
+  }
+
+  async function goBackTo(
+    { id, inset }: NonNullable<typeof returningTo>,
+    element: HTMLElement,
+  ) {
+    await tick()
+    const index = rows.findIndex(({ card }) => card.id === id)
+    if (index >= 0) {
+      const scrolled = virtualList?.scroll({
+        index,
+        smoothScroll: false,
+        shouldThrowOnBounds: false,
+        align: 'top',
+      })
+      // whatever happens, the cards must not stay hidden
+      await Promise.race([scrolled, sleep(MAX_RETURN_MS)])
+      alignRow(element, { index, inset })
+    }
+    returningTo = null
   }
 
   /** The rows get another height, so the list is built anew, but at the same words. */
@@ -221,6 +275,11 @@
 
   function changeSort(next: Sort) {
     saveSort(next)
+    load()
+  }
+
+  function openTag({ id }: { id: number }) {
+    showOnly({ tagIds: [id] })
     load()
   }
 
@@ -411,12 +470,14 @@
     {/if}
     {#if rows.length > 0}
       <!-- only the cards on screen exist; each mode and filter starts at the top -->
-      {#key `${mode} ${!!selected} ${list.shownKey}`}
+      {#key `${!!selected} ${listKey}`}
         <div
           class={[
             'flex-1 min-h-0 transition-opacity duration-150 motion-reduce:transition-none',
             list.isOutdated && 'opacity-50',
+            returningTo && 'opacity-0',
           ]}
+          {@attach keepPlace}
         >
           <SvelteVirtualList
             bind:this={virtualList}
@@ -449,6 +510,7 @@
                   onChanged={replaceFlashcard}
                   onRemoved={dropFlashcard}
                   onSelect={() => startSelecting(card.id)}
+                  onOpenTag={openTag}
                 />
               {/if}
             {/snippet}

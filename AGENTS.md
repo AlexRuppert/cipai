@@ -57,6 +57,8 @@ change. Tests use an in-memory database and never touch real data.
 - Take the user from the session, never from client input, and scope every query
   on user-owned data to that user.
 - Never run destructive commands against a real database.
+- Only the user starts builds, checks and deployments on GitHub: no workflow may run on push,
+  pull request or a schedule.
 - Minimize taps: keep common actions visible instead of behind menus, and open a dialog
   ready to use.
 - Answer user interactions in the UI with subtle, short transitions and animations,

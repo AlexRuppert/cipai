@@ -20,6 +20,13 @@
   let { question, isRight, words, onRemove }: Props = $props()
 </script>
 
+{#snippet translated(zh: string, en: string)}
+  <div>
+    <GrammarSentence marked={zh} {words} />
+    <p class="opacity-80">{en}</p>
+  </div>
+{/snippet}
+
 <section
   class="animate-rise-in grid grid-cols-[minmax(0,1fr)] gap-2 rounded-lg bg-surface-500/10 p-4 pb-1"
   {@attach scrollToShow}
@@ -37,10 +44,25 @@
   {#if question.kind === 'riddle'}
     <GrammarSentence marked={question.word} {words} />
     {#each question.clues as { zh, en }}
-      <div>
-        <GrammarSentence marked={zh} {words} />
-        <p class="opacity-80">{en}</p>
-      </div>
+      {@render translated(zh, en)}
+    {/each}
+  {:else if question.kind === 'reply'}
+    {@render translated(
+      highlight(question.sentence, textOf(question.word)),
+      question.en,
+    )}
+    <h3 class="heading">Reply</h3>
+    {@render translated(question.reply.zh, question.reply.en)}
+  {:else if question.kind === 'mystery'}
+    {const proof = $derived(question.story[question.proof]!)}
+    {@render translated(question.ask.zh, question.ask.en)}
+    <p class="font-medium">{question.answer}</p>
+    <div class="rounded-lg px-2 ring-1 ring-success-400 ring-inset">
+      {@render translated(proof.zh, proof.en)}
+    </div>
+    <h3 class="heading">The whole story</h3>
+    {#each question.story as { zh, en }}
+      {@render translated(highlight(zh, textOf(question.word)), en)}
     {/each}
   {:else}
     <GrammarSentence

@@ -17,6 +17,7 @@
   import type { TagDto } from '@/server/api/tags/tags.schema'
   import {
     Check,
+    ChevronRight,
     ListChecks,
     Merge,
     Pencil,
@@ -32,6 +33,8 @@
   import { toaster } from '@/components/Toaster.svelte'
   import { debounce, isEmpty } from 'radashi'
   import { TAGS_COLORS } from '@/lib/tags/colors'
+  import { showOnly } from '@/stores/library'
+  import { push } from 'svelte-spa-router'
 
   let tags = $state<TagDto.Output.Get[]>([])
   let isLoading = $state(false)
@@ -113,6 +116,11 @@
     createEmoji = ''
     createColor = '#2563eb'
     await loadTags(query.trim() || undefined)
+  }
+
+  function showWords(tag: TagDto.Output.Get) {
+    showOnly({ tagIds: [tag.id] })
+    push('/library')
   }
 
   function startEdit(tag: TagDto.Output.Get) {
@@ -367,17 +375,21 @@
                 </button>
               </form>
             {:else}
-              <div class="flex min-w-0 items-center gap-4 grow">
+              <button
+                type="button"
+                class="flex min-h-11 min-w-0 grow items-center gap-4 text-left"
+                title="Show its words in the library"
+                onclick={() => showWords(tag)}
+              >
                 <span
                   class="h-8 w-8 shrink-0 rounded-lg border border-surface-300-700"
                   style={`background-color: ${tag.color}`}
                 ></span>
-                <div class="min-w-0">
-                  <p class="font-medium wrap-anywhere">
-                    {tag.emoji ? `${tag.emoji} ` : ''}{tag.name}
-                  </p>
-                </div>
-              </div>
+                <span class="min-w-0 grow font-medium wrap-anywhere">
+                  {tag.emoji ? `${tag.emoji} ` : ''}{tag.name}
+                </span>
+                <ChevronRight class="size-5 shrink-0 opacity-60" />
+              </button>
               <div class="flex justify-end gap-2">
                 <button
                   class="btn preset-tonal size-11 p-0"

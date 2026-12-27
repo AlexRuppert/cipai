@@ -11,6 +11,7 @@ const end = (state: Partial<SessionEnd>) => {
     days: 0,
     dueOverall: 0,
     toPractice: 0,
+    wellKnown: 0,
     ...state,
   })
   return [text, ...steps.map(({ kind }) => (kind === main ? `*${kind}` : kind))]
@@ -81,6 +82,24 @@ test('practice is offered only if there are words for it', () => {
   expect(end({ isPractice: true, isEmpty: true })[0]).toStartWith(
     'Nothing to practice now.',
   )
+})
+
+test('well-known words are a choice, but never the main one', () => {
+  expect(end({ waiting: 4, wellKnown: 3 })).toEqual([
+    'Still due: 4',
+    '*session',
+    'well-known',
+    'library',
+  ])
+  expect(end({ wellKnown: 3 })).toEqual([
+    'Nothing is due now.',
+    'well-known',
+    'ahead',
+    'mixed',
+    '*library',
+  ])
+  expect(end({ hasFailed: true, wellKnown: 3 })).not.toContain('well-known')
+  expect(end({ isPractice: true, wellKnown: 3 })).not.toContain('well-known')
 })
 
 test('mixed practice comes once nothing is due', () => {

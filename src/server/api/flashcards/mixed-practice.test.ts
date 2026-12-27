@@ -11,6 +11,7 @@ interface Card {
   dueInDays?: number
   isNew?: boolean
   isExcluded?: boolean
+  meaning?: string
 }
 
 let alice: TestUser
@@ -23,7 +24,11 @@ async function addCards(user: TestUser, cards: Card[]) {
       '/dictionary/phrases',
       {
         phrases: [
-          phraseInput(card.text, card.pinyin ?? 'ce4 shi4', `m ${card.text}`),
+          phraseInput(
+            card.text,
+            card.pinyin ?? 'ce4 shi4',
+            card.meaning ?? `m ${card.text}`,
+          ),
         ],
       },
     )
@@ -126,4 +131,15 @@ test('starts with a word that has a similar one, which is not asked otherwise', 
   )
   expect(texts).toHaveLength(4)
   expect(texts).not.toContain(similar!.word)
+})
+
+test('has no pair of words that mean the same', async () => {
+  const user = await createUser()
+  await addCards(user, [
+    { text: '协助', pinyin: 'xie2 zhu4', meaning: 'to help' },
+    { text: '援助', pinyin: 'yuan2 zhu4', meaning: 'to help' },
+  ])
+  const { texts, similar } = await choose(user)
+  expect(texts).toHaveLength(2)
+  expect(similar).toBeUndefined()
 })

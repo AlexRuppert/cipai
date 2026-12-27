@@ -1,5 +1,6 @@
 import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
-import { inPractice, SKILLS } from './directions'
+import { inPractice, SKILLS, type Progress } from './directions'
+import { nextDue } from './knowledge'
 import { promptsPerSession, type ReviewItem } from './review'
 import {
   createStep,
@@ -16,6 +17,17 @@ const PROMPTS_PER_WORD = 1 + TIMES_RIGHT
 
 export const wordsPerPractice = (minutes: number) =>
   Math.max(1, Math.floor(promptsPerSession(minutes) / PROMPTS_PER_WORD))
+
+/** Whether practice may take a word: it was reviewed before, and nothing of it is due. */
+export function canBePracticed(
+  directions: (Progress & { due: Date })[],
+  now: Date,
+): boolean {
+  const due = nextDue(directions)
+  return (
+    !!due && due > now && inPractice(directions).some(({ reps }) => reps > 0)
+  )
+}
 
 /** Practices the one skill of each word that was forgotten most, or else is weakest. */
 export function createPractice(

@@ -13,8 +13,8 @@ function answerWith(respond: () => Promise<Response>) {
   return fake
 }
 
-const completion = (content: string) =>
-  Response.json({ choices: [{ message: { content } }] })
+const completion = (content: string, finish_reason = 'stop') =>
+  Response.json({ choices: [{ message: { content }, finish_reason }] })
 
 test('sends the prompts with the key and returns the parsed answer', async () => {
   const fake = answerWith(async () => completion('[{"input":"a"}]'))
@@ -31,6 +31,11 @@ test('sends the prompts with the key and returns the parsed answer', async () =>
     response_format: { type: 'json_object' },
     max_completion_tokens: 600,
   })
+})
+
+test('says that an answer was cut off, not that its format is wrong', async () => {
+  answerWith(async () => completion('{"text": "很长', 'length'))
+  expect(requestJson('key', '', '', 600)).rejects.toThrow('cut off')
 })
 
 test.each([

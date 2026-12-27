@@ -1,4 +1,5 @@
 import { DIFFICULT, matchesFilter } from '@/lib/flashcard/filter'
+import { shareMeaning } from '@/lib/dictionary/synonyms'
 import { findSimilar } from '@/lib/flashcard/similar-words'
 import { isBasicWord } from '@/lib/grammar/grammar'
 import { WORDS_IN_ROUND } from '@/lib/mixed-practice/plan'
@@ -24,14 +25,25 @@ export abstract class MixedPracticeService {
     const candidates = await MixedPracticeService.candidates(userId, own)
 
     // a word that is mixed up with another one comes first, for the duel
-    const pairs = shuffle(candidates).flatMap((word) => {
+    const alike = shuffle(candidates).flatMap((word) => {
       const others = met.filter(
         ({ charText }) => charText !== word.charText && !isBasicWord(charText),
       )
-      const [similar] = findSimilar(word, others, 1)
-      return similar ? [{ word, similar }] : []
+      return findSimilar(word, others).map((similar) => ({ word, similar }))
     })
-    const pair = pairs[0]
+    const meanings = new Map(
+      describeWords(alike.flatMap(({ word, similar }) => [word, similar])).map(
+        ({ word, meaning }) => [word, [meaning]],
+      ),
+    )
+    // both would fit if they mean the same, such as 帮助 and 帮忙
+    const pair = alike.find(
+      ({ word, similar }) =>
+        !shareMeaning(
+          meanings.get(word.charText)!,
+          meanings.get(similar.charText)!,
+        ),
+    )
     const others = shuffle(candidates).filter(
       ({ charText }) =>
         charText !== pair?.word.charText && charText !== pair?.similar.charText,

@@ -2,8 +2,7 @@ import db from '@/server/db/connection'
 import { flashcardsTable, phrasesTable } from '@/server/db/schema'
 import { findSimilar } from '@/lib/flashcard/similar-words'
 import type { CardOutline } from '@/lib/flashcard/filter'
-import { inPractice } from '@/lib/flashcard/directions'
-import { nextDue } from '@/lib/flashcard/knowledge'
+import { canBePracticed } from '@/lib/flashcard/practice'
 import { eq } from 'drizzle-orm/sqlite-core/expressions'
 import type { FlashcardDto } from './flashcards.schema'
 import { FlashcardsService } from './flashcards.service'
@@ -40,12 +39,7 @@ export abstract class PracticeService {
 
   /** Which of the cards practice may take. */
   static notDue(cards: CardOutline[], now: Date): CardOutline[] {
-    return cards.filter(({ directions }) => {
-      const due = nextDue(directions)
-      return (
-        due && due > now && inPractice(directions).some(({ reps }) => reps > 0)
-      )
-    })
+    return cards.filter(({ directions }) => canBePracticed(directions, now))
   }
 
   private static words(userId: string) {

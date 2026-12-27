@@ -15,13 +15,17 @@ import {
   possibleWords,
   putRound,
   textsToRead,
+  withoutSynonyms,
   type MixedQuestion,
   type MixedRound,
 } from '@/lib/mixed-practice/round'
 import { parseRounds } from '@/lib/mixed-practice/saved-rounds'
+import { withSaved } from '@/lib/mixed-practice/saved-sentences'
 import { MIN_KNOWN_WORDS } from '@/lib/reader/text-wishes'
+import { hasChineseVoice } from '@/lib/speech/tts'
 import { writableRaw } from '@/lib/svelte.svelte'
 import { llmApiKey } from './app'
+import { loadOwnSentences } from './grammar-sentences'
 
 const STORAGE_KEY = 'cipai.mixed-practice.v1'
 
@@ -95,7 +99,11 @@ export async function writeRound(): Promise<MixedRound | undefined> {
 }
 
 async function ask(): Promise<MixedRound> {
-  const material = await FlashcardsApi.getMixedPractice()
+  const [material, own, canHear] = await Promise.all([
+    FlashcardsApi.getMixedPractice(),
+    loadOwnSentences(),
+    hasChineseVoice(),
+  ])
   if (!material) throw new Error('Your words could not be loaded.')
   if (material.knownWords < MIN_KNOWN_WORDS)
     throw new Error(
@@ -106,8 +114,12 @@ async function ask(): Promise<MixedRound> {
       'There are too few words to practice now. Review what is due first.',
     )
   const theme = pickTheme(mixedRounds.value.map((round) => round.theme))
-  const planned = planRound(material.words, material.similar)
-  const questions = await onlyReadable(
+  const planned = withSaved(
+    planRound(material.words, material.similar, canHear),
+    mixedRounds.value,
+    own ?? [],
+  )
+  const questions = await onlyFair(
     await askMixedPractice(theme, planned, material),
   )
   if (questions.length < MIN_QUESTIONS)
@@ -117,15 +129,20 @@ async function ask(): Promise<MixedRound> {
 
 const withoutTones = (pinyin: string) => pinyin.replaceAll(/[\s\d]/g, '')
 
-/** AI may split words, and use some that the user does not know. */
-async function onlyReadable(
-  questions: MixedQuestion[],
-): Promise<MixedQuestion[]> {
+/** AI may split words, use some that the user does not know, and offer a synonym as wrong. */
+async function onlyFair(questions: MixedQuestion[]): Promise<MixedQuestion[]> {
   const words = new GrammarWords()
   await words.load(
     questions.flatMap((q) => [...allWords(q), ...possibleWords(q)]),
   )
   return questions
+    .flatMap(
+      (question) =>
+        withoutSynonyms(
+          question,
+          (word) => words.entry(word)?.definitions ?? [],
+        ) ?? [],
+    )
     .map((question) =>
       joinSplitWords(question, (word) => {
         const entry = words.entry(word)

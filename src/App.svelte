@@ -21,12 +21,12 @@
   import CorrectionDialog from '@/components/CorrectionDialog.svelte'
   import DebugMenu from '@/components/DebugMenu.svelte'
   import GrammarSheet from '@/components/GrammarSheet.svelte'
+  import OfflineSign from '@/components/OfflineSign.svelte'
   import NoteDialog from '@/components/NoteDialog.svelte'
   import { toaster } from '@/components/Toaster.svelte'
   import { Popover, Portal, Toast } from '@skeletonlabs/skeleton-svelte'
   import type { Component, Snippet } from 'svelte'
   import Router, { router } from 'svelte-spa-router'
-  import { FlashcardsApi } from '@/lib/api/flashcards'
   import { isFooterHidden } from '@/stores/app'
   import { comparedWords } from '@/stores/comparison'
   import { entryToCorrect } from '@/stores/corrections'
@@ -42,11 +42,6 @@
 
   const props: Props = $props()
 
-  FlashcardsApi.sendUnsent()
-  // later, so that the app starts with less code
-  import('@/stores/training')
-    .then(({ sendTraining }) => sendTraining())
-    .catch(() => {})
   loadUserSettings(true)
 
   type ViewMode = keyof typeof routes
@@ -219,6 +214,7 @@
     ]}
   >
     {#if WITH_COMPARISON.includes(router.location)}<CompareBar />{/if}
+    <OfflineSign />
     <nav
       aria-label="Main"
       class="flex w-full max-w-md justify-self-center justify-center"

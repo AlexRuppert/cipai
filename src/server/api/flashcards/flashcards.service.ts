@@ -281,6 +281,7 @@ export abstract class FlashcardsService {
         reps: flashcardDirectionsTable.reps,
         lapses: flashcardDirectionsTable.lapses,
         state: flashcardDirectionsTable.state,
+        lastReview: flashcardDirectionsTable.lastReview,
       })
       .from(flashcardDirectionsTable)
       .innerJoin(

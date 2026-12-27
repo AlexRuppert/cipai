@@ -139,12 +139,15 @@ chooses that in settings or when no Chinese voice is available.
 ### Sessions
 
 A session should be reasonably completable in about five minutes; users can choose
-another length. It takes what is due, reviews before new words, so a backlog keeps
+another length, also for a single session before it starts, for example while waiting for a bus. It takes what is due, reviews before new words, so a backlog keeps
 new words back. The rest waits for another session. Repetitions
 replace prompts that were not shown yet, so that a session hardly grows while it runs. It
 may ask a word in several skills. Once nothing is due, the user
 may continue with prompts due in the next one to two days. The library's seven-day
 scheduled view is a forecast, not the contents of a session.
+
+At the end of a session of eight minutes or more, the user can finish or add a few well-known words that are not due, as a
+safeguard against forgetting them unnoticed. They are chosen at random, a little more often those not seen for long, and their ratings count.
 
 A session covers all of the user's cards by default. The user may limit it to
 chosen HSK levels, tags and lists, to words with any or with all of the tags.
@@ -160,6 +163,8 @@ Users can:
 - exclude a word from review completely, and include it again. The library is then also a place for
   notes and phrases that are too advanced to learn. An excluded word keeps the level it reached;
 - filter the library by tags, for words with any or with all of them, by lists and by HSK level;
+- tap a tag to see its words, and review or practice just these;
+- look at another screen and find the library as they left it, at the same word;
 - select many words and change all of them at once.
 
 #### Many at once
@@ -290,7 +295,8 @@ A retired entry is not a leftover: it is kept on purpose while it is in use.
 - **In the account:** everything a user learned, collected or paid AI for, so that it survives a lost phone and is the same on all devices.
 - **On the device only:** the AI key, how things are shown, where the user stopped in a text and the readings chosen there, recent searches, rounds of mixed practice,
   and what a training needs only for variety, such as the characters asked lately. Losing it costs little.
-- **On the device until it is sent:** answers of reviews and trainings. They never wait for the connection.
+- **On the device until it is sent:** answers of reviews and trainings. They never wait for the connection, and are sent on any screen once it is back.
+  Without one, the footer says so.
 - **Not kept:** what was not saved, such as results of AI search, comparisons, tags still to be reviewed and typed drafts. It is gone once the app is closed, also if the
   phone closes it by itself.
 
@@ -454,9 +460,11 @@ practice and to read at the point.
 AI writes a short round of exercises about words that the user is still learning. It trains what reviews do not: using a word in context,
 telling similar words apart, and understanding without English.
 
-- **Four formats take turns,** so that it does not get boring: a missing word, a riddle in easy Chinese, a choice between two similar words, and an
-  absurd word to find. A theme holds the sentences of a round together.
+- **Seven formats take turns,** so that it does not get boring: a missing word, a riddle in easy Chinese, a choice between two similar words, an
+  absurd word to find, a sentence to hear and build, the reply that fits in a chat, and a mini mystery at the end. A theme holds the sentences of a round together.
+- **Saved sentences first:** what the user hears can be a sentence that AI wrote before, which costs nothing.
 - **The app checks the answers,** as it knows them. AI judges nothing.
+- **Fair choices:** a word that means the same as the right one is never offered as wrong.
 - **The app chooses the words:** often forgotten ones first, then the least known. What is due is left out, because its review comes first.
 - **No schedule changes,** and nothing becomes due.
 - **On the device only:** the last few rounds can be played again for free. They are not part of a backup.
@@ -486,6 +494,7 @@ as new. The app checks this itself instead of trusting the AI.
 ### Wrong answers
 
 An answer in an unexpected format is never shown or saved; the user sees an error and can try again.
+If it was cut off because it got too long, the error says so, as the same request may fail again and costs money each time.
 
 AI output can be wrong, so everything generated is marked as AI. Any user may delete a shared
 answer or have it generated again, which replaces it for everyone. Answers are not edited by hand,
@@ -656,6 +665,14 @@ any other phrase.
 | 2026-12-27 | Results and choices of the character, tone and grammar training belong to the account, not to the device. |
 | 2026-12-27 | A login ends after 30 days without using the app, instead of seven. |
 | 2026-12-27 | What was not saved, also paid answers of AI, may be lost when the app is closed. It is not kept on the device. |
+| 2026-12-27 | Mixed practice also has a sentence to hear and build, the reply that fits in a chat, and a mini mystery as the end of a round. |
+| 2026-12-27 | A tap on a tag shows its words in the library, where they can be reviewed or practiced. |
+| 2026-12-27 | The library keeps its scroll position while the user looks at another screen, until the app is closed. |
+| 2026-12-27 | Selecting several search results at once is not intended for now. |
+| 2026-12-27 | Without a connection, the footer shows a small sign. Answers that wait are sent on any screen once it is back. |
+| 2026-12-27 | Sessions were still slightly too long: they have about 10% fewer prompts. The lengths are 3, 5, 8, 10 and 15 minutes. |
+| 2026-12-27 | The length can be changed for one session at its start, with one tap. |
+| 2026-12-27 | Well-known words are a choice at the end of sessions of eight minutes or more, never added by themselves. They count for the schedule. |
 
 Add a row when a product decision is made or reversed, and update the rules
 above to match.

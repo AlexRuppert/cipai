@@ -4,7 +4,10 @@ import {
   type MarkedWord,
 } from '@/lib/grammar/grammar'
 import type { PlannedQuestion } from '@/lib/mixed-practice/plan'
-import type { MixedQuestion } from '@/lib/mixed-practice/round'
+import {
+  MIN_HEARD_WORDS,
+  type MixedQuestion,
+} from '@/lib/mixed-practice/round'
 import type { MixedPracticeDto } from '@/server/api/flashcards/flashcards.schema'
 import { listOf, readAiWord, writeWord } from './ai-words'
 import { isRecord, isText, unexpectedFormat } from './checks'
@@ -24,29 +27,41 @@ export const mixedPracticeRequest = (
   level: levelOf(knownCharacters),
   known: known.join(' '),
   ...(knownWords <= known.length && { knownIsAll: true }),
-  questions: questions.map(({ kind, word, other }, id) => ({
-    id,
-    kind,
-    ...word,
-    ...(other && { other: `${other.word} (${other.meaning})` }),
-  })),
+  questions: questions.flatMap(({ kind, word, other, ready }, id) =>
+    ready
+      ? []
+      : {
+          id,
+          kind,
+          ...word,
+          ...(other && { other: `${other.word} (${other.meaning})` }),
+        },
+  ),
 })
 
-/** Eight questions are about 2,500 tokens. */
-export const MAX_TOKENS = 4000
+/** Nine questions are about 3,500 tokens. */
+export const MAX_TOKENS = 6000
 
 const MAX_LENGTH = 20
-const WRONG_WORDS = 3
+/** In a story, the sentences around it help. */
+const MAX_STORY_LENGTH = 28
+/** More than are shown: `withoutSynonyms` may leave some out. */
+const WRONG_WORDS = { min: 3, max: 5 }
 const CLUES = 3
+const WRONG_REPLIES = 2
+const STORY_LENGTH = { min: 4, max: 7 }
 /** Endings that say nothing about a word, such as 子 of 筷子. */
 const ENDINGS = new Set(['子', '儿', '头'])
 
-function readSentence(value: unknown): MarkedWord[] | undefined {
+function readSentence(
+  value: unknown,
+  maxLength = MAX_LENGTH,
+): MarkedWord[] | undefined {
   const words = listOf(value).map(readAiWord)
   if (!words.length || !words.every((word) => word !== undefined))
     return undefined
   const text = joinWords(words)
-  return hasHanzi(text) && [...text].length <= MAX_LENGTH
+  return hasHanzi(text) && [...text].length <= maxLength
     ? words.map(({ text, pinyin }) => ({ text, pinyin }))
     : undefined
 }
@@ -61,12 +76,90 @@ function readWrong(value: unknown, not: string): string[] | undefined {
   const wrong = listOf(value)
     .flatMap((item) => readAiWord(listOf(item).slice(0, 2)) ?? [])
     .filter(({ text, pinyin }) => pinyin && !used.has(text) && used.add(text))
-    .slice(0, WRONG_WORDS)
-  return wrong.length === WRONG_WORDS ? wrong.map(writeWord) : undefined
+    .slice(0, WRONG_WORDS.max)
+  return wrong.length >= WRONG_WORDS.min ? wrong.map(writeWord) : undefined
 }
 
 const marked = ({ word, pinyin }: PlannedQuestion['word']) =>
   writeWord({ text: word, pinyin: pinyin.replaceAll(/\s/g, '') })
+
+/** A sentence with its English, as a clue or in a story. */
+function readTranslated(value: unknown, maxLength?: number) {
+  if (!isRecord(value) || !isText(value.en)) return undefined
+  const words = readSentence(value.words, maxLength)
+  return words && { words, zh: write(words), en: value.en.trim() }
+}
+
+const onlyHanzi = (text: string) => text.replaceAll(/\P{Script=Han}/gu, '')
+
+const withoutWords = ({ zh, en }: { zh: string; en: string }) => ({ zh, en })
+
+function readReply(
+  item: Record<string, unknown>,
+  { word }: PlannedQuestion,
+): MixedQuestion | undefined {
+  const line = readTranslated(item)
+  const replies = listOf(item.replies).map((reply) => readTranslated(reply))
+  const [reply, ...wrong] = replies.filter((other) => other !== undefined)
+  const texts = new Set([reply, ...wrong].map((r) => r && joinWords(r.words)))
+  const isUsable =
+    line &&
+    reply &&
+    count(line.words, word.word) === 1 &&
+    wrong.length === WRONG_REPLIES &&
+    replies.length === texts.size
+  return isUsable
+    ? {
+        kind: 'reply',
+        word: marked(word),
+        sentence: line.zh,
+        en: line.en,
+        reply: withoutWords(reply),
+        wrong: wrong.map(({ zh }) => zh),
+      }
+    : undefined
+}
+
+function readMystery(
+  item: Record<string, unknown>,
+  { word }: PlannedQuestion,
+): MixedQuestion | undefined {
+  const items = listOf(item.story)
+  const story = items
+    .map((sentence) => readTranslated(sentence, MAX_STORY_LENGTH))
+    .filter((sentence) => sentence !== undefined)
+  const ask = readTranslated(item.ask)
+  const { answer } = item
+  // AI sometimes repeats the whole sentence instead of its text
+  const repeated = readTranslated(item.proof, MAX_STORY_LENGTH)
+  const proof = repeated ? joinWords(repeated.words) : item.proof
+  const proofs = isText(proof)
+    ? story.flatMap(({ words }, index) =>
+        // it may be without "I said:"
+        onlyHanzi(joinWords(words)).includes(onlyHanzi(proof)) ? [index] : [],
+      )
+    : []
+  const isUsable =
+    ask &&
+    isText(answer) &&
+    hasHanzi(String(proof)) &&
+    // without one of its sentences, a story makes no sense
+    story.length === items.length &&
+    story.length >= STORY_LENGTH.min &&
+    story.length <= STORY_LENGTH.max &&
+    proofs.length === 1 &&
+    [ask, ...story].some(({ words }) => count(words, word.word))
+  return isUsable
+    ? {
+        kind: 'mystery',
+        word: marked(word),
+        story: story.map(withoutWords),
+        ask: withoutWords(ask),
+        answer: answer.trim(),
+        proof: proofs[0]!,
+      }
+    : undefined
+}
 
 function readRiddle(
   item: Record<string, unknown>,
@@ -75,11 +168,10 @@ function readRiddle(
   const wrong = readWrong(item.wrong, word.word)
   const telling = [...word.word].filter((char) => !ENDINGS.has(char))
   const clues = listOf(item.clues).flatMap((clue) => {
-    if (!isRecord(clue) || !isText(clue.en)) return []
-    const words = readSentence(clue.words)
-    if (!words || telling.some((char) => joinWords(words).includes(char)))
-      return []
-    return [{ zh: write(words), en: clue.en.trim() }]
+    const read = readTranslated(clue)
+    return read && !telling.some((c) => joinWords(read.words).includes(c))
+      ? withoutWords(read)
+      : []
   })
   return wrong && clues.length === CLUES
     ? { kind: 'riddle', word: marked(word), clues, wrong }
@@ -92,6 +184,8 @@ function readQuestion(
 ): MixedQuestion | undefined {
   const { kind, word, other } = planned
   if (kind === 'riddle') return readRiddle(item, planned)
+  if (kind === 'reply') return readReply(item, planned)
+  if (kind === 'mystery') return readMystery(item, planned)
   const words = readSentence(item.words)
   if (!words || !isText(item.en) || count(words, word.word) !== 1)
     return undefined
@@ -100,6 +194,10 @@ function readQuestion(
     sentence: write(words),
     en: item.en.trim(),
   }
+  if (kind === 'listen')
+    return words.filter(({ pinyin }) => pinyin).length >= MIN_HEARD_WORDS
+      ? { ...shared, kind }
+      : undefined
   if (kind === 'odd') {
     if (!isRecord(item.swap)) return undefined
     const { right } = item.swap
@@ -128,11 +226,19 @@ export function parseMixedPractice(
   response: unknown,
   planned: PlannedQuestion[],
 ): MixedQuestion[] {
-  const items = listOf(isRecord(response) && response.questions).filter(isRecord)
+  const answer = isRecord(response) ? response : {}
+  const items = listOf(answer.questions).filter(isRecord)
+  let written = 0
   const questions = planned.flatMap((question, id) => {
-    const item = items.find((other) => other.id === id)
-    return (item && readQuestion(item, question)) ?? []
+    if (question.ready) return question.ready
+    const item =
+      question.kind === 'mystery'
+        ? answer.mystery
+        : items.find((other) => other.id === id)
+    const read = isRecord(item) ? readQuestion(item, question) : undefined
+    if (read) written += 1
+    return read ?? []
   })
-  if (!questions.length) throw unexpectedFormat()
+  if (!written) throw unexpectedFormat()
   return questions
 }

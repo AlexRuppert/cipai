@@ -10,10 +10,16 @@ export const FAKE_AI = `(() => {
   window.calls = []
   const example = { sentence: '这是例子。', pinyinToneNumbersText: 'zhe4 shi4 li4zi5.', translation: 'Fake example.' }
   const answer = (input) => {
-    if (input.theme && input.questions) return { questions: input.questions.map(({ id, kind, word, pinyin }) => {
+    if (input.theme && input.questions) return { mystery: {
+      ask: { words: [['谁', 'shei2'], ['？', '']], en: 'Fake question?' },
+      answer: 'Fake answer.',
+      proof: '狗',
+      story: [[input.questions.at(-1).word, input.questions.at(-1).pinyin], ['猫', 'mao1'], ['狗', 'gou3'], ['鱼', 'yu2']].map((word, n) => ({ words: [word, ['。', '']], en: 'Fake story ' + n + '.' })),
+    }, questions: input.questions.map(({ id, kind, word, pinyin }) => {
       const wrong = [['猫', 'mao1'], ['狗', 'gou3'], ['鱼', 'yu2'], ['鸟', 'niao3']]
       const clue = (zh, reading, en) => ({ words: [[zh, reading], ['。', '']], en })
       if (kind === 'riddle') return { id, wrong, clues: [clue('大', 'da4', 'Fake vague clue.'), clue('小', 'xiao3', 'Fake better clue.'), clue('好', 'hao3', 'Fake last clue.')] }
+      if (kind === 'reply') return { id, ...clue(word, pinyin, 'Fake chat line.'), replies: [clue('好', 'hao3', 'Fake right reply.'), clue('大', 'da4', 'Fake wrong reply.'), clue('小', 'xiao3', 'Fake wrong reply.')] }
       return {
         id, wrong, en: 'Fake sentence about ' + word + '.',
         words: [['我', 'wo3'], ['有', 'you3'], [word, pinyin], ['和', 'he2'], ['书', 'shu1'], ['。', '']],

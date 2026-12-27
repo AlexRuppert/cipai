@@ -24,7 +24,7 @@
   import { entryOf, sortWords, type ListedWord } from '@/lib/transfer/word-list'
   import { fullName, namesOf } from '@/lib/word-lists/word-lists'
   import type { WordListDto } from '@/server/api/word-lists/word-lists.schema'
-  import { library } from '@/stores/library'
+  import { showOnly } from '@/stores/library'
   import { lookedUpCount } from '@/stores/list-lookup'
   import { loadWordLists, wordLists } from '@/stores/word-lists'
   import {
@@ -202,12 +202,7 @@
   }
 
   function showInLibrary(id: number) {
-    library.value = {
-      ...library.value,
-      mode: 'all',
-      text: '',
-      filter: { listIds: [id] },
-    }
+    showOnly({ listIds: [id] })
     push('/library')
   }
 

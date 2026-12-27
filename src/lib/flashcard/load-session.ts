@@ -1,10 +1,12 @@
 import { FlashcardsApi } from '@/lib/api/flashcards'
 import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
+import { offeredMinutes, SESSION_MINUTES } from '@/lib/settings/user-settings'
 import { loadUserSettings, userSettings } from '@/stores/user-settings'
 import { DIFFICULT } from './filter'
 import { isBackAfterPause } from './highlights'
 import { createPractice, wordsPerPractice } from './practice'
-import { buildSession, promptsPerSession } from './review'
+import { inPractice } from './directions'
+import { buildSession, promptsPerSession, type ReviewItem } from './review'
 import { createSession, type Session } from './session'
 import type { SessionPlan } from './session-plan'
 
@@ -15,6 +17,10 @@ export interface LoadedSession {
   /** The rest is for the end of a session, so it is zero while there is one to do. */
   dueOverall: number
   toPractice: number
+  /** The same with another length; only if the length makes a difference. */
+  resize?: (minutes: number) => Pick<LoadedSession, 'session' | 'waiting'>
+  /** Words that are not due, to add at the end. */
+  wellKnown?: ReviewItem[]
   /** All cards with something due, if they were loaded. */
   dueCards?: FlashcardDto.Output.Get[]
   /** The user has no words, or all that were never reviewed are excluded. */
@@ -23,40 +29,72 @@ export interface LoadedSession {
   isBack?: boolean
 }
 
+export const sessionMinutes = () =>
+  offeredMinutes(userSettings.value.sessionMinutes)
+
 /** What is due within the given days, or only how much. Null if it could not be loaded. */
 export async function loadDue(
   { only }: SessionPlan,
-  days: number,
-  isOnlyCount = false,
+  {
+    days = 0,
+    minutes,
+    isOnlyCount = false,
+    withWellKnown = false,
+  }: {
+    days?: number
+    /** Instead of the length in the settings. */
+    minutes?: number | null
+    isOnlyCount?: boolean
+    withWellKnown?: boolean
+  } = {},
 ): Promise<LoadedSession | null> {
   const early = isOnlyCount ? loadOthers(!!only) : null
-  const [due] = await Promise.all([
+  const [due, wellKnown] = await Promise.all([
     FlashcardsApi.getScheduledFlashcards(days, only),
+    withWellKnown ? loadWellKnown(only) : undefined,
     loadUserSettings(),
   ])
   if (!due) return null
-  const limit = isOnlyCount
-    ? 0
-    : promptsPerSession(userSettings.value.sessionMinutes)
-  const { items, waiting } = buildSession(
-    due.items,
-    due.now,
-    days,
-    limit,
-    only?.skill,
-  )
-  const others = items.length
+  const build = (limit: number) => {
+    const { items, waiting } = buildSession(
+      due.items,
+      due.now,
+      days,
+      limit,
+      only?.skill,
+    )
+    return { session: createSession(items, limit), waiting }
+  }
+  const resize = (minutes: number) => build(promptsPerSession(minutes))
+  const { session, waiting } = isOnlyCount
+    ? build(0)
+    : resize(minutes ?? sessionMinutes())
+  const others = session.steps.length
     ? { dueOverall: 0, toPractice: 0 }
     : await (early ?? loadOthers(!!only))
   return {
-    session: createSession(items, limit),
+    session,
     waiting,
+    wellKnown,
+    ...(resize(SESSION_MINUTES[0]!).waiting > 0 && { resize }),
     ...others,
     // a word that was never answered is due at once
     hasNoWords: !only && !due.items.length && !due.lastAnswer,
     isBack: isBackAfterPause(due.lastAnswer, due.now),
     ...(!only && days === 0 && { dueCards: due.items }),
   }
+}
+
+async function loadWellKnown(
+  only: SessionPlan['only'] = {},
+): Promise<ReviewItem[]> {
+  const words = await FlashcardsApi.getWellKnown(only)
+  return words.map(({ skill, flashcard }) => ({
+    flashcard,
+    skill,
+    directions: inPractice(flashcard.directions, skill),
+    isNewWord: false,
+  }))
 }
 
 /** What else the end of a session offers; nothing if it cannot be loaded. */
@@ -82,7 +120,7 @@ export async function loadPractice(
   const page = await FlashcardsApi.getPractice({
     ...(only ?? DIFFICULT),
     offset: skip,
-    limit: wordsPerPractice(userSettings.value.sessionMinutes),
+    limit: wordsPerPractice(sessionMinutes()),
   })
   if (!page) return null
   return {

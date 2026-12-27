@@ -1,13 +1,13 @@
-<!-- Mixed practice with words to choose from: a gap, two similar words, or a riddle. Created anew for each question. -->
+<!-- Mixed practice with words to choose from: a gap, two similar words, a riddle, or replies. Created anew for each question. -->
 <script lang="ts">
   import { createDoubleTapGuard } from '@/lib/double-tap'
   import { groupWords, joinWords, readWords } from '@/lib/grammar/grammar'
   import type { GrammarWords } from '@/lib/grammar/grammar-words.svelte'
   import {
     optionsOf,
+    rightOf,
     textOf,
-    type RiddleQuestion,
-    type SentenceQuestion,
+    type ChoiceQuestion,
   } from '@/lib/mixed-practice/round'
   import { shortcutKey } from '@/lib/shortcuts'
   import { untrack } from 'svelte'
@@ -19,7 +19,7 @@
   import TrainingStep from './TrainingStep.svelte'
 
   interface Props {
-    question: SentenceQuestion | RiddleQuestion
+    question: ChoiceQuestion
     words: GrammarWords
     nextLabel: string
     onAnswer: (isRight: boolean) => void
@@ -33,9 +33,10 @@
     gap: 'Which word is missing?',
     duel: 'Which of the two fits?',
     riddle: 'What is it?',
+    reply: 'Which reply fits?',
   }
-  const options = untrack(() => optionsOf(question).map((word) => [word]))
-  const right = $derived(textOf(question.word))
+  const options = untrack(() => optionsOf(question))
+  const right = $derived(textOf(rightOf(question)))
   const clues = $derived(question.kind === 'riddle' ? question.clues : [])
   let shownClues = $state<number>(1)
   let wrong = $state.raw<string[]>([])
@@ -45,7 +46,9 @@
 
   const hasMoreClues = $derived(shownClues < clues.length)
   const groups = $derived(
-    question.kind === 'riddle' ? [] : groupWords(readWords(question.sentence)),
+    question.kind === 'gap' || question.kind === 'duel'
+      ? groupWords(readWords(question.sentence))
+      : [],
   )
 
   function choose(text: string) {
@@ -91,6 +94,13 @@
         <li class="animate-rise-in"><GrammarPlain words={readWords(zh)} /></li>
       {/each}
     </ol>
+  {:else if question.kind === 'reply'}
+    <!-- as in a chat -->
+    <p
+      class="max-w-9/10 justify-self-start rounded-lg rounded-bl-none bg-surface-500/20 px-3.5 py-2.5"
+    >
+      <GrammarPlain words={readWords(question.sentence)} />
+    </p>
   {:else}
     {#if question.kind === 'gap'}
       <p class="text-lg">{question.en}</p>
@@ -106,7 +116,7 @@
       {right}
       {isDone}
       {wrong}
-      areWords
+      areWords={question.kind !== 'reply'}
       onChoose={choose}
     />
     {#if hasMoreClues && !isDone}

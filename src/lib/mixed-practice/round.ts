@@ -1,8 +1,10 @@
+import { areAlike, shareMeaning } from '../dictionary/synonyms'
 import {
   isBasicWord,
   joinWords,
   readWords,
   type MarkedWord,
+  type WordGroup,
 } from '../grammar/grammar'
 import { writeWord } from '../llm/ai-words'
 import { shuffle } from '../training/certainty'
@@ -19,10 +21,14 @@ export type SentenceQuestion = Asked & {
   en: string
   wrong: string[]
 }
+interface Translated {
+  zh: string
+  en: string
+}
 export type RiddleQuestion = Asked & {
   kind: 'riddle'
   /** From vague to obvious. */
-  clues: { zh: string; en: string }[]
+  clues: Translated[]
   wrong: string[]
 }
 export type OddQuestion = Asked & {
@@ -34,7 +40,37 @@ export type OddQuestion = Asked & {
   right: string
   odd: string
 }
-export type MixedQuestion = SentenceQuestion | RiddleQuestion | OddQuestion
+export type ListenQuestion = Asked & {
+  kind: 'listen'
+  sentence: string
+  en: string
+}
+export type ReplyQuestion = Asked & {
+  kind: 'reply'
+  /** What somebody writes in a chat. */
+  sentence: string
+  en: string
+  reply: Translated
+  /** Replies that do not fit. */
+  wrong: string[]
+}
+export type MysteryQuestion = Asked & {
+  kind: 'mystery'
+  story: Translated[]
+  ask: Translated
+  /** In English. */
+  answer: string
+  /** Which sentence of the story answers it. */
+  proof: number
+}
+export type MixedQuestion =
+  | SentenceQuestion
+  | RiddleQuestion
+  | OddQuestion
+  | ListenQuestion
+  | ReplyQuestion
+  | MysteryQuestion
+export type ChoiceQuestion = SentenceQuestion | RiddleQuestion | ReplyQuestion
 
 export interface MixedRound {
   id: string
@@ -58,11 +94,46 @@ export const withAnswer = (
   answers: [...(isFinished(round) ? [] : round.answers), isRight],
 })
 
-/** The right word and the wrong ones, mixed. */
+export const rightOf = (question: ChoiceQuestion) =>
+  question.kind === 'reply' ? question.reply.zh : question.word
+
+/** The right word or reply and the wrong ones, mixed. */
 export const optionsOf = (
-  { word, wrong }: SentenceQuestion | RiddleQuestion,
+  question: ChoiceQuestion,
   random: () => number = Math.random,
-): MarkedWord[] => shuffle([word, ...wrong], random).flatMap(readWords)
+): MarkedWord[][] =>
+  shuffle([rightOf(question), ...question.wrong], random).map(readWords)
+
+/** Fewer words say nothing about what was heard. */
+export const MIN_HEARD_WORDS = 4
+
+/** The words of a sentence, each with the punctuation after it. */
+export const piecesOf = (sentence: string): WordGroup[] =>
+  readWords(sentence).reduce<WordGroup[]>((pieces, word) => {
+    const last = pieces.at(-1)
+    if (word.pinyin) pieces.push({ words: [word], after: '' })
+    else if (last) last.after += word.text
+    return pieces
+  }, [])
+
+const textOfPieces = (pieces: WordGroup[]) =>
+  pieces.map(({ words }) => joinWords(words)).join('')
+
+/** The same words may change places. */
+export const isAsHeard = (sentence: string, pieces: WordGroup[]) =>
+  textOfPieces(pieces) === textOfPieces(piecesOf(sentence))
+
+/** To build the sentence from; never in the right order already. */
+export function mixedPieces(
+  sentence: string,
+  random: () => number = Math.random,
+): WordGroup[] {
+  const pieces = shuffle(piecesOf(sentence), random).map((piece) => ({
+    ...piece,
+    after: '',
+  }))
+  return isAsHeard(sentence, pieces) ? [...pieces.slice(1), pieces[0]!] : pieces
+}
 
 /** The words as shown, with the one that does not belong. */
 export const withOdd = ({ sentence, right, odd }: OddQuestion): MarkedWord[] =>
@@ -80,24 +151,19 @@ export const highlight = (sentence: string, text: string) =>
 
 /** The texts that must be understood to answer, each with the words it consists of. */
 export function textsToRead(question: MixedQuestion): MarkedWord[][] {
-  if (question.kind === 'riddle')
-    return question.clues.map(({ zh }) => readWords(zh))
   const target = textOf(question.word)
-  const words =
-    question.kind === 'odd'
-      ? [...readWords(question.sentence), ...readWords(question.odd)]
-      : readWords(question.sentence)
-  return [words.filter(({ text }) => text !== target)]
+  const texts = sentencesOf(question).map(readWords)
+  if (question.kind === 'odd') texts[0]!.push(...readWords(question.odd))
+  return texts.map((words) => words.filter(({ text }) => text !== target))
 }
 
 /** All words that a question or its answer shows. */
 export const allWords = (question: MixedQuestion): MarkedWord[] =>
   [
     question.word,
-    ...(question.kind === 'riddle'
-      ? question.clues.map(({ zh }) => zh)
-      : [question.sentence]),
-    ...(question.kind === 'odd' ? [question.odd] : question.wrong),
+    ...sentencesOf(question),
+    ...(question.kind === 'odd' ? [question.odd] : []),
+    ...('wrong' in question ? question.wrong : []),
   ]
     .flatMap(readWords)
     .filter(({ pinyin }) => pinyin)
@@ -112,6 +178,35 @@ const joined = (words: MarkedWord[]): MarkedWord => ({
   text: joinWords(words),
   pinyin: words.map(({ pinyin }) => pinyin).join(''),
 })
+
+/** AI is asked for more, as some may be left out. */
+const WRONG_WORDS = 3
+
+/**
+ * Without wrong choices that could be right too, because they mean the same. Undefined if too
+ * few are left.
+ */
+export function withoutSynonyms(
+  question: MixedQuestion,
+  meaningsOf: (word: MarkedWord) => string[],
+): MixedQuestion | undefined {
+  const { kind } = question
+  if (kind !== 'gap' && kind !== 'duel' && kind !== 'riddle') return question
+  const [right] = readWords(question.word)
+  const meanings = meaningsOf(right!)
+  const wrong = question.wrong
+    .filter((marked) => {
+      const [word] = readWords(marked)
+      return (
+        !areAlike(right!.text, word!.text) &&
+        !shareMeaning(meanings, meaningsOf(word!))
+      )
+    })
+    .slice(0, WRONG_WORDS)
+  return wrong.length < (kind === 'duel' ? 1 : WRONG_WORDS)
+    ? undefined
+    : { ...question, wrong }
+}
 
 /** What may be a word that AI split. Words that the question needs apart stay. */
 function splitAt(
@@ -128,10 +223,41 @@ function splitAt(
   return isPossible ? joined(parts) : undefined
 }
 
-const sentencesOf = (question: MixedQuestion) =>
-  question.kind === 'riddle'
-    ? question.clues.map(({ zh }) => zh)
-    : [question.sentence]
+/** With each of its Chinese sentences changed; single words stay. */
+function changeSentences(
+  question: MixedQuestion,
+  change: (zh: string) => string,
+): MixedQuestion {
+  const changeZh = ({ zh, en }: Translated) => ({ zh: change(zh), en })
+  switch (question.kind) {
+    case 'riddle':
+      return { ...question, clues: question.clues.map(changeZh) }
+    case 'mystery':
+      return {
+        ...question,
+        ask: changeZh(question.ask),
+        story: question.story.map(changeZh),
+      }
+    case 'reply':
+      return {
+        ...question,
+        sentence: change(question.sentence),
+        reply: changeZh(question.reply),
+        wrong: question.wrong.map(change),
+      }
+    default:
+      return { ...question, sentence: change(question.sentence) }
+  }
+}
+
+function sentencesOf(question: MixedQuestion): string[] {
+  const sentences: string[] = []
+  changeSentences(question, (zh) => {
+    sentences.push(zh)
+    return zh
+  })
+  return sentences
+}
 
 const keptApart = (question: MixedQuestion) => [
   textOf(question.word),
@@ -168,12 +294,7 @@ export function joinSplitWords(
     }
     return result.map(writeWord).join(' ')
   }
-  return question.kind === 'riddle'
-    ? {
-        ...question,
-        clues: question.clues.map(({ zh, en }) => ({ zh: join(zh), en })),
-      }
-    : { ...question, sentence: join(question.sentence) }
+  return changeSentences(question, join)
 }
 
 /** The words with a wrong answer, each once. */

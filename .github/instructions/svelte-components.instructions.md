@@ -42,6 +42,8 @@ plain `Props` interface.
 - Shared state uses `writable` and `.value` from
   [svelte.svelte.ts](../../src/lib/svelte.svelte.ts); see
   [src/stores](../../src/stores).
+- A class with state that outlives its screen, such as [CardList](../../src/lib/flashcard/card-list.svelte.ts), needs getters
+  instead of `$derived`, which ends with the screen that created it. Only `bun run ui` shows this, as the warning `derived_inert`.
 
 ## Mobile Safari
 
@@ -96,7 +98,7 @@ exists only as markup, extract it instead of writing a second version.
 | [SharedAnswer](../../src/components/SharedAnswer.svelte) | What AI says about a character for everyone, with asking again and deleting |
 | [FilterChip](../../src/components/FilterChip.svelte) | A choice that is on or off; not for switching views |
 | [Dial](../../src/components/Dial.svelte) | Buttons in a quarter circle under the thumb, on phones; change its shapes for all screens in [dial.ts](../../src/lib/dial.ts) |
-| [TrainingStep](../../src/components/TrainingStep.svelte), [AnswerOptions](../../src/components/AnswerOptions.svelte), [GapSentence](../../src/components/GapSentence.svelte), [NextButton](../../src/components/NextButton.svelte) | A question of a training: its layout, the choices, a missing word, and the way on |
+| [TrainingStep](../../src/components/TrainingStep.svelte), [AnswerOptions](../../src/components/AnswerOptions.svelte), [GapSentence](../../src/components/GapSentence.svelte), [TileOrder](../../src/components/TileOrder.svelte), [NextButton](../../src/components/NextButton.svelte) | A question of a training: its layout, the choices, a missing word, tiles to put in order, and the way on |
 | [TagFilter](../../src/components/TagFilter.svelte) | Limits words to any or all of some tags |
 | [SearchModeSwitch](../../src/components/SearchModeSwitch.svelte) | Switches between two views of a screen |
 | [SelectionHeader](../../src/components/SelectionHeader.svelte), [SelectionBar](../../src/components/SelectionBar.svelte), [SelectMark](../../src/components/SelectMark.svelte) | Selecting several rows of a list and acting on them |

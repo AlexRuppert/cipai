@@ -5,6 +5,7 @@ import {
   segmentInput,
   type TestUser,
 } from '@/test/api'
+import { LIMITS } from '@/lib/dictionary/entry-content'
 import { beforeAll, describe, expect, test } from 'bun:test'
 import type { PhraseDto } from './phrases/phrases.schema'
 
@@ -91,6 +92,71 @@ describe('phrases', () => {
       ['你', 'pronoun'],
       ['好', 'adjective'],
     ])
+  })
+
+  const text = (length: number) => 'a'.repeat(length)
+  const example = { charText: '龙。', pinyinText: 'long2', translation: 'x' }
+  const add = async (charText: string, changes: object) => {
+    const phrase = { ...phraseInput(charText, 'long2', 'dragon'), ...changes }
+    const { status } = await alice.request('POST', '/dictionary/phrases', {
+      phrases: [phrase],
+    })
+    return status
+  }
+
+  const tooLong: [string, object][] = [
+    ['Hanzi', { charText: '龙'.repeat(LIMITS.hanzi + 1) }],
+    ['pinyin', { pinyinText: text(LIMITS.pinyin + 1) }],
+    ['meaning', { definitions: [text(LIMITS.definition + 1)] }],
+    [
+      'list of meanings',
+      { definitions: Array(LIMITS.definitions + 1).fill('x') },
+    ],
+    ['measure word', { measureWord: text(LIMITS.measureWord + 1) }],
+    [
+      'example sentence',
+      { example: { ...example, charText: text(LIMITS.sentence + 1) } },
+    ],
+    [
+      'example pinyin',
+      { example: { ...example, pinyinText: text(LIMITS.pinyin + 1) } },
+    ],
+    [
+      'example translation',
+      { example: { ...example, translation: text(LIMITS.translation + 1) } },
+    ],
+  ]
+  test.each(tooLong)('are refused with a too long %s', async (_, changes) => {
+    expect(await add('龙', changes)).toBe(422)
+    const segment = { ...segmentInput('龙', 'long2', 'dragon', 0), ...changes }
+    expect(await add('龙龙', { segments: [segment] })).toBe(422)
+    expect(await search(alice, '龙')).toEqual([])
+  })
+
+  test('are refused with too many parts', async () => {
+    const segments = Array.from({ length: LIMITS.segments + 1 }, (_, index) =>
+      segmentInput('虎', 'hu3', 'tiger', index),
+    )
+    expect(await add('虎虎', { segments })).toBe(422)
+    expect(await search(alice, '虎')).toEqual([])
+  })
+
+  test('are saved when exactly as long as allowed', async () => {
+    const charText = '凤'.repeat(LIMITS.hanzi)
+    const status = await add(charText, {
+      definitions: Array.from({ length: LIMITS.definitions }, (_, index) =>
+        String(index).padStart(LIMITS.definition, 'a'),
+      ),
+      measureWord: text(LIMITS.measureWord),
+      example: {
+        ...example,
+        charText: '凤'.repeat(LIMITS.sentence),
+        translation: text(LIMITS.translation),
+      },
+    })
+    expect(status).toBe(200)
+    const [saved] = await search(alice, charText)
+    expect(saved.definitions).toHaveLength(LIMITS.definitions)
   })
 })
 

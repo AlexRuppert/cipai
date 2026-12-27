@@ -77,6 +77,7 @@ export interface CardOutline {
     due: Date
     stability: number
     difficulty: number
+    lastReview?: Date | null
   })[]
 }
 

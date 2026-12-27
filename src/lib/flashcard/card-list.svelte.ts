@@ -8,12 +8,14 @@ import {
   applyChanges,
   loadFirstAndPage,
   nextOffset,
+  PAGE_SIZE,
 } from './pages'
 
 type Page = FlashcardDto.Output.Page
 type Card = FlashcardDto.Output.Get
 /** Which cards to show; `offset` and `limit` are added for each page. */
-type Query = Omit<FlashcardDto.Input.Query, 'offset' | 'limit'>
+export type CardQuery = Omit<FlashcardDto.Input.Query, 'offset' | 'limit'>
+type Query = CardQuery
 type Fetch = (
   query: Query & { offset?: number; limit?: number },
 ) => Promise<Page | null>
@@ -21,7 +23,10 @@ type Fetch = (
 /** What was just reset is due by the clock of the server, which may be a little ahead. */
 const CLOCK_TOLERANCE_MS = 60_000
 
-/** Cards that are loaded in pages. A load keeps the old ones until it is done. */
+/**
+ * Cards that are loaded in pages. A load keeps the old ones until it is done. It outlives the
+ * screen that created it, so it has getters: a `$derived` would end with that screen.
+ */
 export class CardList {
   /** Null until something was loaded. */
   // raw: replaced as a whole, so that loadMore can tell whether it changed
@@ -29,18 +34,26 @@ export class CardList {
   /** What `page` is the answer to. */
   shown = $state.raw<Query>({})
   /** Changes when the cards of another query are shown. */
-  shownKey = $derived(JSON.stringify(this.shown))
+  get shownKey() {
+    return JSON.stringify(this.shown)
+  }
   isLoading = $state(false)
   /** Whether `page` still has the cards of an earlier query. */
-  isOutdated = $derived.by(() => this.shownKey !== JSON.stringify(this.#query))
+  get isOutdated() {
+    return this.shownKey !== JSON.stringify(this.#query)
+  }
   /** Until then, loading more would ask for what is already on its way. */
   #isCompleting = $state(false)
-  hasMore = $derived(
-    !this.#isCompleting &&
+  get hasMore() {
+    return (
+      !this.#isCompleting &&
       !!this.page &&
-      this.page.items.length < this.page.total,
-  )
-  hasFailed = $derived(!this.isLoading && !this.page)
+      this.page.items.length < this.page.total
+    )
+  }
+  get hasFailed() {
+    return !this.isLoading && !this.page
+  }
 
   /** When the cards were last loaded. */
   loadedAt = new Date()
@@ -79,7 +92,12 @@ export class CardList {
     // the first cards alone would shorten a list that is already shown, and a text
     // search costs the server too much to run it twice
     if (query.phraseQuery || (this.page && !this.isOutdated)) {
-      const page = await this.#fetch(query)
+      // as many as before, or the user would lose the place in a long list
+      const count = this.isOutdated ? 0 : (this.page?.items.length ?? 0)
+      const page = await this.#fetch({
+        ...query,
+        ...(count > PAGE_SIZE && { limit: count }),
+      })
       if (page) show(page)
     } else {
       await loadFirstAndPage((limit) => this.#fetch({ ...query, limit }), show)

@@ -27,6 +27,8 @@
     options?: (Tag & { count?: number })[]
     /** For a parent that shows the assigned tags itself. */
     areAssignedHidden?: boolean
+    /** Shows the words with a tag. Without it, a tap on a tag does nothing. */
+    onOpen?: (tag: Tag) => void
     /** Offers tags that AI suggests for this word. */
     suggestFor?: TaggedPhrase
 
@@ -43,6 +45,7 @@
     options,
     areAssignedHidden = false,
     suggestFor,
+    onOpen,
 
     onAssignTags,
     onRemoveTags,
@@ -205,9 +208,15 @@
 </script>
 
 {#snippet tagChip(tag: Tag, className = '', hidden = false)}
-  <span
+  <!-- the whole height of the row can be tapped -->
+  <svelte:element
+    this={onOpen ? 'button' : 'span'}
+    type={onOpen && 'button'}
+    title={onOpen && `Show the words with “${tag.name}”`}
+    onclick={onOpen && (() => onOpen(tag))}
     class={[
       'chip preset-tonal shrink-0 max-w-full gap-1.5 ring-1 ring-inset p-1',
+      onOpen && 'relative after:absolute after:inset-x-0 after:-inset-y-2',
       className,
       hidden && 'invisible absolute',
     ]}
@@ -217,7 +226,7 @@
     <span class="truncate leading-5 pr-1">
       {tag.emoji ? `${tag.emoji} ` : ''}{tag.name}
     </span>
-  </span>
+  </svelte:element>
 {/snippet}
 
 {#snippet pickerForm()}
@@ -407,7 +416,7 @@
           <Popover.Content
             class="max-h-64 w-[min(20rem,calc(100vw-2rem))] overflow-y-auto rounded-md border border-surface-300-700 bg-surface-50-950 p-2 shadow-lg"
           >
-            <div class="flex flex-wrap gap-1.5">
+            <div class={['flex flex-wrap gap-1.5', onOpen && 'gap-y-4 py-2']}>
               {#each tags as tag (tag.id)}
                 {@render tagChip(tag)}
               {/each}

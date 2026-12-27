@@ -254,6 +254,14 @@ export class FlashcardsApi {
     )
   }
 
+  /** Words to ask before they are due; none if it failed. */
+  static async getWellKnown(query: FlashcardDto.Input.WellKnownQuery) {
+    const { data, error } = await client.api.flashcards['well-known'].get({
+      query,
+    })
+    return errorHandler<FlashcardDto.Output.WellKnown>([], data, error)
+  }
+
   /** Words for a round of mixed practice. Null if it failed. */
   static async getMixedPractice() {
     const { data, error } = await client.api.flashcards['mixed-practice'].get()

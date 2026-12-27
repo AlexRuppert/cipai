@@ -4,6 +4,7 @@ import {
   FlashcardPageDto,
   PracticePageDto,
   ScheduledPageDto,
+  WellKnownDto,
 } from '@/server/api/flashcards/flashcards.schema'
 import { idColumn } from '@/server/api/schema'
 import { subSeconds } from 'date-fns'
@@ -15,6 +16,7 @@ import { ExportService } from './export.service'
 import { ImportService } from './import.service'
 import { MixedPracticeService } from './mixed-practice.service'
 import { PracticeService } from './practice.service'
+import { WellKnownService } from './well-known.service'
 import { stripToSchema } from '../response'
 import { refuse } from '../word-lists/word-lists.controller'
 
@@ -53,6 +55,17 @@ export const flashcardsController = new Elysia({ prefix: '/flashcards' })
       ),
     {
       query: FlashcardDto.input.practiceQuery,
+    },
+  )
+  .get(
+    'well-known',
+    async ({ query, user }) =>
+      stripToSchema(
+        WellKnownDto,
+        await WellKnownService.choose(query, user.id),
+      ),
+    {
+      query: FlashcardDto.input.wellKnownQuery,
     },
   )
   .get('mixed-practice', ({ user }) => MixedPracticeService.choose(user.id))

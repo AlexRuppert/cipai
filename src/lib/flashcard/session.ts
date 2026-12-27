@@ -32,6 +32,8 @@ export interface Session {
   }[]
   /** How many steps are planned. Beyond that, repetitions replace prompts not shown yet. */
   maxSteps?: number
+  /** Well-known words were added, which is offered once. */
+  isExtended?: boolean
 }
 
 /** How many other steps come before a word is asked again. */
@@ -57,6 +59,17 @@ export function createSession(items: ReviewItem[], maxSteps?: number): Session {
   })
   return { steps, done: [], maxSteps }
 }
+
+/** Goes on with words that are not due. Without a limit, a repetition replaces none of them. */
+export const addWellKnown = (
+  session: Session,
+  items: ReviewItem[],
+): Session => ({
+  ...session,
+  steps: [...session.steps, ...createSession(items).steps],
+  maxSteps: undefined,
+  isExtended: true,
+})
 
 /** Counts the recall that follows each first look. */
 export const countSteps = (steps: SessionStep[]) =>

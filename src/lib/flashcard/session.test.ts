@@ -2,6 +2,7 @@ import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
 import { describe, expect, test } from 'bun:test'
 import type { ReviewItem } from './review'
 import {
+  addWellKnown,
   afterExclude,
   afterFailedSave,
   afterLook,
@@ -35,6 +36,29 @@ const UPDATED = {
   id: 1,
   directions: DIRECTIONS.map((d) => ({ ...d, reps: 1 })),
 } as unknown as FlashcardDto.Output.Get
+
+describe('well-known words at the end', () => {
+  const finished = afterRating(createSession([item(9)], 1), GOOD)
+  const extended = addWellKnown(finished, [item(1), item(2), item(3)])
+
+  test('continue the same session, once', () => {
+    expect(show(extended)).toEqual(['recall 1', 'recall 2', 'recall 3'])
+    expect(extended.done).toEqual(finished.done)
+    expect([finished.isExtended, extended.isExtended]).toEqual([
+      undefined,
+      true,
+    ])
+    expect(afterRating(extended, GOOD).isExtended).toBe(true)
+  })
+
+  test('are not replaced by a forgotten one', () => {
+    expect(show(afterRating(extended, MISSED))).toEqual([
+      'recall 2',
+      'recall 3',
+      'recall 1',
+    ])
+  })
+})
 
 describe('a session', () => {
   test('introduces each new word once, and only new words', () => {

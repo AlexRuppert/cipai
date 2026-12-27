@@ -1,6 +1,8 @@
 <script lang="ts">
   import AiKeyNeeded from '@/components/AiKeyNeeded.svelte'
   import MixedChoice from '@/components/MixedChoice.svelte'
+  import MixedListen from '@/components/MixedListen.svelte'
+  import MixedMystery from '@/components/MixedMystery.svelte'
   import MixedOdd from '@/components/MixedOdd.svelte'
   import MixedResult from '@/components/MixedResult.svelte'
   import { toaster } from '@/components/Toaster.svelte'
@@ -9,11 +11,12 @@
   import {
     allWords,
     isFinished,
+    textOf,
     withAnswer,
     withoutQuestion,
     type MixedRound,
   } from '@/lib/mixed-practice/round'
-  import { stopReading } from '@/lib/speech/tts'
+  import { readAloud, stopReading } from '@/lib/speech/tts'
   import { keepToastsAbove } from '@/lib/toast-room'
   import { isFooterHidden } from '@/stores/app'
   import {
@@ -48,10 +51,18 @@
     return () => (isFooterHidden.value = false)
   })
 
+  /** Safari allows sound only during a tap, so the tap that leads to a question reads it. */
+  function show(index: number, { questions } = round!) {
+    stopReading()
+    position = index
+    const next = questions[index]
+    if (next?.kind === 'listen') readAloud(textOf(next.sentence))
+  }
+
   /** Goes on where the user left, or starts again once it is finished. */
   function open(chosen: MixedRound) {
     openId = chosen.id
-    position = isFinished(chosen) ? 0 : chosen.answers.length
+    show(isFinished(chosen) ? 0 : chosen.answers.length, chosen)
     words = new GrammarWords()
     words.load(chosen.questions.flatMap(allWords))
   }
@@ -78,7 +89,10 @@
   }
 
   function remove() {
-    if (round) saveRound(withoutQuestion(round, position))
+    if (!round) return
+    const rest = withoutQuestion(round, position)
+    saveRound(rest)
+    show(position, rest)
   }
 
   function leave() {
@@ -136,12 +150,16 @@
         words,
         nextLabel: position + 1 < round.questions.length ? 'Next' : 'Finish',
         onAnswer: answer,
-        onNext: () => (position += 1),
+        onNext: () => show(position + 1),
         onRemove: remove,
       })}
       {#key current}
         {#if current.kind === 'odd'}
           <MixedOdd question={current} {...shared} />
+        {:else if current.kind === 'listen'}
+          <MixedListen question={current} {...shared} />
+        {:else if current.kind === 'mystery'}
+          <MixedMystery question={current} {...shared} />
         {:else}
           <MixedChoice question={current} {...shared} />
         {/if}
@@ -160,9 +178,9 @@
         class="animate-rise-in mx-auto grid max-w-md grid-cols-[minmax(0,1fr)] gap-6"
       >
         <p>
-          Gaps, riddles, similar words and absurd sentences. AI writes them
-          about words that you are still learning. Your schedule does not
-          change.
+          Gaps, riddles, similar words, absurd sentences, chat replies, a
+          sentence to hear and a little mystery. AI writes them about words that
+          you are still learning. Your schedule does not change.
         </p>
         <p class="text-sm">
           A new round sends AI up to 150 words that you know and the words it is

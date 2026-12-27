@@ -147,6 +147,9 @@ Preserve the explicitly disabled public sign-up unless requirements change.
   and call its `removeUnusedRetired` after deleting anything that uses phrases.
   Deletions in random order are tested in
   [leftovers.test.ts](../src/server/admin/leftovers.test.ts); add new kinds of data there.
+- New entries and corrections share the `LIMITS` in
+  [entry-content.ts](../src/lib/dictionary/entry-content.ts). The server refuses what is longer; AI answers
+  are trimmed to them before they are shown.
 - Phrase definition search has a separate FTS5 virtual table, triggers and
   one-time rebuild in [fts.ts](../src/server/db/fts.ts), initialized by the
   server after migrations. A schema or definition-storage change must consider
@@ -399,5 +402,5 @@ has to be done by hand. Working in desktop Chrome proves little.
 - Checks and tests do not cover Safari, rendering, browser speech, service-worker caching
   or DeepSeek. For those, verify the actual flow and report what was not checked.
 - Run the affected build (`build:ui`, `build:server` or `build:cli`) after changing
-  dependencies or build configuration, then `bun run smoke`. CI runs `verify`, all three
-  builds and the smoke test on each push.
+  dependencies or build configuration, then `bun run smoke`. The "Verify" GitHub
+  workflow runs `verify`, all three builds and the smoke test, only when started by hand.

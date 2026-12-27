@@ -21,6 +21,8 @@
     onRemoved?: (flashcardId: number) => void
     /** Offers to select several words, beginning with this one. */
     onSelect?: () => void
+    /** Shows the words with a tag. */
+    onOpenTag?: (tag: { id: number }) => void
   }
 
   let {
@@ -28,6 +30,7 @@
     onChanged,
     onRemoved,
     onSelect,
+    onOpenTag,
     class: className,
     ...rest
   }: Props = $props()
@@ -99,6 +102,7 @@
         <TagsPicker
           tags={flashcard.tags}
           suggestFor={flashcard.phrase}
+          onOpen={onOpenTag}
           editable
           onAssignTags={async (tags) => handleAssignTags(flashcard.id, tags)}
           onRemoveTags={async (tags) => handleRemoveTags(flashcard.id, tags)}
