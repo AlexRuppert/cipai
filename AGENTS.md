@@ -36,10 +36,13 @@ change. Tests use an in-memory database and never touch real data.
 
 ## Read only what the task needs
 
+Everything printed stays in the context for the whole session. Search first, then read the lines or the
+section that matter instead of whole files, and do not print several large files in one command.
+
 | Task | Read |
 | --- | --- |
 | Find code | [Architecture](docs/architecture.md), "Where to start" |
-| Change product behavior | [Concepts](docs/concepts.md) (intent and decisions), [business logic](docs/business-logic.md) (today), [roadmap](docs/roadmap.md) (the difference) |
+| Change product behavior | [Concepts](docs/concepts.md) (intent; [AI](docs/concepts/ai.md)), the matching part of [business logic](docs/business-logic.md) (today), [roadmap](docs/roadmap.md) (the difference) |
 | Resume earlier work | [Roadmap](docs/roadmap.md), "Open"; keep it current |
 | Change API, database, search, seeds, AI or speech | The matching section of the [technical guide](docs/technical-guide.md) |
 | Edit a `.svelte` file | [Svelte instructions](.github/instructions/svelte-components.instructions.md) |
@@ -51,7 +54,8 @@ change. Tests use an in-memory database and never touch real data.
 ## Rules the checks cannot enforce
 
 - Do not invent product intent. If concepts does not answer a product question,
-  ask the user, then record the decision there.
+  ask the user, then record it there and in the
+  [decisions](docs/concepts/decisions.md), which are for searching, not for reading.
 - Never write or edit migration files. Change the schema and run
   `bun run migration:generate`.
 - Take the user from the session, never from client input, and scope every query

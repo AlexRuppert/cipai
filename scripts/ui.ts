@@ -29,6 +29,7 @@ const HELP = `Usage: bun run ui [route] [actions...] [--width 375] [--height 720
   edges           print the vertical lines on the screen: where texts start, and the left and right
                   edges of boxes, each with what is on it; few lines with much on them look tidy
   eval=code       print the result of a JavaScript expression
+  answer=5        answer five review cards with Good; answer=all goes on to the end of the session
   shot            save a screenshot (also done at the end)
   goto=library    change the route (without a slash, which Git Bash would turn into a path)
   restart         open the first route again with empty browser storage, to try another case
@@ -323,6 +324,27 @@ async function tryInBrowser() {
       return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
     })()`)
   }
+  /** Returns how many review cards were answered. A first look is not an answer. */
+  const answerCards = (count: number) =>
+    view.evaluate<number>(`(async () => {
+      const isOver = () => document.querySelector('[aria-label="End of the session"]')
+      const nameOf = (e) => (e.ariaLabel || e.textContent).trim()
+      let answered = 0
+      for (let step = 0; answered < ${count} && !isOver(); step++) {
+        if (step > 400) throw new Error('The session does not end.')
+        const buttons = [...document.querySelectorAll('button:enabled')]
+          .filter((e) => e.checkVisibility({ visibilityProperty: true }))
+        const next = buttons.find((e) => ['Show answer', 'I know this'].includes(nameOf(e)))
+        const good = buttons.filter((e) => /Good$/.test(nameOf(e)))
+        if (next) next.click()
+        else if (good.length) {
+          good.forEach((e) => e.click())
+          answered++
+        }
+        await new Promise((r) => setTimeout(r, 310)) // a double tap is ignored for 300 ms
+      }
+      return answered
+    })()`)
   /** Only what is in view, of the main part or an open dialog. */
   const readEdges = () =>
     view.evaluate<string>(`(() => {
@@ -567,7 +589,12 @@ async function tryInBrowser() {
         await view.press(value as Bun.WebView.VirtualKey)
         await settle()
       } else if (name === 'eval') console.log(await view.evaluate(value))
-      else if (name === 'click') {
+      else if (name === 'answer') {
+        const count = value === 'all' ? Infinity : Number(value)
+        if (!(count > 0)) throw new Error('Use answer=5 or answer=all.')
+        console.log(`${await answerCards(count)} answered`)
+        await settle()
+      } else if (name === 'click') {
         const { x, y } = await waitFor(value, true)
         await view.click(x, y)
         await settle()
@@ -575,7 +602,9 @@ async function tryInBrowser() {
         const [from = '', to = ''] = value.split('>')
         await drag(from, to)
       } else throw new Error(`Unknown action ${action}.\n\n${HELP}`)
-      console.log(`ok    ${action} (${secondsSince(begin)}s)`)
+      // long code would only repeat what was asked for
+      const label = action.length > 60 ? `${action.slice(0, 60)}…` : action
+      console.log(`ok    ${label} (${secondsSince(begin)}s)`)
     }
   } finally {
     await shoot()

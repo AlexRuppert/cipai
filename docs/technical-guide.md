@@ -279,7 +279,7 @@ tones as textbooks do, which is much easier than real speech.
 
 ### Adding an AI action
 
-The product rules are in [concepts](concepts.md#ai). Every action is built from the same parts:
+The product rules are in [concepts](concepts/ai.md#ai). Every action is built from the same parts:
 
 | Part | Where | Purpose |
 | --- | --- | --- |

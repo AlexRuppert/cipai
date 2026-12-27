@@ -168,6 +168,7 @@ controls an installed Edge or Chrome through Bun's built-in `Bun.WebView`.
 
 ```sh
 bun run ui review "click=Show answer" "click=Good" "click=Good#2" shot
+bun run ui review --test-library answer=all "wait=Still due" text   # the end of a session
 bun run ui library --width 1000
 bun run ui library --test-library   # the 150 words of the test library
 bun run ui characters --large-library --slow text   # 4,000 known words of the full dictionary

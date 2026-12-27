@@ -15,7 +15,7 @@ The order implies no priority.
 
 ### AI
 
-The rules are in [concepts](concepts.md#ai). What they describe is built.
+The rules are in [concepts](concepts/ai.md#ai). What they describe is built.
 
 **Ideas for later,** not planned in detail:
 
@@ -33,7 +33,7 @@ The intent is in [concepts](concepts.md#grammar). Built: the list with search an
 
 Not planned or decided; discuss before building.
 
-- **Built-in HSK lists:** users can make [lists](business-logic.md#lists) themselves, but none comes with the app. The HSK numbers of the
+- **Built-in HSK lists:** users can make [lists](business-logic/library.md#lists) themselves, but none comes with the app. The HSK numbers of the
   dictionary are not reliable enough for them: level 1 has 1,969 entries. The MIT-licensed
   [complete-hsk-vocabulary](https://github.com/drkameleon/complete-hsk-vocabulary) has usable ones; the sizes in its
   `wordlists/exclusive/newest` fit the syllabus of November 2025. Our dictionary lacks 65 of the words, 55 of them in the highest level.

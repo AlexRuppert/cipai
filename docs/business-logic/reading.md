@@ -1,0 +1,94 @@
+# Reading a text
+
+"Reader" in the footer splits a Chinese text into words of the dictionary. A search with six or more
+Hanzi, or one with two or more that finds nothing, offers "Read this text".
+
+- **Start.** The reader starts with "My texts" each time the app starts. Coming back from another screen
+  shows the text that was left open, or the list if the user had returned to it. What was typed for a new text, or as
+  the topic of a text by AI, is still in the form until it is used or cancelled, or the app is closed.
+- **My texts.** Up to 500 texts are saved in the account, changed and deleted, also several at once with "Select".
+  A new text is saved by itself; one from the search only with "Save this text". Without room, a text can
+  still be read. A text can have a title, which is not part of what is read; without
+  one, the list shows the start of the first line, at most 20 characters. How far each was read and the chosen readings stay on the device.
+  A text that is not saved is the first in the list, until another one is opened.
+- **In the list,** each text shows the share of known words, a rough HSK level and the date it was added, or
+  last changed if it is from before that date was stored. The level is that of HSK 3.0 whose number of most
+  frequent words covers 80% of the running words. It is not shown below 20 words of known frequency. The
+  dictionary's own HSK numbers are not used, because they cover nearly every entry and are unreliable.
+  A text is split into words when it is saved or changed, and its words, pinyin and level are stored. Only
+  what the user knows of them is looked up each time. Opening a text also updates what is stored, so that
+  entries added to the dictionary since then count in the list too.
+- **Search and filter.** The list is searched by title, by Hanzi or by pinyin, in every spelling that the dictionary
+  search accepts. Pinyin starts with a whole syllable and is not found across punctuation; an unsaved text is
+  only searched as it is written. Filters are who wrote a text (the user or AI), finished or not, the HSK level, the known share and the days
+  on which texts were added. The order is the newest, the most known or the lowest level first. All of this is kept until the
+  app is closed; a new text clears search and filters.
+- **Finished.** A button below a saved text marks it as finished, or takes that back. The list shows it.
+- **Display.** Characters have the colors of their tones, with pinyin below all, only the unknown or no words.
+  New words have a dark blue background with a dashed line, words being learned or not reviewed yet a dark
+  amber one with a solid line, and known words nothing. "Tones" and "Levels" in the row above the text turn
+  the colors and these marks off.
+- **Sound.** A tapped word is read aloud, unless "Sound" in the same row is off.
+- **Known with another reading.** In a word that is not known, a violet dot marks each character that the user
+  [knows](characters.md#characters) with another reading only. "Levels" turns it off too. The details of the word say it in a sentence, such as
+  "You know 行 as háng, from 银行. Here it is xíng." The neutral tone does not count as another reading.
+
+- **Splitting.** The server takes the split with the most frequent words, without AI. Traditional
+  characters find the simplified entry. AI entries with more than four Hanzi are left out, because
+  a sentence is not a word. A family name followed by rare characters counts as a name.
+- **Readings.** The usual one is shown, with a few rules for common cases, such as 得 after "I".
+  Another one can be chosen; it then applies to this word in the whole text.
+- **Status.** Known means that Read is at least Familiar, or that the user said "I know it".
+  Learning means any other word in the library. If Read is off for a word, its other skills decide.
+- **Share.** "You know 78% of this text" counts each word as often as it occurs. Names, numbers and
+  text in other scripts do not count.
+- **New words** are listed by how frequent they are and how often they occur in the text. Several can
+  be added at once, with tags and the skills for new words; nothing is chosen in advance.
+- **Length.** The first 5,000 characters are read and saved, up to the end of a sentence. The app says so.
+
+## Explaining a sentence
+
+The details of a tapped word start with the sentence around it, to hear it or to have it explained by DeepSeek. Only the sentence is sent, with the patterns of the grammar points that it could contain. The easiest and obvious ones, such as 吗 or 因为, are left out.
+
+- **Answer.** A translation, and the sentence in parts such as 放在桌子上, each with its meaning here below it. Then, only if there is
+  something worth knowing, up to two grammar patterns and up to three idioms or figurative words. A simple sentence has none.
+  The words in the parts have pinyin from the dictionary, not from AI, and open their card. It is open where it was asked for. Other words of the sentence show it folded to the translation.
+  Its words open their card if the text has them as an entry, and a grammar pattern opens its [grammar point](grammar.md#grammar) if AI named one that has a text.
+  Explanations from before 2026-12-28 have no parts until they are asked for again.
+- **Keeping.** It is saved with the text, for this user only, and can be deleted or asked for again. An edit that
+  changes the sentence deletes it, as does deleting the text or replacing the text of the day. For a text that is not saved, it is kept
+  until the app is closed, and saved if the text is saved before that.
+- **Limit.** More than 300 characters without the end of a sentence cannot be explained.
+
+## Texts written by AI
+
+"Write" in the list of texts asks DeepSeek for a text made from the user's words. It is saved like any other text and has
+the robot icon in the list and above the text, also after the user changed it.
+
+- **Choices.** Kind (story, dialogue, message, facts), about 80, 150 or 300 characters, up to 10 words being learned, up to 6 new
+  words, up to three [grammar points](grammar.md#grammar), and an optional topic. The defaults are a story of 150 characters with 5 and 2 words and no grammar.
+  The last choices are stored with the account, except the topic and the grammar.
+- **Grammar.** Up to four points in learning can be tapped directly; "More" opens all, with a search. "Write a text" at the examples of a
+  grammar point opens the same form in the reader with this point chosen.
+- **Words being learned** come from the least known, those forgotten at least twice, those reviewed within 12 hours before the last
+  answer, or those with any of the chosen tags. They are drawn from three times as many, so that texts differ. Words excluded from review
+  are left out. If none fits, the app says so before asking AI.
+- **What is sent.** The choices, the topic, the patterns of the grammar points, up to 150 random known words, the chosen words with pinyin and meaning, a rough level
+  and up to ten [suggested words](dictionary.md#suggested-words) as hints for new ones. The form says so.
+- **Result.** The numbers are wishes: AI may use other words, or some only once. The app does not check them against the wishes or ask again; the text shows
+  what is known, being learned and new, as every text does.
+- **Conditions.** The user needs a key, 30 known words and room for another text. This is checked before anything is paid for.
+- **Waiting.** The user can go on. The text opens by itself only if the form is still open; otherwise it is in the list, and on other
+  screens a message says so. A text that could not be saved can be saved again until the app is closed.
+- **Text of the day.** The first entry of the list writes one with the last choices and any topic. If no word fits the choice of words, it takes the least
+  known. It does not count toward the 500. From the next day on, another one can be written, which replaces it. "Keep" makes it a normal text.
+
+## Words the user knows already
+
+"I know it" in the reader, the suggestions and an import adds the word to the library as if its first review had
+just been answered with Good. With the usual skills, that is Read; Speak and Listen follow the next day. The word counts as
+known at once, although its bars still say Shaky, until an answer is rated Again or the word is reset or removed.
+A word that is in the library already keeps its schedule.
+
+Tapping "I know it" again in the reader, or "Undo" in the suggestions, takes it back. That also removes the card, unless
+it was reviewed or got a note or tag since.

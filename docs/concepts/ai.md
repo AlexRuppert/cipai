@@ -1,0 +1,179 @@
+# AI
+
+AI adds what the dictionary cannot: entries it lacks, explanations, and material made for the
+user. Practice in which AI judges answers and open conversation are not part of it for now.
+
+| Use | What it gives |
+| --- | --- |
+| **Search** | Entries for expressions that the dictionary lacks or explains poorly. |
+| **Explain** | Usage, nuance or grammar of a word or sentence, or how similar words differ. |
+| **Create** | Examples, short texts to read, exercises or memory aids. |
+
+These rules apply to every AI feature.
+
+## Asking
+
+- **Only on a tap.** Nothing calls AI by itself or prepares answers ahead.
+- **Fixed actions.** AI is asked with buttons such as "Explain", placed where the word or
+  sentence is shown. Fields are avoided to keep it simple, not forbidden: the topic of a text can be typed.
+- **In place.** The answer appears where the user tapped and never blocks the app. If the user
+  moves on, it is still finished and saved, as long as the app stays open.
+- **In a review only with the answer.** Before that, AI could give the answer away. AI never
+  suggests or changes a rating. "Explain" is not offered in reviews.
+
+## Key and data
+
+Each user brings their own key, stored only on the device, and pays for their own calls. Without
+a key, the actions stay visible; tapping one explains that a key is needed and leads to the
+settings. Saved answers are visible to everyone who may see them, with or without a key.
+
+| May be sent to the AI provider | Never sent |
+| --- | --- |
+| The word or sentence, the user's known and learning words, tags, the topic of a text | Names, account data, notes, saved texts as a whole |
+
+A single sentence of a saved text may be sent when the user taps an AI action for it. It must be obvious
+that this sentence goes to AI; nothing is sent secretly in the background.
+
+## Keeping and sharing
+
+What an answer is based on decides who sees it:
+
+- **Shared:** an answer about a shared entry that uses nothing personal. It is saved for everyone,
+  so it is generated and paid for only once.
+- **Private:** an answer that uses learning data or tags, or that is about a sentence of the user's own text. It belongs to the user and cannot be
+  shared. Generated texts go to the user's reader texts.
+
+An action that uses personal data therefore never saves a shared answer.
+
+Entries that AI writes for words of a list are shared, and saved without a flashcard. Only the words are sent, not the name of the list.
+
+Comparisons of words are an exception for now: they are not saved, only kept while the app is open.
+
+## Tags
+
+AI suggests tags for one word, or for many at once, so that the user need not tag each word when adding it.
+
+- **Existing tags first.** Too many tags are useless. A new one is proposed only if no existing tag fits, is broad, and is
+  marked as new: at most one for a single word, and at most five for many words, each for at least three of them.
+- **The user decides.** Nothing is saved before. New tags can be rejected, and are then not proposed again until
+  the app is restarted.
+- **One topic.** AI can also look only for words that fit chosen tags, such as slang.
+- **Private:** the tags belong to the user. Words, their meaning and the names of tags are sent, never notes.
+
+## Memory aids
+
+A memory aid is one short sentence that paints a picture in words. The parts of characters come from
+the dictionary, so that AI need not invent them.
+
+**For a word** it is fitted to the characters the user knows and roughly to their level. It is a
+suggestion for the user's private note:
+
+- It is added to the note as a line of its own and never replaces what the user wrote.
+- The user decides: it is kept only when the user saves the note. This is an exception to saving answers
+  by themselves.
+- It is marked as AI, but belongs to the user, who may edit it or remove the mark.
+
+**For a character** it is made from its parts, their meaning and, where it fits, their sound. It uses
+nothing about the user, so it is a shared answer: saved for everyone, one for each reading, and any
+user may delete it or have it generated again. It is offered only for characters with at least two
+real parts. For a simple shape such as 人, whose parts are mere strokes, AI would have to invent something.
+
+## Word families
+
+A word family shows how the meaning of a character runs through words, such as "electricity" in 电脑, "electric brain".
+
+- **Shared:** it uses nothing about the user, so it is saved for everyone, one for each reading of a character. Any user may delete it or
+  have it generated again.
+- **Words:** AI picks two to four common words that a learner meets early, never rare ones. They need not be in the user's library.
+- **Honest:** if a character has unrelated senses, as 花 "flower" and "to spend", it says so instead of inventing a link.
+
+## Filling gaps
+
+When AI explains or compares words, it may fill in an example or a measure word that the entry lacks, but never
+replace one. The entry then becomes an AI entry, so that everyone sees the mark and can correct it.
+It still counts as a dictionary word for suggestions and training, because its Hanzi and pinyin are from the
+source dictionary. An explanation alone does not make it an AI entry.
+
+## Language and pinyin
+
+Explanations are in English. Pinyin in generated material comes from the AI; it is not compared
+with the dictionary.
+
+## Cost
+
+Every call costs the user money, so AI features send and ask for as little as possible. A
+shorter answer that is good enough is better than a complete one.
+
+## Texts for the user
+
+AI writes texts from the user's words. The user chooses the length, the kind, how many learning and new words there are, and
+which learning words, and can choose a few grammar points that the text should use. The defaults are sensible and the last choices are kept, so one tap is enough. A short
+topic is optional and has suggestions.
+
+- **New words** are chosen by AI, so that they fit the text. The app gives hints that AI may ignore.
+- **Saved at once,** like the user's own texts, but always recognizable as written by AI, also after the user changed it.
+- **Common words** such as 的 are treated as in every other text: new, until the user knows them.
+- **Text of the day:** a temporary text, also only on a tap. The next one replaces it unless the user keeps it.
+- **No translation** of the whole text for now; single sentences can be [explained](#sentences-of-a-text).
+
+## Sentences for grammar
+
+The app has up to twelve sentences for each grammar point, which one knows by heart after a while. AI writes more of them from the user's words, for
+practice and to read at the point.
+
+- **Private and kept:** they belong to the user, are practiced again for free, and are part of a backup.
+- **At most ten for each point.** None is replaced by itself, because the user paid for it: they delete some to make room.
+- **Mostly known words:** the app leaves out a sentence with more than one word that is new to the user.
+- **Not checked by anybody,** other than the examples of the app. The app checks only their form, so the user can remove a bad one right
+  after the answer. That answer then does not count; all others count like those to the examples of the app.
+
+## Mixed practice
+
+AI writes a short round of exercises about words that the user is still learning. It trains what reviews do not: using a word in context,
+telling similar words apart, and understanding without English.
+
+- **Seven formats take turns,** so that it does not get boring: a missing word, a riddle in easy Chinese, a choice between two similar words, an
+  absurd word to find, a sentence to hear and build, the reply that fits in a chat, and a mini mystery at the end. A theme holds the sentences of a round together.
+- **Saved sentences first:** what the user hears can be a sentence that AI wrote before, which costs nothing.
+- **The app checks the answers,** as it knows them. AI judges nothing.
+- **Fair choices:** a word that means the same as the right one is never offered as wrong.
+- **The app chooses the words:** often forgotten ones first, then the least known. What is due is left out, because its review comes first.
+- **No schedule changes,** and nothing becomes due.
+- **On the device only:** the last few rounds can be played again for free. They are not part of a backup.
+- **Not checked by anybody,** so the user can remove a bad question. Its answer then does not count.
+
+## Sentences of a text
+
+AI explains one sentence of a reader text: a translation, the sentence in parts with their meaning, and grammar or expressions
+that are really worth knowing, linked to their grammar point. Basic or obvious things are left out, so many sentences have only the
+first two.
+
+- **Of the user, only this sentence is sent,** and it is shown next to the button, so that it is obvious.
+- **The text stays in view.** The answer is with the details of the tapped word, not in a dialog over the text.
+- **Saved with the text,** for its user only. It is deleted with the text, or when an edit removes the sentence.
+
+## Example sentences
+
+AI explains the example of a dictionary entry in the same way. The example is shared, so the answer is too: it is saved for
+everyone with the entry, and any user may delete it or have it generated again. If the example is corrected, the
+old answer is no longer shown.
+
+## Fitting the user
+
+Created material uses mostly known and learning words, with a few new ones that are marked
+as new. The app checks this itself instead of trusting the AI.
+
+## Wrong answers
+
+An answer in an unexpected format is never shown or saved; the user sees an error and can try again.
+If it was cut off because it got too long, the error says so, as the same request may fail again and costs money each time.
+
+AI output can be wrong, so everything generated is marked as AI. Any user may delete a shared
+answer or have it generated again, which replaces it for everyone. Answers are not edited by hand,
+except the memory aid of a word, which is in the user's own [note](#memory-aids);
+AI entries can be corrected, see [maintaining shared entries](../concepts.md#maintaining-shared-entries).
+
+## AI entries
+
+Adding an AI search result to a library saves it as an entry and shares it with everyone, like
+any other phrase.
