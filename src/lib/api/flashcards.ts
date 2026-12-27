@@ -43,6 +43,10 @@ async function sendAnswer(answer: UnsentAnswer) {
   return { status, data, error } as const
 }
 
+/** The next answer would fail too: there is no connection, or nobody is signed in. */
+const isCutOff = (error: { status: unknown; value?: unknown } | null) =>
+  !!error && (error.value instanceof Error || error.status === 401)
+
 export class FlashcardsApi {
   static async createFlashcard(
     phrase: PhraseDto.Output.Get,
@@ -216,7 +220,7 @@ export class FlashcardsApi {
 
   /**
    * Sends the answers that could not be saved earlier. Says nothing if it fails: they
-   * stay for the next time.
+   * stay for the next time. One that the server cannot save does not hold up the others.
    */
   static async sendUnsent(): Promise<void> {
     const answers = unsent.all()
@@ -224,8 +228,8 @@ export class FlashcardsApi {
     await inTurn(async () => {
       for (const answer of answers) {
         if (!unsent.has(answer)) continue
-        const { status } = await sendAnswer(answer)
-        if (status === 'failed') return
+        const { error } = await sendAnswer(answer)
+        if (isCutOff(error)) return
       }
     })
   }

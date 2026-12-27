@@ -6,7 +6,6 @@ import {
   mixedPracticeRequest,
   parseMixedPractice,
 } from './parseMixedPractice'
-import { systemPrompts } from './systemPrompts'
 
 export async function askMixedPractice(
   theme: string,
@@ -14,7 +13,7 @@ export async function askMixedPractice(
   material: MixedPracticeDto,
 ) {
   const response = await invoke(
-    systemPrompts.mixedPractice,
+    'mixedPractice',
     JSON.stringify(mixedPracticeRequest(theme, planned, material)),
     MAX_TOKENS,
   )

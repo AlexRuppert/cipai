@@ -1,17 +1,9 @@
 import { FlashcardsApi } from '@/lib/api/flashcards'
-import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
 import { characterTraining, loadCharacterTraining } from '@/stores/characters'
 import { grammarResults, loadGrammarResults } from '@/stores/grammar-results'
 import { toneProgress } from '@/stores/tones'
-import { toAnkiFile } from './anki'
 import { packBackup, toParts, type ReadBackup } from './backup'
-import { datedName, textFile } from './save-file'
-
-/** The words that fit, or all of them. Null if they could not be loaded. */
-export async function loadAnkiFile(query?: FlashcardDto.Input.ExportQuery) {
-  const words = await FlashcardsApi.getExport(query)
-  return words && textFile(datedName('words', 'txt'), toAnkiFile(words))
-}
+import { datedName } from './save-file'
 
 /** What the server has, and the training, which only this device has. */
 export async function createBackupFile() {

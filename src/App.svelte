@@ -35,7 +35,7 @@
   import { loadUserSettings } from '@/stores/user-settings'
   import { fitButtons } from '@/lib/footer'
   import { innerWidth } from 'svelte/reactivity/window'
-  import { goRoute, routes } from './routes'
+  import { goRoute, noteRoute, routes } from './routes'
   interface Props {
     children?: Snippet
   }
@@ -107,6 +107,7 @@
   function onRouteLoaded(detail: { route: string | RegExp }) {
     const route = detail.route as ViewMode
     activeView = PARENTS[route] ?? route
+    noteRoute(route)
   }
 
   function openFromMore(route: ViewMode) {

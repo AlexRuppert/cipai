@@ -4,8 +4,6 @@ import type { ListWord } from '@/lib/word-lists/word-lists'
 
 /** About 2,000 lines with pinyin and meaning. */
 export const MAX_LIST_LENGTH = 200_000
-/** No entry of the dictionary is longer. */
-export const MAX_WORD_LENGTH = 50
 
 /** A word of the list with what else was written beside it: pinyin, meaning or both. */
 export interface ListedWord {

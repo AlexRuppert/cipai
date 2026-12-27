@@ -3,7 +3,6 @@ import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
 import { normalizePinyin } from '@/lib/dictionary/pinyin'
 import { invoke } from './ai'
 import { parseLookupResponse } from './parseLookupResponse'
-import { systemPrompts } from './systemPrompts'
 import { getKey } from '../dictionary/dictionary'
 
 const MAX_TOKENS = 2000
@@ -12,9 +11,8 @@ export async function lookupDictionary(
   query: string[],
   maxTokens = MAX_TOKENS,
 ): Promise<PhraseDto.Output.Get[]> {
-  const systemPrompt = systemPrompts.lookupDictionary
   const result = parseLookupResponse(
-    await invoke(systemPrompt, JSON.stringify(query), maxTokens),
+    await invoke('lookupDictionary', JSON.stringify(query), maxTokens),
   )
 
   return result.flatMap((el) =>

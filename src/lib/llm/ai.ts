@@ -1,5 +1,6 @@
 import { llmApiKey } from '@/stores/app'
 import { requestJson } from './deepseek'
+import type { systemPrompts } from './systemPrompts'
 
 function getApiKey(): string {
   const processVars: Record<string, string | undefined> =
@@ -7,8 +8,9 @@ function getApiKey(): string {
   return llmApiKey.value || processVars.DEEPSEEK_API_KEY || '' //local devmode
 }
 
+/** The prompts are loaded with the first request, not with the app. */
 export async function invoke(
-  systemPrompt: string,
+  prompt: keyof typeof systemPrompts,
   userPrompt: string,
   maxTokens: number,
 ): Promise<unknown> {
@@ -18,5 +20,6 @@ export async function invoke(
       'Missing API key. Set it in Settings before using AI.',
     )
   }
-  return requestJson(apiKey, systemPrompt, userPrompt, maxTokens)
+  const { systemPrompts } = await import('./systemPrompts')
+  return requestJson(apiKey, systemPrompts[prompt], userPrompt, maxTokens)
 }

@@ -65,7 +65,8 @@ export function getAppSettingsSnapshot(): AppSettingsSnapshot {
   }
 }
 
-export async function persistAppSettings(): Promise<boolean> {
+/** Whether it worked. */
+export function persistAppSettings(): boolean {
   if (!isBrowser()) {
     return false
   }
@@ -80,14 +81,17 @@ export async function persistAppSettings(): Promise<boolean> {
     console.error('Failed to persist app settings', error)
     return false
   }
+  return true
+}
 
+/** Asks the browser not to delete what is stored when the device runs out of space. */
+export async function keepStorage() {
   try {
-    // Only asks the browser not to evict the data; the settings are saved already.
-    await navigator.storage.persist()
+    if (!(await navigator.storage.persisted()))
+      await navigator.storage.persist()
   } catch (error) {
     console.warn('Persistent storage is not available', error)
   }
-  return true
 }
 
 export function hydrateAppSettings(): void {

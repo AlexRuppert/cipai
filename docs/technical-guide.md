@@ -228,6 +228,7 @@ it in [import.service.ts](../src/server/api/flashcards/import.service.ts).
 - **AI:** [systemPrompts.ts](../src/lib/llm/systemPrompts.ts) imports both
   [prompt text](../llm/system-prompts/lookup-dictionary.md) and
   [response types](../llm/system-prompts/lookup-dictionary.ts) as raw text.
+  `invoke` in [ai.ts](../src/lib/llm/ai.ts) loads them with the first request, so import only their type elsewhere.
   Keep those, the JSON parsing and the mapping in
   [dictionaryLookup.ts](../src/lib/llm/dictionaryLookup.ts) consistent.
   Model output is untrusted:

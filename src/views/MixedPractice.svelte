@@ -9,6 +9,7 @@
   import {
     allWords,
     isFinished,
+    withAnswer,
     withoutQuestion,
     type MixedRound,
   } from '@/lib/mixed-practice/round'
@@ -49,7 +50,6 @@
 
   /** Goes on where the user left, or starts again once it is finished. */
   function open(chosen: MixedRound) {
-    if (isFinished(chosen)) saveRound({ ...chosen, answers: [] })
     openId = chosen.id
     position = isFinished(chosen) ? 0 : chosen.answers.length
     words = new GrammarWords()
@@ -74,7 +74,7 @@
   }
 
   function answer(isRight: boolean) {
-    if (round) saveRound({ ...round, answers: [...round.answers, isRight] })
+    if (round) saveRound(withAnswer(round, isRight))
   }
 
   function remove() {

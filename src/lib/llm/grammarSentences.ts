@@ -7,7 +7,6 @@ import {
   parseGrammarSentences,
   type AskedPoint,
 } from './parseGrammarSentences'
-import { systemPrompts } from './systemPrompts'
 
 export async function askGrammarSentences(
   points: AskedPoint[],
@@ -16,7 +15,7 @@ export async function askGrammarSentences(
 ): Promise<OwnSentence[]> {
   const count = points.reduce((sum, point) => sum + point.count, 0)
   const response = await invoke(
-    systemPrompts.grammarSentences,
+    'grammarSentences',
     JSON.stringify(grammarSentencesRequest(points, material, saved)),
     maxTokensForSentences(count),
   )

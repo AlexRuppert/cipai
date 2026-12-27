@@ -10,8 +10,8 @@ intended behavior, the [roadmap](roadmap.md) for known gaps, and
 - Users sign in with a username and password. Public email sign-up is disabled;
   accounts are provisioned through the CLI. A login ends after seven days without using the
   app. Requests then show "Signed out" with a button to sign in.
-- When a different user signs in on the same device, the search results, reader text, tone
-  and character training results, recent searches and library filter of the one before are deleted from it. Answers that were
+- When a different user signs in on the same device, the search results, reader text and drafts, tone
+  and character training results, rounds of mixed practice, recent searches and library filter of the one before are deleted from it. Answers that were
   not sent yet and the AI key stay.
 - Dictionary entries are shared. Flashcards, tags and lists belong to a user. A user
   can have only one flashcard for a given phrase, and tag names are unique per
@@ -68,6 +68,9 @@ inaccurate. An AI entry is saved
 to the shared dictionary when it is added to a library if its key does not
 already exist. Saved AI entries keep the source `LLM`, and
 every card of an AI entry carries a robot icon.
+
+The search keeps its text, mode and results while the user is on another screen, until the app is closed. An answer of AI
+also arrives after leaving, and coming back never asks AI again. A link from another screen searches the dictionary.
 
 Switching between dictionary and AI repeats the search with the current text. A
 dictionary search without results offers to ask AI. The empty search screen lists the
@@ -154,7 +157,8 @@ shows three words, one after a session, more on request, and can be folded away,
 Hanzi, or one with two or more that finds nothing, offers "Read this text".
 
 - **Start.** The reader starts with "My texts" each time the app starts. Coming back from another screen
-  shows the text that was left open, or the list if the user had returned to it.
+  shows the text that was left open, or the list if the user had returned to it. What was typed for a new text, or as
+  the topic of a text by AI, is still in the form until it is used or cancelled, or the app is closed.
 - **My texts.** Up to 500 texts are saved in the account, changed and deleted, also several at once with "Select".
   A new text is saved by itself; one from the search only with "Save this text". Without room, a text can
   still be read. A text can have a title, which is not part of what is read; without
@@ -475,7 +479,7 @@ leaving before that saves nothing. With a keyboard, Space shows the answer and l
 
 The server reschedules each rated direction and adds the rating to its history, all
 or nothing. The next card is shown while the answer is saved. If saving fails, the card
-comes back after the current one and is rated again. Until the server confirms an answer, it is
+comes back after the current one and is rated again. From the moment of the rating until the server confirms the answer, it is
 also kept on the device. If it is not rated again, for example because the app was closed, it is
 sent when the app, the next session or a new login starts, and counts from the time it was given. Leaving
 right after the last rating saves it too. An answer that has to be repeated
@@ -514,6 +518,8 @@ and in all words. The limit is part of the address and ends when the session is 
 tab always starts with all words.
 
 ### End of a session
+
+X leaves a session for the screen from which the user came, or for the library if the app was opened in the review.
 
 The end screen names the forgotten words, three at first. A tap on one of them, or on a word that reached a
 higher level, opens its dictionary card in place. The screen offers one next step: another session while
@@ -556,7 +562,7 @@ words; opening the screen asks nothing.
 - **What is checked.** A question is dropped if its word is missing, a clue has one of its characters, wrong choices are too few, or a sentence is longer than 20
   characters or has more than one new word. With fewer than four questions left, there is an error. Whether a wrong choice would fit too is not checked.
 - **Keeping.** The last five rounds and their answers are stored on the device only and are not in a backup. A round that was left continues; a finished one can be
-  played again. If the user leaves while AI writes, a message says when the round is ready.
+  played again and keeps its result until the first new answer. If the user leaves while AI writes, a message says when the round is ready.
 
 ## Statistics
 

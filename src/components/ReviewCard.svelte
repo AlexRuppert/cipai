@@ -216,7 +216,7 @@
               <ul>
                 {#each item.similar as word (word.id)}
                   <li class="truncate">
-                    <span class="text-lg">{word.charText}</span>
+                    <span class="text-lg" lang="zh">{word.charText}</span>
                     <span class="ml-1 opacity-70">
                       {convertPinyinToToneMarks(word.pinyinText)}
                     </span>

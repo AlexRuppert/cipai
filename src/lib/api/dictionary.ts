@@ -13,7 +13,6 @@ const TTL = {
   characters: 5 * 60 * 1000,
   charactersPinyin: 5 * 60 * 1000,
   search: 5 * 60 * 1000,
-  phrases: 5 * 60 * 1000,
 }
 
 const searches = createResultCache<PhraseDto.Output.Get[]>({
@@ -22,6 +21,9 @@ const searches = createResultCache<PhraseDto.Output.Get[]>({
 })
 
 export class LocalDictionaryApi {
+  /** Counts up whenever results from before may be outdated. */
+  static changes = 0
+
   static async getCharacters(chars: string[]) {
     return cachedBatch(
       'dict/characters',
@@ -98,20 +100,7 @@ export class LocalDictionaryApi {
   /** Call when results may differ now: they contain what is in the user's library. */
   static forgetSearches() {
     searches.clear()
-  }
-  static async getPhrases(keys: string[]) {
-    return cachedBatch(
-      'dict/phrases',
-      TTL.phrases,
-      keys,
-      async (missing) => {
-        const { data, error } = await client.api.dictionary.phrases.get({
-          query: { q: missing },
-        })
-        return errorHandler([], data, error) ?? []
-      },
-      (item, key) => item.key === key,
-    )
+    LocalDictionaryApi.changes++
   }
   static async addPhrases(phrases: PhraseDto.Input.Post[]) {
     const { data, error } = await client.api.dictionary.phrases.post({

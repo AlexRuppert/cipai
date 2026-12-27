@@ -59,7 +59,10 @@
               onAdded={(key) => addedKeys.add(key)}
               class="flex h-11 min-w-11 max-w-full items-center justify-center"
             >
-              <span class="chip preset-tonal-primary block truncate text-lg">
+              <span
+                class="chip preset-tonal-primary block truncate text-lg"
+                lang="zh"
+              >
                 {word.charText}
               </span>
             </WordPopup>

@@ -4,6 +4,7 @@
   import SaveFileButton from '@/components/SaveFileButton.svelte'
   import SkillChips from '@/components/SkillChips.svelte'
   import ToneStrictness from '@/components/ToneStrictness.svelte'
+  import { toaster } from '@/components/Toaster.svelte'
   import {
     characterDisplayOptions,
     llmApiKey,
@@ -16,7 +17,8 @@
   } from '@/lib/settings/user-settings'
   import { count } from '@/lib/statistics/texts'
   import { goRoute } from '@/routes'
-  import { createBackupFile, loadAnkiFile } from '@/lib/transfer/files'
+  import { loadAnkiFile } from '@/lib/transfer/anki-file'
+  import { createBackupFile } from '@/lib/transfer/files'
   import {
     loadUserSettings,
     updateUserSettings,
@@ -43,7 +45,7 @@
   let revealApiKey = $state(false)
   let storagePersisted = $state<boolean | null>(null)
 
-  async function updateDisplayOption(
+  function updateDisplayOption(
     key: 'showPinyin' | 'showToneMarks' | 'colorizeCharacters',
     value: boolean,
   ) {
@@ -51,7 +53,7 @@
       ...characterDisplayOptions.value,
       [key]: value,
     }
-    await persistAppSettings()
+    persistAppSettings()
   }
 
   const RETENTION_LABELS: Record<RetentionLevel, string> = {
@@ -64,15 +66,32 @@
 
   loadUserSettings()
 
-  async function saveApiKey() {
-    llmApiKey.value = apiKeyInput.trim()
-    await persistAppSettings()
+  function saveApiKey() {
+    const key = apiKeyInput.trim()
+    llmApiKey.value = key
+    // leaving the field saves too, so a tap on the button shows the same message again
+    const id = 'ai-key'
+    if (!persistAppSettings())
+      toaster.error({
+        id,
+        title: 'Not saved',
+        description: 'This device could not store the key.',
+      })
+    else
+      toaster.success({
+        id,
+        title: key ? 'Key saved' : 'Key removed',
+        description: key ? 'You can use AI now.' : 'AI is off.',
+      })
   }
 
-  async function clearApiKey() {
+  function leaveApiKey() {
+    if (apiKeyInput.trim() !== llmApiKey.value) saveApiKey()
+  }
+
+  function clearApiKey() {
     apiKeyInput = ''
-    llmApiKey.value = ''
-    await persistAppSettings()
+    saveApiKey()
   }
 
   async function refreshStoragePersistenceState() {
@@ -386,7 +405,7 @@
           value={apiKeyInput}
           oninput={(event) =>
             (apiKeyInput = (event.currentTarget as HTMLInputElement).value)}
-          onblur={saveApiKey}
+          onblur={leaveApiKey}
         />
         <button
           class="btn-icon size-11 shrink-0 hover:preset-tonal"

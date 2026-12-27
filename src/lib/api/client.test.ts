@@ -121,17 +121,30 @@ test('a phrase that was removed completely can be added again at once', async ()
   expect(again?.phrase.charText).toBe('回词')
 })
 
+async function addCharacters(...characters: [char: string, pinyin: string][]) {
+  const { CharactersService } =
+    await import('@/server/api/dictionary/characters/characters.service')
+  await CharactersService.addCharacters(
+    characters.map(([char, pinyin]) => ({
+      char,
+      trad: char,
+      pinyin,
+      definitions: [pinyin],
+    })),
+  )
+}
+
 test('batch lookups match items by key and omit unknown keys', async () => {
   const { LocalDictionaryApi } = await import('./dictionary')
-  await LocalDictionaryApi.addPhrases([
-    phraseInput('山', 'shan1', 'mountain'),
-    phraseInput('水', 'shui3', 'water'),
-  ])
-  const keys = ['水-shui3', '没有-mei2you3', '山-shan1']
+  await addCharacters(['山', 'shan1'], ['水', 'shui3'])
 
   for (const source of ['server', 'cache']) {
-    const phrases = await LocalDictionaryApi.getPhrases(keys)
-    expect([source, ...phrases.map((p) => p.charText)]).toEqual([
+    const found = await LocalDictionaryApi.getCharactersPinyin([
+      '水',
+      '没',
+      '山',
+    ])
+    expect([source, ...found.map(({ char }) => char)]).toEqual([
       source,
       '水',
       '山',
@@ -139,18 +152,27 @@ test('batch lookups match items by key and omit unknown keys', async () => {
   }
 })
 
-test('all readings of a character are returned', async () => {
-  const { CharactersService } =
-    await import('@/server/api/dictionary/characters/characters.service')
+test('lookups work without the cache of the browser', async () => {
   const { LocalDictionaryApi } = await import('./dictionary')
-  await CharactersService.addCharacters(
-    ['hang2', 'xing2'].map((pinyin) => ({
-      char: '行',
-      trad: '行',
-      pinyin,
-      definitions: [pinyin],
-    })),
-  )
+  await addCharacters(['火', 'huo3'])
+  const { caches } = globalThis
+  const full = async () => {
+    throw new DOMException('Full', 'QuotaExceededError')
+  }
+  for (const open of [full, async () => ({ ...fakeCache, put: full })]) {
+    Object.assign(globalThis, { caches: { open } })
+    try {
+      const found = await LocalDictionaryApi.getCharactersPinyin(['火'])
+      expect(found.map(({ char }) => char)).toEqual(['火'])
+    } finally {
+      Object.assign(globalThis, { caches })
+    }
+  }
+})
+
+test('all readings of a character are returned', async () => {
+  const { LocalDictionaryApi } = await import('./dictionary')
+  await addCharacters(['行', 'hang2'], ['行', 'xing2'])
   const readings = await LocalDictionaryApi.getCharactersPinyin(['行'])
   expect(readings.map((r) => r.pinyin).sort()).toEqual(['hang2', 'xing2'])
 })
@@ -566,6 +588,61 @@ test('answers given while signed out are sent after signing in', async () => {
   user.cookie = cookie
   await FlashcardsApi.sendUnsent()
   expect((await read()).reps).toBe(1)
+})
+
+test('answers are kept at once, also while the one before is still being sent', async () => {
+  const first = await newWord('先', 'xian1')
+  const second = await newWord('后', 'hou4')
+  const { FlashcardsApi } = first
+  const connection = Promise.withResolvers<void>()
+  await withFetch(
+    async (send, ...args) => {
+      await connection.promise
+      return send(...args)
+    },
+    async () => {
+      const reviews = [
+        FlashcardsApi.review(first.id, first.ratings),
+        FlashcardsApi.review(second.id, second.ratings),
+      ]
+      expect(JSON.parse([...saved.values()][0]!)).toHaveLength(2)
+      connection.resolve()
+      for (const { status } of await Promise.all(reviews))
+        expect(status).toBe('saved')
+    },
+  )
+})
+
+test('an answer that the server cannot save does not hold up the others', async () => {
+  const bad = await newWord('坏', 'huai4')
+  const good = await newWord('好的', 'hao3 de5')
+  const { FlashcardsApi } = bad
+  await withFetch(offline, async () => {
+    await FlashcardsApi.review(bad.id, bad.ratings)
+    await FlashcardsApi.review(good.id, good.ratings)
+  })
+  await withFetch(
+    (send, input, init) =>
+      String(input).includes(`/flashcards/${bad.id}/`)
+        ? new Response('broken', { status: 500 })
+        : send(input, init),
+    () => FlashcardsApi.sendUnsent(),
+  )
+  expect((await good.read()).reps).toBe(1)
+  // for the next time
+  await FlashcardsApi.sendUnsent()
+  expect((await bad.read()).reps).toBe(1)
+})
+
+test('without a connection, only one unsent answer is tried', async () => {
+  const words = [await newWord('甲', 'jia3'), await newWord('乙', 'yi3')]
+  const { FlashcardsApi } = words[0]!
+  await withFetch(offline, async () => {
+    for (const { id, ratings } of words) await FlashcardsApi.review(id, ratings)
+  })
+  const send = mock(offline)
+  await withFetch(send, () => FlashcardsApi.sendUnsent())
+  expect(send).toHaveBeenCalledTimes(1)
 })
 
 test('the same question answered again replaces the unsent answer', async () => {

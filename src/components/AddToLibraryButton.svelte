@@ -73,8 +73,8 @@
           ),
         )
         toaster.success({
-          title: isOnlySaved ? 'Saved without review' : 'Added to Library',
-          description: `Phrase "${phrase.charText}" added to your library.`,
+          title: isOnlySaved ? 'Saved without review' : 'Added to library',
+          description: `“${phrase.charText}” is in your library now.`,
         })
         isOpen = false
         resetStaged()
@@ -110,8 +110,8 @@
       'btn-icon-xl inline-flex min-h-11 min-w-11 items-center justify-center',
       className,
     ]}
-    aria-label="Add to Library"
-    title="Add to Library"
+    aria-label="Add to library"
+    title="Add to library"
     {...rest}
   >
     {#snippet trigger()}
@@ -145,7 +145,7 @@
         disabled={isAdding}
         onclick={() => void handleAdd()}
       >
-        Add to Library
+        Add to library
       </button>
       <button
         type="button"

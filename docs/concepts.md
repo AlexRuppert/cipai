@@ -623,6 +623,9 @@ any other phrase.
 | 2026-12-27 | Mixed practice: AI writes rounds of gaps, riddles, similar words and absurd sentences about the least known words. The app checks the answers, and no schedule changes. |
 | 2026-12-27 | The last rounds of mixed practice stay on the device and can be repeated for free. They are not saved with the account. |
 | 2026-12-27 | Mixed practice is in the More menu and is offered at the end of a review once nothing is due. |
+| 2026-12-27 | Search keeps its text and results, including answers of AI, while the user looks at another screen. |
+| 2026-12-27 | A new reader text or topic that was typed but not used yet survives a change of screen. |
+| 2026-12-27 | Leaving a review returns to the screen from which it was started, not always to the library. |
 
 Add a row when a product decision is made or reversed, and update the rules
 above to match.

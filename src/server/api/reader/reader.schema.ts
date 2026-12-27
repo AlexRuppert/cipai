@@ -1,4 +1,8 @@
-import { MAX_TEXT_LENGTH, MAX_WORDS_AT_ONCE } from '@/lib/reader/reading'
+import {
+  MAX_TEXT_LENGTH,
+  MAX_WORD_LENGTH,
+  MAX_WORDS_AT_ONCE,
+} from '@/lib/reader/reading'
 import { MAX_SAVED_TEXTS, MAX_TITLE_LENGTH } from '@/lib/reader/saved-text'
 import { TextOrigins } from '@/lib/reader/text-origin'
 import {
@@ -6,7 +10,6 @@ import {
   MAX_WISHED_TAGS,
   WordSources,
 } from '@/lib/reader/text-wishes'
-import { MAX_WORD_LENGTH } from '@/lib/transfer/word-list'
 import { t, type Static } from 'elysia'
 import { PhraseDto } from '../dictionary/phrases/phrases.schema'
 import { oneOf } from '../schema'

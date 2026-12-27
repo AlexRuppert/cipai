@@ -57,7 +57,7 @@
               ]}
             ></span>
             <span class="min-w-0 truncate">
-              {charText}{skill ? `: ${skill}` : ''}
+              <span lang="zh">{charText}</span>{skill ? `: ${skill}` : ''}
               <span class="text-sm opacity-70">
                 is now {LEVEL_NAMES[level]}
               </span>

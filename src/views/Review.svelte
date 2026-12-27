@@ -51,7 +51,7 @@
   import { shortcutKey } from '@/lib/shortcuts'
   import { keepToastsAbove } from '@/lib/toast-room'
   import type { CustomElement } from '@/lib/svelte.svelte'
-  import { goRoute } from '@/routes'
+  import { goRoute, leaveReview } from '@/routes'
   import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
   import type { ProgressDto } from '@/server/api/statistics/statistics.schema'
   import {
@@ -281,7 +281,9 @@
         ratings.map(({ direction, rating }) => [direction, rating]),
       )
       showNext(afterRating(session, selected))
-      saving = saving.then(() => save(step, ratings))
+      // kept on the device at once, in case the app is closed while earlier ones are sent
+      const answer = FlashcardsApi.review(step.item.flashcard.id, ratings)
+      saving = saving.then(async () => applySaved(step, ratings, await answer))
       if (!currentStep) finishSession()
     }
 
@@ -321,11 +323,11 @@
     return answers.length ? FlashcardsApi.undoReview(id, answers) : 'undone'
   }
 
-  async function save(step: SessionStep, ratings: Ratings) {
-    const { status, flashcard } = await FlashcardsApi.review(
-      step.item.flashcard.id,
-      ratings,
-    )
+  function applySaved(
+    step: SessionStep,
+    ratings: Ratings,
+    { status, flashcard }: Awaited<ReturnType<typeof FlashcardsApi.review>>,
+  ) {
     if (isGone) return
     const update = (old: Session) =>
       status === 'failed'
@@ -408,7 +410,7 @@
         type="button"
         class="btn-icon size-11 shrink-0 hover:preset-tonal rounded-full"
         aria-label="Leave the session"
-        onclick={() => goRoute('/library')}
+        onclick={leaveReview}
       >
         <X class="size-5" />
       </button>

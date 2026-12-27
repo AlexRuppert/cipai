@@ -1,6 +1,5 @@
 import { invoke } from './ai'
 import { parseComparison, type ComparedWord, type Comparison } from './parseComparison'
-import { systemPrompts } from './systemPrompts'
 
 const MAX_TOKENS = 1000
 
@@ -10,7 +9,7 @@ export async function compareWords(words: ComparedWord[]): Promise<Comparison> {
     pinyin: pinyinText,
   }))
   const response = await invoke(
-    systemPrompts.compareWords,
+    'compareWords',
     JSON.stringify(request),
     MAX_TOKENS,
   )

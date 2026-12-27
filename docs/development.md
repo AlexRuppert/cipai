@@ -190,6 +190,12 @@ To load a file, name it: `bun run ui settings "file=src/lib/transfer/samples/ver
 To start with something stored on the device, set it and reload; stores read it only once:
 `"eval=(localStorage.setItem('cipai.mixed-practice.v1', '[…]'), location.reload(), 1)" "wait=Text"`.
 
+To lose the connection, replace `fetch` before the screen is opened, and set `off` to 0 to get it back:
+`"eval=(window.send=window.fetch, window.off=1, window.fetch=(...a)=>window.off?Promise.reject(new TypeError('Load failed')):window.send(...a), 1)"`.
+A promise that never resolves imitates a request that hangs.
+
+`wait=` finds only texts, not placeholders or labels of fields. A card that asks for two answers needs `"click=Good" "click=Good#2"`.
+
 It saves screenshots in `node_modules/.cache/ui` and fails on page errors, warnings and
 controls that reach outside the screen. In `eval=`, look for an open popup
 with `[data-part=content][data-state=open]`: the closed "More" menu is in the page too. `bun run ui --help` lists all actions. If a click has no effect,

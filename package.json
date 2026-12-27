@@ -79,8 +79,7 @@
     "radashi": "^13.1.2",
     "svelte-spa-router": "^5.1.1",
     "tailwindcss": "^4.3.5",
-    "ts-fsrs": "^6.0.1",
-    "ts-pattern": "^5.9.2"
+    "ts-fsrs": "^6.0.1"
   },
   "patchedDependencies": {
     "@humanspeak/svelte-virtual-list@0.5.16": "patches/@humanspeak%2Fsvelte-virtual-list@0.5.16.patch"

@@ -1,6 +1,7 @@
 import { mount } from 'svelte'
 import './app.css'
 import App from './App.svelte'
+import { keepStorage } from './stores/app'
 
 // The code of a screen is missing once a new version was installed in the background. The
 // new version has it. A review is not interrupted: there, only a detail is missing.
@@ -12,6 +13,24 @@ if (serviceWorker?.controller) {
 window.addEventListener('vite:preloadError', () => {
   if (isOutdated && !location.hash.startsWith('#/review')) location.reload()
 })
+
+// An installed app is resumed for days without loading the page, which is when the browser
+// looks for a new version by itself.
+const UPDATE_CHECK_MS = 60 * 60 * 1000
+let lastCheck = Date.now()
+async function lookForUpdate() {
+  if (document.visibilityState !== 'visible') return
+  if (Date.now() - lastCheck < UPDATE_CHECK_MS) return
+  lastCheck = Date.now()
+  try {
+    await (await serviceWorker?.getRegistration())?.update()
+  } catch {
+    // no connection; the next time is soon enough
+  }
+}
+document.addEventListener('visibilitychange', lookForUpdate)
+
+keepStorage()
 
 const app = mount(App, {
   target: document.getElementById('app')!,

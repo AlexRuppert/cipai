@@ -6,18 +6,19 @@
   import SearchModeSwitch from '@/components/SearchModeSwitch.svelte'
   import Suggestions from '@/components/Suggestions.svelte'
   import { toaster } from '@/components/Toaster.svelte'
+  import { LocalDictionaryApi } from '@/lib/api/dictionary'
 
   import { decodeQueryParams, pushWithQueryParams } from '@/lib/query-params'
   import { isText, mayBeText } from '@/lib/reader/reading'
-  import { createLatest, createRouteQuery } from '@/lib/search/search-state'
   import { createTypedSearch } from '@/lib/search/typed-search'
   import type { CustomElement } from '@/lib/svelte.svelte'
-  import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
   import { llmApiKey } from '@/stores/app'
   import { openText } from '@/stores/reader'
   import { recentSearches, rememberSearch } from '@/stores/recent-searches'
+  import { searchState } from '@/stores/search.svelte'
   import {
     search,
+    searchAgain,
     SearchModeArray,
     type SearchMode,
   } from '@/views/searchDictionary'
@@ -27,104 +28,101 @@
   import { BookOpenText, BookSearch, Bot, History } from '@lucide/svelte'
   import { untrack } from 'svelte'
   import { push, router } from 'svelte-spa-router'
-  import { SvelteSet } from 'svelte/reactivity'
 
   interface Props extends CustomElement {}
   let { class: className, ...rest }: Props = $props()
 
-  const latestSearch = createLatest()
-  const routeQuery = createRouteQuery()
-
-  let searchResults = $state.raw<PhraseDto.Output.Get[]>([])
-  let searchQuery = $state<string>('')
-  let searchMode = $state<SearchMode>(SearchModeArray[0])
-  let isSearching = $state<boolean>(false)
-  /** The query that found nothing, or empty. */
-  let fruitlessQuery = $state<string>('')
-  /** The query of the last search that was started, and of the one whose results are shown. */
-  let startedQuery = ''
-  let shownQuery = ''
-  /** After an error only the search button tries again, not each typed letter. */
-  let hasFailed = $state<boolean>(false)
-  const needsKey = $derived(searchMode === 'ai' && !llmApiKey.value)
+  const needsKey = $derived(searchState.mode === 'ai' && !llmApiKey.value)
   const typedSearch = createTypedSearch((query) => {
-    if (searchMode === 'dict' && !hasFailed) performSearch(query, true)
+    if (searchState.mode === 'dict' && !searchState.hasFailed)
+      performSearch(query, true)
   })
-  /** Entries added since the search; its results do not know about them. */
-  const addedKeys = new SvelteSet<string>()
+  let isArriving = true
 
   /** While typing, the results before stay until the new ones are there. */
   async function performSearch(input: string, isTyping = false) {
     typedSearch.cancel()
     const query = input.trim()
-    if (isTyping && query === startedQuery) return
-    const isCurrent = latestSearch.start()
-    startedQuery = query
-    hasFailed = false
-    if (!isTyping) clearResults()
-    isSearching = !!query
-    routeQuery.record(query)
+    if (isTyping && query === searchState.startedQuery) return
+    const isCurrent = searchState.latest.start()
+    searchState.startedQuery = query
+    searchState.hasFailed = false
+    if (!isTyping) searchState.clearResults()
+    searchState.isSearching = !!query
+    searchState.routeQuery.record(query)
     pushWithQueryParams('/search', { q: query }, isTyping)
     if (!query) return
 
     try {
-      const results = await search(query, searchMode)
+      const results = await search(query, searchState.mode)
       if (!isCurrent()) return
-      clearResults()
+      searchState.clearResults()
       if (!results) {
-        startedQuery = ''
-        hasFailed = true
+        searchState.startedQuery = ''
+        searchState.hasFailed = true
         return
       }
-      searchResults = results
-      shownQuery = query
-      if (!results.length) fruitlessQuery = query
+      searchState.results = results
+      searchState.foundAt = LocalDictionaryApi.changes
+      searchState.shownQuery = query
+      if (!results.length) searchState.fruitlessQuery = query
       else if (!isTyping) rememberSearch(query)
     } catch (error) {
       if (!isCurrent()) return
-      clearResults()
-      startedQuery = ''
-      hasFailed = true
+      searchState.clearResults()
+      searchState.startedQuery = ''
+      searchState.hasFailed = true
       if (needsKey) return // the screen says so
       toaster.error({
         title: 'Search failed',
         description: error instanceof Error ? error.message : 'Unknown error',
       })
     } finally {
-      if (isCurrent()) isSearching = false
+      if (isCurrent()) searchState.isSearching = false
     }
   }
 
-  function clearResults() {
-    searchResults = []
-    shownQuery = ''
-    fruitlessQuery = ''
-    addedKeys.clear()
+  /** Words may have been added, removed or corrected on another screen. */
+  async function refresh() {
+    const { shownQuery, mode, results, isSearching, foundAt } = searchState
+    if (isSearching || !results.length) return
+    if (foundAt === LocalDictionaryApi.changes) return
+    const isCurrent = searchState.latest.start()
+    const foundNow = LocalDictionaryApi.changes
+    const next = await searchAgain(shownQuery, mode, results)
+    if (!isCurrent() || !next?.length) return
+    searchState.addedKeys.clear()
+    searchState.results = next
+    searchState.foundAt = foundNow
   }
 
   /** A word that was only passed while typing another one is not worth remembering. */
   function finishTyping() {
-    if (searchResults.length > 0 && searchQuery.trim() === shownQuery) {
-      rememberSearch(shownQuery)
+    if (
+      searchState.results.length > 0 &&
+      searchState.query.trim() === searchState.shownQuery
+    ) {
+      rememberSearch(searchState.shownQuery)
     }
   }
 
   /** The results of the same text may already be there from typing. */
   function submit(query: string) {
-    const isShown = searchResults.length > 0 && query.trim() === shownQuery
-    if (searchMode === 'dict' && isShown) finishTyping()
+    const isShown =
+      searchState.results.length > 0 && query.trim() === searchState.shownQuery
+    if (searchState.mode === 'dict' && isShown) finishTyping()
     else performSearch(query)
   }
 
   function searchFor(query: string) {
-    searchQuery = query
+    searchState.query = query
     performSearch(query)
   }
 
   function changeMode(mode: SearchMode) {
-    if (mode === searchMode) return
-    searchMode = mode
-    if (searchQuery.trim()) performSearch(searchQuery)
+    if (mode === searchState.mode) return
+    searchState.mode = mode
+    if (searchState.query.trim()) performSearch(searchState.query)
   }
 
   /** A search field drops the line breaks of what is pasted; the reader keeps them. */
@@ -132,8 +130,9 @@
 
   function readText() {
     const withoutBreaks = (text: string) => text.replaceAll(/\s/g, '')
-    const isPasted = withoutBreaks(pastedText) === withoutBreaks(searchQuery)
-    openText(isPasted ? pastedText : searchQuery)
+    const isPasted =
+      withoutBreaks(pastedText) === withoutBreaks(searchState.query)
+    openText(isPasted ? pastedText : searchState.query)
     push('/reader')
   }
 
@@ -142,10 +141,18 @@
   })
 
   function followRoute({ mode, q }: typeof routeParameters) {
+    const isLink = searchState.routeQuery.isNew(q)
     if (SearchModeArray.includes(mode as SearchMode)) {
-      searchMode = mode as SearchMode
+      searchState.mode = mode as SearchMode
+    } else if (isArriving && isLink) {
+      // a link from another screen must not ask AI, which costs money
+      searchState.mode = 'dict'
     }
-    if (routeQuery.isNew(q)) searchFor(q)
+    if (isLink) searchFor(q)
+    // back to what is still here, but the field may have another text by now
+    else if (isArriving && typeof q === 'string') searchState.query = q
+    if (isArriving) refresh()
+    isArriving = false
   }
 
   $effect(() => {
@@ -158,7 +165,7 @@
 
 {#snippet modeSwitch()}
   <SearchModeSwitch
-    value={searchMode}
+    value={searchState.mode}
     options={[
       { value: 'dict', label: 'Dictionary', icon: BookSearch },
       { value: 'ai', label: 'AI', icon: Bot },
@@ -192,9 +199,9 @@
       (pastedText = event.clipboardData?.getData('text/plain') ?? '')}
   >
     <SearchInput
-      placeholder={searchMode === 'dict' ? 'Search dictionary' : 'Ask AI'}
-      bind:searchQuery
-      coloredBorder={searchMode === 'ai'}
+      placeholder={searchState.mode === 'dict' ? 'Search dictionary' : 'Ask AI'}
+      bind:searchQuery={searchState.query}
+      coloredBorder={searchState.mode === 'ai'}
       onSubmit={submit}
       onType={typedSearch.type}
       onLeave={finishTyping}
@@ -205,21 +212,23 @@
   <div
     class="flex flex-col gap-2 px-2 relative flex-1 min-h-0 w-full max-w-5xl mx-auto"
   >
-    {#if isSearching}
+    {#if searchState.isSearching}
       <LoadingBar />
     {/if}
-    {#if isText(searchQuery)}
+    {#if isText(searchState.query)}
       {@render readButton()}
     {/if}
-    {#if searchResults.length > 0}
+    {#if searchState.results.length > 0}
       <p class="text-center text-sm opacity-60" role="status">
-        {searchResults.length} result{searchResults.length > 1 ? 's' : ''} found
+        {searchState.results.length} result{searchState.results.length > 1
+          ? 's'
+          : ''} found
       </p>
       <div class="flex-1 min-h-0">
         <!-- new results start at the top -->
-        {#key searchResults}
+        {#key searchState.results}
           <SvelteVirtualList
-            items={searchResults}
+            items={searchState.results}
             defaultEstimatedItemHeight={380}
             bufferSize={3}
           >
@@ -228,25 +237,25 @@
                 <PhraseCard
                   phrase={result}
                   canCompare
-                  {addedKeys}
-                  onAdded={(key) => addedKeys.add(key)}
+                  addedKeys={searchState.addedKeys}
+                  onAdded={(key) => searchState.addedKeys.add(key)}
                 />
               </div>
             {/snippet}
           </SvelteVirtualList>
         {/key}
       </div>
-    {:else if fruitlessQuery}
+    {:else if searchState.fruitlessQuery}
       <div class="animate-rise-in flex flex-col items-center gap-4 pt-8">
         <p role="status" class="text-center opacity-70 wrap-anywhere">
-          Nothing found for “{fruitlessQuery}”.
+          Nothing found for “{searchState.fruitlessQuery}”.
         </p>
-        {#if searchMode === 'dict'}
+        {#if searchState.mode === 'dict'}
           <button
             type="button"
             class="btn preset-tonal h-11 rounded-full px-6"
             onclick={() => {
-              searchQuery = fruitlessQuery
+              searchState.query = searchState.fruitlessQuery
               changeMode('ai')
             }}
           >
@@ -254,23 +263,23 @@
             Ask AI
           </button>
         {/if}
-        {#if mayBeText(fruitlessQuery) && !isText(searchQuery)}
+        {#if mayBeText(searchState.fruitlessQuery) && !isText(searchState.query)}
           {@render readButton()}
         {/if}
       </div>
-    {:else if hasFailed && needsKey}
+    {:else if searchState.hasFailed && needsKey}
       <Notice
         text="Asking AI needs a key from you."
         action="Open settings"
         onAction={() => push('/settings')}
       />
-    {:else if hasFailed && searchQuery}
+    {:else if searchState.hasFailed && searchState.query}
       <Notice
         text="The search did not work."
         action="Try again"
-        onAction={() => performSearch(searchQuery)}
+        onAction={() => performSearch(searchState.query)}
       />
-    {:else if !searchQuery}
+    {:else if !searchState.query}
       <div
         class="animate-rise-in w-full max-w-2xl mx-auto min-h-0 overflow-y-auto"
       >

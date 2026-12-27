@@ -16,13 +16,12 @@ export class AuthClient {
   static async signOut() {
     return authClient.signOut()
   }
-  static async getSession() {
-    return authClient.getSession()
-  }
-
-  static async isLoggedIn() {
+  /** The name of who is signed in, null for nobody, or undefined if the server cannot be reached. */
+  static async findUserName(): Promise<string | null | undefined> {
     const session = await authClient.getSession().catch(() => null)
-    return !!session?.data
+    if (!session || session.error) return undefined
+    const { data } = session
+    return data ? data.user.username || data.user.name : null
   }
 
   static async getUserName() {

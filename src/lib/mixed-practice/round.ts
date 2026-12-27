@@ -49,6 +49,15 @@ export const textOf = (marked: string) => joinWords(readWords(marked))
 export const isFinished = ({ questions, answers }: MixedRound) =>
   answers.length >= questions.length
 
+/** With the next answer. A finished round that is played again keeps its result until then. */
+export const withAnswer = (
+  round: MixedRound,
+  isRight: boolean,
+): MixedRound => ({
+  ...round,
+  answers: [...(isFinished(round) ? [] : round.answers), isRight],
+})
+
 /** The right word and the wrong ones, mixed. */
 export const optionsOf = (
   { word, wrong }: SentenceQuestion | RiddleQuestion,

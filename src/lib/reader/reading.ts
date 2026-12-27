@@ -6,6 +6,8 @@ export const MAX_TEXT_LENGTH = 5000
 
 /** That can be looked up, added or marked as known with one request. */
 export const MAX_WORDS_AT_ONCE = 2000
+/** No entry of the dictionary is longer. */
+export const MAX_WORD_LENGTH = 50
 
 export interface ReaderWord {
   id: number

@@ -3,20 +3,23 @@ import {
   DEFAULT_USER_SETTINGS,
   type UserSettings,
 } from '@/lib/settings/user-settings'
+import { createSharedChanges } from '@/lib/settings/shared-changes'
 import { onOtherUser } from '@/lib/auth/user-change'
 import { writable } from '@/lib/svelte.svelte'
 
 /** Settings of the account, loaded at the start; views that depend on them load them again. */
 export let userSettings = writable<UserSettings>({ ...DEFAULT_USER_SETTINGS })
 
-onOtherUser(() => (userSettings.value = { ...DEFAULT_USER_SETTINGS }))
+const changes = createSharedChanges<UserSettings>({
+  initial: DEFAULT_USER_SETTINGS,
+  save: (patch) => SettingsApi.update(patch),
+  show: (settings) => (userSettings.value = settings),
+})
 
-export async function loadUserSettings(isQuiet = false) {
-  userSettings.value = (await SettingsApi.get(isQuiet)) ?? userSettings.value
-}
+onOtherUser(changes.reset)
 
-export async function updateUserSettings(patch: Partial<UserSettings>) {
-  const before = userSettings.value
-  userSettings.value = { ...before, ...patch }
-  userSettings.value = (await SettingsApi.update(patch)) ?? before
-}
+export const loadUserSettings = (isQuiet = false) =>
+  changes.load(() => SettingsApi.get(isQuiet))
+
+export const updateUserSettings = (patch: Partial<UserSettings>) =>
+  changes.change(patch)

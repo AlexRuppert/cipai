@@ -62,6 +62,13 @@ test('files with a hash in their name are cached for good', async () => {
   )
 })
 
+test('the app may use the microphone, for speaking tones', async () => {
+  const response = await app.handle(new Request('http://localhost/'))
+  expect(response.headers.get('permissions-policy')).toContain(
+    'microphone=(self)',
+  )
+})
+
 test('files that change with a deployment are always checked', async () => {
   for (const path of ['/', '/index.html', '/sw.js']) {
     expect(await cacheControl(path)).toContain('no-cache')

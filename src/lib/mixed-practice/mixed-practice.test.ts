@@ -10,6 +10,7 @@ import {
   possibleWords,
   putRound,
   textsToRead,
+  withAnswer,
   withOdd,
   withoutQuestion,
   type MixedQuestion,
@@ -137,6 +138,15 @@ describe('a round', () => {
     })
     expect(isFinished(done)).toBeTrue()
     expect(missedWords(done)).toEqual([GAP.word])
+  })
+
+  test('keeps its result until it is played again', () => {
+    const done = round('a', { answers: [true, false, true] })
+    expect(withAnswer(done, false).answers).toEqual([false])
+    expect(withAnswer(withAnswer(done, false), true).answers).toEqual([
+      false,
+      true,
+    ])
   })
 
   test('loses a bad question with its answer', () => {

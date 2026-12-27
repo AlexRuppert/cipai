@@ -37,6 +37,14 @@ The intent is in [concepts](concepts.md#grammar). Built: the list with search an
 
 Not planned or decided; discuss before building.
 
+- **Tags lead to their words:** a tap on a tag shows its words, and "Review" or "Practice" starts with just these.
+- **Offline sign:** a small one in the footer, instead of learning it from a failed action. Unsent answers could then be
+  sent on any screen as soon as the connection is back.
+- **Library keeps its scroll position** after a visit to another screen. It needs care with the virtual list and the pages of 500 cards.
+- **Answers of AI that were cut off** (`finish_reason: 'length'`) look like an unexpected format. A clear message would
+  keep the user from paying for the same failure again.
+- **Near-synonyms in mixed practice:** leave them out as wrong choices, as grammar practice does with `ALIKE` in
+  [parseGrammarSentences.ts](../src/lib/llm/parseGrammarSentences.ts).
 - **Built-in HSK lists:** users can make [lists](business-logic.md#lists) themselves, but none comes with the app. The HSK numbers of the
   dictionary are not reliable enough for them: level 1 has 1,969 entries. The MIT-licensed
   [complete-hsk-vocabulary](https://github.com/drkameleon/complete-hsk-vocabulary) has usable ones; the sizes in its
@@ -54,6 +62,11 @@ None of these blocks the product work.
   address, and then counts all users together. Check the Fly logs for this
   warning; if it appears, configure the header that Fly sends.
 
+- **Hardening:** forbid inline scripts, because the AI key is in local storage; limit the length of dictionary entries
+  sent to the server; keep the snapshots of the Fly volume for 30 days instead of five; pin the action of the deploy
+  workflow to a commit; copy the database before migrations run.
+- **Large files:** split `flashcards.service.ts`, `Review.svelte` and `Reader.svelte` when next working on them.
+
 ### Possible optimizations
 
 Measured but not built. Take them up only if the problem shows on the iPhone.
@@ -66,7 +79,7 @@ Times are from December 2026, in Edge with the CPU slowed down four times.
 - **Statistics with a very long history.** 100,000 saved answers, many years of learning, take
   0.18 s on a desktop, mostly to read the rows. A cache could
   become wrong after undo, reset or changed time, so there is none.
-- **A smaller start.** The start code is 495 kB (157 kB compressed). The largest parts are
+- **A smaller start.** The start code is 679 kB (217 kB compressed). The largest parts are
   Svelte, Skeleton and the virtual list, which every main screen needs.
 
 ### Concept topics still to discuss

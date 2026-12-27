@@ -153,13 +153,7 @@
     }
   }
 
-  $effect.pre(() => {
-    loadTags()
-  })
-
-  $effect(() => {
-    loadTagsDebounced(query.trim() || undefined)
-  })
+  loadTags()
 </script>
 
 <section class="relative mx-auto w-full max-w-4xl p-4 sm:p-6 lg:p-8">
@@ -179,6 +173,8 @@
           aria-label="Search tags by name"
           placeholder="Search tags by name"
           bind:value={query}
+          oninput={({ currentTarget }) =>
+            loadTagsDebounced(currentTarget.value.trim() || undefined)}
         />
       </div>
       <!-- only for tags that were searched for, never all of them by mistake -->
@@ -221,7 +217,10 @@
         <Notice
           text={`No tag matches “${shownQuery}”.`}
           action="Show all tags"
-          onAction={() => (query = '')}
+          onAction={() => {
+            query = ''
+            loadTags()
+          }}
         />
       {:else if hasLoaded && !tags.length}
         <Notice

@@ -5,23 +5,31 @@ type Entry<T> = { v: T; exp: number }
 const toUrl = (key: string) =>
   new URL(`/__cache__/${key}`, location.origin).toString()
 
-async function read<T>(key: string): Promise<T | undefined> {
-  const cache = await caches.open(CACHE_NAME)
-  const res = await cache.match(toUrl(key))
-  if (!res) return
-  const entry: Entry<T> = await res.json()
-  if (entry.exp < Date.now()) {
-    await cache.delete(toUrl(key))
-    return
+/** Everything also works without the cache, such as when the device is full. */
+async function withCache<T>(use: (cache: Cache) => Promise<T>) {
+  try {
+    return await use(await caches.open(CACHE_NAME))
+  } catch (error) {
+    console.warn('The cache could not be used', error)
+    return undefined
   }
-  return entry.v
 }
 
-async function write<T>(key: string, value: T, ttl: number) {
-  const cache = await caches.open(CACHE_NAME)
-  const entry: Entry<T> = { v: value, exp: Date.now() + ttl }
-  await cache.put(toUrl(key), new Response(JSON.stringify(entry)))
-}
+const read = <T>(key: string) =>
+  withCache(async (cache): Promise<T | undefined> => {
+    const res = await cache.match(toUrl(key))
+    if (!res) return undefined
+    const entry: Entry<T> = await res.json()
+    if (entry.exp >= Date.now()) return entry.v
+    await cache.delete(toUrl(key))
+    return undefined
+  })
+
+const write = <T>(key: string, value: T, ttl: number) =>
+  withCache((cache) => {
+    const entry: Entry<T> = { v: value, exp: Date.now() + ttl }
+    return cache.put(toUrl(key), new Response(JSON.stringify(entry)))
+  })
 
 /**
  * Look up many keys at once and return all matching items as a flat list.
@@ -65,11 +73,5 @@ export async function cachedBatch<V>(
 }
 
 /** For an item that was changed, so that the old one is not shown again. */
-export async function forgetCached(prefix: string, key: string) {
-  const cache = await caches.open(CACHE_NAME)
-  await cache.delete(toUrl(`${prefix}/${key}`))
-}
-
-export async function clearCache() {
-  await caches.delete(CACHE_NAME)
-}
+export const forgetCached = (prefix: string, key: string) =>
+  withCache((cache) => cache.delete(toUrl(`${prefix}/${key}`)))

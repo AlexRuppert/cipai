@@ -3,7 +3,7 @@ import { ReaderApi } from '@/lib/api/reader'
 import { withKnown } from '@/lib/reader/reading'
 import { createLatest } from '@/lib/search/search-state'
 import type { ReaderDto } from '@/server/api/reader/reader.schema'
-import { MAX_WORD_LENGTH } from './word-list'
+import { MAX_WORD_LENGTH } from '@/lib/reader/reading'
 
 /** What the dictionary and the library say about the words of a list. */
 export class LookedUp {

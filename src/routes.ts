@@ -58,6 +58,16 @@ export const routes = {
   '/login': later('Login', () => import('@/views/Login.svelte')),
 }
 
+let firstRoute: string | null = null
+/** Call for each screen that is shown. */
+export const noteRoute = (route: string) => void (firstRoute ??= route)
+
+/** To where the user came from. If the app was opened in the review, there is nothing before it. */
+export function leaveReview() {
+  if (firstRoute === '/review') goRoute('/library')
+  else history.back()
+}
+
 export function goRoute(path: keyof typeof routes) {
   push(path)
 }

@@ -3,7 +3,9 @@
   import { readClipboard } from '@/lib/clipboard'
   import { MAX_TEXT_LENGTH } from '@/lib/reader/reading'
   import { MAX_TITLE_LENGTH } from '@/lib/reader/saved-text'
+  import { keepDraft, readerDrafts } from '@/stores/reader-drafts'
   import { ClipboardPaste } from '@lucide/svelte'
+  import { untrack } from 'svelte'
 
   interface Props {
     /** The text to change, or empty for a new one. */
@@ -24,14 +26,21 @@
 
   // svelte-ignore state_referenced_locally -- the same for as long as this is open
   const isNew = !initialText
-  // svelte-ignore state_referenced_locally -- edited here until it is read
-  let text = $state<string>(initialText)
-  // svelte-ignore state_referenced_locally -- edited here until it is read
-  let title = $state<string>(initialTitle)
+  const initial = untrack(() =>
+    isNew
+      ? { ...readerDrafts.value }
+      : { text: initialText, title: initialTitle },
+  )
+  let text = $state<string>(initial.text)
+  let title = $state<string>(initial.title)
   let field = $state<HTMLTextAreaElement>()
 
   const length = $derived(text.trim().length)
   const format = (count: number) => count.toLocaleString('en')
+
+  $effect(() => {
+    if (isNew) keepDraft({ text, title })
+  })
 
   async function paste() {
     const pasted = await readClipboard(field)

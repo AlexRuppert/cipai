@@ -16,7 +16,8 @@
   import type { TagDto } from '@/server/api/tags/tags.schema'
   import { writing } from '@/stores/written-text'
   import { Bot } from '@lucide/svelte'
-  import type { Snippet } from 'svelte'
+  import { keepDraft, readerDrafts } from '@/stores/reader-drafts'
+  import { untrack, type Snippet } from 'svelte'
   import FilterChip from './FilterChip.svelte'
   import GrammarWishes from './GrammarWishes.svelte'
   import WritingState from './WritingState.svelte'
@@ -34,7 +35,7 @@
 
   // svelte-ignore state_referenced_locally -- changed here until the text is written
   let wishes = $state.raw<TextWishes>({ ...initialWishes })
-  let topic = $state<string>('')
+  let topic = $state<string>(untrack(() => readerDrafts.value.topic))
   // svelte-ignore state_referenced_locally -- only how it starts
   let points = $state.raw<string[]>(initialPoints)
   let tags = $state.raw<TagDto.Output.Get[] | null>(null)
@@ -58,6 +59,10 @@
         ? tagIds.filter((other) => other !== id)
         : [...tagIds, id],
     })
+
+  $effect(() => {
+    keepDraft({ topic })
+  })
 
   async function loadTags() {
     tags = await TagsApi.load()

@@ -5,6 +5,8 @@ import { drizzle } from 'drizzle-orm/bun-sqlite'
 import { relations } from './relations'
 
 const sqlite = new Database(config.dbCredentials.url, { create: true })
+// Waits for a command of the CLI that is writing, instead of failing at once.
+sqlite.run('PRAGMA busy_timeout = 5000;')
 sqlite.run('PRAGMA journal_mode = WAL;')
 // Off by default in SQLite, and needed for the schema's cascading deletes.
 sqlite.run('PRAGMA foreign_keys = ON;')

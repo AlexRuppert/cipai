@@ -77,6 +77,8 @@ export function createApp(options: { staticAssets?: string } = {}) {
           defaultSrc: [permission.SELF],
           connectSrc: [permission.SELF, 'https://api.deepseek.com'],
         },
+        // for speaking tones; without quotes, unlike `permission.SELF`
+        permissionsPolicy: { microphone: ['self'] },
       }),
     )
     .use(api)

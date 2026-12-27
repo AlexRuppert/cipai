@@ -59,6 +59,7 @@
     loadExplanations,
     saveExplanations,
   } from '@/stores/sentence-explanations'
+  import { keepDraft } from '@/stores/reader-drafts'
   import { updateUserSettings, userSettings } from '@/stores/user-settings'
   import {
     announceWriting,
@@ -204,6 +205,7 @@
 
   /** The text is shown at once and saved meanwhile. */
   function add(input: string, title: string) {
+    keepDraft({ text: '', title: '' })
     // so that it is not hidden when the user returns to the list
     textList.value = { ...textList.value, query: '', filter: {} }
     open(input, { title })
@@ -218,6 +220,7 @@
   /** Opens the text if the user still waits for it. The list loads it by itself. */
   async function showWritten(request: Promise<SavedWrittenText | undefined>) {
     const written = await request
+    if (written) keepDraft({ topic: '' })
     if (!isHere || mode === 'text' || mode === 'edit' || mode === 'new')
       announceWriting(written)
     else if (written && mode === 'write')
@@ -395,7 +398,10 @@
     <ReaderInput
       initialText=""
       onRead={add}
-      onCancel={() => (mode = 'texts')}
+      onCancel={() => {
+        keepDraft({ text: '', title: '' })
+        mode = 'texts'
+      }}
     />
   {:else if mode === 'write'}
     <WriteTextForm
@@ -403,7 +409,10 @@
       initialPoints={wishedPoints}
       onWrite={write}
       onSaveAgain={() => showWritten(saveWrittenAgain())}
-      onCancel={() => (mode = 'texts')}
+      onCancel={() => {
+        keepDraft({ topic: '' })
+        mode = 'texts'
+      }}
     />
   {:else if mode === 'edit'}
     <ReaderInput
