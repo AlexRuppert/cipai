@@ -4,6 +4,7 @@ import {
   createWordIndex,
   isSameWord,
   namesOf,
+  nextSection,
 } from './word-lists'
 
 const hang = { charText: '行', pinyinText: 'hang2' }
@@ -32,4 +33,12 @@ test('sections follow their list and have its name', () => {
   expect(arrangeLists(lists).map(({ id }) => id)).toEqual([3, 4, 1, 2])
   expect(namesOf(lists).get(1)).toBe('Book · Lesson 2')
   expect(namesOf(lists).get(2)).toBe('Food')
+})
+
+test('goes on with the first section that has words to add', () => {
+  const done = { words: 2, inLibrary: 2 }
+  const begun = { words: 2, inLibrary: 1 }
+  expect(nextSection([done, begun, { words: 2, inLibrary: 0 }])).toBe(begun)
+  expect(nextSection([done])).toBe(done)
+  expect(nextSection([])).toBeUndefined()
 })

@@ -1,10 +1,12 @@
 import '@/server/env-check' // must stay first: other imports open the database
+import { addExtraEntries } from './seeding/extra-entries'
 import { createApp } from './server/app'
 import { initializePhraseDefinitionsFts } from './server/db/fts'
 import { runMigrations } from './server/db/migration'
 
 await runMigrations()
 initializePhraseDefinitionsFts()
+await addExtraEntries()
 
 const app = createApp({
   staticAssets: process.env.NODE_ENV === 'production' ? 'ui' : 'dist/ui',

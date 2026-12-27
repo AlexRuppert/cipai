@@ -191,7 +191,9 @@ each card shows the lists of its word.
 - **Only the words:** meanings come from the dictionary, or from AI for words that it lacks.
 - **Words wait:** saving a list adds nothing to the library. The user adds words when ready, for example ten at a time.
 - **Independent:** deleting a list changes nothing in the library, and removing a card leaves its word in the lists.
-- **Private:** a list belongs to one user. There are no built-in lists, and the HSK level of an entry has nothing to do with them.
+- **Private:** a list belongs to one user. The HSK level of an entry has nothing to do with lists.
+- **Ready-made:** HSK 1 to 4 can be added with a tap and are then normal lists of the user. They come in small sections, the most
+  frequent words first, so that a level is never too much at once.
 - **Several chosen lists** mean words in any of them. Together with tags, both conditions must be met.
 
 ## Characters

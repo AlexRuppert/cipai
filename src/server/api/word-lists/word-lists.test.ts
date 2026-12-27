@@ -1,3 +1,4 @@
+import { createHskList } from '@/lib/word-lists/hsk-lists'
 import { MAX_LISTS } from '@/lib/word-lists/word-lists'
 import { findOrphans } from '@/server/db/orphans'
 import { createUser, phraseInput, type TestUser } from '@/test/api'
@@ -317,4 +318,26 @@ test('many words move to another list or section, without doubles', async () => 
   expect(texts(await wordsOf(user, other.id))).toEqual(['狗gou3', '猫mao1'])
   expect(await wordsOf(user, book.id)).toEqual([bird!])
   expect(findOrphans()).toEqual([])
+})
+
+test('a ready-made list is a list of the user alone, with its parts in order', async () => {
+  const user = await createUser()
+  const list = await createHskList(4)
+  const { status, id } = await create(user, list)
+  expect(status).toBe(200)
+  const parts = (await all(user))
+    .filter(({ parentId }) => parentId === id)
+    .toSorted((a, b) => a.position - b.position)
+  expect(parts.map(({ name }) => name)).toEqual(
+    parts.map((_, index) => `Part ${index + 1}`),
+  )
+  const words = await wordsOf(user, id)
+  expect(words).toHaveLength(list.words!.length)
+  const first = words.filter(({ listId }) => listId === parts[0].id)
+  expect(texts(first)).toEqual(
+    list
+      .words!.slice(0, 25)
+      .map((word) => `${word.charText}${word.pinyinText}`),
+  )
+  expect((await all(bob)).some((list) => list.id === id)).toBe(false)
 })

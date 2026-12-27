@@ -165,6 +165,7 @@
 | 2026-12-27 | Sessions were still slightly too long: they have about 10% fewer prompts. The lengths are 3, 5, 8, 10 and 15 minutes. |
 | 2026-12-27 | The length can be changed for one session at its start, with one tap. |
 | 2026-12-27 | Well-known words are a choice at the end of sessions of eight minutes or more, never added by themselves. They count for the schedule. |
+| 2026-12-27 | HSK 1 to 4 are offered as ready-made lists, in sections of about 25 words by frequency instead of by topic. A tap makes a normal list of the user. This replaces the decision against built-in HSK lists. |
 
 Add a row when a product decision is made or reversed, and update the rules
 in [concepts](../concepts.md) or [AI](ai.md) to match.

@@ -54,7 +54,11 @@ statistics, the date added with its year, and a switch for each skill.
 
 The Lists screen, in the More menu, shows the user's lists with their sections, the number of words and how many of
 them are in the library. Lists and sections are created, renamed, moved and, after a confirmation, deleted there. "Add words"
-opens the import, which puts the words directly into that list or section.
+opens the import, which puts the words directly into that list or section. A list with more than five sections shows only the first
+one that still has words to add, until it is unfolded.
+
+"Ready-made lists" below them offers HSK 1 to 4, as in the syllabus of November 2025. A tap creates the list, with sections of 25 words, the most
+frequent first, and opens it. Nothing is added to the library. A level is not offered while the user has a list with its name.
 
 A list shows its sections at the top, one of them or all together, and then its words in tabs:
 

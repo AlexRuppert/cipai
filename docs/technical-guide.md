@@ -170,6 +170,10 @@ Preserve the explicitly disabled public sign-up unless requirements change.
   SQLite. If seed shapes change, update generator, loader, DTOs and insertion
   together. Ensure the schema and FTS are initialized before seeding. Back up
   data before any operation that clears or replaces shared dictionary rows.
+- Words that the dictionary package lacks are in [extra-entries.ts](../src/seeding/extra-entries.ts). The server adds the missing
+  ones at each start, so a deployment needs no extra step. Entries that exist, also by AI, stay as they are.
+- [hsk-lists.ts](../scripts/hsk-lists.ts) writes the words of the ready-made HSK lists and stops if one has no entry. Check
+  words with several readings by hand: the most frequent reading in the dictionary is sometimes the wrong one.
 
 Some dictionary client calls are kept in memory by
 [item-cache.ts](../src/lib/api/item-cache.ts), with five-minute TTLs configured

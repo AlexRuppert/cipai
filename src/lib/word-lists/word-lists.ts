@@ -57,3 +57,9 @@ export function arrangeLists<T extends NamedList & { position: number }>(
       ...sorted.filter(({ parentId }) => parentId === list.id),
     ])
 }
+
+/** The section to go on with: the first with words that are not in the library. */
+export const nextSection = <T extends { words: number; inLibrary: number }>(
+  sections: T[],
+): T | undefined =>
+  sections.find(({ words, inLibrary }) => inLibrary < words) ?? sections[0]
