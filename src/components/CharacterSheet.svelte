@@ -3,7 +3,7 @@
   import { LocalDictionaryApi } from '@/lib/api/dictionary'
   import { mainDefinitions } from '@/lib/characters/overview'
   import { convertPinyinToToneMarks } from '@/lib/dictionary/pinyin'
-  import { isSameReading } from '@/lib/suggestions/shared-characters'
+  import { findReading } from '@/lib/suggestions/shared-characters'
   import BottomSheet from './BottomSheet.svelte'
   import CharacterCard from './CharacterCard.svelte'
   import CharacterTrainingChoice from './CharacterTrainingChoice.svelte'
@@ -25,12 +25,10 @@
     ReturnType<typeof LocalDictionaryApi.getCharacters>
   >[number]
 
-  const find = (entries: Entry[], pinyin: string) =>
-    entries.find((entry) => entry.pinyin === pinyin) ??
-    entries.find((entry) => isSameReading(entry.pinyin, pinyin))
-
   function chooseCards(entries: Entry[]) {
-    const cards = readings.flatMap((pinyin) => find(entries, pinyin) ?? [])
+    const cards = readings.flatMap(
+      (pinyin) => findReading(entries, pinyin) ?? [],
+    )
     return cards.length ? cards : entries
   }
 </script>
@@ -57,7 +55,7 @@
                 </span>
                 <span class="text-sm">
                   {mainDefinitions(
-                    find(entries, pinyin)?.definitions ?? [],
+                    findReading(entries, pinyin)?.definitions ?? [],
                   ).join(' / ')}
                 </span>
               </p>

@@ -3,6 +3,7 @@ import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
 import type { CardDirection } from '@/server/db/schema'
 import { addDays, addHours, startOfDay } from 'date-fns'
 import { isLocked, SKILLS, type Skill } from './directions'
+import type { Introduction } from './introduction'
 
 type Direction = FlashcardDirectionsDto.Output.Get
 
@@ -15,6 +16,8 @@ export interface ReviewItem {
   directions: Direction[]
   /** The user has never reviewed this word in any direction. */
   isNewWord: boolean
+  /** For the first look and the tries of a new word, if it could be loaded. */
+  introduction?: Introduction
   /** Words to tell it apart from; only in practice. */
   similar?: FlashcardDto.Output.PracticePage['items'][number]['similar']
 }
@@ -22,8 +25,13 @@ export interface ReviewItem {
 /** Estimated time to answer and rate one prompt; determines how many fit in a session. */
 const SECONDS_PER_PROMPT = 17
 
-/** A first look, the first recall and probably a repetition. */
-const PROMPTS_PER_NEW_WORD = 3
+/** A first look, two to four short tries and the first recall. */
+const PROMPTS_PER_NEW_WORD = 5
+/** How many words a round starts that has nothing but new ones. */
+const NEW_WORDS_PER_ROUND = 5
+export const PROMPTS_OF_NEW_WORDS = NEW_WORDS_PER_ROUND * PROMPTS_PER_NEW_WORD
+/** More than fit in the longest session. */
+export const MAX_INTRODUCED = 20
 
 export const promptsPerSession = (minutes: number) =>
   Math.max(1, Math.round((minutes * 60) / SECONDS_PER_PROMPT))
@@ -126,6 +134,13 @@ export function buildSession(
     waiting: due.length - chosen.size,
   }
 }
+
+/** The new words among prompts, each once. */
+export const newWordsIn = (items: ReviewItem[]): number[] => [
+  ...new Set(
+    items.filter(({ isNewWord }) => isNewWord).map((item) => item.flashcard.id),
+  ),
+]
 
 /** A short label for an interval, such as 5d, 3h or 1m. */
 export function formatInterval(days: number): string {

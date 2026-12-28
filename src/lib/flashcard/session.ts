@@ -1,16 +1,20 @@
 import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
+import type { Try } from './introduction'
 import type { ReviewItem, SelectedRatings } from './review'
 
 type Card = FlashcardDto.Output.Get
 
 /**
- * One screen of a session. `look` introduces a word the user has never reviewed; it is
- * not rated, because a word never seen before cannot be remembered.
+ * One screen of a session. `look` introduces a word the user has never reviewed, and each
+ * `try` asks something small about it. Neither is rated, because a word never seen before
+ * cannot be remembered.
  */
 export interface SessionStep {
   id: number
-  kind: 'look' | 'recall'
+  kind: 'look' | 'try' | 'recall'
   item: ReviewItem
+  /** What is still tried before the first rating; a `try` asks the first of them. */
+  tries?: Try[]
   /** The step whose Again asks for this one, while that answer is still being saved. */
   waitsFor?: number
   /** Asked again after Again; the user may skip it. */
@@ -23,7 +27,7 @@ export interface SessionStep {
 export interface Session {
   /** The current step and those after it. */
   steps: SessionStep[]
-  /** What was done, in order. A first look has no ratings. */
+  /** What was done, in order. A first look and a try have no ratings. */
   done: {
     step: SessionStep
     ratings: SelectedRatings
@@ -38,6 +42,8 @@ export interface Session {
 
 /** How many other steps come before a word is asked again. */
 const STEPS_BETWEEN = 5
+/** A new word comes back sooner at first; the distance grows with each try. */
+const MIN_STEPS_BETWEEN = 2
 
 let lastId = 0
 export const createStep = (
@@ -46,16 +52,24 @@ export const createStep = (
 ): SessionStep => ({ id: ++lastId, kind, item })
 
 /** Behind a few others, or at the end if fewer are left. */
-export const insertLater = (steps: SessionStep[], step: SessionStep) =>
-  steps.toSpliced(STEPS_BETWEEN, 0, step)
+export const insertLater = (
+  steps: SessionStep[],
+  step: SessionStep,
+  between = STEPS_BETWEEN,
+) => steps.toSpliced(between, 0, step)
 
-export function createSession(items: ReviewItem[], maxSteps?: number): Session {
+export function createSession(
+  items: ReviewItem[],
+  maxSteps?: number,
+  /** What to try with a new word before it is rated. */
+  triesFor: (item: ReviewItem) => Try[] = () => [],
+): Session {
   const introduced = new Set<number>()
   const steps = items.map((item) => {
     const { id } = item.flashcard
     if (!item.isNewWord || introduced.has(id)) return createStep('recall', item)
     introduced.add(id)
-    return createStep('look', item)
+    return { ...createStep('look', item), tries: triesFor(item) }
   })
   return { steps, done: [], maxSteps }
 }
@@ -71,19 +85,48 @@ export const addWellKnown = (
   isExtended: true,
 })
 
-/** Counts the recall that follows each first look. */
+/** Counts the tries and the recall that follow each first look. */
 export const countSteps = (steps: SessionStep[]) =>
-  steps.reduce((sum, { kind }) => sum + (kind === 'look' ? 2 : 1), 0)
+  steps.reduce(
+    (sum, { kind, tries = [] }) =>
+      sum + tries.length + (kind === 'look' ? 2 : 1),
+    0,
+  )
 
-/** A word the user already knows is asked at once, otherwise a little later. */
+const stepsBefore = (tries: Try[]) =>
+  Math.max(MIN_STEPS_BETWEEN, STEPS_BETWEEN - tries.length)
+
+/** The next try of a new word, or its first recall. */
+const afterTries = ({ item }: SessionStep, tries: Try[]): SessionStep =>
+  tries.length
+    ? { ...createStep('try', item), tries }
+    : createStep('recall', item)
+
+/** A word the user already knows is asked at once, otherwise it is tried a little later. */
 export function afterLook(session: Session, isKnown: boolean): Session {
   const [step, ...rest] = session.steps
+  const tries = isKnown ? [] : (step.tries ?? [])
   return {
     ...session,
-    steps: rest.toSpliced(isKnown ? 0 : STEPS_BETWEEN, 0, {
-      ...createStep('recall', step.item),
-      timesRight: step.timesRight,
-    }),
+    steps: insertLater(
+      rest,
+      { ...afterTries(step, tries), timesRight: step.timesRight },
+      isKnown ? 0 : stepsBefore(tries),
+    ),
+    done: [...session.done, { step, ratings: {} }],
+  }
+}
+
+/** What went wrong is tried again until it is right. */
+export function afterTry(session: Session, isRight: boolean): Session {
+  const [step, ...rest] = session.steps
+  const { tries = [] } = step
+  const left = tries.slice(1)
+  return {
+    ...session,
+    steps: isRight
+      ? insertLater(rest, afterTries(step, left), stepsBefore(left))
+      : addRepeat(session, rest, afterTries(step, tries), MIN_STEPS_BETWEEN),
     done: [...session.done, { step, ratings: {} }],
   }
 }
@@ -97,17 +140,18 @@ function addRepeat(
   { done, maxSteps = Infinity }: Session,
   rest: SessionStep[],
   repeat: SessionStep,
+  between = STEPS_BETWEEN,
 ): SessionStep[] {
   // the current step is done, and the repetition is one more
-  if (done.length + 1 + countSteps(rest) + 1 <= maxSteps)
-    return insertLater(rest, repeat)
+  if (done.length + 1 + countSteps([...rest, repeat]) <= maxSteps)
+    return insertLater(rest, repeat, between)
   const shown = new Set(done.map(({ step }) => step.item.flashcard.id))
   const last = rest.findLastIndex(
     ({ isRepeat, item }) =>
       // a new word that was introduced must also be asked
       !isRepeat && !(item.isNewWord && shown.has(item.flashcard.id)),
   )
-  return insertLater(last > 0 ? rest.toSpliced(last, 1) : rest, repeat)
+  return insertLater(last > 0 ? rest.toSpliced(last, 1) : rest, repeat, between)
 }
 
 /** Leaves a repetition for another session; its schedule brings it back. */

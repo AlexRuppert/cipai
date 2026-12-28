@@ -14,6 +14,7 @@ import { FlashcardsService } from './flashcards.service'
 import { BackupDto } from './backup.schema'
 import { ExportService } from './export.service'
 import { ImportService } from './import.service'
+import { IntroductionService } from './introduction.service'
 import { MixedPracticeInput } from './flashcards.schema'
 import { MixedPracticeService } from './mixed-practice.service'
 import { PracticeService } from './practice.service'
@@ -74,6 +75,11 @@ export const flashcardsController = new Elysia({ prefix: '/flashcards' })
     'mixed-practice',
     ({ body, user }) => MixedPracticeService.choose(body, user.id),
     { body: MixedPracticeInput },
+  )
+  .post(
+    'introductions',
+    ({ body, user }) => IntroductionService.choose(body.ids, user.id),
+    { body: FlashcardDto.input.introductions },
   )
   .post('export', ({ body, user }) => ExportService.words(body, user.id), {
     body: FlashcardDto.input.export,

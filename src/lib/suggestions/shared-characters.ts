@@ -26,6 +26,14 @@ export const readingsIn = ({ charText, pinyinText }: Word) =>
     pinyin ? [{ char, pinyin }] : [],
   )
 
+/** The entry with this reading, preferably with the same tone. */
+export const findReading = <T extends { pinyin: string }>(
+  entries: T[],
+  pinyin: string,
+): T | undefined =>
+  entries.find((entry) => entry.pinyin === pinyin) ??
+  entries.find((entry) => isSameReading(entry.pinyin, pinyin))
+
 export const hasReading = (word: Word, char: string, pinyin: string) =>
   readingsIn(word).some(
     (r) => r.char === char && isSameReading(r.pinyin, pinyin),

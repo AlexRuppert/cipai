@@ -36,6 +36,8 @@ Not planned or decided; discuss before building.
 - **Ready-made lists for HSK 5 to 9:** as for [HSK 1 to 4](business-logic/library.md#lists). Our dictionary lacks 61 of the words, 55 of
   them in the highest level, which has 4,876 words and would take up most of a user's 200 lists and sections.
 
+- **Writing new characters with a finger:** good for remembering their shape, but it needs stroke data. Left out of the tries for now.
+
 ### Not intended for now
 
 The user decided against these for the time being. Do not suggest them; wait until the user brings them up.
@@ -59,7 +61,7 @@ None of these blocks the product work.
   workflow to a commit; copy the database before migrations run.
 - **Tests in one process:** plain `bun test` without `--parallel` fails two tests in `tones.test.ts`, because all files then share one
   database. `verify` runs them in parallel and passes.
-- **Large files:** split `flashcards.service.ts`, `Review.svelte` and `Reader.svelte` when next working on them.
+- **Large files:** split `flashcards.service.ts` and `Reader.svelte` when next working on them.
 
 ### Possible optimizations
 
@@ -79,6 +81,8 @@ Times are from December 2026, in Edge with the CPU slowed down four times.
 ### Concept topics still to discuss
 
 - **Session length:** 17 seconds per prompt is a guess, raised from ten and then 15 after real use; compare it again.
+- **Getting to know new words:** whether five prompts for each, the distances between the tries and repeating a wrong one until it is right fit; compare after
+  real use.
 - **Custom entries:** should users be able to write their own entries? The app
   has no screen for this today. If so, who may correct them?
 - **Dictionary quality and seeding:** which sources to use, and how good the

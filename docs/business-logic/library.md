@@ -10,7 +10,8 @@ get it. The last deletion or merge can be undone until the
 screen is left; the tags return to their cards. The tag picker can undo the last removal from a word.
 
 A tap on a tag, on the Tags screen or on a library card, shows its words in the library. This replaces the search and filter there. "Review … due" and
-[Practice](review.md#practice) then ask only these words.
+[Practice](review.md#practice) then ask only these words. "Learn new" [introduces](review.md#getting-to-know-a-new-word) those of any filter or search that were
+never reviewed, five at a time.
 
 The library comes back as it was left, at the same card and with as many cards loaded, after a visit to another screen. It shows what it had at once and loads it
 again, as other screens may have changed it. Another filter, search or order starts at the top, as does the app after it was closed.
@@ -155,6 +156,9 @@ comes up. Its card says "Excluded" instead of showing the bars. A word can be ex
 - in a review, below the answer, but not in practice. The word leaves the session without a rating, and "Undo
   last answer" brings it back with the skills it had;
 - when it is added, with "Only save, no review". A word already in the library keeps its choice.
+
+After excluding a single word in the menu or in a review, a message offers "Undo" for a few seconds, which turns on the
+skills it had. In a review the word also returns to the screen, unless the user has gone on: then it waits for another session.
 
 The first two also include words again, with the "Skills for new words" of the settings. The
 switches in the details turn on single skills instead. If there are excluded words, the row of filters

@@ -5,6 +5,7 @@
 -->
 <script lang="ts">
   import type { CustomElement } from '@/lib/svelte.svelte'
+  import { POPUP_ROOM } from '@/lib/popup-room'
   import { Menu, Popover, Portal } from '@skeletonlabs/skeleton-svelte'
   import { tick, type ComponentProps, type Snippet } from 'svelte'
 
@@ -60,7 +61,7 @@
     ids: { trigger: id, content: `${id}-content` },
     open,
     onOpenChange: (details: { open: boolean }) => setOpen(details.open),
-    ...(placement && { positioning: { placement } }),
+    positioning: { ...POPUP_ROOM, ...(placement && { placement }) },
   })
 </script>
 

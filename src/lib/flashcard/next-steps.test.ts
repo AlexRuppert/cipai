@@ -5,9 +5,11 @@ const end = (state: Partial<SessionEnd>) => {
   const { text, steps, main } = nextSteps({
     hasFailed: false,
     isPractice: false,
+    isLearning: false,
     isLimited: false,
     isEmpty: false,
     waiting: 0,
+    newWords: 0,
     days: 0,
     dueOverall: 0,
     toPractice: 0,
@@ -50,6 +52,30 @@ test('a limited session tells the chosen words from all', () => {
     'library',
   ])
   expect(end({ isLimited: true })[0]).toBe('Nothing is due now in these words.')
+})
+
+test('new words that wait can be learned on their own', () => {
+  expect(end({ waiting: 8, newWords: 5 })).toEqual([
+    'Still due: 8',
+    '*session',
+    'learn',
+    'library',
+  ])
+  const learning = { isLearning: true, isLimited: true }
+  expect(end({ ...learning, waiting: 4, newWords: 4, dueOverall: 12 })).toEqual(
+    ['New words left: 4', '*session', 'all', 'library'],
+  )
+  expect(end({ ...learning, dueOverall: 8 })).toEqual([
+    'These were all new words. Due in all words: 8',
+    '*all',
+    'search',
+    'library',
+  ])
+  expect(end({ ...learning, isEmpty: true })).toEqual([
+    'There are no new words to learn.',
+    '*search',
+    'library',
+  ])
 })
 
 test('an empty library leads to the search', () => {

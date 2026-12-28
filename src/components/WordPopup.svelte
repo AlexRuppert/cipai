@@ -28,7 +28,7 @@
 
 <LazyPopup kind="popover" trigger={children} {...rest}>
   <Popover.Content
-    class="max-h-[min(70dvh,var(--available-height,70dvh))] w-[min(90vw,400px)] overflow-y-auto rounded-md border border-surface-300-700 bg-surface-50-950 shadow-lg"
+    class="w-[min(90vw,400px)] rounded-md border border-surface-300-700 bg-surface-50-950 shadow-lg"
   >
     <PhraseCard {phrase} {enableAddToLibrary} {addedKeys} {onAdded} />
   </Popover.Content>

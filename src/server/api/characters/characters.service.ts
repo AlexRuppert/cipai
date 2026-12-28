@@ -312,7 +312,7 @@ export abstract class CharacterOverviewService {
   }
 
   /** Among common characters and those of the user. */
-  private static lookalikes(chars: string[], own: string[]) {
+  static lookalikes(chars: string[], own: string[]) {
     const columns = {
       char: characterComponentsTable.char,
       parts: characterComponentsTable.decomposition,

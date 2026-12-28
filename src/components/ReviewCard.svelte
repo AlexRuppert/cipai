@@ -5,6 +5,7 @@
   import { shortcutKey } from '@/lib/shortcuts'
   import { hasChineseVoice, readAloud } from '@/lib/speech/tts'
   import type { CustomElement } from '@/lib/svelte.svelte'
+  import { spokenTones } from '@/lib/tones/tones'
   import { withCorrections } from '@/stores/corrections'
   import { noteOf } from '@/stores/notes'
   import { userSettings } from '@/stores/user-settings'
@@ -13,13 +14,17 @@
   import Card from './Card.svelte'
   import CardNote from './CardNote.svelte'
   import { aiBadge, definitionsElement } from './InfoCard.svelte'
+  import NewCharacters from './NewCharacters.svelte'
   import OtherReadings from './OtherReadings.svelte'
   import ReadButton from './ReadButton.svelte'
   import TextDisplay from './TextDisplay.svelte'
+  import ToneContour from './ToneContour.svelte'
 
   interface Props extends CustomElement {
     item: ReviewItem
     isRevealed?: boolean
+    /** The user has never seen the word, so the answer shows more to remember it by. */
+    isFirstLook?: boolean
     /** Shown at the top instead of the skill. */
     label?: string
     onReveal?: () => void
@@ -30,6 +35,7 @@
   let {
     item,
     isRevealed = false,
+    isFirstLook = false,
     label,
     onReveal,
     menu,
@@ -38,6 +44,7 @@
   }: Props = $props()
 
   let phrase = $derived(withCorrections(item.flashcard.phrase))
+  const tones = $derived(isFirstLook ? spokenTones(phrase) : null)
   const note = $derived(noteOf(item.flashcard))
   let hasVoice = $state<boolean>(true)
   const SkillIcon = $derived(SKILL_ICONS[item.skill])
@@ -151,6 +158,9 @@
           {@render menu?.()}
         </div>
 
+        {#if tones}
+          <ToneContour {tones} class="animate-rise-in mx-auto mt-1 h-7" />
+        {/if}
         <hr class="hr py-1 mt-3 -mx-4 w-[calc(100%+2rem)]" />
         <div class="animate-rise-in">
           {#if item.skill === 'Speak'}
@@ -163,6 +173,12 @@
           {/if}
           {#if note}
             <CardNote flashcard={item.flashcard} {note} />
+          {/if}
+          {#if isFirstLook && item.introduction?.characters.length}
+            <NewCharacters
+              characters={item.introduction.characters}
+              flashcard={item.flashcard}
+            />
           {/if}
           {#if item.similar?.length}
             <div class="mt-1 border-t border-surface-500/20 pt-2 text-sm">

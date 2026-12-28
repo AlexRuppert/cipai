@@ -22,9 +22,10 @@
   interface Props {
     flashcard: FlashcardDto.Output.Get
     skillsOn: Skill[]
-    onToggle: (skill: Skill) => void
+    /** Without this and `onChoose`, the skills are only shown. */
+    onToggle?: (skill: Skill) => void
     /** Turns on exactly these. */
-    onChoose: (skills: Skill[]) => void
+    onChoose?: (skills: Skill[]) => void
   }
   let { flashcard, skillsOn, onToggle, onChoose }: Props = $props()
 
@@ -38,14 +39,16 @@
       <span class="font-medium">Excluded from review.</span>
       It stays in your library, and what you learned is kept.
     </p>
-    <button
-      type="button"
-      class="btn preset-tonal-primary h-11 text-sm"
-      onclick={() => onChoose(userSettings.value.newWordSkills)}
-    >
-      <CalendarPlus class="size-4" />
-      Include in review
-    </button>
+    {#if onChoose}
+      <button
+        type="button"
+        class="btn preset-tonal-primary h-11 text-sm"
+        onclick={() => onChoose(userSettings.value.newWordSkills)}
+      >
+        <CalendarPlus class="size-4" />
+        Include in review
+      </button>
+    {/if}
   </div>
 {/if}
 {#each SKILLS as skill (skill.name)}
@@ -57,13 +60,15 @@
       <span class={['grow', !isOn && 'opacity-60']}>
         {skill.name}{isOn ? '' : ': off'}
       </span>
-      <input
-        class="checkbox"
-        type="checkbox"
-        aria-label={`Ask ${skill.name}`}
-        checked={isOn}
-        onchange={() => onToggle(skill.name)}
-      />
+      {#if onToggle}
+        <input
+          class="checkbox"
+          type="checkbox"
+          aria-label={`Ask ${skill.name}`}
+          checked={isOn}
+          onchange={() => onToggle(skill.name)}
+        />
+      {/if}
     </label>
     {#if isOn}
       <div class="grid gap-1.5">
@@ -99,7 +104,7 @@
     {/if}
   </div>
 {/each}
-{#if skillsOn.length}
+{#if onChoose && skillsOn.length}
   <button
     type="button"
     class="btn preset-tonal h-11 text-sm"

@@ -71,7 +71,7 @@
       {/snippet}
 
       <Popover.Content
-        class="shadow-lg rounded-md border border-surface-200-800"
+        class="max-h-none overflow-visible shadow-lg rounded-md border border-surface-200-800"
       >
         <!-- loaded on the first tap, because it needs much code -->
         <svelte:boundary>

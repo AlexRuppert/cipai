@@ -379,6 +379,8 @@ has to be done by hand. Working in desktop Chrome proves little.
   [app.css](../src/app.css) provide it. Do not set the status bar style
   `black-translucent`: it brings the blur back
   ([how WebKit decides](https://github.com/rexdotsh/ios-pwa-top-blur)).
+- **Popups.** Give each popover and menu `POPUP_ROOM` from [popup-room.ts](../src/lib/popup-room.ts), as LazyPopup does, and no height that ignores
+  `--available-height`. Otherwise it reaches outside the screen or below the notch, where nobody can scroll to it.
 - **Saving files.** Download links are unreliable in the installed app. Use
   [SaveFileButton.svelte](../src/components/SaveFileButton.svelte), which opens the share sheet and asks for a second tap if
   the first one is too long ago for Safari.

@@ -128,8 +128,14 @@ A new word therefore starts differently:
 1. **First look:** the word is shown, and its answer on request, without a rating.
    Added word lists often contain known words, so the user can say "I know this"
    and is then asked at once.
-2. **First recall:** the word is asked later in the same session.
-3. **After that**, the schedule alone decides.
+   For characters that the user has never met, it also shows their parts and a memory aid.
+2. **Tries:** two to four small questions, from easy to hard and with other cards in between: choose the meaning, find or build a
+   new character, choose the tones. They burn the word in and are never rated. A wrong one comes back.
+3. **First recall:** the word is asked and rated later in the same session.
+4. **After that**, the schedule alone decides.
+
+One small thing at a time helps more than one full card, so words without new characters stay light. New words can also be
+learned on their own, a few at a time, whatever else is due.
 
 A word that the user knows already when finding it, for example in a text, can be added with
 "I know it". That counts as a first review rated Good, so the word is in the library and

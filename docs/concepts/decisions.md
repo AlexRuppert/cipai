@@ -175,6 +175,11 @@
 | 2026-12-27 | What is not done all the time, such as adding a note or excluding a word in a review, is in a menu with words instead of a row of icons. |
 | 2026-12-27 | The library is compact by default: short rows that open with a tap and stay open until closed. They have no button to hear the word. |
 | 2026-12-27 | Characters on review cards have about 75% of their former size, so that cards rarely scroll. |
+| 2026-12-27 | Excluding a single word shows a message with "Undo", because the menu entry is easy to hit by accident. It is still not confirmed first. |
+| 2026-12-28 | A new word is tried in small questions without a rating before it is rated for the first time, in the same session. They are the meaning, new characters and the tones; writing with a finger is left out. |
+| 2026-12-28 | New words can also be learned in a round of their own, five at a time. It is in the More menu, at the end of a session and in the library. |
+| 2026-12-28 | The first look shows the parts of new characters and the saved memory aid. AI is asked for one only on a tap. |
+| 2026-12-28 | The menu of a review shows the history of the word, only after the answer and only to look at. |
 
 Add a row when a product decision is made or reversed, and update the rules
 in [concepts](../concepts.md) or [AI](ai.md) to match.

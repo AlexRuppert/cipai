@@ -151,6 +151,21 @@ body {
     z-index: 50;
   }
 
+  /* Never higher than the room beside its button, which LazyPopup measures: what is outside the
+     screen cannot be scrolled to. A class that sets another height must keep this limit. */
+  [data-scope='popover'][data-part='content'],
+  [data-scope='menu'][data-part='content'] {
+    max-height: min(70svh, var(--available-height, 70svh));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* For scripts, which cannot read env(). */
+  :root {
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
   /* Without columns, a grid is as wide as its longest line, and `truncate` has no effect. */
   .grid {
     grid-template-columns: minmax(0, 1fr);

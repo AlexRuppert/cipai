@@ -11,7 +11,7 @@ seconds each: 18 prompts. The lengths are 3, 5, 8, 10 and 15 minutes. Above the 
 this session only, using what is loaded; the row is there until the first answer is shown, and only if more is due than fits in three
 minutes. If not all fit, reviews are taken before new prompts. Those
 taken are asked longest due first.
-A new word counts as three prompts, so a session starts at most six. Every card gets its first prompt before any card gets its second, because
+A new word counts as five prompts, so a session of five minutes starts at most three. Every card gets its first prompt before any card gets its second, because
 the answers of one prompt give away the next. The end screen shows how many words were
 reviewed, lists those forgotten at least once, tells how many prompts are still due and
 offers another session or, if there are none, the next two days. What is due
@@ -24,9 +24,9 @@ A word never reviewed before also shows with its answer which of its characters 
 [knows with another reading](reading.md#reading-a-text).
 
 A word never reviewed in any direction is introduced first: the user sees the Hanzi and
-chooses "Show me", which reveals the answer, or "I know this". Known words are asked at
-once, others after five other steps, or at the end if fewer are left. Nothing
-about the first look is saved, so it appears again if the session is left before the
+chooses "Show me", which reveals the answer and reads it aloud, or "I know this". Known words are asked at
+once, others are [tried](#getting-to-know-a-new-word) first. Nothing
+about the first look and the tries is saved, so it appears again if the session is left before the
 first rating. Every answer rated Again, of a new or older word, comes back in the
 same way, without the answers that were right, until it is remembered. "Skip for now" on such a
 repetition leaves it for another session; nothing is saved by skipping, and it can be undone.
@@ -49,7 +49,7 @@ including those not due yet, each in its own ring of a quarter circle in the bot
 bottom left with the left-handed setting. A single answer has the inner ring. The buttons show icons and intervals, and each ring continues
 down to the edge of the screen with the symbol of its answer; "?" at the top explains them.
 "More actions" at the top of the card, once
-the answer is shown, has what is rarely needed: skip a repetition, add a note to a word that is often forgotten, compare similar words, correct an
+the answer is shown, has what is rarely needed: see the history of a word that was reviewed before, with the level, due date and number of reviews of each answer, skip a repetition, add a note to a word that is often forgotten, compare similar words, correct an
 AI entry and exclude the word.
 Screens at least 768 pixels wide have a rectangular panel per answer below the card instead of the rings. The last rating moves on by itself. With "Confirm ratings with a button",
 at the top of a review and in the settings, ratings can be changed until the button in the corner is tapped;
@@ -82,6 +82,23 @@ Thorough, where only the second Good ends learning). A first Easy is an override
 is calculated as Good but waits up to 14 days. No interval is longer than 360 days. Each
 rating button shows its interval, calculated by the server when the card was loaded.
 
+## Getting to know a new word
+
+- **First look.** The answer also shows the shapes of the tones and, for up to two characters that are in no word the user has reviewed or
+  marked as known, their parts with meaning and the [memory aid](dictionary.md#memory-aids-for-characters) or the button for it. "Own note" adds a [note](library.md#notes).
+- **Tries**, in this order. The last tap answers; then the word is shown with pinyin, tones and meaning.
+  - **Meaning:** the word is shown and read aloud, with four meanings. The wrong ones come from the other new words, then the library, then
+    frequent words, preferably verbs for a verb, and never share a meaning with it.
+  - **New characters,** one try each: the word with a gap, its pinyin and meaning. A character made of two or three real parts is built from
+    them, with three wrong parts. Any other is found among three that look alike, none of which makes another word of the library.
+  - **Tones:** the Hanzi without sound, and four times the same syllables with other tones, up to four syllables. The way a word is spoken, such as
+    ní hǎo, is never offered as wrong.
+- **Left out** is a try for which there is not enough to choose from. If the server cannot be reached for the choices, only the tones are tried.
+- **Distance.** The fewer tries are left, the more steps come in between, from two to four, and five before the first rating. If less is left in the
+  session, they come sooner. A wrong try is repeated after two steps until it is right.
+- **"Learn new words"** starts a round of up to five new words and nothing else, in the More menu, at the end of a session while new words wait, and in the
+  library as "Learn new" when a filter or search shows some. Its ratings count. Its end offers more new words, then all words or the search.
+
 ## Limited sessions
 
 A session covers all words unless the user limits it. The filter icon at the top of a review
@@ -102,7 +119,7 @@ X leaves a session for the screen from which the user came, or for the library i
 
 The end screen names the forgotten words, three at first. A tap on one of them, or on a word that reached a
 higher level, opens its dictionary card in place. The screen offers one next step: another session while
-something is due, or all words after a limited session. Only when nothing is due does it also offer the
+something is due, or all words after a limited session, and below it new words to learn while some wait. Only when nothing is due does it also offer the
 next two days, practice, [mixed practice](#mixed-practice) and a suggested word.
 
 After a session of eight minutes or more, also if that length was chosen only for this session, the screen offers up to three well-known words as

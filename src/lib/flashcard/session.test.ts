@@ -1,5 +1,6 @@
 import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
 import { describe, expect, test } from 'bun:test'
+import type { Try } from './introduction'
 import type { ReviewItem } from './review'
 import {
   addWellKnown,
@@ -9,6 +10,7 @@ import {
   afterRating,
   afterSave,
   afterSkip,
+  afterTry,
   countSteps,
   createSession,
   summarize,
@@ -57,6 +59,79 @@ describe('well-known words at the end', () => {
       'recall 3',
       'recall 1',
     ])
+  })
+})
+
+describe('getting to know a new word', () => {
+  const TRIES = ['meaning', 'find', 'tones'].map(
+    (kind) => ({ kind, right: '', wrong: [] }) as unknown as Try,
+  )
+  const start = (items: ReviewItem[], maxSteps?: number) =>
+    createSession(items, maxSteps, ({ flashcard }) =>
+      flashcard.id === 1 ? TRIES : [],
+    )
+  const OTHERS = [2, 3, 4, 5, 6, 7].map((id) => item(id))
+  const placeOf = ({ steps }: Session) =>
+    steps.findIndex((step) => step.item.flashcard.id === 1)
+  const kindOf = (session: Session) =>
+    session.steps[placeOf(session)]!.tries?.[0]?.kind
+  /** Goes on until the word is shown again. */
+  const goOn = (session: Session) => {
+    while (placeOf(session) > 0) session = afterRating(session, GOOD)
+    return session
+  }
+
+  test('tries it at growing distances before the first rating', () => {
+    const many = [...OTHERS, ...OTHERS, ...OTHERS].map((other, index) => ({
+      ...other,
+      flashcard: { ...other.flashcard, id: 10 + index },
+    }))
+    let session = afterLook(start([item(1, true), ...many]), false)
+    const found = [[kindOf(session), placeOf(session)]]
+    for (let i = 0; i < TRIES.length; i++) {
+      session = afterTry(goOn(session), true)
+      found.push([kindOf(session), placeOf(session)])
+    }
+    expect(found).toEqual([
+      ['meaning', 2],
+      ['find', 3],
+      ['tones', 4],
+      [undefined, 5],
+    ])
+    expect(goOn(session).steps[0]!.kind).toBe('recall')
+  })
+
+  test('counts its steps from the start, so that the total does not change', () => {
+    let session = start([item(1, true), ...OTHERS])
+    const total = () => session.done.length + countSteps(session.steps)
+    expect(total()).toBe(11)
+    session = afterLook(session, false)
+    expect(total()).toBe(11)
+    session = afterTry(goOn(session), true)
+    expect(total()).toBe(11)
+    session = afterTry(goOn(session), false)
+    expect(total()).toBe(12)
+  })
+
+  test('asks again what went wrong', () => {
+    const session = goOn(afterLook(start([item(1, true), ...OTHERS]), false))
+    const missed = afterTry(session, false)
+    expect([kindOf(missed), placeOf(missed)]).toEqual(['meaning', 2])
+    expect(missed.done.at(-1)!.ratings).toEqual({})
+  })
+
+  test('makes room for a repeated try, but not at the cost of an introduced word', () => {
+    const session = goOn(
+      afterLook(start([item(1, true), ...OTHERS], 11), false),
+    )
+    const missed = afterTry(session, false)
+    expect(show(missed)).toEqual(['recall 4', 'recall 5', 'try 1', 'recall 6'])
+  })
+
+  test('skips the tries of a word that the user already knows', () => {
+    const session = afterLook(start([item(1, true), ...OTHERS]), true)
+    expect(show(session)[0]).toBe('recall 1')
+    expect(countSteps(session.steps)).toBe(7)
   })
 })
 

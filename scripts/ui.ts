@@ -438,6 +438,16 @@ async function tryInBrowser() {
         })
         .map((e) => e.ariaLabel || e.innerText || e.placeholder || e.className)`)
     for (const name of outside) problems.push(`outside the screen: ${name}`)
+    // what is above or below the screen in a popup cannot be scrolled to
+    const cutOff = await view.evaluate<string[]>(`
+      [...document.querySelectorAll('[data-part=content][data-state=open]')]
+        .filter((e) => {
+          const { top, bottom, height } = e.getBoundingClientRect()
+          return height > 1 && (top < -1 || bottom > innerHeight + 1)
+        })
+        .map((e) => e.innerText.trim().slice(0, 40))`)
+    for (const text of cutOff)
+      problems.push(`popup outside the screen: ${text}`)
     // the newest popup is the last one in the page
     const covered = await view.evaluate<string | null>(`(() => {
       const open = [...document.querySelectorAll('[data-part=content][data-state=open]')]

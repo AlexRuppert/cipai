@@ -76,7 +76,8 @@ suggestion for the user's private note:
 **For a character** it is made from its parts, their meaning and, where it fits, their sound. It uses
 nothing about the user, so it is a shared answer: saved for everyone, one for each reading, and any
 user may delete it or have it generated again. It is offered only for characters with at least two
-real parts. For a simple shape such as 人, whose parts are mere strokes, AI would have to invent something.
+real parts. For a simple shape such as 人, whose parts are mere strokes, AI would have to invent something. The first look at a new word
+shows it for each new character, or the button to ask for it, next to one for the user's own note.
 
 ## Word families
 

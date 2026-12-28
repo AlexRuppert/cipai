@@ -10,6 +10,7 @@
   import Search from '@lucide/svelte/icons/search'
   import Settings2 from '@lucide/svelte/icons/settings-2'
   import Shuffle from '@lucide/svelte/icons/shuffle'
+  import Sprout from '@lucide/svelte/icons/sprout'
   import SquareLibrary from '@lucide/svelte/icons/square-library'
   import Tags from '@lucide/svelte/icons/tags'
   import UserRound from '@lucide/svelte/icons/user-round'
@@ -24,7 +25,7 @@
   import { toaster } from '@/components/Toaster.svelte'
   import { Popover, Portal, Toast } from '@skeletonlabs/skeleton-svelte'
   import type { Component, Snippet } from 'svelte'
-  import Router, { router } from 'svelte-spa-router'
+  import Router, { push, router } from 'svelte-spa-router'
   import { isFooterHidden } from '@/stores/app'
   import { comparedWords } from '@/stores/comparison'
   import { entryToCorrect } from '@/stores/corrections'
@@ -32,6 +33,8 @@
   import { cardOfOpenNote } from '@/stores/notes'
   import { loadUserSettings } from '@/stores/user-settings'
   import { fitButtons } from '@/lib/footer'
+  import { planPath } from '@/lib/flashcard/session-plan'
+  import { POPUP_ROOM } from '@/lib/popup-room'
   import { innerWidth } from 'svelte/reactivity/window'
   import { goRoute, noteRoute, routes } from './routes'
   interface Props {
@@ -47,6 +50,8 @@
     route: ViewMode
     label: string
     icon: Component
+    /** Instead of the route: one way to use a screen that has its own entry. */
+    path?: string
   }
   /** Those that do not fit are the first in More. The most important comes first. */
   const FOOTER: Screen[] = [
@@ -58,6 +63,12 @@
   /** Always reached through More. */
   const MORE_GROUPS: Screen[][] = [
     [
+      {
+        route: '/review',
+        label: 'Learn new words',
+        icon: Sprout,
+        path: planPath({ isLearning: true }),
+      },
       { route: '/practice', label: 'Mixed practice', icon: Shuffle },
       { route: '/characters', label: 'Characters', icon: Languages },
       { route: '/grammar', label: 'Grammar', icon: Blocks },
@@ -85,7 +96,7 @@
   let activeView = $state<ViewMode>('/search')
   let isMoreOpen = $state<boolean>(false)
   const isMoreActive = $derived(
-    moreGroups.flat().some(({ route }) => route === activeView),
+    moreGroups.flat().some(({ route, path }) => !path && route === activeView),
   )
   /** Screens that belong to another one. */
   const PARENTS: Partial<Record<ViewMode, ViewMode>> = {
@@ -107,9 +118,9 @@
     noteRoute(route)
   }
 
-  function openFromMore(route: ViewMode) {
+  function openFromMore({ route, path }: Screen) {
     isMoreOpen = false
-    goRoute(route)
+    push(path ?? route)
   }
 
   const TAB_CLASS =
@@ -151,7 +162,7 @@
   <Popover
     open={isMoreOpen}
     onOpenChange={({ open }) => (isMoreOpen = open)}
-    positioning={{ placement: 'top-end' }}
+    positioning={{ ...POPUP_ROOM, placement: 'top-end' }}
   >
     <Popover.Trigger class={[TAB_CLASS, tabColor(isMoreActive)]}>
       {@render tabContent(isMoreActive, 'More', Ellipsis)}
@@ -159,22 +170,22 @@
     <Portal>
       <Popover.Positioner>
         <Popover.Content
-          class="animate-rise-in flex max-h-[70svh] w-72 flex-col gap-1 overflow-auto rounded-xl border border-surface-300-700 bg-surface-50-950 p-2 shadow-lg"
+          class="animate-rise-in flex w-72 flex-col gap-1 rounded-xl border border-surface-300-700 bg-surface-50-950 p-2 shadow-lg"
         >
           <nav class="flex flex-col gap-1" aria-label="More">
             {#each moreGroups as group, index}
               {#if index > 0}<hr class="hr opacity-60" />{/if}
-              {#each group as { route, label, icon: Icon } (route)}
+              {#each group as screen (screen.label)}
+                {const { route, label, icon: Icon, path } = $derived(screen)}
+                {const isActive = $derived(!path && activeView === route)}
                 <button
                   type="button"
                   class={[
                     'btn h-11 justify-start gap-3',
-                    activeView === route
-                      ? 'preset-tonal-primary'
-                      : 'hover:preset-tonal',
+                    isActive ? 'preset-tonal-primary' : 'hover:preset-tonal',
                   ]}
-                  aria-current={activeView === route ? 'page' : undefined}
-                  onclick={() => openFromMore(route)}
+                  aria-current={isActive ? 'page' : undefined}
+                  onclick={() => openFromMore(screen)}
                 >
                   <Icon class="size-5" />
                   {label}

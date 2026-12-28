@@ -1,15 +1,13 @@
 <script lang="ts">
   import LoadingBar from '@/components/LoadingBar.svelte'
-  import ReviewCard from '@/components/ReviewCard.svelte'
-  import ReviewCardMenu from '@/components/ReviewCardMenu.svelte'
-  import ReviewControl from '@/components/ReviewControl.svelte'
   import ReviewHelp from '@/components/ReviewHelp.svelte'
   import ReviewFilterDialog from '@/components/ReviewFilterDialog.svelte'
+  import ReviewStep from '@/components/ReviewStep.svelte'
   import SearchModeSwitch from '@/components/SearchModeSwitch.svelte'
   import SessionSummary from '@/components/SessionSummary.svelte'
   import Suggestions from '@/components/Suggestions.svelte'
-  import StepButtons from '@/components/StepButtons.svelte'
   import SessionProgress from '@/components/SessionProgress.svelte'
+  import WordTry from '@/components/WordTry.svelte'
   import { FlashcardsApi } from '@/lib/api/flashcards'
   import { StatisticsApi } from '@/lib/api/statistics'
   import {
@@ -17,10 +15,10 @@
     nextSteps,
     type NextStep,
   } from '@/lib/flashcard/next-steps'
-  import { dialHeight } from '@/lib/dial'
   import { isOutdated } from '@/lib/flashcard/outdated'
   import { afterPractice, countPracticeSteps } from '@/lib/flashcard/practice'
   import type { Skill } from '@/lib/flashcard/directions'
+  import { announceExcluded, announceIncluded } from '@/lib/flashcard/exclusion'
   import { buildUndo } from '@/lib/flashcard/review'
   import { skillsTurnedOn } from '@/lib/flashcard/skills'
   import {
@@ -31,6 +29,7 @@
     afterRating,
     afterSave,
     afterSkip,
+    afterTry,
     countSteps,
     createSession,
     type Session,
@@ -56,7 +55,8 @@
   import { createLatest } from '@/lib/search/search-state'
   import { takeFocus } from '@/lib/focus'
   import { shortcutKey } from '@/lib/shortcuts'
-  import { keepToastsAbove } from '@/lib/toast-room'
+  import { toaster } from '@/components/Toaster.svelte'
+  import { readAloud } from '@/lib/speech/tts'
   import type { CustomElement } from '@/lib/svelte.svelte'
   import { goRoute, leaveReview } from '@/routes'
   import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
@@ -67,16 +67,10 @@
   import Undo2 from '@lucide/svelte/icons/undo-2'
   import X from '@lucide/svelte/icons/x'
   import { Progress } from '@skeletonlabs/skeleton-svelte'
-  import { MediaQuery } from 'svelte/reactivity'
   import { replace, router } from 'svelte-spa-router'
 
   interface Props extends CustomElement {}
   let { class: className, ...rest }: Props = $props()
-
-  /** Tailwind's `md`, where panels take the place of the dial. */
-  const isWide = new MediaQuery('width >= 48rem')
-  /** Between the card and the highest point of the dial, in pixels. */
-  const CARD_GAP = 4
 
   type Ratings = Parameters<typeof FlashcardsApi.review>[1]
 
@@ -96,6 +90,7 @@
   let loadedAt = new Date()
   let left = $state.raw<Omit<LoadedSession, 'session'>>({
     waiting: 0,
+    newWords: 0,
     dueOverall: 0,
     toPractice: 0,
   })
@@ -114,6 +109,8 @@
     answers: Parameters<typeof FlashcardsApi.undoReview>[1]
     /** The skills to turn on again if the step excluded the word. */
     skills?: Skill[]
+    /** The message that also offers to undo it. */
+    toastId?: string
   } | null>(null)
   /** Answers are saved one after the other while the user goes on. */
   let saving: Promise<void> = Promise.resolve()
@@ -141,7 +138,8 @@
       wellKnown: left.wellKnown?.length ?? 0,
       hasFailed: !!retry,
       isPractice: !!plan.isPractice,
-      isLimited: !!plan.only,
+      isLearning: !!plan.isLearning,
+      isLimited: !!plan.only || !!plan.isLearning,
       isEmpty: doneCount === 0,
       days: loadedDays,
     }),
@@ -163,6 +161,13 @@
   const isPracticeLook = $derived(
     !!plan.isPractice && currentStep?.kind === 'look',
   )
+  function reveal() {
+    if (!currentStep) return
+    revealedStepId = currentStep.id
+    // a new word is heard at once; this is a tap, so Safari allows it
+    const { charText, pinyinText } = currentStep.item.flashcard.phrase
+    if (currentStep.kind === 'look') readAloud(charText, pinyinText)
+  }
   /** For steps that are not rated. */
   const buttons = $derived.by(() => {
     if (!currentStep || (!plan.isPractice && currentStep.kind !== 'look'))
@@ -172,8 +177,6 @@
       onMain: () => showNext(afterLook(session, false)),
     }
     if (isPracticeLook) return askLater
-    const { id } = currentStep
-    const reveal = () => (revealedStepId = id)
     if (plan.isPractice) {
       return isRevealed
         ? {
@@ -231,7 +234,7 @@
       first?.item.flashcard.id === currentStep?.item.flashcard.id &&
       first?.item.skill === currentStep?.item.skill
     chosenMinutes = minutes
-    left = { ...left, waiting: next.waiting }
+    left = { ...left, waiting: next.waiting, newWords: next.newWords }
     session =
       isSame && currentStep
         ? { ...next.session, steps: [currentStep, ...rest] }
@@ -254,7 +257,9 @@
       : await loadDue(plan, {
           isOnlyCount: true,
           withWellKnown:
-            minutes >= MINUTES_FOR_WELL_KNOWN && !session.isExtended,
+            minutes >= MINUTES_FOR_WELL_KNOWN &&
+            !session.isExtended &&
+            !plan.isLearning,
         })
     if (!isCurrent()) return
     isLoading = false
@@ -294,6 +299,7 @@
     'well-known': () => (session = addWellKnown(session, left.wellKnown ?? [])),
     ahead: () => startSession(CONTINUE_DAYS),
     all: () => changePlan({}),
+    learn: () => changePlan({ ...plan, isLearning: true }),
     practice: () =>
       plan.isPractice ? startSession() : changePlan({ isPractice: true }),
     mixed: () => goRoute('/practice'),
@@ -346,8 +352,23 @@
     isExcluding = false
     if (!saved || !isStillShown()) return
     showNext(afterExclude(session))
-    previous = { ...previous!, skills: skillsTurnedOn(flashcard.directions) }
+    const skills = skillsTurnedOn(flashcard.directions)
+    const toastId = announceExcluded(flashcard.phrase.charText, () => {
+      if (!isGone && canUndo && previous === excluded) handleUndo()
+      else includeAgain(flashcard, skills)
+    })
+    const excluded = { ...previous!, skills, toastId }
+    previous = excluded
     if (!currentStep) finishSession()
+  }
+
+  /** Once the user has gone on, the word waits for another session. */
+  async function includeAgain(
+    { id, phrase }: FlashcardDto.Output.Get,
+    skills: Skill[],
+  ) {
+    if (await FlashcardsApi.setSkills(id, skills))
+      announceIncluded(phrase.charText)
   }
 
   async function takeBack({
@@ -400,6 +421,7 @@
     const status = previous ? await takeBack(previous) : 'undone'
     isUndoing = false
     if (status === 'failed' || !previous) return
+    if (previous.toastId) toaster.dismiss(previous.toastId)
     if (status === 'undone') {
       session = previous.session
       revealedStepId = null
@@ -441,10 +463,15 @@
       Welcome back! One session is enough for today.
     </p>
   {/if}
-  {#if plan.only && !plan.isPractice}
+  {#if (plan.only || plan.isLearning) && !plan.isPractice}
     <div class="flex max-w-full items-center justify-center gap-1 px-2 text-sm">
       <p class="min-w-0 truncate opacity-70">
-        Only: {plan.names?.join(', ') || 'chosen words'}
+        Only: {[
+          plan.isLearning && 'new words',
+          plan.only && (plan.names?.join(', ') || 'chosen words'),
+        ]
+          .filter(Boolean)
+          .join(', ')}
       </p>
       <button
         type="button"
@@ -510,7 +537,7 @@
         {doneCount}/{total}
       </p>
       <!-- a choice for the start; later it would only be in the way -->
-      {#if doneCount === 0 && !plan.isPractice && !plan.only && (countHsk(dueCards).length || countTags(dueCards).length || dueCards.some(({ lists }) => lists.length))}
+      {#if doneCount === 0 && !plan.isPractice && !plan.only && !plan.isLearning && (countHsk(dueCards).length || countTags(dueCards).length || dueCards.some(({ lists }) => lists.length))}
         <button
           type="button"
           class="btn-icon size-11 shrink-0 hover:preset-tonal rounded-full"
@@ -561,88 +588,30 @@
   {/if}
 
   {#if currentStep && !isLoading}
-    <!-- on a wide screen the buttons stay near the card, otherwise near the thumb -->
-    <div
-      class="flex min-h-0 grow flex-col md:mx-auto md:max-h-160 md:w-full md:max-w-lg"
-    >
-      {#key currentStep.id}
-        {const isDial = $derived(!buttons && !isWide.current)}
-        {#snippet cardMenu()}
-          <ReviewCardMenu
-            item={currentStep.item}
-            onExclude={plan.isPractice
-              ? undefined
-              : () => excludeWord(currentStep)}
-            onSkip={currentStep.isRepeat && !buttons ? skipRepeat : undefined}
-          />
-        {/snippet}
-        <div
-          class="flex min-h-0 grow flex-col overflow-y-auto px-2 pt-1 outline-none"
-          role="group"
-          aria-label={`Card ${doneCount + 1} of ${total}`}
-          tabindex="-1"
-          {@attach takeFocus}
-        >
-          <ReviewCard
-            item={currentStep.item}
-            label={currentStep.kind === 'recall'
-              ? undefined
-              : plan.isPractice
-                ? 'Look again'
-                : 'New word'}
-            isRevealed={isRevealed || isPracticeLook}
-            onReveal={() => (revealedStepId = currentStep.id)}
-            menu={cardMenu}
-          />
-        </div>
-        <!-- as high as the ratings also before they appear, so that nothing moves -->
-        <div
-          class={[
-            'relative flex w-full shrink-0 flex-col items-center justify-end gap-3 px-2 pt-1 pb-[calc(--spacing(5)+env(safe-area-inset-bottom))]',
-            isWide.current &&
-              'min-h-[calc(--spacing(62)+env(safe-area-inset-bottom))]',
-          ]}
-          style:min-height={isDial
-            ? `calc(${dialHeight(currentStep.item.directions.length) + CARD_GAP}px + env(safe-area-inset-bottom))`
-            : undefined}
-          {@attach keepToastsAbove}
-        >
-          {#if plan.isPractice}
-            <p class="px-2 text-center text-sm opacity-70">
-              Practice only: your schedule stays the same
-            </p>
-          {/if}
-          {#if !isRevealed && !isPracticeLook}
-            {@render aboutSession()}
-          {/if}
-          {#if buttons}
-            <StepButtons {...buttons} isDisabled={isBusy} />
-          {:else}
-            {#if currentStep.isRepeat && !isRevealed}
-              <button
-                type="button"
-                class={[
-                  'btn absolute top-0 h-11 text-sm text-primary-400',
-                  userSettings.value.leftHanded ? 'right-0' : 'left-0',
-                ]}
-                disabled={isBusy}
-                onclick={skipRepeat}
-              >
-                Skip for now
-              </button>
-            {/if}
-            <ReviewControl
-              directions={currentStep.item.directions}
-              {isRevealed}
-              isWide={isWide.current}
-              isDisabled={isBusy || currentStep.waitsFor !== undefined}
-              onReveal={() => (revealedStepId = currentStep.id)}
-              onSubmitRating={submitFor(currentStep)}
-            />
-          {/if}
-        </div>
-      {/key}
-    </div>
+    {#key currentStep.id}
+      {#if currentStep.kind === 'try' && currentStep.tries?.[0]}
+        <WordTry
+          item={currentStep.item}
+          question={currentStep.tries[0]}
+          isDisabled={isBusy}
+          onNext={(isRight) => showNext(afterTry(session, isRight))}
+        />
+      {:else}
+        <ReviewStep
+          step={currentStep}
+          label={`Card ${doneCount + 1} of ${total}`}
+          isPractice={plan.isPractice}
+          isRevealed={isRevealed || isPracticeLook}
+          {isBusy}
+          {buttons}
+          onReveal={reveal}
+          onSkip={skipRepeat}
+          onExclude={() => excludeWord(currentStep)}
+          onSubmitRating={submitFor(currentStep)}
+          about={aboutSession}
+        />
+      {/if}
+    {/key}
   {:else}
     <div
       class="relative flex min-h-0 grow flex-col overflow-y-auto p-4 outline-none"

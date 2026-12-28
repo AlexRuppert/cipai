@@ -255,6 +255,14 @@ export class FlashcardsApi {
     )
   }
 
+  /** For the first look at new words; none if it failed, as the words can do without. */
+  static async getIntroductions(ids: number[]) {
+    const { data, error } = await client.api.flashcards.introductions.post({
+      ids,
+    })
+    return errorHandler<FlashcardDto.Output.Introductions>([], data, error)
+  }
+
   /** Words to ask before they are due; none if it failed. */
   static async getWellKnown(query: FlashcardDto.Input.WellKnownQuery) {
     const { data, error } = await client.api.flashcards['well-known'].get({

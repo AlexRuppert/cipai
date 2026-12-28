@@ -8,11 +8,13 @@
   import { entryToCorrect, withCorrections } from '@/stores/corrections'
   import { editNote, noteOf } from '@/stores/notes'
   import CalendarOff from '@lucide/svelte/icons/calendar-off'
+  import ChartNoAxesColumn from '@lucide/svelte/icons/chart-no-axes-column'
   import GitCompareArrows from '@lucide/svelte/icons/git-compare-arrows'
   import Lightbulb from '@lucide/svelte/icons/lightbulb'
   import Pencil from '@lucide/svelte/icons/pencil'
   import SkipForward from '@lucide/svelte/icons/skip-forward'
   import ActionMenu, { type MenuAction } from './ActionMenu.svelte'
+  import SkillHistory from './SkillHistory.svelte'
 
   interface Props {
     item: ReviewItem
@@ -29,10 +31,20 @@
       timesForgotten(inPractice(item.flashcard.directions)) >= OFTEN_FORGOTTEN,
   )
 
+  let isShowingHistory = $state<boolean>(false)
+  const hasHistory = $derived(
+    item.flashcard.directions.some(({ reps }) => reps > 0),
+  )
+
   const actions = $derived.by(() => {
     const { similar } = item
     const actions: (MenuAction | false | undefined)[] = [
       onSkip && { label: 'Skip for now', icon: SkipForward, onSelect: onSkip },
+      hasHistory && {
+        label: 'History of this word',
+        icon: ChartNoAxesColumn,
+        onSelect: () => (isShowingHistory = true),
+      },
       isNoteOffered && {
         label: 'Add a note…',
         icon: Lightbulb,
@@ -60,4 +72,10 @@
 
 {#if actions.length}
   <ActionMenu {actions} class={className} />
+{/if}
+{#if isShowingHistory}
+  <SkillHistory
+    flashcard={item.flashcard}
+    onClose={() => (isShowingHistory = false)}
+  />
 {/if}

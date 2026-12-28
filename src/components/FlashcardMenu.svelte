@@ -1,6 +1,8 @@
 <script lang="ts">
   import { FlashcardsApi } from '@/lib/api/flashcards'
-  import { isExcluded } from '@/lib/flashcard/directions'
+  import { isExcluded, type Skill } from '@/lib/flashcard/directions'
+  import { announceExcluded, announceIncluded } from '@/lib/flashcard/exclusion'
+  import { skillsTurnedOn } from '@/lib/flashcard/skills'
   import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
   import { editNote, noteOf } from '@/stores/notes'
   import { userSettings } from '@/stores/user-settings'
@@ -18,7 +20,6 @@
   import { Menu } from '@skeletonlabs/skeleton-svelte'
   import ConfirmDialog, { type Confirmation } from './ConfirmDialog.svelte'
   import LazyPopup from './LazyPopup.svelte'
-  import { toaster } from './Toaster.svelte'
 
   interface Props {
     flashcard: FlashcardDto.Output.Get
@@ -48,16 +49,23 @@
 
   /** Not confirmed first, because nothing is lost. */
   async function toggleReview() {
-    const skills = isOut ? userSettings.value.newWordSkills : []
-    const updated = await FlashcardsApi.setSkills(flashcard.id, skills)
-    if (!updated) return
-    toaster.success({
-      title: skills.length ? 'Included in review' : 'Excluded from review',
-      description: skills.length
-        ? `${flashcard.phrase.charText} comes up again.`
-        : `${flashcard.phrase.charText} stays in your library, under "Excluded".`,
-    })
-    onChanged?.(updated)
+    // the row can be gone when the user taps "Undo"
+    const { id, phrase, directions } = flashcard
+    const report = onChanged
+    const change = async (skills: Skill[]) => {
+      const updated = await FlashcardsApi.setSkills(id, skills)
+      if (updated) report?.(updated)
+      return !!updated
+    }
+    if (isOut) {
+      if (await change(userSettings.value.newWordSkills))
+        announceIncluded(phrase.charText)
+    } else if (await change([])) {
+      // the skills it had, not those for new words
+      announceExcluded(phrase.charText, () =>
+        change(skillsTurnedOn(directions)),
+      )
+    }
   }
 
   /** The menu shows what deletes something, instead of the everyday actions. */

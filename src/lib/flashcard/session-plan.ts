@@ -9,6 +9,8 @@ export interface SessionPlan {
   names?: string[]
   /** Extra practice, which leaves the schedule alone. */
   isPractice?: boolean
+  /** Only new words, whatever else is due. */
+  isLearning?: boolean
 }
 
 export function planPath(plan: SessionPlan): string {

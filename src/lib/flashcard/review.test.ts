@@ -122,8 +122,8 @@ describe('a limited session', () => {
     }
   }
 
-  test('starts new words with Read, and each takes the room of three prompts', () => {
-    expect(session([1, 2, 3, 4].map(newCard), 8)).toEqual({
+  test('starts new words with Read, and each takes the room of five prompts', () => {
+    expect(session([1, 2, 3, 4].map(newCard), 12)).toEqual({
       items: ['1 Read', '2 Read'],
       waiting: 2,
     })
@@ -131,7 +131,7 @@ describe('a limited session', () => {
 
   test('takes reviews before new words, even if those wait longer', () => {
     const cards = [newCard(1), card(2, { hanzi_to_meaning: -1 })]
-    const { items, waiting } = session(cards, 4)
+    const { items, waiting } = session(cards, 6)
     expect(items.toSorted()).toEqual(['1 Read', '2 Read'])
     expect(waiting).toBe(0)
     expect(session(cards, 1).items).toEqual(['2 Read'])
@@ -142,7 +142,7 @@ describe('a limited session', () => {
     for (const { directions } of cards) {
       for (const d of directions) d.isActive = !d.direction.startsWith('hanzi')
     }
-    expect(session(cards, 8)).toEqual({
+    expect(session(cards, 12)).toEqual({
       items: ['1 Speak', '2 Speak', '1 Listen', '2 Listen'],
       waiting: 0,
     })

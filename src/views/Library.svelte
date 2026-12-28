@@ -26,7 +26,8 @@
   import { groupByDay } from '@/lib/flashcard/knowledge'
   import { isOutdated } from '@/lib/flashcard/outdated'
   import { canBePracticed } from '@/lib/flashcard/practice'
-  import { planPath } from '@/lib/flashcard/session-plan'
+  import { planPath, type SessionPlan } from '@/lib/flashcard/session-plan'
+  import { isNewWord } from '@/lib/flashcard/directions'
   import { pushWithQueryParams } from '@/lib/query-params'
   import { alignRow, readPlace } from '@/lib/row-place'
   import { createLatest } from '@/lib/search/search-state'
@@ -55,6 +56,7 @@
   import Dumbbell from '@lucide/svelte/icons/dumbbell'
   import LibraryBig from '@lucide/svelte/icons/library-big'
   import Sparkles from '@lucide/svelte/icons/sparkles'
+  import Sprout from '@lucide/svelte/icons/sprout'
   import SquareLibrary from '@lucide/svelte/icons/square-library'
   import X from '@lucide/svelte/icons/x'
 
@@ -130,6 +132,12 @@
         canBePracticed(directions, returnedAt),
       ),
   )
+  const canLearn = $derived(
+    mode === 'all' &&
+      (hasFilter || !!list.shown.phraseQuery) &&
+      !list.isOutdated &&
+      !!list.page?.items.some(({ directions }) => isNewWord(directions)),
+  )
   /** A run that goes on or waits for the user is always in reach. */
   const canTag = $derived(
     mode === 'all' && (!!bulkTagging.value || (!!filter.untagged && total > 0)),
@@ -144,6 +152,7 @@
       ((hasFilter && total > 0) ||
         (!!list.shown.phraseQuery && total > 0) ||
         canPractice ||
+        canLearn ||
         canTag),
   )
   /** Without a filter, the number of words needs no row of its own. */
@@ -294,13 +303,13 @@
   }
 
   /** Asks only the words that are shown. */
-  function startSession(isPractice: boolean) {
+  function startSession(kind: Partial<SessionPlan> = {}) {
     const { phraseQuery } = list.shown
     push(
       planPath({
         only: shownWords(),
         names: [...filterNames, ...(phraseQuery ? [`“${phraseQuery}”`] : [])],
-        ...(isPractice && { isPractice }),
+        ...kind,
       }),
     )
   }
@@ -362,6 +371,10 @@
     if (isExcluded(updated.directions)) lists.scheduled.remove(updated.id)
     else lists.scheduled.replace(updated)
     tags = arrangeTags(mergeTags(tags, updated.tags))
+    if (isGone || mode !== 'scheduled') return
+    // it was excluded here, and that was undone
+    const isBack = !list.page?.items.some(({ id }) => id === updated.id)
+    if (isBack && !isExcluded(updated.directions)) reload()
   }
 
   function dropFlashcard(id: number) {
@@ -397,12 +410,15 @@
   />
 {/snippet}
 
-{#snippet sessionButton(label: string, isPractice: boolean)}
-  {const Icon = $derived(isPractice ? Dumbbell : SquareLibrary)}
+{#snippet sessionButton(
+  label: string,
+  Icon: typeof Dumbbell,
+  kind?: Partial<SessionPlan>,
+)}
   <button
     type="button"
     class="btn preset-tonal-primary h-11 rounded-full px-3 text-sm sm:px-4"
-    onclick={() => startSession(isPractice)}
+    onclick={() => startSession(kind)}
   >
     <Icon class="hidden size-4 sm:block" />
     {label}
@@ -495,10 +511,13 @@
           </button>
         {/if}
         {#if hasDueButton}
-          {@render sessionButton(`Review ${dueCount} due`, false)}
+          {@render sessionButton(`Review ${dueCount} due`, SquareLibrary)}
         {/if}
         {#if canPractice}
-          {@render sessionButton('Practice', true)}
+          {@render sessionButton('Practice', Dumbbell, { isPractice: true })}
+        {/if}
+        {#if canLearn}
+          {@render sessionButton('Learn new', Sprout, { isLearning: true })}
         {/if}
         {#if canTag}
           <button

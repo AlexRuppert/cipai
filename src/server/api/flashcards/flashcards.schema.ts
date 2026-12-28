@@ -2,6 +2,7 @@ import { MAX_AGE_SECONDS } from '@/lib/flashcard/unsent-answers'
 import { SKILL_NAMES } from '@/lib/flashcard/directions'
 import { HSK_LEVELS, SORTS, TURNED_OFF } from '@/lib/flashcard/filter'
 import { MAX_NOTE_LENGTH } from '@/lib/flashcard/notes'
+import { MAX_INTRODUCED } from '@/lib/flashcard/review'
 import { MAX_WORDS_AT_ONCE } from '@/lib/reader/reading'
 import { RoundSources } from '@/lib/mixed-practice/wishes'
 import { MAX_WISHED_TAGS } from '@/lib/reader/text-wishes'
@@ -101,6 +102,10 @@ export const FlashcardDto = {
       dueInDays: t.Optional(t.Number({ minimum: 0 })),
     }),
     many: t.Object({ ids }),
+    /** As many new words as a long session starts, and some more. */
+    introductions: t.Object({
+      ids: t.Array(t.Integer(), { minItems: 1, maxItems: MAX_INTRODUCED }),
+    }),
     skillsOfMany: t.Object({ ids, skills: skillsOn }),
     tagOfMany: t.Object({ ids, tagId: t.Integer(), isOn: t.Boolean() }),
     listOfMany: t.Object({ ids, listId: t.Integer(), isOn: t.Boolean() }),
@@ -192,6 +197,27 @@ export const PracticePageDto = t.Object({
 export const WellKnownDto = t.Array(
   t.Object({ skill: oneOf(SKILL_NAMES), flashcard: FlashcardDto.output.get }),
 )
+/** What helps to get to know new words before they are asked for the first time. */
+export const IntroductionsDto = t.Array(
+  t.Object({
+    /** Of the flashcard. */
+    id: t.Integer(),
+    /** Meanings of three other words, or none. */
+    wrongMeanings: t.Array(t.Array(t.String())),
+    /** Those that are in no word the user has met, at most two. */
+    characters: t.Array(
+      t.Object({
+        char: t.String(),
+        pinyin: t.String(),
+        parts: t.Array(t.Object({ char: t.String(), definition: t.String() })),
+        /** Empty if the character cannot be put together from its parts. */
+        wrongParts: t.Array(t.String()),
+        /** Three characters that look alike and are wrong in this word, or none. */
+        lookalikes: t.Array(t.String()),
+      }),
+    ),
+  }),
+)
 const describedWord = t.Object({
   word: t.String(),
   pinyin: t.String(),
@@ -247,6 +273,7 @@ export namespace FlashcardDto {
     export type Page = Static<typeof FlashcardPageDto>
     export type PracticePage = Static<typeof PracticePageDto>
     export type WellKnown = Static<typeof WellKnownDto>
+    export type Introductions = Static<typeof IntroductionsDto>
     export type ScheduledPage = Static<typeof ScheduledPageDto>
   }
 }

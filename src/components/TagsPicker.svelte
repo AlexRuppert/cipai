@@ -418,7 +418,7 @@
           {/snippet}
 
           <Popover.Content
-            class="max-h-64 w-[min(20rem,calc(100vw-2rem))] overflow-y-auto rounded-md border border-surface-300-700 bg-surface-50-950 p-2 shadow-lg"
+            class="max-h-[min(16rem,var(--available-height,16rem))] w-[min(20rem,calc(100vw-2rem))] rounded-md border border-surface-300-700 bg-surface-50-950 p-2 shadow-lg"
           >
             <div class={['flex flex-wrap gap-1.5', onOpen && 'gap-y-4 py-2']}>
               {#each tags as tag (tag.id)}

@@ -77,3 +77,10 @@ export function inPractice<T extends Progress>(all: T[], skill?: Skill): T[] {
 /** Those that say how well the word is known: an excluded word keeps what was learned. */
 export const counted = <T extends Progress>(all: T[], skill?: Skill): T[] =>
   !skill && isExcluded(all) ? all : inPractice(all, skill)
+
+/** Whether a word was never reviewed, and is not excluded from review. */
+export const isNewWord = (
+  directions: Pick<Progress, 'reps' | 'isActive'>[],
+): boolean =>
+  directions.every(({ reps }) => reps === 0) &&
+  directions.some(({ isActive }) => isActive)

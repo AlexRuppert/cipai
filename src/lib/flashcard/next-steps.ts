@@ -4,6 +4,8 @@ export const CONTINUE_DAYS = 2
 export interface SessionEnd {
   hasFailed: boolean
   isPractice: boolean
+  /** Only new words were asked, which `isLimited` includes. */
+  isLearning: boolean
   /** Only some words were asked. */
   isLimited: boolean
   /** There was nothing to ask. */
@@ -12,6 +14,8 @@ export interface SessionEnd {
   hasNoWords?: boolean
   /** Prompts due within `days` in the chosen words, for the next session. */
   waiting: number
+  /** Words never reviewed among them. */
+  newWords: number
   /** How far ahead the finished session looked. */
   days: number
   /** Prompts due now in the whole library. */
@@ -29,6 +33,7 @@ export interface NextStep {
     | 'well-known'
     | 'ahead'
     | 'all'
+    | 'learn'
     | 'practice'
     | 'mixed'
     | 'library'
@@ -49,6 +54,13 @@ function describe(end: SessionEnd): string {
     return end.isEmpty
       ? 'Nothing to practice now. Words that are due are left out, because their review comes first.'
       : 'That was all there is to practice.'
+  }
+  if (end.isLearning) {
+    if (end.newWords > 0) return `New words left: ${end.newWords}`
+    const none = end.isEmpty
+      ? 'There are no new words to learn.'
+      : 'These were all new words.'
+    return dueOverall > 0 ? `${none} Due in all words: ${dueOverall}` : none
   }
   if (!isLimited) {
     if (waiting > 0) return `Still due: ${waiting}`
@@ -87,6 +99,13 @@ export function nextSteps(end: SessionEnd): {
   else if (end.isPractice) {
     if (toPractice > 0)
       steps.push({ kind: 'practice', label: 'Keep practicing' })
+  } else if (end.isLearning) {
+    if (end.newWords > 0)
+      steps.push({ kind: 'session', label: 'Learn more new words' })
+    if (end.dueOverall > waiting)
+      steps.push({ kind: 'all', label: 'Review all words' })
+    if (end.newWords === 0)
+      steps.push({ kind: 'search', label: 'Find words to add' })
   } else {
     if (waiting > 0)
       steps.push({ kind: 'session', label: 'Start another session' })
@@ -94,6 +113,9 @@ export function nextSteps(end: SessionEnd): {
       steps.push({ kind: 'all', label: 'Review all words' })
   }
   const main = steps.at(0)?.kind ?? 'library'
+  // they wait behind the reviews, so this is the way to them for who wants to go on
+  if (end.newWords > 0 && !end.isLearning && !end.hasFailed)
+    steps.push({ kind: 'learn', label: `Learn new words (${end.newWords})` })
 
   if (end.wellKnown > 0 && !end.isPractice && !end.hasFailed)
     steps.push({

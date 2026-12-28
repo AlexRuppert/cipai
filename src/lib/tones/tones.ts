@@ -90,6 +90,10 @@ export function heardTones(word: TonedWord): Tone[] | null {
   return [first, second]
 }
 
+/** For drawing their shapes: as they are heard if that is certain, otherwise as written. */
+export const spokenTones = (word: TonedWord): Tone[] | null =>
+  heardTones(word) ?? writtenTones(word)
+
 /** Pinyin with tone marks and a space between syllables, such as "ní hǎo". */
 export function withTones(pinyinText: string, tones: Tone[]): string {
   return tokenizePinyin(pinyinText)

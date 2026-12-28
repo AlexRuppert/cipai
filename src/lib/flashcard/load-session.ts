@@ -5,8 +5,16 @@ import { loadUserSettings, userSettings } from '@/stores/user-settings'
 import { DIFFICULT } from './filter'
 import { isBackAfterPause } from './highlights'
 import { createPractice, wordsPerPractice } from './practice'
-import { inPractice } from './directions'
-import { buildSession, promptsPerSession, type ReviewItem } from './review'
+import { inPractice, isNewWord } from './directions'
+import { triesFor } from './introduction'
+import {
+  buildSession,
+  MAX_INTRODUCED,
+  newWordsIn,
+  PROMPTS_OF_NEW_WORDS,
+  promptsPerSession,
+  type ReviewItem,
+} from './review'
 import { createSession, type Session } from './session'
 import type { SessionPlan } from './session-plan'
 
@@ -14,11 +22,15 @@ export interface LoadedSession {
   session: Session
   /** Due prompts of the plan that are left for another session. */
   waiting: number
+  /** New words of the plan that are left for another session. */
+  newWords: number
   /** The rest is for the end of a session, so it is zero while there is one to do. */
   dueOverall: number
   toPractice: number
   /** The same with another length; only if the length makes a difference. */
-  resize?: (minutes: number) => Pick<LoadedSession, 'session' | 'waiting'>
+  resize?: (
+    minutes: number,
+  ) => Pick<LoadedSession, 'session' | 'waiting' | 'newWords'>
   /** Words that are not due, to add at the end. */
   wellKnown?: ReviewItem[]
   /** All cards with something due, if they were loaded. */
@@ -34,7 +46,7 @@ export const sessionMinutes = () =>
 
 /** What is due within the given days, or only how much. Null if it could not be loaded. */
 export async function loadDue(
-  { only }: SessionPlan,
+  { only, isLearning }: SessionPlan,
   {
     days = 0,
     minutes,
@@ -48,41 +60,72 @@ export async function loadDue(
     withWellKnown?: boolean
   } = {},
 ): Promise<LoadedSession | null> {
-  const early = isOnlyCount ? loadOthers(!!only) : null
+  const isLimited = !!only || !!isLearning
+  const early = isOnlyCount ? loadOthers(isLimited) : null
   const [due, wellKnown] = await Promise.all([
     FlashcardsApi.getScheduledFlashcards(days, only),
     withWellKnown ? loadWellKnown(only) : undefined,
     loadUserSettings(),
   ])
   if (!due) return null
+  const cards = isLearning
+    ? due.items.filter(({ directions }) => isNewWord(directions))
+    : due.items
+  const choose = (limit: number) =>
+    buildSession(cards, due.now, days, limit, only?.skill)
+  const allNew = newWordsIn(choose(Infinity).items).length
+  const longest = isLearning
+    ? PROMPTS_OF_NEW_WORDS
+    : promptsPerSession(SESSION_MINUTES.at(-1)!)
+  // for the longest session, so that another length needs no further request
+  const introduce = await loadIntroductions(
+    isOnlyCount ? [] : choose(longest).items,
+  )
   const build = (limit: number) => {
-    const { items, waiting } = buildSession(
-      due.items,
-      due.now,
-      days,
-      limit,
-      only?.skill,
-    )
-    return { session: createSession(items, limit), waiting }
+    const { items, waiting } = choose(limit)
+    return {
+      session: createSession(
+        items.map(introduce),
+        // nothing else could make room for what has to be repeated
+        isLearning ? undefined : limit,
+        triesFor,
+      ),
+      waiting,
+      newWords: allNew - newWordsIn(items).length,
+    }
   }
   const resize = (minutes: number) => build(promptsPerSession(minutes))
-  const { session, waiting } = isOnlyCount
+  const { session, waiting, newWords } = isOnlyCount
     ? build(0)
-    : resize(minutes ?? sessionMinutes())
+    : isLearning
+      ? build(longest)
+      : resize(minutes ?? sessionMinutes())
   const others = session.steps.length
     ? { dueOverall: 0, toPractice: 0 }
-    : await (early ?? loadOthers(!!only))
+    : await (early ?? loadOthers(isLimited))
   return {
     session,
     waiting,
+    newWords,
     wellKnown,
-    ...(resize(SESSION_MINUTES[0]!).waiting > 0 && { resize }),
+    ...(!isLearning && resize(SESSION_MINUTES[0]!).waiting > 0 && { resize }),
     ...others,
     // a word that was never answered is due at once
     hasNoWords: !only && !due.items.length && !due.lastAnswer,
     isBack: isBackAfterPause(due.lastAnswer, due.now),
     ...(!only && days === 0 && { dueCards: due.items }),
   }
+}
+
+/** Loads what helps to get to know the new words among these, and returns how to add it. */
+async function loadIntroductions(
+  items: ReviewItem[],
+): Promise<(item: ReviewItem) => ReviewItem> {
+  const ids = newWordsIn(items).slice(0, MAX_INTRODUCED)
+  if (!ids.length) return (item) => item
+  const loaded = await FlashcardsApi.getIntroductions(ids)
+  const byId = new Map(loaded.map((found) => [found.id, found]))
+  return (item) => ({ ...item, introduction: byId.get(item.flashcard.id) })
 }
 
 async function loadWellKnown(
@@ -126,6 +169,7 @@ export async function loadPractice(
   return {
     session: createPractice(page.items),
     waiting: 0,
+    newWords: 0,
     dueOverall: 0,
     toPractice: page.total - skip - page.items.length,
   }

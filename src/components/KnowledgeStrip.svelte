@@ -121,7 +121,7 @@
   {/snippet}
 
   <Popover.Content
-    class="animate-rise-in grid max-h-[70svh] w-[min(22rem,calc(100vw-1rem))] gap-3 overflow-y-auto rounded-xl border border-surface-300-700 bg-surface-50-950 p-3 text-sm shadow-lg"
+    class="animate-rise-in grid w-[min(22rem,calc(100vw-1rem))] gap-3 rounded-xl border border-surface-300-700 bg-surface-50-950 p-3 text-sm shadow-lg"
   >
     <SkillDetails
       flashcard={card}
