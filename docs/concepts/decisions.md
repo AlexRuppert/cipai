@@ -180,6 +180,7 @@
 | 2026-12-28 | New words can also be learned in a round of their own, five at a time. It is in the More menu, at the end of a session and in the library. |
 | 2026-12-28 | The first look shows the parts of new characters and the saved memory aid. AI is asked for one only on a tap. |
 | 2026-12-28 | The menu of a review shows the history of the word, only after the answer and only to look at. |
+| 2026-12-28 | Once the answer is shown, a button on review cards and after the tries of a new word opens the whole dictionary entry in place, including "Explain". This replaces the rule that "Explain" is not offered in reviews. |
 
 Add a row when a product decision is made or reversed, and update the rules
 in [concepts](../concepts.md) or [AI](ai.md) to match.

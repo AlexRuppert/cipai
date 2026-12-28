@@ -13,6 +13,7 @@
   import type { Snippet } from 'svelte'
   import Card from './Card.svelte'
   import CardNote from './CardNote.svelte'
+  import EntryButton from './EntryButton.svelte'
   import { aiBadge, definitionsElement } from './InfoCard.svelte'
   import NewCharacters from './NewCharacters.svelte'
   import OtherReadings from './OtherReadings.svelte'
@@ -155,6 +156,7 @@
             charText={phrase.charText}
             pinyinText={phrase.pinyinText}
           />
+          <EntryButton {phrase} class="text-secondary-200" />
           {@render menu?.()}
         </div>
 

@@ -48,6 +48,7 @@ The user rates (Again, Good or Easy) every active answer that shares the prompt,
 including those not due yet, each in its own ring of a quarter circle in the bottom right corner, or
 bottom left with the left-handed setting. A single answer has the inner ring. The buttons show icons and intervals, and each ring continues
 down to the edge of the screen with the symbol of its answer; "?" at the top explains them.
+The book at the top of the card, once the answer is shown, opens the dictionary entry of the word in place, with its parts, example and "Explain".
 "More actions" at the top of the card, once
 the answer is shown, has what is rarely needed: see the history of a word that was reviewed before, with the level, due date and number of reviews of each answer, skip a repetition, add a note to a word that is often forgotten, compare similar words, correct an
 AI entry and exclude the word.
@@ -86,7 +87,7 @@ rating button shows its interval, calculated by the server when the card was loa
 
 - **First look.** The answer also shows the shapes of the tones and, for up to two characters that are in no word the user has reviewed or
   marked as known, their parts with meaning and the [memory aid](dictionary.md#memory-aids-for-characters) or the button for it. "Own note" adds a [note](library.md#notes).
-- **Tries**, in this order. The last tap answers; then the word is shown with pinyin, tones and meaning.
+- **Tries**, in this order. The last tap answers; then the word is shown with pinyin, tones and meaning, and the book opens its dictionary entry.
   - **Meaning:** the word is shown and read aloud, with four meanings. The wrong ones come from the other new words, then the library, then
     frequent words, preferably verbs for a verb, and never share a meaning with it.
   - **New characters,** one try each: the word with a gap, its pinyin and meaning. A character made of two or three real parts is built from

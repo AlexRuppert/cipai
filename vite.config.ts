@@ -1,4 +1,4 @@
-import { defineConfig, loadEnv } from 'vite'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
 import { svelte } from '@sveltejs/vite-plugin-svelte'
 import tailwindcss from '@tailwindcss/vite'
 import mkcert from 'vite-plugin-mkcert'
@@ -6,12 +6,37 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 const env = loadEnv(process.env.NODE_ENV!, process.cwd(), '')
 
+/**
+ * The dev server once registered a service worker, which browsers keep: it answers with an old
+ * page that asks for a manifest. They look for a new version at its address and get this one,
+ * which removes itself.
+ */
+const removeDevServiceWorker: Plugin = {
+  name: 'remove-dev-service-worker',
+  apply: 'serve',
+  configureServer({ middlewares }) {
+    middlewares.use('/dev-sw.js', (_, response) => {
+      response.setHeader('Content-Type', 'text/javascript')
+      response.setHeader('Cache-Control', 'no-store')
+      response.end(`
+        self.addEventListener('install', () => self.skipWaiting())
+        self.addEventListener('activate', (event) => event.waitUntil((async () => {
+          for (const name of await caches.keys())
+            if (name.startsWith('workbox-')) await caches.delete(name)
+          await self.registration.unregister()
+        })()))
+      `)
+    })
+  },
+}
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
     tailwindcss(),
     svelte(),
     mkcert(),
+    removeDevServiceWorker,
     VitePWA({
       registerType: 'autoUpdate',
       manifest: {

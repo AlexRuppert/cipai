@@ -43,6 +43,18 @@ async function deleteOldCaches() {
 }
 deleteOldCaches()
 
+// Skeleton's toasts and popups cause this warning, which has no effect here: the async mode of
+// Svelte is on. The same warning about our own code still appears.
+if (import.meta.env.DEV) {
+  const warn = console.warn
+  console.warn = (...args: unknown[]) => {
+    const isFromSkeleton =
+      String(args[0]).includes('flush_sync_ignored') &&
+      /flushSync.*\n.*skeleton/.test(new Error().stack ?? '')
+    if (!isFromSkeleton) warn(...args)
+  }
+}
+
 const app = mount(App, {
   target: document.getElementById('app')!,
 })

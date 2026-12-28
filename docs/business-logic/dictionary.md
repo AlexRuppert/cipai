@@ -62,7 +62,7 @@ once the user leaves the field or submits it. Below them are the suggested words
 used, including a typical mistake, and for up to two similar words. The explanation is saved with the
 entry and seen by everyone. The card shows how the word is used without a tap; the line folds out to the
 similar words, and starts open for a new explanation. A similar word opens its card and can be
-added, if the dictionary has it. Everyone can ask again, which replaces the explanation, or delete it. Review cards do not offer it.
+added, if the dictionary has it. Everyone can ask again, which replaces the explanation, or delete it. Review cards offer it only in the [entry opened from them](review.md#review).
 
 If the entry has no example or no measure word, the answer may add them to the entry. What is already there is
 never replaced, and deleting the explanation keeps the additions. The entry then counts as an AI entry:

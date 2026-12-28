@@ -13,6 +13,7 @@
   import { withCorrections } from '@/stores/corrections'
   import Check from '@lucide/svelte/icons/check'
   import X from '@lucide/svelte/icons/x'
+  import EntryButton from './EntryButton.svelte'
   import NextButton from './NextButton.svelte'
   import ReadButton from './ReadButton.svelte'
   import TextDisplay from './TextDisplay.svelte'
@@ -123,12 +124,18 @@
 
   {#if isDone}
     <section
-      class="animate-rise-in grid gap-2 rounded-lg bg-surface-500/10 p-4"
+      class="animate-rise-in relative grid gap-2 rounded-lg bg-surface-500/10 p-4"
       {@attach scrollToShow}
     >
-      <h2 class="font-medium outline-none" tabindex="-1" {@attach takeFocus}>
+      <h2
+        class="pr-11 font-medium outline-none"
+        tabindex="-1"
+        {@attach takeFocus}
+      >
         {isRight ? 'Right' : 'Not yet. It comes back in a moment.'}
       </h2>
+      <!-- in the corner, so that a word of four characters keeps its line -->
+      <EntryButton {phrase} class="absolute! top-0 right-4" />
       <div class="flex items-center gap-3">
         <TextDisplay
           class="min-w-0 cursor-pointer text-3xl"

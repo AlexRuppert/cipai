@@ -19,7 +19,7 @@ These rules apply to every AI feature.
 - **In place.** The answer appears where the user tapped and never blocks the app. If the user
   moves on, it is still finished and saved, as long as the app stays open.
 - **In a review only with the answer.** Before that, AI could give the answer away. AI never
-  suggests or changes a rating. "Explain" is not offered in reviews.
+  suggests or changes a rating. In reviews, "Explain" is only in the dictionary entry, which opens once the answer is shown.
 
 ## Key and data
 
