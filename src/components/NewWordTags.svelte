@@ -33,8 +33,6 @@
 </script>
 
 <TagsPicker
-  inline
-  editable
   {tags}
   {suggestFor}
   onAssignTags={add}

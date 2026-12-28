@@ -2,19 +2,19 @@
   import type { CustomElement } from '@/lib/svelte.svelte'
   import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
   import type { TagDto } from '@/server/api/tags/tags.schema'
+  import CardIcon from './CardIcon.svelte'
   import AiTagsSheet from './AiTagsSheet.svelte'
   import CardLists from './CardLists.svelte'
+  import CardTags from './CardTags.svelte'
   import CardNote from './CardNote.svelte'
   import FlashcardMenu from './FlashcardMenu.svelte'
   import KnowledgeStrip from './KnowledgeStrip.svelte'
   import PhraseCard from './PhraseCard.svelte'
-  import TagsPicker from './TagsPicker.svelte'
   import type { TagCreateInput } from './TagsPicker.svelte'
   import { FlashcardsApi } from '@/lib/api/flashcards'
   import { TagsApi } from '@/lib/api/tags'
   import { shortDate } from '@/lib/short-date'
   import { noteOf } from '@/stores/notes'
-  import ChevronUp from '@lucide/svelte/icons/chevron-up'
 
   interface Props extends CustomElement {
     flashcard: FlashcardDto.Output.Get
@@ -103,11 +103,10 @@
       <!-- long names of lists leave most of the line to the tags -->
       <CardLists {flashcard} {onChanged} class="max-w-2/5 shrink-0" />
       <div class="min-w-0 flex-1">
-        <TagsPicker
+        <CardTags
           tags={flashcard.tags}
           suggestFor={flashcard.phrase}
           onOpen={onOpenTag}
-          editable
           onAssignTags={async (tags) => handleAssignTags(flashcard.id, tags)}
           onRemoveTags={async (tags) => handleRemoveTags(flashcard.id, tags)}
           onCreateTags={async (tagInputs) => handleCreateTags(tagInputs)}
@@ -122,7 +121,7 @@
           aria-expanded="true"
           onclick={onCollapse}
         >
-          <ChevronUp class="size-5 opacity-70" />
+          <CardIcon name="chevron-up" class="size-5 opacity-70" />
         </button>
       {/if}
     </div>

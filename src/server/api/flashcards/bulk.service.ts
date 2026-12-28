@@ -12,7 +12,7 @@ import { mapProp } from '../collection'
 import { TagsService } from '../tags/tags.service'
 import { WordListsService } from '../word-lists/word-lists.service'
 import type { FlashcardDto, SelectionDto } from './flashcards.schema'
-import { FlashcardsService } from './flashcards.service'
+import { LibraryService } from './library.service'
 
 const EXAMPLES = 5
 
@@ -31,11 +31,11 @@ export abstract class BulkService {
     { dueInDays, ...query }: FlashcardDto.Input.IdsQuery,
     userId: string,
   ): Promise<number[]> {
-    const found = await FlashcardsService.find(userId, query)
+    const found = await LibraryService.find(userId, query)
     return mapProp(
       dueInDays === undefined
         ? found
-        : FlashcardsService.dueBy(
+        : LibraryService.dueBy(
             found,
             addDays(new Date(), dueInDays),
             query.skill,
@@ -67,7 +67,7 @@ export abstract class BulkService {
   }
 
   static async summary(ids: number[], userId: string): Promise<SelectionDto> {
-    const cards = await FlashcardsService.find(userId, { ids })
+    const cards = await LibraryService.find(userId, { ids })
     const words = BulkService.words(ids, userId)
     const listsOf = WordListsService.createNamedLookup(userId, words)
     return {

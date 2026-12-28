@@ -9,6 +9,7 @@ import type { CardDirection } from '@/server/db/schema'
 import { SettingsService } from '../settings/settings.service'
 import type { FlashcardDto } from './flashcards.schema'
 import { FlashcardsService } from './flashcards.service'
+import { ReviewService } from './review.service'
 
 type Directions = FlashcardDto.Output.Get['directions']
 interface Log {
@@ -113,7 +114,7 @@ test('undo restores the exact schedule, which always matches the history', async
       )
       if (!rated.length) continue
       now += Math.round(random() * pick([0.01, 1, 40]) * DAY)
-      const result = FlashcardsService.review(
+      const result = ReviewService.review(
         card.id,
         rated.map((d) => ({
           ...d,
@@ -131,7 +132,7 @@ test('undo restores the exact schedule, which always matches the history', async
       const answers = directions.filter((d) =>
         answer.names.includes(d.direction),
       )
-      const undo = () => FlashcardsService.undoReview(card.id, answers, user.id)
+      const undo = () => ReviewService.undoReview(card.id, answers, user.id)
       expect(undo()).toBe('undone')
       expect(comparable(await load(card.id))).toEqual(comparable(answer.before))
       expect(undo()).toBe('conflict')
@@ -139,7 +140,7 @@ test('undo restores the exact schedule, which always matches the history', async
       const skills = SKILL_NAMES.filter(() => random() < 0.6)
       if (!skills.length) skills.push(pick(SKILL_NAMES))
       const change = () =>
-        FlashcardsService.setSkills([card.id], skills, user.id, new Date(now))
+        ReviewService.setSkills([card.id], skills, user.id, new Date(now))
       expect(change()).toBe(1)
       const after = await load(card.id)
       expect(inPractice(after).length).toBeGreaterThan(0)
@@ -147,7 +148,7 @@ test('undo restores the exact schedule, which always matches the history', async
       change()
       expect(await load(card.id)).toEqual(after)
     } else if (action === 'reset') {
-      expect(FlashcardsService.reset([card.id], user.id)).toBe(1)
+      expect(ReviewService.reset([card.id], user.id)).toBe(1)
       card.answers = []
       expect((await load(card.id)).every((d) => d.reps === 0)).toBe(true)
     } else {

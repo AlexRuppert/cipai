@@ -4,9 +4,8 @@
   interface Props extends CustomElement {
     children?: Snippet
     border?: boolean
-    blur?: boolean
   }
-  let { children, border, blur, class: className, ...rest }: Props = $props()
+  let { children, border, class: className, ...rest }: Props = $props()
 </script>
 
 <div
@@ -17,22 +16,6 @@
   ]}
   {...rest}
 >
-  <!-- Decorative background: keep it behind interactive content -->
-  <div
-    class={[
-      'pointer-events-none absolute inset-0 opacity-25',
-      !blur && 'hidden',
-    ]}
-    aria-hidden="true"
-  >
-    <div
-      class="absolute -left-10 -top-10 h-44 w-44 rounded-full bg-primary-400 blur-3xl"
-    ></div>
-    <div
-      class="absolute -bottom-20 -right-6 h-52 w-52 rounded-full bg-secondary-400 blur-3xl"
-    ></div>
-  </div>
-
   <div class="relative">
     {@render children?.()}
   </div>

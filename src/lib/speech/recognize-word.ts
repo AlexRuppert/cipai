@@ -8,6 +8,8 @@ import {
 import type { Recording } from './recorder'
 
 const MAX_MS = 6000
+const ID = 'tones'
+const stop = () => stopRecognition(ID)
 
 interface Handlers {
   onStart: () => void
@@ -23,7 +25,7 @@ export function recognizeWord(
 ): Recording {
   let isOver = false
   let result: { transcript: string; confidence: number } | null = null
-  const timer = setTimeout(stopRecognition, MAX_MS)
+  const timer = setTimeout(stop, MAX_MS)
 
   /** The browser reports the end twice after an error. */
   function end(finish: () => void) {
@@ -41,10 +43,10 @@ export function recognizeWord(
 
   try {
     startRecognition(
-      'tones',
+      ID,
       (heard) => {
         result = heard
-        stopRecognition()
+        stop()
       },
       () =>
         end(() => {
@@ -62,7 +64,7 @@ export function recognizeWord(
     fail('aborted')
   }
   return {
-    stop: stopRecognition,
-    cancel: () => end(stopRecognition),
+    stop,
+    cancel: () => end(stop),
   }
 }

@@ -1,6 +1,6 @@
 <!-- Whether something in a list is selected. -->
 <script lang="ts">
-  import Check from '@lucide/svelte/icons/check'
+  import CardIcon from './CardIcon.svelte'
 
   interface Props {
     isOn: boolean
@@ -17,5 +17,5 @@
   ]}
   aria-hidden="true"
 >
-  {#if isOn}<Check class="size-4" />{/if}
+  {#if isOn}<CardIcon name="check" class="size-4" />{/if}
 </span>

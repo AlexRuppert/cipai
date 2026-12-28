@@ -23,7 +23,7 @@
 </script>
 
 <BottomSheet title={`Tags for ${phrase.charText}`} isFromMenu {onClose}>
-  <TagsPicker inline editable suggestFor={phrase} {...picker} />
+  <TagsPicker suggestFor={phrase} {...picker} />
   {#snippet footer()}
     <Dialog.CloseTrigger class="btn preset-filled-primary-500 h-11 flex-1">
       Done

@@ -2,7 +2,7 @@
 <script lang="ts">
   import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
   import { entryToCorrect } from '@/stores/corrections'
-  import Pencil from '@lucide/svelte/icons/pencil'
+  import CardIcon from './CardIcon.svelte'
 
   interface Props {
     entry: PhraseDto.Output.GetNoSegments
@@ -19,5 +19,5 @@
   aria-haspopup="dialog"
   onclick={() => (entryToCorrect.value = entry)}
 >
-  <Pencil class="size-4 opacity-60" />
+  <CardIcon name="pencil" class="size-4 opacity-60" />
 </button>

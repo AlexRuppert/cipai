@@ -8,8 +8,7 @@
   import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
   import { wordsToCompare } from '@/stores/comparison'
   import { explain, explanationState } from '@/stores/explanations'
-  import GitCompareArrows from '@lucide/svelte/icons/git-compare-arrows'
-  import Sparkles from '@lucide/svelte/icons/sparkles'
+  import CardIcon from './CardIcon.svelte'
   import CorrectButton from './CorrectButton.svelte'
   import { toaster } from './Toaster.svelte'
 
@@ -39,7 +38,7 @@
       disabled={isExplaining}
       onclick={() => explain(phrase)}
     >
-      <Sparkles class="size-4" />
+      <CardIcon name="sparkles" class="size-4" />
       {isExplaining ? 'Explaining…' : 'Explain'}
     </button>
   {/if}
@@ -56,7 +55,10 @@
       aria-pressed={isChosen}
       onclick={toggle}
     >
-      <GitCompareArrows class={['size-4', !isChosen && 'opacity-60']} />
+      <CardIcon
+        name="git-compare-arrows"
+        class={['size-4', !isChosen && 'opacity-60']}
+      />
     </button>
   {/if}
 </div>

@@ -11,7 +11,7 @@
     type RecognitionAttemptResult,
   } from '@/lib/speech/speech-recognition'
   import type { CustomElement } from '@/lib/svelte.svelte'
-  import Mic from '@lucide/svelte/icons/mic'
+  import CardIcon from './CardIcon.svelte'
 
   interface Props extends CustomElement {
     pinyinText: string
@@ -63,22 +63,24 @@
   }
 
   function stop() {
-    stopRecognition()
+    stopRecognition(selfId)
     isRecognizing = false
     isListening = false
     onStop?.()
   }
 
-  let selfId = $derived('' + pinyinText)
+  const selfId = $props.id()
   let isRecognizing = $state(false)
   let isListening = $state(false)
   let isShaking = $state(false)
   let isSuccess = $state(false)
 
+  // for another word, or when the card is gone
   $effect(() => {
-    selfId
-    stop()
+    pinyinText
+    return stop
   })
+
   function toggleRecognition() {
     if (!isRecognizing) {
       isRecognizing = startRecognition(
@@ -113,15 +115,16 @@
     isSuccess = false
   }}
 >
-  <Mic class="size-5" />
-  <div
-    class={[
-      'transition-opacity opacity-0',
-      !isRecognizing && 'hidden',
-      isListening && 'opacity-100',
-      'size-4 border-t border-l rounded-full animate-spin motion-reduce:animate-none motion-reduce:border p-3 absolute',
-    ]}
-  ></div>
+  <CardIcon name="mic" class="size-5" />
+  {#if isRecognizing}
+    <div
+      class={[
+        'transition-opacity',
+        isListening ? 'opacity-100' : 'opacity-0',
+        'size-4 border-t border-l rounded-full animate-spin motion-reduce:animate-none motion-reduce:border p-3 absolute',
+      ]}
+    ></div>
+  {/if}
 </button>
 
 <style>

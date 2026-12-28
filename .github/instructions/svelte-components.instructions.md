@@ -72,6 +72,9 @@ Popovers and menus in lists must use
 tap. Skeleton does work for every closed popup, and a card has about six of them: without
 this, scrolling the library takes a third longer.
 
+Icons that every card shows use [CardIcon.svelte](../../src/components/CardIcon.svelte), because the components of Lucide
+take much of the time to create a card. Everywhere else, also in popups of cards, use Lucide.
+
 Do not nest menus: a submenu always opens sideways and does not fit on a phone. Switch the items of the same menu instead, as
 [FlashcardMenu.svelte](../../src/components/FlashcardMenu.svelte) does.
 
@@ -88,7 +91,8 @@ exists only as markup, extract it instead of writing a second version.
 | --- | --- |
 | [TextDisplay](../../src/components/TextDisplay.svelte) | Hanzi with pinyin and tone colors; a tap opens the character |
 | [ChineseWord](../../src/components/ChineseWord.svelte) | A small word with pinyin and tone colors inside a sentence; a tap opens its card |
-| `exampleElement`, `definitionsElement`, `wordDisplay`, `aiBadge` in [InfoCard](../../src/components/InfoCard.svelte) | Example sentence, meanings, headword and AI mark |
+| [SentenceLine](../../src/components/SentenceLine.svelte) | Every sentence with its translation, to hear, copy or search; through [GrammarSentence](../../src/components/GrammarSentence.svelte) if its words are marked, else through [ExampleSentence](../../src/components/ExampleSentence.svelte), which finds them |
+| `definitionsElement`, `wordDisplay`, `aiBadge` in [InfoCard](../../src/components/InfoCard.svelte) | Meanings, headword and AI mark |
 | [WordPopup](../../src/components/WordPopup.svelte) | Makes a word open its card; every dictionary word named on a screen should |
 | [Disclosure](../../src/components/Disclosure.svelte) | A line of a card that folds out |
 | [Notice](../../src/components/Notice.svelte) | Nothing to show, or loading failed, with one way on |

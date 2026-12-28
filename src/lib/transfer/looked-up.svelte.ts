@@ -1,6 +1,6 @@
 import { FlashcardsApi } from '@/lib/api/flashcards'
 import { ReaderApi } from '@/lib/api/reader'
-import { withKnown } from '@/lib/reader/reading'
+import { withAdded, withKnown } from '@/lib/reader/reading'
 import { createLatest } from '@/lib/search/search-state'
 import type { ReaderDto } from '@/server/api/reader/reader.schema'
 import { MAX_WORD_LENGTH } from '@/lib/reader/reading'
@@ -48,21 +48,13 @@ export class LookedUp {
     const ids = words.map(({ id }) => id)
     if ((await FlashcardsApi.createMany(ids, tagNames)) === null) return false
     const added = new Set(ids)
-    this.change((all) =>
-      all.map((word) =>
-        added.has(word.id) ? { ...word, level: 0, hasFlashcards: true } : word,
-      ),
-    )
+    this.change((all) => withAdded(all, ({ id }) => added.has(id)))
     return true
   }
 
   /** One that was added on its card. */
   markAdded(key: string) {
-    this.change((all) =>
-      all.map((word) =>
-        word.key === key ? { ...word, level: 0, hasFlashcards: true } : word,
-      ),
-    )
+    this.change((all) => withAdded(all, (word) => word.key === key))
   }
 
   async markKnown(words: ReaderDto.Word[]): Promise<boolean> {

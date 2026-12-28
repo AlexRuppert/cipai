@@ -174,6 +174,7 @@ bun run ui library --test-library   # the 150 words of the test library
 bun run ui characters --large-library --slow text   # 4,000 known words of the full dictionary
 bun run ui search --empty text      # an empty library; prints the screen as text
 bun run ui search --dictionary --slow --build # full dictionary, slow phone, optimized code
+bun run ui library --test-library --build --slow "profile=code"   # like eval, and says in which functions the time went
 bun run ui library --ai "click=Explain" text   # answers of AI are faked and cost nothing
 bun run ui tones --mic=4,silence,1 "click=Speak" "click=Start"   # a synthetic voice says these tones, one for each recording
 bun run ui --serve   # stay open, for your own browser

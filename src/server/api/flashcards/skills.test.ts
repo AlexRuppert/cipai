@@ -6,7 +6,7 @@ import { SKILLS, type Skill } from '@/lib/flashcard/directions'
 import { buildSession } from '@/lib/flashcard/review'
 import { skillsTurnedOn } from '@/lib/flashcard/skills'
 import type { FlashcardDto } from './flashcards.schema'
-import { FlashcardsService } from './flashcards.service'
+import { LibraryService } from './library.service'
 
 type Card = FlashcardDto.Output.Get
 
@@ -39,7 +39,7 @@ async function rate(skill: Skill, rating: string, from?: Card) {
 
 /** The skills a session would ask now. */
 async function asked(days = 0) {
-  const { items } = await FlashcardsService.getScheduled(owner.id, days)
+  const { items } = await LibraryService.getScheduled(owner.id, days)
   return buildSession(items, new Date(), days).items.map(({ skill }) => skill)
 }
 

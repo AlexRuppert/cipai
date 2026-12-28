@@ -44,7 +44,7 @@
 </script>
 
 {#snippet picker()}
-  <TagsPicker inline editable tags={chosen} {options} onAssignTags={add} />
+  <TagsPicker tags={chosen} {options} onAssignTags={add} />
 {/snippet}
 
 {#snippet chips()}

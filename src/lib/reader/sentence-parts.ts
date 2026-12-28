@@ -54,6 +54,38 @@ export function piecesAt<T extends { pinyinText: string }>(
   })
 }
 
+/** Each character for itself, with the pinyin of the sentence. */
+export const charactersOf = (
+  text: string,
+  pinyinText: string,
+): { text: string; pinyin: string }[] =>
+  tokenizeChinese(text, pinyinText).map(({ char, pinyin }) => ({
+    text: char ?? '',
+    pinyin: pinyin ?? '',
+  }))
+
+/**
+ * Marks a word wherever it stands, also if it was cut into several pieces, as `groupWords` expects it.
+ * Inside a longer word it is not marked.
+ */
+export function markWord<T>(
+  pieces: SentencePiece<T>[],
+  text: string,
+): (SentencePiece<T> & { part?: string })[] {
+  if (!hasHanzi(text)) return pieces
+  const marked = new Set<number>()
+  for (const start of pieces.keys()) {
+    let found = ''
+    let end = start
+    while (end < pieces.length && found.length < text.length)
+      found += pieces[end++]!.text
+    if (found === text) for (let i = start; i < end; i++) marked.add(i)
+  }
+  return pieces.map((piece, i) =>
+    marked.has(i) ? { ...piece, part: text } : piece,
+  )
+}
+
 /** With the pinyin that belongs to the sentence, if it has some for each Hanzi. */
 export function withPinyin<T>(
   pieces: SentencePiece<T>[],

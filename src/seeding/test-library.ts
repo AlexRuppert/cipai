@@ -4,7 +4,7 @@ import { findUserId, setupAccount } from '@/server/admin/management'
 import { PhraseMaintenance } from '@/server/api/dictionary/phrases/phraseMaintenance'
 import { PhrasesService } from '@/server/api/dictionary/phrases/phrases.service'
 import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
-import { FlashcardsService } from '@/server/api/flashcards/flashcards.service'
+import { ReviewService } from '@/server/api/flashcards/review.service'
 import { FsrsService } from '@/server/api/fsrs/fsrs.service'
 import { TagsService } from '@/server/api/tags/tags.service'
 import db from '@/server/db/connection'
@@ -124,7 +124,7 @@ function replayReviews(
       ...answer,
       reps: reps.get(answer.direction) ?? 0,
     }))
-    const result = FlashcardsService.review(flashcardId, ratings, userId, at)
+    const result = ReviewService.review(flashcardId, ratings, userId, at)
     if (result !== 'saved') throw new Error(`A test review failed: ${result}`)
     for (const { direction, reps: before } of ratings) {
       reps.set(direction, before + 1)

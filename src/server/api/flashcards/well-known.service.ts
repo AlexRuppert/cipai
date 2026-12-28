@@ -1,6 +1,7 @@
 import { chooseWellKnown } from '@/lib/flashcard/well-known'
 import type { FlashcardDto } from './flashcards.schema'
 import { FlashcardsService } from './flashcards.service'
+import { LibraryService } from './library.service'
 
 /** Words for the end of a longer session, before they are due. */
 export abstract class WellKnownService {
@@ -8,7 +9,7 @@ export abstract class WellKnownService {
     filter: FlashcardDto.Input.WellKnownQuery,
     userId: string,
   ): Promise<FlashcardDto.Output.WellKnown> {
-    const cards = await FlashcardsService.find(userId, filter)
+    const cards = await LibraryService.find(userId, filter)
     const chosen = chooseWellKnown(cards, new Date(), filter.skill)
     const words = await Promise.all(
       chosen.map(async ({ id, skill }) => ({

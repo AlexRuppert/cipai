@@ -2,7 +2,6 @@
   import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
   import type { SegmentsType } from '@/server/db/schema'
   import BookOpen from '@lucide/svelte/icons/book-open'
-  import Bot from '@lucide/svelte/icons/bot'
   import Calculator from '@lucide/svelte/icons/calculator'
   import CircleEllipsis from '@lucide/svelte/icons/circle-ellipsis'
   import Hand from '@lucide/svelte/icons/hand'
@@ -13,15 +12,12 @@
   import SquareFunction from '@lucide/svelte/icons/square-function'
   import User from '@lucide/svelte/icons/user'
   import type { Snippet } from 'svelte'
-  import CopyButton from './CopyButton.svelte'
-  import Disclosure from './Disclosure.svelte'
-  import ReadButton from './ReadButton.svelte'
+  import CardIcon from './CardIcon.svelte'
   import TextDisplay from './TextDisplay.svelte'
 
   export {
     aiBadge,
     definitionsElement,
-    exampleElement,
     posElement,
     wordDisplay,
     wordFooterElement,
@@ -123,18 +119,19 @@
 {/snippet}
 
 {#snippet posElement(pos: string | undefined = undefined)}
-  {const posVisual = $derived(getPosVisual(pos))}
-  {const PosIcon = $derived(posVisual.icon)}
-  <span
-    class={[
-      'inline-flex items-center place-content-center gap-1 rounded-full px-2 py-0.5 ring-1 text-xs font-medium capitalize tracking-wide',
-      !pos && 'hidden!',
-      posVisual.className,
-    ]}
-  >
-    <PosIcon class="size-[.9em]" />
-    {pos}
-  </span>
+  {#if pos}
+    {const posVisual = $derived(getPosVisual(pos))}
+    {const PosIcon = $derived(posVisual.icon)}
+    <span
+      class={[
+        'inline-flex items-center place-content-center gap-1 rounded-full px-2 py-0.5 ring-1 text-xs font-medium capitalize tracking-wide',
+        posVisual.className,
+      ]}
+    >
+      <PosIcon class="size-[.9em]" />
+      {pos}
+    </span>
+  {/if}
 {/snippet}
 
 {#snippet aiBadge()}
@@ -144,7 +141,7 @@
     aria-label="Written by AI"
     title="Written by AI, so it may be wrong"
   >
-    <Bot class="size-3.5" />
+    <CardIcon name="bot" class="size-3.5" />
   </span>
 {/snippet}
 
@@ -162,25 +159,22 @@
       class="flex min-h-7 items-center gap-2 bg-secondary-50-950/50 justify-between text-sm px-2"
     >
       {#if isAi}{@render aiBadge()}{/if}
-      <div
-        class={[
-          'flex shrink-0 gap-1 place-items-baseline',
-          !hasHsk && 'hidden',
-        ]}
-      >
-        <span class="w-[1ch]">{word.hsk}</span>
-        <span class="text-xs opacity-50 mr-1 tracking-tighter">HSK</span>
-      </div>
+      {#if hasHsk}
+        <div class="flex shrink-0 gap-1 place-items-baseline">
+          <span class="w-[1ch]">{word.hsk}</span>
+          <span class="text-xs opacity-50 mr-1 tracking-tighter">HSK</span>
+        </div>
+      {/if}
       <div
         class={['flex min-w-0 grow gap-2 place-items-center justify-center']}
       >
-        <span class={[!word.measureWord && 'hidden']}>
+        {#if word.measureWord}
           <TextDisplay
             class="text-xs!"
-            charText={word.measureWord ?? ''}
-            pinyinText={''}
-          ></TextDisplay>
-        </span>
+            charText={word.measureWord}
+            pinyinText=""
+          />
+        {/if}
       </div>
       {#if hasRank}
         <div class="shrink-0">
@@ -190,49 +184,6 @@
       {@render action?.()}
     </div>
   {/if}
-{/snippet}
-
-{#snippet exampleElement(
-  example: {
-    charText: string
-    pinyinText: string
-    translation: string
-  },
-  /** Instead of the plain translation. */
-  translationElement: Snippet | undefined = undefined,
-)}
-  <Disclosure class="text-xl leading-snug">
-    {#snippet summary()}<span lang="zh">{example.charText}</span>{/snippet}
-    <div class="flex flex-col gap-1 pb-2 pl-2">
-      <div class="flex gap-2 justify-between">
-        <TextDisplay
-          charText={example.charText}
-          pinyinText={example.pinyinText}
-          characterViewOptions={{
-            showColor: true,
-            showPinyin: true,
-          }}
-        />
-        <div
-          class="flex flex-col gap-2 place-self-center text-secondary-300-700"
-        >
-          <CopyButton
-            charText={example.charText}
-            pinyinText={example.pinyinText}
-          ></CopyButton>
-          <ReadButton
-            charText={example.charText}
-            pinyinText={example.pinyinText}
-          ></ReadButton>
-        </div>
-      </div>
-      {#if translationElement}
-        {@render translationElement()}
-      {:else}
-        <p class="text-primary-50 text-lg">{example.translation}</p>
-      {/if}
-    </div>
-  </Disclosure>
 {/snippet}
 
 {#snippet wordDisplay(

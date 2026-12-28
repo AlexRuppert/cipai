@@ -19,9 +19,10 @@ import { ProgressService } from '../statistics/progress.service'
 import { StatisticsService } from '../statistics/statistics.service'
 import type { FlashcardDto } from './flashcards.schema'
 import { FlashcardsService } from './flashcards.service'
+import { ReviewService } from './review.service'
 
 type Card = FlashcardDto.Output.Get
-type Undo = Parameters<typeof FlashcardsService.undoReview>[1]
+type Undo = Parameters<typeof ReviewService.undoReview>[1]
 
 /** What the server should have in the history of a direction. */
 interface Counted {
@@ -112,7 +113,7 @@ async function simulate(seed: number, steps: number) {
       lastReview: rating.lastReview && new Date(rating.lastReview),
     }))
     const givenAt = new Date(now - ageInSeconds(answer, now) * 1000)
-    const result = FlashcardsService.review(
+    const result = ReviewService.review(
       answer.flashcardId,
       ratings,
       user.id,
@@ -191,7 +192,7 @@ async function simulate(seed: number, steps: number) {
       if (!undone) return
       const { id, answers } = undone
       const target = words.find((w) => w.id === id)
-      const result = FlashcardsService.undoReview(
+      const result = ReviewService.undoReview(
         id,
         answers,
         user.id,
@@ -207,7 +208,7 @@ async function simulate(seed: number, steps: number) {
       outdate(target!, isRead ? undefined : names)
     },
     async reset(_: Device, word: Word) {
-      FlashcardsService.reset([word.id], user.id, new Date(now))
+      ReviewService.reset([word.id], user.id, new Date(now))
       for (const name of word.history.keys()) word.history.set(name, [])
       outdate(word)
     },
@@ -220,7 +221,7 @@ async function simulate(seed: number, steps: number) {
       const skills = SKILL_NAMES.filter(() => random() < 0.7)
       if (!skills.length) skills.push(pick(SKILL_NAMES))
       const ids = changed.map(({ id }) => id)
-      FlashcardsService.setSkills(ids, skills, user.id, new Date(now))
+      ReviewService.setSkills(ids, skills, user.id, new Date(now))
       for (const other of changed) outdate(other)
     },
     async retention() {

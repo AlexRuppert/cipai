@@ -12,6 +12,7 @@ import {
   sentenceAt,
   statusOf,
   levelOfText,
+  withAdded,
   withKnown,
   wordOf,
   type ReaderWord,
@@ -69,6 +70,14 @@ test('words said to be known are in the library', () => {
     isKnown: false,
     hasFlashcards: false,
   })
+})
+
+test('added words are in the library and not learned yet', () => {
+  const words = [word(1), word(2)]
+  expect(withAdded(words, ({ id }) => id === 2)).toEqual([
+    word(1),
+    { ...word(2, { level: 0 }), hasFlashcards: true },
+  ])
 })
 
 test('lines are drawn in steps of about the same size', () => {

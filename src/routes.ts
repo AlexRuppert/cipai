@@ -4,11 +4,9 @@ import { wrap } from 'svelte-spa-router/wrap'
 
 import LoadFailed from '@/components/LoadFailed.svelte'
 import LoadingBar from '@/components/LoadingBar.svelte'
-import Library from '@/views/Library.svelte'
-import Review from '@/views/Review.svelte'
 import SearchDictionary from '@/views/SearchDictionary.svelte'
 
-/** For screens that few visits need, so that the app starts with less code. */
+/** For all screens but the first, so that the app starts with less code. */
 function later(title: string, load: () => Promise<{ default: Component }>) {
   return wrap({
     asyncComponent: () => load().catch(() => ({ default: LoadFailed })),
@@ -17,20 +15,26 @@ function later(title: string, load: () => Promise<{ default: Component }>) {
   })
 }
 
+const loadLibrary = () => import('@/views/Library.svelte')
+const loadReview = () => import('@/views/Review.svelte')
+
+/**
+ * Call after the start: most visits need them, and a tap then finds them ready. They also stay
+ * complete when a new version is installed in the background.
+ */
+export function loadMainScreens() {
+  // if this fails, opening the screen tries again
+  Promise.all([loadLibrary(), loadReview()]).catch(() => {})
+}
+
 export const routes = {
   '/': wrap({ component: SearchDictionary, userData: { title: 'Search' } }),
   '/search': wrap({
     component: SearchDictionary,
     userData: { title: 'Search' },
   }),
-  '/library': wrap({
-    component: Library,
-    userData: { title: 'Library' },
-  }),
-  '/review': wrap({
-    component: Review,
-    userData: { title: 'Review' },
-  }),
+  '/library': later('Library', loadLibrary),
+  '/review': later('Review', loadReview),
   '/reader': later('Reader', () => import('@/views/Reader.svelte')),
   '/import': later('Import', () => import('@/views/ImportWords.svelte')),
   '/practice': later(

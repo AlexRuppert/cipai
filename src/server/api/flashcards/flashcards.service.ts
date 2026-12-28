@@ -1,16 +1,16 @@
 import db, { type DbExecutor } from '@/server/db/connection'
-import { listed } from '@/server/db/listed'
 import {
-  AI_SOURCE,
   flashcardDirectionsTable,
-  flashcardReviewLogsTable,
   flashcardsTable,
-  flashcardsToTagsTable,
-  knownPhrasesTable,
   phrasesTable,
 } from '@/server/db/schema'
 import type { DbQueryResultRelations } from '@/server/db/query-types'
 import { presentKeysFor } from '@/server/db/query-types'
+import type { Skill } from '@/lib/flashcard/directions'
+import { cleanNote, type SavedNote } from '@/lib/flashcard/notes'
+import type { RetentionLevel } from '@/lib/settings/user-settings'
+import { and, eq, isNull } from 'drizzle-orm/sqlite-core/expressions'
+import { mapProp } from '../collection'
 import {
   PhrasesService,
   withSegments,
@@ -20,33 +20,8 @@ import { FsrsService } from '../fsrs/fsrs.service'
 import { SettingsService } from '../settings/settings.service'
 import { TagsService } from '../tags/tags.service'
 import { WordListsService } from '../word-lists/word-lists.service'
-import type { RetentionLevel } from '@/lib/settings/user-settings'
-import { mapProp } from '../collection'
-import type { FlashcardDirectionsDto } from '../fsrs/fsrs.schema'
-import { PAGE_SIZE } from '@/lib/flashcard/pages'
 import type { FlashcardDto } from './flashcards.schema'
-import {
-  and,
-  desc,
-  eq,
-  inArray,
-  isNotNull,
-  isNull,
-} from 'drizzle-orm/sqlite-core/expressions'
-import { count, getColumns, max, notExists } from 'drizzle-orm'
-import { inPractice, isLocked, type Skill } from '@/lib/flashcard/directions'
-import {
-  isFiltered,
-  matchesFilter,
-  sortCards,
-  type CardOutline,
-  type Sort,
-} from '@/lib/flashcard/filter'
-import { changeSkills, NEXT_SKILL_AFTER_DAYS } from '@/lib/flashcard/skills'
-import { nextDue } from '@/lib/flashcard/knowledge'
-import { cleanNote, matchesNote, type SavedNote } from '@/lib/flashcard/notes'
-import { shortMeaning, type TaggableWord } from '@/lib/tags/tagging'
-import { addDays } from 'date-fns'
+import { forgetKnown, isOwn } from './own-cards'
 
 /** Everything `mapDbToDtoFlashcard` needs for a complete flashcard. */
 const withDetails = {
@@ -60,24 +35,7 @@ type FlashcardQueryResult = DbQueryResultRelations<
   typeof FlashcardsService.queryFlashcard
 >
 
-/** Whether the direction is still as the user saw it. */
-const isUnchanged = (
-  row: FlashcardDirectionsDto.Row.Select,
-  { reps, lastReview }: FlashcardDirectionsDto.Input.Undo,
-) =>
-  row.reps === reps &&
-  (lastReview === undefined ||
-    row.lastReview?.getTime() === lastReview?.getTime())
-
-/**
- * Whether the answer was given before the user took one back or reset the word, perhaps on
- * another device. It then arrived late, or again because its confirmation got lost.
- */
-const isRevoked = (
-  { revokedAt }: FlashcardDirectionsDto.Row.Select,
-  givenAt: Date,
-) => !!revokedAt && givenAt < revokedAt
-
+/** The cards themselves. Which ones to show is in LibraryService, answers are in ReviewService. */
 export abstract class FlashcardsService {
   private static async mapDbToDtoFlashcard(
     flashcardRows: FlashcardQueryResult[],
@@ -103,237 +61,6 @@ export abstract class FlashcardsService {
             a.direction.localeCompare(b.direction),
           ) ?? [],
       }
-    })
-  }
-
-  static async all(
-    {
-      offset = 0,
-      limit = PAGE_SIZE,
-      sort = 'added',
-      phraseQuery,
-      ...filter
-    }: FlashcardDto.Input.Query,
-    userId: string,
-  ): Promise<FlashcardDto.Output.Page> {
-    const isWholeLibrary =
-      sort === 'added' && !phraseQuery?.trim() && !isFiltered(filter)
-    const page = async (cards: { id: number }[]) => ({
-      items: await FlashcardsService.load(
-        cards.slice(offset, offset + limit),
-        userId,
-      ),
-      total: cards.length,
-      excluded: FlashcardsService.countExcluded(userId),
-    })
-    if (isWholeLibrary) return page(FlashcardsService.newestFirst(userId))
-    const found = await FlashcardsService.find(
-      userId,
-      { phraseQuery, ...filter },
-      sort,
-    )
-    return {
-      ...(await page(found)),
-      due: FlashcardsService.dueBy(found, new Date(), filter.skill).length,
-    }
-  }
-
-  /** The same as `find` without conditions, but fast, as this opens the library. */
-  private static newestFirst(userId: string) {
-    return db
-      .select({ id: flashcardsTable.id })
-      .from(flashcardsTable)
-      .where(eq(flashcardsTable.userId, userId))
-      .orderBy(desc(flashcardsTable.createdAt), desc(flashcardsTable.id))
-      .all()
-  }
-
-  private static countExcluded(userId: string): number {
-    const active = db
-      .select({ id: flashcardDirectionsTable.id })
-      .from(flashcardDirectionsTable)
-      .where(
-        and(
-          eq(flashcardDirectionsTable.flashcardId, flashcardsTable.id),
-          eq(flashcardDirectionsTable.isActive, true),
-        ),
-      )
-    const row = db
-      .select({ words: count() })
-      .from(flashcardsTable)
-      .where(and(eq(flashcardsTable.userId, userId), notExists(active)))
-      .get()
-    return row?.words ?? 0
-  }
-
-  /**
-   * The user's cards that fit a text and a filter, in the given order, for anything that
-   * works with a part of the library. Reads only what this needs; get the complete cards
-   * of a page with `load`.
-   */
-  static async find(
-    userId: string,
-    { phraseQuery, ids, ...filter }: FlashcardDto.Input.Cards = {},
-    sort: Sort = 'added',
-  ): Promise<CardOutline[]> {
-    const phraseIds = phraseQuery?.trim()
-      ? new Set([
-          ...PhrasesService.searchLibrary(phraseQuery, userId),
-          ...FlashcardsService.searchNotes(phraseQuery, userId),
-        ])
-      : null
-    const chosen = ids && new Set(ids)
-    const cards = FlashcardsService.outlines(userId).filter(
-      ({ phraseId, ...card }) =>
-        (!chosen || chosen.has(card.id)) &&
-        (!phraseIds || phraseIds.has(phraseId)) &&
-        matchesFilter(card, filter),
-    )
-    return sortCards(cards, sort, filter.skill)
-  }
-
-  /** The phrase of each card of the user, by the id of the card. */
-  static phraseIds(userId: string): Map<number, number> {
-    const rows = db
-      .select({ id: flashcardsTable.id, phraseId: flashcardsTable.phraseId })
-      .from(flashcardsTable)
-      .where(eq(flashcardsTable.userId, userId))
-      .all()
-    return new Map(rows.map(({ id, phraseId }) => [id, phraseId]))
-  }
-
-  /** The phrases whose note, written by this user, matches. */
-  private static searchNotes(query: string, userId: string): number[] {
-    return db
-      .select({
-        phraseId: flashcardsTable.phraseId,
-        note: flashcardsTable.note,
-      })
-      .from(flashcardsTable)
-      .where(
-        and(
-          eq(flashcardsTable.userId, userId),
-          isNotNull(flashcardsTable.note),
-        ),
-      )
-      .all()
-      .filter(({ note }) => matchesNote(note ?? '', query))
-      .map(({ phraseId }) => phraseId)
-  }
-
-  static dueBy(cards: CardOutline[], until: Date, skill?: Skill) {
-    return cards.filter(({ directions }) => {
-      const due = nextDue(directions, skill)
-      return due && due <= until
-    })
-  }
-
-  private static lastAnswer(userId: string): Date | null {
-    const row = db
-      .select({ at: max(flashcardDirectionsTable.lastReview) })
-      .from(flashcardDirectionsTable)
-      .innerJoin(
-        flashcardsTable,
-        eq(flashcardDirectionsTable.flashcardId, flashcardsTable.id),
-      )
-      .where(eq(flashcardsTable.userId, userId))
-      .get()
-    return row?.at ?? null
-  }
-
-  private static outlines(userId: string) {
-    const isOwn = eq(flashcardsTable.userId, userId)
-    const listIdsOf = WordListsService.createLookup(userId)
-    const cards = new Map(
-      db
-        .select({
-          id: flashcardsTable.id,
-          phraseId: flashcardsTable.phraseId,
-          createdAt: flashcardsTable.createdAt,
-          charText: phrasesTable.charText,
-          pinyin: phrasesTable.pinyinText,
-          source: phrasesTable.source,
-          hsk: phrasesTable.hsk,
-        })
-        .from(flashcardsTable)
-        .innerJoin(phrasesTable, eq(flashcardsTable.phraseId, phrasesTable.id))
-        .where(isOwn)
-        .all()
-        .map(({ source, charText, ...card }) => [
-          card.id,
-          {
-            ...card,
-            isAi: source === AI_SOURCE,
-            tagIds: [] as number[],
-            listIds: listIdsOf({ charText, pinyinText: card.pinyin }),
-            directions: [] as CardOutline['directions'],
-          },
-        ]),
-    )
-    const directions = db
-      .select({
-        flashcardId: flashcardDirectionsTable.flashcardId,
-        direction: flashcardDirectionsTable.direction,
-        isActive: flashcardDirectionsTable.isActive,
-        due: flashcardDirectionsTable.due,
-        stability: flashcardDirectionsTable.stability,
-        difficulty: flashcardDirectionsTable.difficulty,
-        reps: flashcardDirectionsTable.reps,
-        lapses: flashcardDirectionsTable.lapses,
-        state: flashcardDirectionsTable.state,
-        lastReview: flashcardDirectionsTable.lastReview,
-      })
-      .from(flashcardDirectionsTable)
-      .innerJoin(
-        flashcardsTable,
-        eq(flashcardDirectionsTable.flashcardId, flashcardsTable.id),
-      )
-      .where(isOwn)
-      .all()
-    for (const direction of directions) {
-      cards.get(direction.flashcardId)?.directions.push(direction)
-    }
-    const tags = db
-      .select(getColumns(flashcardsToTagsTable))
-      .from(flashcardsToTagsTable)
-      .innerJoin(
-        flashcardsTable,
-        eq(flashcardsToTagsTable.flashcardId, flashcardsTable.id),
-      )
-      .where(isOwn)
-      .all()
-    for (const { flashcardId, tagId } of tags) {
-      cards.get(flashcardId)?.tagIds.push(tagId)
-    }
-    return [...cards.values()]
-  }
-
-  /** Only what AI needs to choose tags for the words that fit. */
-  static async forTagging(
-    query: FlashcardDto.Input.Cards,
-    userId: string,
-  ): Promise<TaggableWord[]> {
-    const found = await FlashcardsService.find(userId, query)
-    const phrases = new Map(
-      db
-        .select({
-          id: flashcardsTable.id,
-          charText: phrasesTable.charText,
-          pinyinText: phrasesTable.pinyinText,
-          definitions: phrasesTable.definitions,
-        })
-        .from(flashcardsTable)
-        .innerJoin(phrasesTable, eq(flashcardsTable.phraseId, phrasesTable.id))
-        .where(eq(flashcardsTable.userId, userId))
-        .all()
-        .map(({ id, definitions, ...phrase }) => [
-          id,
-          { ...phrase, meaning: shortMeaning(definitions) },
-        ]),
-    )
-    return found.flatMap(({ id, tagIds }) => {
-      const phrase = phrases.get(id)
-      return phrase ? [{ id, ...phrase, tagIds }] : []
     })
   }
 
@@ -387,7 +114,7 @@ export abstract class FlashcardsService {
     return FlashcardsService.withIntervals(flashcard, new Date(), retention)
   }
 
-  private static withIntervals(
+  static withIntervals(
     flashcard: FlashcardDto.Output.Get,
     now: Date,
     retention: RetentionLevel,
@@ -399,20 +126,6 @@ export abstract class FlashcardsService {
         intervals: FsrsService.intervals(row, now, retention),
       })),
     }
-  }
-
-  private static ownDirections(id: number, userId: string, tx: DbExecutor) {
-    return tx
-      .select(getColumns(flashcardDirectionsTable))
-      .from(flashcardDirectionsTable)
-      .innerJoin(
-        flashcardsTable,
-        eq(flashcardDirectionsTable.flashcardId, flashcardsTable.id),
-      )
-      .where(
-        and(eq(flashcardsTable.id, id), eq(flashcardsTable.userId, userId)),
-      )
-      .all()
   }
 
   static async create(
@@ -486,7 +199,8 @@ export abstract class FlashcardsService {
     })
   }
 
-  private static addCard(
+  /** Inside a transaction. The card has directions, or it could never be reviewed. */
+  static addCard(
     phraseId: number,
     userId: string,
     skills: Skill[],
@@ -512,171 +226,6 @@ export abstract class FlashcardsService {
     FsrsService.create(flashcard.id, tx, skills)
     PhraseMaintenance.restorePhrases(eq(phrasesTable.id, phraseId), tx)
     return flashcard.id
-  }
-
-  /**
-   * Adds words that the user knows already, as if each had just passed its first review.
-   * Words that are in the library stay as they are. Call it inside a transaction.
-   */
-  static addKnown(phraseIds: number[], userId: string, now = new Date()) {
-    const owned = new Set(
-      mapProp(FlashcardsService.cardsOf(phraseIds, userId), 'phraseId'),
-    )
-    const { newWordSkills } = SettingsService.get(userId)
-    for (const phraseId of phraseIds) {
-      if (owned.has(phraseId)) continue
-      const id = FlashcardsService.addCard(
-        phraseId,
-        userId,
-        newWordSkills,
-        now,
-        db,
-      )
-      const asked = inPractice(FlashcardsService.ownDirections(id, userId, db))
-      FlashcardsService.review(
-        id,
-        asked.map(({ direction }) => ({ direction, rating: 'good', reps: 0 })),
-        userId,
-        now,
-      )
-    }
-  }
-
-  /**
-   * Removes the cards that `addKnown` made, unless the user did anything with them since.
-   * Such a card has only answers from the moment it was added.
-   */
-  static removeUntouchedKnown(phraseIds: number[], userId: string) {
-    for (const card of FlashcardsService.cardsOf(phraseIds, userId)) {
-      const answers = db
-        .select({ at: flashcardReviewLogsTable.reviewedAt })
-        .from(flashcardReviewLogsTable)
-        .innerJoin(
-          flashcardDirectionsTable,
-          eq(
-            flashcardReviewLogsTable.flashcardDirectionId,
-            flashcardDirectionsTable.id,
-          ),
-        )
-        .where(eq(flashcardDirectionsTable.flashcardId, card.id))
-        .all()
-      const isUntouched =
-        answers.length > 0 &&
-        answers.every(({ at }) => at.getTime() === card.createdAt.getTime()) &&
-        card.note === null &&
-        !db
-          .select()
-          .from(flashcardsToTagsTable)
-          .where(eq(flashcardsToTagsTable.flashcardId, card.id))
-          .get()
-      if (isUntouched) FlashcardsService.delete([card.id], userId)
-    }
-  }
-
-  private static cardsOf(phraseIds: number[], userId: string) {
-    return db
-      .select(getColumns(flashcardsTable))
-      .from(flashcardsTable)
-      .where(
-        and(
-          eq(flashcardsTable.userId, userId),
-          inArray(flashcardsTable.phraseId, phraseIds),
-        ),
-      )
-      .all()
-  }
-
-  /** The user no longer knows the words of these cards, or starts over with them. */
-  private static forgetKnown(ids: number[], userId: string, tx: DbExecutor) {
-    const phraseIds = tx
-      .select({ id: flashcardsTable.phraseId })
-      .from(flashcardsTable)
-      .where(FlashcardsService.isOwn(ids, userId))
-    tx.delete(knownPhrasesTable)
-      .where(
-        and(
-          eq(knownPhrasesTable.userId, userId),
-          inArray(knownPhrasesTable.phraseId, phraseIds),
-        ),
-      )
-      .run()
-  }
-
-  /** Saves all ratings, or none if one of them no longer applies. */
-  static review(
-    id: number,
-    ratings: FlashcardDirectionsDto.Input.Review[],
-    userId: string,
-    now = new Date(),
-  ): 'saved' | 'not-found' | 'conflict' {
-    return db.transaction((tx) => {
-      const rows = FlashcardsService.ownDirections(id, userId, tx)
-      if (!rows.length) return 'not-found'
-
-      const reviews = ratings.flatMap((answer) => {
-        const row = rows.find((r) => r.direction === answer.direction)
-        // locked again if the word was reset on another device
-        const canReview =
-          row?.isActive &&
-          !isLocked(row, rows) &&
-          isUnchanged(row, answer) &&
-          !isRevoked(row, now)
-        return canReview ? [{ row, rating: answer.rating }] : []
-      })
-      const directions = new Set(reviews.map(({ row }) => row.id))
-      if (directions.size !== ratings.length) return 'conflict'
-
-      if (ratings.some(({ rating }) => rating === 'again')) {
-        FlashcardsService.forgetKnown([id], userId, tx)
-      }
-
-      const { retention } = SettingsService.get(userId, tx)
-      const updated = new Map(
-        reviews.map(({ row, rating }) => [
-          row.id,
-          FsrsService.review(row, rating, now, retention, tx),
-        ]),
-      )
-      const after = rows.map((row) => updated.get(row.id) ?? row)
-      const unlocked = rows.filter(
-        (row) =>
-          isLocked(row, rows) && !updated.has(row.id) && !isLocked(row, after),
-      )
-      FsrsService.unlock(
-        unlocked.map((row) => row.id),
-        addDays(now, NEXT_SKILL_AFTER_DAYS),
-        tx,
-      )
-      return 'saved'
-    })
-  }
-
-  /** Takes back the last rating of all given directions, or of none. */
-  static undoReview(
-    id: number,
-    answers: FlashcardDirectionsDto.Input.Undo[],
-    userId: string,
-    now = new Date(),
-  ): 'undone' | 'not-found' | 'conflict' {
-    const conflict = new Error('conflict')
-    try {
-      return db.transaction((tx) => {
-        const rows = FlashcardsService.ownDirections(id, userId, tx)
-        if (!rows.length) return 'not-found'
-        const chosen = new Set(answers.map((answer) => answer.direction))
-        if (chosen.size !== answers.length) throw conflict
-        for (const answer of answers) {
-          const row = rows.find((r) => r.direction === answer.direction)
-          // thrown, so that directions already undone are rolled back
-          if (!row || !isUnchanged(row, answer)) throw conflict
-          if (!FsrsService.undo(row, now, tx)) throw conflict
-        }
-        return 'undone'
-      })
-    } catch (error) {
-      if (error === conflict) return 'conflict'
-      throw error
-    }
   }
 
   /**
@@ -716,83 +265,16 @@ export abstract class FlashcardsService {
     })
   }
 
-  private static isOwn(ids: number[], userId: string) {
-    return and(
-      eq(flashcardsTable.userId, userId),
-      inArray(flashcardsTable.id, listed(ids)),
-    )
-  }
-
-  /**
-   * Makes words new again and deletes their review history. Tags and notes stay. Returns
-   * how many of the cards are the user's.
-   */
-  static reset(ids: number[], userId: string, now = new Date()): number {
-    return db.transaction((tx) => {
-      const rows = tx
-        .select({
-          id: flashcardDirectionsTable.id,
-          flashcardId: flashcardDirectionsTable.flashcardId,
-        })
-        .from(flashcardDirectionsTable)
-        .innerJoin(
-          flashcardsTable,
-          eq(flashcardDirectionsTable.flashcardId, flashcardsTable.id),
-        )
-        .where(FlashcardsService.isOwn(ids, userId))
-        .all()
-      if (!rows.length) return 0
-      FlashcardsService.forgetKnown(ids, userId, tx)
-      FsrsService.reset(mapProp(rows, 'id'), now, tx)
-      return new Set(mapProp(rows, 'flashcardId')).size
-    })
-  }
-
-  /**
-   * Turns on exactly these skills; without any, the words are excluded from review. Schedules and history of the others are kept for when
-   * they are turned on again. Returns how many of the cards are the user's.
-   */
-  static setSkills(
-    ids: number[],
-    skills: Skill[],
-    userId: string,
-    now = new Date(),
-  ): number {
-    return db.transaction((tx) => {
-      const chosen = new Set(ids)
-      const own = tx
-        .select(getColumns(flashcardDirectionsTable))
-        .from(flashcardDirectionsTable)
-        .innerJoin(
-          flashcardsTable,
-          eq(flashcardDirectionsTable.flashcardId, flashcardsTable.id),
-        )
-        .where(
-          and(
-            eq(flashcardsTable.userId, userId),
-            ids.length === 1 ? eq(flashcardsTable.id, ids[0]!) : undefined,
-          ),
-        )
-        .all()
-        .filter(({ flashcardId }) => chosen.has(flashcardId))
-      const cards = Map.groupBy(own, ({ flashcardId }) => flashcardId)
-      for (const rows of cards.values()) {
-        FsrsService.saveSkills(changeSkills(rows, skills, now), tx)
-      }
-      return cards.size
-    })
-  }
-
   /**
    * Removes cards with their schedules, history and tag assignments. Returns how many of
    * them were the user's.
    */
   static delete(ids: number[], userId: string): number {
     return db.transaction((tx) => {
-      FlashcardsService.forgetKnown(ids, userId, tx)
+      forgetKnown(ids, userId, tx)
       const removed = tx
         .delete(flashcardsTable)
-        .where(FlashcardsService.isOwn(ids, userId))
+        .where(isOwn(ids, userId))
         .returning({ id: flashcardsTable.id })
         .all()
       PhraseMaintenance.removeUnusedRetired(tx)
@@ -852,41 +334,5 @@ export abstract class FlashcardsService {
       FsrsService.create(id)
     }
     console.log(flashcardsWithoutDirections)
-  }
-
-  static async getScheduled(
-    userId: string,
-    dueInDays = 2,
-    /** Without a limit all of them, which a review session needs. */
-    {
-      offset = 0,
-      limit = Infinity,
-      intervals = true,
-      ...filter
-    }: Omit<FlashcardDto.Input.ScheduledQuery, 'dueInDays'> = {},
-  ): Promise<FlashcardDto.Output.ScheduledPage> {
-    const now = new Date()
-    const cards = await FlashcardsService.find(userId, filter, 'due')
-    const scheduled = FlashcardsService.dueBy(
-      cards,
-      addDays(now, dueInDays),
-      filter.skill,
-    )
-    const flashcards = await FlashcardsService.load(
-      scheduled.slice(offset, offset + limit),
-      userId,
-    )
-    const { retention } = SettingsService.get(userId)
-    return {
-      items: intervals
-        ? flashcards.map((flashcard) =>
-            FlashcardsService.withIntervals(flashcard, now, retention),
-          )
-        : flashcards,
-      total: scheduled.length,
-      due: FlashcardsService.dueBy(scheduled, now, filter.skill).length,
-      now,
-      lastAnswer: FlashcardsService.lastAnswer(userId),
-    }
   }
 }

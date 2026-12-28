@@ -1,17 +1,11 @@
 <!-- Below the example of an entry: its translation, and what AI says about the sentence. -->
 <script lang="ts">
   import { LocalDictionaryApi } from '@/lib/api/dictionary'
-  import { ReaderApi } from '@/lib/api/reader'
-  import { wordOf } from '@/lib/reader/reading'
   import {
     canExplain,
     type SentenceExplanation,
   } from '@/lib/reader/sentence-explanation'
-  import {
-    piecesOf,
-    withPinyin,
-    type SentencePiece,
-  } from '@/lib/reader/sentence-parts'
+  import type { SentencePiece } from '@/lib/reader/sentence-parts'
   import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
   import { llmApiKey } from '@/stores/app'
   import {
@@ -29,29 +23,14 @@
 
   interface Props {
     phrase: PhraseDto.Output.Get
+    /** The words of the example. */
+    pieces: SentencePiece<PhraseDto.Output.Get>[]
   }
-  let { phrase }: Props = $props()
-
-  type Piece = SentencePiece<PhraseDto.Output.Get>
+  let { phrase, pieces }: Props = $props()
 
   const status = $derived(exampleState(phrase))
   const explanation = $derived(status.explanation)
   const charText = $derived(phrase.example?.charText ?? '')
-  const pinyinText = $derived(phrase.example?.pinyinText ?? '')
-  /** While the words are not known. */
-  const whole = $derived<Piece[]>([{ text: charText, pinyin: pinyinText }])
-
-  /** The words with their entries, and with the pinyin of the example. */
-  async function loadPieces(
-    charText: string,
-    pinyinText: string,
-  ): Promise<Piece[]> {
-    const result = await ReaderApi.read(charText)
-    if (!result) return whole
-    const byId = new Map(result.words.map((word) => [word.id, word]))
-    const words = result.tokens.map((token) => wordOf(token, byId, {}))
-    return withPinyin(piecesOf(result.tokens, words), pinyinText)
-  }
 </script>
 
 {#snippet wordElement(word: string, content: Snippet)}
@@ -72,7 +51,7 @@
   </svelte:boundary>
 {/snippet}
 
-{#snippet details(explanation: SentenceExplanation, pieces: Piece[])}
+{#snippet details(explanation: SentenceExplanation)}
   <SentenceDetails
     {explanation}
     {pieces}
@@ -87,7 +66,7 @@
 
 <div class="relative">
   <div class="flex items-center">
-    <p class="min-w-0 grow text-lg text-primary-50">
+    <p class="min-w-0 grow opacity-80">
       {phrase.example?.translation}
     </p>
     {#if !explanation && canExplain(charText)}
@@ -108,16 +87,7 @@
   {#if status.isLoading}<LoadingBar />{/if}
   {#if explanation}
     <div class="animate-rise-in">
-      {#if explanation.parts}
-        <svelte:boundary>
-          {const pieces = $derived(await loadPieces(charText, pinyinText))}
-          {@render details(explanation, pieces)}
-          {#snippet pending()}{@render details(explanation, whole)}{/snippet}
-          {#snippet failed()}{@render details(explanation, whole)}{/snippet}
-        </svelte:boundary>
-      {:else}
-        {@render details(explanation, whole)}
-      {/if}
+      {@render details(explanation)}
     </div>
   {/if}
   {#if status.needsKey && !llmApiKey.value}

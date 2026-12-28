@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { CustomElement } from '@/lib/svelte.svelte'
   import { readAloud } from '@/lib/speech/tts'
-  import Volume2 from '@lucide/svelte/icons/volume-2'
+  import CardIcon from './CardIcon.svelte'
 
   interface Props extends CustomElement {
     charText: string
@@ -19,5 +19,5 @@
     readAloud(charText, pinyinText)
   }}
 >
-  <Volume2 class="size-4" />
+  <CardIcon name="volume-2" class="size-4" />
 </button>

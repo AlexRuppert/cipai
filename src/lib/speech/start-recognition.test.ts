@@ -4,9 +4,13 @@ mock.module('@/components/Toaster.svelte', () => ({
   toaster: { error: () => {} },
 }))
 
+let stops = 0
+
 class FakeRecognition extends EventTarget {
   onerror: ((event: { error: string }) => void) | null = null
-  stop() {}
+  stop() {
+    stops += 1
+  }
   start() {
     this.onerror?.({ error: 'service-not-allowed' })
     this.dispatchEvent(new Event('end'))
@@ -47,4 +51,21 @@ it('passes on why the browser refused to listen', async () => {
   )
 
   expect(errors).toEqual(['service-not-allowed'])
+})
+
+it('is stopped only by the button that started it', async () => {
+  const { startRecognition, stopRecognition } =
+    await import('@/lib/speech/speech-recognition')
+  startRecognition(
+    'one',
+    () => {},
+    () => {},
+    () => {},
+  )
+  stops = 0
+
+  stopRecognition('other')
+  expect(stops).toBe(0)
+  stopRecognition('one')
+  expect(stops).toBe(1)
 })

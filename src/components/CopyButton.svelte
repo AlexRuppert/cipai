@@ -1,10 +1,10 @@
 <script lang="ts">
   import { toaster } from '@/components/Toaster.svelte'
   import { convertPinyinToToneMarks } from '@/lib/dictionary/pinyin'
-  import { pushWithQueryParams } from '@/lib/query-params'
   import type { CustomElement } from '@/lib/svelte.svelte'
-  import Copy from '@lucide/svelte/icons/copy'
+  import { searchInDictionary } from '@/stores/dictionary-link'
   import { Menu } from '@skeletonlabs/skeleton-svelte'
+  import CardIcon from './CardIcon.svelte'
   import LazyPopup from './LazyPopup.svelte'
 
   export interface CopyMenuOption {
@@ -64,7 +64,7 @@
         description: pinyinWithToneMarks,
       })
     } else if (option.value === 'search-hanzi') {
-      pushWithQueryParams('/search', { q: charText })
+      searchInDictionary(charText)
     } else {
       void option.onSelect?.(context)
     }
@@ -78,7 +78,7 @@
   aria-label={`Copy or search ${charText}`}
   {...rest}
 >
-  {#snippet trigger()}<Copy class="size-4" />{/snippet}
+  {#snippet trigger()}<CardIcon name="copy" class="size-4" />{/snippet}
 
   <Menu.Content>
     {#each menuOptions as option}

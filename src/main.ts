@@ -1,6 +1,7 @@
 import { mount } from 'svelte'
 import './app.css'
 import App from './App.svelte'
+import { loadMainScreens } from './routes'
 import { keepStorage } from './stores/app'
 
 // The code of a screen is missing once a new version was installed in the background. The
@@ -58,5 +59,8 @@ if (import.meta.env.DEV) {
 const app = mount(App, {
   target: document.getElementById('app')!,
 })
+
+// Safari may lack requestIdleCallback
+setTimeout(loadMainScreens, 500)
 
 export default app

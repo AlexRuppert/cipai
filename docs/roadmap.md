@@ -21,6 +21,9 @@ The rules are in [concepts](concepts/ai.md#ai). What they describe is built.
 
 - **Text from a photo:** a menu or sign goes straight into the reader. iOS can already copy text from photos, so try
   that with paste first.
+- **Word lists for a topic:** the user describes a situation, such as "I am going to a Chinese restaurant to try hotpot and
+  need some words", and AI suggests the vocabulary for it. The user can select words and add them in one step without
+  keeping the list, which is then not stored, or save the suggestion as an ordinary list.
 
 ### Grammar
 
@@ -29,21 +32,15 @@ The intent is in [concepts](concepts.md#grammar). Built: the list with search an
 
 **Later:** building sentences.
 
-### Ideas for later
-
-Not planned or decided; discuss before building.
-
-- **Ready-made lists for HSK 5 to 9:** as for [HSK 1 to 4](business-logic/library.md#lists). Our dictionary lacks 61 of the words, 55 of
-  them in the highest level, which has 4,876 words and would take up most of a user's 200 lists and sections.
-
-- **Writing new characters with a finger:** good for remembering their shape, but it needs stroke data. Left out of the tries for now.
-
 ### Not intended for now
 
 The user decided against these for the time being. Do not suggest them; wait until the user brings them up.
 
 - **Selecting in search:** adding several results to the library at once, with the selection that the library has.
 - **Database snapshots for 30 days** on the existing volume in production, instead of five. The setting in `fly.toml` is only for new volumes.
+- **Ready-made lists for HSK 5 to 9:** as for [HSK 1 to 4](business-logic/library.md#lists). Our dictionary lacks 61 of the words, 55 of
+  them in the highest level, which has 4,876 words and would take up most of a user's 200 lists and sections.
+- **Writing new characters with a finger:** good for remembering their shape, but it needs stroke data. Left out of the tries for now.
 
 ### Technical improvements
 
@@ -61,7 +58,6 @@ None of these blocks the product work.
   workflow to a commit; copy the database before migrations run.
 - **Tests in one process:** plain `bun test` without `--parallel` fails two tests in `tones.test.ts`, because all files then share one
   database. `verify` runs them in parallel and passes.
-- **Large files:** split `flashcards.service.ts` and `Reader.svelte` when next working on them.
 
 ### Possible optimizations
 
@@ -69,14 +65,14 @@ Measured but not built. Take them up only if the problem shows on the iPhone.
 
 Times are from December 2026, in Edge with the CPU slowed down four times.
 
-- **Even lighter cards.** Scrolling through 15,000 px of the library, about 20 screens, takes about 2.3 s of
-  work, half of it Svelte creating cards and a quarter styles and layout. Popups are
-  created on the first tap and no longer count.
+- **Even lighter cards.** Scrolling through 15,000 px of full cards takes about 3.3 s, a third less than before the cards got
+  their own icons and lighter tags. What is left is mainly styles and layout. Compare versions only in turns: the same code
+  varies by a third between runs.
 - **Statistics with a very long history.** 100,000 saved answers, many years of learning, take
   0.18 s on a desktop, mostly to read the rows. A cache could
   become wrong after undo, reset or changed time, so there is none.
-- **A smaller start.** The start code is 679 kB (217 kB compressed). The largest parts are
-  Svelte, Skeleton and the virtual list, which every main screen needs.
+- **A smaller start.** The start code is 570 kB (184 kB compressed). The library and review are loaded right after it. The
+  largest parts are Svelte, Skeleton and the virtual list, which the search needs too.
 
 ### Concept topics still to discuss
 

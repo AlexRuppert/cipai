@@ -1,5 +1,10 @@
-import { LocalDictionaryApi } from '@/lib/api/dictionary'
 import { ReaderApi } from '@/lib/api/reader'
+import {
+  findInDictionary,
+  findWords,
+  withoutKnown,
+  type Found,
+} from '@/lib/search/dictionary-search'
 import { lookupDictionary } from '@/lib/llm/dictionaryLookup'
 import { MAX_WORD_LENGTH } from '@/lib/reader/reading'
 import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
@@ -27,18 +32,31 @@ async function markOwned(
 }
 
 /** The same results after the library or an entry changed, without asking AI again. */
-export const searchAgain = (
+export async function searchAgain(
   query: string,
   mode: SearchMode,
-  results: PhraseDto.Output.Get[],
-) => (mode === 'ai' ? markOwned(results) : LocalDictionaryApi.search(query))
+  { results, words }: Found,
+): Promise<Found | null> {
+  if (mode === 'dict') return findInDictionary(query)
+  const marked = await markOwned([...results, ...words])
+  return {
+    results: marked.slice(0, results.length),
+    words: marked.slice(results.length),
+  }
+}
 
 /** Null if the search failed and the user has already been told. */
 export async function search(
   query: string,
   mode: SearchMode,
-): Promise<PhraseDto.Output.Get[] | null> {
-  return mode === 'ai'
-    ? await markOwned(await lookupDictionary([query]))
-    : await LocalDictionaryApi.search(query)
+  /** Gets the words of a sentence from the dictionary, long before the answer of AI. */
+  onWords: (words: Found['words']) => void,
+): Promise<Found | null> {
+  if (mode === 'dict') return findInDictionary(query)
+  const finding = findWords(query).then((words) => {
+    onWords(words)
+    return words
+  })
+  const results = await markOwned(await lookupDictionary([query]))
+  return { results, words: withoutKnown(await finding, results) }
 }

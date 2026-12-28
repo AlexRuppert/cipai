@@ -3,11 +3,11 @@
   import { FlashcardsApi } from '@/lib/api/flashcards'
   import { DIRECTIONS, SKILLS, type Skill } from '@/lib/flashcard/directions'
   import { knowledgeLevel, LEVEL_NAMES } from '@/lib/flashcard/knowledge'
-  import { SKILL_ICONS } from '@/lib/flashcard/skill-icons'
+  import { CARD_SKILL_ICONS } from '@/lib/flashcard/skill-icons'
   import { skillsTurnedOn, toggleSkill } from '@/lib/flashcard/skills'
   import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
-  import CalendarOff from '@lucide/svelte/icons/calendar-off'
   import { Popover } from '@skeletonlabs/skeleton-svelte'
+  import CardIcon from './CardIcon.svelte'
   import KnowledgeMeter from './KnowledgeMeter.svelte'
   import LazyPopup from './LazyPopup.svelte'
   import SkillDetails from './SkillDetails.svelte'
@@ -32,7 +32,7 @@
   const skills = $derived(
     SKILLS.map(({ name, directions }) => ({
       name,
-      icon: SKILL_ICONS[name],
+      icon: CARD_SKILL_ICONS[name],
       answers: directions.flatMap((direction) => {
         const data = card.directions.find((d) => d.direction === direction)
         if (!data || !skillsOn.includes(name)) return []
@@ -91,18 +91,21 @@
       <span
         class="flex h-7 items-center gap-1.5 rounded-md bg-surface-500/10 px-2 opacity-70"
       >
-        <CalendarOff class="size-3.5" />
+        <CardIcon name="calendar-off" class="size-3.5" />
         Excluded
       </span>
     {/if}
-    {#each skillsOn.length ? skills : [] as { name, icon: Icon, answers } (name)}
+    {#each skillsOn.length ? skills : [] as { name, icon, answers } (name)}
       <span
         class={[
           'relative flex h-7 items-center gap-1 rounded-md bg-surface-500/10 px-1',
           !answers.length && 'opacity-50',
         ]}
       >
-        <Icon class={['size-3.5', answers.length && 'text-secondary-400']} />
+        <CardIcon
+          name={icon}
+          class={['size-3.5', answers.length && 'text-secondary-400']}
+        />
         {#if !answers.length}
           <!-- crossed out: turned off -->
           <span

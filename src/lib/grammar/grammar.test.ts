@@ -169,3 +169,8 @@ describe('the texts', async () => {
     expect(wrong).toEqual([])
   })
 })
+
+test('Hanzi without pinyin are words, not punctuation', () => {
+  const words = ['好', '书', '。'].map((text) => ({ text, pinyin: '' }))
+  expect(groupWords(words).map(({ after }) => after)).toEqual(['', '。'])
+})

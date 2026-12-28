@@ -128,8 +128,8 @@ export function splitChinese(text: string): TextPiece[] {
     .filter((piece) => piece.text)
 }
 
-export interface WordGroup {
-  words: MarkedWord[]
+export interface WordGroup<T extends MarkedWord = MarkedWord> {
+  words: T[]
   /** Of the pattern: a word that is always there, or what fills a slot. */
   kind?: 'fixed' | 'slot'
   /** Of a slot, such as "object". */
@@ -139,12 +139,13 @@ export interface WordGroup {
 }
 
 /** Neighbors that fill the same slot belong together. */
-export function groupWords(words: MarkedWord[]): WordGroup[] {
-  const groups: WordGroup[] = []
+export function groupWords<T extends MarkedWord>(words: T[]): WordGroup<T>[] {
+  const groups: WordGroup<T>[] = []
   let previousPart: string | undefined
   for (const word of words) {
     const last = groups.at(-1)
-    if (!word.pinyin && last) {
+    // Hanzi whose pinyin is unknown are still words
+    if (!word.pinyin && !hasHanzi(word.text) && last) {
       last.after += word.text
       previousPart = undefined
       continue

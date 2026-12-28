@@ -8,7 +8,8 @@ import {
 } from '@/test/api'
 import { expect, test } from 'bun:test'
 import { PhraseMaintenance } from '@/server/api/dictionary/phrases/phraseMaintenance'
-import { FlashcardsService } from '@/server/api/flashcards/flashcards.service'
+import { LibraryService } from '@/server/api/flashcards/library.service'
+import { ReviewService } from '@/server/api/flashcards/review.service'
 import { rawDb } from '@/server/db/connection'
 import { findOrphans } from '@/server/db/orphans'
 import { removeAccount } from './management'
@@ -122,7 +123,7 @@ test('nothing is left behind after deletions in any order', async () => {
       })) as { id: number }
       const note = { before: null, note: 'aid' }
       await user.request('PUT', `/flashcards/${id}/note`, note)
-      FlashcardsService.review(
+      ReviewService.review(
         id,
         [{ direction: 'hanzi_to_meaning', reps: 0, rating: 'good' }],
         user.id,
@@ -155,7 +156,7 @@ test('nothing is left behind after deletions in any order', async () => {
       if (keys.length) PhraseMaintenance.deletePhrase(pick(keys))
     },
     async card(user: TestUser) {
-      const { items } = await FlashcardsService.all({}, user.id)
+      const { items } = await LibraryService.all({}, user.id)
       if (items.length) {
         await send(user, 'DELETE', `/flashcards/${pick(items).id}`)
       }

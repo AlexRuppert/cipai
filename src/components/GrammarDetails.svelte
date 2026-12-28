@@ -122,8 +122,11 @@
       <ul class="divide-y divide-surface-300-700">
         {#each point.examples as { zh, en } (zh)}
           <li class="py-2">
-            <GrammarSentence marked={marked[zh] ?? zh} {words} />
-            <p class="opacity-80">{en}</p>
+            <GrammarSentence
+              marked={marked[zh] ?? zh}
+              {words}
+              translation={en}
+            />
           </li>
         {/each}
       </ul>
@@ -155,8 +158,11 @@
                   aria-label="Right"
                 />
                 <div class="min-w-0 flex-1">
-                  <GrammarSentence marked={marked[right] ?? right} {words} />
-                  <p class="opacity-80">{en}</p>
+                  <GrammarSentence
+                    marked={marked[right] ?? right}
+                    {words}
+                    translation={en}
+                  />
                 </div>
               </div>
               <div class="flex gap-2 pt-2">

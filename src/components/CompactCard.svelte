@@ -4,8 +4,7 @@
   import { knowledgeLevel, LEVEL_NAMES } from '@/lib/flashcard/knowledge'
   import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
   import { withCorrections } from '@/stores/corrections'
-  import CalendarOff from '@lucide/svelte/icons/calendar-off'
-  import ChevronDown from '@lucide/svelte/icons/chevron-down'
+  import CardIcon from './CardIcon.svelte'
   import KnowledgeMeter from './KnowledgeMeter.svelte'
   import SelectMark from './SelectMark.svelte'
   import WordLines from './WordLines.svelte'
@@ -49,9 +48,10 @@
   <WordLines word={withCorrections(flashcard.phrase)} />
   <span class="flex shrink-0 flex-col items-end gap-1.5">
     {#if isExcluded(flashcard.directions)}
-      <CalendarOff
+      <CardIcon
+        name="calendar-off"
         class="size-4 opacity-60"
-        aria-label="Excluded from review"
+        label="Excluded from review"
       />
     {:else}
       <span
@@ -87,6 +87,6 @@
     {/if}
   </span>
   {#if isSelected === undefined}
-    <ChevronDown class="-mr-1 size-4 shrink-0 opacity-50" />
+    <CardIcon name="chevron-down" class="-mr-1 size-4 shrink-0 opacity-50" />
   {/if}
 </button>

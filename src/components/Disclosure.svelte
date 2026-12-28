@@ -3,8 +3,8 @@
   icon buttons (`size-11`) at the edge of the card, so do not build another one.
 -->
 <script lang="ts">
-  import ChevronDown from '@lucide/svelte/icons/chevron-down'
   import type { Snippet } from 'svelte'
+  import CardIcon from './CardIcon.svelte'
 
   interface Props {
     /** Always visible, so put what is useful here and not just a title. */
@@ -27,7 +27,8 @@
   >
     <span class={['min-w-0 grow', className]}>{@render summary()}</span>
     <span class="flex w-11 shrink-0 justify-center">
-      <ChevronDown
+      <CardIcon
+        name="chevron-down"
         class="size-5 opacity-60 transition-transform duration-150 group-open:rotate-180 motion-reduce:transition-none"
       />
     </span>

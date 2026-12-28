@@ -1,5 +1,11 @@
 import { describe, expect, test } from 'bun:test'
-import { groupPieces, piecesAt, withPinyin } from './sentence-parts'
+import {
+  charactersOf,
+  groupPieces,
+  markWord,
+  piecesAt,
+  withPinyin,
+} from './sentence-parts'
 
 const word = (text: string, pinyin: string) => ({
   text,
@@ -97,4 +103,33 @@ describe('the parts of a sentence', () => {
       ]),
     ).toEqual(['“他|把', '书， = book', '放在', '桌子 = table', '上。”'])
   })
+})
+
+describe('a marked word', () => {
+  const marked = (texts: string[], text: string) =>
+    markWord(texts.map(plain), text).map(({ text, part }) =>
+      part ? `[${text}]` : text,
+    )
+
+  test('is found each time, also in several pieces', () => {
+    expect(marked(['果', '子', '和', '果子'], '果子')).toEqual([
+      '[果]',
+      '[子]',
+      '和',
+      '[果子]',
+    ])
+  })
+
+  test('is not marked inside a longer word, nor without Hanzi', () => {
+    expect(marked(['水果', '。'], '果')).toEqual(['水果', '。'])
+    expect(marked(['OK', '。'], 'OK')).toEqual(['OK', '。'])
+  })
+})
+
+test('a sentence without words is shown by character', () => {
+  expect(charactersOf('好，书', 'hao3')).toEqual([
+    { text: '好', pinyin: 'hao3' },
+    plain('，'),
+    plain('书'),
+  ])
 })

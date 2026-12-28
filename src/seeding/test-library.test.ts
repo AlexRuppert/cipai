@@ -2,6 +2,8 @@ import { createUser, type TestUser } from '@/test/api'
 import { buildSession } from '@/lib/flashcard/review'
 import { isLocked } from '@/lib/flashcard/directions'
 import { FlashcardsService } from '@/server/api/flashcards/flashcards.service'
+import { LibraryService } from '@/server/api/flashcards/library.service'
+import { ReviewService } from '@/server/api/flashcards/review.service'
 import { findOrphans } from '@/server/db/orphans'
 import { omit } from 'radashi'
 import { afterAll, beforeAll, expect, test } from 'bun:test'
@@ -33,7 +35,7 @@ afterAll(() => {
 })
 
 const library = async (user = tester) =>
-  (await FlashcardsService.all({}, user.id)).items
+  (await LibraryService.all({}, user.id)).items
 
 /** Everything a tester can see, without ids and with dates relative to now. */
 async function snapshot() {
@@ -133,9 +135,9 @@ test('restoring brings the same state back and changes nobody else', async () =>
   const othersBefore = await library(other)
   const before = await snapshot()
 
-  const due = (await FlashcardsService.getScheduled(tester.id, 0)).items
+  const due = (await LibraryService.getScheduled(tester.id, 0)).items
   FlashcardsService.delete([due[0].id], tester.id)
-  FlashcardsService.reset([due[1].id], tester.id)
+  ReviewService.reset([due[1].id], tester.id)
   await tester.request('POST', '/tags', { name: 'my own' })
   await tester.request('PATCH', '/settings', { retention: 'thorough' })
   await tester.request('POST', '/debug/advance', { days: 30 })

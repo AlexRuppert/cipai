@@ -5,8 +5,8 @@
   import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
   import type { WordListDto } from '@/server/api/word-lists/word-lists.schema'
   import { wordLists } from '@/stores/word-lists'
-  import ListTree from '@lucide/svelte/icons/list-tree'
   import { Popover } from '@skeletonlabs/skeleton-svelte'
+  import CardIcon from './CardIcon.svelte'
   import LazyPopup from './LazyPopup.svelte'
   import ListPicker from './ListPicker.svelte'
 
@@ -71,14 +71,14 @@
   {#snippet trigger()}
     {#if names.length}
       <span class="chip preset-tonal min-w-0 max-w-full gap-1 p-1">
-        <ListTree class="size-3.5 shrink-0 opacity-60" />
+        <CardIcon name="list-tree" class="size-3.5 shrink-0 opacity-60" />
         <span class="truncate leading-5">{names[0]}</span>
         {#if names.length > 1}
           <span class="shrink-0 pr-1">+{names.length - 1}</span>
         {/if}
       </span>
     {:else}
-      <ListTree class="size-4 opacity-60" />
+      <CardIcon name="list-tree" class="size-4 opacity-60" />
     {/if}
   {/snippet}
   <Popover.Content

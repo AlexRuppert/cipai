@@ -19,6 +19,10 @@ one, and a frequent word before a rare one. Hanzi typed exactly always come firs
 pinyin and English, such as "he", finds both. An English plural also finds the singular, after
 the plural itself.
 
+A Chinese text that has no entry itself, such as a sentence, is also split into its words, as in the [reader](reading.md). They are listed in the order of the text, each once with its
+likely reading, below entries that contain the whole text. Idioms, sayings and everything else with an entry of its own are found as before and never split, also if
+a full stop was copied along or the entry lacks the comma that was typed. Idioms inside a sentence stay whole, up to eight characters. Texts of more than 300 characters are only for the reader.
+
 The dictionary is searched while typing, after a pause of a quarter of a second, from two letters or
 one Hanzi on. AI is only asked on submitting. Results stay in memory for five minutes, or until
 a word is added to or removed from the library.
@@ -51,6 +55,9 @@ every card of an AI entry carries a robot icon.
 The search keeps its text, mode and results while the user is on another screen, until the app is closed. An answer of AI
 also arrives after leaving, and coming back never asks AI again. A link from another screen searches the dictionary.
 
+For a sentence, AI search shows the same words from the dictionary at once, and the answer of AI above them when it arrives. They stay if AI fails or there is no key. The
+words of a dictionary search have "Ask AI" above them, for the sentence as a whole.
+
 Switching between dictionary and AI repeats the search with the current text. A
 dictionary search without results offers to ask AI. The empty search screen lists the
 last 10 searches that found something, stored on the device only. A search made by typing counts
@@ -72,6 +79,11 @@ never replaced, and deleting the explanation keeps the additions. The entry then
 - seeding with `--update` no longer changes its meanings or rank;
 - the owner can delete it, and seeding brings the original back;
 - it stays in the suggested words, character training and tone training, unlike entries that AI wrote.
+
+Sentences with a translation look the same everywhere: examples of entries and comparisons, grammar and answers of practice. A tapped word opens its card,
+and beside the sentence it can be heard, or copied and searched in the dictionary from one menu, because the browser cannot select its text.
+The reader has the same menu for the sentence of a tapped word. Sentences that are wrong on purpose can be copied and searched, but not heard. Examples of entries and comparisons highlight
+the word they are for. Their words are found when the example is shown; until then, or without a connection, only the characters are there.
 
 The unfolded example of an entry has its own "Explain" next to the translation. The answer is that of a
 [sentence in the reader](reading.md#explaining-a-sentence), but saved with the entry and seen by everyone, who can ask again or

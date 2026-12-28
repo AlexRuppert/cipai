@@ -19,6 +19,8 @@ export const hasRecognition = () => speechRecognitionInstance !== undefined
 
 // undefined = not yet created, null = unsupported
 let recognitionInstance: SpeechRecognition | null | undefined
+/** Who started it last. */
+let currentId: string | null = null
 let currentOnResult:
   ((result: { transcript: string; confidence: number }) => void) | null = null
 let currentOnEnd: (() => void) | null = null
@@ -98,6 +100,7 @@ export function startRecognition(
   }
   recognition?.stop()
   currentOnExclusiveStop?.(selfId)
+  currentId = selfId
   currentOnResult = onRecognitionResult
   currentOnEnd = onRecognitionEnd
   currentOnExclusiveStop = onExclusiveStop
@@ -108,8 +111,9 @@ export function startRecognition(
   return true
 }
 
-export function stopRecognition() {
-  recognitionInstance?.stop()
+/** Does nothing if another one listens by now. */
+export function stopRecognition(selfId: string) {
+  if (selfId === currentId) recognitionInstance?.stop()
 }
 
 // lazily creates a single shared recognition instance; safe because only one attempt runs at a time

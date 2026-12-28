@@ -8,7 +8,6 @@
   import {
     aiBadge,
     definitionsElement,
-    exampleElement,
     posElement,
     wordDisplay,
     wordFooterElement,
@@ -16,6 +15,7 @@
   import CopyButton from './CopyButton.svelte'
   import CorrectButton from './CorrectButton.svelte'
   import Disclosure from './Disclosure.svelte'
+  import ExampleSentence from './ExampleSentence.svelte'
   import ExampleTranslation from './ExampleTranslation.svelte'
   import GrammarLinks from './GrammarLinks.svelte'
   import ReadButton from './ReadButton.svelte'
@@ -128,8 +128,6 @@
   </div>
 {/snippet}
 
-{#snippet exampleTranslation()}<ExampleTranslation {phrase} />{/snippet}
-
 {#snippet actions()}
   <WordActions {phrase} {canCompare} {canCorrect} />
 {/snippet}
@@ -233,7 +231,25 @@
     <GrammarLinks word={phrase} />
     {#if phrase.example}
       <hr class="hr" />
-      {@render exampleElement(phrase.example, exampleTranslation)}
+      {const example = $derived(phrase.example)}
+      <Disclosure class="leading-snug">
+        {#snippet summary()}
+          <span class="text-xl group-open:hidden" lang="zh">
+            {example.charText}
+          </span>
+          <!-- the sentence itself is right below then -->
+          <span class="hidden text-sm opacity-60 group-open:inline">
+            Example
+          </span>
+        {/snippet}
+        <div class="pb-2 pl-2">
+          <ExampleSentence {example} markedText={phrase.charText}>
+            {#snippet translationElement(pieces)}
+              <ExampleTranslation {phrase} {pieces} />
+            {/snippet}
+          </ExampleSentence>
+        </div>
+      </Disclosure>
     {/if}
     <WordExplanation {phrase} />
   </div>

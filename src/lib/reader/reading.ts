@@ -37,6 +37,16 @@ export const STATUS_MARKS: Record<WordStatus, string> = {
   new: 'border-dashed border-sky-400 bg-sky-950',
 }
 
+/** The words after some of them were added to the library. */
+export function withAdded<T extends ReaderWord>(
+  words: T[],
+  isAdded: (word: T) => boolean,
+): (T & { hasFlashcards?: boolean })[] {
+  return words.map((word) =>
+    isAdded(word) ? { ...word, level: 0, hasFlashcards: true } : word,
+  )
+}
+
 /** The words after the user said that they know some of them, or took that back. */
 export function withKnown<
   T extends ReaderWord & { hasFlashcards?: boolean | undefined },

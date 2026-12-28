@@ -28,10 +28,7 @@
 </script>
 
 {#snippet translated(zh: string, en: string)}
-  <div>
-    <GrammarSentence marked={zh} {words} />
-    <p class="opacity-80">{en}</p>
-  </div>
+  <GrammarSentence marked={zh} {words} translation={en} />
 {/snippet}
 
 <section
@@ -86,8 +83,8 @@
         textOf(question.kind === 'odd' ? question.right : question.word),
       )}
       {words}
+      translation={question.en}
     />
-    <p>{question.en}</p>
     {#if question.kind === 'odd' && question.why}
       <div class="border-l-2 border-error-400 pl-3">
         <GrammarSentence marked={question.odd} {words} isWrong />

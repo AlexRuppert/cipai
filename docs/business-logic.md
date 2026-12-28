@@ -40,8 +40,8 @@ browser local storage on that device, not in the user's server account. The
 key is accessible to scripts running in that browser origin and is sent
 directly to DeepSeek for every AI feature.
 
-Phrases can be read aloud with browser speech synthesis. Tapping a character of a word or
-example sentence reads all of it and opens the character's details; "Read aloud when tapped" in the
+Phrases can be read aloud with browser speech synthesis. Tapping a character of a headword
+reads the word and opens the character's details; "Read aloud when tapped" in the
 settings, on by default, turns the sound off. In a review this works only once the answer is shown. Users can also
 practice pronunciation: browser speech recognition transcribes the attempt,
 and the app compares the known readings of the recognized characters with the

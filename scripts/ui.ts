@@ -29,6 +29,7 @@ const HELP = `Usage: bun run ui [route] [actions...] [--width 375] [--height 720
   edges           print the vertical lines on the screen: where texts start, and the left and right
                   edges of boxes, each with what is on it; few lines with much on them look tidy
   eval=code       print the result of a JavaScript expression
+  profile=code    like eval, and print in which functions the time went; best with --build --slow
   answer=5        answer five review cards with Good; answer=all goes on to the end of the session
   shot            save a screenshot (also done at the end)
   goto=library    change the route (without a slash, which Git Bash would turn into a path)
@@ -252,7 +253,12 @@ async function startWeb() {
     await build({
       ...shared,
       mode: 'production',
-      build: { outDir, emptyOutDir: true },
+      build: {
+        outDir,
+        emptyOutDir: true,
+        // so that a profile has the names of functions
+        minify: !positionals.some((action) => action.startsWith('profile=')),
+      },
     })
     const server = await preview({
       ...shared,
@@ -563,6 +569,52 @@ async function tryInBrowser() {
     }
     await settle()
   }
+  /** Runs the code and says in which functions the time went. */
+  async function profile(code: string) {
+    interface Profile {
+      nodes: {
+        id: number
+        callFrame: { functionName: string; url: string }
+        children?: number[]
+      }[]
+      samples: number[]
+      timeDeltas: number[]
+    }
+    await view.cdp('Profiler.enable')
+    await view.cdp('Profiler.start')
+    const result = await view.evaluate(code)
+    const { profile } = await view.cdp<{ profile: Profile }>('Profiler.stop')
+    const nodes = new Map(profile.nodes.map((node) => [node.id, node]))
+    const parents = new Map(
+      profile.nodes.flatMap(({ id, children = [] }) =>
+        children.map((child) => [child, id]),
+      ),
+    )
+    const own = new Map<string, number>()
+    const whole = new Map<string, number>()
+    const add = (times: Map<string, number>, name: string, ms: number) =>
+      times.set(name, (times.get(name) ?? 0) + ms)
+    profile.samples.forEach((id, index) => {
+      const ms = (profile.timeDeltas[index] ?? 0) / 1000
+      const names = []
+      for (let at: number | undefined = id; at; at = parents.get(at))
+        names.push(nodes.get(at)?.callFrame.functionName || '(anonymous)')
+      add(own, names[0]!, ms)
+      for (const name of new Set(names)) add(whole, name, ms)
+    })
+    const list = (times: Map<string, number>) =>
+      [...times]
+        .toSorted(([, a], [, b]) => b - a)
+        .slice(0, 40)
+        .map(([name, ms]) => `${Math.round(ms)} ${name}`)
+        .join(', ')
+    return [
+      String(result),
+      `ms in the function itself: ${list(own)}`,
+      `ms with what it calls: ${list(whole)}`,
+    ].join('\n')
+  }
+
   await open()
   console.log(`ok    started (${secondsSince(start)}s)`)
   if (values.slow) {
@@ -599,6 +651,7 @@ async function tryInBrowser() {
         await view.press(value as Bun.WebView.VirtualKey)
         await settle()
       } else if (name === 'eval') console.log(await view.evaluate(value))
+      else if (name === 'profile') console.log(await profile(value))
       else if (name === 'answer') {
         const count = value === 'all' ? Infinity : Number(value)
         if (!(count > 0)) throw new Error('Use answer=5 or answer=all.')

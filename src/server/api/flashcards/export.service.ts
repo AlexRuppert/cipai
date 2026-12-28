@@ -27,7 +27,7 @@ import { ReaderTextsService } from '../reader/reader-texts.service'
 import { TagsService } from '../tags/tags.service'
 import { WordListsService } from '../word-lists/word-lists.service'
 import type { FlashcardDto } from './flashcards.schema'
-import { FlashcardsService } from './flashcards.service'
+import { LibraryService } from './library.service'
 
 type Phrase = typeof phrasesTable.$inferSelect
 
@@ -80,7 +80,7 @@ export abstract class ExportService {
     { sort, ...cards }: FlashcardDto.Input.Export,
     userId: string,
   ): Promise<ExportedWord[]> {
-    const found = await FlashcardsService.find(userId, cards, sort)
+    const found = await LibraryService.find(userId, cards, sort)
     const rows = await ExportService.ownCards(userId)
     const byId = new Map(rows.map((row) => [row.id, row]))
     return found.flatMap(({ id }) => {

@@ -6,6 +6,7 @@ import { canBePracticed } from '@/lib/flashcard/practice'
 import { eq } from 'drizzle-orm/sqlite-core/expressions'
 import type { FlashcardDto } from './flashcards.schema'
 import { FlashcardsService } from './flashcards.service'
+import { LibraryService } from './library.service'
 
 /** Extra practice reads cards only: it changes neither schedules nor the history. */
 export abstract class PracticeService {
@@ -21,7 +22,7 @@ export abstract class PracticeService {
     }: FlashcardDto.Input.PracticeQuery,
     userId: string,
   ): Promise<FlashcardDto.Output.PracticePage> {
-    const found = await FlashcardsService.find(userId, filter, 'forgotten')
+    const found = await LibraryService.find(userId, filter, 'forgotten')
     const cards = PracticeService.notDue(found, new Date())
     const items = await FlashcardsService.load(
       cards.slice(offset, offset + limit),

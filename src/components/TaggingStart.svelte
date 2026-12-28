@@ -124,8 +124,6 @@
       {/each}
     </div>
     <TagsPicker
-      inline
-      editable
       areAssignedHidden
       tags={chosen}
       onAssignTags={add}

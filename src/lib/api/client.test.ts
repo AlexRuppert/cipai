@@ -902,3 +902,56 @@ test('sentences for grammar are kept and removed', async () => {
   expect(await GrammarApi.removeSentence(added!.id)).toBe(true)
   expect(await GrammarApi.sentences()).toEqual([])
 })
+
+test('a sentence is searched by its words, but whatever is an entry stays whole', async () => {
+  const { LocalDictionaryApi } = await import('./dictionary')
+  const { FlashcardsApi } = await import('./flashcards')
+  const { findInDictionary, findWords } =
+    await import('@/lib/search/dictionary-search')
+  await LocalDictionaryApi.addPhrases([
+    phraseInput('做事', 'zuo4shi4', 'to work'),
+    phraseInput('他', 'ta1', 'he'),
+    phraseInput('马', 'ma3', 'horse'),
+    phraseInput('虎', 'hu3', 'tiger'),
+    phraseInput('马马虎虎', 'ma3ma3hu1hu1', 'careless'),
+    phraseInput('只要功夫深，铁杵磨成针', 'zhi3yao4', 'persevere'),
+    phraseInput('塞翁失马焉知非福', 'sai4weng1', 'a blessing in disguise'),
+  ])
+  LocalDictionaryApi.forgetSearches()
+  const texts = async (query: string) => {
+    const found = await findInDictionary(query)
+    const of = (list: { charText: string }[]) => list.map((w) => w.charText)
+    return [of(found!.results), of(found!.words)]
+  }
+
+  const sentence = '他做事马马虎虎，他！'
+  expect(await texts(sentence)).toEqual([[], ['他', '做事', '马马虎虎']])
+  // with an entry of its own, also with a full stop
+  for (const idiom of ['马马虎虎', '马马虎虎。', '“马马虎虎”'])
+    expect(await texts(idiom)).toEqual([['马马虎虎'], []])
+  expect(await texts('只要功夫深，铁杵磨成针。')).toEqual([
+    ['只要功夫深，铁杵磨成针'],
+    [],
+  ])
+  expect(await texts('塞翁失马，焉知非福。')).toEqual([
+    ['塞翁失马焉知非福'],
+    [],
+  ])
+  // typed only in part: the idiom first
+  expect(await texts('马虎')).toEqual([['马马虎虎'], ['马', '虎']])
+  expect(await texts('horse')).toEqual([['马'], []])
+
+  // together with AI
+  expect((await findWords(sentence)).length).toBe(3)
+  expect(await findWords('马马虎虎')).toEqual([])
+  expect(await findWords('horse')).toEqual([])
+
+  const [he] = (await findInDictionary(sentence))!.words
+  await FlashcardsApi.createFlashcard(he!)
+  expect((await findInDictionary(sentence))!.words[0]!.hasFlashcards).toBe(true)
+
+  await withFetch(offline, async () => {
+    LocalDictionaryApi.forgetSearches()
+    expect(await findInDictionary(sentence)).toBeNull()
+  })
+})

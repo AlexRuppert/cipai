@@ -30,6 +30,7 @@ import {
 import { and, eq, gt, notExists, or, sql } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/sqlite-core'
 import { FlashcardsService } from '../flashcards/flashcards.service'
+import { LibraryService } from '../flashcards/library.service'
 import { PracticeService } from '../flashcards/practice.service'
 import { SettingsService } from '../settings/settings.service'
 import type { StatisticsDto } from './statistics.schema'
@@ -50,7 +51,7 @@ export abstract class StatisticsService {
   ): Promise<StatisticsDto.Output> {
     const calendar = createCalendar(timeZone)
     const today = calendar.dayOf(now)
-    const cards = await FlashcardsService.find(userId)
+    const cards = await LibraryService.find(userId)
     const answers = StatisticsService.answers(userId)
     const rememberedSince = calendar.startOf(shiftDay(today, -REMEMBERED_DAYS))
 

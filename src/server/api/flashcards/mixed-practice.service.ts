@@ -6,7 +6,7 @@ import { WORDS_IN_ROUND } from '@/lib/mixed-practice/plan'
 import { shuffle } from '@/lib/training/certainty'
 import { describeWords, knownMaterial } from './ai-material'
 import type { MixedPracticeDto, MixedPracticeInput } from './flashcards.schema'
-import { FlashcardsService } from './flashcards.service'
+import { LibraryService } from './library.service'
 import { ownWords, type LibraryWord } from './own-words'
 import { PracticeService } from './practice.service'
 import { fromSource } from './word-sources'
@@ -73,13 +73,13 @@ export abstract class MixedPracticeService {
     userId: string,
     own: LibraryWord[],
   ) {
-    const found = await FlashcardsService.find(userId, {}, 'known')
+    const found = await LibraryService.find(userId, {}, 'known')
     const cards = PracticeService.notDue(found, new Date())
     const [difficult, others] = [true, false].map((isWanted) =>
       cards.filter((card) => matchesFilter(card, DIFFICULT) === isWanted),
     )
     const byId = new Map(own.map((word) => [word.id, word]))
-    const phraseIds = FlashcardsService.phraseIds(userId)
+    const phraseIds = LibraryService.phraseIds(userId)
     const isWanted =
       source === 'suggested'
         ? () => true

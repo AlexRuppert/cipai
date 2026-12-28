@@ -13,6 +13,7 @@
   import AudioLines from '@lucide/svelte/icons/audio-lines'
   import Sparkles from '@lucide/svelte/icons/sparkles'
   import AiKeyNeeded from './AiKeyNeeded.svelte'
+  import CopyButton from './CopyButton.svelte'
   import Disclosure from './Disclosure.svelte'
   import { aiBadge } from './InfoCard.svelte'
   import LoadingBar from './LoadingBar.svelte'
@@ -69,6 +70,11 @@
     >
       <AudioLines class="size-5" />
     </button>
+    <CopyButton
+      charText={sentence}
+      pinyinText={pieces.flatMap(({ pinyin }) => pinyin || []).join(' ')}
+      class="opacity-60"
+    />
   </div>
   {#if status?.isLoading}<LoadingBar />{/if}
   {#if explanation}

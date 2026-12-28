@@ -3,9 +3,8 @@
   import { linesOf } from '@/lib/flashcard/notes'
   import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
   import { editNote } from '@/stores/notes'
-  import Lightbulb from '@lucide/svelte/icons/lightbulb'
-  import Pencil from '@lucide/svelte/icons/pencil'
   import { aiBadge } from './InfoCard.svelte'
+  import CardIcon from './CardIcon.svelte'
 
   interface Props {
     flashcard: FlashcardDto.Output.Get
@@ -25,7 +24,7 @@
     onclick={() => (isExpanded = !isExpanded)}
   >
     <!-- lower than centered, because the bulb is heavier at the top -->
-    <Lightbulb class="mt-1 size-4 shrink-0 text-amber-200/70" />
+    <CardIcon name="lightbulb" class="mt-1 size-4 shrink-0 text-amber-200/70" />
     <span class="sr-only">Your note:</span>
     <span
       class={[
@@ -47,7 +46,7 @@
       aria-haspopup="dialog"
       onclick={() => editNote(flashcard)}
     >
-      <Pencil class="size-4 opacity-60" />
+      <CardIcon name="pencil" class="size-4 opacity-60" />
     </button>
   {/if}
 </div>

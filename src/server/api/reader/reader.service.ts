@@ -18,7 +18,7 @@ import {
   PhrasesService,
   withSegments,
 } from '../dictionary/phrases/phrases.service'
-import { FlashcardsService } from '../flashcards/flashcards.service'
+import { KnownWordsService } from '../flashcards/known-words.service'
 import { readStability, toLevel } from '../flashcards/own-words'
 import type { ReaderDto } from './reader.schema'
 
@@ -189,7 +189,7 @@ export abstract class ReaderService {
         )
         .returning({ id: knownPhrasesTable.phraseId })
         .all()
-      FlashcardsService.removeUntouchedKnown(mapProp(marked, 'id'), userId)
+      KnownWordsService.removeUntouchedKnown(mapProp(marked, 'id'), userId)
     })
   }
 
@@ -206,7 +206,7 @@ export abstract class ReaderService {
         .onConflictDoNothing()
         .run()
       const isExisting = new Set(mapProp(existing, 'phraseId'))
-      FlashcardsService.addKnown(
+      KnownWordsService.addKnown(
         [...new Set(phraseIds)].filter((id) => isExisting.has(id)),
         userId,
       )

@@ -10,7 +10,6 @@
   import CalendarPlus from '@lucide/svelte/icons/calendar-plus'
   import ChevronLeft from '@lucide/svelte/icons/chevron-left'
   import ChevronRight from '@lucide/svelte/icons/chevron-right'
-  import EllipsisVertical from '@lucide/svelte/icons/ellipsis-vertical'
   import Lightbulb from '@lucide/svelte/icons/lightbulb'
   import ListChecks from '@lucide/svelte/icons/list-checks'
   import RotateCcw from '@lucide/svelte/icons/rotate-ccw'
@@ -18,6 +17,7 @@
   import Trash2 from '@lucide/svelte/icons/trash-2'
   import TriangleAlert from '@lucide/svelte/icons/triangle-alert'
   import { Menu } from '@skeletonlabs/skeleton-svelte'
+  import CardIcon from './CardIcon.svelte'
   import ConfirmDialog, { type Confirmation } from './ConfirmDialog.svelte'
   import LazyPopup from './LazyPopup.svelte'
 
@@ -118,7 +118,9 @@
   aria-label="More actions"
   title="More actions"
 >
-  {#snippet trigger()}<EllipsisVertical class="size-4" />{/snippet}
+  {#snippet trigger()}
+    <CardIcon name="ellipsis-vertical" class="size-4" />
+  {/snippet}
 
   <Menu.Content class="animate-rise-in">
     {#if isDangerous}

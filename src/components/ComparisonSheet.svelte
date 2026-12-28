@@ -6,7 +6,8 @@
   import { Dialog } from '@skeletonlabs/skeleton-svelte'
   import AiKeyNeeded from './AiKeyNeeded.svelte'
   import BottomSheet from './BottomSheet.svelte'
-  import { aiBadge, exampleElement } from './InfoCard.svelte'
+  import ExampleSentence from './ExampleSentence.svelte'
+  import { aiBadge } from './InfoCard.svelte'
   import LoadingBar from './LoadingBar.svelte'
   import TextDisplay from './TextDisplay.svelte'
 
@@ -43,7 +44,12 @@
               characterViewOptions={{ showColor: true, showPinyin: true }}
             />
             <p>{word.use}</p>
-            {#if word.example}{@render exampleElement(word.example)}{/if}
+            {#if word.example}
+              <ExampleSentence
+                example={word.example}
+                markedText={word.charText}
+              />
+            {/if}
           </section>
         {/each}
       </div>

@@ -181,6 +181,8 @@
 | 2026-12-28 | The first look shows the parts of new characters and the saved memory aid. AI is asked for one only on a tap. |
 | 2026-12-28 | The menu of a review shows the history of the word, only after the answer and only to look at. |
 | 2026-12-28 | Once the answer is shown, a button on review cards and after the tries of a new word opens the whole dictionary entry in place, including "Explain". This replaces the rule that "Explain" is not offered in reviews. |
+| 2026-12-28 | Sentences with a translation look the same everywhere, as in grammar. Beside each, one menu copies it or searches it in the dictionary, because the browser cannot select its text. |
+| 2026-12-28 | Searching a sentence lists its words directly, in the dictionary and together with the answer of AI. Whatever has an entry of its own, such as an idiom, is not split. |
 
 Add a row when a product decision is made or reversed, and update the rules
 in [concepts](../concepts.md) or [AI](ai.md) to match.
