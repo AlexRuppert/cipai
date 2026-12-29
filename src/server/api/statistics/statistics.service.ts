@@ -1,3 +1,4 @@
+import { mainFirst } from '@/lib/dictionary/meanings'
 import { inPractice } from '@/lib/flashcard/directions'
 import {
   DIFFICULT,
@@ -170,7 +171,7 @@ export abstract class StatisticsService {
         id,
         charText: phrase.charText,
         pinyinText: phrase.pinyinText,
-        definitions: phrase.definitions ?? [],
+        definitions: mainFirst(phrase),
         timesForgotten: timesForgotten(inPractice(directions)),
       })),
       toPractice: PracticeService.notDue(difficult, now).length,

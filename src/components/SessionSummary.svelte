@@ -5,6 +5,7 @@
   import { LEVEL_COLORS, LEVEL_NAMES } from '@/lib/flashcard/knowledge'
   import { summarize, type Session } from '@/lib/flashcard/session'
   import { withCorrection } from '@/stores/corrections'
+  import { withExplanation } from '@/stores/explanations'
   import WordLines from './WordLines.svelte'
   import WordPopup from './WordPopup.svelte'
 
@@ -87,7 +88,7 @@
               enableAddToLibrary={false}
               class="flex w-full px-3 py-1.5 transition-colors active:bg-surface-500/20"
             >
-              <WordLines word={withCorrection(phrase)} />
+              <WordLines word={withExplanation(withCorrection(phrase))} />
             </WordPopup>
           </li>
         {/each}

@@ -47,6 +47,14 @@ test('items are replaced as a whole, and sending them twice changes nothing', as
   ])
 })
 
+test('only the common parts of characters can be trained', async () => {
+  const user = await createUser()
+  const water = { training: 'parts', item: '氵', answers: [true], ...NO }
+  expect(await save(user, water)).toBe(200)
+  expect(await all(user)).toEqual([water as TrainingItem])
+  expect(await save(user, { ...water, item: '寸' })).toBe(422)
+})
+
 test('an item without answers and choices is deleted', async () => {
   const user = await createUser()
   await save(user, hear, character)

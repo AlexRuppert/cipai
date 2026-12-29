@@ -22,6 +22,8 @@ import * as mixedPracticeTs from '@/../llm/system-prompts/mixed-practice.ts?raw'
 import * as mixedPractice from '@/../llm/system-prompts/mixed-practice.md?raw'
 import * as readDrawingTs from '@/../llm/system-prompts/read-drawing.ts?raw'
 import * as readDrawing from '@/../llm/system-prompts/read-drawing.md?raw'
+import * as suggestWordsTs from '@/../llm/system-prompts/suggest-words.ts?raw'
+import * as suggestWords from '@/../llm/system-prompts/suggest-words.md?raw'
 import { withTypes } from './with-types'
 
 export const systemPrompts = {
@@ -45,5 +47,6 @@ export const systemPrompts = {
   ),
   mixedPractice: withTypes(mixedPracticeTs.default, mixedPractice.default),
   readDrawing: withTypes(readDrawingTs.default, readDrawing.default),
+  suggestWords: withTypes(suggestWordsTs.default, suggestWords.default),
   writeText: withTypes(writeTextTs.default, writeText.default),
 }

@@ -4,9 +4,12 @@
   import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
   import type { TagDto } from '@/server/api/tags/tags.schema'
   import { withCorrection } from '@/stores/corrections'
+  import { withExplanation } from '@/stores/explanations'
+  import Bot from '@lucide/svelte/icons/bot'
   import Check from '@lucide/svelte/icons/check'
   import Plus from '@lucide/svelte/icons/plus'
   import TagIcon from '@lucide/svelte/icons/tag'
+  import type { Snippet } from 'svelte'
   import { SvelteSet } from 'svelte/reactivity'
   import ActionButton from './ActionButton.svelte'
   import LazyPopup from './LazyPopup.svelte'
@@ -25,6 +28,8 @@
     chosenIds?: SvelteSet<number>
     /** Offers to choose this many with one tap, for long lists. */
     nextWords?: number
+    /** After the last word, or instead of all. */
+    after?: Snippet
     // Each says whether that worked.
     onAdd: (words: T[], tagNames: string[]) => Promise<boolean>
     onKnown: (words: T[]) => Promise<boolean>
@@ -35,6 +40,7 @@
     emptyText = 'No new words. Every word here is in your library or known to you.',
     chosenIds = new SvelteSet<number>(),
     nextWords,
+    after,
     onAdd,
     onKnown,
   }: Props = $props()
@@ -84,6 +90,7 @@
   <p class="animate-rise-in p-8 text-center opacity-70">
     {emptyText}
   </p>
+  {@render after?.()}
 {:else}
   <div class="flex items-center justify-between gap-2 px-3 pb-1.5 text-sm">
     <p class="opacity-60">{order}</p>
@@ -113,7 +120,15 @@
             checked={chosenIds.has(word.id)}
             onchange={() => toggle(word.id)}
           />
-          <WordLines word={withCorrection(word)} />
+          <WordLines word={withExplanation(withCorrection(word))} />
+          {#if word.source === 'LLM'}
+            <Bot
+              class="size-4 shrink-0 text-violet-300"
+              role="img"
+              aria-label="Written by AI"
+              aria-hidden="false"
+            />
+          {/if}
           {#if count > 1}
             <span
               class="text-sm opacity-60"
@@ -125,6 +140,7 @@
         </label>
       </li>
     {/each}
+    {#if after}<li>{@render after()}</li>{/if}
   </ul>
 
   <div

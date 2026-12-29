@@ -2,6 +2,7 @@ import db from '@/server/db/connection'
 import { flashcardsTable, phrasesTable } from '@/server/db/schema'
 import { findSimilar } from '@/lib/flashcard/similar-words'
 import type { CardOutline } from '@/lib/flashcard/filter'
+import { mainFirst } from '@/lib/dictionary/meanings'
 import { canBePracticed, daysBeforeDue } from '@/lib/flashcard/practice'
 import { eq } from 'drizzle-orm/sqlite-core/expressions'
 import type { FlashcardDto } from './flashcards.schema'
@@ -38,7 +39,12 @@ export abstract class PracticeService {
     return {
       items: items.map((card) => ({
         ...card,
-        similar: findSimilar(card.phrase, words),
+        similar: findSimilar(card.phrase, words).map(
+          ({ explanation, definitions, ...word }) => ({
+            ...word,
+            definitions: mainFirst({ definitions, explanation }),
+          }),
+        ),
       })),
       total: cards.length,
     }
@@ -58,6 +64,7 @@ export abstract class PracticeService {
         charText: phrasesTable.charText,
         pinyinText: phrasesTable.pinyinText,
         definitions: phrasesTable.definitions,
+        explanation: phrasesTable.explanation,
       })
       .from(flashcardsTable)
       .innerJoin(phrasesTable, eq(flashcardsTable.phraseId, phrasesTable.id))

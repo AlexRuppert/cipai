@@ -1,5 +1,7 @@
 <!-- A word in a list: Hanzi and pinyin, and the meaning below. -->
 <script lang="ts">
+  import type { Explanation } from '@/lib/dictionary/explanation'
+  import { mainFirst } from '@/lib/dictionary/meanings'
   import { convertPinyinToToneMarks } from '@/lib/dictionary/pinyin'
 
   interface Props {
@@ -7,6 +9,7 @@
       charText: string
       pinyinText: string
       definitions?: string[]
+      explanation?: Explanation | null
     }
   }
   let { word }: Props = $props()
@@ -20,6 +23,6 @@
     </span>
   </span>
   <span class="block truncate text-sm opacity-70">
-    {word.definitions?.join(' / ')}
+    {mainFirst(word).join(' / ')}
   </span>
 </span>

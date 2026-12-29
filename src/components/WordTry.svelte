@@ -14,6 +14,7 @@
   import { explainChange, spokenTones } from '@/lib/tones/tones'
   import { shuffle } from '@/lib/training/certainty'
   import { withCorrections } from '@/stores/corrections'
+  import { withExplanation } from '@/stores/explanations'
   import AudioButton from './AudioButton.svelte'
   import AnswerBox from './AnswerBox.svelte'
   import AnswerOption from './AnswerOption.svelte'
@@ -47,7 +48,9 @@
     onKnown,
   }: Props = $props()
 
-  const phrase = $derived(withCorrections(item.flashcard.phrase))
+  const phrase = $derived(
+    withExplanation(withCorrections(item.flashcard.phrase)),
+  )
   // svelte-ignore state_referenced_locally -- one component per question
   const right =
     question.kind === 'build'
@@ -89,7 +92,7 @@
       : [],
   )
   const tones = $derived(spokenTones(phrase))
-  const meaning = $derived(meaningOf(phrase.definitions ?? []))
+  const meaning = $derived(meaningOf(phrase))
   const change = $derived(explainChange(phrase))
   /** The second tap on "Next" lands here when the next question appears. */
   const isDoubleTap = createDoubleTapGuard()

@@ -109,14 +109,21 @@
   const PARENTS: Partial<Record<ViewMode, ViewMode>> = {
     '/': '/search',
     '/characters/train': '/characters',
+    '/characters/parts': '/characters',
     '/grammar/practice': '/grammar',
     '/grammar/:id': '/grammar',
+    '/lists/suggest': '/lists',
     '/lists/:id': '/lists',
   }
   /** Where words can be selected to be compared. */
   const WITH_COMPARISON = ['/search', '/library']
   /** Their own buttons are at the bottom, near the thumb. */
-  const WITHOUT_FOOTER = ['/review', '/characters/train', '/grammar/practice']
+  const WITHOUT_FOOTER = [
+    '/review',
+    '/characters/train',
+    '/characters/parts',
+    '/grammar/practice',
+  ]
   /** Changing it reloads the current view. */
   let viewVersion = $state<number>(0)
   function onRouteLoaded(detail: { route: string | RegExp }) {

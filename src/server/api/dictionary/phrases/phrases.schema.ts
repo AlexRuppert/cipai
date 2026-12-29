@@ -52,6 +52,11 @@ const phraseRedefinedProperties = t.Object({
 
 const explanation = t.Object({
   usage: t.String({ minLength: 1, maxLength: EXPLANATION_LIMITS.text }),
+  mainMeanings: t.Optional(
+    t.Array(t.String({ maxLength: LIMITS.definition }), {
+      maxItems: EXPLANATION_LIMITS.mainMeanings,
+    }),
+  ),
   similar: t.Optional(
     t.Array(
       t.Object({

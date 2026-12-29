@@ -215,6 +215,7 @@ each card shows the lists of its word.
 - **Words wait:** saving a list adds nothing to the library. The user adds words when ready, for example ten at a time.
 - **Independent:** deleting a list changes nothing in the library, and removing a card leaves its word in the lists.
 - **Private:** a list belongs to one user. The HSK level of an entry has nothing to do with lists.
+- **Suggested by AI:** the words for a [situation](concepts/ai.md#words-for-a-situation) can be kept as a list.
 - **Ready-made:** HSK 1 to 4 can be added with a tap and are then normal lists of the user. They come in small sections, the most
   frequent words first, so that a level is never too much at once.
 - **Several chosen lists** mean words in any of them. Together with tags, both conditions must be met.
@@ -226,6 +227,15 @@ Characters are learned through words, so what is known about them comes from the
 - **Known:** at least one word with the character is known. One reading is enough; other readings
   are shown as something to discover, never as a gap.
 - **Learning:** any other character in the user's words.
+
+Most characters are made of parts, of which one hints at the meaning and often another at the sound. Parts help to remember characters, but
+words come first: nobody has to learn parts before words.
+
+- **Links:** a new character is explained by its parts and by characters with the same part that the user has met. Such a family is
+  shown only in hindsight, because learning similar characters at once mixes them up.
+- **Only true hints:** a part is said to give the sound only if it still sounds the same, apart from the tone, or rhymes.
+- **Common parts:** about 40 parts explain the meaning of half of the characters in HSK 1 to 4. Users can learn them if they like, a few at a
+  time and already with an empty library. A part belongs there only if its meaning really helps today.
 
 Training characters is extra practice to read better. Nothing in it becomes due, and it changes neither
 schedules nor what counts as known. The user can always see why a character is asked, and can choose a
@@ -291,6 +301,8 @@ reserved for the owner, through the CLI.
 
 Seeding the dictionary again never overwrites AI, custom or corrected entries.
 It does bring back any original entry that is missing.
+
+Long entries show only their [most important meanings](concepts/ai.md#the-most-important-meanings) at first; the others are one tap away.
 
 ### Deleting an entry
 

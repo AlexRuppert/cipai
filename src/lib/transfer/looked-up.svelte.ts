@@ -17,6 +17,11 @@ export class LookedUp {
     return this.entries !== null
   }
 
+  /** Whether this word was looked up, found or not. */
+  has(text: string): boolean {
+    return !!this.entries?.has(text)
+  }
+
   readonly readingsOf = (text: string): ReaderDto.Word[] =>
     this.entries?.get(text) ?? []
 

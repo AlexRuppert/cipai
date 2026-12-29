@@ -12,6 +12,7 @@
   import { readAloud } from '@/lib/speech/tts'
   import { shuffle } from '@/lib/training/certainty'
   import { withCorrections } from '@/stores/corrections'
+  import { withExplanation } from '@/stores/explanations'
   import AnswerOption, { type AnswerState } from './AnswerOption.svelte'
   import MainButton from './MainButton.svelte'
   import TrainingStep from './TrainingStep.svelte'
@@ -25,7 +26,7 @@
   // svelte-ignore state_referenced_locally -- one component per step
   const words = items.map(({ flashcard }) => ({
     id: flashcard.id,
-    phrase: withCorrections(flashcard.phrase),
+    phrase: withExplanation(withCorrections(flashcard.phrase)),
   }))
   const columns: Record<Side, typeof words> = {
     word: shuffle(words),
@@ -90,7 +91,7 @@
           <span lang="zh">{phrase.charText}</span>
         {:else}
           <span class="line-clamp-2">
-            {meaningOf(phrase.definitions ?? [])}
+            {meaningOf(phrase)}
           </span>
         {/if}
       </AnswerOption>

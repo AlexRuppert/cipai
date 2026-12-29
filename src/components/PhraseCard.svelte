@@ -7,7 +7,6 @@
   import Card from './Card.svelte'
   import {
     aiBadge,
-    definitionsElement,
     posElement,
     wordDisplay,
     wordFooterElement,
@@ -18,6 +17,7 @@
   import ExampleSentence from './ExampleSentence.svelte'
   import ExampleTranslation from './ExampleTranslation.svelte'
   import GrammarLinks from './GrammarLinks.svelte'
+  import Meanings from './Meanings.svelte'
   import ReadButton from './ReadButton.svelte'
   import { assign } from 'radashi'
   import Pronounce from './Pronounce.svelte'
@@ -104,10 +104,7 @@
       'text-xl',
       wordDisplayButtons,
     )}
-    {@render definitionsElement(
-      segment.definitions,
-      'py-2! max-h-32 overflow-auto',
-    )}
+    <Meanings word={segment} class="py-2!" />
     {@render posElement(segment.pos)}
     {#if segment.source === 'LLM'}
       <div class="flex items-center justify-between pl-2">
@@ -227,7 +224,7 @@
       </Disclosure>
     {/if}
     <hr class="hr" />
-    {@render definitionsElement(phrase.definitions)}
+    <Meanings word={phrase} />
     <GrammarLinks word={phrase} />
     {#if phrase.example}
       <hr class="hr" />

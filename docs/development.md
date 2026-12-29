@@ -188,6 +188,8 @@ case only about a second. Do not start several runs at the same time, or one bes
 
 To search, fill the field: `bun run ui search --test-library "field=学习" "press=Enter" text`.
 
+After a click that opens another screen, `wait=` for a text on it before `field=`: screens load on demand.
+
 When you do not know the exact labels, use `try=` instead of `click=`: a wrong `click=` ends the whole run, while `try=` lists the
 controls that are there and goes on. The run still counts as failed.
 
@@ -196,7 +198,8 @@ When `eval=` clicks by itself, skip buttons that are not visible (`checkVisibili
 is in the page and would skip the question.
 
 To go through a round of small questions, open `'review?plan=%7B%22isLearning%22%3Atrue%7D'` (new words) or "Practice words" in More, and answer in one `eval=`. Choose by
-what is asked, not by position: a wrong answer comes back until it is right, so a script that guesses never ends. After an answer, the right options contain `[aria-label=right]`.
+what is asked, not by position: a wrong answer comes back until it is right, so a script that guesses never ends. After an answer, the right options contain `[aria-label=right]`. A new word starts with "Show me" and "Ask me later",
+which a script has to click too. Use `--dictionary` only if the content matters: starting takes twice as long.
 
 To load a file, name it: `bun run ui settings "file=src/lib/transfer/samples/version-5.zip" "wait=2 words" "click=Load"`.
 

@@ -1,3 +1,5 @@
+import { MEANING_PARTS } from '@/lib/characters/meaning-parts'
+import { KEPT_ANSWERS as KEPT_OF_PARTS } from '@/lib/characters/part-training'
 import { KEPT_ANSWERS as KEPT_OF_CHARACTERS } from '@/lib/characters/training'
 import { KEPT_DAYS } from '@/lib/grammar/results'
 import { KEPT_ANSWERS as KEPT_OF_TONES, SOUNDS } from '@/lib/tones/training'
@@ -19,6 +21,12 @@ const item = t.Union([
     // rare characters have two UTF-16 units
     item: t.String({ pattern: '^\\S{1,2}$' }),
     answers: t.Array(t.Boolean(), { maxItems: KEPT_OF_CHARACTERS }),
+    ...choices,
+  }),
+  t.Object({
+    training: t.Literal('parts'),
+    item: oneOf(MEANING_PARTS.map(({ char }) => char) as [string, ...string[]]),
+    answers: t.Array(t.Boolean(), { maxItems: KEPT_OF_PARTS }),
     ...choices,
   }),
   t.Object({

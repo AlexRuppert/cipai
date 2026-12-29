@@ -1,4 +1,4 @@
-import { mainDefinitions } from '@/lib/characters/overview'
+import { mainMeanings } from '@/lib/dictionary/meanings'
 import { statusOf } from '@/lib/reader/reading'
 import { collectCharacters } from '@/lib/suggestions/shared-characters'
 import { shuffle } from '@/lib/training/certainty'
@@ -29,17 +29,21 @@ export function knownMaterial(words: LibraryWord[]) {
 export function describeWords(
   words: Pick<LibraryWord, 'id' | 'charText' | 'pinyinText'>[],
 ) {
-  const definitions = new Map(
+  const meanings = new Map(
     db
-      .select({ id: phrasesTable.id, definitions: phrasesTable.definitions })
+      .select({
+        id: phrasesTable.id,
+        definitions: phrasesTable.definitions,
+        explanation: phrasesTable.explanation,
+      })
       .from(phrasesTable)
       .where(inArray(phrasesTable.id, listed(mapProp(words, 'id'))))
       .all()
-      .map((phrase) => [phrase.id, phrase.definitions]),
+      .map((phrase) => [phrase.id, mainMeanings(phrase)]),
   )
   return words.map(({ id, charText, pinyinText }) => ({
     word: charText,
     pinyin: pinyinText,
-    meaning: mainDefinitions(definitions.get(id) ?? []).join('; '),
+    meaning: (meanings.get(id) ?? []).join('; '),
   }))
 }

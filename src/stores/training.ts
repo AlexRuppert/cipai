@@ -1,6 +1,7 @@
 // all that hold a training
 import './characters'
 import './grammar-results'
+import './parts'
 import './tones'
 import { trainingSync } from './training-sync'
 

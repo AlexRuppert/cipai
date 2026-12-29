@@ -2,6 +2,7 @@
 <script lang="ts">
   import { LocalDictionaryApi } from '@/lib/api/dictionary'
   import { canHaveAid } from '@/lib/characters/parts'
+  import { convertPinyinToToneMarks } from '@/lib/dictionary/pinyin'
   import type { Introduction } from '@/lib/flashcard/introduction'
   import { findReading } from '@/lib/suggestions/shared-characters'
   import type { CharacterDto } from '@/server/api/dictionary/characters/characters.schema'
@@ -51,7 +52,7 @@
     </div>
   {/if}
   <ul class="grid gap-2">
-    {#each characters as { char, pinyin, parts } (char)}
+    {#each characters as { char, pinyin, roles, relatives } (char)}
       {const entry = $derived(
         findReading(
           entries.filter((found) => found.char === char),
@@ -67,11 +68,21 @@
             characterViewOptions={{ showColor: true, showPinyin: false }}
           />
           <p class="min-w-0 grow">
-            {#each parts as part, index (part.char)}
+            {#each roles as part, index}
               {index ? ' + ' : ''}<span class="text-lg" lang="zh">
                 {part.char}
               </span>
-              {part.definition}
+              {#if part.role === 'sound'}
+                <span class="text-secondary-300">
+                  {convertPinyinToToneMarks(part.pinyin)}
+                </span>
+                <span class="text-xs opacity-60">(sound)</span>
+              {:else}
+                {part.definition}
+                {#if part.role}
+                  <span class="text-xs opacity-60">(meaning)</span>
+                {/if}
+              {/if}
             {/each}
           </p>
           {#if entry && canHaveAid(entry) && !characterAids.answerFor(entry)}
@@ -82,6 +93,19 @@
             />
           {/if}
         </div>
+        {#if relatives}
+          <p class="opacity-80">
+            <span class="text-xs opacity-75">
+              You know <span class="text-base" lang="zh">{relatives.part}</span> from
+            </span>
+            {#each relatives.characters as other (other.char)}
+              <span class="mr-2 inline-block whitespace-nowrap">
+                <span class="text-lg" lang="zh">{other.char}</span>
+                {convertPinyinToToneMarks(other.pinyin)}
+              </span>
+            {/each}
+          </p>
+        {/if}
         {#if entry}<CharacterAid character={entry} />{/if}
       </li>
     {/each}

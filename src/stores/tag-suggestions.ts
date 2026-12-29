@@ -1,3 +1,4 @@
+import { mainFirst } from '@/lib/dictionary/meanings'
 import { errorText } from '@/lib/error-text'
 import { onOtherUser } from '@/lib/auth/user-change'
 import { getKey } from '@/lib/dictionary/dictionary'
@@ -15,7 +16,7 @@ import { allTags, loadTags } from './tags'
 
 export type TaggedPhrase = Pick<
   PhraseDto.Output.Get,
-  'charText' | 'pinyinText' | 'definitions'
+  'charText' | 'pinyinText' | 'definitions' | 'explanation'
 >
 
 interface Suggestions {
@@ -72,8 +73,8 @@ export async function suggestTags(phrase: TaggedPhrase) {
     const known = (await loadTags()) ? allTags.value : null
     // without them, AI would invent tags that exist
     if (!known) throw new Error('Your tags could not be loaded.')
-    const { charText, pinyinText, definitions } = phrase
-    const meaning = shortMeaning(definitions ?? [])
+    const { charText, pinyinText } = phrase
+    const meaning = shortMeaning(mainFirst(phrase))
     const found = await tagWords({
       words: [{ id: 0, charText, pinyinText, meaning }],
       tagNames: known.map(({ name }) => name),

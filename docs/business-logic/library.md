@@ -67,6 +67,11 @@ one that still has words to add, until it is unfolded.
 "Ready-made lists" below them offers HSK 1 to 4, as in the syllabus of November 2025. A tap creates the list, with sections of 25 words, the most
 frequent first, and opens it. Nothing is added to the library. A level is not offered while the user has a list with its name.
 
+"Ask AI" at the top suggests words for a situation, described in up to 200 characters. The answer has about 20 words in the same tabs as an
+import, but none is chosen in advance. "More words" at the end adds others, up to 100. Words with the robot icon are not in the dictionary or
+were written by AI before; missing ones are saved as entries for everyone when they are added, marked as known or kept. "Keep as list" keeps all
+words, with a name from AI that can be changed. The suggestion stays until the app is closed or the next one arrives.
+
 A tap on the name of a list chooses one of its sections, or all together. Below are its words in tabs:
 
 - **All**, in the order of the list, with a dot for how well each is known. A tap opens the entry; words can be removed. "Select several words" in the menu at the top
@@ -100,7 +105,7 @@ The same place exports all words as a text file for Anki. In the library, "More"
 On phones, files are handed to the share sheet; elsewhere they are downloaded.
 
 "Save a backup" writes a ZIP file with readable JSON: words with notes, tags, schedules and all answers, lists, texts with their
-explanations, skipped suggestions, sentences by AI for grammar, and the character, tone and grammar training. Settings, the AI key and shared AI
+explanations, skipped suggestions, sentences by AI for grammar, and the character, part, tone and grammar training. Settings, the AI key and shared AI
 answers are not in it.
 
 "Load a backup" takes such a file, also one of an earlier version of the app, shows how many words and texts it has, and adds it by the

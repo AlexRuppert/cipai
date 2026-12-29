@@ -4,6 +4,7 @@
   import { knowledgeLevel, LEVEL_NAMES } from '@/lib/flashcard/knowledge'
   import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
   import { withCorrections } from '@/stores/corrections'
+  import { withExplanation } from '@/stores/explanations'
   import CardIcon from './CardIcon.svelte'
   import KnowledgeMeter from './KnowledgeMeter.svelte'
   import SelectMark from './SelectMark.svelte'
@@ -45,7 +46,7 @@
   {#if isSelected !== undefined}
     <SelectMark isOn={isSelected} />
   {/if}
-  <WordLines word={withCorrections(flashcard.phrase)} />
+  <WordLines word={withExplanation(withCorrections(flashcard.phrase))} />
   <span class="flex shrink-0 flex-col items-end gap-1.5">
     {#if isExcluded(flashcard.directions)}
       <CardIcon

@@ -74,6 +74,40 @@ test('gives wrong meanings that are clearly wrong', async () => {
   expect(texts.filter((text) => text.startsWith('dragonfly'))).toEqual([])
 })
 
+test('a wrong meaning is one that AI picked for its word', async () => {
+  const [{ id } = { id: 0 }] = await PhrasesService.addPhrases([
+    {
+      ...phraseInput('蝌蚪', 'ke1dou3', 'a'),
+      definitions: ['a', 'b', 'tadpole'],
+    },
+  ])
+  const carol = await createUser()
+  const phraseIds = await PhrasesService.getPhraseIdsFromKeys([
+    '蝴蝶-hu2die2',
+    '蜈蚣-wu2gong1',
+    '蜘蛛-zhi1zhu1',
+  ])
+  const ids: number[] = []
+  for (const phraseId of [...phraseIds.map((phrase) => phrase.id), id]) {
+    const { body } = await carol.request<{ id: number }>(
+      'POST',
+      '/flashcards',
+      {
+        phraseId,
+      },
+    )
+    ids.push(body.id)
+  }
+  await carol.request('PUT', '/dictionary/phrases/explanation', {
+    key: '蝌蚪-ke1dou3',
+    explanation: { usage: 'x', mainMeanings: ['tadpole'] },
+  })
+  const [asked] = await introduce(carol, ids)
+  expect(
+    asked!.wrongWords.find(({ charText }) => charText === '蝌蚪')?.definitions,
+  ).toEqual(['tadpole'])
+})
+
 test('gives new characters with their parts, and parts that are wrong', async () => {
   const [word] = await introduce(alice, [cards['蜻蜓']!])
   expect(word!.characters).toMatchObject([
@@ -84,6 +118,11 @@ test('gives new characters with their parts, and parts that are wrong', async ()
         { char: '虫', definition: 'insect' },
         { char: '青', definition: 'green' },
       ],
+      roles: [
+        { char: '虫', role: 'meaning', pinyin: null },
+        { char: '青', role: 'sound', pinyin: 'qing1' },
+      ],
+      relatives: null,
     },
     // a stroke is no part to choose
     { char: '蜓', parts: [{ char: '虫' }], wrongParts: [] },
@@ -116,6 +155,11 @@ test('leaves out a character that was met in another word', async () => {
   expect(rated.status).toBe(200)
   const [word] = await introduce(alice, [cards['蜻蜓']!])
   expect(word!.characters.map(({ char }) => char)).toEqual(['蜓'])
+  expect(word!.characters[0]!.relatives).toEqual({
+    role: 'meaning',
+    part: '虫',
+    characters: [{ char: '蜻', pinyin: 'qing1' }],
+  })
   expect(word!.related).toMatchObject([
     {
       charText: '蜻',
@@ -133,6 +177,19 @@ test('practice also asks about characters that were met', async () => {
   const [word] = await introduce(alice, [cards['蜻蜓']!], true)
   expect(word!.characters.map(({ char }) => char)).toEqual(['蜻', '蜓'])
   expect(word!.related).toEqual([])
+})
+
+test('does not link a new character to those of somebody else', async () => {
+  const { body } = await bob.request<{ id: number }>('POST', '/flashcards', {
+    phraseId: (
+      await PhrasesService.getPhraseIdsFromKeys(['蜻蜓-qing1ting2'])
+    )[0]!.id,
+  })
+  const [word] = await introduce(bob, [body.id])
+  expect(word!.characters.map(({ relatives }) => relatives)).toEqual([
+    null,
+    null,
+  ])
 })
 
 test('says nothing about the cards of somebody else', async () => {

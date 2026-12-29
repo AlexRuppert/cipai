@@ -152,6 +152,81 @@ test('explains every wrong answer', async () => {
   }
 })
 
+test('asks how a character is read only from others that the user has met', async () => {
+  const added = await PhrasesService.addPhrases(
+    [
+      ['蜡', 'la4', 'wax'],
+      ['蝗', 'huang2', 'locust'],
+      ['凰', 'huang2', 'phoenix'],
+    ].map(([char, pinyin, meaning]) => phraseInput(char!, pinyin!, meaning!)),
+  )
+  await CharactersService.addCharacters(
+    ['guang1', 'tang2', 'lang2', 'pa1'].map((pinyin, i) => ({
+      char: '龘靐齉爩'[i]!,
+      trad: '龘靐齉爩'[i]!,
+      pinyin,
+      definitions: ['test'],
+      rank: 900 + i,
+    })),
+  )
+  const know = (user: TestUser, chars: string) =>
+    user.request('PUT', '/reader/known', {
+      phraseIds: added
+        .filter(({ key }) => chars.includes(key[0]!))
+        .map(({ id }) => id),
+      isKnown: true,
+    })
+  const [user, other] = [await createUser(), await createUser()]
+  await know(user, '蝗')
+  await know(other, '蝗凰')
+  const soundsOf = async (asker: TestUser) => {
+    const rounds = await Promise.all(
+      Array.from({ length: 30 }, () => round(asker, '蝗')),
+    )
+    return rounds
+      .flatMap(({ questions }) => questions)
+      .filter((question) => question.kind === 'sound')
+  }
+  expect(await soundsOf(user)).toEqual([])
+  const [question] = await soundsOf(other)
+  expect(question).toMatchObject({
+    pinyin: 'huang2',
+    part: { char: '皇', pinyin: 'huang2' },
+    relative: { char: '凰', pinyin: 'huang2' },
+  })
+  expect(question!.options).toContain('huang2')
+})
+
+test('explains common parts with characters of the user first', async () => {
+  // 口 is only in a part of 路
+  await CharactersService.addCharacterComponents([
+    { char: '路', decomposition: ['足', '各'], allDecompositionItems: ['口'] },
+  ])
+  const [word] = await PhrasesService.addPhrases([
+    phraseInput('海蜇', 'hai3zhe2', 'jellyfish'),
+  ])
+  const [user, other] = [await createUser(), await createUser()]
+  await user.request('POST', '/flashcards', { phraseId: word!.id })
+  const partsFor = async (asker: TestUser) =>
+    (await asker.request<CharactersDto.Parts>('GET', '/characters/parts')).body
+  const exampleOf = (parts: CharactersDto.Parts, part: string) =>
+    parts.find(({ char }) => char === part)!.examples[0]!.char
+  expect(exampleOf(await partsFor(user), '氵')).toBe('海')
+  expect(exampleOf(await partsFor(other), '氵')).toBe('洗')
+  // which ones are chosen depends on luck
+  for (let i = 0; i < 20; i++) {
+    const parts = await partsFor(user)
+    const wrongOf = (part: string) =>
+      parts
+        .find(({ char }) => char === part)!
+        .wrong.map(({ char }) => char)
+        .join('')
+    expect(parts.every(({ wrong }) => wrong.length >= 3)).toBe(true)
+    expect(wrongOf('口')).not.toMatch(/[路国说饭]/)
+    expect(wrongOf('亻')).not.toMatch(/[妈姐]/)
+  }
+})
+
 test('names the characters that are known, for the hint in other words', async () => {
   expect(await known(alice)).toEqual([
     { char: '枇', readings: [{ pinyin: 'pi2', word: '枇杷' }] },

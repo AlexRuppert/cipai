@@ -33,6 +33,7 @@ function chooseRound(
   const library = {
     chars: characters.map(({ char }) => char),
     texts: new Set([...words.values()].map(({ charText }) => charText)),
+    sounds: [],
   }
   const chosen = chooseCharacters(characters, training, random)
   return askAbout(chosen, words, library, random)
@@ -60,6 +61,7 @@ const CHARACTERS: TrainingCharacter[] = CHARS.map((char, id) => ({
     { pinyin: 'a1', isKnown: true, definitions: ['meaning'], wordIds: [id] },
   ],
   lookalikes: ['甲', '乙', '丙', '丁'],
+  family: null,
 }))
 
 describe('a round', () => {
@@ -148,6 +150,57 @@ describe('a round', () => {
     expect(again.map(({ character }) => character.char).toSorted()).toEqual(
       CHARS.slice(0, 10).toSorted(),
     )
+  })
+})
+
+describe('a question about the sound', () => {
+  const clear: TrainingCharacter = {
+    char: '清',
+    isKnown: true,
+    isReviewed: true,
+    readings: [
+      { pinyin: 'qing1', isKnown: true, definitions: ['clear'], wordIds: [] },
+    ],
+    lookalikes: [],
+    family: {
+      pinyin: 'qing1',
+      part: { char: '青', pinyin: 'qing1' },
+      relative: { char: '请', pinyin: 'qing3' },
+      allReadings: ['qing1', 'cheng2'],
+    },
+  }
+  const ask = (sounds: string[], random = seeded()) =>
+    askAbout(
+      [clear, clear],
+      new Map(),
+      { chars: [], texts: new Set(), sounds },
+      random,
+    ).filter((question) => question.kind === 'sound')
+
+  test('has only wrong answers that are other syllables, the closest first', () => {
+    const sounds = [
+      'qing3',
+      'cheng2',
+      'ma5',
+      'da4',
+      'ting1',
+      'ting2',
+      'bing4',
+      'ming2',
+      'xi3',
+    ]
+    const random = seeded()
+    for (let i = 0; i < 20; i++) {
+      const [question] = ask(sounds, random)
+      expect(question!.options).toHaveLength(4)
+      expect(question!.options).toContain('qing1')
+      const syllables = question!.options.map((o) => o.slice(0, -1))
+      expect(syllables.toSorted()).toEqual(['bing', 'ming', 'qing', 'ting'])
+    }
+  })
+
+  test('is not asked without enough wrong answers', () => {
+    expect(ask(['qing3', 'da4', 'da2', 'ma1'])).toEqual([])
   })
 })
 

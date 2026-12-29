@@ -421,7 +421,7 @@ export const trainingItemsTable = snakeCase.table(
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
     training: text({ enum: TRAININGS }).notNull(),
-    /** The character, the tones such as "2-4", or the id of the grammar point. */
+    /** The character or part of characters, the tones such as "2-4", or the id of the grammar point. */
     item: text().notNull(),
     /** The latest at the end. */
     answers: text({ mode: 'json' }).$type<boolean[] | DayResult[]>().notNull(),

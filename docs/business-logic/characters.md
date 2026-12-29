@@ -30,7 +30,10 @@ The device therefore chooses the ten characters, and the server makes the questi
   word of the library, however large it is.
 - **Lookalikes:** reading and meaning, and four characters that look alike. These share a rare part, such as 青 in 请 and 情, or are in a
   fixed list of simple shapes, such as 未 and 末.
-- **Choice.** The three kinds take turns as far as a character allows. Characters missed lately (the last answer, or two of the last five)
+  If each of the four has another part for the meaning, the answer names these, such as 氵 water and 讠 speech.
+- **Sound:** a character with a part that hints at its sound, and one the user has met with the same part, such as 清 with 青 as in 请. The
+  user chooses its pinyin from four syllables, the wrong ones preferably rhyming. Only if the part still sounds the same or rhymes.
+- **Choice.** The four kinds take turns as far as a character allows. Characters missed lately (the last answer, or two of the last five)
   come most often, those still being learned twice as often as known ones, and those of the last three rounds only if there are too few others.
 - **Reason.** Each question says why it was picked, the first that fits: you chose it, missed lately, not trained yet, still learning, to refresh.
 - **Groups.** Rounds come from all characters, or only from those missed lately, still being learned or not trained yet. The choice is kept. A
@@ -40,3 +43,13 @@ The device therefore chooses the ten characters, and the server makes the questi
 - **Leaving out.** "Do not ask" on that card, or "Do not ask again" with an answer, stops all questions about a character.
 - **Screen.** Like the review, it has no footer, and its buttons stay in place near the thumb. An icon at the top opens the rules, the groups,
   and the characters chosen or left out, where a tap takes that back. A new group applies to the next round, which can be started there.
+
+## Common parts
+
+"Learn common parts" on the Characters screen, also with an empty library, teaches 41 parts that hint at the meaning of many characters, such as 氵 for
+water. The list, with its meanings and example characters, is written by hand in [meaning-parts.ts](../../src/lib/characters/meaning-parts.ts).
+
+- **A round** has five parts: those missed lately first, then new ones, the most useful first, then others to refresh.
+- **A new part** is shown with its meaning and three characters, those in the user's words first. Then come two questions for each part: what it means, and
+  which of four characters has to do with it. No wrong character contains the part or one with a related meaning.
+- **Learned** means that the last two answers were right. The Characters screen and the result say how many are. Nothing becomes due.

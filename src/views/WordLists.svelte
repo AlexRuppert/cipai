@@ -15,6 +15,7 @@
   import { nextSection } from '@/lib/word-lists/word-lists'
   import type { WordListDto } from '@/server/api/word-lists/word-lists.schema'
   import { loadWordLists, wordLists } from '@/stores/word-lists'
+  import Bot from '@lucide/svelte/icons/bot'
   import ChevronDown from '@lucide/svelte/icons/chevron-down'
   import ClipboardPaste from '@lucide/svelte/icons/clipboard-paste'
   import FolderPlus from '@lucide/svelte/icons/folder-plus'
@@ -117,11 +118,12 @@
 
 <section class="page">
   {#if isLoading || addingLevel}<LoadingBar />{/if}
-  <div class="mb-3 flex flex-wrap items-center gap-2">
-    <h1 class="page-title grow">Lists</h1>
+  <h1 class="sr-only">Lists</h1>
+  <!-- as wide as their labels need, so that all fit in one row -->
+  <div class="mb-3 flex gap-2">
     <button
       type="button"
-      class="btn preset-tonal h-11"
+      class="btn preset-tonal h-11 flex-auto px-2"
       onclick={() => (dialog = { list: null })}
     >
       <Plus class="size-4" />
@@ -129,11 +131,20 @@
     </button>
     <button
       type="button"
-      class="btn preset-tonal h-11"
+      class="btn preset-tonal h-11 flex-auto px-2"
       onclick={() => push('/import')}
     >
       <ClipboardPaste class="size-4" />
       Paste words
+    </button>
+    <button
+      type="button"
+      class="btn preset-tonal h-11 flex-auto px-2"
+      title="Words for a situation"
+      onclick={() => push('/lists/suggest')}
+    >
+      <Bot class="size-4" />
+      Ask AI
     </button>
   </div>
 
@@ -145,7 +156,7 @@
     />
   {:else if wordLists.value && !groups.length}
     <Notice
-      text="Lists group words, such as those of a textbook or an exam. You add them to your library when you are ready. Create a list, paste words and keep them as one, or take a ready-made list."
+      text="Lists group words, such as those of a textbook or an exam. You add them to your library when you are ready. Create a list, paste words and keep them as one, let AI suggest words for a situation, or take a ready-made list."
     />
   {/if}
 

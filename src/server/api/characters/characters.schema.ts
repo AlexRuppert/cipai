@@ -48,11 +48,34 @@ const word = t.Object({
 })
 
 const options = t.Array(t.String())
+const partCharacters = t.Array(
+  t.Object({ char: t.String(), pinyin: t.String(), meaning: t.String() }),
+)
+const readCharacter = t.Object({ char: t.String(), pinyin: t.String() })
 
 const question = t.Union([
   t.Object({ kind: t.Literal('recall'), character }),
   t.Object({ kind: t.Literal('gap'), character, word, options }),
-  t.Object({ kind: t.Literal('lookalikes'), character, reading, options }),
+  t.Object({
+    kind: t.Literal('lookalikes'),
+    character,
+    reading,
+    options,
+    /** The parts that tell the options apart by their meaning; empty if these do not. */
+    clues: t.Array(
+      t.Object({ char: t.String(), part: t.String(), meaning: t.String() }),
+    ),
+  }),
+  t.Object({
+    kind: t.Literal('sound'),
+    character,
+    pinyin: t.String(),
+    part: readCharacter,
+    /** Another character with the part that the user has met, or the part itself. */
+    relative: readCharacter,
+    /** Pinyin. */
+    options,
+  }),
 ])
 
 export const CharactersDto = {
@@ -80,6 +103,14 @@ export const CharactersDto = {
       /** What the wrong answers mean. */
       glosses: t.Array(gloss),
     }),
+    /** For the training of common parts, in the order of these. */
+    parts: t.Array(
+      t.Object({
+        char: t.String(),
+        examples: partCharacters,
+        wrong: partCharacters,
+      }),
+    ),
     known: t.Array(
       t.Object({
         char: t.String(),
@@ -98,5 +129,6 @@ export namespace CharactersDto {
   export type Character = Static<typeof character>
   export type Word = Static<typeof word>
   export type Gloss = Static<typeof gloss>
+  export type Parts = Static<typeof CharactersDto.output.parts>
   export type Known = Static<typeof CharactersDto.output.known>
 }

@@ -26,6 +26,10 @@
     chosenIds: SvelteSet<number>
     /** Offers to choose this many new words with one tap. */
     nextWords?: number
+    /** How the new words are sorted. */
+    order?: string
+    /** After the last new word. */
+    afterNew?: Snippet
     onChoose: (text: string, id: number) => void
     onAdd: (words: Word[], tagNames: string[]) => Promise<boolean>
     onKnown: (words: Word[]) => Promise<boolean>
@@ -44,6 +48,8 @@
     readings,
     chosenIds,
     nextWords,
+    order = 'As in your list',
+    afterNew,
     onChoose,
     onAdd,
     onKnown,
@@ -104,11 +110,12 @@
         .map((word) => ({ word, count: 1 }))}
       order={sorted.newWords.length > MAX_WORDS_AT_ONCE
         ? `The first ${MAX_WORDS_AT_ONCE.toLocaleString('en')}`
-        : 'As in your list'}
+        : order}
       emptyText={openChoices
         ? 'Choose which words are meant to add them.'
         : 'Nothing left to add.'}
       {nextWords}
+      after={afterNew}
       {chosenIds}
       {onAdd}
       {onKnown}

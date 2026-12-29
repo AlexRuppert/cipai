@@ -1,3 +1,4 @@
+import { mainFirst } from '@/lib/dictionary/meanings'
 import { isHanzi, tokenizePinyin } from '@/lib/dictionary/pinyin'
 import { isUseful } from '@/lib/suggestions/suggest'
 import { soundOf } from '@/lib/tones/training'
@@ -174,6 +175,7 @@ export abstract class TonesService {
         ...columns,
         rank: phrasesTable.rank,
         definitions: phrasesTable.definitions,
+        explanation: phrasesTable.explanation,
       })
       .from(phrasesTable)
       .where(
@@ -192,11 +194,14 @@ export abstract class TonesService {
             readings.get(charText)?.length === 1 &&
             (ownIds.has(id) || isUseful(definitions, rank)),
         )
-        .map(({ rank: _rank, ...word }) => [
+        .map(({ rank: _rank, explanation, ...word }) => [
           word.id,
           {
             ...word,
-            definitions: word.definitions.slice(0, SHOWN_DEFINITIONS),
+            definitions: mainFirst({ ...word, explanation }).slice(
+              0,
+              SHOWN_DEFINITIONS,
+            ),
             isOwn: ownIds.has(word.id),
           },
         ]),

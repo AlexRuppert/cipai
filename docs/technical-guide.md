@@ -172,6 +172,8 @@ Preserve the explicitly disabled public sign-up unless requirements change.
   data before any operation that clears or replaces shared dictionary rows.
 - Words that the dictionary package lacks are in [extra-entries.ts](../src/seeding/extra-entries.ts). The server adds the missing
   ones at each start, so a deployment needs no extra step. Entries that exist, also by AI, stay as they are.
+- [character-roles.ts](../scripts/character-roles.ts) writes which parts of a character hint at its meaning and its sound to a file in version
+  control that only the server loads. They often differ from the stored decomposition, which shows how a character is put together.
 - [hsk-lists.ts](../scripts/hsk-lists.ts) writes the words of the ready-made HSK lists and stops if one has no entry. Check
   words with several readings by hand: the most frequent reading in the dictionary is sometimes the wrong one.
 
@@ -317,6 +319,8 @@ Explanations in English. All ZH simplified. Strict JSON, omit nulls.
   - Keep the system prompt identical in every call and put what varies in the user
     message, so that the provider can reuse the unchanged start from its cache.
   - Look for a saved answer before asking.
+- **Pinyin needs an example in the prompt:** told only "with tone numbers", DeepSeek wrote one number for each word, as in `huoguo3`, which
+  `readAiWord` rejects. Say that every syllable ends with its own number, and show `fu2wu4yuan2`.
 - **Images** are the last argument of `invoke`. DeepSeek scales small ones up, so size and `detail` do not change the price: a drawn character
   took about 345 tokens for prompt and image together, whether it had 128 or 512 pixels (December 2026). Save on the prompt and the answer instead.
 - **Requests live in a store,** such as [explanations.ts](../src/stores/explanations.ts), never in a card:

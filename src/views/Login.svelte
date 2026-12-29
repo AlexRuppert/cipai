@@ -20,6 +20,7 @@
   // screens that load later; what they keep on the device must be known to `rememberUser`
   import '@/stores/characters'
   import '@/stores/grammar-results'
+  import '@/stores/parts'
   import '@/stores/library'
   import '@/stores/mixed-practice'
   import '@/stores/reader'

@@ -10,7 +10,7 @@ export function matchable(items: ReviewItem[]): ReviewItem[] {
   for (const item of items) {
     const definitions = definitionsOf(item)
     if (
-      meaningOf(definitions) &&
+      meaningOf({ definitions }) &&
       !chosen.some((other) => shareMeaning(definitionsOf(other), definitions))
     )
       chosen.push(item)

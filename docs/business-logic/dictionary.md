@@ -77,6 +77,11 @@ similar words, and starts open for a new explanation. A similar word opens its c
 added, if the dictionary has it. Everyone can ask again, which replaces the explanation, or delete it. After deleting an answer of AI, here
 and in the sections below, a message offers "Undo" for a few seconds, which saves the same answer again. Review cards offer it only in the [entry opened from them](review.md#review).
 
+For an entry with more than three meanings, the answer also picks the two or three to learn first. Cards and reviews show only these, and "+14 more" folds
+out the others. Short rows of lists, the tries of new words and requests to AI use them first too. Without picks, the first five meanings are shown, or all if there
+are at most six. Words explained before this was added get picks with "Explain again". A picked meaning that is corrected loses its place.
+Cards of characters show all meanings.
+
 If the entry has no example or no measure word, the answer may add them to the entry. What is already there is
 never replaced, and deleting the explanation keeps the additions. The entry then counts as an AI entry:
 

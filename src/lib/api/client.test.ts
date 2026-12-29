@@ -962,3 +962,32 @@ test('a sentence is searched by its words, but whatever is an entry stays whole'
     expect(await findInDictionary(sentence)).toBeNull()
   })
 })
+
+test('a word that only AI knows can be saved as it was suggested', async () => {
+  const { LocalDictionaryApi } = await import('./dictionary')
+  const { FlashcardsApi } = await import('./flashcards')
+  const { ReaderApi } = await import('./reader')
+  const { WordListsApi } = await import('./word-lists')
+  const { withEntriesByAi } = await import('@/lib/word-lists/suggested-words')
+  const word = { charText: '鸳鸯锅', pinyinText: 'yuan1yang1guo1' }
+  const [entry] = withEntriesByAi(
+    [{ ...word, meaning: 'split pot' }],
+    () => [],
+  )(word.charText)
+  const saved = await LocalDictionaryApi.addPhrases([
+    { ...entry!, definitions: entry!.definitions ?? [], segments: [] },
+  ])
+  expect(saved.map(({ key }) => key)).toEqual([entry!.key])
+  const find = async () =>
+    (await ReaderApi.findListed([word.charText]))!.words[0]!
+
+  await WordListsApi.create({ name: 'Hotpot', words: [word] })
+  expect(await find()).toMatchObject({
+    key: entry!.key,
+    source: 'LLM',
+    definitions: ['split pot'],
+    hasFlashcards: false,
+  })
+  expect(await FlashcardsApi.createMany([saved[0]!.id])).toBe(1)
+  expect((await find()).hasFlashcards).toBe(true)
+})

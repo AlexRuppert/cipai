@@ -19,9 +19,9 @@ const rememberSource = (key: string, source: string) =>
 export const explanationState = (key: string) => answers.stateOf(key)
 
 /** Use this wherever an entry is shown, so that what AI added appears at once. */
-export function withExplanation(
-  phrase: PhraseDto.Output.Get,
-): PhraseDto.Output.Get {
+export function withExplanation<
+  T extends { key: string; source: string; explanation?: Explanation | null },
+>(phrase: T): T {
   const answer = answers.stateOf(phrase.key)?.answer
   const source = sources.value.get(phrase.key)
   if (answer === undefined && !source) return phrase

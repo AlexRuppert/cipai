@@ -68,6 +68,7 @@ const exists = async (key: string) =>
 describe('an explanation by AI', () => {
   const explanation = {
     usage: 'For facts.',
+    mainMeanings: ['x'],
     similar: [
       { charText: '认识', pinyinText: 'ren4shi5', difference: 'For people.' },
     ],

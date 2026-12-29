@@ -1,3 +1,4 @@
+import { mainFirst } from '@/lib/dictionary/meanings'
 import { findLookalikes } from '@/lib/characters/lookalikes'
 import {
   collectOwn,
@@ -6,7 +7,9 @@ import {
   type OwnCharacter,
   type OwnWord,
 } from '@/lib/characters/overview'
-import { askAbout } from '@/lib/characters/training'
+import { isNear, MEANING_PARTS } from '@/lib/characters/meaning-parts'
+import { findRelatives, hasPart, soundPart } from '@/lib/characters/roles'
+import { askAbout, type SoundFamily } from '@/lib/characters/training'
 import { isHanzi } from '@/lib/dictionary/pinyin'
 import { statusOf } from '@/lib/reader/reading'
 import {
@@ -16,6 +19,7 @@ import {
   type KnownCharacters,
 } from '@/lib/suggestions/shared-characters'
 import { isUseful } from '@/lib/suggestions/suggest'
+import { shuffle } from '@/lib/training/certainty'
 import db from '@/server/db/connection'
 import { containsAny } from '@/server/db/contains'
 import { listed } from '@/server/db/listed'
@@ -27,18 +31,23 @@ import {
 import { isFromDictionary } from '@/server/db/from-dictionary'
 import { and, eq, inArray, lt, lte, min } from 'drizzle-orm'
 import { mapProp } from '../collection'
+import { partMeaning, rolesOf } from './character-roles'
 import { ownTexts, ownWords } from '../flashcards/own-words'
 import type { CharactersDto } from './characters.schema'
 
 /** Characters after these are rare in everyday texts. */
 const COMMON = 3000
 const NO_RANK = 999_999
+/** Enough to have several syllables that sound alike. */
+const COMMON_SOUNDS = 1000
 /** Readings that only rarer words have are not worth knowing on their own. */
 const MAX_WORD_RANK = 5000
 const NEXT_SHOWN = 12
 /** Up to here it is faster to let the database look for characters. */
 const FEW_CHARS = 100
 const WORD_DEFINITIONS = 3
+/** For one part, so that rounds differ. */
+const WRONG_CHARACTERS = 8
 
 type Definitions = Map<string, { pinyin: string; definitions: string[] }[]>
 
@@ -99,17 +108,23 @@ export abstract class CharacterOverviewService {
   /** Questions about these characters. Leaves out those that are in none of the user's words. */
   static round(chars: string[], userId: string): CharactersDto.Round {
     const library = ownTexts(userId)
+    const texts = new Set(mapProp(library, 'charText'))
+    const ownChars = [...new Set([...texts].join(''))].filter(isHanzi)
+    const needed = [
+      ...chars,
+      ...CharacterOverviewService.withSameSound(chars, ownChars),
+    ]
     // with their learning state, loading all words would take many times longer
     const words = CharacterOverviewService.words(
       userId,
       library
-        .filter(({ charText }) => chars.some((char) => charText.includes(char)))
+        .filter(({ charText }) =>
+          needed.some((char) => charText.includes(char)),
+        )
         .map(({ id }) => id),
     )
     const found = new Map(collectOwn(words).map((c) => [c.char, c]))
     const asked = [...new Set(chars)].flatMap((char) => found.get(char) ?? [])
-    const texts = new Set(mapProp(library, 'charText'))
-    const ownChars = [...new Set([...texts].join(''))].filter(isHanzi)
 
     const lookalikes = CharacterOverviewService.lookalikes(
       mapProp(asked, 'char'),
@@ -135,18 +150,31 @@ export abstract class CharacterOverviewService {
           ),
         })),
         lookalikes: lookalikes.get(character.char) ?? [],
+        family: CharacterOverviewService.soundFamily(
+          character,
+          [...found.values()],
+          mapProp(definitions.get(character.char) ?? [], 'pinyin'),
+        ),
       })),
       new Map(described.map((word) => [word.id, word])),
-      { chars: ownChars, texts },
+      { chars: ownChars, texts, sounds: CharacterOverviewService.sounds() },
     )
 
     const options = [
-      ...new Set(questions.flatMap((q) => ('options' in q ? q.options : []))),
+      ...new Set(
+        questions.flatMap((q) =>
+          q.kind === 'gap' || q.kind === 'lookalikes' ? q.options : [],
+        ),
+      ),
     ]
     const usual = CharacterOverviewService.usualReadings(asked, options)
     return {
       questions: questions.map((question) => ({
         ...question,
+        clues:
+          question.kind === 'lookalikes'
+            ? CharacterOverviewService.clues(question.options)
+            : [],
         character: {
           ...question.character,
           others: CharacterOverviewService.otherReadings(
@@ -162,6 +190,99 @@ export abstract class CharacterOverviewService {
         CharacterOverviewService.definitions(options),
       ),
     }
+  }
+
+  /** For each common part the characters to explain and to ask it with. */
+  static parts(userId: string): CharactersDto.Parts {
+    const own = new Set(mapProp(ownTexts(userId), 'charText').join(''))
+    const all = MEANING_PARTS.flatMap(({ examples }) => examples)
+    const partsOf = CharacterOverviewService.allParts(mapProp(all, 'char'))
+    return MEANING_PARTS.map((part) => {
+      const excluded = MEANING_PARTS.filter(
+        (other) => other === part || isNear(other, part),
+      )
+      const isWrong = ({ char }: { char: string }) =>
+        !excluded.some((other) => hasPart(partsOf(char), other.char))
+      return {
+        char: part.char,
+        examples: part.examples.toSorted(
+          (a, b) => Number(own.has(b.char)) - Number(own.has(a.char)),
+        ),
+        wrong: shuffle(all.filter(isWrong)).slice(0, WRONG_CHARACTERS),
+      }
+    })
+  }
+
+  /** Everything that can be seen in a character, also the parts of its parts. */
+  private static allParts(chars: string[]): (char: string) => string[] {
+    const rows = db
+      .select({
+        char: characterComponentsTable.char,
+        direct: characterComponentsTable.decomposition,
+        all: characterComponentsTable.allDecompositionItems,
+      })
+      .from(characterComponentsTable)
+      .where(inArray(characterComponentsTable.char, listed(chars)))
+      .all()
+    const found = new Map(
+      rows.map(({ char, direct, all }) => [char, [...direct, ...all]]),
+    )
+    return (char) => [...rolesOf(char).meaning, ...(found.get(char) ?? [])]
+  }
+
+  /** Those of the user's characters that may help to read `chars`. */
+  private static withSameSound(chars: string[], own: string[]): string[] {
+    const partsOf = (char: string) => mapProp(rolesOf(char).sound, 'char')
+    const parts = new Set(chars.flatMap(partsOf))
+    return own.filter(
+      (char) =>
+        parts.has(char) || partsOf(char).some((part) => parts.has(part)),
+    )
+  }
+
+  /** `own` may contain characters that the user has not met yet. */
+  private static soundFamily(
+    { char, readings }: OwnCharacter,
+    own: OwnCharacter[],
+    allReadings: string[],
+  ): SoundFamily | null {
+    const met = own
+      .filter(({ isReviewed }) => isReviewed)
+      .flatMap((other) =>
+        other.readings.map(({ pinyin }) => ({ char: other.char, pinyin })),
+      )
+    for (const { pinyin } of readings) {
+      const part = soundPart(char, pinyin, rolesOf)
+      const relatives = findRelatives({ char, pinyin }, met, rolesOf)
+      if (part && relatives?.role === 'sound')
+        return {
+          pinyin,
+          part: { char: part.char, pinyin: part.pinyin },
+          relative: relatives.characters[0]!,
+          allReadings: [...allReadings, ...mapProp(readings, 'pinyin')],
+        }
+    }
+    return null
+  }
+
+  /** The readings of the most common characters. */
+  private static sounds(): string[] {
+    const rows = db
+      .selectDistinct({ pinyin: charactersTable.pinyin })
+      .from(charactersTable)
+      .where(lte(charactersTable.rank, COMMON_SOUNDS))
+      .all()
+    return mapProp(rows, 'pinyin')
+  }
+
+  /** What tells characters apart that look alike: 氵 in 清 and 讠 in 请. */
+  private static clues(chars: string[]) {
+    const clues = chars.flatMap((char) => {
+      const [part] = rolesOf(char).meaning
+      return part ? [{ char, part, meaning: partMeaning(part) }] : []
+    })
+    const isClear = new Set(mapProp(clues, 'meaning')).size === chars.length
+    return isClear ? clues : []
   }
 
   /** Characters that the user can read in some word, each reading with one word. */
@@ -365,11 +486,12 @@ export abstract class CharacterOverviewService {
         .select({
           id: phrasesTable.id,
           definitions: phrasesTable.definitions,
+          explanation: phrasesTable.explanation,
         })
         .from(phrasesTable)
         .where(inArray(phrasesTable.id, listed(ids)))
         .all()
-        .map((row) => [row.id, row.definitions]),
+        .map((row) => [row.id, mainFirst(row)]),
     )
     return words
       .filter(({ id }) => definitions.has(id))

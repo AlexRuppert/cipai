@@ -4,6 +4,7 @@ import { shuffle } from '../training/certainty'
 const STROKES = new Set('丿乀丶亅乛丨㇆㇉乁𠃋𠃊')
 /** Rarer ones are missing in the fonts of some devices. */
 const IN_FONTS = /^[\u2e80-\u2fd5\u3400-\u9fff]$/
+export const isInFonts = (char: string) => IN_FONTS.test(char)
 /** Seen in many characters, so that they are believable in any. */
 const COMMON_PARTS = [...'口木亻氵讠女日心土扌月又力']
 
@@ -17,7 +18,7 @@ interface Decomposed {
 
 /** The parts that have a shape of their own. */
 export const realParts = (parts: string[]) =>
-  parts.filter((part) => !STROKES.has(part) && IN_FONTS.test(part))
+  parts.filter((part) => !STROKES.has(part) && isInFonts(part))
 
 /** Two real parts make a picture. Of a simple shape such as 人, AI would only invent something. */
 export const canHaveAid = ({ decompositionTree }: Decomposed) =>

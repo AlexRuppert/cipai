@@ -12,9 +12,12 @@
   import { LocalDictionaryApi } from '@/lib/api/dictionary'
   import { countReadings } from '@/lib/characters/bands'
   import { STATUS_MARKS } from '@/lib/reader/reading'
+  import { MEANING_PARTS } from '@/lib/characters/meaning-parts'
+  import { countLearned } from '@/lib/characters/part-training'
   import { goRoute } from '@/routes'
   import type { CharactersDto } from '@/server/api/characters/characters.schema'
   import { characterOverview } from '@/stores/characters'
+  import { partTraining } from '@/stores/parts'
   import { syncTraining } from '@/stores/training'
   import type { ComponentProps } from 'svelte'
 
@@ -126,6 +129,22 @@
           onAction={() => goRoute('/search')}
         />
       {/if}
+
+      {const learned = $derived(countLearned(partTraining.value))}
+      <section class="grid gap-1" aria-label="Common parts">
+        <MainButton isSecond onclick={() => goRoute('/characters/parts')}>
+          Learn common parts
+        </MainButton>
+        <p class="text-center text-sm opacity-70">
+          {#if learned}
+            You know {learned} of {MEANING_PARTS.length}, such as
+          {:else}
+            {MEANING_PARTS.length} that hint at the meaning, such as
+          {/if}
+          <span lang="zh">{MEANING_PARTS[2]!.char}</span>
+          {MEANING_PARTS[2]!.meaning}
+        </p>
+      </section>
 
       {#if next.length}
         <NextCharacters

@@ -17,23 +17,19 @@ The order implies no priority.
 
 The rules are in [concepts](concepts/ai.md#ai). What they describe is built.
 
-**Ideas for later,** not planned in detail:
-
-- **Text from a photo:** a menu or sign goes straight into the reader. iOS can already copy text from photos, so try
-  that with paste first.
-- **Reading drawn characters on the device:** free and faster than [AI](concepts/ai.md#drawn-characters). `mmah.json` of
-  [HanziLookupJS](https://github.com/gugray/HanziLookupJS) has the strokes of 9,507 characters in 0.8 MB (Arphic Public License). It needs our
-  own matching that ignores the order of strokes: the code of that library depends on it and is GPL.
-- **Word lists for a topic:** the user describes a situation, such as "I am going to a Chinese restaurant to try hotpot and
-  need some words", and AI suggests the vocabulary for it. The user can select words and add them in one step without
-  keeping the list, which is then not stored, or save the suggestion as an ordinary list.
-
 ### Grammar
 
 The intent is in [concepts](concepts.md#grammar). Built: the list with search and filters, the card, missing words, learning states with a suggestion, practice rounds, links from word cards and sentence explanations, AI texts that use chosen points, and practice with AI sentences from the user's words, with texts for all 173 points of the
 [catalogue](grammar-catalogue.md).
 
 **Later:** building sentences.
+
+### Design
+
+**Ideas for later,** not planned in detail:
+
+- **More colour:** the footer, the screens behind "More" and others look monochrome and dull. Give them slight colour
+  variation, like the coloured links to the parts at the top of a grammar point.
 
 ### Not intended for now
 
@@ -43,7 +39,13 @@ The user decided against these for the time being. Do not suggest them; wait unt
 - **Database snapshots for 30 days** on the existing volume in production, instead of five. The setting in `fly.toml` is only for new volumes.
 - **Ready-made lists for HSK 5 to 9:** as for [HSK 1 to 4](business-logic/library.md#lists). Our dictionary lacks 61 of the words, 55 of
   them in the highest level, which has 4,876 words and would take up most of a user's 200 lists and sections.
+- **New words ordered by known parts:** within an HSK level, words whose parts are known first and lookalikes apart.
 - **Writing new characters with a finger:** good for remembering their shape, but it needs stroke data. Left out of the tries for now.
+- **Reading drawn characters on the device:** free and faster than [AI](concepts/ai.md#drawn-characters). `mmah.json` of
+  [HanziLookupJS](https://github.com/gugray/HanziLookupJS) has the strokes of 9,507 characters in 0.8 MB (Arphic Public License). It needs our
+  own matching that ignores the order of strokes: the code of that library depends on it and is GPL.
+- **Text from a photo:** a menu or sign straight into the reader. Not needed, as iOS can copy text from photos.
+- **Further examples for an entry:** [Explain](business-logic/dictionary.md#explaining-and-comparing-words) writes one only if the entry has none, and that is enough.
 
 ### Technical improvements
 

@@ -226,6 +226,26 @@ export const IntroductionsDto = t.Array(
         char: t.String(),
         pinyin: t.String(),
         parts: t.Array(t.Object({ char: t.String(), definition: t.String() })),
+        /** What each part does in the character. Others than `parts` if these do not show it. */
+        roles: t.Array(
+          t.Object({
+            char: t.String(),
+            role: t.Nullable(oneOf(['meaning', 'sound'])),
+            /** Only of a part that hints at the sound. */
+            pinyin: t.Nullable(t.String()),
+            definition: t.String(),
+          }),
+        ),
+        /** Characters that the user has met, with the same part in the same role. */
+        relatives: t.Nullable(
+          t.Object({
+            role: oneOf(['meaning', 'sound']),
+            part: t.String(),
+            characters: t.Array(
+              t.Object({ char: t.String(), pinyin: t.String() }),
+            ),
+          }),
+        ),
         /** Empty if the character cannot be put together from its parts. */
         wrongParts: t.Array(t.String()),
         /** Three characters that look alike and are wrong in this word, or none. */

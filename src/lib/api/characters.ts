@@ -22,6 +22,12 @@ export class CharactersApi {
     return data ?? null
   }
 
+  /** What the training of common parts asks with. Null if it failed, as above. */
+  static async parts(): Promise<CharactersDto.Parts | null> {
+    const { data } = await client.api.characters.parts.get()
+    return data ?? null
+  }
+
   /** Those the user can read. Null if it failed, which needs no message. */
   static async known(): Promise<CharactersDto.Known | null> {
     const { data } = await client.api.characters.known.get()

@@ -27,13 +27,18 @@ test('sends only what is needed', () => {
   expect(explainRequest(word)).toEqual({
     word: '知道',
     pinyin: 'zhi1dao4',
-    meanings: ['to know', 'to be aware of', 'third'],
-    missing: ['example', 'measureWord'],
+    meanings: ['1: to know', '2: to be aware of', '3: third', '4: fourth'],
+    missing: ['example', 'measureWord', 'main'],
   })
   const example = { charText: '好', pinyinText: 'hao3', translation: 'good' }
   expect(
-    explainRequest({ ...word, example, measureWord: '个' }).missing,
-  ).toEqual([])
+    explainRequest({
+      ...word,
+      definitions: ['to know'],
+      example,
+      measureWord: '个',
+    }),
+  ).toMatchObject({ meanings: ['to know'], missing: [] })
 })
 
 describe('parseExplanation', () => {
@@ -52,6 +57,21 @@ describe('parseExplanation', () => {
     expect(example?.pinyinText).toBe(
       'ni3zhi1dao4ta1jiao4shen2me5ming2zi5ma5',
     )
+  })
+
+  test('reads which meanings to learn first', () => {
+    const read = (main: unknown, definitions = word.definitions) =>
+      parseExplanation({ usage: 'x', main }, { ...word, definitions })
+        .explanation.mainMeanings
+    expect(read([4, 1])).toEqual(['fourth', 'to know'])
+    expect(read([2, 2, 0, 9, 'x', null, 1, 3, 4])).toEqual([
+      'to be aware of',
+      'to know',
+      'third',
+    ])
+    for (const none of [undefined, [], [9], 1])
+      expect(read(none)).toBeUndefined()
+    expect(read([1], ['only', 'two'])).toBeUndefined()
   })
 
   test('drops what is malformed or was not asked for', () => {

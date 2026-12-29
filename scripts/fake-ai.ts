@@ -37,6 +37,15 @@ export const FAKE_AI = `(() => {
         ],
         gap: point === 'ba' ? { word: '把', wrong: [['很', 'hen3'], ['也', 'ye3'], ['都', 'dou1']] } : undefined,
       }))) }
+    if (input.situation) return input.situation === 'nothing' ? { title: '', words: [] } : {
+      title: 'Fake situation',
+      words: input.not ? [['银行', 'yin2hang2', 'bank'], ['学不完', 'xue2bu4wan2', 'fake further meaning']] : [
+        ['学不存在', 'xue2bu4cun2zai4', 'fake meaning; another one'],
+        ['图书馆', 'tu2shu1guan3', 'library'],
+        ['学习', 'xue2xi2', 'to study'],
+        ['行', 'hang2', 'row'],
+      ],
+    }
     if (input.vocabulary) {
       const has = (name) => input.tags.includes(name)
       const all = input.vocabulary.map(({ n }) => n)
@@ -70,6 +79,7 @@ export const FAKE_AI = `(() => {
     if (input.chars) return { aid: (input.not ? "Another" : "A") + " fake picture of " + input.word + "." }
     if (input.word) return {
       usage: 'Fake usage of ' + input.word + '.',
+      ...(input.missing?.includes('main') && { main: [4, 2] }),
       similar: [
         { charText: '漂亮', pinyinToneNumbersText: 'piao4liang4', difference: 'Fake difference.' },
         { charText: '类似', pinyinToneNumbersText: 'lei4si4', difference: 'Not in the dictionary.' },

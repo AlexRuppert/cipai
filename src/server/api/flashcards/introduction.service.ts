@@ -1,11 +1,18 @@
-import { mainDefinitions } from '@/lib/characters/overview'
 import {
   chooseWrongParts,
   describePart,
   isWhole,
   realParts,
 } from '@/lib/characters/parts'
+import {
+  findRelatives,
+  isSameForm,
+  soundPart,
+  type MetCharacter,
+} from '@/lib/characters/roles'
+import { mainFirst, mainMeanings } from '@/lib/dictionary/meanings'
 import { shareMeaning } from '@/lib/dictionary/synonyms'
+import type { Explanation } from '@/lib/dictionary/explanation'
 import { hasReading, readingsIn } from '@/lib/suggestions/shared-characters'
 import { isUseful } from '@/lib/suggestions/suggest'
 import { shuffle } from '@/lib/training/certainty'
@@ -19,6 +26,7 @@ import {
 } from '@/server/db/schema'
 import { and, eq, inArray, lte } from 'drizzle-orm'
 import { CharacterOverviewService } from '../characters/characters.service'
+import { partMeaning, rolesOf } from '../characters/character-roles'
 import { mapProp } from '../collection'
 import type { FlashcardDto } from './flashcards.schema'
 import { ownTexts, ownWords, type LibraryWord } from './own-words'
@@ -40,6 +48,7 @@ interface Word {
   charText: string
   pinyinText: string
   definitions: string[]
+  explanation?: Explanation | null
 }
 
 /** To compare how words sound. */
@@ -60,6 +69,7 @@ export abstract class IntroductionService {
         charText: phrasesTable.charText,
         pinyinText: phrasesTable.pinyinText,
         definitions: phrasesTable.definitions,
+        explanation: phrasesTable.explanation,
       })
       .from(flashcardsTable)
       .innerJoin(phrasesTable, eq(flashcardsTable.phraseId, phrasesTable.id))
@@ -79,10 +89,12 @@ export abstract class IntroductionService {
           ({ isReviewed, isMarked }) => isReviewed || isMarked,
         )
     const met = new Set(metWords.flatMap(({ charText }) => [...charText]))
+    const metCharacters = metWords.flatMap(readingsIn)
     const characters = IntroductionService.charactersToAsk(
       words,
       mapProp(library, 'charText'),
       met,
+      metCharacters,
     )
     const related = IntroductionService.related(words, metWords)
     return words.map((word) => ({
@@ -121,11 +133,17 @@ export abstract class IntroductionService {
         charText: phrasesTable.charText,
         pinyinText: phrasesTable.pinyinText,
         definitions: phrasesTable.definitions,
+        explanation: phrasesTable.explanation,
       })
       .from(phrasesTable)
       .where(inArray(phrasesTable.id, listed(ids)))
       .all()
-    const byId = new Map(rows.map(({ id, ...word }) => [id, word]))
+    const byId = new Map(
+      rows.map(({ id, charText, pinyinText, ...meanings }) => [
+        id,
+        { charText, pinyinText, definitions: mainFirst(meanings) },
+      ]),
+    )
     const idsOf = new Map(found.map((entry) => [entry.word, entry.ids]))
     return (word) => (idsOf.get(word) ?? []).flatMap((id) => byId.get(id) ?? [])
   }
@@ -136,6 +154,7 @@ export abstract class IntroductionService {
       charText: phrasesTable.charText,
       pinyinText: phrasesTable.pinyinText,
       definitions: phrasesTable.definitions,
+      explanation: phrasesTable.explanation,
     }
     const own = db
       .select(columns)
@@ -161,10 +180,10 @@ export abstract class IntroductionService {
       .filter(({ definitions, rank }) => isUseful(definitions, rank))
     // the other new words come first, as these are what the user mixes up now
     return [...shuffle(words), ...shuffle(own), ...shuffle(common)]
-      .map(({ charText, pinyinText, definitions }) => ({
+      .map(({ charText, pinyinText, ...meanings }) => ({
         charText,
         pinyinText,
-        definitions: mainDefinitions(definitions),
+        definitions: mainMeanings(meanings),
       }))
       .filter(
         ({ charText, definitions }) =>
@@ -174,7 +193,7 @@ export abstract class IntroductionService {
 
   private static wrongWords(word: Word, others: Word[]): Word[] {
     if (!word.definitions.length) return []
-    const main = { ...word, definitions: mainDefinitions(word.definitions) }
+    const main = { ...word, definitions: mainMeanings(word) }
     // a single verb among nouns would give itself away, and so would a single long word
     const likeness = (other: Word) =>
       Number(isVerb(other) === isVerb(main)) * 2 +
@@ -199,6 +218,8 @@ export abstract class IntroductionService {
     texts: string[],
     /** The characters to leave out. */
     met: ReadonlySet<string>,
+    /** The same with their readings, the best known first. */
+    metCharacters: MetCharacter[],
   ): (word: Word) => Character[] {
     const newIn = (word: Word) =>
       [...new Map(readingsIn(word).map((r) => [r.char, r])).values()]
@@ -232,13 +253,16 @@ export abstract class IntroductionService {
             !word.charText.includes(other) &&
             !own.has(word.charText.replaceAll(char, other)),
         )
+        const described = realParts(direct).map((part) => ({
+          char: part,
+          definition: meanings.get(part) ?? '',
+        }))
         return {
           char,
           pinyin,
-          parts: realParts(direct).map((part) => ({
-            char: part,
-            definition: meanings.get(part) ?? '',
-          })),
+          parts: described,
+          roles: IntroductionService.roles({ char, pinyin }, described),
+          relatives: findRelatives({ char, pinyin }, metCharacters, rolesOf),
           wrongParts: isWhole(direct)
             ? chooseWrongParts(
                 [char, ...direct, ...all],
@@ -251,6 +275,37 @@ export abstract class IntroductionService {
               : shuffle(lookalikes).slice(0, WRONG),
         }
       })
+  }
+
+  /**
+   * The parts that hint at the meaning and the sound, if there are both. Otherwise all parts,
+   * with the role of those that have one.
+   */
+  private static roles(
+    { char, pinyin }: MetCharacter,
+    parts: Character['parts'],
+  ): Character['roles'] {
+    const { meaning } = rolesOf(char)
+    const sound = soundPart(char, pinyin, rolesOf)
+    const asMeaning = (part: string) => ({
+      char: part,
+      role: 'meaning' as const,
+      pinyin: null,
+      definition: partMeaning(part),
+    })
+    const asSound = sound && {
+      char: sound.char,
+      role: 'sound' as const,
+      pinyin: sound.pinyin,
+      definition: '',
+    }
+    if (meaning.length && asSound) return [...meaning.map(asMeaning), asSound]
+    return parts.map((part) => {
+      if (asSound && isSameForm(part.char, asSound.char)) return asSound
+      if (meaning.some((other) => isSameForm(other, part.char)))
+        return asMeaning(part.char)
+      return { ...part, role: null, pinyin: null }
+    })
   }
 
   private static parts(chars: string[]) {

@@ -2,7 +2,9 @@
 <script lang="ts">
   import { convertPinyinToToneMarks } from '@/lib/dictionary/pinyin'
   import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
+  import { mainFirst } from '@/lib/dictionary/meanings'
   import { withCorrection } from '@/stores/corrections'
+  import { withExplanation } from '@/stores/explanations'
   import Check from '@lucide/svelte/icons/check'
   import Plus from '@lucide/svelte/icons/plus'
   import type { Snippet } from 'svelte'
@@ -44,7 +46,7 @@
         {convertPinyinToToneMarks(word.pinyinText)}
       </span>
       <span class="min-w-0 truncate text-sm opacity-70">
-        {withCorrection(word).definitions?.join(' / ')}
+        {mainFirst(withExplanation(withCorrection(word))).join(' / ')}
       </span>
     </span>
     {#if reason}

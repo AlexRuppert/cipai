@@ -15,7 +15,9 @@ import {
   type Reason,
   type TrainingGroup,
 } from '../training/choices'
+import { isSameReading } from '../suggestions/shared-characters'
 import type { OwnCharacter, OwnReading, OwnWord } from './overview'
+import { soundLikeness, type MetCharacter } from './roles'
 
 /** What the device remembers. */
 export interface CharacterTraining extends Choices {
@@ -78,6 +80,19 @@ export interface TrainingCharacter extends OwnCharacter {
   readings: (OwnReading & { definitions: string[] })[]
   /** Easy to mix up with it, the most alike first. */
   lookalikes: string[]
+  /** Null if nothing in it helps to read it. */
+  family: SoundFamily | null
+}
+
+/** Why the user can tell how a character is read. */
+export interface SoundFamily {
+  /** The reading that the part hints at. */
+  pinyin: string
+  part: MetCharacter
+  /** Another character with the part that the user has met, or the part itself. */
+  relative: MetCharacter
+  /** All readings of the character, none of which is a wrong answer. */
+  allReadings: string[]
 }
 
 export type Question<T extends TrainingCharacter = TrainingCharacter> = {
@@ -92,6 +107,14 @@ export type Question<T extends TrainingCharacter = TrainingCharacter> = {
   | {
       kind: 'lookalikes'
       reading: T['readings'][number]
+      options: string[]
+    }
+  | {
+      kind: 'sound'
+      pinyin: string
+      part: MetCharacter
+      relative: MetCharacter
+      /** Pinyin. */
       options: string[]
     }
 )
@@ -193,6 +216,8 @@ export interface Library {
   chars: string[]
   /** All words. */
   texts: ReadonlySet<string>
+  /** Pinyin of characters to choose from. */
+  sounds: string[]
 }
 
 /** A question for each character, of all kinds in turn as far as the characters allow. */
@@ -202,13 +227,14 @@ export function askAbout<T extends TrainingCharacter>(
   library: Library,
   random: () => number = Math.random,
 ): Question<T>[] {
-  const uses = { recall: 0, gap: 0, lookalikes: 0 }
+  const uses = { recall: 0, gap: 0, lookalikes: 0, sound: 0 }
   return characters.map((character) => {
     const possible = shuffle(
       [
         { character, kind: 'recall' as const },
         askGap(character, words, library, random),
         askLookalikes(character, random),
+        askSound(character, library, random),
       ].filter((question) => question !== null),
       random,
     )
@@ -270,6 +296,35 @@ function askLookalikes<T extends TrainingCharacter>(
   const wrong = shuffle(lookalikes, random).slice(0, OPTIONS - 1)
   const options = shuffle([char, ...wrong], random)
   return { character, kind: 'lookalikes', reading, options }
+}
+
+function askSound<T extends TrainingCharacter>(
+  character: T,
+  { sounds }: Library,
+  random: () => number,
+): Question<T> | null {
+  if (!character.family) return null
+  const { pinyin, part, relative, allReadings } = character.family
+  const wrong: string[] = []
+  const candidates = shuffle(sounds, random)
+    .filter((other) => !other.endsWith('5'))
+    // the part alone should not give the answer away
+    .toSorted(
+      (a, b) =>
+        Number(!!soundLikeness(b, pinyin)) - Number(!!soundLikeness(a, pinyin)),
+    )
+  for (const other of candidates) {
+    // another tone alone would be a question about tones
+    const isClear = [pinyin, ...wrong].every(
+      (taken) => soundLikeness(other, taken) !== 'same',
+    )
+    if (isClear && !allReadings.some((r) => isSameReading(r, other)))
+      wrong.push(other)
+    if (wrong.length === OPTIONS - 1) break
+  }
+  if (wrong.length < OPTIONS - 1) return null
+  const options = shuffle([pinyin, ...wrong], random)
+  return { character, kind: 'sound', pinyin, part, relative, options }
 }
 
 /** The word with a gap for the character, in pieces. */

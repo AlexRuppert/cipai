@@ -8,7 +8,7 @@ user. Practice in which AI judges answers and open conversation are not part of 
 | **Search** | Entries for expressions that the dictionary lacks or explains poorly. |
 | **Read a drawing** | The characters that a rough drawing may show, for the dictionary search. |
 | **Explain** | Usage, nuance or grammar of a word or sentence, or how similar words differ. |
-| **Create** | Examples, short texts to read, exercises or memory aids. |
+| **Create** | Examples, short texts to read, exercises, memory aids or words for a situation. |
 
 These rules apply to every AI feature.
 
@@ -16,7 +16,7 @@ These rules apply to every AI feature.
 
 - **Only on a tap.** Nothing calls AI by itself or prepares answers ahead.
 - **Fixed actions.** AI is asked with buttons such as "Explain", placed where the word or
-  sentence is shown. Fields are avoided to keep it simple, not forbidden: the topic of a text can be typed.
+  sentence is shown. Fields are avoided to keep it simple, not forbidden: the topic of a text and a situation can be typed.
 - **In place.** The answer appears where the user tapped and never blocks the app. If the user
   moves on, it is still finished and saved, as long as the app stays open.
 - **In a review only with the answer.** Before that, AI could give the answer away. AI never
@@ -39,7 +39,7 @@ settings. Saved answers are visible to everyone who may see them, with or withou
 
 | May be sent to the AI provider | Never sent |
 | --- | --- |
-| The word or sentence, the user's known and learning words, tags, the topic of a text, a drawn character | Names, account data, notes, saved texts as a whole |
+| The word or sentence, the user's known and learning words, tags, the topic of a text, a described situation, a drawn character | Names, account data, notes, saved texts as a whole |
 
 A single sentence of a saved text may be sent when the user taps an AI action for it. It must be obvious
 that this sentence goes to AI; nothing is sent secretly in the background.
@@ -70,6 +70,18 @@ AI suggests tags for one word, or for many at once, so that the user need not ta
 - **One topic.** AI can also look only for words that fit chosen tags, such as slang.
 - **Private:** the tags belong to the user. Words, their meaning and the names of tags are sent, never notes.
 
+## Words for a situation
+
+The user describes a situation, such as going to a hotpot restaurant, and AI suggests the vocabulary for it.
+
+- **Words and short fixed expressions,** such as 买单, but no sentences. About 20, the most useful first; "More words" asks for others.
+- **Nothing is chosen in advance.** The user adds some words in one step, or keeps all as an ordinary [list](../concepts.md#lists).
+- **Otherwise not stored:** the suggestion stays only until the app is closed or another one replaces it.
+- **Fitted to the user** by a rough level and a sample of known words. The app itself recognizes words that the user has.
+- **Words that the dictionary lacks** can be chosen like the others and are marked as AI. Only when they are added, marked as known or kept in a
+  list, they become shared entries, as when adding an AI search result. The entry has only the word, its pinyin and its general meaning,
+  nothing about the user or the situation.
+
 ## Memory aids
 
 A memory aid is one short sentence that paints a picture in words. The parts of characters come from
@@ -97,6 +109,15 @@ A word family shows how the meaning of a character runs through words, such as "
   have it generated again.
 - **Words:** AI picks two to four common words that a learner meets early, never rare ones. They need not be in the user's library.
 - **Honest:** if a character has unrelated senses, as 花 "flower" and "to spend", it says so instead of inventing a link.
+
+## The most important meanings
+
+Some entries have so many meanings that a learner is overwhelmed, even if all are correct. "Explain" therefore also picks the two or three to learn first.
+
+- **Nothing is changed or removed.** The picked ones come first wherever the word is shown, and the others are one tap away.
+- **Part of the explanation:** shared, asked again and deleted with it. There is no button of its own.
+- **No mark:** the meanings are from the entry, AI only chooses. Picks do not make it an AI entry.
+- **Without an explanation,** the first five are shown, in the order of the dictionary.
 
 ## Filling gaps
 

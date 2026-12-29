@@ -27,6 +27,12 @@ export const charactersController = new Elysia({ prefix: '/characters' })
       ),
     { query: CharactersDto.input.round },
   )
+  .get('parts', ({ user }) =>
+    stripToSchema(
+      CharactersDto.output.parts,
+      CharacterOverviewService.parts(user.id),
+    ),
+  )
   .get('known', ({ user }) =>
     stripToSchema(
       CharactersDto.output.known,

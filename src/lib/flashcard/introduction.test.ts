@@ -44,6 +44,8 @@ test('a word is tried from easy to hard, its new characters in between', () => {
             { char: '月', definition: 'moon' },
             { char: '又', definition: 'again' },
           ],
+          roles: [],
+          relatives: null,
           wrongParts: ['口', '木'],
           lookalikes: ['报', '朋', '股'],
         },
@@ -51,6 +53,8 @@ test('a word is tried from easy to hard, its new characters in between', () => {
           char: '务',
           pinyin: 'wu4',
           parts: [],
+          roles: [],
+          relatives: null,
           wrongParts: [],
           lookalikes: ['条', '各', '备'],
         },
@@ -126,10 +130,12 @@ test('practice asks one question for each word, of all kinds in turn', () => {
 })
 
 test('a meaning leaves out rare uses, unless there is nothing else', () => {
-  expect(meaningOf(['cat', '(dialect) to hide oneself', '(coll.) modem'])).toBe(
-    'cat',
-  )
-  expect(meaningOf(['(old) mandarin'])).toBe('(old) mandarin')
+  expect(
+    meaningOf({
+      definitions: ['cat', '(dialect) to hide oneself', '(coll.) modem'],
+    }),
+  ).toBe('cat')
+  expect(meaningOf({ definitions: ['(old) mandarin'] })).toBe('(old) mandarin')
 })
 
 test('without anything from the server, only the tones are asked', () => {

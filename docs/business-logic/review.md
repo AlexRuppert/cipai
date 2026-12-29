@@ -39,7 +39,7 @@ continuing with the next two days does not bring them up on the same day. A
 Read answer leaves that state with its first Good or Easy or, after an Again, usually
 with the second Good.
 
-Read shows Hanzi and Speak shows the definitions. Listen plays the word at once
+Read shows Hanzi and Speak shows the definitions, of a long entry only the [most important](dictionary.md#explaining-and-comparing-words); a tap on "more" shows the others, not the answer. Listen plays the word at once
 and has a button to repeat it; it shows pinyin instead if that is chosen in settings or
 the device has no Chinese voice. The browser may block the sound until the first tap.
 
@@ -90,6 +90,8 @@ rating button shows its interval, calculated by the server when the card was loa
 - **First look.** The answer also shows the shapes of the tones and, for up to two characters that are in no word the user has reviewed or
   marked as known, their parts with meaning and the [memory aid](dictionary.md#memory-aids-for-characters) or the button for it. "Own note" adds a [note](library.md#notes).
   "Words you know" lists up to two reviewed or known words with a character of the word in the same reading, the best known first.
+  If a part gives the meaning and another the sound, these two are shown, otherwise all parts. Below are up to three characters that the user has
+  met with the same part for the sound or, if there are none, for the meaning.
   The parts and the memory aid are shown again with the answer to a try of that character, and with every answer of the word that is rated in this session.
 - **Tries**, two to four in this order. The last tap answers; then the word is shown with pinyin, tones and meaning, and the book opens its dictionary entry.
   - **Meaning,** one of two at random: the word is shown and read aloud, with four meanings; or the meaning is shown, with four words.

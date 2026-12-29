@@ -24,7 +24,12 @@
   let { question, words, glosses, reason, nextLabel, onAnswer, onNext }: Props =
     $props()
 
-  const right = $derived(question.character.char)
+  const char = $derived(question.character.char)
+  const right = $derived(question.kind === 'sound' ? question.pinyin : char)
+  const label = (option: string) =>
+    question.kind === 'sound'
+      ? (convertPinyinToToneMarks(option) ?? option)
+      : option
   let chosen = $state<string | null>(null)
   const mistaken = $derived(
     chosen && chosen !== right ? glosses.get(chosen) : undefined,
@@ -57,7 +62,11 @@
 
 <svelte:window onkeydown={handleKey} />
 
-<TrainingStep label="Which character is right?">
+<TrainingStep
+  label={question.kind === 'sound'
+    ? 'How is it read?'
+    : 'Which character is right?'}
+>
   <p class="text-center text-xs opacity-60">{reason}</p>
   {#if question.kind === 'gap'}
     <p class="text-center text-sm opacity-70">Which character is missing?</p>
@@ -76,6 +85,21 @@
     </p>
     <p class="line-clamp-2 text-center">
       {question.word.definitions.join(' / ')}
+    </p>
+  {:else if question.kind === 'sound'}
+    {const { part, relative } = $derived(question)}
+    <p class="text-center text-sm opacity-70">How is it read?</p>
+    <p class="text-center text-6xl" lang="zh">{char}</p>
+    <p class="text-center">
+      <span class="opacity-70">It contains</span>
+      <span class="text-xl" lang="zh">{part.char}</span>
+      {#if relative.char === part.char}
+        {convertPinyinToToneMarks(relative.pinyin)}
+      {:else}
+        <span class="opacity-70">as in</span>
+        <span class="text-xl" lang="zh">{relative.char}</span>
+        {convertPinyinToToneMarks(relative.pinyin)}
+      {/if}
     </p>
   {:else}
     <p class="text-center text-sm opacity-70">
@@ -99,13 +123,25 @@
   {#if chosen}
     <AnswerBox
       isRight={chosen === right}
-      note={chosen === right ? undefined : `It was ${right}`}
+      note={chosen === right ? undefined : `It was ${label(right)}`}
     >
       {#if mistaken}
         <p class="text-sm">
           You chose <span class="text-base" lang="zh">{mistaken.char}</span>
           {convertPinyinToToneMarks(mistaken.pinyin)}:
           {mistaken.definitions.join(' / ')}
+        </p>
+      {/if}
+      {#if question.kind === 'lookalikes' && question.clues.length}
+        <p class="flex flex-wrap gap-x-4 text-sm">
+          {#each question.clues as clue (clue.char)}
+            <span>
+              <span class="text-base" lang="zh">{clue.char}</span>
+              <span class="opacity-70">has</span>
+              <span class="text-base" lang="zh">{clue.part}</span>
+              {clue.meaning}
+            </span>
+          {/each}
         </p>
       {/if}
       <CharacterAnswer character={question.character} {words} />
@@ -117,13 +153,18 @@
         {const isRight = $derived(!!chosen && option === right)}
         {const isWrong = $derived(option === chosen && option !== right)}
         <AnswerOption
-          class="h-20 justify-center text-4xl"
+          class={[
+            'h-20 justify-center',
+            question.kind === 'sound' ? 'text-lg' : 'text-4xl',
+          ]}
           state={isRight ? 'right' : isWrong ? 'wrong' : null}
           isOver={!!chosen}
           isDimmed={!!chosen}
           onclick={() => choose(option)}
         >
-          <span lang="zh">{option}</span>
+          <span lang={question.kind === 'sound' ? undefined : 'zh'}>
+            {label(option)}
+          </span>
         </AnswerOption>
       {/each}
     </div>

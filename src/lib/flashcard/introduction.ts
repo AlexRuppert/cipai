@@ -1,5 +1,6 @@
 import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
-import { mainDefinitions } from '../characters/overview'
+import type { Explanation } from '../dictionary/explanation'
+import { mainMeanings } from '../dictionary/meanings'
 import {
   writtenTones,
   withTones,
@@ -44,9 +45,19 @@ const TONES: Tone[] = [1, 2, 3, 4]
 const RARE =
   /^\((dialect|coll|slang|old|archaic|literary|classical|internet)\b/i
 
-export function meaningOf(definitions: string[]): string {
-  const usual = definitions.filter((text) => !RARE.test(text))
-  return mainDefinitions(usual.length ? usual : definitions)
+export function meaningOf({
+  definitions,
+  explanation,
+}: {
+  definitions?: string[]
+  explanation?: Explanation | null
+}): string {
+  const all = definitions ?? []
+  const usual = all.filter((text) => !RARE.test(text))
+  return mainMeanings({
+    definitions: usual.length ? usual : all,
+    explanation,
+  })
     .slice(0, MEANINGS_SHOWN)
     .join('; ')
 }
@@ -75,7 +86,7 @@ function questionsFor(
   const { charText } = phrase
   const hasWrong = wrongWords.length > 0
   const wrongTexts = wrongWords.map((word) => word.charText)
-  const hasDefinition = !!meaningOf(phrase.definitions ?? [])
+  const hasDefinition = !!meaningOf(phrase)
   const chooseWord = (kind: 'word' | 'hear' | 'gap', isPossible: boolean) =>
     hasWrong && isPossible && isHanzi(charText)
       ? { kind, right: charText, wrong: wrongTexts }
@@ -87,8 +98,8 @@ function questionsFor(
       hasWrong && hasDefinition
         ? {
             kind: 'meaning' as const,
-            right: meaningOf(phrase.definitions ?? []),
-            wrong: wrongWords.map(({ definitions }) => meaningOf(definitions)),
+            right: meaningOf(phrase),
+            wrong: wrongWords.map(meaningOf),
           }
         : null,
     word: chooseWord('word', hasDefinition),

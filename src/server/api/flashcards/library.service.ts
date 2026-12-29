@@ -17,6 +17,7 @@ import {
 import { nextDue } from '@/lib/flashcard/knowledge'
 import { matchesNote } from '@/lib/flashcard/notes'
 import { PAGE_SIZE } from '@/lib/flashcard/pages'
+import { mainFirst } from '@/lib/dictionary/meanings'
 import { shortMeaning, type TaggableWord } from '@/lib/tags/tagging'
 import { addDays } from 'date-fns'
 import { count, getColumns, max, notExists } from 'drizzle-orm'
@@ -244,14 +245,18 @@ export abstract class LibraryService {
           charText: phrasesTable.charText,
           pinyinText: phrasesTable.pinyinText,
           definitions: phrasesTable.definitions,
+          explanation: phrasesTable.explanation,
         })
         .from(flashcardsTable)
         .innerJoin(phrasesTable, eq(flashcardsTable.phraseId, phrasesTable.id))
         .where(eq(flashcardsTable.userId, userId))
         .all()
-        .map(({ id, definitions, ...phrase }) => [
+        .map(({ id, definitions, explanation, ...phrase }) => [
           id,
-          { ...phrase, meaning: shortMeaning(definitions) },
+          {
+            ...phrase,
+            meaning: shortMeaning(mainFirst({ definitions, explanation })),
+          },
         ]),
     )
     return found.flatMap(({ id, tagIds }) => {

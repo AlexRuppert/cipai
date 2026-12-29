@@ -192,6 +192,12 @@
 | 2026-12-29 | Characters of unknown pinyin are looked up with the handwriting keyboard of the iPhone first. If that fails, the user draws them in the search and AI reads the drawing, as cheaply as possible. The pad stays open for the next character. |
 | 2026-12-29 | The search has one line: the switch between dictionary and AI is beside the text, with icons only. A sentence has no "Ask AI" above its words, because the switch does the same. |
 | 2026-12-29 | The grammar filters are one row of chips. Level and state open a sheet, which costs a tap more but leaves the height to the list. |
+| 2026-12-29 | AI suggests about 20 words for a situation that the user describes, and more on a tap. It starts on the lists screen, nothing is chosen in advance, and nothing is stored unless words are added or kept as a list. Words that the dictionary lacks become shared entries only then. |
+| 2026-12-29 | "Explain" also picks the two or three meanings to learn first. They come first everywhere, also in the question of a Speak review, with the others one tap away. Without an explanation, the first five meanings are shown. |
+| 2026-12-29 | Parts of characters support the words and do not replace their order. Learning all parts first was rejected: HSK 1 alone would need about 160 shapes that are no characters of HSK 1. |
+| 2026-12-29 | The first look at a new character names the part for the meaning and the one for the sound, and up to three known characters that share one. A part that no longer sounds alike is not called a hint. |
+| 2026-12-29 | Character training also asks for the sound of a character from a known one with the same part. |
+| 2026-12-29 | About 40 common parts can be learned in short rounds, optional and only offered on the Characters screen. Parts that explain little today, such as 彳 and 寸, are left out. |
 
 Add a row when a product decision is made or reversed, and update the rules
 in [concepts](../concepts.md) or [AI](ai.md) to match.

@@ -7,6 +7,7 @@
   import type { CustomElement } from '@/lib/svelte.svelte'
   import { spokenTones } from '@/lib/tones/tones'
   import { withCorrections } from '@/stores/corrections'
+  import { withExplanation } from '@/stores/explanations'
   import { noteOf } from '@/stores/notes'
   import { userSettings } from '@/stores/user-settings'
   import type { Snippet } from 'svelte'
@@ -14,7 +15,8 @@
   import Card from './Card.svelte'
   import CardNote from './CardNote.svelte'
   import EntryButton from './EntryButton.svelte'
-  import { aiBadge, definitionsElement } from './InfoCard.svelte'
+  import { aiBadge } from './InfoCard.svelte'
+  import Meanings from './Meanings.svelte'
   import NewCharacters from './NewCharacters.svelte'
   import OtherReadings from './OtherReadings.svelte'
   import ReadButton from './ReadButton.svelte'
@@ -44,7 +46,7 @@
     ...rest
   }: Props = $props()
 
-  let phrase = $derived(withCorrections(item.flashcard.phrase))
+  let phrase = $derived(withExplanation(withCorrections(item.flashcard.phrase)))
   const tones = $derived(isFirstLook ? spokenTones(phrase) : null)
   const note = $derived(noteOf(item.flashcard))
   let hasVoice = $state<boolean>(true)
@@ -140,10 +142,7 @@
   </p>
   <div class="px-4 pb-3">
     {#if item.skill === 'Speak'}
-      {@render definitionsElement(
-        phrase.definitions,
-        'py-1! text-lg leading-6',
-      )}
+      <Meanings word={phrase} class="py-1! text-lg leading-6" />
     {:else if item.skill === 'Read' || isRevealed}
       {@render hanzi()}
     {:else if userSettings.value.listenWithPinyin || !hasVoice}
@@ -172,7 +171,7 @@
           {#if item.skill === 'Speak'}
             {@render hanzi()}
           {:else}
-            {@render definitionsElement(phrase.definitions, 'py-1!')}
+            <Meanings word={phrase} class="py-1!" />
           {/if}
           {#if item.isNewWord}
             <OtherReadings word={phrase} class="pb-2" />

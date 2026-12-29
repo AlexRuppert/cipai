@@ -8,12 +8,22 @@
 
   interface Props {
     words: WordListDto.Input.Word[]
+    initialName?: string
+    /** Returns whether the list can be saved now. */
+    beforeSave?: () => Promise<boolean>
     onSaved: (id: number, name: string) => void
     onClose: () => void
   }
-  let { words, onSaved, onClose }: Props = $props()
+  let {
+    words,
+    initialName = '',
+    beforeSave,
+    onSaved,
+    onClose,
+  }: Props = $props()
 
-  let name = $state<string>('')
+  // svelte-ignore state_referenced_locally -- only how it starts
+  let name = $state<string>(initialName)
   /** Null for a new list. */
   let listId = $state<number | null>(null)
   let field = $state<HTMLInputElement>()
@@ -26,6 +36,10 @@
   async function save() {
     if (isSaving) return
     isSaving = true
+    if (beforeSave && !(await beforeSave())) {
+      isSaving = false
+      return
+    }
     const list = lists.find(({ id }) => id === listId)
     const id = list
       ? (await WordListsApi.addWords(list.id, words)) && list.id
@@ -42,7 +56,7 @@
 
 <FormDialog
   title="Keep as a list"
-  isChanged={!!name.trim()}
+  isChanged={name.trim() !== initialName}
   canSave={(listId !== null || !!name.trim()) && !isSaving}
   firstField={field}
   onSave={save}
