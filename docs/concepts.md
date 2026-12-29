@@ -156,6 +156,23 @@ Forgetting Read later does not hold them back again.
 The Listen prompt is audio only. Pinyin is shown instead when the user
 chooses that in settings or when no Chinese voice is available.
 
+### Mix-ups
+
+A wrong answer says more than that a word is not known: it shows what the user confused it with. The app therefore remembers wrong choices, as a
+basis for every kind of learning and practice, also for later ones.
+
+- **What is remembered:** the right answer, the one the user chose, and when. This holds wherever the user chooses between answers: the questions for new words, practice,
+  AI exercises, and the training of characters and tones. The first guess at a new word does not count, because the user cannot know it yet.
+- **A mix-up** is a pair that was confused at least twice, in either direction. Once may be a guess, even if the two look or sound alike.
+- **Solved:** a pair is no longer a mix-up once the user told the two apart on two different days. It returns if they are confused again. The user can also remove it.
+- **They help by themselves:** the user's mix-ups come first among the wrong answers in practice, and as duels in AI exercises. A word that was chosen wrongly once
+  is offered again, so that it shows whether it was a guess.
+- **"Untangle"** is a round for words and characters: it shows both side by side with the difference marked, then asks about six quick questions that switch
+  between them. It needs no AI and changes no schedule.
+- **Where:** "Mix-ups" is in More under Train, and at the end of a session once nothing is due. It shows only while there are pairs.
+- **Tones** that are mixed up are practiced only in the tone training.
+- **Not in reviews:** there the user judges their own answer, so the app does not know what was confused. It neither asks nor guesses.
+
 ### Sessions
 
 A session should be reasonably completable in about five minutes; users can choose

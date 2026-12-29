@@ -1,7 +1,8 @@
 # AI
 
 AI adds what the dictionary cannot: entries it lacks, explanations, and material made for the
-user. Practice in which AI judges answers and open conversation are not part of it for now.
+user. Later, it may also correct what the user writes in Chinese, but it never gives a score or changes a schedule.
+Until then, AI judges no answers. Open conversation is not part of it for now.
 
 | Use | What it gives |
 | --- | --- |

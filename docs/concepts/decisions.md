@@ -210,6 +210,12 @@
 | 2026-12-29 | Looking up a word in the reader never shows the translation of its sentence, not even folded to one line. The sentence is marked in the text instead of repeated in the details, which have one row above the word. |
 | 2026-12-29 | Grammar and special meanings have small marks above the word, like characters known with another reading. The legend shows what they mean on a tap. Rejected: frames around the words of a pattern, because they are too loud. |
 | 2026-12-29 | The list of words to prepare before reading also has the grammar of the text that is new or in learning, so that there is one place for both. |
+| 2026-12-29 | AI may correct what the user writes in Chinese, without a score and without changing a schedule. This relaxes the decision against practice with feedback. It is for later; the ideas are in the roadmap. |
+| 2026-12-29 | The app will remember which wrong answers the user chose and practice these mix-ups. |
+| 2026-12-29 | No social features, and still no streaks, points or rankings. Also rejected: a story in chapters, the known share of a text then and now, and a weekly letter. |
+| 2026-12-29 | A pair is a mix-up once it was confused at least twice, also if the two look or sound alike. It is solved after telling them apart on two different days. |
+| 2026-12-29 | Mixed-up tones are practiced only in the tone training. Rejected: asking in a review what a word was mixed up with, because it is hard to suggest the right words. |
+| 2026-12-29 | Mix-ups come first among the wrong answers in practice and as duels in AI exercises. A round "Untangle" for words and characters follows later, in More and at the end of a session, only while there are pairs. |
 
 Add a row when a product decision is made or reversed, and update the rules
 in [concepts](../concepts.md) or [AI](ai.md) to match.

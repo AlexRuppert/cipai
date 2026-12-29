@@ -18,6 +18,16 @@ The order implies no priority.
 **After reading,** later: a short round from the sentences that AI [prepared](concepts/ai.md#help-for-a-text), made by the app without another request. Such as filling gaps with words of the
 text, or hearing a sentence and putting its parts in order. No schedule changes. The details are still to discuss.
 
+### Reader mode
+
+Wanted next; the details are still to discuss.
+
+- **More room to read:** an open text hides the footer, as a review session does. An arrow at the top left goes back to the list of texts, with the footer.
+- **[Hearing a text](business-logic/reading.md#hearing-a-text),** whose controls are messy today:
+  - A mode that does not go on by itself: it reads a sentence and moves to the next one only when the user says so.
+  - **Repeat** needs a longer pause between the repetitions.
+  - The controls are too crowded on an iPhone and need a new layout.
+
 ### AI
 
 The rules are in [concepts](concepts/ai.md#ai). What they describe is built.
@@ -29,10 +39,34 @@ The intent is in [concepts](concepts.md#grammar). Built: the list with search an
 
 **Later:** building sentences.
 
+### Mix-ups
+
+Wanted next. The intent is decided and in [concepts](concepts.md#mix-ups); nothing of it is built. Today the app only knows that an answer was wrong. Two steps:
+
+1. **Remember and reuse:** store wrong choices, find the pairs and when they are solved, let the user remove one, and offer them as wrong answers in practice and as duels in AI exercises.
+   Tries choose their wrong words in `IntroductionService.wrongWords`, and [WordTry.svelte](../src/components/WordTry.svelte) passes on only whether the answer was right. Duels take
+   their pairs from `findSimilar` in the [mixed practice service](../src/server/api/flashcards/mixed-practice.service.ts).
+2. **"Untangle"** and its place in More and at the end of a session, once real use shows that enough pairs come together.
+
+To settle when building: where the user sees and removes pairs before step 2, and whether mix-ups are part of a backup.
+
+### Idea backlog
+
+The user likes these, but they are not in focus. Do not start them without being asked.
+
+- **My sentence,** once the learner has made more progress: the user writes a sentence with a given word. AI first marks only where something is wrong, and the user
+  tries again. Then it shows the smallest correction, one reason and the grammar point.
+- **Retell a text:** after reading, the user retells it in two or three sentences, with its key words as support. AI says what was missing and corrects at most three things.
+- **A mission,** preferred to a goal text: the words for a situation lead to a short dialogue and then a role-play of about six turns with a goal, such as ordering a mild broth.
+  It ends with up to three corrections and the words that were lacking.
+- **A goal text:** the user picks a text they want to read, and the app offers the words that raise its known share the most, in small portions. AI can write an easier version as a step in between.
+
 ### Not intended for now
 
 The user decided against these for the time being. Do not suggest them; wait until the user brings them up.
 
+- **Social features** of any kind, such as messages to friends or a shared bamboo grove.
+- **More motivation:** a story in chapters, comparing the known share of a text then and now, or a weekly letter about what was learned.
 - **Selecting in search:** adding several results to the library at once, with the selection that the library has.
 - **Database snapshots for 30 days** on the existing volume in production, instead of five. The setting in `fly.toml` is only for new volumes.
 - **Ready-made lists for HSK 5 to 9:** as for [HSK 1 to 4](business-logic/library.md#lists). Our dictionary lacks 61 of the words, 55 of
