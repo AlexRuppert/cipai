@@ -20,7 +20,7 @@
 </script>
 
 <div
-  class="relative flex min-h-14 items-center overflow-hidden rounded-lg bg-amber-300/14 pb-1 pl-3.5"
+  class="relative flex min-h-14 items-center overflow-hidden rounded-lg bg-(--screen)/14 pb-1 pl-3.5"
 >
   <div class="min-w-0 flex-1">
     <h2 class="heading truncate">{title}</h2>

@@ -13,6 +13,17 @@ resetting or removing a word. See [testing spaced repetition](development.md#tes
 
 The order implies no priority.
 
+### Reader
+
+Improve and expand the [reader](business-logic/reading.md) with tutoring help and more support for the learner, for example:
+
+- **Reading a sentence aloud part by part,** and as a whole.
+- **Preparing a text:** before reading, an overview of its less known and entirely new words, so that the learner can read it.
+- **Highlighting grammar:** interesting patterns and [grammar points](business-logic/grammar.md) marked in the text. Today they only appear
+  when a sentence is [explained](business-logic/reading.md#explaining-a-sentence).
+
+The details are still to discuss.
+
 ### AI
 
 The rules are in [concepts](concepts/ai.md#ai). What they describe is built.
@@ -23,13 +34,6 @@ The intent is in [concepts](concepts.md#grammar). Built: the list with search an
 [catalogue](grammar-catalogue.md).
 
 **Later:** building sentences.
-
-### Design
-
-**Ideas for later,** not planned in detail:
-
-- **More colour:** the footer, the screens behind "More" and others look monochrome and dull. Give them slight colour
-  variation, like the coloured links to the parts at the top of a grammar point.
 
 ### Not intended for now
 

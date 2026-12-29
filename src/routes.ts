@@ -38,7 +38,7 @@ export const routes = {
   '/reader': later('Reader', () => import('@/views/Reader.svelte')),
   '/import': later('Import', () => import('@/views/ImportWords.svelte')),
   '/practice': later(
-    'Mixed practice',
+    'AI exercises',
     () => import('@/views/MixedPractice.svelte'),
   ),
   '/tones': later('Tones', () => import('@/views/ToneTrainer.svelte')),

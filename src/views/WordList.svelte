@@ -293,7 +293,7 @@
     />
   {:else if list && shown && words}
     <header class="mx-auto flex w-full max-w-3xl items-center px-3 pt-2">
-      <h1 class="min-w-0 flex-1 text-lg font-medium">
+      <h1 class="min-w-0 flex-1 text-lg font-medium text-(--screen)">
         {#if sections.length}
           <button
             type="button"

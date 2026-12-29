@@ -92,7 +92,7 @@
     else if (written)
       toaster.success({
         title: 'Your round is ready',
-        description: 'It is in Mixed practice.',
+        description: 'It is in AI exercises.',
       })
     else if (isGone && roundWriting.value.error)
       toaster.error({
@@ -168,7 +168,7 @@
 
 <div class="relative flex h-full flex-col">
   {#if round}
-    <h1 class="sr-only">Mixed practice</h1>
+    <h1 class="sr-only">AI exercises</h1>
     <TrainingHeader
       done={position}
       total={round.questions.length}
@@ -201,7 +201,7 @@
       </MixedResult>
     {/if}
   {:else}
-    <h1 class="page-title mx-auto w-full max-w-md px-4 py-3">Mixed practice</h1>
+    <h1 class="page-title mx-auto w-full max-w-md px-4 py-3">AI exercises</h1>
     <div class="min-h-0 grow overflow-y-auto overscroll-contain px-4 pb-4">
       <div
         class="animate-rise-in mx-auto grid max-w-md grid-cols-[minmax(0,1fr)] gap-6"

@@ -5,10 +5,10 @@
   import ToneOverview from '@/components/ToneOverview.svelte'
   import ToneGroups from '@/components/ToneGroups.svelte'
   import SearchModeSwitch from '@/components/SearchModeSwitch.svelte'
-  import ToneMethod from '@/components/ToneMethod.svelte'
   import ToneQuestion from '@/components/ToneQuestion.svelte'
   import ToneSheet from '@/components/ToneSheet.svelte'
   import ToneSpeaking from '@/components/ToneSpeaking.svelte'
+  import ToneStart from '@/components/ToneStart.svelte'
   import ToneTrainingSheet from '@/components/ToneTrainingSheet.svelte'
   import TrainingHeader from '@/components/TrainingHeader.svelte'
   import MainButton from '@/components/MainButton.svelte'
@@ -151,10 +151,6 @@
   }
 </script>
 
-{#snippet startButton(label: string)}
-  <MainButton isDisabled={!canStart} onclick={start}>{label}</MainButton>
-{/snippet}
-
 {#snippet missedRows()}
   {#each missed as word (word.id)}
     <li class="flex items-center gap-3 py-1 pl-3 pr-1">
@@ -162,15 +158,6 @@
       <ReadButton class="size-11 shrink-0" charText={word.charText} />
     </li>
   {/each}
-{/snippet}
-
-{#snippet overview()}
-  <ToneOverview
-    title={wording.overview}
-    unknown={wording.unknown}
-    training={progress.training}
-    onSelect={(sound) => (open = sound)}
-  />
 {/snippet}
 
 <div class="relative flex h-full flex-col">
@@ -182,7 +169,7 @@
     <TrainingHeader
       done={position}
       total={round.length}
-      choiceLabel="Which tones are asked"
+      choiceLabel="Tone training options"
       onLeave={leave}
       onChoose={() => (isChoosing = true)}
     />
@@ -221,10 +208,17 @@
         total={rightCount + missed.length}
         rows={missed.length ? missedRows : undefined}
       >
-        {@render overview()}
+        <ToneOverview
+          title={wording.overview}
+          unknown={wording.unknown}
+          training={progress.training}
+          onSelect={(sound) => (open = sound)}
+        />
         {#snippet actions()}
           <ToneGroups {skill} class="w-full max-w-sm" />
-          {@render startButton('Another round')}
+          <MainButton isDisabled={!canStart} onclick={start}>
+            Another round
+          </MainButton>
         {/snippet}
       </RoundResult>
     {/if}
@@ -232,8 +226,24 @@
     <div
       class="mx-auto flex min-h-15 w-full max-w-md shrink-0 items-center gap-2 py-2 pr-2 pl-4"
     >
-      <h1 class="min-w-0 flex-1 truncate text-lg font-semibold">Train tones</h1>
+      <h1 class="min-w-0 flex-1 truncate text-lg font-semibold text-(--screen)">
+        Train tones
+      </h1>
+      {#if words?.length && canTrain}
+        <button
+          type="button"
+          class="btn-icon size-11 shrink-0 rounded-full hover:preset-tonal"
+          aria-label="Tone training options"
+          title="Tone training options"
+          onclick={() => (isChoosing = true)}
+        >
+          <SlidersHorizontal class="size-5" />
+        </button>
+      {/if}
+    </div>
+    <div class="mx-auto w-full max-w-md shrink-0 px-4 pb-2">
       <SearchModeSwitch
+        isWide
         value={skill}
         options={SKILLS.map((value) => ({
           value,
@@ -241,17 +251,6 @@
         }))}
         onChange={(chosen) => saveToneSettings({ skill: chosen })}
       />
-      {#if words?.length && canTrain}
-        <button
-          type="button"
-          class="btn-icon size-11 shrink-0 rounded-full hover:preset-tonal"
-          aria-label="Which tones are asked"
-          title="Which tones are asked"
-          onclick={() => (isChoosing = true)}
-        >
-          <SlidersHorizontal class="size-5" />
-        </button>
-      {/if}
     </div>
     {#if words && !canTrain}
       <div class="animate-rise-in mx-auto grid max-w-md gap-4 p-4">
@@ -269,22 +268,7 @@
         </button>
       </div>
     {:else if words?.length}
-      <div class="min-h-0 grow overflow-y-auto overscroll-contain px-4 pb-4">
-        <div
-          class="animate-rise-in mx-auto grid max-w-md grid-cols-[minmax(0,1fr)] gap-6"
-        >
-          <p class="opacity-80">
-            {wording.intro} The words come from your library first.
-          </p>
-          {#if skill === 'speak'}<ToneMethod />{/if}
-          {@render overview()}
-        </div>
-      </div>
-      <!-- near the thumb, above the footer -->
-      <div class="flex shrink-0 flex-col items-center gap-3 px-2 pt-2 pb-4">
-        <ToneGroups {skill} class="w-full max-w-sm" />
-        {@render startButton('Start')}
-      </div>
+      <ToneStart {skill} onSelect={(sound) => (open = sound)} onStart={start} />
     {:else if words}
       <Notice
         text="There are no words to train with, because the dictionary is empty."

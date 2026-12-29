@@ -2,23 +2,23 @@
 <script lang="ts">
   import { TONE_NAMES, type Tone } from '@/lib/tones/tones'
   import {
+    isBeginner,
+    levelIn,
     nameOfSound,
+    SOUNDS,
+    summarize,
     toSound,
+    type Level,
     type Sound,
     type Training,
   } from '@/lib/tones/training'
-  import { levelOf, type Certainty } from '@/lib/training/certainty'
-  import Ban from '@lucide/svelte/icons/ban'
-  import Check from '@lucide/svelte/icons/check'
-  import CircleDashed from '@lucide/svelte/icons/circle-dashed'
   import Ear from '@lucide/svelte/icons/ear'
-  import Minus from '@lucide/svelte/icons/minus'
-  import type { Component } from 'svelte'
   import ToneContour from './ToneContour.svelte'
 
   interface Props {
     training: Training
-    title: string
+    /** Where the screen does not say it. */
+    title?: string
     /** What to call tones that were never asked. */
     unknown: string
     onSelect: (sound: Sound) => void
@@ -28,64 +28,73 @@
 
   const FIRST: Tone[] = [1, 2, 3, 4]
   const SECOND: (Tone | null)[] = [null, 1, 2, 3, 4, 5]
-  const LEVELS = $derived<
-    Record<
-      Certainty | 'leftOut',
-      { label: string; icon: Component; className: string }
-    >
-  >({
-    certain: {
-      label: 'certain',
-      icon: Check,
-      className: 'bg-success-500/25 text-success-300',
-    },
-    learning: {
-      label: 'getting there',
-      icon: CircleDashed,
-      className: 'bg-secondary-500/25 text-secondary-200',
-    },
-    unsure: {
-      label: 'missed lately',
-      icon: Ear,
-      className: 'bg-warning-500/25 text-warning-200',
-    },
-    new: {
-      label: unknown.toLowerCase(),
-      icon: Minus,
-      className: 'bg-surface-500/10 text-surface-400',
-    },
-    leftOut: {
-      label: 'not asked',
-      icon: Ban,
-      className: 'text-surface-400 ring-1 ring-inset ring-surface-500/30',
-    },
+  /** They differ in brightness too, for those who cannot tell the colors apart. */
+  const LOOKS: Record<Level, string> = {
+    certain: 'bg-success-500/70',
+    learning: 'bg-success-500/25',
+    unsure: 'bg-warning-500/40 text-warning-100',
+    new: 'bg-surface-500/20',
+    leftOut: 'border border-dashed border-surface-500',
+  }
+  const labels = $derived<Record<Level, string>>({
+    certain: 'certain',
+    learning: 'getting there',
+    unsure: 'missed lately',
+    new: unknown.toLowerCase(),
+    leftOut: 'not asked',
   })
+
+  const counts = $derived(summarize(training))
+  const asked = $derived(SOUNDS.size - counts.leftOut)
+  const shownLevels = $derived(
+    (Object.keys(LOOKS) as Level[]).filter((level) => counts[level]),
+  )
 </script>
 
 {#snippet cell(sound: Sound)}
-  {const level = $derived(
-    training.leftOut.includes(sound)
-      ? 'leftOut'
-      : levelOf(training.answers[sound]),
-  )}
-  {const { icon: Icon, label, className } = $derived(LEVELS[level])}
+  {const level = $derived(levelIn(training, sound))}
   <button
     type="button"
     class={[
-      'flex h-11 w-full items-center justify-center rounded-md',
-      className,
+      'flex h-11 w-full items-center justify-center rounded-md transition-colors duration-150 motion-reduce:transition-none',
+      LOOKS[level],
     ]}
-    aria-label={`${nameOfSound(sound)}: ${label}`}
+    aria-label={`${nameOfSound(sound)}: ${labels[level]}`}
     onclick={() => onSelect(sound)}
   >
-    <Icon class="size-4" aria-hidden="true" />
+    {#if level === 'unsure'}<Ear class="size-4" aria-hidden="true" />{/if}
   </button>
 {/snippet}
 
-<section class="grid gap-2">
-  <h2 class="heading text-lg">{title}</h2>
+<section class="grid gap-3">
+  {#if title}<h2 class="heading text-lg">{title}</h2>{/if}
+  <div class="grid gap-2">
+    <p>
+      {counts.certain} of {asked} certain{counts.unsure
+        ? `, ${counts.unsure} missed lately`
+        : ''}
+    </p>
+    <span
+      class="flex h-2 overflow-hidden rounded-full bg-surface-500/20"
+      aria-hidden="true"
+    >
+      {#each ['certain', 'learning', 'unsure'] as const as level (level)}
+        <span
+          class={[
+            LOOKS[level],
+            'transition-[width] duration-300 motion-reduce:transition-none',
+          ]}
+          style:width={`${asked ? (counts[level] / asked) * 100 : 0}%`}
+        ></span>
+      {/each}
+    </span>
+  </div>
   <table class="w-full table-fixed border-separate border-spacing-1 text-xs">
-    <caption class="pb-1 text-left text-sm opacity-70">
+    <caption
+      class={isBeginner(training)
+        ? 'pb-1 text-left text-sm text-surface-300'
+        : 'sr-only'}
+    >
       Rows are the first syllable, columns the second. Tap a field to train it
       soon or to leave it out.
     </caption>
@@ -95,7 +104,7 @@
         {#each SECOND as tone (tone)}
           <th scope="col" class="font-normal">
             {#if tone}
-              <ToneContour tones={[tone]} class="mx-auto h-5" />
+              <ToneContour tones={[tone]} isPlain class="mx-auto h-5" />
               <span class="sr-only">{TONE_NAMES[tone]}</span>
             {:else}
               alone
@@ -108,13 +117,15 @@
       {#each FIRST as first (first)}
         <tr>
           <th scope="row" class="font-normal">
-            <ToneContour tones={[first]} class="mx-auto h-5" />
+            <ToneContour tones={[first]} isPlain class="mx-auto h-5" />
             <span class="sr-only">{TONE_NAMES[first]}</span>
           </th>
           {#each SECOND as second (second)}
             <td class="p-0">
               {#if first === 3 && second === 3}
-                <span class="flex h-11 items-center justify-center opacity-60">
+                <span
+                  class="flex h-11 items-center justify-center text-surface-300"
+                >
                   = 2 – 3
                 </span>
               {:else}
@@ -127,17 +138,20 @@
     </tbody>
   </table>
   <ul class="flex flex-wrap gap-x-4 gap-y-1 text-xs">
-    {#each Object.values(LEVELS) as { label, icon: Icon, className } (label)}
+    {#each shownLevels as level (level)}
       <li class="flex items-center gap-1.5">
-        <span class={['rounded p-0.5', className]}>
-          <Icon class="size-3" aria-hidden="true" />
+        <span
+          class={[
+            'flex size-4 items-center justify-center rounded',
+            LOOKS[level],
+          ]}
+        >
+          {#if level === 'unsure'}
+            <Ear class="size-3" aria-hidden="true" />
+          {/if}
         </span>
-        {label}
+        {labels[level]}
       </li>
     {/each}
   </ul>
-  <p class="text-xs opacity-70">
-    Two third tones in a row sound like a second and a third one. The last five
-    answers count. They do not affect your reviews.
-  </p>
 </section>

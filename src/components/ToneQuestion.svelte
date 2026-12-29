@@ -14,6 +14,7 @@
   import { answerKeys } from '@/lib/shortcuts'
   import {
     compareWith,
+    isBeginner,
     nameOfSound,
     toSound,
     type Sounds,
@@ -73,6 +74,7 @@
   const isLeftOut = $derived(
     toneProgress.hear.training.leftOut.includes(toSound(right)),
   )
+  const needsHelp = $derived(isBeginner(toneProgress.hear.training))
   const change = $derived(explainChange(word))
   const example = $derived(
     isAnswered && !isRight
@@ -135,21 +137,23 @@
     <p class="pt-4 text-center opacity-80">
       {isPair ? 'Which tones do you hear?' : 'Which tone do you hear?'}
     </p>
-    {#if isPair && !isWide.current}
+    {#if needsHelp && isPair && !isWide.current}
       <p class="text-center text-sm opacity-70">
         {userSettings.value.leftHanded
           ? 'Inner ring: first syllable. Outer ring: second.'
           : 'Outer ring: first syllable. Inner ring: second.'}
       </p>
     {/if}
-    <details class="text-sm">
-      <summary
-        class="flex min-h-11 cursor-pointer items-center justify-center opacity-70"
-      >
-        Nothing to hear?
-      </summary>
-      <VoiceHelp />
-    </details>
+    {#if needsHelp}
+      <details class="text-sm">
+        <summary
+          class="flex min-h-11 cursor-pointer items-center justify-center opacity-70"
+        >
+          Nothing to hear?
+        </summary>
+        <VoiceHelp />
+      </details>
+    {/if}
   {:else}
     <AnswerBox
       {isRight}
@@ -197,17 +201,19 @@
           second tone.
         </p>
       {/if}
-      <button
-        type="button"
-        class="h-11 justify-self-start text-sm text-primary-300"
-        onclick={() => toneProgress.hear.switchLeftOut(toSound(right))}
-      >
-        {isLeftOut
-          ? 'Will not be asked again. Undo'
-          : `Do not ask ${nameOf(right)} again`}
-      </button>
+      <div class="-mb-2 flex items-center justify-between gap-3 text-sm">
+        <p class="text-surface-300">
+          {isLeftOut ? 'Will not be asked again' : `Why: ${reason}`}
+        </p>
+        <button
+          type="button"
+          class="h-11 min-w-11 shrink-0 text-right text-primary-300"
+          onclick={() => toneProgress.hear.switchLeftOut(toSound(right))}
+        >
+          {isLeftOut ? 'Undo' : 'Do not ask again'}
+        </button>
+      </div>
     </AnswerBox>
-    <p class="text-center text-xs opacity-60">Why this one: {reason}</p>
   {/if}
   {#snippet actions()}
     <!-- on phones in the free corner beside the dial; a test in dial.test.ts checks that they fit -->

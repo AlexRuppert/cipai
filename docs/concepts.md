@@ -265,7 +265,7 @@ is not a course. It helps first to **understand** sentences; looking up how to b
 - **A point is short:** the pattern, what it does, a few examples, what to watch out for, and similar points. Mistakes that beginners often make
   are useful only if they tell something new. A point has none rather than one that repeats the explanation.
 - **All Chinese can be read and tapped as in the reader,** also inside explanations and in wrong sentences: with pinyin, and with the entry of each word.
-  In practice, pinyin and tone colors can be switched, so that the user can read Hanzi alone; the same holds for mixed practice.
+  In practice, pinyin and tone colors can be switched, so that the user can read Hanzi alone; the same holds for AI exercises.
 - **The pattern is highlighted in the sentences:** its fixed words and what fills each place, such as the object.
 - **Words of a point:** some patterns need particular words, such as 完 or 懂 for results. The user sees which of them are missing in the library, for
   one point and across all points, and can add them. Very basic words, such as 的 or 不, never count as missing.
@@ -334,7 +334,7 @@ A retired entry is not a leftover: it is kept on purpose while it is in use.
 ## Where data is kept
 
 - **In the account:** everything a user learned, collected or paid AI for, so that it survives a lost phone and is the same on all devices.
-- **On the device only:** the AI key, how things are shown, where the user stopped in a text and the readings chosen there, recent searches, rounds of mixed practice,
+- **On the device only:** the AI key, how things are shown, where the user stopped in a text and the readings chosen there, recent searches, rounds of AI exercises,
   and what a training needs only for variety, such as the characters asked lately. Losing it costs little.
 - **On the device until it is sent:** answers of reviews and trainings. They never wait for the connection, and are sent on any screen once it is back.
   Without one, the footer says so.

@@ -124,7 +124,7 @@ Nothing here waits for real time to pass.
   the API over simulated months, using the command below.
 - **To compare intervals:** `bun run intervals good good again` prints when an answer would
   come back after each rating, at every retention level, including our overrides of FSRS.
-- **By hand in the app:** with `DEBUG_TOOLS=1`, every signed-in user has "Debug tools"
+- **By hand in the app:** with `DEBUG_TOOLS=1`, every signed-in user has "Debug"
   under More, with buttons to skip time. Production has this on in
   [fly.toml](../fly.toml); remove it there and deploy to turn it off.
 - **By hand in the terminal:** the command below works without that setting, and while
@@ -149,7 +149,7 @@ again, are due now or soon, long overdue, well known, locked, half learned or ne
 
 To put everything back after trying something, use either:
 
-- More, Debug tools, "Restore test library", with `DEBUG_TOOLS=1`;
+- More, Debug, "Restore test library", with `DEBUG_TOOLS=1`;
 - `bun run cli test-library restore`, which also prints which word is in which state.
 
 Restoring **deletes all cards, tags and settings of the test account**, including ones you
@@ -197,7 +197,7 @@ controls that are there and goes on. The run still counts as failed.
 When `eval=` clicks by itself, skip buttons that are not visible (`checkVisibility({ visibilityProperty: true })`): the hidden "Next" of a training
 is in the page and would skip the question.
 
-To go through a round of small questions, open `'review?plan=%7B%22isLearning%22%3Atrue%7D'` (new words) or "Practice words" in More, and answer in one `eval=`. Choose by
+To go through a round of small questions, open `'review?plan=%7B%22isLearning%22%3Atrue%7D'` (new words) or "Known words" in More, and answer in one `eval=`. Choose by
 what is asked, not by position: a wrong answer comes back until it is right, so a script that guesses never ends. After an answer, the right options contain `[aria-label=right]`. A new word starts with "Show me" and "Ask me later",
 which a script has to click too. Use `--dictionary` only if the content matters: starting takes twice as long.
 

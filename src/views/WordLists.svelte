@@ -126,7 +126,7 @@
       class="btn preset-tonal h-11 flex-auto px-2"
       onclick={() => (dialog = { list: null })}
     >
-      <Plus class="size-4" />
+      <Plus class="size-4 text-(--screen)" />
       New list
     </button>
     <button
@@ -134,7 +134,7 @@
       class="btn preset-tonal h-11 flex-auto px-2"
       onclick={() => push('/import')}
     >
-      <ClipboardPaste class="size-4" />
+      <ClipboardPaste class="size-4 text-(--screen)" />
       Paste words
     </button>
     <button
@@ -143,7 +143,7 @@
       title="Words for a situation"
       onclick={() => push('/lists/suggest')}
     >
-      <Bot class="size-4" />
+      <Bot class="size-4 text-violet-300" />
       Ask AI
     </button>
   </div>

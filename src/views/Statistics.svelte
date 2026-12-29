@@ -79,7 +79,9 @@
 {#snippet tile(label: string, value: number, note: string)}
   <div class="grid content-start gap-0.5 rounded-lg bg-surface-500/10 p-3">
     <dt class="text-xs opacity-70">{label}</dt>
-    <dd class="text-2xl font-semibold">{value.toLocaleString('en')}</dd>
+    <dd class="text-2xl font-semibold text-(--screen)">
+      {value.toLocaleString('en')}
+    </dd>
     <dd class="text-xs opacity-70">{note}</dd>
   </div>
 {/snippet}

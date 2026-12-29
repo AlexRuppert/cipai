@@ -4,6 +4,7 @@
   import X from '@lucide/svelte/icons/x'
   import type { Snippet } from 'svelte'
   import BottomSheet from './BottomSheet.svelte'
+  import Disclosure from './Disclosure.svelte'
   import FilterChip from './FilterChip.svelte'
 
   interface Props {
@@ -14,7 +15,8 @@
     /** Whether a round goes on behind the sheet. */
     isInRound: boolean
     nameOf: (item: string) => string
-    rules: string[]
+    /** How it picks; the first one is always visible. */
+    rules: [string, ...string[]]
     groups: Snippet
     onSoon: (item: string) => void
     onLeaveOut: (item: string) => void
@@ -69,11 +71,6 @@
 <BottomSheet {title} {onClose}>
   <div class="grid grid-cols-[minmax(0,1fr)] gap-4">
     {@render groups()}
-    <ul class="grid list-disc gap-1 pl-4 text-sm opacity-80">
-      {#each rules as rule (rule)}
-        <li>{rule}</li>
-      {/each}
-    </ul>
     {@render chosen(
       'In the next round',
       choices.soon,
@@ -81,9 +78,15 @@
       onSoon,
     )}
     {@render chosen('Not asked', choices.leftOut, 'Ask again', onLeaveOut)}
-    <p class="text-xs opacity-70">
-      Your answers and choices do not affect your reviews.
-    </p>
+    <Disclosure class="text-sm">
+      {#snippet summary()}{rules[0]}{/snippet}
+      <ul class="grid list-disc gap-1 pr-2 pb-2 pl-6 text-sm">
+        {#each rules.slice(1) as rule (rule)}
+          <li>{rule}</li>
+        {/each}
+        <li>Your answers and choices do not affect your reviews.</li>
+      </ul>
+    </Disclosure>
   </div>
   {#snippet footer()}
     <button

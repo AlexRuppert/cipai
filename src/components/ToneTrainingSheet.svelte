@@ -4,9 +4,11 @@
   import type { Skill } from '@/lib/tones/settings'
   import { WORDING } from '@/lib/tones/wording'
   import { toneProgress } from '@/stores/tones'
+  import Disclosure from './Disclosure.svelte'
   import ToneGroups from './ToneGroups.svelte'
   import ToneMethod from './ToneMethod.svelte'
   import TrainingSheet from './TrainingSheet.svelte'
+  import VoiceHelp from './VoiceHelp.svelte'
 
   interface Props {
     skill: Skill
@@ -22,15 +24,17 @@
 </script>
 
 <TrainingSheet
-  title="Which tones are asked"
+  title="Tone training options"
   choices={progress.training}
   hasAny={countGroups(progress.training).all > 0}
   nameOf={nameOfSound}
   rules={[
-    `A round has ${ROUND_LENGTH} words: up to two single tones first, then pairs of tones. Words from your library come first.`,
-    `Tones you missed lately come most often. Those ${wording.certain} come rarely.`,
+    `A round has ${ROUND_LENGTH} words, those from your library first.`,
+    'Up to two single tones come first, then pairs of tones.',
+    `Tones you missed lately come most often. Those ${wording.certain} come rarely. The last five answers count.`,
     `A group with few tones is mixed with others${skill === 'hear' ? ', because you would know the answer otherwise' : ''}.`,
-    `To train certain tones, tap them in the table “${wording.overview}” and choose “Train soon”.`,
+    'To train certain tones, tap them in the table on the start screen and choose “Train soon”.',
+    'Two third tones in a row sound like a second and a third one, so they have no field of their own.',
   ]}
   {isInRound}
   onSoon={progress.switchSoon}
@@ -39,7 +43,17 @@
   {onClose}
 >
   {#snippet groups()}
-    {#if skill === 'speak'}<ToneMethod />{/if}
-    <ToneGroups {skill} />
+    <section>
+      <h3 class="heading">Tones to train</h3>
+      <ToneGroups {skill} />
+    </section>
+    {#if skill === 'speak'}
+      <ToneMethod />
+    {:else}
+      <Disclosure class="text-sm">
+        {#snippet summary()}Nothing to hear? Turn up the volume first.{/snippet}
+        <div class="pr-2 pb-2"><VoiceHelp /></div>
+      </Disclosure>
+    {/if}
   {/snippet}
 </TrainingSheet>

@@ -2,7 +2,7 @@
 <script lang="ts">
   import { countGroups } from '@/lib/tones/training'
   import type { Skill } from '@/lib/tones/settings'
-  import { WORDING } from '@/lib/tones/wording'
+  import { groupNames } from '@/lib/tones/wording'
   import { toneProgress } from '@/stores/tones'
   import TrainingGroups from './TrainingGroups.svelte'
 
@@ -17,12 +17,7 @@
 
 <TrainingGroups
   label="Tones to train"
-  names={{
-    all: 'All',
-    missed: 'Missed lately',
-    learning: 'Getting there',
-    new: WORDING[skill].unknown,
-  }}
+  names={groupNames(skill)}
   counts={countGroups(progress.training)}
   group={progress.training.group}
   onChoose={progress.saveGroup}

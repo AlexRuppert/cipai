@@ -14,9 +14,11 @@
   const method = $derived(toneMethod())
 </script>
 
-<div class="grid justify-items-center gap-2">
+<section class="grid gap-2">
+  <h3 class="heading">How your voice is checked</h3>
   {#if canRecognize.value}
     <SearchModeSwitch
+      isWide
       value={method}
       options={[
         { value: 'pitch', label: 'Pitch' },
@@ -25,6 +27,6 @@
       onChange={(chosen) => saveToneSettings({ method: chosen })}
     />
   {/if}
-  <p class="text-center text-sm opacity-70">{EXPLANATIONS[method]}</p>
+  <p class="text-sm text-surface-300">{EXPLANATIONS[method]}</p>
   {#if method === 'pitch'}<ToneStrictness />{/if}
-</div>
+</section>

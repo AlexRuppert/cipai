@@ -7,11 +7,20 @@
     label: string
     isRecording: boolean
     isDisabled: boolean
+    /** While another button is the main one. */
+    isSecond?: boolean
     /** From 0 to 1. */
     loudness: number
     onclick: () => void
   }
-  let { label, isRecording, isDisabled, loudness, onclick }: Props = $props()
+  let {
+    label,
+    isRecording,
+    isDisabled,
+    isSecond = false,
+    loudness,
+    onclick,
+  }: Props = $props()
 
   /** Voices are far below 1. */
   const size = $derived(1 + Math.min(0.35, Math.sqrt(loudness) * 0.7))
@@ -21,7 +30,11 @@
   type="button"
   class={[
     'relative grid size-20 place-items-center rounded-full transition-colors duration-150 disabled:opacity-60 motion-reduce:transition-none',
-    isRecording ? 'bg-error-600 text-white' : 'preset-filled-primary-500',
+    isRecording
+      ? 'bg-error-600 text-white'
+      : isSecond
+        ? 'preset-tonal'
+        : 'preset-filled-primary-500',
   ]}
   aria-label={label}
   title={label}

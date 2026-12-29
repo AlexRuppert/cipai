@@ -17,7 +17,7 @@
   } from '@/lib/speech/recorder'
   import { readAloud, stopReading } from '@/lib/speech/tts'
   import { shortcutKey } from '@/lib/shortcuts'
-  import { isSettled } from '@/lib/tones/attempts'
+  import { isSettled, promptFor } from '@/lib/tones/attempts'
   import { isRightTake, judgeRecording, type Take } from '@/lib/tones/takes'
   import { explainChange, heardTones } from '@/lib/tones/tones'
   import type { TonesDto } from '@/server/api/tones/tones.schema'
@@ -73,18 +73,14 @@
 
   const status = $derived(
     {
-      idle: attempts.length || take ? 'Tap to try again' : 'Tap and say it',
+      idle: promptFor(attempts, !!take),
       starting: 'One moment',
       recording: 'Speak now',
       judging: 'Checking',
     }[phase],
   )
-  const countNote = $derived.by(() => {
-    if (!attempts.length || attempts[0]) return null
-    return isSettled(attempts)
-      ? 'Further tries are only practice.'
-      : 'The next try still counts.'
-  })
+  /** Then going on is the main thing to do, before that it is speaking. */
+  const isDone = $derived(isSettled(attempts))
 
   $effect(() => () => {
     isGone = true
@@ -223,11 +219,9 @@
     {#key take}
       <ToneTake {take} {expected} />
     {/key}
-    {#if countNote}
-      <p class="text-center text-sm opacity-70">{countNote}</p>
-    {/if}
+  {:else if !take}
+    <p class="text-center text-sm text-surface-300">Why this one: {reason}</p>
   {/if}
-  <p class="text-center text-xs opacity-60">Why this one: {reason}</p>
   {#snippet actions()}
     <p class="text-sm opacity-80" role="status">{status}</p>
     <div class="flex items-center justify-center gap-8">
@@ -236,6 +230,7 @@
         label={phase === 'recording' ? 'Stop' : take ? 'Try again' : 'Say it'}
         isRecording={phase === 'recording'}
         isDisabled={phase === 'starting' || phase === 'judging'}
+        isSecond={isDone}
         {loudness}
         onclick={record}
       />
@@ -246,7 +241,7 @@
         hearMyself,
       )}
     </div>
-    <MainButton isSecond={!attempts.length} onclick={goOn}>
+    <MainButton isSecond={!isDone} onclick={goOn}>
       {attempts.length ? nextLabel : 'Skip'}
     </MainButton>
   {/snippet}

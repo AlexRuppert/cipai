@@ -12,7 +12,7 @@ Read only the part that the task is about:
 | [Dictionary](business-logic/dictionary.md) | Search, AI entries, corrections, explaining, comparing, memory aids, word families, suggested words |
 | [Reading](business-logic/reading.md) | Reader, explaining a sentence, texts by AI, words the user knows already |
 | [Library](business-logic/library.md) | Cards, filters, selecting many, tags, lists, import and export, notes, skills turned off, excluding, reset |
-| [Review](business-logic/review.md) | Sessions, ratings, end of a session, practice, mixed practice |
+| [Review](business-logic/review.md) | Sessions, ratings, end of a session, practice, AI exercises |
 | [Progress](business-logic/progress.md) | Statistics, motivation, training results |
 | [Grammar](business-logic/grammar.md) | List, cards, practice, sentences by AI |
 | [Characters](business-logic/characters.md) | Character screen and training |
@@ -24,7 +24,7 @@ Read only the part that the task is about:
   accounts are provisioned through the CLI. A login ends after 30 days without using the
   app. Requests then show "Signed out" with a button to sign in.
 - When a different user signs in on the same device, the search results, reader text and drafts, the
-  copy of the training results, rounds of mixed practice, recent searches and library filter of the one before are deleted from it. Answers that were
+  copy of the training results, rounds of AI exercises, recent searches and library filter of the one before are deleted from it. Answers that were
   to reviews that were not sent yet and the AI key stay. Training results are sent before signing out; if the login had ended before that, those not sent yet are lost.
 - Dictionary entries are shared. Flashcards, tags and lists belong to a user. A user
   can have only one flashcard for a given phrase, and tag names are unique per
@@ -34,7 +34,7 @@ Read only the part that the task is about:
 
 ## Settings and speech
 
-Session length, retention (Relaxed, Normal or Thorough), pinyin for Listen, confirming ratings, the left-handed layout, reading aloud on tap, the skills for new words, how strictly spoken tones are checked, motivation, the weekly rhythm and the choices for texts by AI and for mixed practice are stored with the account and apply on all
+Session length, retention (Relaxed, Normal or Thorough), pinyin for Listen, confirming ratings, the left-handed layout, reading aloud on tap, the skills for new words, how strictly spoken tones are checked, motivation, the weekly rhythm and the choices for texts by AI and for AI exercises are stored with the account and apply on all
 devices. Character display preferences and the optional DeepSeek API key are stored in
 browser local storage on that device, not in the user's server account. The
 key is accessible to scripts running in that browser origin and is sent

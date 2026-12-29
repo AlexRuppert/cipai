@@ -4,6 +4,7 @@ import {
   pickWeighted,
   shuffle,
   WEIGHTS,
+  type Certainty,
 } from '../training/certainty'
 import {
   NO_CHOICES,
@@ -134,6 +135,25 @@ export function countGroups(training: Training): Record<TrainingGroup, number> {
     new: count('new'),
   }
 }
+
+/** How well a sound is known, or that it is not asked. */
+export type Level = Certainty | 'leftOut'
+
+export const levelIn = ({ answers, leftOut }: Training, sound: Sound): Level =>
+  leftOut.includes(sound) ? 'leftOut' : levelOf(answers[sound])
+
+/** How many sounds are on each level; together all of them. */
+export function summarize(training: Training): Record<Level, number> {
+  const counts = { certain: 0, learning: 0, unsure: 0, new: 0, leftOut: 0 }
+  for (const sound of SOUNDS) counts[levelIn(training, sound)] += 1
+  return counts
+}
+
+const BEGINNER_ANSWERS = 10
+
+/** Whether the screens still explain themselves. */
+export const isBeginner = ({ answers }: Training): boolean =>
+  Object.values(answers).flat().length < BEGINNER_ANSWERS
 
 /** Ask before the round, because the answers change it. */
 export const reasonFor = (sound: Sound, training: Training): Reason =>

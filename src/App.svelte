@@ -22,6 +22,7 @@
   import DebugMenu from '@/components/DebugMenu.svelte'
   import GrammarSheet from '@/components/GrammarSheet.svelte'
   import OfflineSign from '@/components/OfflineSign.svelte'
+  import MoreTile from '@/components/MoreTile.svelte'
   import NoteDialog from '@/components/NoteDialog.svelte'
   import { toaster } from '@/components/Toaster.svelte'
   import { Popover, Portal, Toast } from '@skeletonlabs/skeleton-svelte'
@@ -53,57 +54,76 @@
     icon: Component
     /** Instead of the route: one way to use a screen that has its own entry. */
     path?: string
+    /** Its `data-screen` in app.css, if that is not the one of the route. */
+    color?: string
   }
-  /** Those that do not fit are the first in More. The most important comes first. */
+  interface Group {
+    title: string
+    screens: Screen[]
+  }
+  /** Those that do not fit move into the last row of More. The most important comes first. */
   const FOOTER: Screen[] = [
     { route: '/search', label: 'Search', icon: Search },
     { route: '/library', label: 'Library', icon: LibraryBig },
     { route: '/review', label: 'Review', icon: SquareLibrary },
     { route: '/reader', label: 'Reader', icon: BookOpenText },
   ]
-  /** Always reached through More. */
-  const MORE_GROUPS: Screen[][] = [
-    [
-      {
-        route: '/review',
-        label: 'Learn new words',
-        icon: Sprout,
-        path: planPath({ isLearning: true }),
-      },
-      {
-        route: '/review',
-        label: 'Practice words',
-        icon: Dumbbell,
-        path: planPath({ isPractice: true, only: {}, sort: 'unseen' }),
-      },
-      { route: '/practice', label: 'Mixed practice', icon: Shuffle },
-      { route: '/characters', label: 'Characters', icon: Languages },
-      { route: '/grammar', label: 'Grammar', icon: Blocks },
-      { route: '/tones', label: 'Train tones', icon: Ear },
-    ],
-    [
-      { route: '/statistics', label: 'Statistics', icon: ChartColumn },
-      { route: '/lists', label: 'Lists', icon: ListTree },
-      { route: '/tags', label: 'Tags', icon: Tags },
-    ],
-    [
-      { route: '/settings', label: 'Settings', icon: Settings2 },
-      { route: '/login', label: 'Account', icon: UserRound },
-    ],
+  /** Always reached through More, where three fit in a row. */
+  const MORE_GROUPS: Group[] = [
+    {
+      title: 'Words',
+      screens: [
+        {
+          route: '/review',
+          label: 'New words',
+          icon: Sprout,
+          path: planPath({ isLearning: true }),
+          color: 'new-words',
+        },
+        {
+          route: '/review',
+          label: 'Known words',
+          icon: Dumbbell,
+          path: planPath({ isPractice: true, only: {}, sort: 'unseen' }),
+        },
+        { route: '/practice', label: 'AI exercises', icon: Shuffle },
+      ],
+    },
+    {
+      title: 'Train',
+      screens: [
+        { route: '/characters', label: 'Characters', icon: Languages },
+        { route: '/grammar', label: 'Grammar', icon: Blocks },
+        { route: '/tones', label: 'Tones', icon: Ear },
+      ],
+    },
+    {
+      title: 'My learning',
+      screens: [
+        { route: '/lists', label: 'Lists', icon: ListTree },
+        { route: '/tags', label: 'Tags', icon: Tags },
+        { route: '/statistics', label: 'Statistics', icon: ChartColumn },
+      ],
+    },
+  ]
+  /** The last row of More, together with the debug tools. */
+  const APP_SCREENS: Screen[] = [
+    { route: '/settings', label: 'Settings', icon: Settings2 },
+    { route: '/login', label: 'Account', icon: UserRound },
   ]
   /** As the class `max-w-md`, so that the buttons stay together on a wide screen. */
   const MAX_FOOTER_WIDTH = 448
   const footer = $derived(
     fitButtons(FOOTER, Math.min(innerWidth.current ?? 0, MAX_FOOTER_WIDTH)),
   )
-  const moreGroups = $derived(
-    footer.hidden.length ? [footer.hidden, ...MORE_GROUPS] : MORE_GROUPS,
-  )
+  const lastScreens = $derived([...footer.hidden, ...APP_SCREENS])
 
   let activeView = $state<ViewMode>('/search')
   let isMoreOpen = $state<boolean>(false)
   const isMoreActive = $derived(
-    moreGroups.flat().some(({ route, path }) => !path && route === activeView),
+    [...MORE_GROUPS.flatMap(({ screens }) => screens), ...lastScreens].some(
+      ({ route, path }) => !path && route === activeView,
+    ),
   )
   /** Screens that belong to another one. */
   const PARENTS: Partial<Record<ViewMode, ViewMode>> = {
@@ -129,6 +149,7 @@
   function onRouteLoaded(detail: { route: string | RegExp }) {
     const route = detail.route as ViewMode
     activeView = PARENTS[route] ?? route
+    document.documentElement.dataset.screen = activeView
     noteRoute(route)
   }
 
@@ -141,19 +162,24 @@
     'btn relative flex w-full flex-1 flex-col items-center justify-center gap-0.5 p-2 rounded-none text-xs transition-colors'
   function tabColor(isActive: boolean) {
     return isActive
-      ? 'text-primary-600-400 font-medium'
-      : 'text-surface-400 hover:text-primary-600-400'
+      ? 'text-(--screen) font-medium'
+      : 'text-surface-400 hover:text-(--screen)'
   }
 </script>
 
-{#snippet tabContent(isActive: boolean, label: string, Icon: Component)}
+{#snippet tabContent(
+  isActive: boolean,
+  label: string,
+  Icon: Component,
+  iconColor?: string,
+)}
   {#if isActive}
-    <span class="absolute top-0 h-0.5 w-8 rounded-full bg-primary-500"></span>
+    <span class="absolute top-0 h-0.5 w-8 rounded-full bg-(--screen)"></span>
   {/if}
   <span
     class={[
       'flex size-8 items-center justify-center rounded-full transition-colors',
-      isActive ? 'preset-filled-primary-500 shadow-sm' : 'bg-transparent',
+      isActive ? 'bg-(--screen) text-surface-950 shadow-sm' : iconColor,
     ]}
   >
     <Icon class="size-4.5" />
@@ -164,12 +190,24 @@
 {#snippet footerButton(route: ViewMode, label: string, Icon: Component)}
   <button
     type="button"
+    data-screen={route}
     class={[TAB_CLASS, tabColor(activeView === route)]}
     aria-current={activeView === route ? 'page' : undefined}
     onclick={() => goRoute(route)}
   >
-    {@render tabContent(activeView === route, label, Icon)}
+    {@render tabContent(activeView === route, label, Icon, 'text-(--screen)')}
   </button>
+{/snippet}
+
+{#snippet moreTile(screen: Screen)}
+  {const { route, label, icon, path, color } = $derived(screen)}
+  <MoreTile
+    {label}
+    {icon}
+    data-screen={color ?? route}
+    isActive={!path && activeView === route}
+    onclick={() => openFromMore(screen)}
+  />
 {/snippet}
 
 {#snippet moreMenu()}
@@ -178,42 +216,40 @@
     onOpenChange={({ open }) => (isMoreOpen = open)}
     positioning={{ ...POPUP_ROOM, placement: 'top-end' }}
   >
-    <Popover.Trigger class={[TAB_CLASS, tabColor(isMoreActive)]}>
+    <Popover.Trigger
+      data-screen={isMoreActive ? activeView : undefined}
+      class={[TAB_CLASS, tabColor(isMoreActive)]}
+    >
       {@render tabContent(isMoreActive, 'More', Ellipsis)}
     </Popover.Trigger>
     <Portal>
       <Popover.Positioner>
         <Popover.Content
-          class="animate-rise-in flex w-72 flex-col gap-1 rounded-xl border border-surface-300-700 bg-surface-50-950 p-2 shadow-lg"
+          class="animate-rise-in w-80 max-w-[calc(100vw-1rem)] rounded-xl border border-surface-300-700 bg-surface-50-950 p-2 shadow-lg"
         >
           <nav class="flex flex-col gap-1" aria-label="More">
-            {#each moreGroups as group, index}
-              {#if index > 0}<hr class="hr opacity-60" />{/if}
-              {#each group as screen (screen.label)}
-                {const { route, label, icon: Icon, path } = $derived(screen)}
-                {const isActive = $derived(!path && activeView === route)}
-                <button
-                  type="button"
-                  class={[
-                    'btn h-11 justify-start gap-3',
-                    isActive ? 'preset-tonal-primary' : 'hover:preset-tonal',
-                  ]}
-                  aria-current={isActive ? 'page' : undefined}
-                  onclick={() => openFromMore(screen)}
-                >
-                  <Icon class="size-5" />
-                  {label}
-                </button>
-              {/each}
+            {#each MORE_GROUPS as { title, screens } (title)}
+              <h2 class="heading px-3 pt-1 text-sm">{title}</h2>
+              <div class="grid grid-cols-3">
+                {#each screens as screen (screen.label)}
+                  {@render moreTile(screen)}
+                {/each}
+              </div>
             {/each}
+            <hr class="hr opacity-60" />
+            <div class="grid grid-cols-3">
+              {#each lastScreens as screen (screen.label)}
+                {@render moreTile(screen)}
+              {/each}
+              <!-- signing in or out can change whether it is available -->
+              {#key activeView === '/login'}
+                <DebugMenu
+                  isShown={isMoreOpen}
+                  onChanged={() => (viewVersion += 1)}
+                />
+              {/key}
+            </div>
           </nav>
-          <!-- signing in or out can change whether it is available -->
-          {#key activeView === '/login'}
-            <DebugMenu
-              isShown={isMoreOpen}
-              onChanged={() => (viewVersion += 1)}
-            />
-          {/key}
         </Popover.Content>
       </Popover.Positioner>
     </Portal>

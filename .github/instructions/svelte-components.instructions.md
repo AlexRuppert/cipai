@@ -130,6 +130,8 @@ Buttons that stay at the bottom of a screen get `{@attach keepToastsAbove}` from
   just a title such as "Explanation"; only details are folded away.
 - Headings of a section use the class `heading`, those above the entries of a list `heading-band`, both from
   [app.css](../../src/app.css). Never set text apart only by `opacity` or a shade of gray: on the dark background nobody sees it.
+- Accents that say where one is, such as titles, headings and their icons, use the color of the screen: `text-(--screen)`, or
+  `bg-(--screen)/14` behind them. A new screen gets its color in [app.css](../../src/app.css). Violet is for AI.
 - Keep to few vertical lines: all boxes of a screen share their left and right edge, and all text in and between them
   starts on one line, such as 14px (`pl-3.5`) inside the boxes in [Grammar](../../src/views/Grammar.svelte). Check it with the `edges`
   action of `bun run ui`.

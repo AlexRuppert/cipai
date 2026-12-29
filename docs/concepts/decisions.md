@@ -198,6 +198,10 @@
 | 2026-12-29 | The first look at a new character names the part for the meaning and the one for the sound, and up to three known characters that share one. A part that no longer sounds alike is not called a hint. |
 | 2026-12-29 | Character training also asks for the sound of a character from a known one with the same part. |
 | 2026-12-29 | About 40 common parts can be learned in short rounds, optional and only offered on the Characters screen. Parts that explain little today, such as 彳 and 寸, are left out. |
+| 2026-12-29 | Each screen has one soft color, for its icon in the footer and in More, its title and its headings, so that color also says where one is. Main buttons stay the same everywhere, and violet stays for AI. Rejected: a color for each section, and color only in the footer. |
+| 2026-12-29 | More is a grid with three entries in a row, in the groups Words, Train and My learning, so that all of it is visible on an iPhone without scrolling. Rejected: a Train tab instead of the Reader, and a shorter list with a tap more for practice and account. |
+| 2026-12-29 | Practice in More is named by its words: "New words" and "Known words". Mixed practice is now called "AI exercises", because its name did not say how it differs. |
+| 2026-12-29 | The start screen of the tone training shows only the progress and one button. Groups and the way of checking the voice are in its options, although that is a tap more, and explanations disappear after ten answers. Rejected: groups on the start screen, and a start screen without the table. |
 
 Add a row when a product decision is made or reversed, and update the rules
 in [concepts](../concepts.md) or [AI](ai.md) to match.

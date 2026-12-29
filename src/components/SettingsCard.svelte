@@ -13,7 +13,7 @@
 
 <article class="card preset-filled-surface-100-900 rounded-lg p-4">
   <header class="mb-3 flex items-center gap-2">
-    <Icon class="size-5 text-primary-500" />
+    <Icon class="size-5 text-(--screen)" />
     <h2 class="heading">{title}</h2>
   </header>
   <div class="grid grid-cols-[minmax(0,1fr)] gap-3">

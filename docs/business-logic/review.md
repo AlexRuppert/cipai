@@ -110,7 +110,7 @@ rating button shows its interval, calculated by the server when the card was loa
   session, they come sooner. A wrong try is repeated after two steps until it is right.
 - **Match.** A round of "Learn new words" with at least three new words matches them with their meanings on one screen, after all tries and before the first
   rating. A wrong pair is marked and can be tried again. Words that the user knows, or that share a meaning with another one, are left out.
-- **"Learn new words"** starts a round of up to five new words and nothing else, in the More menu, at the end of a session while new words wait, and in the
+- **"Learn new words"** starts a round of up to five new words and nothing else, as "New words" in the More menu, at the end of a session while new words wait, and in the
   library as "Learn new" when a filter or search shows some. Its ratings count. Its end offers more new words, then all words or the search.
 
 ## Limited sessions
@@ -134,7 +134,7 @@ X leaves a session for the screen from which the user came, or for the library i
 The end screen names the forgotten words, three at first. A tap on one of them, or on a word that reached a
 higher level, opens its dictionary card in place. The screen offers one next step: another session while
 something is due, or all words after a limited session, and below it new words to learn while some wait. Only when nothing is due does it also offer the
-next two days, practice, [mixed practice](#mixed-practice) and a suggested word.
+next two days, practice, [AI exercises](#ai-exercises) and a suggested word.
 
 After a session of eight minutes or more, also if that length was chosen only for this session, the screen offers up to three well-known words as
 well, even while something is due. They are Solid or Strong, not due and not reviewed in the last 24 hours, and
@@ -150,7 +150,7 @@ Practice asks older words again without any effect on the schedule or the histor
 | From | Words | Order |
 | --- | --- | --- |
 | Library, with any filter or search, but not in the scheduled view | those shown | that of the library, such as "Longest not seen first" |
-| "Practice words" in the More menu | all | longest not seen first |
+| "Known words" in the More menu | all | longest not seen first |
 | End of a session, once nothing is due, and the statistics | often forgotten and still Shaky or Familiar | most forgotten first |
 
 Only words that were reviewed before are taken. Those due now or within three days are left out, because their review comes first and would be too easy. With
@@ -169,9 +169,9 @@ Before the first answer, a switch chooses how to ask, for the same words. It is 
   the same apart from the tone, or that have one other character. "Compare with similar words" in the menu compares the word
   with all of them at once; see [comparing words](dictionary.md#explaining-and-comparing-words).
 
-## Mixed practice
+## AI exercises
 
-"Mixed practice" in the More menu and at the end of a review opens a start screen. "New round" there asks DeepSeek for up to nine questions about four
+"AI exercises" in the More menu and at the end of a review opens a start screen. In the code they are called mixed practice. "New round" there asks DeepSeek for up to nine questions about four
 words; opening the screen asks nothing.
 
 - **Choices before a round.** All but the theme are stored with the account and used until they are changed.
@@ -195,7 +195,7 @@ words; opening the screen asks nothing.
   - **Reply:** a line of a chat with the word, and three replies. No English.
   - **Mini mystery:** a story of four to seven sentences and a question. The user taps the sentence from which the answer follows.
 - **Pinyin and tones** can be switched in the header at any time: all pinyin, only for words that are not known yet, or none, and tone colors or not. The device
-  keeps this for mixed practice and [grammar practice](grammar.md#grammar-practice) together, apart from the reader.
+  keeps this for AI exercises and [grammar practice](grammar.md#grammar-practice) together, apart from the reader.
 - **The answer** says why each chosen word or reply was wrong, why the absurd word is absurd and why the sentence of the mystery proves the answer, if AI gave a reason. In a sentence to build, the
   words out of place are marked. New words are listed with a button to add each or all. It shows the right sentence or all clues with their meaning. A tap on a word opens its entry. "Remove question" deletes a bad question and its answer, and a message offers "Undo" for a few seconds.
 - **What is sent.** A theme chosen by the app, the four words and the similar one with pinyin and meaning, up to 150 random known words and a rough level.

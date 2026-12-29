@@ -8,6 +8,7 @@ import {
   countGroups,
   EMPTY_TRAINING,
   findExample,
+  isBeginner,
   PAIRS,
   nameOfSound,
   parseTraining,
@@ -15,6 +16,7 @@ import {
   ROUND_LENGTH,
   SINGLES,
   soundOf,
+  summarize,
   type Training,
   type TrainingWord,
 } from './training'
@@ -174,6 +176,29 @@ describe('what the user can change', () => {
     expect(sounds.filter((sound) => sound === '2-3')).toHaveLength(2)
     expect(sounds.slice(0, 2)).toContain('3')
     expect(new Set(sounds.slice(0, 2)).size).toBe(2)
+  })
+
+  test('the summary counts each sound once, and what is left out only there', () => {
+    expect(
+      summarize({
+        ...EMPTY_TRAINING,
+        answers: {
+          1: [true, true, true, true],
+          2: [true],
+          3: [true, false],
+          4: [true, true, true, true],
+        },
+        leftOut: ['4', '1-1'],
+      }),
+    ).toEqual({ certain: 1, learning: 1, unsure: 1, new: 18, leftOut: 2 })
+  })
+
+  test('explanations are for the first ten answers', () => {
+    const after = (answers: Training['answers']) =>
+      isBeginner({ ...EMPTY_TRAINING, answers })
+    expect(after({})).toBe(true)
+    expect(after({ 1: Array(8).fill(true), 2: [false] })).toBe(true)
+    expect(after({ 1: Array(8).fill(true), 2: [false, true] })).toBe(false)
   })
 
   test('a large group fills the round', () => {

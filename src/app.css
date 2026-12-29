@@ -125,6 +125,51 @@ body {
   }
 }
 
+/* Each screen has its own color, for its icon in the footer, its title and its headings. App.svelte sets
+   data-screen on html, so that dialogs have it too, and on the buttons that lead to a screen. Those not
+   listed keep the first color. Violet is for AI. */
+:root,
+[data-screen] {
+  --screen: var(--color-amber-300);
+}
+[data-screen='/search'] {
+  --screen: var(--color-primary-300);
+}
+[data-screen='/library'] {
+  --screen: var(--color-teal-300);
+}
+[data-screen='/review'] {
+  --screen: var(--color-orange-300);
+}
+/* the round of new words in More, beside the known words with the color of the review */
+[data-screen='new-words'] {
+  --screen: var(--color-green-300);
+}
+[data-screen='/reader'] {
+  --screen: var(--color-sky-300);
+}
+[data-screen='/practice'] {
+  --screen: var(--color-fuchsia-300);
+}
+[data-screen='/characters'] {
+  --screen: var(--color-cyan-300);
+}
+[data-screen='/grammar'] {
+  --screen: var(--color-lime-300);
+}
+[data-screen='/tones'] {
+  --screen: var(--color-pink-300);
+}
+[data-screen='/statistics'] {
+  --screen: var(--color-emerald-300);
+}
+[data-screen='/lists'] {
+  --screen: var(--color-blue-300);
+}
+[data-screen='/tags'] {
+  --screen: var(--color-rose-300);
+}
+
 /* Headings differ from the text and entries around them by color and font: on the dark
    background, shades of gray look the same. */
 @layer components {
@@ -135,11 +180,12 @@ body {
 
   .page-title {
     @apply text-2xl font-semibold;
+    color: var(--screen);
   }
 
   .heading,
   .heading-band {
-    color: var(--color-amber-300);
+    color: var(--screen);
     font-family: ui-rounded, system-ui, sans-serif;
     font-weight: 600;
   }
@@ -147,7 +193,7 @@ body {
   /* Above the entries of a list. */
   .heading-band {
     border-radius: var(--radius-lg);
-    background-color: --alpha(var(--color-amber-300) / 14%);
+    background-color: --alpha(var(--screen) / 14%);
     padding: 0.25rem 0.75rem;
   }
 }

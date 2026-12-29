@@ -1,4 +1,4 @@
-import type { Reason } from '../training/choices'
+import type { Reason, TrainingGroup } from '../training/choices'
 import type { Skill } from './settings'
 
 const REASONS = {
@@ -39,3 +39,10 @@ export const WORDING: Record<Skill, Wording> = {
     reasons: { ...REASONS, new: 'not spoken yet' },
   },
 }
+
+export const groupNames = (skill: Skill): Record<TrainingGroup, string> => ({
+  all: 'All',
+  missed: 'Missed lately',
+  learning: 'Getting there',
+  new: WORDING[skill].unknown,
+})

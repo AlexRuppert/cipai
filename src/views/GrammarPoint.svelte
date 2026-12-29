@@ -33,7 +33,9 @@
         >
           <ArrowLeft class="size-5" />
         </button>
-        <h1 class="min-w-0 flex-1 py-2 text-xl font-semibold">{entry.title}</h1>
+        <h1 class="min-w-0 flex-1 py-2 text-xl font-semibold text-(--screen)">
+          {entry.title}
+        </h1>
         <span class="shrink-0 py-3 text-sm opacity-60">HSK {entry.level}</span>
       </header>
 

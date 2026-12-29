@@ -160,7 +160,7 @@ practice and to read at the point.
 - **Not checked by anybody,** other than the examples of the app. The app checks only their form, so the user can remove a bad one right
   after the answer. That answer then does not count; all others count like those to the examples of the app.
 
-## Mixed practice
+## AI exercises
 
 AI writes a short round of exercises about words that the user is still learning. It trains what reviews do not: using a word in context,
 telling similar words apart, and understanding without English.

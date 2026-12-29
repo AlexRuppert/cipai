@@ -134,7 +134,7 @@ export function nextSteps(end: SessionEnd): {
         kind: 'practice',
         label: `Practice words you often forget (${toPractice})`,
       })
-    steps.push({ kind: 'mixed', label: 'Mixed practice' })
+    steps.push({ kind: 'mixed', label: 'AI exercises' })
   }
   steps.push({ kind: 'library', label: 'Back to Library' })
   return { text: describe(end), steps, main }
