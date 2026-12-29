@@ -1,16 +1,27 @@
+import { errorText } from '@/lib/error-text'
 import { ReaderApi } from '@/lib/api/reader'
 import { onOtherUser } from '@/lib/auth/user-change'
 import { entryOf } from '@/lib/grammar/catalogue'
+import {
+  MAX_GRAMMAR_OPTIONS,
+  pointsForLength,
+  suggestionAt,
+} from '@/lib/grammar/suggest-for-text'
 import {
   writtenTextRequest,
   type WrittenText,
 } from '@/lib/llm/parseWrittenText'
 import { askText } from '@/lib/llm/writeText'
 import { MAX_SAVED_TEXTS } from '@/lib/reader/saved-text'
-import { MIN_KNOWN_WORDS, type TextWishes } from '@/lib/reader/text-wishes'
+import {
+  MIN_KNOWN_WORDS,
+  wordCounts,
+  type TextWishes,
+} from '@/lib/reader/text-wishes'
 import { writableRaw } from '@/lib/svelte.svelte'
 import { toaster } from '@/components/Toaster.svelte'
 import { llmApiKey } from './app'
+import { loadPointsForText } from './grammar-for-text'
 
 export interface SavedWrittenText extends WrittenText {
   id: number
@@ -46,11 +57,11 @@ export async function writeText(
   wishes: TextWishes,
   {
     topic = '',
-    points = [],
+    points,
     isDaily = false,
   }: {
     topic?: string
-    /** Ids of grammar points that it should use. */
+    /** Ids of the grammar points shown to the user. Without them, the wishes decide. */
     points?: string[]
     isDaily?: boolean
   } = {},
@@ -64,7 +75,8 @@ export async function writeText(
   const asked = owner
   writing.value = { isDaily, isBusy: true }
   try {
-    const { learning, newWords, source, tagIds } = wishes
+    const { source, tagIds } = wishes
+    const { learning, newWords } = wordCounts(wishes)
     const material = await ReaderApi.getMaterial({
       learning,
       source,
@@ -81,11 +93,10 @@ export async function writeText(
       )
     if (learning && source !== 'shaky' && !isDaily && !material.learning.length)
       throw new Error('No word that you are learning fits. Choose others.')
+    const grammar = await chooseGrammar(wishes, points)
+    if (asked !== owner) return undefined
     const text = await askText(
-      writtenTextRequest(wishes, material, {
-        topic,
-        points: points.flatMap((id) => entryOf(id) ?? []),
-      }),
+      writtenTextRequest(wishes, material, { topic, ...grammar }),
     )
     if (asked !== owner) return undefined
     return await save(text, isDaily)
@@ -93,10 +104,26 @@ export async function writeText(
     if (asked === owner)
       writing.value = {
         isDaily,
-        error: error instanceof Error ? error.message : 'Unknown error',
+        error: errorText(error),
       }
     return undefined
   }
+}
+
+/** Grammar is a wish like the others: if it cannot be loaded, the text does without it. */
+async function chooseGrammar(
+  { grammar, length }: TextWishes,
+  shown: string[] | undefined,
+) {
+  const entries = (ids: string[]) => ids.flatMap((id) => entryOf(id) ?? [])
+  if (grammar === 'none') return { points: [] }
+  if (shown || grammar === 'own') return { points: entries(shown ?? []) }
+  const found = await loadPointsForText()
+  if (!found) return { points: [] }
+  const { ids, areLearning } = found
+  return grammar === 'ai' && areLearning
+    ? { points: [], options: entries(ids.slice(0, MAX_GRAMMAR_OPTIONS)) }
+    : { points: entries(suggestionAt(ids, pointsForLength(length), 0)) }
 }
 
 /** Tries again to save what is paid for already. */

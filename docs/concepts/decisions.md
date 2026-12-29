@@ -183,6 +183,15 @@
 | 2026-12-28 | Once the answer is shown, a button on review cards and after the tries of a new word opens the whole dictionary entry in place, including "Explain". This replaces the rule that "Explain" is not offered in reviews. |
 | 2026-12-28 | Sentences with a translation look the same everywhere, as in grammar. Beside each, one menu copies it or searches it in the dictionary, because the browser cannot select its text. |
 | 2026-12-28 | Searching a sentence lists its words directly, in the dictionary and together with the answer of AI. Whatever has an entry of its own, such as an idiom, is not split. |
+| 2026-12-28 | For a text by AI, the user chooses few, some or many words instead of a number. The number follows the length, from 50 to 800 characters. |
+| 2026-12-28 | The app suggests the grammar of a text by AI, from what is in learning. Leaving it to AI is one tap away. This replaces that a text has no grammar unless points are chosen. |
+| 2026-12-28 | Texts by AI have more kinds: everyday texts, media and stories. Opinions and culture were left out. |
+| 2026-12-29 | There is one Practice for older words, for any filter and in the order of the library, with small questions or show and judge. It never changes the schedule. A separate round for older words was preferred to mixing them into rounds of new words. |
+| 2026-12-29 | New words are also asked by sound, from the meaning, as a gap in their example and by putting them together. A word still gets two to four questions. |
+| 2026-12-29 | A new word with known characters starts with a guess, the first look names known words with the same character, and a round of new words ends its questions with matching pairs. Speaking the word was left out. |
+| 2026-12-29 | Characters of unknown pinyin are looked up with the handwriting keyboard of the iPhone first. If that fails, the user draws them in the search and AI reads the drawing, as cheaply as possible. The pad stays open for the next character. |
+| 2026-12-29 | The search has one line: the switch between dictionary and AI is beside the text, with icons only. A sentence has no "Ask AI" above its words, because the switch does the same. |
+| 2026-12-29 | The grammar filters are one row of chips. Level and state open a sheet, which costs a tap more but leaves the height to the list. |
 
 Add a row when a product decision is made or reversed, and update the rules
 in [concepts](../concepts.md) or [AI](ai.md) to match.

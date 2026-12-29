@@ -5,7 +5,8 @@ Hanzi, or one with two or more that finds nothing, offers "Read this text".
 
 - **Start.** The reader starts with "My texts" each time the app starts. Coming back from another screen
   shows the text that was left open, or the list if the user had returned to it. What was typed for a new text, or as
-  the topic of a text by AI, is still in the form until it is used or cancelled, or the app is closed.
+  the topic of a text by AI, is still in the form until it is used or cancelled, or the app is closed. The same holds for changes to a saved
+  text that were not saved: "Change this text" shows them again, and "Cancel" discards them. The list comes back at the same place.
 - **My texts.** Up to 500 texts are saved in the account, changed and deleted, also several at once with the list icon. Their number is
   in the search field, and the limit is shown once 90% of it is used.
   A new text is saved by itself; one from the search only with "Save this text". Without room, a text can
@@ -67,11 +68,18 @@ The details of a tapped word start with the sentence around it, to hear it or to
 "Write" in the list of texts asks DeepSeek for a text made from the user's words. It is saved like any other text and has
 the robot icon in the list and above the text, also after the user changed it.
 
-- **Choices.** Kind (story, dialogue, message, facts), about 80, 150 or 300 characters, up to 10 words being learned, up to 6 new
-  words, up to three [grammar points](grammar.md#grammar), and an optional topic. The defaults are a story of 150 characters with 5 and 2 words and no grammar.
-  The last choices are stored with the account, except the topic and the grammar.
-- **Grammar.** Up to four points in learning can be tapped directly; "More" opens all, with a search. "Write a text" at the examples of a
-  grammar point opens the same form in the reader with this point chosen.
+- **Choices.** One of 16 kinds, from story and dialogue to diary, news or joke; about 50 to 800 characters; the amount of words being learned and
+  of new words; [grammar points](grammar.md#grammar); and an optional topic. The defaults are a story of 150 characters with some words being
+  learned, few new ones and suggested grammar. The last choices are stored with the account, except the topic and the user's own choice of points.
+- **Amounts** are none, few, some or many. The number follows the length and is shown: "some" words being learned are 2 of 50 characters,
+  5 of 150 and 18 of 800. The table is in [text-wishes.ts](../../src/lib/reader/text-wishes.ts).
+- **Grammar** has four ways:
+  - **Suggested:** points in learning, first those missed in the last practice, then those not practiced yet, then those practiced longest ago.
+    Up to 100 characters get one, up to 300 two, longer texts three. "Others" shows the next ones. Without points in learning, it is the "Next for you" of the grammar screen.
+  - **AI decides:** the first 12 of these points are sent, and AI uses those that fit the text.
+  - **My choice:** up to three. Four points in learning can be tapped directly; "More" opens all, with a search. "Write a text" at the examples of a
+    grammar point opens the form with this point chosen, which does not change the stored choice.
+  - **None.**
 - **Words being learned** come from the least known, those forgotten at least twice, those reviewed within 12 hours before the last
   answer, or those with any of the chosen tags. They are drawn from three times as many, so that texts differ. Words excluded from review
   are left out. If none fits, the app says so before asking AI.
@@ -82,7 +90,7 @@ the robot icon in the list and above the text, also after the user changed it.
 - **Conditions.** The user needs a key, 30 known words and room for another text. This is checked before anything is paid for.
 - **Waiting.** The user can go on. The text opens by itself only if the form is still open; otherwise it is in the list, and on other
   screens a message says so. A text that could not be saved can be saved again until the app is closed.
-- **Text of the day.** The first entry of the list writes one with the last choices and any topic. If no word fits the choice of words, it takes the least
+- **Text of the day.** The first entry of the list writes one with the last choices and any topic. After "My choice", it has no wished grammar. If no word fits the choice of words, it takes the least
   known. It does not count toward the 500. From the next day on, another one can be written, which replaces it. "Keep" makes it a normal text.
 
 ## Words the user knows already

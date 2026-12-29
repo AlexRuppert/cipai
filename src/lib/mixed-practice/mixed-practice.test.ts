@@ -25,6 +25,7 @@ import {
   withOdd,
   withoutQuestion,
   withoutSynonyms,
+  withQuestionAgain,
   type ListenQuestion,
   type MixedQuestion,
   type MixedRound,
@@ -336,6 +337,50 @@ describe('a round', () => {
     expect(withoutQuestion(answered, 1)).toMatchObject({
       questions: [GAP, ODD],
       answers: [true],
+    })
+  })
+
+  describe('gets a removed question back', () => {
+    const questions = [GAP, RIDDLE, ODD]
+    const undo = (answers: boolean[], index: number, next: boolean[] = []) => {
+      const before = round('1', { questions, answers })
+      const rest = next.reduce(withAnswer, withoutQuestion(before, index))
+      const removed = {
+        question: questions[index]!,
+        index,
+        answer: answers[index],
+      }
+      const result = withQuestionAgain(rest, removed, index)
+      return { ...result.round, position: result.position }
+    }
+
+    test('with its answer, while the next question stays open', () => {
+      expect(undo([true, false], 1)).toMatchObject({
+        questions,
+        answers: [true, false],
+        position: 2,
+      })
+    })
+    test('without an answer, to be asked now', () => {
+      expect(undo([true], 1)).toMatchObject({
+        questions,
+        answers: [true],
+        position: 1,
+      })
+    })
+    test('after the question that was answered meanwhile', () => {
+      expect(undo([true], 1, [false])).toMatchObject({
+        questions: [GAP, ODD, RIDDLE],
+        answers: [true, false],
+        position: 1,
+      })
+    })
+    test('to be asked first, if the round has just started again', () => {
+      expect(undo([true, false, true], 0)).toMatchObject({
+        questions,
+        answers: [true, false, true],
+        position: 0,
+      })
     })
   })
 

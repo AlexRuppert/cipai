@@ -7,7 +7,9 @@ import {
 } from '@/lib/reader/saved-text'
 import type { TextFilter, TextSort } from '@/lib/reader/text-filter'
 import { onOtherUser } from '@/lib/auth/user-change'
-import { writable } from '@/lib/svelte.svelte'
+import type { RowPlace } from '@/lib/row-place'
+import { writable, writableRaw } from '@/lib/svelte.svelte'
+import type { ReaderDto } from '@/server/api/reader/reader.schema'
 
 const STORAGE_KEY = 'cipai.reader.v1'
 
@@ -16,8 +18,19 @@ export const savedText = writable<SavedText>(
   parseSavedText(localStorage.getItem(STORAGE_KEY)),
 )
 
+/** Only what depends on the changed fields is computed again: the position changes at each pause. */
 export function updateSavedText(changes: Partial<SavedText>) {
-  savedText.value = { ...savedText.value, ...changes }
+  Object.assign(savedText.value, changes)
+  store()
+}
+
+/** For another text. */
+function replaceSavedText(next: SavedText) {
+  savedText.value = next
+  store()
+}
+
+function store() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(savedText.value))
   } catch (error) {
@@ -38,9 +51,18 @@ export const textList = writable<{
   sort: TextSort
 }>({ query: '', filter: {}, sort: 'date' })
 
+/** All texts as they were loaded last, so that the list is there at once. */
+export const savedTexts = writableRaw<ReaderDto.SavedText[] | null>(null)
+/** Where the user was in it: the first text on the screen. Null at the top. */
+export const textsPlace = writableRaw<
+  (RowPlace & { list: string; key: string }) | null
+>(null)
+
 onOtherUser(() => {
+  savedTexts.value = null
+  textsPlace.value = null
   textList.value = { query: '', filter: {}, sort: 'date' }
-  updateSavedText(EMPTY_TEXT)
+  replaceSavedText(EMPTY_TEXT)
   isTextOpen.value = false
 })
 
@@ -59,7 +81,7 @@ export function openText(
     isFinished?: boolean
   } = {},
 ) {
-  updateSavedText(
+  replaceSavedText(
     switchText(savedText.value, {
       id,
       title: title ?? '',
@@ -73,5 +95,5 @@ export function openText(
 
 /** Call it with all texts that the server has. */
 export function followServer(texts: Parameters<typeof followTexts>[1]) {
-  updateSavedText(followTexts(savedText.value, texts))
+  replaceSavedText(followTexts(savedText.value, texts))
 }

@@ -1,5 +1,7 @@
 <script lang="ts">
   import AddableWord from '@/components/AddableWord.svelte'
+  import ChoiceSheet from '@/components/ChoiceSheet.svelte'
+  import FilterChip from '@/components/FilterChip.svelte'
   import GrammarChapterHeading from '@/components/GrammarChapterHeading.svelte'
   import GrammarChapterNav from '@/components/GrammarChapterNav.svelte'
   import GrammarLevelSheet from '@/components/GrammarLevelSheet.svelte'
@@ -10,13 +12,12 @@
   import LoadingBar from '@/components/LoadingBar.svelte'
   import Notice from '@/components/Notice.svelte'
   import SearchInput from '@/components/SearchInput.svelte'
-  import SearchModeSwitch from '@/components/SearchModeSwitch.svelte'
   import {
     filterChapters,
     neededWords,
     type CatalogueEntry,
   } from '@/lib/grammar/grammar'
-  import { GrammarWords } from '@/lib/grammar/grammar-words.svelte'
+  import { count } from '@/lib/count'
   import { chapters } from '@/lib/grammar/catalogue'
   import { grammarPoints } from '@/lib/grammar/points'
   import { searchPoints } from '@/lib/grammar/search'
@@ -29,7 +30,9 @@
     grammarList,
     grammarStates,
     loadGrammarStates,
+    pointWords,
   } from '@/stores/grammar'
+  import ChevronDown from '@lucide/svelte/icons/chevron-down'
   import CheckCheck from '@lucide/svelte/icons/check-check'
   import Dumbbell from '@lucide/svelte/icons/dumbbell'
   import EllipsisVertical from '@lucide/svelte/icons/ellipsis-vertical'
@@ -64,13 +67,21 @@
     query ? found : visible.flatMap(({ points }) => points),
   )
 
-  const words = new GrammarWords()
+  const words = pointWords.value
+  // what was added before is in the library when the words have been loaded again
+  words.addedKeys.clear()
   const needed = new Map(
     [...grammarPoints.values()].map((point) => [point.id, neededWords(point)]),
   )
   const load = () => words.load([...needed.values()].flat())
   load()
-  loadGrammarStates()
+
+  let hasStatesFailed = $state<boolean>(false)
+  async function loadStates() {
+    hasStatesFailed = false
+    hasStatesFailed = !(await loadGrammarStates())
+  }
+  loadStates()
 
   const missingOf = (id: string) => words.missing(needed.get(id) ?? []).length
   const suggestion = $derived(
@@ -81,6 +92,8 @@
       : undefined,
   )
   const isLoading = $derived(words.state === 'loading' || !grammarStates.value)
+  /** Without the states of before, nothing can be changed. */
+  const lacksStates = $derived(hasStatesFailed && !grammarStates.value)
 
   const neededHere = $derived(
     shownPoints.map(({ id, title }) => ({
@@ -132,23 +145,7 @@
   }
 
   const ALL = { value: 'all', label: 'All' }
-  /** All in one grid, so that they have the same edges. */
   const filters = $derived([
-    {
-      name: 'Show',
-      value: shownList.tab as string,
-      options: [
-        { value: 'points', label: 'Points' },
-        {
-          value: 'words',
-          label: missing.length
-            ? `Missing words ${missing.length}`
-            : 'Missing words',
-        },
-      ],
-      onChange: (value: string) =>
-        change({ tab: value === 'words' ? 'words' : 'points' }),
-    },
     {
       name: 'HSK',
       value: `${shownList.level ?? 'all'}`,
@@ -176,6 +173,7 @@
         }),
     },
   ])
+  let openFilter = $state<string | null>(null)
   /** Whole chapters, for how much of each is learned. */
   const chapterPoints = new Map(
     written.map(({ title, points }) => [title, points]),
@@ -191,15 +189,11 @@
   />
 {/snippet}
 
-<div
-  class="relative mx-auto min-h-full w-full max-w-3xl p-4"
-  bind:this={screen}
-  {@attach restorePosition}
->
+<div class="page" bind:this={screen} {@attach restorePosition}>
   {#if words.state === 'loading'}<LoadingBar />{/if}
   <!-- All boxes share their edges, and all text starts 14px inside of them, on one line. -->
   <div class="flex items-center justify-between gap-2 pb-3">
-    <h1 class="pl-3.5 text-2xl font-semibold">Grammar</h1>
+    <h1 class="page-title pl-3.5">Grammar</h1>
     <div class="flex items-center">
       <button
         type="button"
@@ -227,7 +221,13 @@
       </LazyPopup>
     </div>
   </div>
-  {#if shownList.tab === 'points' && !query && (suggestion || isLoading)}
+  {#if lacksStates}
+    <Notice
+      text="What you have learned could not be loaded."
+      action="Try again"
+      onAction={loadStates}
+    />
+  {:else if shownList.tab === 'points' && !query && (suggestion || isLoading)}
     <!-- the place is kept while loading -->
     <div class="mb-3 h-21">
       {#if suggestion}
@@ -246,13 +246,31 @@
     bind:searchQuery={() => shownList.query, (query) => change({ query })}
     onSubmit={() => {}}
   />
-  <div class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 py-1">
-    {#each filters as { name, value, options, onChange } (name)}
-      <span class="pl-3.5 text-sm" aria-hidden="true">{name}</span>
-      <div class="py-1" role="group" aria-label={name}>
-        <SearchModeSwitch isWide {value} {options} {onChange} />
-      </div>
+  <div class="flex flex-wrap gap-x-1.5 py-1" role="group" aria-label="Filters">
+    {#each filters as { name, value, options } (name)}
+      {const label = $derived(
+        options.find((option) => option.value === value)?.label ?? value,
+      )}
+      <FilterChip
+        isOn={value !== 'all'}
+        label={`${name}: ${label}. Change`}
+        onclick={() => (openFilter = name)}
+      >
+        {name}: {label.toLowerCase()}
+        <ChevronDown class="size-4 shrink-0" />
+      </FilterChip>
     {/each}
+    <!-- stays while its words are shown, as the way back -->
+    {#if missing.length || shownList.tab === 'words'}
+      <FilterChip
+        isOn={shownList.tab === 'words'}
+        label={count(missing.length, 'missing word')}
+        onclick={() =>
+          change({ tab: shownList.tab === 'words' ? 'points' : 'words' })}
+      >
+        {missing.length} missing
+      </FilterChip>
+    {/if}
   </div>
 
   {#if shownList.tab === 'points'}
@@ -322,6 +340,18 @@
     <Notice text="You have all words that these points need." />
   {/if}
 </div>
+
+{#each filters as { name, value, options, onChange } (name)}
+  {#if openFilter === name}
+    <ChoiceSheet
+      title={name}
+      {options}
+      {value}
+      onChoose={onChange}
+      onClose={() => (openFilter = null)}
+    />
+  {/if}
+{/each}
 
 {#if isChoosingLevel}
   <GrammarLevelSheet

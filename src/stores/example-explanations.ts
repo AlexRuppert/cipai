@@ -1,76 +1,57 @@
 import { LocalDictionaryApi } from '@/lib/api/dictionary'
 import { explainSentence } from '@/lib/llm/explainSentence'
+import { offerUndo } from '@/lib/offer-undo'
 import type { SentenceExplanation } from '@/lib/reader/sentence-explanation'
-import { writableRaw } from '@/lib/svelte.svelte'
 import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
-import { llmApiKey } from './app'
+import { createAnswers } from './ai-answers'
 
-interface Known {
-  /** Null once it was deleted. */
-  explanation?: SentenceExplanation | null
-  isLoading?: boolean
-  /** Asked without a key. */
-  needsKey?: boolean
-  error?: string
-}
 type Phrase = Pick<
   PhraseDto.Output.Get,
   'key' | 'example' | 'exampleExplanation'
 >
 
-/** Asked for since the app was opened, by entry and example, which can be corrected. */
-const known = writableRaw<ReadonlyMap<string, Known>>(new Map())
+/** By entry and example, which can be corrected. */
+const answers = createAnswers<SentenceExplanation>()
 
 const sentenceOf = ({ example }: Phrase) => example?.charText ?? ''
 const idOf = (phrase: Phrase) => `${phrase.key} ${sentenceOf(phrase)}`
 
-function remember(id: string, news: Known) {
-  const explanation = known.value.get(id)?.explanation
-  known.value = new Map(known.value).set(id, { explanation, ...news })
-}
-
 /** With what was saved before, unless that is about an earlier example. */
-export function exampleState(phrase: Phrase): Known {
-  const state = known.value.get(idOf(phrase))
+export function exampleState(phrase: Phrase) {
+  const state = answers.stateOf(idOf(phrase))
   const saved = phrase.exampleExplanation
   return {
     ...state,
-    explanation:
-      state?.explanation !== undefined
-        ? state.explanation
+    answer:
+      state?.answer !== undefined
+        ? state.answer
         : saved?.sentence === sentenceOf(phrase)
           ? saved
           : null,
   }
 }
 
+const save = (phrase: Phrase, explanation: SentenceExplanation | null) =>
+  LocalDictionaryApi.saveExampleExplanation(
+    phrase.key,
+    sentenceOf(phrase),
+    explanation,
+  )
+
 /** Costs the user tokens, so call it only for a tap. */
 export async function explainExample(phrase: Phrase) {
-  const id = idOf(phrase)
-  const sentence = sentenceOf(phrase)
-  if (known.value.get(id)?.isLoading) return
-  if (!llmApiKey.value) return remember(id, { needsKey: true })
-  remember(id, { isLoading: true })
-  try {
-    const explanation = await explainSentence(sentence)
-    remember(id, { explanation })
-    await LocalDictionaryApi.saveExampleExplanation(
-      phrase.key,
-      sentence,
-      explanation,
-    )
-  } catch (error) {
-    remember(id, {
-      error: error instanceof Error ? error.message : 'Unknown error',
-    })
-  }
+  const explanation = await answers.ask(idOf(phrase), () =>
+    explainSentence(sentenceOf(phrase)),
+  )
+  if (explanation) await save(phrase, explanation)
 }
 
 export async function deleteExampleExplanation(phrase: Phrase) {
-  const result = await LocalDictionaryApi.saveExampleExplanation(
-    phrase.key,
-    sentenceOf(phrase),
-    null,
-  )
-  if (result !== 'failed') remember(idOf(phrase), { explanation: null })
+  const before = exampleState(phrase).answer
+  if (!before || (await save(phrase, null)) === 'failed') return
+  answers.remember(idOf(phrase), { answer: null })
+  offerUndo('Explanation deleted', async () => {
+    if ((await save(phrase, before)) !== 'failed')
+      answers.remember(idOf(phrase), { answer: before })
+  })
 }

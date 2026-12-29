@@ -2,18 +2,19 @@
 <script lang="ts">
   import { FlashcardsApi } from '@/lib/api/flashcards'
   import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
-  import { count } from '@/lib/statistics/texts'
+  import { count } from '@/lib/count'
+  import { tagLabel } from '@/lib/tags/arrange-tags'
   import type { KnownTag, TaggableWord } from '@/lib/tags/tagging'
   import type { TagDto } from '@/server/api/tags/tags.schema'
   import { startTagging } from '@/stores/bulk-tagging'
   import Sparkles from '@lucide/svelte/icons/sparkles'
-  import X from '@lucide/svelte/icons/x'
   import { Dialog } from '@skeletonlabs/skeleton-svelte'
   import { untrack } from 'svelte'
-  import AiKeyNeeded from './AiKeyNeeded.svelte'
+  import AiProblem from './AiProblem.svelte'
   import BottomSheet from './BottomSheet.svelte'
-  import FilterChip from './FilterChip.svelte'
   import Notice from './Notice.svelte'
+  import RemovableChip from './RemovableChip.svelte'
+  import SearchModeSwitch from './SearchModeSwitch.svelte'
   import TagsPicker, { type TagCreateInput } from './TagsPicker.svelte'
 
   interface Props {
@@ -92,15 +93,16 @@
       AI prefers your tags and suggests few new ones. You choose what is saved.
     </Dialog.Description>
     {#if hasBoth && !chosen.length}
-      <div class="flex flex-wrap gap-x-1.5" role="group" aria-label="Words">
-        <FilterChip isOn={!isAll} onclick={() => (isAll = false)}>
-          Without tags
-          <span class="opacity-70">{untagged.length}</span>
-        </FilterChip>
-        <FilterChip isOn={isAll} onclick={() => (isAll = true)}>
-          All
-          <span class="opacity-70">{words?.length}</span>
-        </FilterChip>
+      <div class="py-2" role="group" aria-label="Words">
+        <SearchModeSwitch
+          isWide
+          value={isAll ? 'all' : 'untagged'}
+          options={[
+            { value: 'untagged', label: `Without tags ${untagged.length}` },
+            { value: 'all', label: `All ${words?.length}` },
+          ]}
+          onChange={(value) => (isAll = value === 'all')}
+        />
       </div>
     {/if}
     <h3 class="heading pt-2 text-sm">Only these tags</h3>
@@ -109,18 +111,11 @@
     </p>
     <div class="flex flex-wrap gap-x-1.5">
       {#each chosen as tag (tag.id)}
-        <span class="animate-rise-in max-w-full">
-          <FilterChip
-            isOn
-            label={`Remove ${tag.name}`}
-            onclick={() => remove(tag.id)}
-          >
-            <span class="truncate">
-              {tag.emoji ? `${tag.emoji} ` : ''}{tag.name}
-            </span>
-            <X class="size-3.5 shrink-0" />
-          </FilterChip>
-        </span>
+        <RemovableChip
+          text={tagLabel(tag)}
+          label={`Remove ${tag.name}`}
+          onclick={() => remove(tag.id)}
+        />
       {/each}
     </div>
     <TagsPicker
@@ -132,7 +127,7 @@
   {/if}
   {#snippet footer()}
     <div class="min-w-0 flex-1">
-      {#if needsKey}<AiKeyNeeded onLeave={onClose} />{/if}
+      <AiProblem status={{ needsKey }} onLeave={onClose} />
       <div class="flex gap-2">
         <Dialog.CloseTrigger class="btn preset-tonal h-11">
           Cancel

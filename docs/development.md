@@ -59,7 +59,7 @@ configure the browser.
 | `bun run ui` | Try a screen in a real browser with test data; see [browser tests](#browser-tests). |
 | `bun run smoke` | Try the built server, UI and CLI as the Docker image runs them, on an empty temporary database. Build first. |
 | `bun run search:snapshot save`, then `compare` | Show whether a change alters dictionary results or their speed, and which examples do not find the expected word first. Reads a copy of the local database. |
-| `bun run ai:try <prompt> '<json>'` | Send one real request to the AI to judge a prompt. Costs tokens; the same request again shows the saved answer. |
+| `bun run ai:try <prompt> '<json>'` | Send one real request to the AI to judge a prompt. Costs tokens; the same request again shows the saved answer. For a prompt about an image, give `--image <PNG file>` instead of the JSON. |
 | `bun run api:timing [path]` | Time API requests on the test library, in memory. `--dictionary` adds the full dictionary, `--large-library` also 4,000 known words, `--lists` a word list with 2,000 words. |
 | `bun run test:server` | Run Bun tests on an in-memory database. |
 | `bun run lint`, `bun run format` | Run oxlint; format with Prettier. |
@@ -182,14 +182,21 @@ bun run ui --serve   # stay open, for your own browser
 
 **Try several cases in one run,** separated by `restart`, as in
 `bun run ui tones "click=Speak" text restart "click=Hear" text`. Compiling the app takes most of the time, a further
-case only about a second. Do not start several runs at the same time: they all compile and slow each other down.
+case only about a second. Do not start several runs at the same time, or one beside `verify`: they slow each other down, and tests run into their time limit.
 
-To search, focus the field first; the first `input` of the screen is the mode switch:
-`bun run ui search --test-library "eval=(document.querySelector('input:not([type=radio])').focus(),1)" "type=学习" "press=Enter"`.
+"The app did not start" with `reading 'nodes'` right after importing a new icon or package is no bug of the change: Vite was still bundling it. Run it again.
+
+To search, fill the field: `bun run ui search --test-library "field=学习" "press=Enter" text`.
+
+When you do not know the exact labels, use `try=` instead of `click=`: a wrong `click=` ends the whole run, while `try=` lists the
+controls that are there and goes on. The run still counts as failed.
 
 `restart` also empties local storage, so what is there afterwards came from the account. Signing out is refused in this tool ("Invalid origin").
 When `eval=` clicks by itself, skip buttons that are not visible (`checkVisibility({ visibilityProperty: true })`): the hidden "Next" of a training
 is in the page and would skip the question.
+
+To go through a round of small questions, open `'review?plan=%7B%22isLearning%22%3Atrue%7D'` (new words) or "Practice words" in More, and answer in one `eval=`. Choose by
+what is asked, not by position: a wrong answer comes back until it is right, so a script that guesses never ends. After an answer, the right options contain `[aria-label=right]`.
 
 To load a file, name it: `bun run ui settings "file=src/lib/transfer/samples/version-5.zip" "wait=2 words" "click=Load"`.
 

@@ -2,78 +2,63 @@ import { LocalDictionaryApi } from '@/lib/api/dictionary'
 import type { Explanation } from '@/lib/dictionary/explanation'
 import { contentOf, type EntryContent } from '@/lib/dictionary/entry-content'
 import { explainWord } from '@/lib/llm/explainWord'
+import { offerUndo } from '@/lib/offer-undo'
 import { writableRaw } from '@/lib/svelte.svelte'
 import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
-import { llmApiKey } from './app'
+import { createAnswers } from './ai-answers'
 import { rememberCorrection } from './corrections'
 
-interface Known {
-  /** Null once it was deleted. */
-  explanation?: Explanation | null
-  source?: string
-  isLoading?: boolean
-  /** Asked without a key. */
-  needsKey?: boolean
-  error?: string
-}
+/** By key of the entry. */
+const answers = createAnswers<Explanation>()
+/** Of entries that AI has completed, which can change where they come from. */
+const sources = writableRaw<ReadonlyMap<string, string>>(new Map())
 
-/**
- * Asked for since the app was opened, by key of the entry. Kept here and not in the card, so
- * that an answer is not lost when its card is scrolled away or the screen is left.
- */
-const known = writableRaw<ReadonlyMap<string, Known>>(new Map())
+const rememberSource = (key: string, source: string) =>
+  (sources.value = new Map(sources.value).set(key, source))
 
-function remember(key: string, news: Known) {
-  const { explanation, source } = known.value.get(key) ?? {}
-  known.value = new Map(known.value).set(key, { explanation, source, ...news })
-}
-
-export const explanationState = (key: string) => known.value.get(key)
+export const explanationState = (key: string) => answers.stateOf(key)
 
 /** Use this wherever an entry is shown, so that what AI added appears at once. */
 export function withExplanation(
   phrase: PhraseDto.Output.Get,
 ): PhraseDto.Output.Get {
-  const { explanation, source } = known.value.get(phrase.key) ?? {}
-  if (explanation === undefined && !source) return phrase
+  const answer = answers.stateOf(phrase.key)?.answer
+  const source = sources.value.get(phrase.key)
+  if (answer === undefined && !source) return phrase
   return {
     ...phrase,
     source: source ?? phrase.source,
-    ...(explanation !== undefined && { explanation }),
+    ...(answer !== undefined && { explanation: answer }),
   }
 }
 
 /** Costs the user tokens, so call it only for a tap. */
 export async function explain(phrase: PhraseDto.Output.Get) {
   const { key } = phrase
-  if (known.value.get(key)?.isLoading) return
-  if (!llmApiKey.value) return remember(key, { needsKey: true })
-  remember(key, { isLoading: true })
-  try {
-    const { explanation, ...additions } = await explainWord(phrase)
-    remember(key, { explanation })
-
-    const before = contentOf(phrase)
-    const result = await LocalDictionaryApi.saveExplanation(
-      key,
-      explanation,
-      additions,
-    )
-    // an answer of AI search has contents of its own, even if the dictionary has the word
-    const isEntry = result.status === 'saved' && phrase.id > 0
-    if (isEntry) remember(key, { source: result.phrase.source })
-    rememberCorrection(
-      key,
-      before,
-      isEntry
-        ? contentOf(result.phrase)
-        : contentOf({ ...before, ...additions }),
-    )
-  } catch (error) {
-    remember(key, {
-      error: error instanceof Error ? error.message : 'Unknown error',
-    })
-  }
+  let additions: Omit<
+    Awaited<ReturnType<typeof explainWord>>,
+    'explanation'
+  > = {}
+  const explanation = await answers.ask(key, async () => {
+    const { explanation, ...others } = await explainWord(phrase)
+    additions = others
+    return explanation
+  })
+  if (!explanation) return
+  const before = contentOf(phrase)
+  const result = await LocalDictionaryApi.saveExplanation(
+    key,
+    explanation,
+    additions,
+  )
+  // an answer of AI search has contents of its own, even if the dictionary has the word
+  const isEntry = result.status === 'saved' && phrase.id > 0
+  if (isEntry) rememberSource(key, result.phrase.source)
+  rememberCorrection(
+    key,
+    before,
+    isEntry ? contentOf(result.phrase) : contentOf({ ...before, ...additions }),
+  )
 }
 
 /** Keeps an example that AI wrote anyway, if the dictionary has the word but no example. */
@@ -86,7 +71,7 @@ export async function fillExample(
   })
   if (result.status !== 'saved' || result.phrase.source !== 'LLM') return
   const { phrase } = result
-  remember(key, { ...known.value.get(key), source: phrase.source })
+  rememberSource(key, phrase.source)
   rememberCorrection(
     key,
     contentOf({ ...phrase, example: null }),
@@ -94,7 +79,14 @@ export async function fillExample(
   )
 }
 
-export async function deleteExplanation(key: string) {
-  const { status } = await LocalDictionaryApi.saveExplanation(key, null)
-  if (status !== 'failed') remember(key, { explanation: null })
+export async function deleteExplanation(key: string, before: Explanation) {
+  if (!(await change(key, null))) return
+  offerUndo('Explanation deleted', () => change(key, before))
+}
+
+async function change(key: string, answer: Explanation | null) {
+  const { status } = await LocalDictionaryApi.saveExplanation(key, answer)
+  if (status === 'failed') return false
+  answers.remember(key, { answer })
+  return true
 }

@@ -1,8 +1,8 @@
 <!-- Chooses tags for words that are not in the library yet. -->
 <script lang="ts">
-  import { TagsApi } from '@/lib/api/tags'
   import type { TagDto } from '@/server/api/tags/tags.schema'
   import type { TaggedPhrase } from '@/stores/tag-suggestions'
+  import { createTag } from '@/stores/tags'
   import TagsPicker, { type TagCreateInput } from './TagsPicker.svelte'
 
   type Tag = Pick<TagDto.Output.Get, 'id' | 'name' | 'color' | 'emoji'>
@@ -26,7 +26,7 @@
   }
 
   async function create(inputs: TagCreateInput[]) {
-    const created = await Promise.all(inputs.map((i) => TagsApi.create(i)))
+    const created = await Promise.all(inputs.map((i) => createTag(i)))
     const added = created.filter((tag) => tag !== null)
     return added.length > 0 && add(added)
   }

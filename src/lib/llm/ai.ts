@@ -13,6 +13,7 @@ export async function invoke(
   prompt: keyof typeof systemPrompts,
   userPrompt: string,
   maxTokens: number,
+  image?: string,
 ): Promise<unknown> {
   const apiKey = getApiKey()
   if (!apiKey) {
@@ -21,5 +22,5 @@ export async function invoke(
     )
   }
   const { systemPrompts } = await import('./systemPrompts')
-  return requestJson(apiKey, systemPrompts[prompt], userPrompt, maxTokens)
+  return requestJson(apiKey, systemPrompts[prompt], userPrompt, maxTokens, image)
 }

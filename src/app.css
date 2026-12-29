@@ -128,6 +128,15 @@ body {
 /* Headings differ from the text and entries around them by color and font: on the dark
    background, shades of gray look the same. */
 @layer components {
+  /* A screen whose content scrolls as a whole; all have the same edges. */
+  .page {
+    @apply relative mx-auto min-h-full w-full max-w-3xl p-4;
+  }
+
+  .page-title {
+    @apply text-2xl font-semibold;
+  }
+
   .heading,
   .heading-band {
     color: var(--color-amber-300);

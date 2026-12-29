@@ -1,4 +1,4 @@
-import { TagsApi } from '@/lib/api/tags'
+import { errorText } from '@/lib/error-text'
 import { onOtherUser } from '@/lib/auth/user-change'
 import { getKey } from '@/lib/dictionary/dictionary'
 import { tagWords } from '@/lib/llm/tagWords'
@@ -11,6 +11,7 @@ import {
 } from '@/lib/tags/tagging'
 import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
 import { llmApiKey } from './app'
+import { allTags, loadTags } from './tags'
 
 export type TaggedPhrase = Pick<
   PhraseDto.Output.Get,
@@ -68,7 +69,7 @@ export async function suggestTags(phrase: TaggedPhrase) {
   if (!llmApiKey.value) return remember({ needsKey: true })
   remember({ isLoading: true })
   try {
-    const known = await TagsApi.load()
+    const known = (await loadTags()) ? allTags.value : null
     // without them, AI would invent tags that exist
     if (!known) throw new Error('Your tags could not be loaded.')
     const { charText, pinyinText, definitions } = phrase
@@ -90,7 +91,7 @@ export async function suggestTags(phrase: TaggedPhrase) {
     remember({ tags })
   } catch (error) {
     remember({
-      error: error instanceof Error ? error.message : 'Unknown error',
+      error: errorText(error),
     })
   }
 }

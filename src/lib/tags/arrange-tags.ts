@@ -21,3 +21,12 @@ export function mergeTags<T extends Tag>(tags: T[], added: T[]): T[] {
   const missing = added.filter(({ id }) => tags.every((tag) => tag.id !== id))
   return missing.length ? [...tags, ...missing] : tags
 }
+
+/** Its name as it is shown everywhere, after its emoji. */
+export const tagLabel = ({
+  name,
+  emoji,
+}: {
+  name: string
+  emoji?: string | null
+}) => (emoji ? `${emoji} ${name}` : name)

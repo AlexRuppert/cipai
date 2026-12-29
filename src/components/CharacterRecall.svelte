@@ -1,8 +1,8 @@
 <!-- One character to recall. Created anew for each question. -->
 <script lang="ts">
   import type { TrainingWord } from '@/lib/characters/training'
-  import { scrollToShow, takeFocus } from '@/lib/focus'
   import type { CharactersDto } from '@/server/api/characters/characters.schema'
+  import AnswerBox from './AnswerBox.svelte'
   import CharacterAnswer from './CharacterAnswer.svelte'
   import StepButtons from './StepButtons.svelte'
   import TrainingStep from './TrainingStep.svelte'
@@ -32,15 +32,7 @@
   </p>
   <p class="text-center text-7xl leading-tight" lang="zh">{character.char}</p>
   {#if isRevealed}
-    <section
-      class="animate-rise-in rounded-lg bg-surface-500/10 p-4 outline-none"
-      aria-label="Answer"
-      tabindex="-1"
-      {@attach takeFocus}
-      {@attach scrollToShow}
-    >
-      <CharacterAnswer {character} {words} />
-    </section>
+    <AnswerBox><CharacterAnswer {character} {words} /></AnswerBox>
   {/if}
   {#snippet actions()}
     {#if isRevealed}

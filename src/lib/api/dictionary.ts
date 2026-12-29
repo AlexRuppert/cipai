@@ -4,6 +4,7 @@ import { getKey } from '@/lib/dictionary/dictionary'
 import { createResultCache } from '@/lib/search/result-cache'
 import type { ExplainAnswer } from '@/lib/llm/parseExplanation'
 import type { SentenceExplanation } from '@/lib/reader/sentence-explanation'
+import type { CharacterDto } from '@/server/api/dictionary/characters/characters.schema'
 import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
 import { client } from './client'
 import { errorHandler } from './error-handler'
@@ -24,8 +25,9 @@ export class LocalDictionaryApi {
   /** Counts up whenever results from before may be outdated. */
   static changes = 0
 
+  /** Null if it failed, unlike characters without details. */
   static async getCharacters(chars: string[]) {
-    return cachedBatch(
+    return cachedBatch<CharacterDto.Output.Get>(
       'dict/characters',
       TTL.characters,
       chars,
@@ -33,7 +35,7 @@ export class LocalDictionaryApi {
         const { data, error } = await client.api.dictionary.characters.get({
           query: { q: missing },
         })
-        return errorHandler([], data, error) ?? []
+        return errorHandler<CharacterDto.Output.Get[] | null>(null, data, error)
       },
       (item, key) => item.char === key,
     )
@@ -64,7 +66,7 @@ export class LocalDictionaryApi {
     return errorHandler(null, data, error) !== null
   }
   static async getCharactersPinyin(chars: string[]) {
-    return cachedBatch(
+    const found = await cachedBatch(
       'dict/charactersPinyin',
       TTL.charactersPinyin,
       chars,
@@ -77,6 +79,7 @@ export class LocalDictionaryApi {
       },
       (item, key) => item.char === key,
     )
+    return found ?? []
   }
   /** Null if the search failed, unlike one that finds nothing. */
   static async search(query: string) {

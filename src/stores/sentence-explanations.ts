@@ -2,24 +2,13 @@ import { ReaderApi } from '@/lib/api/reader'
 import { onOtherUser } from '@/lib/auth/user-change'
 import { explainSentence } from '@/lib/llm/explainSentence'
 import type { SentenceExplanation } from '@/lib/reader/sentence-explanation'
-import { writableRaw } from '@/lib/svelte.svelte'
-import { llmApiKey } from './app'
+import { offerUndo } from '@/lib/offer-undo'
+import { createAnswers } from './ai-answers'
 import { savedText } from './reader'
 
-interface Known {
-  /** Null once it was deleted. */
-  explanation?: SentenceExplanation | null
-  isLoading?: boolean
-  /** Asked without a key. */
-  needsKey?: boolean
-  error?: string
-}
-
-/**
- * By sentence and not by text, because nothing else is sent. Kept here so that an answer is
- * not lost when the text is left.
- */
-const known = writableRaw<ReadonlyMap<string, Known>>(new Map())
+/** By sentence and not by text, because nothing else is sent. */
+const answers = createAnswers<SentenceExplanation>()
+const { known, remember } = answers
 /** Paid for, but not saved yet: the text is only on this device, or saving failed. */
 const unsaved = new Set<string>()
 /** Changes with the user, so that nobody gets the answers of another one. */
@@ -28,23 +17,18 @@ let owner = {}
 onOtherUser(() => {
   owner = {}
   unsaved.clear()
-  known.value = new Map()
+  answers.forget()
 })
 
-export const sentenceState = (sentence: string) => known.value.get(sentence)
-
-function remember(sentence: string, news: Known) {
-  const explanation = known.value.get(sentence)?.explanation
-  known.value = new Map(known.value).set(sentence, { explanation, ...news })
-}
+export const sentenceState = answers.stateOf
 
 async function save(textId: number, sentence: string) {
-  const explanation = known.value.get(sentence)?.explanation
+  const explanation = known.value.get(sentence)?.answer
   if (!explanation) return
   const asked = owner
   const isDone = await ReaderApi.saveExplanation(textId, sentence, explanation)
   // it may have been explained again meanwhile
-  const isSame = known.value.get(sentence)?.explanation === explanation
+  const isSame = known.value.get(sentence)?.answer === explanation
   if (isDone && isSame && asked === owner) unsaved.delete(sentence)
 }
 
@@ -65,29 +49,20 @@ export async function loadExplanations(textId: number | null, text: string) {
   for (const { sentence, explanation } of saved)
     // what changed meanwhile or is not saved yet is newer
     if (next.get(sentence) === before.get(sentence) && !unsaved.has(sentence))
-      next.set(sentence, { ...next.get(sentence), explanation })
+      next.set(sentence, { ...next.get(sentence), answer: explanation })
   known.value = next
   await saveExplanations(textId, text)
 }
 
 /** Costs the user tokens, so call it only for a tap. */
 export async function explainInText(sentence: string, textId: number | null) {
-  if (known.value.get(sentence)?.isLoading) return
-  if (!llmApiKey.value) return remember(sentence, { needsKey: true })
-  const asked = owner
-  remember(sentence, { isLoading: true })
-  try {
-    const explanation = await explainSentence(sentence)
-    if (asked !== owner) return
-    remember(sentence, { explanation })
-    unsaved.add(sentence)
-  } catch (error) {
-    if (asked === owner)
-      remember(sentence, {
-        error: error instanceof Error ? error.message : 'Unknown error',
-      })
-    return
-  }
+  if (!(await answers.ask(sentence, () => explainSentence(sentence)))) return
+  await keep(sentence, textId)
+}
+
+/** Saves it now, or once the text has an id. */
+async function keep(sentence: string, textId: number | null) {
+  unsaved.add(sentence)
   // the text may have been saved while AI was answering
   const { id, text } = savedText.value
   const target = textId ?? (text.includes(sentence) ? id : null)
@@ -99,9 +74,15 @@ export async function deleteSentenceExplanation(
   textId: number | null,
 ) {
   const asked = owner
+  const before = known.value.get(sentence)?.answer
   const isDone =
     textId === null || (await ReaderApi.saveExplanation(textId, sentence, null))
-  if (!isDone || asked !== owner) return
+  if (!isDone || !before || asked !== owner) return
   unsaved.delete(sentence)
-  remember(sentence, { explanation: null })
+  remember(sentence, { answer: null })
+  offerUndo('Explanation deleted', () => {
+    if (asked !== owner) return
+    remember(sentence, { answer: before })
+    keep(sentence, textId)
+  })
 }

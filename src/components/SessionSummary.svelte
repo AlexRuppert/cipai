@@ -1,5 +1,6 @@
 <!-- What a finished session achieved, with the forgotten words for another look. A tap on a word opens its card. -->
 <script lang="ts">
+  import { count } from '@/lib/count'
   import { findHighlights } from '@/lib/flashcard/highlights'
   import { LEVEL_COLORS, LEVEL_NAMES } from '@/lib/flashcard/knowledge'
   import { summarize, type Session } from '@/lib/flashcard/session'
@@ -34,7 +35,7 @@
 
 <div class="animate-rise-in grid w-full max-w-sm gap-4">
   <h1 class="text-center text-xl">
-    {reviewed} word{reviewed === 1 ? '' : 's'}
+    {count(reviewed, 'word')}
     {isPractice ? 'practiced' : 'reviewed'}
   </h1>
   {#if highlights?.moved.length}

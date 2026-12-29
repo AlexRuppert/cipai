@@ -14,3 +14,14 @@ export function shortcutKey(event: KeyboardEvent): string | null {
   }
   return key
 }
+
+/** The keys of a question with choices: Space goes on, and the digits choose from the first one. */
+export const answerKeys =
+  (onSpace: () => void, onChoose: (index: number) => void) =>
+  (event: KeyboardEvent) => {
+    const key = shortcutKey(event)
+    if (key === ' ') {
+      event.preventDefault()
+      onSpace()
+    } else if (key && /^[1-9]$/.test(key)) onChoose(Number(key) - 1)
+  }

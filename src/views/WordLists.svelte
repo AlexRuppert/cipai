@@ -6,7 +6,7 @@
   import Notice from '@/components/Notice.svelte'
   import { toaster } from '@/components/Toaster.svelte'
   import { WordListsApi } from '@/lib/api/word-lists'
-  import { count } from '@/lib/statistics/texts'
+  import { count } from '@/lib/count'
   import {
     createHskList,
     HSK_LISTS,
@@ -115,10 +115,10 @@
   </button>
 {/snippet}
 
-<section class="relative mx-auto w-full max-w-4xl p-4 sm:p-6 lg:p-8">
+<section class="page">
   {#if isLoading || addingLevel}<LoadingBar />{/if}
   <div class="mb-3 flex flex-wrap items-center gap-2">
-    <h1 class="grow text-2xl font-semibold tracking-tight">Lists</h1>
+    <h1 class="page-title grow">Lists</h1>
     <button
       type="button"
       class="btn preset-tonal h-11"
@@ -216,7 +216,7 @@
   </div>
 
   {#if wordLists.value && offered.length}
-    <h2 class="mt-6 text-lg font-medium">Ready-made lists</h2>
+    <h2 class="heading mt-6 text-lg">Ready-made lists</h2>
     <p class="mb-2 text-sm opacity-60">
       The most common words first, in parts of 25. They wait in the list until
       you add them to your library.

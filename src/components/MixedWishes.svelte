@@ -1,6 +1,5 @@
 <!-- What the next round of mixed practice should be like. Everything is chosen already. -->
 <script lang="ts">
-  import { TagsApi } from '@/lib/api/tags'
   import { THEMES } from '@/lib/mixed-practice/plan'
   import {
     Difficulties,
@@ -13,10 +12,10 @@
   } from '@/lib/mixed-practice/wishes'
   import { MAX_TOPIC_LENGTH, SOURCE_LABELS } from '@/lib/reader/text-wishes'
   import { shuffle } from '@/lib/training/certainty'
-  import type { TagDto } from '@/server/api/tags/tags.schema'
   import ChipSection from './ChipSection.svelte'
   import FilterChip from './FilterChip.svelte'
-  import TagChips from './TagChips.svelte'
+  import SearchModeSwitch from './SearchModeSwitch.svelte'
+  import TagChoice from './TagChoice.svelte'
 
   interface Props {
     wishes: Readonly<MixedWishes>
@@ -29,38 +28,20 @@
 
   const THEMES_OFFERED = 4
   const themes = shuffle(THEMES).slice(0, THEMES_OFFERED)
-  const LENGTHS = [
-    { label: 'Full, 9 questions', isShort: false },
-    { label: 'Short, 5', isShort: true },
-  ]
   const sourceLabels = { ...SOURCE_LABELS, suggested: 'Suggested' }
-
-  let tags = $state.raw<TagDto.Output.Get[] | null>(null)
-  const usesTags = $derived(wishes.source === 'tags')
-  /** Without those that were deleted since. */
-  const tagIds = $derived(
-    wishes.tagIds.filter((id) => !tags || tags.some((tag) => tag.id === id)),
-  )
-
-  async function loadTags() {
-    tags = await TagsApi.load()
-  }
-
-  $effect(() => {
-    if (usesTags) loadTags()
-  })
 </script>
 
 <div class="grid grid-cols-[minmax(0,1fr)] gap-2">
   <ChipSection title="Difficulty">
-    {#each Difficulties as difficulty (difficulty)}
-      <FilterChip
-        isOn={wishes.difficulty === difficulty}
-        onclick={() => onChange({ difficulty })}
-      >
-        {DIFFICULTY_LABELS[difficulty]}
-      </FilterChip>
-    {/each}
+    <SearchModeSwitch
+      isWide
+      value={wishes.difficulty}
+      options={Difficulties.map((value) => ({
+        value,
+        label: DIFFICULTY_LABELS[value],
+      }))}
+      onChange={(difficulty) => onChange({ difficulty })}
+    />
   </ChipSection>
   <ChipSection title="Words">
     {#each RoundSources as source (source)}
@@ -72,26 +53,22 @@
       </FilterChip>
     {/each}
   </ChipSection>
-  {#if usesTags && tags}
-    <div class="animate-rise-in">
-      <ChipSection title="Any of these tags">
-        <TagChips
-          {tags}
-          chosen={tagIds}
-          onChange={(chosen) => onChange({ tagIds: chosen })}
-        />
-      </ChipSection>
-    </div>
+  {#if wishes.source === 'tags'}
+    <TagChoice
+      chosen={wishes.tagIds}
+      onChange={(tagIds) => onChange({ tagIds })}
+    />
   {/if}
   <ChipSection title="Length">
-    {#each LENGTHS as { label, isShort } (label)}
-      <FilterChip
-        isOn={wishes.isShort === isShort}
-        onclick={() => onChange({ isShort })}
-      >
-        {label}
-      </FilterChip>
-    {/each}
+    <SearchModeSwitch
+      isWide
+      value={wishes.isShort ? 'short' : 'full'}
+      options={[
+        { value: 'full', label: '9 questions' },
+        { value: 'short', label: '5 questions' },
+      ]}
+      onChange={(value) => onChange({ isShort: value === 'short' })}
+    />
   </ChipSection>
   <ChipSection title="Formats">
     {#each QuestionKinds as kind (kind)}

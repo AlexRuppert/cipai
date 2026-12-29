@@ -12,8 +12,9 @@
     takeOut,
     type Places,
   } from '@/lib/grammar/places'
-  import { shortcutKey } from '@/lib/shortcuts'
+  import { answerKeys } from '@/lib/shortcuts'
   import GrammarPlain from './GrammarPlain.svelte'
+  import MainButton from './MainButton.svelte'
   import TrainingStep from './TrainingStep.svelte'
   import type { Snippet } from 'svelte'
 
@@ -122,13 +123,9 @@
     else if (!isDoubleTap()) onNext()
   }
 
-  function handleKey(event: KeyboardEvent) {
-    const key = shortcutKey(event)
-    if (key === ' ') {
-      event.preventDefault()
-      goOn()
-    } else if (tiles[Number(key) - 1]) put(Number(key) - 1)
-  }
+  const handleKey = answerKeys(goOn, (index) => {
+    if (tiles[index]) put(index)
+  })
 </script>
 
 <svelte:window onkeydown={handleKey} />
@@ -238,13 +235,8 @@
         {/each}
       </div>
     {/if}
-    <button
-      type="button"
-      class="btn preset-filled-primary-500 h-14 w-full max-w-sm shrink-0 rounded-full text-base"
-      disabled={!isFull}
-      onclick={goOn}
-    >
+    <MainButton isDisabled={!isFull} onclick={goOn}>
       {isRight === null ? 'Check' : nextLabel}
-    </button>
+    </MainButton>
   {/snippet}
 </TrainingStep>

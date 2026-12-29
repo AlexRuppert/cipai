@@ -5,7 +5,8 @@
   import { missedWords, type MixedRound } from '@/lib/mixed-practice/round'
   import type { Snippet } from 'svelte'
   import GrammarWord from './GrammarWord.svelte'
-  import TrainingStep from './TrainingStep.svelte'
+  import MainButton from './MainButton.svelte'
+  import RoundResult from './RoundResult.svelte'
 
   interface Props {
     round: MixedRound
@@ -19,34 +20,25 @@
   const missed = $derived(missedWords(round).flatMap(readWords))
 </script>
 
-<TrainingStep label="Result">
-  <h2 class="heading text-lg">{round.theme}</h2>
-  <p>
-    {round.answers.filter(Boolean).length} of {round.answers.length} right
-  </p>
-  {#if missed.length}
-    <section class="grid grid-cols-[minmax(0,1fr)] gap-2">
-      <h3 class="heading">Worth another look</h3>
-      <ul class="divide-y divide-surface-500/20 rounded-lg bg-surface-500/10">
-        {#each missed as word (word.text)}
-          <li class="flex min-h-14 items-center gap-3 px-3.5 py-2">
-            <GrammarWord {word} {words} />
-            <span class="min-w-0 truncate text-sm">
-              {words.entry(word)?.definitions?.join(' / ')}
-            </span>
-          </li>
-        {/each}
-      </ul>
-    </section>
-  {/if}
+{#snippet rows()}
+  {#each missed as word (word.text)}
+    <li class="flex min-h-14 items-center gap-3 px-3.5 py-2">
+      <GrammarWord {word} {words} />
+      <span class="min-w-0 truncate text-sm">
+        {words.entry(word)?.definitions?.join(' / ')}
+      </span>
+    </li>
+  {/each}
+{/snippet}
+
+<RoundResult
+  title={round.theme}
+  right={round.answers.filter(Boolean).length}
+  total={round.answers.length}
+  rows={missed.length ? rows : undefined}
+>
   {#snippet actions()}
-    <button
-      type="button"
-      class="btn preset-tonal h-12 w-full max-w-sm rounded-full text-base"
-      onclick={onRepeat}
-    >
-      Play again
-    </button>
+    <MainButton isSecond onclick={onRepeat}>Play again</MainButton>
     {@render newRound()}
   {/snippet}
-</TrainingStep>
+</RoundResult>

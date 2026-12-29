@@ -2,23 +2,30 @@ import { FlashcardsApi } from '@/lib/api/flashcards'
 import { ReaderApi } from '@/lib/api/reader'
 import { statusOf } from '@/lib/reader/reading'
 import type { ReaderDto } from '@/server/api/reader/reader.schema'
+import { createLatest } from '@/lib/search/search-state'
 import { SvelteSet } from 'svelte/reactivity'
 import { findEntry, isBasicWord, type MarkedWord } from './grammar'
 
 /** The dictionary entries of the words on a grammar screen, and what the user knows of them. */
 export class GrammarWords {
   #entries = $state.raw<ReadonlyMap<string, ReaderDto.Word[]>>(new Map())
+  #latest = createLatest()
   /** Failed means that the words are shown, but cannot be opened or added. */
   state = $state<'loading' | 'ready' | 'failed'>('loading')
   isAdding = $state<boolean>(false)
   readonly addedKeys = new SvelteSet<string>()
 
+  /** What is there already stays until the new entries arrive, and if they do not. */
   async load(words: MarkedWord[]) {
-    this.state = 'loading'
+    const isCurrent = this.#latest.start()
+    if (this.state === 'failed') this.state = 'loading'
     const texts = words.filter(({ pinyin }) => pinyin).map(({ text }) => text)
     const found = await ReaderApi.findListed([...new Set(texts)])
-    if (found) this.#entries = Map.groupBy(found.words, (w) => w.charText)
-    this.state = found ? 'ready' : 'failed'
+    if (!isCurrent()) return
+    if (found) {
+      this.#entries = Map.groupBy(found.words, (w) => w.charText)
+      this.state = 'ready'
+    } else if (this.state !== 'ready') this.state = 'failed'
   }
 
   entry(word: MarkedWord): ReaderDto.Word | undefined {

@@ -30,6 +30,7 @@
   import { userSettings } from '@/stores/user-settings'
   import AudioLines from '@lucide/svelte/icons/audio-lines'
   import Volume2 from '@lucide/svelte/icons/volume-2'
+  import MainButton from './MainButton.svelte'
   import RecordButton from './RecordButton.svelte'
   import TextDisplay from './TextDisplay.svelte'
   import ToneTake from './ToneTake.svelte'
@@ -245,15 +246,8 @@
         hearMyself,
       )}
     </div>
-    <button
-      type="button"
-      class={[
-        'btn h-14 w-full max-w-sm rounded-full text-base',
-        attempts.length ? 'preset-filled-primary-500' : 'preset-tonal',
-      ]}
-      onclick={goOn}
-    >
+    <MainButton isSecond={!attempts.length} onclick={goOn}>
       {attempts.length ? nextLabel : 'Skip'}
-    </button>
+    </MainButton>
   {/snippet}
 </TrainingStep>

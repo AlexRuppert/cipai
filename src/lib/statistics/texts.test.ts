@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test'
-import { byWeek, count, describeRemembered, longDay } from './texts'
+import { count } from '../count'
+import { byWeek, describeRemembered, longDay } from './texts'
 
 const describe = (answers: number, remembered: number) =>
   describeRemembered({ skill: 'Read', answers, remembered }, 0.93)

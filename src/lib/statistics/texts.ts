@@ -1,5 +1,6 @@
 import type { StatisticsDto } from '@/server/api/statistics/statistics.schema'
 import { format, parseISO } from 'date-fns'
+import { count } from '../count'
 import { KNOWN_LEVEL } from '../flashcard/knowledge'
 import type { DayCount, Remembered } from './statistics'
 import { weekday, type Day } from './days'
@@ -12,9 +13,6 @@ export const longDay = (day: Day) => format(parseISO(day), 'EEE, d MMM')
 
 /** Such as "24 Dec 2026". */
 export const fullDay = (day: Day) => format(parseISO(day), 'd MMM yyyy')
-
-export const count = (n: number, one: string, many = `${one}s`) =>
-  `${n.toLocaleString('en')} ${n === 1 ? one : many}`
 
 export const sumReviews = (days: { reviews: number }[]) =>
   days.reduce((sum, { reviews }) => sum + reviews, 0)

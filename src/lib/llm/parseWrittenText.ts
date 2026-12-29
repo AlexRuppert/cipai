@@ -1,14 +1,20 @@
 import type { CatalogueEntry } from '@/lib/grammar/grammar'
 import { MAX_TEXT_LENGTH } from '@/lib/reader/reading'
 import { MAX_TITLE_LENGTH } from '@/lib/reader/saved-text'
-import type { TextWishes } from '@/lib/reader/text-wishes'
+import {
+  KINDS,
+  wordCounts,
+  type TextWishes,
+} from '@/lib/reader/text-wishes'
 import type { ReaderDto } from '@/server/api/reader/reader.schema'
 import { isRecord, isText, unexpectedFormat } from './checks'
 import { levelOf } from './parseMemoryAid'
 
+const describe = ({ pattern, title }: CatalogueEntry) => `${pattern} (${title})`
+
 /** Only what the AI needs: tokens cost the user money. */
 export function writtenTextRequest(
-  { length, newWords, kind }: Pick<TextWishes, 'length' | 'newWords' | 'kind'>,
+  wishes: Pick<TextWishes, 'length' | 'learning' | 'newWords' | 'kind'>,
   {
     known,
     knownWords,
@@ -19,10 +25,21 @@ export function writtenTextRequest(
     ReaderDto.Material,
     'known' | 'knownWords' | 'knownCharacters' | 'learning' | 'hints'
   >,
-  { topic, points }: { topic: string; points: CatalogueEntry[] },
+  {
+    topic,
+    points,
+    options = [],
+  }: {
+    topic: string
+    points: CatalogueEntry[]
+    /** AI uses those of them that fit. */
+    options?: CatalogueEntry[]
+  },
 ) {
+  const { length, kind } = wishes
+  const { newWords } = wordCounts(wishes)
   return {
-    kind,
+    kind: `${kind}: ${KINDS[kind].guide}`,
     ...(topic.trim() && { topic: topic.trim() }),
     length,
     level: levelOf(knownCharacters),
@@ -30,9 +47,8 @@ export function writtenTextRequest(
     known: known.join(' '),
     // otherwise AI takes them for examples of what a beginner knows
     ...(knownWords <= known.length && { knownIsAll: true }),
-    ...(points.length && {
-      grammar: points.map(({ pattern, title }) => `${pattern} (${title})`),
-    }),
+    ...(points.length && { grammar: points.map(describe) }),
+    ...(options.length && { grammarOptions: options.map(describe) }),
     ...(learning.length && { learning }),
     ...(newWords && { newWords, hints: hints.join(' ') }),
   }

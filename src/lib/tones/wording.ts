@@ -18,8 +18,6 @@ interface Wording {
   unknown: string
   /** Inside a sentence about tones that are certain. */
   certain: string
-  allRight: string
-  missed: string
   reasons: Record<Reason, string>
 }
 
@@ -30,8 +28,6 @@ export const WORDING: Record<Skill, Wording> = {
     overview: 'What you hear',
     unknown: 'Not heard yet',
     certain: 'you hear with certainty',
-    allRight: 'You heard every tone right.',
-    missed: 'Worth hearing again',
     reasons: { ...REASONS, new: 'not heard yet' },
   },
   speak: {
@@ -40,8 +36,6 @@ export const WORDING: Record<Skill, Wording> = {
     overview: 'What you say',
     unknown: 'Not spoken yet',
     certain: 'you say with certainty',
-    allRight: 'You said every tone right.',
-    missed: 'Worth saying again',
     reasons: { ...REASONS, new: 'not spoken yet' },
   },
 }

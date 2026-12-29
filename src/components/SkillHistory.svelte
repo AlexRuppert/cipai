@@ -20,13 +20,4 @@
   <div class="grid gap-3 text-sm">
     <SkillDetails {flashcard} skillsOn={skillsTurnedOn(flashcard.directions)} />
   </div>
-  {#snippet footer()}
-    <button
-      type="button"
-      class="btn preset-tonal h-11 flex-1"
-      onclick={onClose}
-    >
-      Close
-    </button>
-  {/snippet}
 </BottomSheet>

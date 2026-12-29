@@ -18,3 +18,14 @@ test('nothing scrolls sideways: let it wrap, or open a ChoiceSheet', () => {
 test('headings differ from text by the class "heading", not by a shade of gray', () => {
   expect(filesWith(/<h[2-6]\b[^>]*\bopacity-/)).toEqual([])
 })
+
+test('filled presets of a state name their shade; without one they have no color', () => {
+  expect(
+    filesWith(/preset-filled-(success|warning|error)(?!-\d)(?![\w-])/),
+  ).toEqual([])
+})
+
+test('the large round button is a MainButton', () => {
+  const large = /class="[^"]*\bbtn\b[^"]*\bmax-w-sm\b[^"]*\brounded-full\b/
+  expect(filesWith(large)).toEqual([])
+})

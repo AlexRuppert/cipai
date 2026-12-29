@@ -1,4 +1,4 @@
-import { count } from './texts'
+import { count } from '../count'
 import type { Milestone, MilestoneKind } from './progress'
 
 export function describeMilestone(kind: MilestoneKind, n: number): string {

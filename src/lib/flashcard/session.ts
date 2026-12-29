@@ -1,18 +1,27 @@
 import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
 import type { Try } from './introduction'
+import { matchable } from './match-pairs'
 import type { ReviewItem, SelectedRatings } from './review'
 
 type Card = FlashcardDto.Output.Get
 
 /**
- * One screen of a session. `look` introduces a word the user has never reviewed, and each
- * `try` asks something small about it. Neither is rated, because a word never seen before
- * cannot be remembered.
+ * One screen of a session. `look` introduces a word the user has never reviewed, for some
+ * after a `guess` at its meaning. Each `try` asks something small about it, and `match`
+ * all new words together. None of them is rated, because a word never seen before cannot be
+ * remembered.
  */
 export interface SessionStep {
   id: number
-  kind: 'look' | 'try' | 'recall'
+  kind: 'guess' | 'look' | 'try' | 'match' | 'recall'
+  /** Of a `match`, the first of its words. */
   item: ReviewItem
+  /** Only in a `guess`. */
+  guess?: Try
+  /** The guess has shown the answer already. */
+  isGuessed?: boolean
+  /** Only in a `match`: the words to match with their meanings. */
+  matches?: ReviewItem[]
   /** What is still tried before the first rating; a `try` asks the first of them. */
   tries?: Try[]
   /** The step whose Again asks for this one, while that answer is still being saved. */
@@ -44,6 +53,13 @@ export interface Session {
 const STEPS_BETWEEN = 5
 /** A new word comes back sooner at first; the distance grows with each try. */
 const MIN_STEPS_BETWEEN = 2
+/** With fewer pairs there is nothing to find out. */
+const MIN_MATCHES = 3
+/** What comes before the first recall of a word, besides its tries. */
+const STEPS_BEFORE_RECALL: Partial<Record<SessionStep['kind'], number>> = {
+  guess: 2,
+  look: 1,
+}
 
 let lastId = 0
 export const createStep = (
@@ -63,16 +79,51 @@ export function createSession(
   maxSteps?: number,
   /** What to try with a new word before it is rated. */
   triesFor: (item: ReviewItem) => Try[] = () => [],
+  {
+    guessFor = () => null,
+    hasMatch = false,
+  }: {
+    /** What to ask about a new word before it is shown. */
+    guessFor?: (item: ReviewItem) => Try | null
+    /** Matches the new words with their meanings before the first of them is rated. */
+    hasMatch?: boolean
+  } = {},
 ): Session {
   const introduced = new Set<number>()
   const steps = items.map((item) => {
     const { id } = item.flashcard
     if (!item.isNewWord || introduced.has(id)) return createStep('recall', item)
     introduced.add(id)
-    return { ...createStep('look', item), tries: triesFor(item) }
+    const tries = triesFor(item)
+    const guess = guessFor(item)
+    return guess
+      ? { ...createStep('guess', item), guess, tries }
+      : { ...createStep('look', item), tries }
   })
-  return { steps, done: [], maxSteps }
+  return { steps: hasMatch ? addMatch(steps) : steps, done: [], maxSteps }
 }
+
+function addMatch(steps: SessionStep[]): SessionStep[] {
+  const matches = matchable(
+    steps.filter(({ kind }) => kind !== 'recall').map(({ item }) => item),
+  )
+  if (matches.length < MIN_MATCHES) return steps
+  const firstRecall = steps.findIndex(({ kind }) => kind === 'recall')
+  return steps.toSpliced(firstRecall < 0 ? steps.length : firstRecall, 0, {
+    ...createStep('match', matches[0]!),
+    matches,
+  })
+}
+
+/** Takes a word out of the match, which ends if too few are left. */
+const withoutMatch = (steps: SessionStep[], id: number): SessionStep[] =>
+  steps.flatMap((step) => {
+    if (!step.matches) return step
+    const matches = step.matches.filter(({ flashcard }) => flashcard.id !== id)
+    return matches.length < MIN_MATCHES
+      ? []
+      : { ...step, item: matches[0]!, matches }
+  })
 
 /** Goes on with words that are not due. Without a limit, a repetition replaces none of them. */
 export const addWellKnown = (
@@ -89,7 +140,7 @@ export const addWellKnown = (
 export const countSteps = (steps: SessionStep[]) =>
   steps.reduce(
     (sum, { kind, tries = [] }) =>
-      sum + tries.length + (kind === 'look' ? 2 : 1),
+      sum + tries.length + (STEPS_BEFORE_RECALL[kind] ?? 0) + 1,
     0,
   )
 
@@ -102,17 +153,51 @@ const afterTries = ({ item }: SessionStep, tries: Try[]): SessionStep =>
     ? { ...createStep('try', item), tries }
     : createStep('recall', item)
 
+/** While the new words are still to be matched, tries come before that and recalls after it. */
+function insertIntroduced(
+  steps: SessionStep[],
+  next: SessionStep,
+  between: number,
+): SessionStep[] {
+  const match = steps.findIndex(({ kind }) => kind === 'match')
+  if (match < 0) return insertLater(steps, next, between)
+  return next.kind === 'recall'
+    ? [...steps, next]
+    : insertLater(steps, next, Math.min(between, match))
+}
+
+/** Right or wrong, the word is shown next. */
+export function afterGuess(session: Session): Session {
+  const [step, ...rest] = session.steps
+  const look: SessionStep = {
+    ...createStep('look', step.item),
+    tries: step.tries,
+    isGuessed: true,
+  }
+  return {
+    ...session,
+    steps: [look, ...rest],
+    done: [...session.done, { step, ratings: {} }],
+  }
+}
+
+/** Goes on once all pairs are found. */
+export const afterMatch = (session: Session): Session => ({
+  ...session,
+  steps: session.steps.slice(1),
+  done: [...session.done, { step: session.steps[0], ratings: {} }],
+})
+
 /** A word the user already knows is asked at once, otherwise it is tried a little later. */
 export function afterLook(session: Session, isKnown: boolean): Session {
   const [step, ...rest] = session.steps
   const tries = isKnown ? [] : (step.tries ?? [])
+  const next = { ...afterTries(step, tries), timesRight: step.timesRight }
   return {
     ...session,
-    steps: insertLater(
-      rest,
-      { ...afterTries(step, tries), timesRight: step.timesRight },
-      isKnown ? 0 : stepsBefore(tries),
-    ),
+    steps: isKnown
+      ? [next, ...withoutMatch(rest, step.item.flashcard.id)]
+      : insertIntroduced(rest, next, stepsBefore(tries)),
     done: [...session.done, { step, ratings: {} }],
   }
 }
@@ -125,7 +210,7 @@ export function afterTry(session: Session, isRight: boolean): Session {
   return {
     ...session,
     steps: isRight
-      ? insertLater(rest, afterTries(step, left), stepsBefore(left))
+      ? insertIntroduced(rest, afterTries(step, left), stepsBefore(left))
       : addRepeat(session, rest, afterTries(step, tries), MIN_STEPS_BETWEEN),
     done: [...session.done, { step, ratings: {} }],
   }
@@ -144,7 +229,9 @@ function addRepeat(
 ): SessionStep[] {
   // the current step is done, and the repetition is one more
   if (done.length + 1 + countSteps([...rest, repeat]) <= maxSteps)
-    return insertLater(rest, repeat, between)
+    return repeat.kind === 'try'
+      ? insertIntroduced(rest, repeat, between)
+      : insertLater(rest, repeat, between)
   const shown = new Set(done.map(({ step }) => step.item.flashcard.id))
   const last = rest.findLastIndex(
     ({ isRepeat, item }) =>
@@ -165,7 +252,10 @@ export function afterExclude(session: Session): Session {
   const { id } = session.steps[0].item.flashcard
   return {
     ...session,
-    steps: session.steps.filter(({ item }) => item.flashcard.id !== id),
+    // the match goes on with the other words
+    steps: withoutMatch(session.steps, id).filter(
+      ({ item }) => item.flashcard.id !== id,
+    ),
   }
 }
 

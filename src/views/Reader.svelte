@@ -25,7 +25,7 @@
     textList,
     updateSavedText,
   } from '@/stores/reader'
-  import { keepDraft } from '@/stores/reader-drafts'
+  import { keepDraft, keepEdit } from '@/stores/reader-drafts'
   import { saveExplanations } from '@/stores/sentence-explanations'
   import { updateUserSettings, userSettings } from '@/stores/user-settings'
   import {
@@ -101,8 +101,11 @@
     save()
   }
 
-  function write(wishes: TextWishes, topic: string, points: string[]) {
-    updateUserSettings({ textWishes: wishes })
+  function write(wishes: TextWishes, topic: string, points?: string[]) {
+    // coming from a grammar point is not a choice for the next texts
+    const isFromPoint = wishedPoints.length > 0 && wishes.grammar === 'own'
+    const { grammar } = isFromPoint ? userSettings.value.textWishes : wishes
+    updateUserSettings({ textWishes: { ...wishes, grammar } })
     showWritten(writeText(wishes, { topic, points }))
   }
 
@@ -146,6 +149,7 @@
       isSaving = false
       if (!isSaved) return
     }
+    keepEdit(savedText.value.text)
     updateSavedText({ text: input, title })
     mode = 'text'
   }

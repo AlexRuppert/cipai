@@ -11,6 +11,8 @@
   import { userSettings } from '@/stores/user-settings'
   import CharacterDisplay from './CharacterDisplay.svelte'
   import LazyPopup from './LazyPopup.svelte'
+  import LoadingBar from './LoadingBar.svelte'
+  import Notice from './Notice.svelte'
   import type { CharacterDto } from '@/server/api/dictionary/characters/characters.schema'
   interface Props {
     class?: CustomElement['class']
@@ -28,7 +30,10 @@
   }: Props = $props()
   let textTokens = $derived.by(() => tokenizeChinese(charText, pinyinText))
 
-  const loadedCharacters = $state<Record<string, CharacterDto.Output.Get[]>>({})
+  /** Null if they could not be loaded. */
+  const loadedCharacters = $state<
+    Record<string, CharacterDto.Output.Get[] | null>
+  >({})
   async function loadPopoverContent(char: string, pinyin: string) {
     const key = getKey(char, pinyin)
     // after a failure the next tap tries again
@@ -36,7 +41,12 @@
       return
     }
 
+    delete loadedCharacters[key]
     const characters = await LocalDictionaryApi.getCharacters([char])
+    if (!characters) {
+      loadedCharacters[key] = null
+      return
+    }
     let matches = [characters.find((c) => c.key === getKey(char, pinyin))]
 
     if (!matches[0] && characters.length > 0) {
@@ -84,9 +94,19 @@
             {#each characters as character}
               <CharacterCard class="w-[min(90vw,400px)]" {character} />
             {:else}
-              <p class="p-3 text-sm" role="status">
-                {characters ? `There are no details for ${char}.` : 'Loading…'}
-              </p>
+              {#if characters}
+                <p class="p-3 text-sm" role="status">
+                  There are no details for {char}.
+                </p>
+              {:else if characters === null}
+                <Notice
+                  text="The character could not be loaded."
+                  action="Try again"
+                  onAction={() => loadPopoverContent(char, pinyin ?? '')}
+                />
+              {:else}
+                <div class="relative h-24 w-48"><LoadingBar /></div>
+              {/if}
             {/each}
           </div>
           {#snippet pending()}{/snippet}

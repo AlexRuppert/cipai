@@ -1,6 +1,6 @@
 <!-- Chooses a backup, shows what is in it and adds it to what is there. -->
 <script lang="ts">
-  import { count } from '@/lib/statistics/texts'
+  import { count } from '@/lib/count'
   import { readBackup, type ReadBackup } from '@/lib/transfer/backup'
   import { loadBackup } from '@/lib/transfer/files'
   import FolderOpen from '@lucide/svelte/icons/folder-open'

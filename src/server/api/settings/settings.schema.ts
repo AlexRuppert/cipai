@@ -3,11 +3,11 @@ import {
   type UserSettings,
 } from '@/lib/settings/user-settings'
 import {
-  MAX_LEARNING_WORDS,
-  MAX_NEW_WORDS,
+  GrammarModes,
   MAX_WISHED_TAGS,
   TEXT_LENGTHS,
   TextKinds,
+  WordAmounts,
   WordSources,
 } from '@/lib/reader/text-wishes'
 import {
@@ -15,6 +15,7 @@ import {
   QuestionKinds,
   RoundSources,
 } from '@/lib/mixed-practice/wishes'
+import { PRACTICE_STYLES } from '@/lib/flashcard/practice'
 import { Strictnesses } from '@/lib/tones/strictness'
 import { oneOf, oneOrMoreSkills } from '../schema'
 import { t, type Static, type TSchema } from 'elysia'
@@ -31,16 +32,18 @@ const settings = {
   encouragement: t.Boolean(),
   weeklyDays: t.Integer({ minimum: 0, maximum: 7 }),
   toneStrictness: oneOf(Strictnesses),
+  practiceStyle: oneOf(PRACTICE_STYLES),
   textWishes: t.Object({
     length: t.Integer({
       minimum: Math.min(...TEXT_LENGTHS),
       maximum: Math.max(...TEXT_LENGTHS),
     }),
-    learning: t.Integer({ minimum: 0, maximum: MAX_LEARNING_WORDS }),
-    newWords: t.Integer({ minimum: 0, maximum: MAX_NEW_WORDS }),
+    learning: oneOf(WordAmounts),
+    newWords: oneOf(WordAmounts),
     source: oneOf(WordSources),
     tagIds: t.Array(t.Integer(), { maxItems: MAX_WISHED_TAGS }),
     kind: oneOf(TextKinds),
+    grammar: oneOf(GrammarModes),
   }),
   mixedWishes: t.Object({
     difficulty: oneOf(Difficulties),

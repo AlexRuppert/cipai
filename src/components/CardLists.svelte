@@ -5,9 +5,9 @@
   import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
   import type { WordListDto } from '@/server/api/word-lists/word-lists.schema'
   import { wordLists } from '@/stores/word-lists'
-  import { Popover } from '@skeletonlabs/skeleton-svelte'
   import CardIcon from './CardIcon.svelte'
   import LazyPopup from './LazyPopup.svelte'
+  import PopoverCard from './PopoverCard.svelte'
   import ListPicker from './ListPicker.svelte'
 
   interface Props {
@@ -81,13 +81,11 @@
       <CardIcon name="list-tree" class="size-4 opacity-60" />
     {/if}
   {/snippet}
-  <Popover.Content
-    class="w-[min(20rem,calc(100vw-2rem))] rounded-md border border-surface-300-700 bg-surface-50-950 p-3 shadow-lg"
-  >
+  <PopoverCard>
     <ListPicker
       chosenIds={memberships?.map(({ listId }) => listId) ?? []}
       isDisabled={isSaving || !memberships}
       onToggle={toggle}
     />
-  </Popover.Content>
+  </PopoverCard>
 </LazyPopup>

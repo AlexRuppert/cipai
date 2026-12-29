@@ -1,4 +1,5 @@
 import { SKILL_NAMES, type Skill } from '../flashcard/directions'
+import type { PracticeStyle } from '../flashcard/practice'
 import type { Strictness } from '../tones/strictness'
 import {
   DEFAULT_MIXED_WISHES,
@@ -47,6 +48,8 @@ export interface UserSettings {
   weeklyDays: number
   /** How exactly spoken tones must fit when their pitch is checked. */
   toneStrictness: Strictness
+  /** How practice asks. */
+  practiceStyle: PracticeStyle
   /** What was chosen for the last text by AI; also used for the text of the day. */
   textWishes: Readonly<TextWishes>
   /** What was chosen for the last round of mixed practice. */
@@ -64,6 +67,7 @@ export const DEFAULT_USER_SETTINGS: Readonly<UserSettings> = {
   encouragement: true,
   weeklyDays: 0,
   toneStrictness: 'normal',
+  practiceStyle: 'questions',
   textWishes: DEFAULT_TEXT_WISHES,
   mixedWishes: DEFAULT_MIXED_WISHES,
 }

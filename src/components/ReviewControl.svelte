@@ -11,6 +11,7 @@
   import { shortcutKey } from '@/lib/shortcuts'
   import type { CardDirection } from '@/server/db/schema'
   import { userSettings } from '@/stores/user-settings'
+  import MainButton from './MainButton.svelte'
   import RatingDial from './RatingDial.svelte'
   import RatingPanels from './RatingPanels.svelte'
 
@@ -119,11 +120,5 @@
     <RatingDial {...shared} isLeft={userSettings.value.leftHanded} />
   {/if}
 {:else}
-  <button
-    type="button"
-    class="btn h-14 w-full max-w-sm rounded-full preset-filled-primary-500 text-base"
-    onclick={handleReveal}
-  >
-    Show answer
-  </button>
+  <MainButton onclick={handleReveal}>Show answer</MainButton>
 {/if}

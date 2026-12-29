@@ -4,10 +4,10 @@
   import { joinWords, readWords } from '@/lib/grammar/grammar'
   import type { GrammarWords } from '@/lib/grammar/grammar-words.svelte'
   import type { MysteryQuestion } from '@/lib/mixed-practice/round'
-  import { shortcutKey } from '@/lib/shortcuts'
+  import { answerKeys } from '@/lib/shortcuts'
   import GrammarPlain from './GrammarPlain.svelte'
+  import MainButton from './MainButton.svelte'
   import MixedAnswer from './MixedAnswer.svelte'
-  import NextButton from './NextButton.svelte'
   import TrainingStep from './TrainingStep.svelte'
 
   interface Props {
@@ -33,13 +33,12 @@
     onAnswer(index === question.proof)
   }
 
-  function handleKey(event: KeyboardEvent) {
-    const key = shortcutKey(event)
-    if (key === ' ' && chosen !== null) {
-      event.preventDefault()
-      onNext()
-    } else if (sentences[Number(key) - 1]) choose(Number(key) - 1)
-  }
+  const handleKey = answerKeys(
+    () => chosen !== null && onNext(),
+    (index) => {
+      if (sentences[index]) choose(index)
+    },
+  )
 </script>
 
 <svelte:window onkeydown={handleKey} />
@@ -71,6 +70,8 @@
     />
   {/if}
   {#snippet actions()}
-    <NextButton label={nextLabel} isShown={chosen !== null} onclick={onNext} />
+    <MainButton isShown={chosen !== null} onclick={onNext}>
+      {nextLabel}
+    </MainButton>
   {/snippet}
 </TrainingStep>

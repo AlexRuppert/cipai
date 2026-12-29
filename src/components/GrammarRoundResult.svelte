@@ -14,7 +14,8 @@
   import X from '@lucide/svelte/icons/x'
   import { untrack, type Snippet } from 'svelte'
   import ActionButton from './ActionButton.svelte'
-  import TrainingStep from './TrainingStep.svelte'
+  import MainButton from './MainButton.svelte'
+  import RoundResult from './RoundResult.svelte'
 
   interface Props {
     /** The points of the round, with whether all answers were right. */
@@ -43,9 +44,12 @@
     changeGrammarStates([{ id, state: isKnown ? 'learning' : 'known' }])
 </script>
 
-<TrainingStep label="Result">
-  <h2 class="heading text-lg">This round</h2>
-  <ul class="divide-y divide-surface-500/20 rounded-lg bg-surface-500/10">
+<RoundResult
+  right={[...points.values()].filter(Boolean).length}
+  total={points.size}
+  rowsTitle="Grammar points"
+>
+  {#snippet rows()}
     {#each points as [id, isRight] (id)}
       {const isKnown = $derived(grammarStates.value?.[id] === 'known')}
       <li class="pb-1">
@@ -89,25 +93,15 @@
         {/if}
       </li>
     {/each}
-  </ul>
+  {/snippet}
   {#snippet actions()}
     <div class="w-full max-w-sm">{@render writingState()}</div>
-    <button
-      type="button"
-      class="btn h-12 w-full max-w-sm rounded-full preset-tonal text-base"
-      disabled={!canStart || isWriting}
-      onclick={onWrite}
-    >
+    <MainButton isSecond isDisabled={!canStart || isWriting} onclick={onWrite}>
       <Bot class="size-5" />
       New sentences with my words
-    </button>
-    <button
-      type="button"
-      class="btn preset-filled-primary-500 h-14 w-full max-w-sm rounded-full text-base"
-      disabled={!canStart}
-      onclick={onStart}
-    >
+    </MainButton>
+    <MainButton isDisabled={!canStart} onclick={onStart}>
       Another round
-    </button>
+    </MainButton>
   {/snippet}
-</TrainingStep>
+</RoundResult>

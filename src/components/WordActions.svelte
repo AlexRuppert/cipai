@@ -8,6 +8,7 @@
   import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
   import { wordsToCompare } from '@/stores/comparison'
   import { explain, explanationState } from '@/stores/explanations'
+  import AiAskButton from './AiAskButton.svelte'
   import CardIcon from './CardIcon.svelte'
   import CorrectButton from './CorrectButton.svelte'
   import { toaster } from './Toaster.svelte'
@@ -19,7 +20,6 @@
   }
   let { phrase, canCompare, canCorrect }: Props = $props()
 
-  const isExplaining = $derived(!!explanationState(phrase.key)?.isLoading)
   const isChosen = $derived(isSelected(wordsToCompare.value, phrase))
 
   function toggle() {
@@ -32,15 +32,12 @@
 
 <div class="-mr-2 flex shrink-0 items-center">
   {#if !phrase.explanation}
-    <button
-      type="button"
-      class="flex h-11 items-center gap-1.5 px-2 text-violet-200 opacity-80 transition-opacity disabled:opacity-40"
-      disabled={isExplaining}
+    <AiAskButton
+      label="Explain"
+      busyLabel="Explaining…"
+      isBusy={explanationState(phrase.key)?.isLoading}
       onclick={() => explain(phrase)}
-    >
-      <CardIcon name="sparkles" class="size-4" />
-      {isExplaining ? 'Explaining…' : 'Explain'}
-    </button>
+    />
   {/if}
   {#if canCorrect}<CorrectButton entry={phrase} />{/if}
   {#if canCompare}

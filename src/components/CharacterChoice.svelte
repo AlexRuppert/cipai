@@ -3,12 +3,12 @@
   import { splitAtGap, type TrainingWord } from '@/lib/characters/training'
   import { convertPinyinToToneMarks } from '@/lib/dictionary/pinyin'
   import { createDoubleTapGuard } from '@/lib/double-tap'
-  import { scrollToShow, takeFocus } from '@/lib/focus'
-  import { shortcutKey } from '@/lib/shortcuts'
+  import { answerKeys } from '@/lib/shortcuts'
   import type { CharactersDto } from '@/server/api/characters/characters.schema'
-  import Check from '@lucide/svelte/icons/check'
-  import X from '@lucide/svelte/icons/x'
+  import AnswerBox from './AnswerBox.svelte'
+  import AnswerOption from './AnswerOption.svelte'
   import CharacterAnswer from './CharacterAnswer.svelte'
+  import MainButton from './MainButton.svelte'
   import TrainingStep from './TrainingStep.svelte'
 
   interface Props {
@@ -46,16 +46,13 @@
     onAnswer(option === right)
   }
 
-  function handleKey(event: KeyboardEvent) {
-    const key = shortcutKey(event)
-    if (key === ' ') {
-      event.preventDefault()
-      if (chosen) onNext()
-      return
-    }
-    const option = question.options[Number(key) - 1]
-    if (option) choose(option)
-  }
+  const handleKey = answerKeys(
+    () => chosen && onNext(),
+    (index) => {
+      const option = question.options[index]
+      if (option) choose(option)
+    },
+  )
 </script>
 
 <svelte:window onkeydown={handleKey} />
@@ -100,13 +97,10 @@
   {/if}
 
   {#if chosen}
-    <section
-      class="animate-rise-in grid grid-cols-[minmax(0,1fr)] gap-3 rounded-lg bg-surface-500/10 p-4"
-      {@attach scrollToShow}
+    <AnswerBox
+      isRight={chosen === right}
+      note={chosen === right ? undefined : `It was ${right}`}
     >
-      <h2 class="font-medium outline-none" tabindex="-1" {@attach takeFocus}>
-        {chosen === right ? 'Right' : `It was ${right}`}
-      </h2>
       {#if mistaken}
         <p class="text-sm">
           You chose <span class="text-base" lang="zh">{mistaken.char}</span>
@@ -115,49 +109,24 @@
         </p>
       {/if}
       <CharacterAnswer character={question.character} {words} />
-    </section>
+    </AnswerBox>
   {/if}
   {#snippet actions()}
     <div class="grid w-full max-w-sm grid-cols-4 gap-2">
       {#each question.options as option (option)}
         {const isRight = $derived(!!chosen && option === right)}
         {const isWrong = $derived(option === chosen && option !== right)}
-        <button
-          type="button"
-          class={[
-            'relative flex h-20 items-center justify-center rounded-lg text-4xl ring-1 ring-inset transition-colors duration-150 motion-reduce:transition-none',
-            isRight && 'bg-success-500/25 ring-success-400',
-            isWrong && 'bg-error-500/25 ring-error-400',
-            !isRight && !isWrong && 'bg-surface-500/10 ring-surface-300-700',
-            chosen && !isRight && !isWrong && 'opacity-50',
-          ]}
-          aria-disabled={!!chosen}
+        <AnswerOption
+          class="h-20 justify-center text-4xl"
+          state={isRight ? 'right' : isWrong ? 'wrong' : null}
+          isOver={!!chosen}
+          isDimmed={!!chosen}
           onclick={() => choose(option)}
         >
           <span lang="zh">{option}</span>
-          {#if isRight}
-            <Check
-              class="absolute top-1.5 right-1.5 size-5 text-success-300"
-              aria-label="right"
-            />
-          {:else if isWrong}
-            <X
-              class="absolute top-1.5 right-1.5 size-5 text-error-300"
-              aria-label="wrong"
-            />
-          {/if}
-        </button>
+        </AnswerOption>
       {/each}
     </div>
-    <button
-      type="button"
-      class={[
-        'btn preset-filled-primary-500 h-14 w-full max-w-sm shrink-0 rounded-full text-base',
-        !chosen && 'invisible',
-      ]}
-      onclick={onNext}
-    >
-      {nextLabel}
-    </button>
+    <MainButton isShown={!!chosen} onclick={onNext}>{nextLabel}</MainButton>
   {/snippet}
 </TrainingStep>

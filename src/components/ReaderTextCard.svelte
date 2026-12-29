@@ -5,11 +5,10 @@
   import { shortDate } from '@/lib/short-date'
   import type { ReaderDto } from '@/server/api/reader/reader.schema'
   import Check from '@lucide/svelte/icons/check'
-  import Circle from '@lucide/svelte/icons/circle'
-  import CircleCheck from '@lucide/svelte/icons/circle-check'
   import Trash2 from '@lucide/svelte/icons/trash-2'
   import { aiBadge } from './InfoCard.svelte'
   import KnownBar from './KnownBar.svelte'
+  import SelectMark from './SelectMark.svelte'
 
   interface Props {
     title: string
@@ -87,11 +86,10 @@
     </span>
   </button>
   {#if isSelected !== undefined}
-    {const Mark = $derived(isSelected ? CircleCheck : Circle)}
     <span
       class="pointer-events-none flex size-11 shrink-0 items-center justify-center"
     >
-      <Mark class={['size-5', !isSelected && 'opacity-60']} />
+      <SelectMark isOn={isSelected} />
     </span>
   {/if}
   {#if onKeep}

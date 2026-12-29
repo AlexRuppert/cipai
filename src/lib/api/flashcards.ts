@@ -255,11 +255,10 @@ export class FlashcardsApi {
     )
   }
 
-  /** For the first look at new words; none if it failed, as the words can do without. */
-  static async getIntroductions(ids: number[]) {
-    const { data, error } = await client.api.flashcards.introductions.post({
-      ids,
-    })
+  /** For new words and the questions of practice; none if it failed, as the words can do without. */
+  static async getIntroductions(input: FlashcardDto.Input.Introductions) {
+    const { data, error } =
+      await client.api.flashcards.introductions.post(input)
     return errorHandler<FlashcardDto.Output.Introductions>([], data, error)
   }
 

@@ -9,8 +9,8 @@
   import { withCorrections } from '@/stores/corrections'
   import { noteOf } from '@/stores/notes'
   import { userSettings } from '@/stores/user-settings'
-  import AudioLines from '@lucide/svelte/icons/audio-lines'
   import type { Snippet } from 'svelte'
+  import AudioButton from './AudioButton.svelte'
   import Card from './Card.svelte'
   import CardNote from './CardNote.svelte'
   import EntryButton from './EntryButton.svelte'
@@ -99,24 +99,28 @@
   </div>
 {/snippet}
 
+{#snippet wordList(
+  words: { charText: string; pinyinText: string; definitions: string[] }[],
+)}
+  <ul>
+    {#each words as word (word.charText + word.pinyinText)}
+      <li class="truncate">
+        <span class="text-lg" lang="zh">{word.charText}</span>
+        <span class="ml-1 opacity-70">
+          {convertPinyinToToneMarks(word.pinyinText)}
+        </span>
+        <span class="ml-1 opacity-60">
+          {word.definitions.join(' / ')}
+        </span>
+      </li>
+    {/each}
+  </ul>
+{/snippet}
+
 {#snippet pinyin()}
   <p class="text-2xl text-center font-light">
     {convertPinyinToToneMarks(phrase.pinyinText)}
   </p>
-{/snippet}
-
-{#snippet audio()}
-  <button
-    type="button"
-    class="btn preset-tonal-secondary rounded-full size-24 mx-auto flex"
-    aria-label="Play audio"
-    onclick={(event) => {
-      event.stopPropagation() // must not show the answer
-      play()
-    }}
-  >
-    <AudioLines class="size-12" />
-  </button>
 {/snippet}
 
 <Card
@@ -145,7 +149,7 @@
     {:else if userSettings.value.listenWithPinyin || !hasVoice}
       {@render pinyin()}
     {:else}
-      {@render audio()}
+      <AudioButton onPlay={play} />
     {/if}
 
     <div aria-live="polite">
@@ -176,7 +180,13 @@
           {#if note}
             <CardNote flashcard={item.flashcard} {note} />
           {/if}
-          {#if isFirstLook && item.introduction?.characters.length}
+          {#if isFirstLook && item.introduction?.related.length}
+            <div class="mt-1 border-t border-surface-500/20 pt-2 text-sm">
+              <h3 class="heading text-sm">Words you know</h3>
+              {@render wordList(item.introduction.related)}
+            </div>
+          {/if}
+          {#if item.introduction?.characters.length}
             <NewCharacters
               characters={item.introduction.characters}
               flashcard={item.flashcard}
@@ -185,19 +195,7 @@
           {#if item.similar?.length}
             <div class="mt-1 border-t border-surface-500/20 pt-2 text-sm">
               <p class="text-xs opacity-60">Easy to mix up with</p>
-              <ul>
-                {#each item.similar as word (word.id)}
-                  <li class="truncate">
-                    <span class="text-lg" lang="zh">{word.charText}</span>
-                    <span class="ml-1 opacity-70">
-                      {convertPinyinToToneMarks(word.pinyinText)}
-                    </span>
-                    <span class="ml-1 opacity-60">
-                      {word.definitions.join(' / ')}
-                    </span>
-                  </li>
-                {/each}
-              </ul>
+              {@render wordList(item.similar)}
             </div>
           {/if}
         </div>

@@ -1,5 +1,6 @@
 <!-- One tone or pair of tones: how well it is known, and whether to train it. -->
 <script lang="ts">
+  import { count } from '@/lib/count'
   import { nameOfSound, type Sound } from '@/lib/tones/training'
   import type { Skill } from '@/lib/tones/settings'
   import { WORDING } from '@/lib/tones/wording'
@@ -22,8 +23,7 @@
   <p class="pb-2 text-sm opacity-80">
     {#if answers.length}
       Right in {answers.filter((isRight) => isRight).length} of the last
-      {answers.length}
-      {answers.length === 1 ? 'answer' : 'answers'}.
+      {count(answers.length, 'answer')}.
     {:else}
       {WORDING[skill].unknown}.
     {/if}
@@ -34,13 +34,4 @@
     onSoon={progress.switchSoon}
     onLeaveOut={progress.switchLeftOut}
   />
-  {#snippet footer()}
-    <button
-      type="button"
-      class="btn preset-tonal h-11 flex-1 rounded-full"
-      onclick={onClose}
-    >
-      Close
-    </button>
-  {/snippet}
 </BottomSheet>

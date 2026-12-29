@@ -58,11 +58,21 @@ export async function requestJson(
   systemPrompt: string,
   userPrompt: string,
   maxTokens: number,
+  /** Sent after the text of the user, which may be empty: `data:image/png;base64,…` */
+  image?: string,
 ): Promise<unknown> {
   const response = await send(apiKey, {
     messages: [
       { role: 'system', content: systemPrompt },
-      { role: 'user', content: userPrompt },
+      {
+        role: 'user',
+        content: image
+          ? [
+              ...(userPrompt ? [{ type: 'text', text: userPrompt }] : []),
+              { type: 'image_url', image_url: { url: image, detail: 'low' } },
+            ]
+          : userPrompt,
+      },
     ],
     model: 'deepseek-flash',
     reasoning_effort: 'none',

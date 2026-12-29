@@ -6,7 +6,7 @@ import {
   realParts,
 } from '@/lib/characters/parts'
 import { shareMeaning } from '@/lib/dictionary/synonyms'
-import { readingsIn } from '@/lib/suggestions/shared-characters'
+import { hasReading, readingsIn } from '@/lib/suggestions/shared-characters'
 import { isUseful } from '@/lib/suggestions/suggest'
 import { shuffle } from '@/lib/training/certainty'
 import db from '@/server/db/connection'
@@ -21,11 +21,14 @@ import { and, eq, inArray, lte } from 'drizzle-orm'
 import { CharacterOverviewService } from '../characters/characters.service'
 import { mapProp } from '../collection'
 import type { FlashcardDto } from './flashcards.schema'
-import { ownTexts, ownWords } from './own-words'
+import { ownTexts, ownWords, type LibraryWord } from './own-words'
 
 const WRONG = 3
 /** More at once would be too much to remember. */
 const MAX_NEW_CHARACTERS = 2
+const MAX_RELATED = 2
+/** Longer entries are sentences, which are no answer to choose at a glance. */
+const MAX_LENGTH = 4
 /** Drawn from the library, so that a few of them fit. */
 const OWN_SAMPLE = 60
 /** Words that everybody meets, if the library is still small. */
@@ -39,11 +42,18 @@ interface Word {
   definitions: string[]
 }
 
+/** To compare how words sound. */
+const soundOf = ({ pinyinText }: Pick<Word, 'pinyinText'>) =>
+  pinyinText.toLowerCase().replaceAll(/\s/g, '')
+
 const isVerb = ({ definitions }: Word) => definitions[0]!.startsWith('to ')
 
 /** What helps the user to get to know new words before they are asked for the first time. */
 export abstract class IntroductionService {
-  static choose(ids: number[], userId: string): Introductions {
+  static choose(
+    { ids, isPractice = false }: FlashcardDto.Input.Introductions,
+    userId: string,
+  ): Introductions {
     const words = db
       .select({
         id: flashcardsTable.id,
@@ -63,19 +73,64 @@ export abstract class IntroductionService {
     if (!words.length) return []
     const library = ownTexts(userId)
     const others = IntroductionService.others(words, library)
-    const characters = IntroductionService.newCharacters(
+    const metWords = isPractice
+      ? []
+      : ownWords(userId).filter(
+          ({ isReviewed, isMarked }) => isReviewed || isMarked,
+        )
+    const met = new Set(metWords.flatMap(({ charText }) => [...charText]))
+    const characters = IntroductionService.charactersToAsk(
       words,
       mapProp(library, 'charText'),
-      userId,
+      met,
     )
+    const related = IntroductionService.related(words, metWords)
     return words.map((word) => ({
       id: word.id,
-      wrongMeanings: IntroductionService.wrongMeanings(word, others),
+      wrongWords: IntroductionService.wrongWords(word, others),
+      related: related(word),
+      isGuessable: [...word.charText].every((char) => met.has(char)),
       characters: characters(word),
     }))
   }
 
-  /** Words whose meanings can be offered as wrong ones, the best first. */
+  /** Looks up everything at once, and returns what belongs to a word. */
+  private static related(
+    words: Word[],
+    met: LibraryWord[],
+  ): (word: Word) => Word[] {
+    const found = words.map((word) => {
+      const readings = readingsIn(word)
+      // the best known come first
+      const fitting = met.filter(
+        (other) =>
+          other.charText !== word.charText &&
+          other.charText.length <= MAX_LENGTH &&
+          readings.some(
+            ({ char, pinyin }) =>
+              other.charText.includes(char) && hasReading(other, char, pinyin),
+          ),
+      )
+      return { word, ids: mapProp(fitting.slice(0, MAX_RELATED), 'id') }
+    })
+    const ids = [...new Set(found.flatMap((entry) => entry.ids))]
+    if (!ids.length) return () => []
+    const rows = db
+      .select({
+        id: phrasesTable.id,
+        charText: phrasesTable.charText,
+        pinyinText: phrasesTable.pinyinText,
+        definitions: phrasesTable.definitions,
+      })
+      .from(phrasesTable)
+      .where(inArray(phrasesTable.id, listed(ids)))
+      .all()
+    const byId = new Map(rows.map(({ id, ...word }) => [id, word]))
+    const idsOf = new Map(found.map((entry) => [entry.word, entry.ids]))
+    return (word) => (idsOf.get(word) ?? []).flatMap((id) => byId.get(id) ?? [])
+  }
+
+  /** Words that can be offered as wrong ones, the best first. */
   private static others(words: Word[], library: { id: number }[]): Word[] {
     const columns = {
       charText: phrasesTable.charText,
@@ -111,39 +166,40 @@ export abstract class IntroductionService {
         pinyinText,
         definitions: mainDefinitions(definitions),
       }))
-      .filter(({ definitions }) => definitions.length > 0)
+      .filter(
+        ({ charText, definitions }) =>
+          definitions.length > 0 && charText.length <= MAX_LENGTH,
+      )
   }
 
-  private static wrongMeanings(word: Word, others: Word[]): string[][] {
+  private static wrongWords(word: Word, others: Word[]): Word[] {
     if (!word.definitions.length) return []
     const main = { ...word, definitions: mainDefinitions(word.definitions) }
-    // a single verb among nouns would give itself away
-    const sorted = others.toSorted(
-      (a, b) =>
-        Number(isVerb(b) === isVerb(main)) - Number(isVerb(a) === isVerb(main)),
-    )
-    const chosen: string[][] = []
-    for (const { charText, definitions } of sorted) {
+    // a single verb among nouns would give itself away, and so would a single long word
+    const likeness = (other: Word) =>
+      Number(isVerb(other) === isVerb(main)) * 2 +
+      Number(other.charText.length === word.charText.length)
+    const chosen: Word[] = []
+    for (const other of others.toSorted((a, b) => likeness(b) - likeness(a))) {
       if (chosen.length === WRONG) break
-      const isClear =
-        charText !== word.charText &&
-        ![word.definitions, ...chosen].some((d) => shareMeaning(d, definitions))
-      if (isClear) chosen.push(definitions)
+      const isClear = [word, ...chosen].every(
+        (taken) =>
+          taken.charText !== other.charText &&
+          soundOf(taken) !== soundOf(other) &&
+          !shareMeaning(taken.definitions, other.definitions),
+      )
+      if (isClear) chosen.push(other)
     }
     return chosen.length === WRONG ? chosen : []
   }
 
   /** Looks up everything at once, and returns what belongs to a word. */
-  private static newCharacters(
+  private static charactersToAsk(
     words: Word[],
     texts: string[],
-    userId: string,
+    /** The characters to leave out. */
+    met: ReadonlySet<string>,
   ): (word: Word) => Character[] {
-    const met = new Set(
-      ownWords(userId)
-        .filter(({ isReviewed, isMarked }) => isReviewed || isMarked)
-        .flatMap(({ charText }) => [...charText]),
-    )
     const newIn = (word: Word) =>
       [...new Map(readingsIn(word).map((r) => [r.char, r])).values()]
         .filter(({ char }) => !met.has(char))

@@ -2,9 +2,9 @@
 <script lang="ts">
   import type { CustomElement } from '@/lib/svelte.svelte'
   import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
-  import { Popover } from '@skeletonlabs/skeleton-svelte'
   import type { Snippet } from 'svelte'
   import LazyPopup from './LazyPopup.svelte'
+  import PopoverCard from './PopoverCard.svelte'
   import PhraseCard from './PhraseCard.svelte'
 
   interface Props extends CustomElement {
@@ -27,9 +27,7 @@
 </script>
 
 <LazyPopup kind="popover" trigger={children} {...rest}>
-  <Popover.Content
-    class="w-[min(90vw,400px)] rounded-md border border-surface-300-700 bg-surface-50-950 shadow-lg"
-  >
+  <PopoverCard class="w-[min(90vw,400px)]">
     <PhraseCard {phrase} {enableAddToLibrary} {addedKeys} {onAdded} />
-  </Popover.Content>
+  </PopoverCard>
 </LazyPopup>

@@ -5,12 +5,13 @@ then creates or reuses the user's flashcard. The Add button opens a popup with t
 selection; adding without tags needs no further choice. "Only save, no review" adds the word [excluded from review](#excluded-from-review). Existing user tags may be attached;
 the picker can also create tags. The popup can switch to lists, for the same choice. Tags have a name of up to 100 characters, color and optional emoji,
 and can be assigned to or removed from cards. Deleting a tag removes its card
-associations. "Select" on the Tags screen deletes several tags at once, or merges them: one of them stays as it is, and the words of the others
+associations. "New tag" on the Tags screen opens a dialog for name, color and emoji, which also changes a tag. The search there finds tags at once, and a
+selection stays while searching. The list icon on the Tags screen deletes several tags at once, or merges them: one of them stays as it is, and the words of the others
 get it. The last deletion or merge can be undone until the
 screen is left; the tags return to their cards. The tag picker can undo the last removal from a word.
 
-A tap on a tag, on the Tags screen or on a library card, shows its words in the library. This replaces the search and filter there. "Review … due" and
-[Practice](review.md#practice) then ask only these words. "Learn new" [introduces](review.md#getting-to-know-a-new-word) those of any filter or search that were
+A tap on a tag, on the Tags screen or on a library card, shows its words in the library. This replaces the search and filter there. "Review … due" then
+asks only these words. [Practice](review.md#practice) asks those of any filter or search, in the order of the library. "Learn new" [introduces](review.md#getting-to-know-a-new-word) those of any filter or search that were
 never reviewed, five at a time.
 
 The library comes back as it was left, at the same card and with as many cards loaded, after a visit to another screen. It shows what it had at once and loads it
@@ -66,7 +67,7 @@ one that still has words to add, until it is unfolded.
 "Ready-made lists" below them offers HSK 1 to 4, as in the syllabus of November 2025. A tap creates the list, with sections of 25 words, the most
 frequent first, and opens it. Nothing is added to the library. A level is not offered while the user has a list with its name.
 
-A list shows its sections at the top, one of them or all together, and then its words in tabs:
+A tap on the name of a list chooses one of its sections, or all together. Below are its words in tabs:
 
 - **All**, in the order of the list, with a dot for how well each is known. A tap opens the entry; words can be removed. "Select several words" in the menu at the top
   selects several, to remove them or to move them to the end of any list or section. A word that is there already is not doubled.
@@ -77,7 +78,7 @@ A list shows its sections at the top, one of them or all together, and then its 
   everyone, but not added to the library. After an error, what was found stays, and an answer that could not be saved is not asked for again.
 - **You have**, those in the library or marked as known.
 
-"Review … due", next to the choice of section, starts a session with the due words. The menu at the top opens the library with the list as filter
+"Review … due", next to the name, starts a session with the due words. The menu at the top opens the library with the list as filter
 and changes the list.
 
 A word of a list means an entry with the same Hanzi, and the same pinyin unless its reading is still open; then
@@ -185,12 +186,12 @@ The library switches between all cards and a scheduled view, and a text search c
 chosen one. It looks in the entries and in the user's notes. The scheduled view has the cards with an active direction due within seven days,
 in the order of their next review, under a heading for each day; what is already due,
 new words included, comes first as "Due now".
-Both load 500 cards at a time, more while scrolling, and show the total: in the search field or, with a filter or search, in a row above the words. A review
+Both load 500 cards at a time, more while scrolling, and show the total: in the search field, with a filter or search at its end. A row above the words appears only for actions, such as "Practice". A review
 session loads all due cards.
 
 Both views can be filtered, together with the text search. One row below the search
 has everything for this. On phones, one filter is shown as a chip that a tap removes; several share a chip with their number and
-names, which opens the panel. They take the place of "Tag" and "List", which are in the panel too. Wide screens
+names, which opens the panel, and an X beside it clears all. They take the place of "Tag" and "List", which are in the panel too. Wide screens
 show all of it, with a chip for each filter. An order other than the default colors the filter icon. "Tag" opens the tag picker, with a search, to
 add tags. With several, "Any of" in front of them switches to "All of": words with any or with
 all of the tags. "List" does the same for lists, always with any of them. The filter icon opens a panel with everything, tags and lists included. All conditions
@@ -208,7 +209,7 @@ that are set must be met:
   the scheduled view does not offer it.
 - **AI entries** and **untagged** words.
 
-All cards can be ordered by date added (the default), next review, least known, most
+All cards can be ordered by date added (the default), next review, least known, longest not seen, most
 forgotten or pinyin. The server filters and sorts the whole library, so totals and pages are
 those of the filtered words. A card that no longer fits after a change stays until the next
 load. View, text and filter are kept until the app is closed, the order also after that.

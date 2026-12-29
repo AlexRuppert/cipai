@@ -1,17 +1,18 @@
 <!-- The buttons for the selected words of the library, and what they open. -->
 <script lang="ts">
   import { FlashcardsApi } from '@/lib/api/flashcards'
-  import { TagsApi } from '@/lib/api/tags'
   import { WordListsApi } from '@/lib/api/word-lists'
   import { describeRemoval, describeReset } from '@/lib/flashcard/bulk-texts'
   import { SKILL_NAMES, type Skill } from '@/lib/flashcard/directions'
   import type { Sort } from '@/lib/flashcard/filter'
-  import { count } from '@/lib/statistics/texts'
+  import { count } from '@/lib/count'
+  import { tagLabel } from '@/lib/tags/arrange-tags'
   import { nextColor } from '@/lib/tags/tagging'
   import { loadAnkiFile } from '@/lib/transfer/anki-file'
   import { arrangeLists, namesOf } from '@/lib/word-lists/word-lists'
   import type { SelectionDto } from '@/server/api/flashcards/flashcards.schema'
   import type { TagDto } from '@/server/api/tags/tags.schema'
+  import { createTag } from '@/stores/tags'
   import { userSettings } from '@/stores/user-settings'
   import { loadWordLists, wordLists } from '@/stores/word-lists'
   import CalendarCog from '@lucide/svelte/icons/calendar-cog'
@@ -45,23 +46,17 @@
   let info = $state.raw<SelectionDto | null>(null)
   let isLoading = $state<boolean>(false)
   let confirmation = $state.raw<Confirmation | null>(null)
-  /** Created here, until the parent has them too. */
-  let created = $state.raw<TagDto.Output.Get[]>([])
   let hasChanged = false
 
   const total = $derived(info?.total ?? ids.length)
-  const allTags = $derived([
-    ...created.filter(({ id }) => !tags.some((tag) => tag.id === id)),
-    ...tags,
-  ])
   const wordsIn = (groups: SelectionDto['tags'] | undefined, id: number) =>
     groups?.find((group) => group.id === id)?.words ?? 0
   const tagGroups = $derived(
-    allTags.map(({ id, name, color, emoji }) => ({
-      id,
-      label: emoji ? `${emoji} ${name}` : name,
-      color,
-      words: wordsIn(info?.tags, id),
+    tags.map((tag) => ({
+      id: tag.id,
+      label: tagLabel(tag),
+      color: tag.color,
+      words: wordsIn(info?.tags, tag.id),
     })),
   )
   const listGroups = $derived.by(() => {
@@ -110,12 +105,8 @@
     return changed
   }
 
-  async function createTag(name: string) {
-    const tag = await TagsApi.create({ name, color: nextColor(allTags) })
-    if (!tag) return null
-    created = [tag, ...created]
-    return tag.id
-  }
+  const createNamedTag = async (name: string) =>
+    (await createTag({ name, color: nextColor(tags) }))?.id ?? null
 
   async function createList(name: string) {
     const id = await WordListsApi.create({ name })
@@ -155,6 +146,7 @@
 
 <SelectionBar
   isEmpty={!ids.length}
+  isBusy={isLoading}
   actions={[
     { label: 'Tags', icon: Tags, onclick: () => open('tags') },
     {
@@ -181,7 +173,7 @@
         isOn,
         await FlashcardsApi.setTagOfMany(some, id, isOn),
       )}
-    onCreate={createTag}
+    onCreate={createNamedTag}
     onClose={close}
   />
 {:else if sheet === 'lists'}

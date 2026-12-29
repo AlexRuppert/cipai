@@ -1,5 +1,5 @@
 import { arrangeLists, type NamedList } from '../word-lists/word-lists'
-import { HSK_LEVELS, type CardFilter } from './filter'
+import { HSK_LEVELS, type CardFilter, type Sort } from './filter'
 
 /** What a session is about, kept in the address so that a reload does not lose it. */
 export interface SessionPlan {
@@ -9,6 +9,8 @@ export interface SessionPlan {
   names?: string[]
   /** Extra practice, which leaves the schedule alone. */
   isPractice?: boolean
+  /** Which words practice prefers; otherwise those forgotten most. */
+  sort?: Sort
   /** Only new words, whatever else is due. */
   isLearning?: boolean
 }

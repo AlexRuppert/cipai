@@ -2,7 +2,7 @@
 <script lang="ts">
   import { WORDS_PER_SEGMENT } from '@/lib/statistics/bamboo'
   import { describeMilestone } from '@/lib/statistics/progress-texts'
-  import { count } from '@/lib/statistics/texts'
+  import { count } from '@/lib/count'
   import { goRoute } from '@/routes'
   import type { ProgressDto } from '@/server/api/statistics/statistics.schema'
   import { format } from 'date-fns'

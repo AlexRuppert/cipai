@@ -7,8 +7,8 @@
   import { WordListsApi } from '@/lib/api/word-lists'
   import Check from '@lucide/svelte/icons/check'
   import Plus from '@lucide/svelte/icons/plus'
-  import { Popover } from '@skeletonlabs/skeleton-svelte'
   import LazyPopup from './LazyPopup.svelte'
+  import PopoverCard from './PopoverCard.svelte'
   import ListPicker from './ListPicker.svelte'
   import NewWordTags from './NewWordTags.svelte'
   import SearchModeSwitch from './SearchModeSwitch.svelte'
@@ -119,9 +119,7 @@
       <Plus class="size-[1em]" />
     {/snippet}
 
-    <Popover.Content
-      class="w-[min(20rem,calc(100vw-2rem))] rounded-md border border-surface-300-700 bg-surface-50-950 p-3 shadow-lg grid gap-3"
-    >
+    <PopoverCard class="grid w-[min(20rem,calc(100vw-2rem))] gap-3 p-3">
       <SearchModeSwitch
         value={groups}
         options={[
@@ -142,7 +140,7 @@
       <button
         bind:this={addButton}
         type="button"
-        class="btn preset-filled-primary h-11"
+        class="btn preset-filled-primary-500 h-11"
         disabled={isAdding}
         onclick={() => void handleAdd()}
       >
@@ -156,6 +154,6 @@
       >
         Only save, no review
       </button>
-    </Popover.Content>
+    </PopoverCard>
   </LazyPopup>
 {/if}

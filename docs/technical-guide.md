@@ -317,6 +317,8 @@ Explanations in English. All ZH simplified. Strict JSON, omit nulls.
   - Keep the system prompt identical in every call and put what varies in the user
     message, so that the provider can reuse the unchanged start from its cache.
   - Look for a saved answer before asking.
+- **Images** are the last argument of `invoke`. DeepSeek scales small ones up, so size and `detail` do not change the price: a drawn character
+  took about 345 tokens for prompt and image together, whether it had 128 or 512 pixels (December 2026). Save on the prompt and the answer instead.
 - **Requests live in a store,** such as [explanations.ts](../src/stores/explanations.ts), never in a card:
   lists destroy the cards that are scrolled away, and a paid answer with them.
 - **Save a paid answer even if the user leaves,** and check room or limits before asking. If saving fails, keep the answer for

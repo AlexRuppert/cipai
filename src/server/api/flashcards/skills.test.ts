@@ -273,12 +273,13 @@ test('practice asks only skills that are turned on', async () => {
   const total = async () =>
     (await owner.request<{ total: number }>('GET', '/flashcards/practice')).body
       .total
+  // later than practice leaves out
+  rawDb.run('UPDATE flashcard_directions SET due = ? WHERE flashcard_id = ?', [
+    new Date(Date.now() + 5 * 86_400_000).toISOString(),
+    card.id,
+  ])
   await setSkills(['Read'])
   expect(await total()).toBe(1)
   await setSkills(['Listen'])
-  rawDb.run(
-    "UPDATE flashcard_directions SET due = ? WHERE flashcard_id = ? AND direction = 'pinyin_to_meaning'",
-    [new Date(Date.now() + 86_400_000).toISOString(), card.id],
-  )
   expect(await total()).toBe(0)
 })

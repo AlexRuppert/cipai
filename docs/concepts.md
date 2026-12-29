@@ -125,17 +125,25 @@ This applies to new and older words alike; answers that were right are not repea
 A rating means "I remembered it", which cannot be true for a word never seen before.
 A new word therefore starts differently:
 
-1. **First look:** the word is shown, and its answer on request, without a rating.
+1. **Guess:** if the user has met all characters of a word, they first guess its meaning. Guessing helps to remember, even when it is wrong.
+   Then comes the **first look:** the word is shown, and its answer on request, without a rating.
    Added word lists often contain known words, so the user can say "I know this"
    and is then asked at once.
-   For characters that the user has never met, it also shows their parts and a memory aid.
-2. **Tries:** two to four small questions, from easy to hard and with other cards in between: choose the meaning, find or build a
-   new character, choose the tones. They burn the word in and are never rated. A wrong one comes back.
+   For characters that the user has never met, it also shows their parts and a memory aid. These return with the later answers of the session.
+   Words the user knows with the same character tie the new word to something familiar.
+2. **Tries:** two to four small questions, from easy to hard and with other cards in between: about the meaning, the
+   characters, the sound and a gap in a sentence. They vary, so that rounds do not feel the same. They burn the word in and are never rated. A wrong one comes back.
 3. **First recall:** the word is asked and rated later in the same session.
 4. **After that**, the schedule alone decides.
 
 One small thing at a time helps more than one full card, so words without new characters stay light. New words can also be
-learned on their own, a few at a time, whatever else is due.
+learned on their own, a few at a time, whatever else is due. Such a round ends its questions by matching all its words with their meanings.
+
+### Practicing older words
+
+Users can practice words they have already reviewed whenever they like, without any influence on the schedule. There is one Practice for this, and its words are
+chosen like everywhere else: with the filters, the search and the order of the library, for example the longest not seen. It asks
+small questions as for new words or, if the user prefers, shows the word and lets them judge. Words due soon are left to their review.
 
 A word that the user knows already when finding it, for example in a text, can be added with
 "I know it". That counts as a first review rated Good, so the word is in the library and

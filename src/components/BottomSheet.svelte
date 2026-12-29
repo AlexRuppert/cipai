@@ -9,8 +9,8 @@
     isFromMenu?: boolean
     onClose: () => void
     children: Snippet
-    /** Buttons that stay visible below. */
-    footer: Snippet
+    /** Buttons that stay visible below, instead of "Close". */
+    footer?: Snippet
   }
   let { title, isFromMenu, onClose, children, footer }: Props = $props()
 
@@ -44,7 +44,13 @@
           {@render children()}
         </div>
         <footer class="flex gap-2 border-t border-surface-300-700 p-3">
-          {@render footer()}
+          {#if footer}
+            {@render footer()}
+          {:else}
+            <Dialog.CloseTrigger class="btn preset-tonal h-11 flex-1">
+              Close
+            </Dialog.CloseTrigger>
+          {/if}
         </footer>
       </Dialog.Content>
     </Dialog.Positioner>

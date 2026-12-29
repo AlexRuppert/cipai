@@ -2,6 +2,7 @@
 <script lang="ts">
   import { createDoubleTapGuard } from '@/lib/double-tap'
   import { shortcutKey } from '@/lib/shortcuts'
+  import MainButton from './MainButton.svelte'
 
   interface Props {
     main: string
@@ -13,6 +14,7 @@
   }
   let { main, second, isDisabled = false, onMain, onSecond }: Props = $props()
 
+  /** For both, and also for the keys. */
   const isSecondTap = createDoubleTapGuard()
 
   function handleTap(action?: () => void) {
@@ -31,20 +33,8 @@
 <svelte:window onkeydown={handleKey} />
 
 {#if second}
-  <button
-    type="button"
-    class="btn h-14 w-full max-w-sm shrink-0 rounded-full preset-tonal text-base"
-    disabled={isDisabled}
-    onclick={() => handleTap(onSecond)}
-  >
+  <MainButton isSecond {isDisabled} onclick={() => handleTap(onSecond)}>
     {second}
-  </button>
+  </MainButton>
 {/if}
-<button
-  type="button"
-  class="btn h-14 w-full max-w-sm shrink-0 rounded-full preset-filled-primary-500 text-base"
-  disabled={isDisabled}
-  onclick={() => handleTap(onMain)}
->
-  {main}
-</button>
+<MainButton {isDisabled} onclick={() => handleTap(onMain)}>{main}</MainButton>

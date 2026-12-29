@@ -6,7 +6,7 @@
   import LoadingBar from '@/components/LoadingBar.svelte'
   import Notice from '@/components/Notice.svelte'
   import PracticeOptions from '@/components/PracticeOptions.svelte'
-  import SentenceWritingState from '@/components/SentenceWritingState.svelte'
+  import WritingState from '@/components/WritingState.svelte'
   import { toaster } from '@/components/Toaster.svelte'
   import TrainingHeader from '@/components/TrainingHeader.svelte'
   import { practiceData } from '@/lib/grammar/practice-data'
@@ -21,7 +21,7 @@
     type GrammarQuestion,
   } from '@/lib/grammar/practice'
   import { resultInRound, sortForPractice } from '@/lib/grammar/results'
-  import { goRoute } from '@/routes'
+  import { goRoute, leaveTo } from '@/routes'
   import { grammarStates, loadGrammarStates } from '@/stores/grammar'
   import { followPracticeDisplay } from '@/stores/practice-display'
   import { syncTraining } from '@/stores/training'
@@ -163,7 +163,12 @@
 </script>
 
 {#snippet writingState()}
-  <SentenceWritingState onSaveAgain={saveAgain} />
+  <WritingState
+    status={sentenceWriting.value}
+    name="sentences"
+    onSaveAgain={saveAgain}
+    onDismiss={dismissSentences}
+  />
 {/snippet}
 
 <div class="relative flex h-full flex-col">
@@ -172,7 +177,7 @@
   <TrainingHeader
     done={position}
     total={round.length}
-    onLeave={() => goRoute('/grammar')}
+    onLeave={() => leaveTo('/grammar')}
   >
     {#if current}<PracticeOptions />{/if}
   </TrainingHeader>

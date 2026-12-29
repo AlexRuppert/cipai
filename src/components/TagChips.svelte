@@ -1,6 +1,7 @@
 <!-- The tags of the user as chips, of which any number can be on. -->
 <script lang="ts">
   import type { TagDto } from '@/server/api/tags/tags.schema'
+  import { tagLabel } from '@/lib/tags/arrange-tags'
   import FilterChip from './FilterChip.svelte'
 
   interface Props {
@@ -20,9 +21,7 @@
 
 {#each tags as tag (tag.id)}
   <FilterChip isOn={chosen.includes(tag.id)} onclick={() => toggle(tag.id)}>
-    <span class="max-w-48 truncate">
-      {tag.emoji ? `${tag.emoji} ` : ''}{tag.name}
-    </span>
+    <span class="max-w-48 truncate">{tagLabel(tag)}</span>
   </FilterChip>
 {:else}
   <p class="py-2 text-sm opacity-70">You have no tags yet.</p>

@@ -1,5 +1,5 @@
 import type { Component } from 'svelte'
-import { push } from 'svelte-spa-router'
+import { push, replace } from 'svelte-spa-router'
 import { wrap } from 'svelte-spa-router/wrap'
 
 import LoadFailed from '@/components/LoadFailed.svelte'
@@ -63,12 +63,19 @@ export const routes = {
 }
 
 let firstRoute: string | null = null
+let lastRoute: string | null = null
 /** Call for each screen that is shown. */
-export const noteRoute = (route: string) => void (firstRoute ??= route)
+export function noteRoute(route: string) {
+  firstRoute ??= route
+  lastRoute = route
+}
 
-/** To where the user came from. If the app was opened in the review, there is nothing before it. */
-export function leaveReview() {
-  if (firstRoute === '/review') goRoute('/library')
+/**
+ * Ends a training: to where the user came from, so that going back does not open it again. If the app
+ * was opened with it, there is nothing before it, and the user gets to `fallback`.
+ */
+export function leaveTo(fallback: keyof typeof routes) {
+  if (firstRoute === lastRoute) replace(fallback)
   else history.back()
 }
 

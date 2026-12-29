@@ -530,6 +530,7 @@ describe('words for a text by AI', () => {
     })
     expect(await chosen(user)).toEqual(['松鼠', '狐狸'])
     expect(await chosen(user, { learning: 1 })).toHaveLength(1)
+    expect(await chosen(user, { learning: 30 })).toHaveLength(2)
     expect(await chosen(user, { learning: 0 })).toEqual([])
     expect((await choose(user)).learning).toContainEqual({
       word: '狐狸',

@@ -2,16 +2,17 @@
 <script lang="ts">
   import type { CustomElement } from '@/lib/svelte.svelte'
   import type { TagDto } from '@/server/api/tags/tags.schema'
-  import Check from '@lucide/svelte/icons/check'
-  import Search from '@lucide/svelte/icons/search'
   import Trash2 from '@lucide/svelte/icons/trash-2'
-  import Undo2 from '@lucide/svelte/icons/undo-2'
-  import FilterChip from './FilterChip.svelte'
+  import PickerCreate from './PickerCreate.svelte'
+  import PickerRow from './PickerRow.svelte'
+  import PickerSearch from './PickerSearch.svelte'
   import TagSuggestions from './TagSuggestions.svelte'
-  import { TagsApi } from '@/lib/api/tags'
-  import { findTags } from '@/lib/tags/arrange-tags'
-  import type { KnownTag } from '@/lib/tags/tagging'
+  import UndoLine from './UndoLine.svelte'
+  import { findTags, tagLabel } from '@/lib/tags/arrange-tags'
+  import { TAGS_COLORS } from '@/lib/tags/colors'
+  import { nextColor, type KnownTag } from '@/lib/tags/tagging'
   import type { TaggedPhrase } from '@/stores/tag-suggestions'
+  import { allTags, loadTags } from '@/stores/tags'
 
   export type Tag = Pick<TagDto.Output.Get, 'id' | 'name' | 'color' | 'emoji'>
   export type TagCreateInput = Pick<Tag, 'name' | 'color' | 'emoji'>
@@ -51,16 +52,17 @@
   }: Props = $props()
 
   let searchQuery = $state('')
-  let searchResults = $state<Tag[]>([])
-  let createColor = $state('#2563eb')
+  /** Null until the user picks one. */
+  let pickedColor = $state<string | null>(null)
+  const createColor = $derived(pickedColor ?? nextColor(allTags.value ?? []))
   let createEmoji = $state('')
-  let isSearching = $state(false)
+  let hasFailed = $state(false)
   let isSaving = $state(false)
   let lastRemoved = $state.raw<Tag | null>(null)
 
   const trimmedSearchQuery = $derived(searchQuery.trim())
   const offeredTags = $derived<(Tag & { count?: number })[]>(
-    options ? findTags(options, trimmedSearchQuery) : searchResults,
+    findTags(options ?? allTags.value ?? [], trimmedSearchQuery),
   )
   const assignableSearchResults = $derived(
     offeredTags.filter(
@@ -78,19 +80,17 @@
     tags.some(({ id }) => id === lastRemoved?.id) ? null : lastRemoved,
   )
 
-  /** False if it failed or something else was typed meanwhile. */
-  async function searchTags(query: string): Promise<boolean> {
-    const results = await TagsApi.load(query)
-    if (trimmedSearchQuery !== query) return false
-    searchResults = results ?? []
-    isSearching = false
-    return results !== null
+  async function load() {
+    hasFailed = false
+    hasFailed = !(await loadTags())
+    return !hasFailed
   }
 
   /** Enter takes the tag with this name, or creates it; a filter takes the first match. */
   async function submitTag() {
     if (!trimmedSearchQuery || isSaving) return
-    if (isSearching && !(await searchTags(trimmedSearchQuery))) return
+    // a tag with this name may exist
+    if (!options && !allTags.value && !(await load())) return
     const match = exactMatch ?? (options && assignableSearchResults[0])
     if (match) await assignTag(match)
     else await createTag()
@@ -152,23 +152,15 @@
     })
     if (!isCreated) return
     searchQuery = ''
-    createColor = '#2563eb'
+    pickedColor = null
     createEmoji = ''
   }
 
   const takeSuggestion = ({ id, ...look }: KnownTag) =>
     id === undefined ? create(look) : assignTag({ id, ...look })
 
-  function scheduleSearch(query: string) {
-    if (options) return
-
-    isSearching = true
-    // wait for a pause in typing, but show all tags at once
-    const timer = setTimeout(() => void searchTags(query), query ? 250 : 0)
-    return () => clearTimeout(timer)
-  }
-
-  $effect(() => scheduleSearch(trimmedSearchQuery))
+  // svelte-ignore state_referenced_locally -- who gives options has loaded them
+  if (!options) load()
 </script>
 
 <form
@@ -181,7 +173,7 @@
 >
   {#if (tags.length || undoable) && !options && !areAssignedHidden}
     <div class="max-h-36 overflow-y-auto">
-      <p class="px-2 py-1 text-xs font-medium opacity-60">Assigned tags</p>
+      <p class="heading px-2 py-1 text-sm">Assigned tags</p>
       {#each tags as tag (tag.id)}
         <div class="flex items-center gap-2 pl-2">
           <span
@@ -189,9 +181,7 @@
             style={`background-color: ${tag.color ?? '#64748b'}`}
             aria-hidden="true"
           ></span>
-          <span class="min-w-0 flex-1 truncate">
-            {tag.emoji ? `${tag.emoji} ` : ''}{tag.name}
-          </span>
+          <span class="min-w-0 flex-1 truncate">{tagLabel(tag)}</span>
           <button
             class="btn-icon size-11 shrink-0 opacity-60 hover:opacity-100"
             type="button"
@@ -208,34 +198,23 @@
     <div role="status">
       {#if undoable}
         {const tag = $derived(undoable)}
-        <div class="animate-rise-in flex items-center gap-2 pl-2 text-sm">
-          <span class="min-w-0 flex-1 truncate opacity-60">
-            Removed “{tag.name}”
-          </span>
-          <FilterChip
+        <div class="pl-2">
+          <UndoLine
+            text={`Removed “${tag.name}”`}
             label={`Undo removing ${tag.name}`}
-            onclick={() => void undoRemove(tag)}
-          >
-            <Undo2 class="size-4" />
-            Undo
-          </FilterChip>
+            isDisabled={isSaving}
+            onUndo={() => void undoRemove(tag)}
+          />
         </div>
       {/if}
     </div>
     <hr class="hr py-1" />
   {/if}
-  <div class="flex min-w-0 items-center gap-2">
-    <Search class="size-4 shrink-0 opacity-60" />
-    <input
-      class="input h-11 min-w-0 flex-1"
-      bind:value={searchQuery}
-      placeholder={options ? 'Search tags' : 'Search or create a tag'}
-      maxlength="100"
-      aria-label="Search tags"
-      autocomplete="off"
-      enterkeyhint="done"
-    />
-  </div>
+  <PickerSearch
+    bind:query={searchQuery}
+    placeholder={options ? 'Search tags' : 'Search or create a tag'}
+    label="Search tags"
+  />
   <!-- a fixed height keeps what is below in place while tags load -->
   <div class={[!isPopup && 'h-48 overflow-y-auto']}>
     {#if !trimmedSearchQuery && !options}
@@ -247,39 +226,34 @@
           onTake={takeSuggestion}
         />
       {:else}
-        <p class="px-2 py-1 text-xs font-medium opacity-60">All tags</p>
+        <p class="heading px-2 py-1 text-sm">All tags</p>
       {/if}
     {/if}
-    {#if isSearching}
-      <p class="px-2 py-1.5 text-sm opacity-60">
-        {trimmedSearchQuery ? 'Searching tags...' : 'Loading tags...'}
-      </p>
+    {#if !options && !allTags.value && hasFailed}
+      <div class="flex items-center gap-2 px-2 text-sm" role="alert">
+        <p class="min-w-0 flex-1">Your tags could not be loaded.</p>
+        <button type="button" class="h-11 px-2 text-primary-400" onclick={load}>
+          Try again
+        </button>
+      </div>
+    {:else if !options && !allTags.value}
+      <p class="px-2 py-1.5 text-sm opacity-60" role="status">Loading tags…</p>
     {:else if !assignableSearchResults.length}
-      <p class="px-2 py-1.5 text-sm opacity-60">
-        {trimmedSearchQuery ? 'No tags found' : 'No tags available'}
-      </p>
+      {#if !trimmedSearchQuery || exactMatch || options}
+        <p class="px-2 py-1.5 text-sm opacity-60">
+          {trimmedSearchQuery ? 'No other tags found' : 'No other tags'}
+        </p>
+      {/if}
     {:else}
       <div class={[isPopup && 'max-h-40 overflow-y-auto']}>
         {#each assignableSearchResults as tag (tag.id)}
-          <button
-            class="flex min-h-11 w-full items-center gap-2 rounded px-2 py-1.5 text-left hover:preset-tonal"
-            type="button"
+          <PickerRow
+            label={tagLabel(tag)}
+            color={tag.color}
+            detail={tag.count}
+            isDisabled={isSaving}
             onclick={() => void assignTag(tag)}
-            disabled={isSaving}
-          >
-            <span
-              class="size-3 shrink-0 rounded-full border border-surface-300-700"
-              style={`background-color: ${tag.color ?? '#64748b'}`}
-            ></span>
-            <span class="truncate">
-              {tag.emoji ? `${tag.emoji} ` : ''}{tag.name}
-            </span>
-            {#if tag.count !== undefined}
-              <span class="ml-auto text-sm tabular-nums opacity-60">
-                {tag.count}
-              </span>
-            {/if}
-          </button>
+          />
         {/each}
       </div>
     {/if}
@@ -291,27 +265,27 @@
             <svelte:boundary>
               {const { default: ColorPicker } =
                 await import('./ColorPickerBlossom.svelte')}
-              <ColorPicker bind:value={createColor} coreSize={32} />
+              <ColorPicker
+                bind:value={() => createColor, (color) => (pickedColor = color)}
+                colors={TAGS_COLORS}
+                coreSize={32}
+              />
               {#snippet pending()}{/snippet}
               <!-- the tag gets the default color -->
               {#snippet failed()}{/snippet}
             </svelte:boundary>
           </div>
           <input
-            class="input h-11 w-20"
+            class="input h-11 w-20 text-base"
             bind:value={createEmoji}
             placeholder="Emoji"
             maxlength="8"
             aria-label="Emoji"
           />
-          <button
-            class="btn preset-outlined-success-500 h-11 min-w-0 flex-1"
-            type="submit"
-            disabled={isSaving || !onCreateTags}
-          >
-            <Check class="size-4 shrink-0" />
-            <span class="truncate">Create “{trimmedSearchQuery}”</span>
-          </button>
+          <PickerCreate
+            name={trimmedSearchQuery}
+            isDisabled={isSaving || !onCreateTags}
+          />
         </div>
       </div>
     {/if}

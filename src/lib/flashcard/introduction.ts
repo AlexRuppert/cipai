@@ -6,20 +6,35 @@ import {
   type Tone,
   type TonedWord,
 } from '../tones/tones'
-import { drawAll } from '../training/certainty'
+import { drawAll, shuffle } from '../training/certainty'
 import type { ReviewItem } from './review'
 
 /** What the server chose to introduce one new word with. */
 export type Introduction = FlashcardDto.Output.Introductions[number]
+type Phrase = ReviewItem['flashcard']['phrase']
 
-/** A small question about a new word, which is not rated. */
+/** A small question about a word, which is not rated. */
 export type Try =
   | { kind: 'meaning' | 'tones'; right: string; wrong: string[] }
+  /** Chooses the Hanzi of the word: from the meaning, the sound or an example sentence. */
+  | { kind: 'word' | 'hear' | 'gap'; right: string; wrong: string[] }
   /** Finds the character among some that look alike. */
   | { kind: 'find'; right: string; wrong: string[] }
   /** Puts the character together from its parts. */
   | { kind: 'build'; right: string; parts: string[]; wrong: string[] }
+  /** Puts the word together from its characters, in order. */
+  | { kind: 'order'; right: string; wrong: string[] }
 
+export interface TryOptions {
+  /** Whether a word can be asked by its sound alone. */
+  canHear?: boolean
+  random?: () => number
+}
+
+/** With the right one, as many as fit in two rows. */
+const MAX_TILES = 6
+const MAX_WRONG_TILES = 3
+const MAX_TRIES = 4
 const MEANINGS_SHOWN = 2
 /** Longer entries are sentences, whose tones nobody can choose at a glance. */
 const MAX_SYLLABLES = 4
@@ -36,39 +51,153 @@ export function meaningOf(definitions: string[]): string {
     .join('; ')
 }
 
-/** The questions for a new word, from easy to hard. Those that cannot be asked are left out. */
-export function triesFor(
+const isHanzi = (text: string) => /^\p{Script=Han}+$/u.test(text)
+
+/** What stands before and after the word in its example, or null if there is no single gap. */
+export function splitExample({
+  charText,
+  example,
+}: Phrase): [string, string] | null {
+  const parts = example?.charText.split(charText) ?? []
+  const [before, after] = parts
+  // a sentence that is nothing but the word would have nothing to go by
+  if (parts.length !== 2 || !/\p{Script=Han}/u.test(before! + after!))
+    return null
+  return [before!, after!]
+}
+
+/** Every question that can be asked about a word. */
+function questionsFor(
   { flashcard: { phrase }, introduction }: ReviewItem,
-  random: () => number = Math.random,
-): Try[] {
-  const { wrongMeanings = [], characters = [] } = introduction ?? {}
+  { canHear = false, random = Math.random }: TryOptions,
+) {
+  const { wrongWords = [], characters = [] } = introduction ?? {}
+  const { charText } = phrase
+  const hasWrong = wrongWords.length > 0
+  const wrongTexts = wrongWords.map((word) => word.charText)
+  const hasDefinition = !!meaningOf(phrase.definitions ?? [])
+  const chooseWord = (kind: 'word' | 'hear' | 'gap', isPossible: boolean) =>
+    hasWrong && isPossible && isHanzi(charText)
+      ? { kind, right: charText, wrong: wrongTexts }
+      : null
+  const sentence = phrase.example?.charText ?? ''
   const tones = toneOptions(phrase, random)
-  return [
-    ...(wrongMeanings.length
-      ? [
-          {
+  return {
+    meaning:
+      hasWrong && hasDefinition
+        ? {
             kind: 'meaning' as const,
             right: meaningOf(phrase.definitions ?? []),
-            wrong: wrongMeanings.map(meaningOf),
-          },
-        ]
-      : []),
-    ...characters.flatMap(({ char, parts, wrongParts, lookalikes }): Try[] => {
-      if (wrongParts.length)
-        return [
-          {
-            kind: 'build',
-            right: char,
-            parts: parts.map((part) => part.char),
-            wrong: wrongParts,
-          },
-        ]
-      return lookalikes.length
-        ? [{ kind: 'find', right: char, wrong: lookalikes }]
-        : []
-    }),
-    ...(tones ? [{ kind: 'tones' as const, ...tones }] : []),
+            wrong: wrongWords.map(({ definitions }) => meaningOf(definitions)),
+          }
+        : null,
+    word: chooseWord('word', hasDefinition),
+    hear: chooseWord('hear', canHear),
+    gap: chooseWord(
+      'gap',
+      !!splitExample(phrase) &&
+        !wrongTexts.some((text) => sentence.includes(text)),
+    ),
+    characters: characters.flatMap(askCharacter),
+    order: hasDefinition ? askOrder(charText, wrongTexts, random) : null,
+    tones: tones && { kind: 'tones' as const, ...tones },
+  }
+}
+
+function askCharacter({
+  char,
+  parts,
+  wrongParts,
+  lookalikes,
+}: Introduction['characters'][number]): Try[] {
+  if (wrongParts.length)
+    return [
+      {
+        kind: 'build',
+        right: char,
+        parts: parts.map((part) => part.char),
+        wrong: wrongParts,
+      },
+    ]
+  return lookalikes.length
+    ? [{ kind: 'find', right: char, wrong: lookalikes }]
+    : []
+}
+
+function askOrder(
+  charText: string,
+  others: string[],
+  random: () => number,
+): Try | null {
+  const chars = [...charText]
+  if (
+    chars.length < 2 ||
+    chars.length > MAX_SYLLABLES ||
+    new Set(chars).size < chars.length ||
+    !isHanzi(charText)
+  )
+    return null
+  const wrong = shuffle(
+    [...new Set(others.join(''))].filter(
+      (char) => isHanzi(char) && !chars.includes(char),
+    ),
+    random,
+  ).slice(0, Math.min(MAX_WRONG_TILES, MAX_TILES - chars.length))
+  return wrong.length ? { kind: 'order', right: charText, wrong } : null
+}
+
+const oneOf = (random: () => number, ...questions: (Try | null)[]): Try[] => {
+  const possible = questions.filter((question) => question !== null)
+  return [...drawAll(possible, random)].slice(0, 1)
+}
+
+/** A guess before the first look, if the user has met every character of a new word. */
+export function guessFor(item: ReviewItem): Try | null {
+  const { length } = [...item.flashcard.phrase.charText]
+  if (!item.introduction?.isGuessable || length < 2 || length > MAX_SYLLABLES)
+    return null
+  return questionsFor(item, {}).meaning
+}
+
+/** The questions for a new word, from easy to hard. Those that cannot be asked are left out. */
+export function triesFor(item: ReviewItem, options: TryOptions = {}): Try[] {
+  const { random = Math.random } = options
+  const all = questionsFor(item, options)
+  const tries = [
+    // a guess has asked for the meaning already
+    ...(guessFor(item) ? [] : oneOf(random, all.meaning, all.word)),
+    ...(all.characters.length ? all.characters : oneOf(random, all.order)),
+    ...oneOf(random, all.tones, all.hear),
   ]
+  return all.gap && tries.length < MAX_TRIES ? [...tries, all.gap] : tries
+}
+
+/** One question for each word, of all kinds in turn as far as the words allow. */
+export function questionForEach(
+  items: ReviewItem[],
+  options: TryOptions = {},
+): { item: ReviewItem; question: Try }[] {
+  const { random = Math.random } = options
+  const uses = new Map<string, number>()
+  return items.flatMap((item) => {
+    const { characters, ...others } = questionsFor(item, options)
+    const possible = shuffle(
+      Object.entries({
+        ...others,
+        characters: [...drawAll(characters, random)][0] ?? null,
+      }).filter((entry): entry is [string, Try] => entry[1] !== null),
+      random,
+    )
+    const [first] = possible
+    if (!first) return []
+    const usesOf = (kind: string) => uses.get(kind) ?? 0
+    const [kind, question] = possible.reduce(
+      (best, other) => (usesOf(other[0]) < usesOf(best[0]) ? other : best),
+      first,
+    )
+    uses.set(kind, usesOf(kind) + 1)
+    return [{ item, question }]
+  })
 }
 
 /**

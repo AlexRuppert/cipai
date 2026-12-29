@@ -1,6 +1,7 @@
 <!-- What AI proposes for many words, to turn off what does not fit before it is saved. -->
 <script lang="ts">
-  import { count } from '@/lib/statistics/texts'
+  import { count } from '@/lib/count'
+  import { tagLabel } from '@/lib/tags/arrange-tags'
   import {
     chosenOf,
     choiceKey,
@@ -112,7 +113,7 @@
                     aria-hidden="true"
                   ></span>
                   <span class="truncate">
-                    {tag.emoji ? `${tag.emoji} ` : ''}{tag.name}
+                    {tagLabel(tag)}
                   </span>
                   {#if tag.isNew}
                     <span class="text-xs text-violet-200">new</span>

@@ -1,5 +1,6 @@
 <!-- Open for as long as it exists. Every choice applies at once, behind the panel. -->
 <script lang="ts">
+  import { count } from '@/lib/count'
   import {
     changeTextFilter,
     isTextFiltered,
@@ -19,8 +20,8 @@
   import { describeLevel } from '@/lib/reader/reading'
   import { TextOrigins } from '@/lib/reader/text-origin'
   import { Dialog } from '@skeletonlabs/skeleton-svelte'
-  import type { Snippet } from 'svelte'
   import BottomSheet from './BottomSheet.svelte'
+  import ChipSection from './ChipSection.svelte'
   import FilterChip from './FilterChip.svelte'
 
   interface Props {
@@ -36,18 +37,6 @@
 
   const set = (patch: TextFilter) => onChange(changeTextFilter(filter, patch))
 </script>
-
-{#snippet section(title: string, hint: string, chips: Snippet)}
-  <section>
-    <h3 class="heading text-sm">{title}</h3>
-    {#if hint}
-      <p class="text-xs opacity-60">{hint}</p>
-    {/if}
-    <div class="flex flex-wrap gap-x-1.5" role="group" aria-label={title}>
-      {@render chips()}
-    </div>
-  </section>
-{/snippet}
 
 {#snippet dateField(label: string, key: 'from' | 'to')}
   <label class="min-w-0 flex-1 text-sm">
@@ -65,16 +54,15 @@
 
 <BottomSheet title="Filter and sort" {onClose}>
   <div class="grid grid-cols-[minmax(0,1fr)] gap-2">
-    {#snippet sorts()}
+    <ChipSection title="Order" level={3}>
       {#each TextSorts as option (option)}
         <FilterChip isOn={sort === option} onclick={() => onSort(option)}>
           {TEXT_SORT_LABELS[option]}
         </FilterChip>
       {/each}
-    {/snippet}
-    {@render section('Order', '', sorts)}
+    </ChipSection>
 
-    {#snippet kinds()}
+    <ChipSection title="Texts" level={3}>
       {#each TextOrigins as origin (origin)}
         {const isOn = $derived(filter.origin === origin)}
         <FilterChip
@@ -93,10 +81,13 @@
           {PROGRESS_LABELS[progress]}
         </FilterChip>
       {/each}
-    {/snippet}
-    {@render section('Texts', '', kinds)}
+    </ChipSection>
 
-    {#snippet levels()}
+    <ChipSection
+      title="HSK level"
+      hint="A rough guess. Short texts have none."
+      level={3}
+    >
       {#each LEVELS as level (level)}
         <FilterChip
           isOn={filter.levels?.includes(level) ?? false}
@@ -106,14 +97,9 @@
           {describeLevel(level).replace('≈ HSK ', '')}
         </FilterChip>
       {/each}
-    {/snippet}
-    {@render section(
-      'HSK level',
-      'A rough guess. Short texts have none.',
-      levels,
-    )}
+    </ChipSection>
 
-    {#snippet shares()}
+    <ChipSection title="Known words" level={3}>
       {#each SHARES as { label }, index (label)}
         <FilterChip
           isOn={filter.shares?.includes(index) ?? false}
@@ -122,10 +108,9 @@
           {label}
         </FilterChip>
       {/each}
-    {/snippet}
-    {@render section('Known words', '', shares)}
+    </ChipSection>
 
-    {#snippet periods()}
+    <ChipSection title="Added" level={3}>
       {#each PERIODS as days (days)}
         {const from = $derived(startOfPeriod(days))}
         {const isOn = $derived(filter.from === from && !filter.to)}
@@ -136,8 +121,7 @@
           Last {days} days
         </FilterChip>
       {/each}
-    {/snippet}
-    {@render section('Added', '', periods)}
+    </ChipSection>
     <div class="flex gap-2 pb-2">
       {@render dateField('From', 'from')}
       {@render dateField('To', 'to')}
@@ -155,8 +139,7 @@
     <Dialog.CloseTrigger
       class="btn preset-filled-primary-500 h-11 min-w-0 flex-1"
     >
-      Show {total}
-      {total === 1 ? 'text' : 'texts'}
+      Show {count(total, 'text')}
     </Dialog.CloseTrigger>
   {/snippet}
 </BottomSheet>

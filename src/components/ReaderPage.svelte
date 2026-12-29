@@ -97,7 +97,7 @@
 
 <div
   bind:this={scroller}
-  class="min-h-0 flex-1 overflow-y-auto px-3 pb-6"
+  class="min-h-0 flex-1 overflow-y-auto px-3 pt-2 pb-6"
   onscroll={keepPosition}
 >
   <ReaderSummary counts={loaded.counts} />

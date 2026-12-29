@@ -1,6 +1,9 @@
 import { expect, test } from 'bun:test'
 import {
+  guessFor,
   meaningOf,
+  questionForEach,
+  splitExample,
   toneOptions,
   triesFor,
   type Introduction,
@@ -22,10 +25,17 @@ const service = (introduction?: Partial<Introduction>) =>
     introduction,
   }) as unknown as ReviewItem
 
+const WRONG = [
+  { ...word('跑', 'pao3'), definitions: ['to run', 'to flee', 'third'] },
+  { ...word('大树', 'da4shu4'), definitions: ['tree'] },
+  { ...word('蓝色', 'lan2se4'), definitions: ['blue'] },
+]
+const MEANINGS = ['to run; to flee', 'tree', 'blue']
+
 test('a word is tried from easy to hard, its new characters in between', () => {
   const tries = triesFor(
     service({
-      wrongMeanings: [['to run', 'to flee', 'third'], ['tree'], ['blue']],
+      wrongWords: WRONG,
       characters: [
         {
           char: '服',
@@ -46,17 +56,73 @@ test('a word is tried from easy to hard, its new characters in between', () => {
         },
       ],
     }),
+    { random: () => 0 },
   )
   expect(tries).toMatchObject([
     {
       kind: 'meaning',
       right: 'to serve; service',
-      wrong: ['to run; to flee', 'tree', 'blue'],
+      wrong: MEANINGS,
     },
     { kind: 'build', right: '服', parts: ['月', '又'], wrong: ['口', '木'] },
     { kind: 'find', right: '务', wrong: ['条', '各', '备'] },
     { kind: 'tones', right: 'fú wù' },
   ])
+})
+
+const kinds = (item: ReviewItem, random = () => 0, canHear = true) =>
+  triesFor(item, { canHear, random }).map(({ kind }) => kind)
+const EXAMPLE = {
+  charText: '这里的服务很好。',
+  pinyinText: '',
+  translation: '',
+}
+const withExample = (item: ReviewItem, charText = EXAMPLE.charText) =>
+  ({
+    ...item,
+    flashcard: {
+      phrase: { ...item.flashcard.phrase, example: { ...EXAMPLE, charText } },
+    },
+  }) as unknown as ReviewItem
+
+test('without new characters, the word is put together, and an example adds a gap', () => {
+  const item = withExample(service({ wrongWords: WRONG }))
+  expect(kinds(item)).toEqual(['meaning', 'order', 'tones', 'gap'])
+  // the other question about the meaning and about the sound
+  expect(kinds(item, () => 0.99)).toEqual(['word', 'order', 'hear', 'gap'])
+  expect(kinds(item, () => 0.99, false)).not.toContain('hear')
+  const order = triesFor(item, { random: () => 0 })[1]!
+  expect(order).toMatchObject({ kind: 'order', right: '服务' })
+  expect(order.wrong).toHaveLength(3)
+})
+
+test('a gap needs a sentence with the word once, and no wrong word in it', () => {
+  const split = (text: string) =>
+    splitExample(withExample(service(), text).flashcard.phrase)
+  expect(split('这里的服务很好。')).toEqual(['这里的', '很好。'])
+  expect(split('服务。')).toBeNull()
+  expect(split('服务就是服务。')).toBeNull()
+  expect(split('没有。')).toBeNull()
+  const item = withExample(service({ wrongWords: WRONG }), '我跑去要服务。')
+  expect(kinds(item)).not.toContain('gap')
+})
+
+test('a guess takes the place of the question about the meaning', () => {
+  const item = service({ wrongWords: WRONG, isGuessable: true })
+  expect(guessFor(item)).toMatchObject({ kind: 'meaning', wrong: MEANINGS })
+  expect(kinds(item)).toEqual(['order', 'tones'])
+  expect(guessFor(service({ wrongWords: WRONG }))).toBeNull()
+  expect(guessFor(service({ isGuessable: true }))).toBeNull()
+})
+
+test('practice asks one question for each word, of all kinds in turn', () => {
+  const item = withExample(service({ wrongWords: WRONG }))
+  const asked = questionForEach(Array(12).fill(item), { canHear: true })
+  const times = new Map<string, number>()
+  for (const { question } of asked)
+    times.set(question.kind, (times.get(question.kind) ?? 0) + 1)
+  expect(times.size).toBe(6)
+  expect(new Set(times.values())).toEqual(new Set([2]))
 })
 
 test('a meaning leaves out rare uses, unless there is nothing else', () => {

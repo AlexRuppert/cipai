@@ -2,6 +2,7 @@
   import BookOpenText from '@lucide/svelte/icons/book-open-text'
   import Blocks from '@lucide/svelte/icons/blocks'
   import ChartColumn from '@lucide/svelte/icons/chart-column'
+  import Dumbbell from '@lucide/svelte/icons/dumbbell'
   import Ear from '@lucide/svelte/icons/ear'
   import Ellipsis from '@lucide/svelte/icons/ellipsis'
   import Languages from '@lucide/svelte/icons/languages'
@@ -68,6 +69,12 @@
         label: 'Learn new words',
         icon: Sprout,
         path: planPath({ isLearning: true }),
+      },
+      {
+        route: '/review',
+        label: 'Practice words',
+        icon: Dumbbell,
+        path: planPath({ isPractice: true, only: {}, sort: 'unseen' }),
       },
       { route: '/practice', label: 'Mixed practice', icon: Shuffle },
       { route: '/characters', label: 'Characters', icon: Languages },

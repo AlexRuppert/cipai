@@ -9,7 +9,6 @@
 </script>
 
 <script lang="ts" generics="T extends string | number | null">
-  import { Dialog } from '@skeletonlabs/skeleton-svelte'
   import Check from '@lucide/svelte/icons/check'
   import BottomSheet from './BottomSheet.svelte'
 
@@ -54,9 +53,4 @@
       </li>
     {/each}
   </ul>
-  {#snippet footer()}
-    <Dialog.CloseTrigger class="btn preset-tonal h-11 flex-1">
-      Close
-    </Dialog.CloseTrigger>
-  {/snippet}
 </BottomSheet>

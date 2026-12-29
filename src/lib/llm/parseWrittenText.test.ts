@@ -23,7 +23,7 @@ test('sends only what the text needs', () => {
         },
       ],
     })).toEqual({
-    kind: 'story',
+    kind: 'story: a small point or surprise at the end',
     topic: 'Food',
     length: 150,
     level: 'beginner',
@@ -42,16 +42,31 @@ test('sends only what the text needs', () => {
   ).toMatchObject({ knownIsAll: true })
   expect(
     writtenTextRequest(
-      { ...DEFAULT_TEXT_WISHES, newWords: 0 },
+      { ...DEFAULT_TEXT_WISHES, newWords: 'none' },
       { ...material, learning: [] },
       { topic: ' ', points: [] },
     ),
   ).toEqual({
-    kind: 'story',
+    kind: 'story: a small point or surprise at the end',
     length: 150,
     level: 'beginner',
     known: '我 喜欢',
   })
+})
+
+test('leaves the choice of grammar to AI and follows the length', () => {
+  const entry = { id: 'bi', title: 'More than', pattern: '比', words: [], level: 1 }
+  const request = writtenTextRequest(
+    { ...DEFAULT_TEXT_WISHES, length: 800, newWords: 'many', kind: 'diary' },
+    material,
+    { topic: '', points: [], options: [entry] },
+  )
+  expect(request).toMatchObject({
+    kind: expect.stringMatching(/^diary: /),
+    newWords: 20,
+    grammarOptions: ['比 (More than)'],
+  })
+  expect(request).not.toHaveProperty('grammar')
 })
 
 test('keeps a text without a usable title', () => {

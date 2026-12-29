@@ -93,20 +93,25 @@
   ]}
   {...rest}
 >
-  <div class="flex flex-col" {...rest}>
+  <div class="flex flex-col">
     <div class="flex gap-2">
-      <CharacterDisplay
-        class="text-5xl! p-2 cursor-pointer "
-        char={character.char}
-        pinyin={character.pinyin}
-        viewOptions={{
-          showColor: true,
-          showPinyin: true,
-        }}
-        onclick={() => {
-          readAloud(character.char, character.pinyin)
-        }}
-      />
+      <button
+        type="button"
+        class="cursor-pointer self-start"
+        aria-label={`Read ${character.char} aloud`}
+        title="Read aloud"
+        onclick={() => readAloud(character.char, character.pinyin)}
+      >
+        <CharacterDisplay
+          class="text-5xl! p-2"
+          char={character.char}
+          pinyin={character.pinyin}
+          viewOptions={{
+            showColor: true,
+            showPinyin: true,
+          }}
+        />
+      </button>
 
       <div class="flex w-full">
         <span class="vr mr-2"></span>

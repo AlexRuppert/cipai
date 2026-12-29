@@ -228,6 +228,25 @@ describe('order', () => {
   })
 })
 
+test('the words not seen for the longest time come first, those never seen last', () => {
+  const seen = (id: number, day: number | null) =>
+    ({
+      id,
+      createdAt: new Date(0),
+      directions: [
+        {
+          direction: 'hanzi_to_meaning',
+          isActive: true,
+          reps: 1,
+          state: 'reviewing',
+          lastReview: day && new Date(2026, 0, day),
+        },
+      ],
+    }) as unknown as CardOutline
+  const cards = [seen(1, null), seen(2, 9), seen(3, 4)]
+  expect(sortCards(cards, 'unseen').map(({ id }) => id)).toEqual([3, 2, 1])
+})
+
 describe('choosing', () => {
   test('switching everything off leaves an empty filter', () => {
     const on = toggleLevel(toggleTag({}, 5), 1)

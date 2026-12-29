@@ -4,10 +4,13 @@
   import { mainDefinitions } from '@/lib/characters/overview'
   import { convertPinyinToToneMarks } from '@/lib/dictionary/pinyin'
   import { findReading } from '@/lib/suggestions/shared-characters'
+  import type { CharacterDto } from '@/server/api/dictionary/characters/characters.schema'
   import BottomSheet from './BottomSheet.svelte'
   import CharacterCard from './CharacterCard.svelte'
   import CharacterTrainingChoice from './CharacterTrainingChoice.svelte'
   import CharacterWords from './CharacterWords.svelte'
+  import LoadingBar from './LoadingBar.svelte'
+  import Notice from './Notice.svelte'
 
   interface Props {
     char: string
@@ -21,11 +24,13 @@
   }
   let { char, readings, others = [], canTrain, onClose }: Props = $props()
 
-  type Entry = Awaited<
-    ReturnType<typeof LocalDictionaryApi.getCharacters>
-  >[number]
+  async function load() {
+    const entries = await LocalDictionaryApi.getCharacters([char])
+    if (!entries) throw new Error('The character could not be loaded')
+    return entries
+  }
 
-  function chooseCards(entries: Entry[]) {
+  function chooseCards(entries: CharacterDto.Output.Get[]) {
     const cards = readings.flatMap(
       (pinyin) => findReading(entries, pinyin) ?? [],
     )
@@ -35,7 +40,7 @@
 
 <BottomSheet title={`About ${char}`} {onClose}>
   <svelte:boundary>
-    {const entries = $derived(await LocalDictionaryApi.getCharacters([char]))}
+    {const entries = $derived(await load())}
     <div class="grid grid-cols-[minmax(0,1fr)] gap-3">
       {#each chooseCards(entries) as character (character.id)}
         <CharacterCard {character} />
@@ -66,10 +71,14 @@
       {/if}
     </div>
     {#snippet pending()}
-      <p class="h-40 text-sm" role="status">Loading…</p>
+      <div class="relative h-40"><LoadingBar /></div>
     {/snippet}
-    {#snippet failed()}
-      <p class="text-sm">This could not be loaded.</p>
+    {#snippet failed(_, retry)}
+      <Notice
+        text="The character could not be loaded."
+        action="Try again"
+        onAction={retry}
+      />
     {/snippet}
   </svelte:boundary>
   {#snippet footer()}
@@ -77,11 +86,7 @@
       {#if canTrain !== undefined}
         <CharacterTrainingChoice {char} {canTrain} />
       {/if}
-      <button
-        type="button"
-        class="btn preset-tonal h-11 rounded-full"
-        onclick={onClose}
-      >
+      <button type="button" class="btn preset-tonal h-11" onclick={onClose}>
         Close
       </button>
     </div>

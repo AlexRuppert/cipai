@@ -11,7 +11,8 @@
   import ToneSpeaking from '@/components/ToneSpeaking.svelte'
   import ToneTrainingSheet from '@/components/ToneTrainingSheet.svelte'
   import TrainingHeader from '@/components/TrainingHeader.svelte'
-  import TrainingStep from '@/components/TrainingStep.svelte'
+  import MainButton from '@/components/MainButton.svelte'
+  import RoundResult from '@/components/RoundResult.svelte'
   import VoiceHelp from '@/components/VoiceHelp.svelte'
   import WordLines from '@/components/WordLines.svelte'
   import { TonesApi } from '@/lib/api/tones'
@@ -52,6 +53,8 @@
   // the rarer ones last, so that they only win if they are more similar
   const comparable = $derived([...(words ?? []), ...alike.words])
   let missed = $state<TonesDto.Word[]>([])
+  /** Not all others: a word can be skipped. */
+  let rightCount = $state<number>(0)
   const current = $derived(round[position])
   /** Whether each clear attempt to say the current word was right. */
   let attempts = $state<boolean[]>([])
@@ -96,6 +99,7 @@
     isFromAll = countGroups(training)[training.group] === 0
     position = 0
     missed = []
+    rightCount = 0
     if (skill === 'speak') return
     speak()
     loadAlike(round)
@@ -129,7 +133,8 @@
 
   function answer(word: TonesDto.Word, isRight: boolean) {
     progress.saveAnswer({ id: word.id, sound: soundOf(word)!, isRight })
-    if (!isRight) missed.push(word)
+    if (isRight) rightCount += 1
+    else missed.push(word)
   }
 
   function attempt(word: TonesDto.Word, isRight: boolean) {
@@ -147,14 +152,16 @@
 </script>
 
 {#snippet startButton(label: string)}
-  <button
-    type="button"
-    class="btn preset-filled-primary-500 h-14 w-full max-w-sm rounded-full text-base"
-    disabled={!canStart}
-    onclick={start}
-  >
-    {label}
-  </button>
+  <MainButton isDisabled={!canStart} onclick={start}>{label}</MainButton>
+{/snippet}
+
+{#snippet missedRows()}
+  {#each missed as word (word.id)}
+    <li class="flex items-center gap-3 py-1 pl-3 pr-1">
+      <WordLines {word} />
+      <ReadButton class="size-11 shrink-0" charText={word.charText} />
+    </li>
+  {/each}
 {/snippet}
 
 {#snippet overview()}
@@ -209,33 +216,17 @@
         {/if}
       {/key}
     {:else}
-      <TrainingStep label="Result">
-        {#if missed.length === 0}
-          <p class="py-4 text-center text-lg">{wording.allRight}</p>
-        {:else}
-          <section class="grid grid-cols-[minmax(0,1fr)] gap-2">
-            <h2 class="heading text-lg">{wording.missed}</h2>
-            <ul
-              class="divide-y divide-surface-500/20 rounded-lg bg-surface-500/10"
-            >
-              {#each missed as word (word.id)}
-                <li class="flex items-center gap-3 py-1 pl-3 pr-1">
-                  <WordLines {word} />
-                  <ReadButton
-                    class="size-11 shrink-0"
-                    charText={word.charText}
-                  />
-                </li>
-              {/each}
-            </ul>
-          </section>
-        {/if}
+      <RoundResult
+        right={rightCount}
+        total={rightCount + missed.length}
+        rows={missed.length ? missedRows : undefined}
+      >
         {@render overview()}
         {#snippet actions()}
           <ToneGroups {skill} class="w-full max-w-sm" />
           {@render startButton('Another round')}
         {/snippet}
-      </TrainingStep>
+      </RoundResult>
     {/if}
   {:else}
     <div

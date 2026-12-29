@@ -3,7 +3,6 @@
   import { convertPinyinToToneMarks } from '@/lib/dictionary/pinyin'
   import { dialHeight } from '@/lib/dial'
   import { createDoubleTapGuard } from '@/lib/double-tap'
-  import { scrollToShow, takeFocus } from '@/lib/focus'
   import { readAloud } from '@/lib/speech/tts'
   import type { Syllable } from '@/lib/tones/answers'
   import {
@@ -12,7 +11,7 @@
     type Tone,
     type TonedWord,
   } from '@/lib/tones/tones'
-  import { shortcutKey } from '@/lib/shortcuts'
+  import { answerKeys } from '@/lib/shortcuts'
   import {
     compareWith,
     nameOfSound,
@@ -25,6 +24,7 @@
   import Turtle from '@lucide/svelte/icons/turtle'
   import Volume2 from '@lucide/svelte/icons/volume-2'
   import { MediaQuery } from 'svelte/reactivity'
+  import AnswerBox from './AnswerBox.svelte'
   import TextDisplay from './TextDisplay.svelte'
   import ToneContour from './ToneContour.svelte'
   import ToneDial from './ToneDial.svelte'
@@ -93,18 +93,14 @@
 
   const hear = (rate?: number) => readAloud(word.charText, null, rate)
 
-  function handleKey(event: KeyboardEvent) {
-    const key = shortcutKey(event)
-    if (key === ' ') {
-      event.preventDefault()
-      if (isAnswered) onNext()
-      else hear()
-      return
-    }
-    const index = syllables.findIndex((syllable) => syllable.chosen === null)
-    const tone = syllables[index]?.tones.find((t) => String(t) === key)
-    if (tone) choose(index, tone)
-  }
+  const handleKey = answerKeys(
+    () => (isAnswered ? onNext() : hear()),
+    (digit) => {
+      const index = syllables.findIndex((syllable) => syllable.chosen === null)
+      const tone = syllables[index]?.tones.find((t) => t === digit + 1)
+      if (tone) choose(index, tone)
+    },
+  )
 
   /** Inside a sentence. */
   const nameOf = (tones: Tone[]) => nameOfSound(toSound(tones)).toLowerCase()
@@ -155,17 +151,12 @@
       <VoiceHelp />
     </details>
   {:else}
-    <section
-      class="animate-rise-in grid gap-2 rounded-lg bg-surface-500/10 p-4"
-      {@attach scrollToShow}
+    <AnswerBox
+      {isRight}
+      note={isRight
+        ? nameOf(right)
+        : `It was ${nameOf(right)}, you chose ${nameOf(answer)}`}
     >
-      <h2 class="font-medium outline-none" tabindex="-1" {@attach takeFocus}>
-        {#if isRight}
-          Right: {nameOf(right)}
-        {:else}
-          It was {nameOf(right)}, you chose {nameOf(answer)}
-        {/if}
-      </h2>
       <div class="flex items-center gap-4">
         <TextDisplay
           class="cursor-pointer text-3xl"
@@ -215,7 +206,7 @@
           ? 'Will not be asked again. Undo'
           : `Do not ask ${nameOf(right)} again`}
       </button>
-    </section>
+    </AnswerBox>
     <p class="text-center text-xs opacity-60">Why this one: {reason}</p>
   {/if}
   {#snippet actions()}

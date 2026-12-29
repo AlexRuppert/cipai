@@ -330,6 +330,41 @@ export const withoutQuestion = (
   answers: round.answers.filter((_, i) => i !== index),
 })
 
+/** Undoes `withoutQuestion`. The user may have answered others meanwhile. */
+export function withQuestionAgain(
+  round: MixedRound,
+  removed: {
+    question: MixedQuestion
+    index: number
+    /** Undefined if it was not answered. */
+    answer: boolean | undefined
+  },
+  /** Of the question that is shown. */
+  position: number,
+): { round: MixedRound; position: number } {
+  const { questions, answers } = round
+  const { question, index, answer } = removed
+  if (answer === undefined) {
+    // the answers are in the order of the questions, so it cannot go before one with an answer
+    const at = Math.max(index, answers.length)
+    return {
+      round: { ...round, questions: questions.toSpliced(at, 0, question) },
+      position,
+    }
+  }
+  const at = Math.min(index, answers.length)
+  // a finished round that starts again keeps its answers until the first one
+  const isAtStart = position === 0 && isFinished(round)
+  return {
+    round: {
+      ...round,
+      questions: questions.toSpliced(at, 0, question),
+      answers: answers.toSpliced(at, 0, answer),
+    },
+    position: at <= position && !isAtStart ? position + 1 : position,
+  }
+}
+
 /** The newest first. A round without questions is dropped, as are the oldest. */
 export const putRound = (
   rounds: readonly MixedRound[],

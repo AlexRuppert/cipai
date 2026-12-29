@@ -1,5 +1,6 @@
 <!-- The line above all tags, with those that AI suggests for one word. -->
 <script lang="ts">
+  import { tagLabel } from '@/lib/tags/arrange-tags'
   import { includesTag, type KnownTag } from '@/lib/tags/tagging'
   import {
     rejectedTags,
@@ -9,9 +10,9 @@
     type TaggedPhrase,
   } from '@/stores/tag-suggestions'
   import Plus from '@lucide/svelte/icons/plus'
-  import Sparkles from '@lucide/svelte/icons/sparkles'
   import X from '@lucide/svelte/icons/x'
-  import AiKeyNeeded from './AiKeyNeeded.svelte'
+  import AiAskButton from './AiAskButton.svelte'
+  import AiProblem from './AiProblem.svelte'
   import FilterChip from './FilterChip.svelte'
 
   interface Props {
@@ -38,24 +39,17 @@
 </script>
 
 <div class="flex items-center justify-between gap-2 pl-2">
-  <p class="text-xs font-medium opacity-60">All tags</p>
-  <button
-    type="button"
-    class="flex h-11 shrink-0 items-center gap-1.5 px-2 text-sm text-violet-200 transition-opacity disabled:opacity-40"
-    disabled={suggestions?.isLoading}
+  <p class="heading text-sm">All tags</p>
+  <AiAskButton
+    label="Suggest tags"
+    class="text-sm"
+    isBusy={suggestions?.isLoading}
     onclick={() => suggestTags(phrase)}
-  >
-    <Sparkles class="size-4" />
-    {suggestions?.isLoading ? 'Thinking…' : 'Suggest tags'}
-  </button>
+  />
 </div>
 <div class="px-2" role="status">
-  {#if suggestions?.needsKey}
-    <AiKeyNeeded />
-  {:else if suggestions?.error}
-    <p class="animate-rise-in pb-2 text-sm text-error-400">
-      {suggestions.error}
-    </p>
+  {#if suggestions?.needsKey || suggestions?.error}
+    <AiProblem status={suggestions} />
   {:else if offered?.length}
     <div class="animate-rise-in flex flex-wrap gap-x-1.5">
       {#each offered as tag (tag.name)}
@@ -70,7 +64,7 @@
           >
             <Plus class="size-3.5 shrink-0" />
             <span class="truncate">
-              {tag.emoji ? `${tag.emoji} ` : ''}{tag.name}
+              {tagLabel(tag)}
             </span>
             {#if tag.id === undefined}
               <span class="text-xs text-violet-200">new</span>

@@ -1,4 +1,5 @@
 <script lang="ts" module>
+  import type { ListTab } from '@/components/ListedWords.svelte'
   import { onOtherUser } from '@/lib/auth/user-change'
   import { LookedUp } from '@/lib/transfer/looked-up.svelte'
 
@@ -8,6 +9,7 @@
     lookedUp: LookedUp
     readings: Record<string, number>
     chosenIds: SvelteSet<number>
+    tab: ListTab
   } | null = null
   onOtherUser(() => (last = null))
 </script>
@@ -15,14 +17,14 @@
 <script lang="ts">
   import ImportInput from '@/components/ImportInput.svelte'
   import KeepListDialog from '@/components/KeepListDialog.svelte'
-  import ListedWords, { type ListTab } from '@/components/ListedWords.svelte'
+  import ListedWords from '@/components/ListedWords.svelte'
   import LoadingBar from '@/components/LoadingBar.svelte'
   import Notice from '@/components/Notice.svelte'
   import { toaster } from '@/components/Toaster.svelte'
   import { WordListsApi } from '@/lib/api/word-lists'
   import { parseQueryString } from '@/lib/query-params'
   import { MAX_WORDS_AT_ONCE } from '@/lib/reader/reading'
-  import { count } from '@/lib/statistics/texts'
+  import { count } from '@/lib/count'
   import {
     parseWordList,
     sortWords,
@@ -48,7 +50,8 @@
   let isEditing = $state<boolean>(!kept)
   let isKeeping = $state<boolean>(false)
   let isSaving = $state<boolean>(false)
-  let tab = $state<ListTab>('new')
+  let tab = $state<ListTab>(kept?.tab ?? 'new')
+  let hasListFailed = $state<boolean>(false)
 
   const target = $derived(wordLists.value?.find(({ id }) => id === targetId))
   const parent = $derived(
@@ -58,7 +61,17 @@
   const sorted = $derived(sortWords(list.words, lookedUp.readingsOf, readings))
 
   function keep() {
-    if (!targetId) last = { text, lookedUp, readings, chosenIds }
+    if (!targetId) last = { text, lookedUp, readings, chosenIds, tab }
+  }
+
+  function showTab(next: ListTab) {
+    tab = next
+    keep()
+  }
+
+  async function loadTarget() {
+    hasListFailed = false
+    hasListFailed = !(await loadWordLists())
   }
 
   async function load(isFirst: boolean) {
@@ -124,7 +137,7 @@
 
   // what was not found may have been added since
   if (kept) load(!keptWords.isReady)
-  if (targetId && !wordLists.value) loadWordLists()
+  if (targetId && !wordLists.value) loadTarget()
 </script>
 
 <div
@@ -153,6 +166,14 @@
         action="Show all lists"
         onAction={() => push('/lists')}
       />
+    {:else if hasListFailed}
+      <Notice
+        text="The list could not be loaded."
+        action="Try again"
+        onAction={loadTarget}
+      />
+    {:else}
+      <LoadingBar />
     {/if}
   {:else}
     {#snippet actions()}
@@ -201,7 +222,7 @@
       sorted={lookedUp.isReady && list.words.length && !targetId
         ? sorted
         : null}
-      bind:tab
+      bind:tab={() => tab, showTab}
       {readings}
       {chosenIds}
       onChoose={choose}

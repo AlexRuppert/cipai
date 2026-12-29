@@ -1,3 +1,4 @@
+import { errorText } from '@/lib/error-text'
 import { TagsApi } from '@/lib/api/tags'
 import { onOtherUser } from '@/lib/auth/user-change'
 import { tagWords } from '@/lib/llm/tagWords'
@@ -13,6 +14,7 @@ import {
   type KnownTag,
   type TaggableWord,
 } from '@/lib/tags/tagging'
+import { allTags, loadTags } from './tags'
 import { llmApiKey } from './app'
 import { rejectedTags, rejectTags } from './tag-suggestions'
 
@@ -93,7 +95,7 @@ export async function continueTagging() {
   } catch (error) {
     if (!isGone())
       update({
-        error: error instanceof Error ? error.message : 'Unknown error',
+        error: errorText(error),
       })
   }
   if (!isGone()) update({ isBusy: false, isStopping: false })
@@ -135,7 +137,7 @@ export async function applyTagging(): Promise<number | null> {
   if (!run || run.isBusy || run.isSaving) return null
   update({ isSaving: true, error: undefined })
   const chosen = chosenOf(proposalsOf(run), run.off)
-  const current = await TagsApi.load()
+  const current = (await loadTags()) ? allTags.value : null
   const isGone = () => bulkTagging.value?.words !== run.words
   if (isGone()) return null
   const assignments = current && toAssignments(chosen, current)
@@ -148,5 +150,7 @@ export async function applyTagging(): Promise<number | null> {
     return null
   }
   finish(run)
+  // some may be new
+  loadTags()
   return countWords(chosen)
 }

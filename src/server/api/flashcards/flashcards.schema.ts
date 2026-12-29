@@ -105,6 +105,8 @@ export const FlashcardDto = {
     /** As many new words as a long session starts, and some more. */
     introductions: t.Object({
       ids: t.Array(t.Integer(), { minItems: 1, maxItems: MAX_INTRODUCED }),
+      /** Asks about characters that the user has met, too. */
+      isPractice: t.Optional(t.Boolean()),
     }),
     skillsOfMany: t.Object({ ids, skills: skillsOn }),
     tagOfMany: t.Object({ ids, tagId: t.Integer(), isOn: t.Boolean() }),
@@ -117,7 +119,12 @@ export const FlashcardDto = {
       ...pageQuery,
     }),
     export: t.Object({ ...cards, sort: t.Optional(oneOf(SORTS)) }),
-    practiceQuery: t.Object({ ...cardsQuery, ...pageQuery }),
+    practiceQuery: t.Object({
+      ...cardsQuery,
+      ...pageQuery,
+      /** Most forgotten first by default. */
+      sort: t.Optional(oneOf(SORTS)),
+    }),
     wellKnownQuery: t.Object(cardsQuery),
     query: t.Object({
       ...pageQuery,
@@ -197,14 +204,23 @@ export const PracticePageDto = t.Object({
 export const WellKnownDto = t.Array(
   t.Object({ skill: oneOf(SKILL_NAMES), flashcard: FlashcardDto.output.get }),
 )
-/** What helps to get to know new words before they are asked for the first time. */
+const introducedWord = t.Object({
+  charText: t.String(),
+  pinyinText: t.String(),
+  definitions: t.Array(t.String()),
+})
+/** What helps to get to know new words before they are asked for the first time, and to practice older ones. */
 export const IntroductionsDto = t.Array(
   t.Object({
     /** Of the flashcard. */
     id: t.Integer(),
-    /** Meanings of three other words, or none. */
-    wrongMeanings: t.Array(t.Array(t.String())),
-    /** Those that are in no word the user has met, at most two. */
+    /** Three other words with another meaning and sound, or none. */
+    wrongWords: t.Array(introducedWord),
+    /** Words that the user has met, with a character of this one in the same reading. */
+    related: t.Array(introducedWord),
+    /** The user has met every character, so the meaning can be guessed. */
+    isGuessable: t.Boolean(),
+    /** Those that are in no word the user has met, or in practice any; at most two. */
     characters: t.Array(
       t.Object({
         char: t.String(),
@@ -256,6 +272,7 @@ export namespace FlashcardDto {
     export type ScheduledQuery = Static<
       typeof FlashcardDto.input.scheduledQuery
     >
+    export type Introductions = Static<typeof FlashcardDto.input.introductions>
     export type PracticeQuery = Static<typeof FlashcardDto.input.practiceQuery>
     export type WellKnownQuery = Static<
       typeof FlashcardDto.input.wellKnownQuery

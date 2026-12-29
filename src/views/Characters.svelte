@@ -3,11 +3,13 @@
   import CharacterSheet from '@/components/CharacterSheet.svelte'
   import CharacterTiles from '@/components/CharacterTiles.svelte'
   import FilterChip from '@/components/FilterChip.svelte'
+  import MainButton from '@/components/MainButton.svelte'
   import KnownBar from '@/components/KnownBar.svelte'
   import LoadingBar from '@/components/LoadingBar.svelte'
   import NextCharacters from '@/components/NextCharacters.svelte'
   import Notice from '@/components/Notice.svelte'
   import { CharactersApi } from '@/lib/api/characters'
+  import { LocalDictionaryApi } from '@/lib/api/dictionary'
   import { countReadings } from '@/lib/characters/bands'
   import { STATUS_MARKS } from '@/lib/reader/reading'
   import { goRoute } from '@/routes'
@@ -76,18 +78,21 @@
     }
   }
 
+  // words can be added in the sheet
+  let loadedChanges = LocalDictionaryApi.changes
   function close() {
     open = null
-    // words can be added there
+    if (loadedChanges === LocalDictionaryApi.changes) return
+    loadedChanges = LocalDictionaryApi.changes
     load()
   }
 </script>
 
-<div class="relative mx-auto min-h-full w-full max-w-3xl p-4">
+<div class="page">
   {#if isLoading}
     <LoadingBar />
   {/if}
-  <h1 class="pb-4 text-2xl font-semibold">Characters</h1>
+  <h1 class="page-title pb-4">Characters</h1>
 
   {#if overview}
     {const { common, next } = $derived(overview)}
@@ -109,13 +114,9 @@
             </p>
           {/if}
           {#if canTrain}
-            <button
-              type="button"
-              class="btn preset-filled-primary-500 h-12 w-full max-w-md rounded-full"
-              onclick={() => goRoute('/characters/train')}
-            >
+            <MainButton onclick={() => goRoute('/characters/train')}>
               Train characters
-            </button>
+            </MainButton>
           {/if}
         </section>
       {:else}

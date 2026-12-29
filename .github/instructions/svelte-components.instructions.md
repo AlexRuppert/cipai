@@ -101,11 +101,19 @@ exists only as markup, extract it instead of writing a second version.
 | [NamedWord](../../src/components/NamedWord.svelte) | A word that AI named, which the dictionary may lack |
 | [SharedAnswer](../../src/components/SharedAnswer.svelte) | What AI says about a character for everyone, with asking again and deleting |
 | [NewWords](../../src/components/NewWords.svelte) | The words of a sentence that are not in the library, to add with one tap; for every screen that brings new words |
-| [ChipSection](../../src/components/ChipSection.svelte), [TagChips](../../src/components/TagChips.svelte) | A titled group of chips, and tags as chips |
+| [ChipSection](../../src/components/ChipSection.svelte), [TagChips](../../src/components/TagChips.svelte) | A titled group of chips or a switch, with the same gaps for both, and tags as chips |
 | [DisplayButton](../../src/components/DisplayButton.svelte), [PinyinButton](../../src/components/PinyinButton.svelte) | Switches how Chinese is shown, as in the reader |
 | [FilterChip](../../src/components/FilterChip.svelte) | A choice that is on or off; not for switching views |
 | [Dial](../../src/components/Dial.svelte) | Buttons in a quarter circle under the thumb, on phones; change its shapes for all screens in [dial.ts](../../src/lib/dial.ts) |
-| [TrainingStep](../../src/components/TrainingStep.svelte), [AnswerOptions](../../src/components/AnswerOptions.svelte), [GapSentence](../../src/components/GapSentence.svelte), [TileOrder](../../src/components/TileOrder.svelte), [NextButton](../../src/components/NextButton.svelte) | A question of a training: its layout, the choices, a missing word, tiles to put in order, and the way on |
+| [TrainingStep](../../src/components/TrainingStep.svelte), [AnswerOptions](../../src/components/AnswerOptions.svelte), [GapSentence](../../src/components/GapSentence.svelte), [TileOrder](../../src/components/TileOrder.svelte) | A question of a training: its layout, the choices, a missing word, and tiles to put in order |
+| [AnswerOption](../../src/components/AnswerOption.svelte), [AnswerBox](../../src/components/AnswerBox.svelte), [RoundResult](../../src/components/RoundResult.svelte) | One choice with its right or wrong mark, the verdict below a question, and the result of a round; keys come from `answerKeys` in [shortcuts.ts](../../src/lib/shortcuts.ts) |
+| [MainButton](../../src/components/MainButton.svelte) | The large round button at the bottom of a screen; ignores a double tap |
+| [AiAskButton](../../src/components/AiAskButton.svelte), [AiProblem](../../src/components/AiProblem.svelte), [AiAnswerActions](../../src/components/AiAnswerActions.svelte) | Asking AI, a failure or missing key, asking again and deleting; the state comes from `createAnswers` in [ai-answers.ts](../../src/stores/ai-answers.ts) |
+| [WritingState](../../src/components/WritingState.svelte) | AI is writing in the background, failed, or could not save |
+| [SettingsCard](../../src/components/SettingsCard.svelte), [SettingRow](../../src/components/SettingRow.svelte), [SecretInput](../../src/components/SecretInput.svelte) | A group of settings, one setting, and a key or password |
+| [TagDialog](../../src/components/TagDialog.svelte), [TagChoice](../../src/components/TagChoice.svelte), [RemovableChip](../../src/components/RemovableChip.svelte) | Creating or changing a tag, choosing tags, and a chip with an X |
+| [PopoverCard](../../src/components/PopoverCard.svelte), [PickerSearch](../../src/components/PickerSearch.svelte), [PickerRow](../../src/components/PickerRow.svelte), [PickerCreate](../../src/components/PickerCreate.svelte) | The frame of a popover, and the search, rows and "create" of a picker |
+| [UndoLine](../../src/components/UndoLine.svelte) | The last change with "Undo" in a screen or sheet; `offerUndo` in [offer-undo.ts](../../src/lib/offer-undo.ts) does it as a message |
 | [TagFilter](../../src/components/TagFilter.svelte) | Limits words to any or all of some tags |
 | [SearchModeSwitch](../../src/components/SearchModeSwitch.svelte) | Switches between two views of a screen |
 | [SelectionHeader](../../src/components/SelectionHeader.svelte), [SelectionBar](../../src/components/SelectionBar.svelte), [SelectMark](../../src/components/SelectMark.svelte) | Selecting several rows of a list and acting on them |
@@ -126,13 +134,16 @@ Buttons that stay at the bottom of a screen get `{@attach keepToastsAbove}` from
   starts on one line, such as 14px (`pl-3.5`) inside the boxes in [Grammar](../../src/views/Grammar.svelte). Check it with the `edges`
   action of `bun run ui`.
 - A control looks like what it does: an action is a button (`btn preset-tonal`, above a list an [ActionButton](../../src/components/ActionButton.svelte)), one choice of several is a
-  `SearchModeSwitch` (`isWide` in a grid with labels), and only a filter that is on or off is a `FilterChip`. In one group, all have icons or none.
+  `SearchModeSwitch` (`isWide` in a grid with labels), and only a filter that is on or off is a `FilterChip`. In one group, all have icons or none. Exception: one choice of several that does not fit one row at 375 px uses chips, as the tabs of
+  [ListedWords](../../src/components/ListedWords.svelte).
+- A page uses the classes `page` and `page-title` from [app.css](../../src/app.css). Numbers with a noun come from `count` in [count.ts](../../src/lib/count.ts).
 - Weight follows use: the action a screen is mainly for is the only filled button (`preset-filled-primary-500`). What is used once or twice
   goes into a "More actions" menu, not next to it in the same style. [Grammar](../../src/views/Grammar.svelte) has both.
 - Nothing scrolls sideways. Let chips wrap, and open a [ChoiceSheet](../../src/components/ChoiceSheet.svelte) for choices
   that need more than two rows.
 - Height is scarce on a phone. Do not give a single action a row of its own: put it in an existing
-  row, such as the last line of a card ([WordActions](../../src/components/WordActions.svelte)).
+  row, such as the last line of a card ([WordActions](../../src/components/WordActions.svelte)). Do not add
+  a button for what a control on the same screen already does, or a line that only counts what is visible.
 - Icons at the right edge of a card share one vertical line: they are centered in a box of `size-11`
   that touches the edge. Check it with the `icons` action of `bun run ui`, because screenshots
   are not opened.

@@ -1,5 +1,6 @@
 <script lang="ts">
-  import AiKeyNeeded from '@/components/AiKeyNeeded.svelte'
+  import AiProblem from '@/components/AiProblem.svelte'
+  import MainButton from '@/components/MainButton.svelte'
   import MixedChoice from '@/components/MixedChoice.svelte'
   import MixedListen from '@/components/MixedListen.svelte'
   import MixedMystery from '@/components/MixedMystery.svelte'
@@ -16,8 +17,10 @@
     textOf,
     withAnswer,
     withoutQuestion,
+    withQuestionAgain,
     type MixedRound,
   } from '@/lib/mixed-practice/round'
+  import { offerUndo } from '@/lib/offer-undo'
   import { readAloud, stopReading } from '@/lib/speech/tts'
   import { keepToastsAbove } from '@/lib/toast-room'
   import { isFooterHidden } from '@/stores/app'
@@ -29,6 +32,7 @@
     writeRound,
   } from '@/stores/mixed-practice'
   import { followPracticeDisplay } from '@/stores/practice-display'
+  import { withoutDeleted } from '@/stores/tags'
   import { updateUserSettings, userSettings } from '@/stores/user-settings'
   import Bot from '@lucide/svelte/icons/bot'
   import ChevronRight from '@lucide/svelte/icons/chevron-right'
@@ -45,7 +49,9 @@
   const round = $derived(mixedRounds.value.find(({ id }) => id === openId))
   const current = $derived(round?.questions[position])
   const wishes = $derived(userSettings.value.mixedWishes)
-  const lacksTags = $derived(wishes.source === 'tags' && !wishes.tagIds.length)
+  const lacksTags = $derived(
+    wishes.source === 'tags' && !withoutDeleted(wishes.tagIds).length,
+  )
   const unfinished = $derived(
     mixedRounds.value.find((saved) => !isFinished(saved)),
   )
@@ -100,10 +106,27 @@
   }
 
   function remove() {
-    if (!round) return
+    if (!round || !current) return
+    const { id, answers } = round
+    const removed = {
+      question: current,
+      index: position,
+      answer: answers[position],
+    }
     const rest = withoutQuestion(round, position)
     saveRound(rest)
     show(position, rest)
+    offerUndo('Question removed', () => {
+      const before = mixedRounds.value.find((saved) => saved.id === id)
+      if (!before) return // of another user, or without any question left
+      const shown = current
+      const whole = withQuestionAgain(before, removed, position)
+      saveRound(whole.round)
+      if (openId !== id || isGone) return
+      if (whole.round.questions[whole.position] === shown)
+        position = whole.position
+      else show(whole.position, whole.round)
+    })
   }
 
   function leave() {
@@ -119,21 +142,16 @@
 
 {#snippet startNew(isMain: boolean)}
   <div class="w-full max-w-sm">
-    {#if roundWriting.value.needsKey}
-      <AiKeyNeeded />
-    {:else if roundWriting.value.error}
-      <p class="animate-rise-in text-sm text-amber-300" role="alert">
-        {roundWriting.value.error}
+    {#if lacksTags}
+      <p class="text-center text-sm opacity-70" role="status">
+        Choose a tag above, or other words.
       </p>
     {/if}
+    <AiProblem status={roundWriting.value} />
   </div>
-  <button
-    type="button"
-    class={[
-      'btn w-full max-w-sm rounded-full text-base',
-      isMain ? 'preset-filled-primary-500 h-14' : 'preset-tonal h-12',
-    ]}
-    disabled={roundWriting.value.isBusy || lacksTags}
+  <MainButton
+    isSecond={!isMain}
+    isDisabled={roundWriting.value.isBusy || lacksTags}
     onclick={write}
   >
     <Bot
@@ -145,7 +163,7 @@
     <span aria-live="polite">
       {roundWriting.value.isBusy ? 'Writing your round…' : 'New round'}
     </span>
-  </button>
+  </MainButton>
 {/snippet}
 
 <div class="relative flex h-full flex-col">
@@ -183,9 +201,7 @@
       </MixedResult>
     {/if}
   {:else}
-    <h1 class="mx-auto w-full max-w-md px-4 py-3 text-2xl font-semibold">
-      Mixed practice
-    </h1>
+    <h1 class="page-title mx-auto w-full max-w-md px-4 py-3">Mixed practice</h1>
     <div class="min-h-0 grow overflow-y-auto overscroll-contain px-4 pb-4">
       <div
         class="animate-rise-in mx-auto grid max-w-md grid-cols-[minmax(0,1fr)] gap-6"
@@ -242,13 +258,7 @@
     >
       {@render startNew(!unfinished)}
       {#if unfinished}
-        <button
-          type="button"
-          class="btn preset-filled-primary-500 h-14 w-full max-w-sm rounded-full text-base"
-          onclick={() => open(unfinished)}
-        >
-          Continue
-        </button>
+        <MainButton onclick={() => open(unfinished)}>Continue</MainButton>
       {/if}
     </div>
   {/if}

@@ -1,10 +1,11 @@
 <!-- The tags of a card in one row, as many as fit, and the button to change them. -->
 <script lang="ts">
+  import { tagLabel } from '@/lib/tags/arrange-tags'
   import { countVisibleTags } from '@/lib/tags/visible-tags'
-  import { Popover } from '@skeletonlabs/skeleton-svelte'
   import type { ComponentProps } from 'svelte'
   import CardIcon from './CardIcon.svelte'
   import LazyPopup from './LazyPopup.svelte'
+  import PopoverCard from './PopoverCard.svelte'
   import TagsPicker, { type Tag } from './TagsPicker.svelte'
 
   interface Props extends Pick<
@@ -59,9 +60,7 @@
     ]}
     style={`--tw-ring-color: ${tag.color ?? '#64748b'}`}
   >
-    <span class="truncate leading-5 pr-1">
-      {tag.emoji ? `${tag.emoji} ` : ''}{tag.name}
-    </span>
+    <span class="truncate leading-5 pr-1">{tagLabel(tag)}</span>
   </svelte:element>
 {/snippet}
 
@@ -91,15 +90,15 @@
           <span class="chip preset-tonal">+{hiddenTagCount}</span>
         {/snippet}
 
-        <Popover.Content
-          class="max-h-[min(16rem,var(--available-height,16rem))] w-[min(20rem,calc(100vw-2rem))] rounded-md border border-surface-300-700 bg-surface-50-950 p-2 shadow-lg"
+        <PopoverCard
+          class="max-h-[min(16rem,var(--available-height,16rem))] w-[min(20rem,calc(100vw-2rem))] p-2"
         >
           <div class={['flex flex-wrap gap-1.5', onOpen && 'gap-y-4 py-2']}>
             {#each tags as tag (tag.id)}
               {@render tagChip(tag)}
             {/each}
           </div>
-        </Popover.Content>
+        </PopoverCard>
       </LazyPopup>
     {/if}
     <LazyPopup
@@ -115,11 +114,9 @@
         />
       {/snippet}
 
-      <Popover.Content
-        class="w-[min(20rem,calc(100vw-2rem))] rounded-md border border-surface-300-700 bg-surface-50-950 p-3 shadow-lg"
-      >
+      <PopoverCard>
         <TagsPicker isPopup {tags} {...picker} />
-      </Popover.Content>
+      </PopoverCard>
     </LazyPopup>
   </div>
 

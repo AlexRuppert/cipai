@@ -143,7 +143,8 @@
 <!-- the same size as CharacterDisplay, which enlarges the text of the button -->
 <div lang="zh" class="leading-tight wrap-anywhere">
   {#each lines.slice(0, lineCount) as line}
-    <div class="min-h-6 text-[1.5rem]">
+    <!-- more space between paragraphs than between the lines of one -->
+    <div class="min-h-6 text-[1.5rem] not-first:mt-3">
       {#each line as part}{#if part.index === undefined}<span
             class="whitespace-pre-wrap opacity-70"
           >

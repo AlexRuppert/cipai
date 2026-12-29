@@ -4,9 +4,18 @@ import { offeredMinutes, SESSION_MINUTES } from '@/lib/settings/user-settings'
 import { loadUserSettings, userSettings } from '@/stores/user-settings'
 import { DIFFICULT } from './filter'
 import { isBackAfterPause } from './highlights'
-import { createPractice, wordsPerPractice } from './practice'
+import {
+  createPractice,
+  createQuestionPractice,
+  drawWords,
+  poolSize,
+  toPracticeItem,
+  wordsPerPractice,
+  type PracticeStyle,
+} from './practice'
 import { inPractice, isNewWord } from './directions'
-import { triesFor } from './introduction'
+import { guessFor, triesFor } from './introduction'
+import { hasChineseVoice } from '@/lib/speech/tts'
 import {
   buildSession,
   MAX_INTRODUCED,
@@ -31,6 +40,10 @@ export interface LoadedSession {
   resize?: (
     minutes: number,
   ) => Pick<LoadedSession, 'session' | 'waiting' | 'newWords'>
+  /** Asks the same words of a practice in another way. */
+  restyle?: (
+    style: PracticeStyle,
+  ) => Promise<Pick<LoadedSession, 'session' | 'toPractice'> | null>
   /** Words that are not due, to add at the end. */
   wellKnown?: ReviewItem[]
   /** All cards with something due, if they were loaded. */
@@ -78,9 +91,11 @@ export async function loadDue(
     ? PROMPTS_OF_NEW_WORDS
     : promptsPerSession(SESSION_MINUTES.at(-1)!)
   // for the longest session, so that another length needs no further request
-  const introduce = await loadIntroductions(
-    isOnlyCount ? [] : choose(longest).items,
-  )
+  const introduced = isOnlyCount ? [] : newWordsIn(choose(longest).items)
+  const [introduce, canHear] = await Promise.all([
+    loadIntroductions(introduced),
+    introduced.length > 0 && canAskBySound(),
+  ])
   const build = (limit: number) => {
     const { items, waiting } = choose(limit)
     return {
@@ -88,7 +103,8 @@ export async function loadDue(
         items.map(introduce),
         // nothing else could make room for what has to be repeated
         isLearning ? undefined : limit,
-        triesFor,
+        (item) => triesFor(item, { canHear }),
+        { guessFor, hasMatch: isLearning },
       ),
       waiting,
       newWords: allNew - newWordsIn(items).length,
@@ -117,13 +133,18 @@ export async function loadDue(
   }
 }
 
-/** Loads what helps to get to know the new words among these, and returns how to add it. */
+/** Someone who reads instead of listening cannot or does not want to hear a word now. */
+const canAskBySound = async () =>
+  !userSettings.value.listenWithPinyin && (await hasChineseVoice())
+
+/** Loads what helps to ask about these words, and returns how to add it. */
 async function loadIntroductions(
-  items: ReviewItem[],
+  words: number[],
+  isPractice = false,
 ): Promise<(item: ReviewItem) => ReviewItem> {
-  const ids = newWordsIn(items).slice(0, MAX_INTRODUCED)
+  const ids = words.slice(0, MAX_INTRODUCED)
   if (!ids.length) return (item) => item
-  const loaded = await FlashcardsApi.getIntroductions(ids)
+  const loaded = await FlashcardsApi.getIntroductions({ ids, isPractice })
   const byId = new Map(loaded.map((found) => [found.id, found]))
   return (item) => ({ ...item, introduction: byId.get(item.flashcard.id) })
 }
@@ -154,23 +175,47 @@ async function loadOthers(isLimited: boolean) {
   }
 }
 
-/** The next words to practice after those of earlier rounds. Null if it failed. */
+/** The next words to practice, without those seen in earlier rounds. Null if it failed. */
 export async function loadPractice(
-  { only }: SessionPlan,
-  skip: number,
+  { only, sort }: SessionPlan,
+  seen: ReadonlySet<number>,
 ): Promise<LoadedSession | null> {
   await loadUserSettings()
+  const countFor = (style: PracticeStyle) =>
+    wordsPerPractice(sessionMinutes(), style)
+  // enough for both styles, so that a change keeps the words
+  const most = Math.max(countFor('questions'), countFor('judge'))
   const page = await FlashcardsApi.getPractice({
     ...(only ?? DIFFICULT),
-    offset: skip,
-    limit: wordsPerPractice(sessionMinutes()),
+    sort,
+    limit: poolSize(most, seen.size),
   })
   if (!page) return null
-  return {
-    session: createPractice(page.items),
-    waiting: 0,
-    newWords: 0,
-    dueOverall: 0,
-    toPractice: page.total - skip - page.items.length,
+  const words = drawWords(page.items, seen, most)
+  const isSeen = page.items.filter(({ id }) => seen.has(id)).length
+
+  let introduce: ((item: ReviewItem) => ReviewItem) | null = null
+  const restyle = async (style: PracticeStyle) => {
+    const chosen = words.slice(0, countFor(style))
+    const toPractice = page.total - isSeen - chosen.length
+    if (style === 'judge')
+      return { session: createPractice(chosen), toPractice }
+    const [loaded, canHear] = await Promise.all([
+      introduce ??
+        loadIntroductions(
+          words.map(({ id }) => id),
+          true,
+        ),
+      canAskBySound(),
+    ])
+    introduce = loaded
+    const items = chosen.map((card) => loaded(toPracticeItem(card)))
+    // without anything to choose from, most words could not be asked
+    if (items.length && items.every(({ introduction }) => !introduction))
+      return null
+    return { session: createQuestionPractice(items, { canHear }), toPractice }
   }
+  const first = await restyle(userSettings.value.practiceStyle)
+  if (!first) return null
+  return { waiting: 0, newWords: 0, dueOverall: 0, ...first, restyle }
 }

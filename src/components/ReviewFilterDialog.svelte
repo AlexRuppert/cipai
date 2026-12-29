@@ -20,6 +20,8 @@
   import { loadWordLists, wordLists } from '@/stores/word-lists'
   import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
   import BottomSheet from './BottomSheet.svelte'
+  import { count as countOf } from '@/lib/count'
+  import ChipSection from './ChipSection.svelte'
   import FilterChip from './FilterChip.svelte'
   import ListFilter from './ListFilter.svelte'
   import TagFilter from './TagFilter.svelte'
@@ -88,56 +90,43 @@
 <BottomSheet title="Review only some words" {onClose}>
   <div class="grid grid-cols-[minmax(0,1fr)] gap-2">
     {#if levels.length}
-      <section>
-        <h3 class="heading text-sm">HSK level</h3>
-        <div
-          class="flex flex-wrap gap-x-1.5"
-          role="group"
-          aria-label="HSK levels with due words"
-        >
-          {#each levels as { level } (level)}
-            {const count = $derived(levelCounts.get(level) ?? 0)}
-            <FilterChip
-              isOn={filter.hsk?.includes(level) ?? false}
-              label={`HSK ${level}, ${count} due`}
-              onclick={() => (filter = toggleHsk(filter, level))}
-            >
-              {level}
-              <span class="text-xs tabular-nums opacity-70">{count}</span>
-            </FilterChip>
-          {/each}
-        </div>
-      </section>
+      <ChipSection title="HSK level" level={3}>
+        {#each levels as { level } (level)}
+          {const count = $derived(levelCounts.get(level) ?? 0)}
+          <FilterChip
+            isOn={filter.hsk?.includes(level) ?? false}
+            label={`HSK ${level}, ${count} due`}
+            onclick={() => (filter = toggleHsk(filter, level))}
+          >
+            {level}
+            <span class="text-xs tabular-nums opacity-70">{count}</span>
+          </FilterChip>
+        {/each}
+      </ChipSection>
     {/if}
     {#if tags.length}
-      <section>
-        <h3 class="heading text-sm">Tags</h3>
-        <div role="group" aria-label="Tags with due words">
-          <TagFilter
-            inline
-            {tags}
-            options={tagOptions}
-            {filter}
-            onChange={(next) => (filter = next)}
-          />
-        </div>
-      </section>
+      <ChipSection title="Tags" level={3}>
+        <TagFilter
+          inline
+          {tags}
+          options={tagOptions}
+          {filter}
+          onChange={(next) => (filter = next)}
+        />
+      </ChipSection>
     {/if}
     {#if lists.length}
-      <section>
-        <h3 class="heading text-sm">Lists</h3>
-        <div role="group" aria-label="Lists with due words">
-          <ListFilter
-            inline
-            lists={lists.map((list) => ({
-              ...list,
-              count: listCounts.get(list.id) ?? 0,
-            }))}
-            {filter}
-            onChange={(next) => (filter = next)}
-          />
-        </div>
-      </section>
+      <ChipSection title="Lists" level={3}>
+        <ListFilter
+          inline
+          lists={lists.map((list) => ({
+            ...list,
+            count: listCounts.get(list.id) ?? 0,
+          }))}
+          {filter}
+          onChange={(next) => (filter = next)}
+        />
+      </ChipSection>
     {/if}
     {#if !levels.length && !tags.length && !lists.length}
       <p class="text-sm opacity-70">
@@ -153,7 +142,7 @@
       onclick={() => onChoose(filter, names)}
     >
       {#if hasChosen}
-        Review {matching.length} {matching.length === 1 ? 'word' : 'words'}
+        Review {countOf(matching.length, 'word')}
       {:else}
         Choose words
       {/if}

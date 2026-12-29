@@ -6,16 +6,21 @@
   import { createDoubleTapGuard } from '@/lib/double-tap'
   import { goRoute } from '@/routes'
   import type { SuggestionsDto } from '@/server/api/suggestions/suggestions.schema'
-  import { closeSuggestions, isSuggestionsClosed } from '@/stores/suggestions'
+  import {
+    closeSuggestions,
+    dropSuggestions,
+    isSuggestionsClosed,
+    loadSuggestions,
+    restoreSuggestion,
+    suggestions,
+  } from '@/stores/suggestions'
   import { describeReason } from '@/lib/suggestions/suggest'
   import Check from '@lucide/svelte/icons/check'
   import ChevronDown from '@lucide/svelte/icons/chevron-down'
   import Clock from '@lucide/svelte/icons/clock'
-  import EllipsisVertical from '@lucide/svelte/icons/ellipsis-vertical'
-  import { Menu } from '@skeletonlabs/skeleton-svelte'
   import AddableWord from './AddableWord.svelte'
   import ActionButton from './ActionButton.svelte'
-  import LazyPopup from './LazyPopup.svelte'
+  import ActionMenu from './ActionMenu.svelte'
   import NewWordsPicker from './NewWordsPicker.svelte'
   import Notice from './Notice.svelte'
 
@@ -31,8 +36,8 @@
 
   const MORE = 5
 
-  let words = $state.raw<Word[]>([])
-  let isStart = $state<boolean>(false)
+  const words = $derived(suggestions.value.words)
+  const isStart = $derived(suggestions.value.isStart)
   let more = $state<number>(0)
   /** Some of the words to start with are in the library now. */
   let hasAddedChosen = $state<boolean>(false)
@@ -48,23 +53,12 @@
 
   const shown = $derived(words.slice(0, count + more))
 
-  async function load() {
-    const list = await SuggestionsApi.list()
-    if (!list) return
-    words = list.words
-    isStart = list.isStart
-  }
-
   function toggle() {
     closeSuggestions(!isSuggestionsClosed.value)
-    if (!isSuggestionsClosed.value && !words.length) load()
+    if (!isSuggestionsClosed.value) loadSuggestions()
   }
 
-  async function drop(done: Word[]) {
-    const ids = new Set(done.map(({ id }) => id))
-    words = words.filter(({ id }) => !ids.has(id))
-    if (words.length < count && !isStart) await load()
-  }
+  const drop = (done: Word[]) => dropSuggestions(done, count)
 
   async function act(
     word: Word,
@@ -107,7 +101,7 @@
     if (!last?.undo || isSaving) return
     isSaving = true
     if (await last.undo()) {
-      words = [last.word, ...words]
+      restoreSuggestion(last.word)
       last = null
     }
     isSaving = false
@@ -132,7 +126,7 @@
     return isAdded
   }
 
-  if (!isSuggestionsClosed.value) load()
+  if (!isSuggestionsClosed.value) loadSuggestions()
 </script>
 
 {#if hasAddedChosen && !words.length}
@@ -148,7 +142,7 @@
   >
     <button
       type="button"
-      class="flex h-11 w-full items-center justify-between px-3 text-left text-sm opacity-60"
+      class="heading flex h-11 w-full items-center justify-between px-3 text-left text-sm"
       aria-expanded={!isSuggestionsClosed.value}
       onclick={toggle}
     >
@@ -180,29 +174,21 @@
               }}
             >
               {#snippet menu()}
-                <LazyPopup
-                  kind="menu"
-                  placement="top-end"
-                  onSelect={(value) =>
-                    value === 'know' ? know(word) : skip(word)}
-                  class="btn-icon size-11 shrink-0 opacity-60"
-                  aria-label={`More actions for ${word.charText}`}
-                  title="More actions"
-                >
-                  {#snippet trigger()}<EllipsisVertical
-                      class="size-4"
-                    />{/snippet}
-                  <Menu.Content class="animate-rise-in">
-                    <Menu.Item value="know" class="h-11">
-                      <Check class="size-4" />
-                      <Menu.ItemText>I know it</Menu.ItemText>
-                    </Menu.Item>
-                    <Menu.Item value="skip" class="h-11">
-                      <Clock class="size-4" />
-                      <Menu.ItemText>Not now</Menu.ItemText>
-                    </Menu.Item>
-                  </Menu.Content>
-                </LazyPopup>
+                <ActionMenu
+                  label={`More actions for ${word.charText}`}
+                  actions={[
+                    {
+                      label: 'I know it',
+                      icon: Check,
+                      onSelect: () => know(word),
+                    },
+                    {
+                      label: 'Not now',
+                      icon: Clock,
+                      onSelect: () => skip(word),
+                    },
+                  ]}
+                />
               {/snippet}
             </AddableWord>
           {/each}

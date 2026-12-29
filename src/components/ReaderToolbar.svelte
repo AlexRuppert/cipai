@@ -61,7 +61,8 @@
   })
 </script>
 
-<div class="mx-auto flex w-full max-w-3xl items-center gap-1 px-1 pt-1">
+<!-- without padding at the sides, the outer icons are where the text starts and ends -->
+<div class="mx-auto flex w-full max-w-3xl items-center gap-1 pt-1">
   <button
     type="button"
     class="btn-icon size-11 shrink-0"

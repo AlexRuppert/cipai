@@ -80,7 +80,7 @@ export const flashcardsController = new Elysia({ prefix: '/flashcards' })
   )
   .post(
     'introductions',
-    ({ body, user }) => IntroductionService.choose(body.ids, user.id),
+    ({ body, user }) => IntroductionService.choose(body, user.id),
     { body: FlashcardDto.input.introductions },
   )
   .post('export', ({ body, user }) => ExportService.words(body, user.id), {

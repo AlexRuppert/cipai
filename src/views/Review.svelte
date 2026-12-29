@@ -1,4 +1,5 @@
 <script lang="ts">
+  import MatchPairs from '@/components/MatchPairs.svelte'
   import LoadingBar from '@/components/LoadingBar.svelte'
   import ReviewHelp from '@/components/ReviewHelp.svelte'
   import ReviewFilterDialog from '@/components/ReviewFilterDialog.svelte'
@@ -7,6 +8,7 @@
   import SessionSummary from '@/components/SessionSummary.svelte'
   import Suggestions from '@/components/Suggestions.svelte'
   import SessionProgress from '@/components/SessionProgress.svelte'
+  import TrainingHeader from '@/components/TrainingHeader.svelte'
   import WordTry from '@/components/WordTry.svelte'
   import { FlashcardsApi } from '@/lib/api/flashcards'
   import { StatisticsApi } from '@/lib/api/statistics'
@@ -16,7 +18,14 @@
     type NextStep,
   } from '@/lib/flashcard/next-steps'
   import { isOutdated } from '@/lib/flashcard/outdated'
-  import { afterPractice, countPracticeSteps } from '@/lib/flashcard/practice'
+  import {
+    afterPractice,
+    afterQuestion,
+    countPracticeSteps,
+    PRACTICE_STYLE_LABELS,
+    PRACTICE_STYLES,
+    type PracticeStyle,
+  } from '@/lib/flashcard/practice'
   import type { Skill } from '@/lib/flashcard/directions'
   import { announceExcluded, announceIncluded } from '@/lib/flashcard/exclusion'
   import { buildUndo } from '@/lib/flashcard/review'
@@ -25,7 +34,9 @@
     addWellKnown,
     afterExclude,
     afterFailedSave,
+    afterGuess,
     afterLook,
+    afterMatch,
     afterRating,
     afterSave,
     afterSkip,
@@ -58,15 +69,13 @@
   import { toaster } from '@/components/Toaster.svelte'
   import { readAloud } from '@/lib/speech/tts'
   import type { CustomElement } from '@/lib/svelte.svelte'
-  import { goRoute, leaveReview } from '@/routes'
+  import { goRoute, leaveTo } from '@/routes'
   import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
   import type { ProgressDto } from '@/server/api/statistics/statistics.schema'
   import CircleCheckBig from '@lucide/svelte/icons/circle-check-big'
   import CircleQuestionMark from '@lucide/svelte/icons/circle-question-mark'
   import SlidersHorizontal from '@lucide/svelte/icons/sliders-horizontal'
   import Undo2 from '@lucide/svelte/icons/undo-2'
-  import X from '@lucide/svelte/icons/x'
-  import { Progress } from '@skeletonlabs/skeleton-svelte'
   import { replace, router } from 'svelte-spa-router'
 
   interface Props extends CustomElement {}
@@ -95,7 +104,7 @@
     toPractice: 0,
   })
   /** Words of earlier rounds of this practice, for the next round to skip. */
-  let practicedCount = 0
+  const practiced = new Set<number>()
   /** Loaded only once the end screen is complete, which never waits for it. */
   let progress = $state.raw<ProgressDto.Output['progress']>(null)
   /** Everything due, as last loaded, to choose words from. */
@@ -123,7 +132,9 @@
   })
 
   const currentStep = $derived(session.steps.at(0))
-  const isRevealed = $derived(revealedStepId === currentStep?.id)
+  const isRevealed = $derived(
+    revealedStepId === currentStep?.id || !!currentStep?.isGuessed,
+  )
   const doneCount = $derived(session.done.length)
   const total = $derived(
     doneCount +
@@ -208,7 +219,7 @@
     await saving // what was just answered is no longer due
     await FlashcardsApi.sendUnsent()
     const next = plan.isPractice
-      ? await loadPractice(plan, practicedCount)
+      ? await loadPractice(plan, practiced)
       : await loadDue(plan, { days, minutes: chosenMinutes })
     if (!isCurrent()) return
     isLoading = false
@@ -222,7 +233,23 @@
     left = next
     dueCards = next.dueCards ?? dueCards
     loadedDays = days
-    if (plan.isPractice) practicedCount += next.session.steps.length
+  }
+
+  /** Asks the same words in another way. */
+  async function changeStyle(practiceStyle: PracticeStyle) {
+    if (practiceStyle === userSettings.value.practiceStyle || !left.restyle)
+      return
+    const isCurrent = latest.start()
+    updateUserSettings({ practiceStyle })
+    const next = await left.restyle(practiceStyle)
+    if (!isCurrent()) return
+    if (!next) {
+      retry = () => startSession()
+      session = createSession([])
+      return
+    }
+    left = { ...left, toPractice: next.toPractice }
+    session = next.session
   }
 
   /** Uses what is loaded already. The card on the screen stays if it is still the first. */
@@ -278,9 +305,14 @@
 
   function changePlan(next: SessionPlan) {
     plan = next
-    practicedCount = 0
+    practiced.clear()
     isChoosingWords = false
     replace(planPath(next))
+    startSession()
+  }
+
+  function keepPracticing() {
+    for (const { step } of session.done) practiced.add(step.item.flashcard.id)
     startSession()
   }
 
@@ -301,7 +333,7 @@
     all: () => changePlan({}),
     learn: () => changePlan({ ...plan, isLearning: true }),
     practice: () =>
-      plan.isPractice ? startSession() : changePlan({ isPractice: true }),
+      plan.isPractice ? keepPracticing() : changePlan({ isPractice: true }),
     mixed: () => goRoute('/practice'),
     library: () => goRoute('/library'),
     search: () => goRoute('/search'),
@@ -514,28 +546,13 @@
   ]}
   {...rest}
 >
-  {#if currentStep || doneCount > 0 || previous}
-    <div class="flex items-center gap-1 px-2 pt-2 pb-1 sm:gap-2">
-      <button
-        type="button"
-        class="btn-icon size-11 shrink-0 hover:preset-tonal rounded-full"
-        aria-label="Leave the session"
-        onclick={leaveReview}
-      >
-        <X class="size-5" />
-      </button>
-      <Progress
-        value={total > 0 ? (doneCount / total) * 100 : 0}
-        max={100}
-        aria-hidden="true"
-      >
-        <Progress.Track class="bg-secondary-50-950">
-          <Progress.Range class="bg-secondary-500" />
-        </Progress.Track>
-      </Progress>
-      <p class="text-sm opacity-70 whitespace-nowrap tabular-nums">
-        {doneCount}/{total}
-      </p>
+  <TrainingHeader
+    done={doneCount}
+    {total}
+    leaveLabel="Leave the session"
+    onLeave={() => leaveTo('/library')}
+  >
+    {#if currentStep || doneCount > 0 || previous}
       <!-- a choice for the start; later it would only be in the way -->
       {#if doneCount === 0 && !plan.isPractice && !plan.only && !plan.isLearning && (countHsk(dueCards).length || countTags(dueCards).length || dueCards.some(({ lists }) => lists.length))}
         <button
@@ -584,17 +601,50 @@
       >
         <Undo2 class="size-5" />
       </button>
+    {/if}
+  </TrainingHeader>
+
+  <!-- a choice for the start, as the length of a review -->
+  {#if plan.isPractice && currentStep && !isLoading && left.restyle && doneCount === 0 && !previous}
+    <div class="mx-auto w-full max-w-lg shrink-0 px-3 pb-2">
+      <SearchModeSwitch
+        isWide
+        value={userSettings.value.practiceStyle}
+        options={PRACTICE_STYLES.map((value) => ({
+          value,
+          label: PRACTICE_STYLE_LABELS[value],
+        }))}
+        onChange={changeStyle}
+      />
     </div>
   {/if}
 
   {#if currentStep && !isLoading}
     {#key currentStep.id}
-      {#if currentStep.kind === 'try' && currentStep.tries?.[0]}
+      {#if currentStep.kind === 'guess' && currentStep.guess}
+        <WordTry
+          item={currentStep.item}
+          question={currentStep.guess}
+          isGuess
+          isDisabled={isBusy}
+          onNext={() => showNext(afterGuess(session))}
+          onKnown={() => showNext(afterLook(session, true))}
+        />
+      {:else if currentStep.kind === 'match' && currentStep.matches}
+        <MatchPairs
+          items={currentStep.matches}
+          onNext={() => showNext(afterMatch(session))}
+        />
+      {:else if currentStep.kind === 'try' && currentStep.tries?.[0]}
         <WordTry
           item={currentStep.item}
           question={currentStep.tries[0]}
+          isPractice={plan.isPractice}
           isDisabled={isBusy}
-          onNext={(isRight) => showNext(afterTry(session, isRight))}
+          onNext={(isRight) =>
+            showNext(
+              (plan.isPractice ? afterQuestion : afterTry)(session, isRight),
+            )}
         />
       {:else}
         <ReviewStep

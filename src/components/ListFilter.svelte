@@ -3,12 +3,11 @@
   import { toggleList, type CardFilter } from '@/lib/flashcard/filter'
   import { namesOf, type NamedList } from '@/lib/word-lists/word-lists'
   import Plus from '@lucide/svelte/icons/plus'
-  import X from '@lucide/svelte/icons/x'
-  import { Popover } from '@skeletonlabs/skeleton-svelte'
   import { ACTION_BUTTON } from './ActionButton.svelte'
-  import FilterChip from './FilterChip.svelte'
   import LazyPopup from './LazyPopup.svelte'
   import ListPicker from './ListPicker.svelte'
+  import PopoverCard from './PopoverCard.svelte'
+  import RemovableChip from './RemovableChip.svelte'
 
   interface Props {
     /** With the number of words of each, if that is known. */
@@ -40,23 +39,15 @@
       <Plus class="size-4" />
       List
     {/snippet}
-    <Popover.Content
-      class="w-[min(20rem,calc(100vw-2rem))] rounded-md border border-surface-300-700 bg-surface-50-950 p-3 shadow-lg"
-    >
-      {@render picker()}
-    </Popover.Content>
+    <PopoverCard>{@render picker()}</PopoverCard>
   </LazyPopup>
   {#each filter.listIds ?? [] as id (id)}
     {const name = $derived(names.get(id) ?? '')}
-    <span class="animate-rise-in order-first max-w-full shrink-0">
-      <FilterChip
-        isOn
-        label={`Remove filter ${name}`}
-        onclick={() => toggle(id)}
-      >
-        <span class="max-w-48 truncate">{name}</span>
-        <X class="size-3.5 shrink-0" />
-      </FilterChip>
-    </span>
+    <RemovableChip
+      isFirst
+      text={name}
+      label={`Remove filter ${name}`}
+      onclick={() => toggle(id)}
+    />
   {/each}
 {/if}

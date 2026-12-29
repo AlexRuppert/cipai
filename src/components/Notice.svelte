@@ -1,11 +1,15 @@
 <!-- Instead of content: why there is none, and what to do about it. -->
 <script lang="ts">
+  import type { Snippet } from 'svelte'
+
   interface Props {
     text: string
     action?: string
     onAction?: () => void
+    /** Other buttons below. */
+    children?: Snippet
   }
-  let { text, action, onAction }: Props = $props()
+  let { text, action, onAction, children }: Props = $props()
 </script>
 
 <div
@@ -22,4 +26,5 @@
       {action}
     </button>
   {/if}
+  {@render children?.()}
 </div>

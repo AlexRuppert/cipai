@@ -2,7 +2,7 @@ import db from '@/server/db/connection'
 import { flashcardsTable, phrasesTable } from '@/server/db/schema'
 import { findSimilar } from '@/lib/flashcard/similar-words'
 import type { CardOutline } from '@/lib/flashcard/filter'
-import { canBePracticed } from '@/lib/flashcard/practice'
+import { canBePracticed, daysBeforeDue } from '@/lib/flashcard/practice'
 import { eq } from 'drizzle-orm/sqlite-core/expressions'
 import type { FlashcardDto } from './flashcards.schema'
 import { FlashcardsService } from './flashcards.service'
@@ -11,19 +11,25 @@ import { LibraryService } from './library.service'
 /** Extra practice reads cards only: it changes neither schedules nor the history. */
 export abstract class PracticeService {
   /**
-   * The words that fit the filter, most forgotten first. Words that are due are left out:
-   * their review comes first, and it would count as remembered right after practicing.
+   * The words that fit the filter, most forgotten first unless another order is given. Words
+   * that are due now or soon are left out: their review comes first, and it would count as
+   * remembered right after practicing.
    */
   static async list(
     {
       offset = 0,
       limit = Infinity,
+      sort = 'forgotten',
       ...filter
     }: FlashcardDto.Input.PracticeQuery,
     userId: string,
   ): Promise<FlashcardDto.Output.PracticePage> {
-    const found = await LibraryService.find(userId, filter, 'forgotten')
-    const cards = PracticeService.notDue(found, new Date())
+    const found = await LibraryService.find(userId, filter, sort)
+    const cards = PracticeService.notDue(
+      found,
+      new Date(),
+      daysBeforeDue(filter),
+    )
     const items = await FlashcardsService.load(
       cards.slice(offset, offset + limit),
       userId,
@@ -39,8 +45,10 @@ export abstract class PracticeService {
   }
 
   /** Which of the cards practice may take. */
-  static notDue(cards: CardOutline[], now: Date): CardOutline[] {
-    return cards.filter(({ directions }) => canBePracticed(directions, now))
+  static notDue(cards: CardOutline[], now: Date, days = 0): CardOutline[] {
+    return cards.filter(({ directions }) =>
+      canBePracticed(directions, now, days),
+    )
   }
 
   private static words(userId: string) {

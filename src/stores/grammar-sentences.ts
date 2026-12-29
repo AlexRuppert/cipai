@@ -1,3 +1,4 @@
+import { errorText } from '@/lib/error-text'
 import { GrammarApi } from '@/lib/api/grammar'
 import { ReaderApi } from '@/lib/api/reader'
 import { onOtherUser } from '@/lib/auth/user-change'
@@ -12,9 +13,9 @@ import {
   type SavedSentence,
 } from '@/lib/grammar/own-sentences'
 import { askGrammarSentences } from '@/lib/llm/grammarSentences'
-import { MAX_LEARNING_WORDS, MIN_KNOWN_WORDS } from '@/lib/reader/text-wishes'
+import { MIN_KNOWN_WORDS } from '@/lib/reader/text-wishes'
 import { writableRaw } from '@/lib/svelte.svelte'
-import { toaster } from '@/components/Toaster.svelte'
+import { offerUndo } from '@/lib/offer-undo'
 import { llmApiKey } from './app'
 
 interface Writing {
@@ -70,11 +71,14 @@ export async function writeSentences(
   } catch (error) {
     if (asked === owner)
       sentenceWriting.value = {
-        error: error instanceof Error ? error.message : 'Unknown error',
+        error: errorText(error),
       }
     return undefined
   }
 }
+
+/** Of those being learned, for AI to choose from. */
+const LEARNING_WORDS = 10
 
 async function ask(points: GrammarPoint[], perPoint: number) {
   const saved = await loadOwnSentences()
@@ -89,7 +93,7 @@ async function ask(points: GrammarPoint[], perPoint: number) {
       `There is only room for ${MAX_OWN_SENTENCES} sentences for each grammar point. Delete some there first.`,
     )
   const material = await ReaderApi.getMaterial({
-    learning: MAX_LEARNING_WORDS,
+    learning: LEARNING_WORDS,
     source: 'shaky',
     tagIds: [],
     withNewWords: false,
@@ -157,10 +161,7 @@ export async function removeSentence(sentence: SavedSentence) {
   if (!isDone || asked !== owner) return false
   ownSentences.value =
     ownSentences.value?.filter(({ id }) => id !== sentence.id) ?? null
-  toaster.success({
-    title: 'Sentence removed',
-    action: { label: 'Undo', onClick: () => restore(sentence, asked) },
-  })
+  offerUndo('Sentence removed', () => restore(sentence, asked))
   return true
 }
 

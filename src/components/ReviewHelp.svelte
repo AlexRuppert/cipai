@@ -86,13 +86,4 @@
       one.
     </p>
   </div>
-  {#snippet footer()}
-    <button
-      type="button"
-      class="btn preset-tonal h-11 flex-1"
-      onclick={onClose}
-    >
-      Close
-    </button>
-  {/snippet}
 </BottomSheet>

@@ -1,5 +1,6 @@
 <!-- Open for as long as it exists. Every choice applies at once, behind the panel. -->
 <script lang="ts">
+  import { count } from '@/lib/count'
   import { SKILLS } from '@/lib/flashcard/directions'
   import {
     changeFilter,
@@ -23,8 +24,8 @@
   import type { NamedList } from '@/lib/word-lists/word-lists'
   import type { TagDto } from '@/server/api/tags/tags.schema'
   import { Dialog } from '@skeletonlabs/skeleton-svelte'
-  import type { Snippet } from 'svelte'
   import BottomSheet from './BottomSheet.svelte'
+  import ChipSection from './ChipSection.svelte'
   import FilterChip from './FilterChip.svelte'
   import ListFilter from './ListFilter.svelte'
   import TagFilter from './TagFilter.svelte'
@@ -47,21 +48,13 @@
   const set = (patch: CardFilter) => onChange(changeFilter(filter, patch))
 </script>
 
-{#snippet section(title: string, hint: string, chips: Snippet)}
-  <section>
-    <h3 class="heading text-sm">{title}</h3>
-    {#if hint}
-      <p class="text-xs opacity-60">{hint}</p>
-    {/if}
-    <div class="flex flex-wrap gap-x-1.5" role="group" aria-label={title}>
-      {@render chips()}
-    </div>
-  </section>
-{/snippet}
-
 <BottomSheet title="Filter and sort" {onClose}>
   <div class="grid grid-cols-[minmax(0,1fr)] gap-2">
-    {#snippet levels()}
+    <ChipSection
+      title="How well known"
+      hint="Counts the weakest answer."
+      level={3}
+    >
       {#each LEVEL_NAMES as name, level (name)}
         <FilterChip
           isOn={filter.levels?.includes(level) ?? false}
@@ -76,10 +69,9 @@
           {name}
         </FilterChip>
       {/each}
-    {/snippet}
-    {@render section('How well known', 'Counts the weakest answer.', levels)}
+    </ChipSection>
 
-    {#snippet skills()}
+    <ChipSection title="Skill" hint="Looks only at this skill." level={3}>
       <FilterChip
         isOn={!filter.skill}
         onclick={() => onChange(chooseSkill(filter))}
@@ -96,10 +88,9 @@
           {name}
         </FilterChip>
       {/each}
-    {/snippet}
-    {@render section('Skill', 'Looks only at this skill.', skills)}
+    </ChipSection>
 
-    {#snippet turnedOff()}
+    <ChipSection title="Not reviewed" level={3}>
       {#each TURNED_OFF as value (value)}
         <!-- nothing excluded is ever scheduled -->
         {#if value !== 'all' || sort}
@@ -111,10 +102,9 @@
           </FilterChip>
         {/if}
       {/each}
-    {/snippet}
-    {@render section('Not reviewed', '', turnedOff)}
+    </ChipSection>
 
-    {#snippet hsk()}
+    <ChipSection title="HSK level" level={3}>
       {#each HSK_LEVELS as level (level)}
         <FilterChip
           isOn={filter.hsk?.includes(level) ?? false}
@@ -124,10 +114,9 @@
           {level}
         </FilterChip>
       {/each}
-    {/snippet}
-    {@render section('HSK level', '', hsk)}
+    </ChipSection>
 
-    {#snippet more()}
+    <ChipSection title="Only" level={3}>
       <FilterChip
         isOn={filter.oftenForgotten ?? false}
         label={`Often forgotten, at least ${OFTEN_FORGOTTEN} times`}
@@ -148,32 +137,28 @@
       >
         Untagged
       </FilterChip>
-    {/snippet}
-    {@render section('Only', '', more)}
+    </ChipSection>
 
     {#if sort}
-      {#snippet sorts()}
+      <ChipSection title="Order" level={3}>
         {#each SORTS as value (value)}
           <FilterChip isOn={sort === value} onclick={() => onSort(value)}>
             {SORT_LABELS[value]}
           </FilterChip>
         {/each}
-      {/snippet}
-      {@render section('Order', '', sorts)}
+      </ChipSection>
     {/if}
 
     {#if tags.length}
-      {#snippet tagFilter()}
+      <ChipSection title="Tags" level={3}>
         <TagFilter inline {tags} {filter} {onChange} />
-      {/snippet}
-      {@render section('Tags', '', tagFilter)}
+      </ChipSection>
     {/if}
 
     {#if lists.length}
-      {#snippet listFilter()}
+      <ChipSection title="Lists" level={3}>
         <ListFilter inline {lists} {filter} {onChange} />
-      {/snippet}
-      {@render section('Lists', '', listFilter)}
+      </ChipSection>
     {/if}
   </div>
   {#snippet footer()}
@@ -191,7 +176,7 @@
       {#if total === null}
         Show words
       {:else}
-        Show {total} {total === 1 ? 'word' : 'words'}
+        Show {count(total, 'word')}
       {/if}
     </Dialog.CloseTrigger>
   {/snippet}

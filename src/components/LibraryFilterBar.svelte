@@ -22,6 +22,7 @@
   import { MediaQuery } from 'svelte/reactivity'
   import FilterChip from './FilterChip.svelte'
   import ListFilter from './ListFilter.svelte'
+  import RemovableChip from './RemovableChip.svelte'
   import TagFilter from './TagFilter.svelte'
 
   interface Props {
@@ -99,16 +100,12 @@
       </span>
     {:else}
       {#each describeConditions(filter) as { label, without } (label)}
-        <span class="animate-rise-in order-first shrink-0">
-          <FilterChip
-            isOn
-            label={`Remove filter ${label}`}
-            onclick={() => onChange(without)}
-          >
-            {label}
-            <X class="size-3.5" />
-          </FilterChip>
-        </span>
+        <RemovableChip
+          isFirst
+          text={label}
+          label={`Remove filter ${label}`}
+          onclick={() => onChange(without)}
+        />
       {/each}
       <TagFilter {tags} {filter} {onChange} />
       <ListFilter {lists} {filter} {onChange} />
@@ -133,6 +130,17 @@
       {/if}
     {/if}
   </div>
+  {#if names.length > 1}
+    <button
+      type="button"
+      class={[ICON_BUTTON, 'animate-rise-in opacity-60 hover:preset-tonal']}
+      aria-label="Clear filters"
+      title="Clear filters"
+      onclick={() => onChange({})}
+    >
+      <X class="size-4" />
+    </button>
+  {/if}
   {#if onToggleCompact}
     <button
       type="button"

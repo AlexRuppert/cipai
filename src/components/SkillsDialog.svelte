@@ -1,5 +1,6 @@
 <!-- Turns skills on or off for many words, includes them again, or excludes them from review. Open for as long as it exists. -->
 <script lang="ts">
+  import { count } from '@/lib/count'
   import type { Skill } from '@/lib/flashcard/directions'
   import { listSkills } from '@/lib/flashcard/skills'
   import CalendarOff from '@lucide/svelte/icons/calendar-off'
@@ -23,7 +24,7 @@
 
   let skills = $state.raw<Skill[]>(untrack(() => initial))
   let isSaving = $state<boolean>(false)
-  const words = $derived(`${total} ${total === 1 ? 'word' : 'words'}`)
+  const words = $derived(count(total, 'word'))
 
   async function apply(skills: Skill[]) {
     isSaving = true

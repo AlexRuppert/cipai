@@ -1,7 +1,7 @@
 <!-- Where to keep imported words: in a new list or one that exists. -->
 <script lang="ts">
   import { WordListsApi } from '@/lib/api/word-lists'
-  import { count } from '@/lib/statistics/texts'
+  import { count } from '@/lib/count'
   import type { WordListDto } from '@/server/api/word-lists/word-lists.schema'
   import { loadWordLists, wordLists } from '@/stores/word-lists'
   import FormDialog from './FormDialog.svelte'

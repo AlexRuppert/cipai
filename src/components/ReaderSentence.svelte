@@ -4,15 +4,14 @@
   import type { SentencePiece } from '@/lib/reader/sentence-parts'
   import { readAloud } from '@/lib/speech/tts'
   import type { ReaderDto } from '@/server/api/reader/reader.schema'
-  import { llmApiKey } from '@/stores/app'
   import {
     deleteSentenceExplanation,
     explainInText,
     sentenceState,
   } from '@/stores/sentence-explanations'
   import AudioLines from '@lucide/svelte/icons/audio-lines'
-  import Sparkles from '@lucide/svelte/icons/sparkles'
-  import AiKeyNeeded from './AiKeyNeeded.svelte'
+  import AiAskButton from './AiAskButton.svelte'
+  import AiProblem from './AiProblem.svelte'
   import CopyButton from './CopyButton.svelte'
   import Disclosure from './Disclosure.svelte'
   import { aiBadge } from './InfoCard.svelte'
@@ -34,7 +33,7 @@
   let { sentence, pieces, textId, words, addedKeys, onAdded }: Props = $props()
 
   const status = $derived(sentenceState(sentence))
-  const explanation = $derived(status?.explanation)
+  const explanation = $derived(status?.answer)
   /** The answer starts open only where the user asked for it. */
   let hasAsked = $state<boolean>(false)
 
@@ -48,18 +47,13 @@
   <div class="flex items-center">
     <p class="min-w-0 flex-1 truncate pl-3" lang="zh">{sentence}</p>
     {#if !explanation && canExplain(sentence)}
-      <button
-        type="button"
-        class="flex h-11 shrink-0 items-center gap-1.5 px-2 text-violet-200 opacity-80 transition-opacity disabled:opacity-40"
-        aria-label={status?.isLoading
-          ? 'Explaining the sentence'
-          : 'Explain the sentence'}
-        disabled={status?.isLoading}
+      <AiAskButton
+        label="Explain"
+        busyLabel="Explaining…"
+        title="Explain the sentence"
+        isBusy={status?.isLoading}
         onclick={ask}
-      >
-        <Sparkles class="size-4" />
-        {status?.isLoading ? 'Explaining…' : 'Explain'}
-      </button>
+      />
     {/if}
     <button
       type="button"
@@ -117,12 +111,6 @@
       </Disclosure>
     </div>
   {/if}
-  {#if status?.needsKey && !llmApiKey.value}
-    <div class="px-3"><AiKeyNeeded /></div>
-  {:else if status?.error}
-    <p class="animate-rise-in px-3 pb-2 text-sm text-error-100" role="alert">
-      {status.error}
-    </p>
-  {/if}
+  <AiProblem {status} class="px-3" />
   <hr class="hr" />
 </section>

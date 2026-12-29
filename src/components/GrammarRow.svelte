@@ -1,5 +1,6 @@
 <!-- A grammar point in the list: opens it, or changes its state. -->
 <script lang="ts">
+  import { count } from '@/lib/count'
   import type { CatalogueEntry } from '@/lib/grammar/grammar'
   import GrammarPattern from './GrammarPattern.svelte'
   import GrammarStateButtons from './GrammarStateButtons.svelte'
@@ -28,8 +29,7 @@
       <span class="opacity-60">HSK {entry.level}</span>
       {#if missing}
         <span class="pl-2 text-sky-300">
-          {missing}
-          {missing === 1 ? 'word' : 'words'} missing
+          {count(missing, 'word')} missing
         </span>
       {/if}
     </span>

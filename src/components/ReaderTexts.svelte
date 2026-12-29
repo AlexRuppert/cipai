@@ -16,25 +16,31 @@
     type TextFilter,
   } from '@/lib/reader/text-filter'
   import type { ReaderDto } from '@/server/api/reader/reader.schema'
-  import { textList } from '@/stores/reader'
+  import { count } from '@/lib/count'
+  import { returnToPlace, watchPlace } from '@/lib/row-place'
+  import { savedTexts, textList, textsPlace } from '@/stores/reader'
   import { createLatest } from '@/lib/search/search-state'
   import { toggleSelected, type Selected } from '@/lib/selection'
-  import { NO_ROOM, writing, writtenCount } from '@/stores/written-text'
+  import {
+    dismissWriting,
+    NO_ROOM,
+    writing,
+    writtenCount,
+  } from '@/stores/written-text'
   import SvelteVirtualList from '@humanspeak/svelte-virtual-list'
   import Bot from '@lucide/svelte/icons/bot'
   import ListChecks from '@lucide/svelte/icons/list-checks'
   import Plus from '@lucide/svelte/icons/plus'
   import SlidersHorizontal from '@lucide/svelte/icons/sliders-horizontal'
   import Trash2 from '@lucide/svelte/icons/trash-2'
-  import X from '@lucide/svelte/icons/x'
   import { isToday } from 'date-fns'
-  import { untrack } from 'svelte'
+  import { tick, untrack } from 'svelte'
   import ActionButton from './ActionButton.svelte'
   import ConfirmDialog from './ConfirmDialog.svelte'
-  import FilterChip from './FilterChip.svelte'
   import LoadingBar from './LoadingBar.svelte'
   import Notice from './Notice.svelte'
   import ReaderTextCard from './ReaderTextCard.svelte'
+  import RemovableChip from './RemovableChip.svelte'
   import SearchInput from './SearchInput.svelte'
   import SelectionHeader from './SelectionHeader.svelte'
   import TextFilterPanel from './TextFilterPanel.svelte'
@@ -74,7 +80,7 @@
   /** While typing, so that not every letter is a request. */
   const SEARCH_DELAY_MS = 200
 
-  let texts = $state.raw<ReaderDto.SavedText[] | null>(null)
+  const texts = $derived(savedTexts.value)
   let isLoading = $state<boolean>(false)
   let isPanelOpen = $state<boolean>(false)
   let deleting = $state.raw<{ ids: number[]; title: string } | null>(null)
@@ -85,11 +91,16 @@
     query: string
     texts: Map<number, ReaderDto.FoundText>
   } | null>(null)
+  /** The query for which the search failed. */
+  let failedQuery = $state<string | null>(null)
   const latestLoad = createLatest()
   const latestSearch = createLatest()
 
   const query = $derived(textList.value.query.trim().slice(0, 200))
-  const isOutdated = $derived(!!query && matches?.query !== query)
+  const hasSearchFailed = $derived(!!query && failedQuery === query)
+  const isOutdated = $derived(
+    !!query && matches?.query !== query && !hasSearchFailed,
+  )
   const sort = $derived(textList.value.sort)
   const filter = $derived(textList.value.filter)
   const conditions = $derived(describeTextFilter(filter))
@@ -118,7 +129,7 @@
       ? findTexts([{ title: current.title, content: current.text }], query)[0]
       : undefined,
   )
-  const count = $derived(found.length + (unsaved ? 1 : 0))
+  const shownCount = $derived(found.length + (unsaved ? 1 : 0))
   const savedCount = $derived((texts?.length ?? 0) - (daily ? 1 : 0))
   const isNearlyFull = $derived(savedCount >= MAX_SAVED_TEXTS * 0.9)
   const chosenIds = $derived(
@@ -139,12 +150,37 @@
     return rows
   })
 
+  const listKey = $derived(
+    `${matches?.query} ${sort} ${JSON.stringify(filter)}`,
+  )
+  let virtualList = $state<SvelteVirtualList<Row>>()
+  let isReturning = $state<boolean>(false)
+
+  function keepPlace(element: HTMLElement) {
+    const list = untrack(() => listKey)
+    if (textsPlace.value?.list === list) goBackTo(textsPlace.value.key, element)
+    return watchPlace(element, (place) => {
+      if (isReturning) return
+      const key = place && rows[place.index]?.key
+      textsPlace.value = key ? { ...place, list, key } : null
+    })
+  }
+
+  async function goBackTo(key: string, element: HTMLElement) {
+    const inset = textsPlace.value?.inset ?? 0
+    isReturning = true
+    await tick()
+    const index = rows.findIndex((row) => row.key === key)
+    if (index >= 0) await returnToPlace(virtualList, element, { index, inset })
+    isReturning = false
+  }
+
   function applyFilter(next: TextFilter) {
     textList.value.filter = next
   }
 
   function show(next: ReaderDto.SavedText[]) {
-    texts = next
+    savedTexts.value = next
     onTexts(next)
   }
 
@@ -185,17 +221,20 @@
   function search(wanted: string) {
     clearTimeout(searchTimer)
     const isCurrent = latestSearch.start()
+    failedQuery = null
     if (!wanted) {
       matches = null
       return
     }
     searchTimer = setTimeout(async () => {
       const found = await ReaderApi.searchTexts(wanted)
-      if (found && isCurrent())
+      if (!isCurrent()) return
+      if (found)
         matches = {
           query: wanted,
           texts: new Map(found.map((text) => [text.id, text])),
         }
+      else failedQuery = wanted
     }, SEARCH_DELAY_MS)
   }
 
@@ -209,8 +248,7 @@
   })
   // also when the texts have changed
   $effect(() => {
-    void texts
-    search(query)
+    if (texts) search(query)
     return () => {
       clearTimeout(searchTimer)
       latestSearch.start()
@@ -219,17 +257,19 @@
 </script>
 
 <h1 class="sr-only">My texts</h1>
-<div class="p-2 pb-1">
+<div class="mx-auto w-full max-w-5xl p-3 pb-2">
+  <!-- its frame reaches the edges of the cards -->
   <SearchInput
+    class="-m-0.5! w-[calc(100%+0.25rem)]! max-w-none!"
     placeholder={savedCount
-      ? `Search ${savedCount} ${savedCount === 1 ? 'text' : 'texts'}`
+      ? `Search ${count(savedCount, 'text')}`
       : 'Search your texts'}
     bind:searchQuery={textList.value.query}
     onSubmit={() => {}}
   />
 </div>
 <div class="mx-auto w-full max-w-5xl">
-  <div class="flex flex-wrap gap-1.5 px-2">
+  <div class="flex flex-wrap gap-1.5 px-3">
     {#if selected}
       <SelectionHeader
         selected={new Set(chosenIds)}
@@ -284,13 +324,13 @@
   </div>
 </div>
 <div
-  class="relative mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col gap-1 px-2"
+  class="relative mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col gap-2 px-3 pt-2"
 >
   {#if isLoading || isOpening || isOutdated}
     <LoadingBar />
   {/if}
   <p class="sr-only" aria-live="polite">
-    {texts ? `${count} ${count === 1 ? 'text' : 'texts'}` : ''}
+    {texts ? count(shownCount, 'text') : ''}
   </p>
   {#if texts && (isLimited || isNearlyFull)}
     <!-- a row only while there is something to say -->
@@ -299,36 +339,47 @@
     >
       <span class="px-1 py-1 opacity-60" aria-hidden={isLimited}>
         {#if isLimited}
-          {count} {count === 1 ? 'text' : 'texts'}
+          {count(shownCount, 'text')}
         {:else}
           {savedCount} of {MAX_SAVED_TEXTS} texts
         {/if}
       </span>
       {#if !selected}
         {#each conditions as { label, without } (label)}
-          <FilterChip
-            isOn
+          <RemovableChip
+            text={label}
             label={`Remove filter ${label}`}
             onclick={() => applyFilter(without)}
-          >
-            {label}
-            <X class="size-3.5" />
-          </FilterChip>
+          />
         {/each}
       {/if}
     </div>
   {/if}
-  <WritingState {onSaveAgain} />
-  {#if texts && rows.length > 0}
+  <WritingState
+    status={writing.value}
+    name="your text"
+    {onSaveAgain}
+    onDismiss={dismissWriting}
+  />
+  {#if texts && hasSearchFailed}
+    <Notice
+      text="The search did not work."
+      action="Try again"
+      onAction={() => search(query)}
+    />
+  {:else if texts && rows.length > 0}
     <!-- only the cards on screen exist; each search and order starts at the top -->
-    {#key `${matches?.query} ${sort} ${JSON.stringify(filter)}`}
+    {#key listKey}
       <div
         class={[
           'animate-rise-in min-h-0 flex-1 transition-opacity duration-150 motion-reduce:transition-none',
           isOutdated && 'opacity-50',
+          isReturning && 'invisible',
         ]}
+        {@attach keepPlace}
       >
         <SvelteVirtualList
+          bind:this={virtualList}
           items={rows}
           itemKey={(row) => row.key}
           defaultEstimatedItemHeight={104}
@@ -418,7 +469,7 @@
   <TextFilterPanel
     {filter}
     {sort}
-    total={count}
+    total={shownCount}
     onChange={applyFilter}
     onSort={(next) => (textList.value.sort = next)}
     onClose={() => (isPanelOpen = false)}

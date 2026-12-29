@@ -12,7 +12,7 @@ About 30 very basic words, such as 我, 的 or 不, never count as missing; they
   limited to a level and to new, learning or known ones. A point whose state was just changed stays until the filter changes. The dictionary search finds no grammar.
 - **Chapters.** A bar at the top says which chapter is on the screen, and opens the menu of all. The heading of each chapter says how many of its points are new,
   in learning and known, also as a bar. It counts the whole chapter, whatever the filter shows.
-- **Missing words** lists these words for all points shown, with the points that need them, and adds one or all of them.
+- **Missing words,** the last of the filters, lists these words for all points shown, with the points that need them, and adds one or all of them.
 - **With your words,** below the examples of a point, has the [sentences that AI wrote](#sentences-by-ai) for it.
 - **A point** shows its pattern, an explanation, examples, the words it needs, and, if there are any, common mistakes and similar points. Links that stay
   at the top lead to these parts, each with its own color. The texts come with the app and

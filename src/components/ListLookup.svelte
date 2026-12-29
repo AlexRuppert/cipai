@@ -1,10 +1,10 @@
 <!-- Lets AI write the entries for words of a list that the dictionary lacks. -->
 <script lang="ts">
-  import { count } from '@/lib/statistics/texts'
+  import { count } from '@/lib/count'
   import type { WordListDto } from '@/server/api/word-lists/word-lists.schema'
   import { listLookup, lookUpWords, stopLookup } from '@/stores/list-lookup'
   import Sparkles from '@lucide/svelte/icons/sparkles'
-  import AiKeyNeeded from './AiKeyNeeded.svelte'
+  import AiProblem from './AiProblem.svelte'
   import LoadingBar from './LoadingBar.svelte'
 
   interface Props {
@@ -51,15 +51,19 @@
     {/if}
   {/if}
   {#if isMine}
-    {#if lookup.needsKey}<AiKeyNeeded />{/if}
-    {#if lookup.error}
-      <p class="animate-rise-in pt-1 text-sm text-error-400" role="alert">
-        {lookup.error}
-        {lookup.unsaved
-          ? 'Try again: they are not asked for a second time.'
-          : 'What was found before is saved.'}
-      </p>
-    {/if}
+    <AiProblem
+      class="pt-1"
+      status={{
+        needsKey: lookup.needsKey,
+        error:
+          lookup.error &&
+          `${lookup.error} ${
+            lookup.unsaved
+              ? 'Try again: they are not asked for a second time.'
+              : 'What was found before is saved.'
+          }`,
+      }}
+    />
     {#if lookup.missed && !lookup.isBusy}
       <p class="pt-1 text-sm opacity-60">
         AI knew nothing about {count(lookup.missed, 'word')}.

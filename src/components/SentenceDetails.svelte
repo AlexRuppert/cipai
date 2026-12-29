@@ -5,10 +5,9 @@
   import type { SentencePiece } from '@/lib/reader/sentence-parts'
   import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
   import ChevronRight from '@lucide/svelte/icons/chevron-right'
-  import RotateCw from '@lucide/svelte/icons/rotate-cw'
-  import Trash2 from '@lucide/svelte/icons/trash-2'
   import { openGrammarPoint } from '@/stores/grammar'
   import type { Snippet } from 'svelte'
+  import AiAnswerActions from './AiAnswerActions.svelte'
   import GrammarPattern from './GrammarPattern.svelte'
   import SentenceParts from './SentenceParts.svelte'
 
@@ -38,19 +37,6 @@
     wordElement,
   }: Props = $props()
 </script>
-
-{#snippet iconButton(label: string, Icon: typeof Trash2, onclick: () => void)}
-  <button
-    type="button"
-    class="btn-icon size-11 shrink-0"
-    aria-label={label}
-    title={label}
-    disabled={isLoading}
-    {onclick}
-  >
-    <Icon class="size-4 opacity-60" />
-  </button>
-{/snippet}
 
 <div class="flex items-start wrap-anywhere">
   <div class="grid min-w-0 grow gap-2 py-1 text-sm">
@@ -86,7 +72,12 @@
   </div>
   <!-- below each other, so that the sentence has room -->
   <div class="flex shrink-0 flex-col">
-    {@render iconButton('Explain the sentence again', RotateCw, onAgain)}
-    {@render iconButton('Delete this explanation', Trash2, onDelete)}
+    <AiAnswerActions
+      againLabel="Explain the sentence again"
+      deleteLabel="Delete this explanation"
+      isBusy={isLoading}
+      {onAgain}
+      {onDelete}
+    />
   </div>
 </div>

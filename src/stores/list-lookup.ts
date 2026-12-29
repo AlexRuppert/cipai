@@ -1,3 +1,4 @@
+import { errorText } from '@/lib/error-text'
 import { LocalDictionaryApi } from '@/lib/api/dictionary'
 import { WordListsApi } from '@/lib/api/word-lists'
 import { onOtherUser } from '@/lib/auth/user-change'
@@ -79,7 +80,7 @@ export async function lookUpWords(listId: number, words: Word[]) {
   } catch (error) {
     if (!isGone())
       update({
-        error: error instanceof Error ? error.message : 'Unknown error',
+        error: errorText(error),
       })
   }
   if (!isGone()) update({ isBusy: false, isStopping: false })

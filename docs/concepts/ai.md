@@ -6,6 +6,7 @@ user. Practice in which AI judges answers and open conversation are not part of 
 | Use | What it gives |
 | --- | --- |
 | **Search** | Entries for expressions that the dictionary lacks or explains poorly. |
+| **Read a drawing** | The characters that a rough drawing may show, for the dictionary search. |
 | **Explain** | Usage, nuance or grammar of a word or sentence, or how similar words differ. |
 | **Create** | Examples, short texts to read, exercises or memory aids. |
 
@@ -21,6 +22,15 @@ These rules apply to every AI feature.
 - **In a review only with the answer.** Before that, AI could give the answer away. AI never
   suggests or changes a rating. In reviews, "Explain" is only in the dictionary entry, which opens once the answer is shown.
 
+## Drawn characters
+
+Someone who sees a character in real life often does not know its pinyin. The handwriting keyboard of the iPhone comes first, because
+it is free. If it does not find the character, the user draws it in the app, in any stroke order, and AI offers what it may be.
+
+- **As cheap as possible:** one small image and an answer of only up to ten characters for each tap, and never twice for the same drawing.
+- **Several in a row:** a chosen character is added to the search, and the pad is ready for the next one, so that whole words can be drawn.
+- **Not kept:** drawings are not saved.
+
 ## Key and data
 
 Each user brings their own key, stored only on the device, and pays for their own calls. Without
@@ -29,7 +39,7 @@ settings. Saved answers are visible to everyone who may see them, with or withou
 
 | May be sent to the AI provider | Never sent |
 | --- | --- |
-| The word or sentence, the user's known and learning words, tags, the topic of a text | Names, account data, notes, saved texts as a whole |
+| The word or sentence, the user's known and learning words, tags, the topic of a text, a drawn character | Names, account data, notes, saved texts as a whole |
 
 A single sentence of a saved text may be sent when the user taps an AI action for it. It must be obvious
 that this sentence goes to AI; nothing is sent secretly in the background.
@@ -107,8 +117,9 @@ shorter answer that is good enough is better than a complete one.
 
 ## Texts for the user
 
-AI writes texts from the user's words. The user chooses the length, the kind, how many learning and new words there are, and
-which learning words, and can choose a few grammar points that the text should use. The defaults are sensible and the last choices are kept, so one tap is enough. A short
+AI writes texts from the user's words. The user chooses the length, the kind, whether there are few or many learning and new words, and
+which learning words. How many words that is follows the length, so that a text stays readable. The app suggests the grammar to practice; the user can
+also leave it to AI or choose it. The defaults are sensible and the last choices are kept, so one tap is enough. A short
 topic is optional and has suggestions.
 
 - **New words** are chosen by AI, so that they fit the text. The app gives hints that AI may ignore.

@@ -3,10 +3,11 @@
   import { createDoubleTapGuard } from '@/lib/double-tap'
   import type { GrammarWords } from '@/lib/grammar/grammar-words.svelte'
   import { textOf, withOdd, type OddQuestion } from '@/lib/mixed-practice/round'
-  import { shortcutKey } from '@/lib/shortcuts'
+  import { answerKeys } from '@/lib/shortcuts'
+  import AnswerOption from './AnswerOption.svelte'
   import GrammarPlain from './GrammarPlain.svelte'
+  import MainButton from './MainButton.svelte'
   import MixedAnswer from './MixedAnswer.svelte'
-  import NextButton from './NextButton.svelte'
   import TrainingStep from './TrainingStep.svelte'
 
   interface Props {
@@ -34,11 +35,17 @@
     onAnswer(isRight)
   }
 
-  function handleKey(event: KeyboardEvent) {
-    if (shortcutKey(event) !== ' ' || chosen === null) return
-    event.preventDefault()
-    onNext()
-  }
+  /** The words among the punctuation. */
+  const choices = $derived(
+    shown.flatMap(({ pinyin }, index) => (pinyin ? [index] : [])),
+  )
+  const handleKey = answerKeys(
+    () => chosen !== null && onNext(),
+    (index) => {
+      const choice = choices[index]
+      if (choice !== undefined) choose(choice)
+    },
+  )
 </script>
 
 <svelte:window onkeydown={handleKey} />
@@ -49,22 +56,16 @@
     {#each shown as word, index}
       {#if word.pinyin}
         {const isOdd = $derived(chosen !== null && word.text === odd)}
-        <button
-          type="button"
-          class={[
-            'flex min-h-12 min-w-11 items-center justify-center rounded-lg px-2 py-1.5 ring-1 ring-inset transition-colors duration-150 motion-reduce:transition-none',
-            isOdd && 'bg-success-500/25 ring-success-400',
-            chosen === index && !isOdd && 'bg-error-500/25 ring-error-400',
-            !isOdd &&
-              chosen !== index &&
-              'bg-surface-500/10 ring-surface-300-700',
-          ]}
-          aria-label={word.text}
-          aria-disabled={chosen !== null}
+        <AnswerOption
+          class="min-h-12 min-w-11 justify-center px-2 py-1.5"
+          state={isOdd ? 'right' : chosen === index ? 'wrong' : null}
+          label={word.text}
+          isOver={chosen !== null}
+          isSmall
           onclick={() => choose(index)}
         >
           <GrammarPlain words={[word]} />
-        </button>
+        </AnswerOption>
       {:else}
         <span class="text-[1.5rem] leading-none opacity-70">{word.text}</span>
       {/if}
@@ -74,6 +75,8 @@
     <MixedAnswer {question} {isRight} {words} {onRemove} />
   {/if}
   {#snippet actions()}
-    <NextButton label={nextLabel} isShown={chosen !== null} onclick={onNext} />
+    <MainButton isShown={chosen !== null} onclick={onNext}>
+      {nextLabel}
+    </MainButton>
   {/snippet}
 </TrainingStep>

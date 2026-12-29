@@ -7,6 +7,7 @@
     SENTENCES_AT_ONCE,
   } from '@/lib/grammar/own-sentences'
   import {
+    dismissSentences,
     loadOwnSentences,
     ownSentences,
     removeSentence,
@@ -16,10 +17,11 @@
   } from '@/stores/grammar-sentences'
   import Bot from '@lucide/svelte/icons/bot'
   import Trash2 from '@lucide/svelte/icons/trash-2'
+  import { untrack } from 'svelte'
   import ActionButton from './ActionButton.svelte'
   import GrammarSentence from './GrammarSentence.svelte'
   import { aiBadge } from './InfoCard.svelte'
-  import SentenceWritingState from './SentenceWritingState.svelte'
+  import WritingState from './WritingState.svelte'
 
   interface Props {
     point: GrammarPoint
@@ -31,13 +33,16 @@
   const own = $derived(
     (ownSentences.value ?? []).filter((item) => item.point === point.id),
   )
-  const words = $derived(loadWords(own.map(({ marked }) => marked)))
+  const words = new GrammarWords()
+  /** What was asked for, because sentences are also removed and loaded again. */
+  let asked = new Set<string>()
 
-  function loadWords(marked: string[]) {
-    const words = new GrammarWords()
-    if (marked.length) words.load(marked.flatMap(readWords))
-    return words
-  }
+  $effect(() => {
+    const needed = own.flatMap(({ marked }) => readWords(marked))
+    if (needed.every(({ text }) => asked.has(text))) return
+    asked = new Set(needed.map(({ text }) => text))
+    untrack(() => words.load(needed))
+  })
 </script>
 
 <div class="border-t border-surface-300-700 py-2">
@@ -60,7 +65,12 @@
       New sentences
     </ActionButton>
   </div>
-  <SentenceWritingState onSaveAgain={saveSentencesAgain} />
+  <WritingState
+    status={sentenceWriting.value}
+    name="sentences"
+    onSaveAgain={saveSentencesAgain}
+    onDismiss={dismissSentences}
+  />
   {#if own.length >= MAX_OWN_SENTENCES}
     <p class="text-sm">Delete some to make room for new ones.</p>
   {/if}

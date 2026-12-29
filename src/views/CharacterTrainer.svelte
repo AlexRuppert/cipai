@@ -14,7 +14,7 @@
     usedGroup,
   } from '@/lib/characters/training'
   import type { Reason } from '@/lib/training/choices'
-  import { goRoute } from '@/routes'
+  import { goRoute, leaveTo } from '@/routes'
   import { syncTraining } from '@/stores/training'
   import type { CharactersDto } from '@/server/api/characters/characters.schema'
   import {
@@ -57,9 +57,7 @@
     isLoading = true
     // the result stays until the next round is there, but a question would still take answers
     if (current) round = null
-    trainable ??=
-      characterOverview.value?.characters.filter((c) => c.isReviewed) ??
-      (await CharactersApi.trainable())
+    trainable ??= await loadTrainable()
     const all = trainable ?? []
     const training = characterTraining.value
     const chosen = chooseCharacters(all, training)
@@ -75,8 +73,17 @@
     position = 0
     missed = []
   }
-  // with what was answered on other devices
-  syncTraining().then(start)
+
+  const loadTrainable = async () =>
+    characterOverview.value?.characters.filter((c) => c.isReviewed) ??
+    (await CharactersApi.trainable())
+
+  async function load() {
+    // with what was answered on other devices
+    ;[trainable] = await Promise.all([loadTrainable(), syncTraining()])
+    await start()
+  }
+  load()
 
   function answer(character: Character, isRight: boolean) {
     saveCharacterAnswer(character.char, isRight)
@@ -95,7 +102,7 @@
     done={position}
     total={questions.length}
     choiceLabel="Which characters are asked"
-    onLeave={() => goRoute('/characters')}
+    onLeave={() => leaveTo('/characters')}
     onChoose={trainable?.length && !isLoading
       ? () => (isChoosing = true)
       : undefined}

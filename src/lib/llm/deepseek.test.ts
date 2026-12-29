@@ -33,6 +33,18 @@ test('sends the prompts with the key and returns the parsed answer', async () =>
   })
 })
 
+test('sends an image in the cheapest way, without an empty text', async () => {
+  const fake = answerWith(async () => completion('{}'))
+  await requestJson('key', 'system', '', 60, 'data:image/png;base64,AA')
+  const { messages } = JSON.parse(fake.mock.calls[0][1].body as string)
+  expect(messages[1].content).toEqual([
+    {
+      type: 'image_url',
+      image_url: { url: 'data:image/png;base64,AA', detail: 'low' },
+    },
+  ])
+})
+
 test('says that an answer was cut off, not that its format is wrong', async () => {
   answerWith(async () => completion('{"text": "很长', 'length'))
   expect(requestJson('key', '', '', 600)).rejects.toThrow('cut off')

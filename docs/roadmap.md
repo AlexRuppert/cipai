@@ -21,6 +21,9 @@ The rules are in [concepts](concepts/ai.md#ai). What they describe is built.
 
 - **Text from a photo:** a menu or sign goes straight into the reader. iOS can already copy text from photos, so try
   that with paste first.
+- **Reading drawn characters on the device:** free and faster than [AI](concepts/ai.md#drawn-characters). `mmah.json` of
+  [HanziLookupJS](https://github.com/gugray/HanziLookupJS) has the strokes of 9,507 characters in 0.8 MB (Arphic Public License). It needs our
+  own matching that ignores the order of strokes: the code of that library depends on it and is GPL.
 - **Word lists for a topic:** the user describes a situation, such as "I am going to a Chinese restaurant to try hotpot and
   need some words", and AI suggests the vocabulary for it. The user can select words and add them in one step without
   keeping the list, which is then not stored, or save the suggestion as an ordinary list.
@@ -56,6 +59,9 @@ None of these blocks the product work.
 
 - **Hardening:** forbid inline scripts, because the AI key is in local storage; pin the action of the deploy
   workflow to a commit; copy the database before migrations run.
+- **Large screens:** `Review`, `Library`, `ReaderTexts` and `ToneTrainer` still hold much logic that does not need the DOM. Move it to `src/lib` when
+  one of them is changed anyway.
+- **"+" on the words of a word's parts** also shows for words that are in the library already. The API would have to say which are.
 - **Tests in one process:** plain `bun test` without `--parallel` fails two tests in `tones.test.ts`, because all files then share one
   database. `verify` runs them in parallel and passes.
 

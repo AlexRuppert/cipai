@@ -18,6 +18,10 @@
     leading?: Snippet
     /** Before the text on phones too, which saves a line. */
     isLeadingInline?: boolean
+    /** Phones search with the keyboard, so that the text gets the space of the icon. */
+    withoutIconOnPhones?: boolean
+    /** A button or number at the end of the text. */
+    trailing?: Snippet
   }
   let {
     placeholder,
@@ -29,6 +33,8 @@
     onLeave,
     leading,
     isLeadingInline = false,
+    withoutIconOnPhones = false,
+    trailing,
     ...rest
   }: Props = $props()
 
@@ -84,14 +90,20 @@
     <div class="flex h-11 min-w-0 grow items-center">
       <button
         type="submit"
-        class="flex h-full w-11 shrink-0 items-center justify-center opacity-60"
+        class={[
+          'flex h-full w-11 shrink-0 items-center justify-center opacity-60',
+          withoutIconOnPhones && 'max-sm:sr-only',
+        ]}
         aria-label="Search"
       >
         <Search class="size-4" />
       </button>
       <input
         bind:this={input}
-        class="h-full min-w-0 grow border-0 bg-transparent p-0 text-base focus:ring-0 [&::-webkit-search-cancel-button]:hidden"
+        class={[
+          'h-full min-w-0 grow border-0 bg-transparent p-0 text-base focus:ring-0 [&::-webkit-search-cancel-button]:hidden',
+          withoutIconOnPhones && 'max-sm:pl-2',
+        ]}
         type="search"
         enterkeyhint="search"
         autocapitalize="off"
@@ -121,6 +133,7 @@
           <X class="size-4" />
         </button>
       {/if}
+      {@render trailing?.()}
     </div>
   </form>
 </div>

@@ -1,9 +1,8 @@
 <!-- What is done rarely with many words. What cannot be undone is set apart at the end. -->
 <script lang="ts">
-  import { count } from '@/lib/statistics/texts'
+  import { count } from '@/lib/count'
   import RotateCcw from '@lucide/svelte/icons/rotate-ccw'
   import Trash2 from '@lucide/svelte/icons/trash-2'
-  import { Dialog } from '@skeletonlabs/skeleton-svelte'
   import BottomSheet from './BottomSheet.svelte'
   import SaveFileButton from './SaveFileButton.svelte'
 
@@ -55,9 +54,4 @@
       </button>
     </div>
   </section>
-  {#snippet footer()}
-    <Dialog.CloseTrigger class="btn preset-tonal h-11 flex-1">
-      Close
-    </Dialog.CloseTrigger>
-  {/snippet}
 </BottomSheet>

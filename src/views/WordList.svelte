@@ -3,7 +3,6 @@
   import BottomSheet from '@/components/BottomSheet.svelte'
   import ChoiceSheet from '@/components/ChoiceSheet.svelte'
   import ConfirmDialog from '@/components/ConfirmDialog.svelte'
-  import FilterChip from '@/components/FilterChip.svelte'
   import ListDialog from '@/components/ListDialog.svelte'
   import ListedWords, { type ListTab } from '@/components/ListedWords.svelte'
   import ListLookup from '@/components/ListLookup.svelte'
@@ -17,16 +16,16 @@
   import { FlashcardsApi } from '@/lib/api/flashcards'
   import { WordListsApi } from '@/lib/api/word-lists'
   import { planPath } from '@/lib/flashcard/session-plan'
-  import { parseQueryString } from '@/lib/query-params'
+  import { parseQueryString, pushWithQueryParams } from '@/lib/query-params'
   import { createLatest } from '@/lib/search/search-state'
   import { toggleSelected, type Selected } from '@/lib/selection'
-  import { count } from '@/lib/statistics/texts'
+  import { count } from '@/lib/count'
   import { LookedUp } from '@/lib/transfer/looked-up.svelte'
   import { entryOf, sortWords, type ListedWord } from '@/lib/transfer/word-list'
   import { fullName, namesOf } from '@/lib/word-lists/word-lists'
   import type { WordListDto } from '@/server/api/word-lists/word-lists.schema'
   import { showOnly } from '@/stores/library'
-  import { lookedUpCount } from '@/stores/list-lookup'
+  import { listLookup, lookedUpCount } from '@/stores/list-lookup'
   import { loadWordLists, wordLists } from '@/stores/word-lists'
   import ChevronDown from '@lucide/svelte/icons/chevron-down'
   import FolderInput from '@lucide/svelte/icons/folder-input'
@@ -34,10 +33,9 @@
   import ListChecks from '@lucide/svelte/icons/list-checks'
   import Pencil from '@lucide/svelte/icons/pencil'
   import Plus from '@lucide/svelte/icons/plus'
-  import SquareLibrary from '@lucide/svelte/icons/square-library'
   import Trash2 from '@lucide/svelte/icons/trash-2'
   import { Dialog } from '@skeletonlabs/skeleton-svelte'
-  import { push, replace, router } from 'svelte-spa-router'
+  import { push, router } from 'svelte-spa-router'
   import { untrack } from 'svelte'
   import { SvelteSet } from 'svelte/reactivity'
 
@@ -61,7 +59,10 @@
   let hasFailed = $state<boolean>(false)
   let isLoading = $state<boolean>(true)
   let readings = $state.raw<Record<string, number>>({})
-  let tab = $state<ListTab>('all')
+  /** In the address, for coming back from the search for a missing word. */
+  const tab = $derived(
+    (parseQueryString(router.querystring).get('tab') as ListTab) ?? 'all',
+  )
   let due = $state<number>(0)
   let isEditing = $state<boolean>(false)
   let isChoosingSection = $state<boolean>(false)
@@ -191,14 +192,28 @@
       title: `Moved ${count(ids.length, 'word')}`,
       description: `To ${namesOf(wordLists.value ?? []).get(to) ?? 'the list'}.`,
     })
-    load()
+    const isInside = to === listId || sections.some(({ id }) => id === to)
+    // there the server joins them with the same words, under new ids
+    if (isInside) return load()
+    const gone = new Set(ids)
+    words = words?.filter(({ id }) => !gone.has(id)) ?? null
+    loadWordLists()
   }
 
   function showSection(id?: number) {
     selected = null
     chosenIds.clear()
-    replace(id ? `/lists/${listId}?section=${id}` : `/lists/${listId}`)
+    show(id, tab)
   }
+
+  function show(section: number | undefined, tab: ListTab) {
+    pushWithQueryParams(
+      `/lists/${listId}`,
+      { section, tab: tab === 'all' ? undefined : tab },
+      true,
+    )
+  }
+  const showTab = (tab: ListTab) => show(section?.id, tab)
 
   function showInLibrary(id: number) {
     showOnly({ listIds: [id] })
@@ -227,17 +242,34 @@
     },
   ])
 
-  // also when AI found some of the words
+  /** AI finds a few words every few seconds, and each time the whole list is loaded again. */
+  const RELOAD_MS = 5000
+  let reloadTimer: ReturnType<typeof setTimeout> | undefined
+  let seenCount = lookedUpCount.value
+
+  function showFound() {
+    clearTimeout(reloadTimer)
+    reloadTimer = undefined
+    seenCount = lookedUpCount.value
+    load()
+  }
+
   $effect(() => {
     void listId
-    void lookedUpCount.value
     untrack(load)
+  })
+  $effect(() => {
+    const isDone = !listLookup.value.isBusy
+    if (lookedUpCount.value === seenCount) return
+    if (isDone) untrack(showFound)
+    else reloadTimer ??= setTimeout(showFound, RELOAD_MS)
   })
   $effect(() => {
     due = 0
     if (shownId) loadDue(shownId)
   })
   $effect(() => () => {
+    clearTimeout(reloadTimer)
     latest.start()
     latestDue.start()
   })
@@ -253,7 +285,7 @@
       action="Show all lists"
       onAction={() => push('/lists')}
     />
-  {:else if hasFailed && !words}
+  {:else if hasFailed && !(words && lookedUp.isReady)}
     <Notice
       text="The list could not be loaded."
       action="Try again"
@@ -261,7 +293,44 @@
     />
   {:else if list && shown && words}
     <header class="mx-auto flex w-full max-w-3xl items-center px-3 pt-2">
-      <h1 class="min-w-0 flex-1 truncate text-lg font-medium">{list.name}</h1>
+      <h1 class="min-w-0 flex-1 text-lg font-medium">
+        {#if sections.length}
+          <button
+            type="button"
+            class="flex h-11 max-w-full items-center gap-1.5 text-left"
+            aria-label={`${list.name}, section: ${section?.name ?? ALL_SECTIONS}. Change`}
+            aria-haspopup="dialog"
+            onclick={() => (isChoosingSection = true)}
+          >
+            <span class="min-w-0 leading-tight">
+              <span class="block truncate">{list.name}</span>
+              <span
+                class={[
+                  'block truncate text-sm font-normal',
+                  section ? 'text-primary-300' : 'opacity-60',
+                ]}
+              >
+                {section?.name ?? ALL_SECTIONS}
+              </span>
+            </span>
+            <ChevronDown class="size-4 shrink-0 opacity-60" />
+          </button>
+        {:else}
+          <span class="block truncate">{list.name}</span>
+        {/if}
+      </h1>
+      {#if due && !selected}
+        <button
+          type="button"
+          class="btn animate-rise-in preset-tonal-primary h-11 shrink-0 rounded-full px-3 text-sm"
+          onclick={() =>
+            push(
+              planPath({ only: { listIds: [shown.id] }, names: [shownName] }),
+            )}
+        >
+          Review {due} due
+        </button>
+      {/if}
       <button
         type="button"
         class="btn-icon size-11 shrink-0"
@@ -273,41 +342,6 @@
       </button>
       <ActionMenu actions={listActions} class="-mr-2" />
     </header>
-
-    {#if sections.length || (due && !selected)}
-      <div
-        class="mx-auto flex w-full max-w-3xl shrink-0 items-center gap-2 px-2"
-      >
-        {#if sections.length}
-          <div class="min-w-0">
-            <FilterChip
-              isOn={!!section}
-              label={`Section: ${section?.name ?? ALL_SECTIONS}`}
-              onclick={() => (isChoosingSection = true)}
-            >
-              <span class="truncate">{section?.name ?? ALL_SECTIONS}</span>
-              <ChevronDown class="size-4 shrink-0" />
-            </FilterChip>
-          </div>
-        {/if}
-        {#if due && !selected}
-          <button
-            type="button"
-            class={[
-              'btn animate-rise-in preset-tonal-primary h-11 shrink-0 rounded-full px-4 text-sm',
-              sections.length ? 'ml-auto' : 'mx-auto',
-            ]}
-            onclick={() =>
-              push(
-                planPath({ only: { listIds: [shown.id] }, names: [shownName] }),
-              )}
-          >
-            <SquareLibrary class="size-4" />
-            Review {due} due
-          </button>
-        {/if}
-      </div>
-    {/if}
 
     {#if !shownWords.length}
       <Notice
@@ -323,7 +357,7 @@
           <ListRows
             {rows}
             onAdded={(key) => lookedUp.markAdded(key)}
-            onClear={({ isOpen }) => (tab = isOpen ? 'readings' : 'unknown')}
+            onClear={({ isOpen }) => showTab(isOpen ? 'readings' : 'unknown')}
             onRemove={(word) => (removing = [word])}
             {selected}
             onToggle={(id) =>
@@ -366,7 +400,7 @@
       {:else}
         <ListedWords
           {sorted}
-          bind:tab
+          bind:tab={() => tab, showTab}
           {readings}
           {chosenIds}
           nextWords={NEXT_WORDS}

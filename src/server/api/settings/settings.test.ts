@@ -41,6 +41,20 @@ test('start with defaults and keep only what the user changed', async () => {
   expect(JSON.parse(stored.settings)).toEqual({ sessionMinutes: 3 })
 })
 
+test('of a text by AI from before the amounts fall back alone', () => {
+  const { textWishes } = DEFAULT_USER_SETTINGS
+  expect(
+    withDefaults({
+      sessionMinutes: 10,
+      textWishes: { ...textWishes, learning: 5, newWords: 2, length: 300 },
+    }),
+  ).toEqual({ ...DEFAULT_USER_SETTINGS, sessionMinutes: 10 })
+  const wishes = { ...textWishes, length: 50, kind: 'fable', grammar: 'ai' }
+  expect(withDefaults({ textWishes: wishes }).textWishes).toEqual(
+    wishes as typeof textWishes,
+  )
+})
+
 test('refuse invalid values', async () => {
   const user = await createUser()
   for (const body of [

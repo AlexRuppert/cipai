@@ -9,6 +9,7 @@
     done: number
     /** 0 while there is no round. */
     total: number
+    leaveLabel?: string
     /** Needed with `onChoose`. */
     choiceLabel?: string
     onLeave: () => void
@@ -17,15 +18,22 @@
     /** Buttons on the right. */
     children?: Snippet
   }
-  let { done, total, choiceLabel, onLeave, onChoose, children }: Props =
-    $props()
+  let {
+    done,
+    total,
+    leaveLabel = 'Leave the training',
+    choiceLabel,
+    onLeave,
+    onChoose,
+    children,
+  }: Props = $props()
 </script>
 
 <div class="flex shrink-0 items-center gap-1 px-2 pt-2 pb-1 sm:gap-2">
   <button
     type="button"
     class="btn-icon size-11 shrink-0 rounded-full hover:preset-tonal"
-    aria-label="Leave the training"
+    aria-label={leaveLabel}
     onclick={onLeave}
   >
     <X class="size-5" />

@@ -11,15 +11,13 @@
 
 <script lang="ts">
   import { shareOf } from '@/lib/selection'
-  import { count } from '@/lib/statistics/texts'
-  import Check from '@lucide/svelte/icons/check'
-  import Minus from '@lucide/svelte/icons/minus'
-  import Plus from '@lucide/svelte/icons/plus'
-  import Search from '@lucide/svelte/icons/search'
-  import Undo2 from '@lucide/svelte/icons/undo-2'
+  import { count } from '@/lib/count'
   import { Dialog } from '@skeletonlabs/skeleton-svelte'
   import BottomSheet from './BottomSheet.svelte'
-  import FilterChip from './FilterChip.svelte'
+  import PickerCreate from './PickerCreate.svelte'
+  import PickerRow from './PickerRow.svelte'
+  import PickerSearch from './PickerSearch.svelte'
+  import UndoLine from './UndoLine.svelte'
 
   interface Props {
     /** What a group is called. */
@@ -108,59 +106,26 @@
       create()
     }}
   >
-    <div class="flex min-w-0 items-center gap-2">
-      <Search class="size-4 shrink-0 opacity-60" />
-      <input
-        class="input h-11 min-w-0 flex-1 text-base"
-        bind:value={query}
-        placeholder={`Search or create a ${kind}`}
-        aria-label={`Search ${kind}s`}
-        maxlength="100"
-        autocomplete="off"
-        enterkeyhint="done"
-      />
-    </div>
+    <PickerSearch
+      bind:query
+      placeholder={`Search or create a ${kind}`}
+      label={`Search ${kind}s`}
+    />
     <!-- a fixed height, so that nothing moves under the finger -->
     <div class="h-72 overflow-y-auto overscroll-contain">
       {#each found as group (group.id)}
         {const share = $derived(shareOf(group.words, total))}
-        <button
-          type="button"
-          class={[
-            'flex min-h-11 w-full items-center gap-2 rounded px-2 text-left transition-colors duration-150 motion-reduce:transition-none',
-            share === 'all' && 'bg-primary-500/25',
-          ]}
-          role="checkbox"
-          aria-checked={share === 'some' ? 'mixed' : share === 'all'}
-          disabled={isSaving}
+        <PickerRow
+          label={group.label}
+          state={share}
+          color={group.color}
+          detail={share === 'some' ? `${group.words} of ${total}` : undefined}
+          isDisabled={isSaving}
           onclick={() => toggle(group)}
-        >
-          {#if group.color}
-            <span
-              class="size-3 shrink-0 rounded-full"
-              style:background-color={group.color}
-            ></span>
-          {/if}
-          <span class="min-w-0 flex-1 truncate">{group.label}</span>
-          {#if share === 'some'}
-            <span class="text-sm tabular-nums opacity-70">
-              {group.words} of {total}
-            </span>
-            <Minus class="size-4 shrink-0" />
-          {:else if share === 'all'}
-            <Check class="size-4 shrink-0" />
-          {/if}
-        </button>
+        />
       {/each}
       {#if canCreate}
-        <button
-          type="submit"
-          class="flex min-h-11 w-full items-center gap-2 px-2 text-left text-primary-400"
-          disabled={isSaving}
-        >
-          <Plus class="size-4 shrink-0" />
-          <span class="min-w-0 truncate">Create “{name}”</span>
-        </button>
+        <PickerCreate {name} isDisabled={isSaving} />
       {:else if !found.length}
         <p class="px-2 py-1.5 text-sm opacity-60">
           {groups ? `No ${kind}s yet. Type a name to create one.` : 'Loading…'}
@@ -171,20 +136,12 @@
   <div class="flex h-11 items-center gap-2 text-sm" role="status">
     {#if last}
       {const change = $derived(last)}
-      <span class="animate-rise-in min-w-0 flex-1 truncate opacity-70">
-        {change.isOn ? 'Added' : 'Removed'} “{change.label}”: {count(
-          change.ids.length,
-          'word',
-        )}
-      </span>
-      <FilterChip
+      <UndoLine
+        text={`${change.isOn ? 'Added' : 'Removed'} “${change.label}”: ${count(change.ids.length, 'word')}`}
         label={`Undo ${change.label}`}
         isDisabled={isSaving}
-        onclick={() => undo(change)}
-      >
-        <Undo2 class="size-4" />
-        Undo
-      </FilterChip>
+        onUndo={() => undo(change)}
+      />
     {/if}
   </div>
   {#snippet footer()}

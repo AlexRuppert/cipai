@@ -1,3 +1,4 @@
+import { count } from '../count'
 /** How far ahead the user may continue once everything due is done. */
 export const CONTINUE_DAYS = 2
 
@@ -41,7 +42,7 @@ export interface NextStep {
   label: string
 }
 
-const words = (count: number) => `${count} word${count === 1 ? '' : 's'}`
+const words = (n: number) => count(n, 'word')
 
 function describe(end: SessionEnd): string {
   const { isLimited, waiting, days, dueOverall } = end
@@ -52,7 +53,7 @@ function describe(end: SessionEnd): string {
   if (end.isPractice) {
     if (end.toPractice > 0) return `Left to practice: ${words(end.toPractice)}`
     return end.isEmpty
-      ? 'Nothing to practice now. Words that are due are left out, because their review comes first.'
+      ? 'Nothing to practice now. Words that are due now or soon are left out, because their review comes first.'
       : 'That was all there is to practice.'
   }
   if (end.isLearning) {
@@ -120,7 +121,7 @@ export function nextSteps(end: SessionEnd): {
   if (end.wellKnown > 0 && !end.isPractice && !end.hasFailed)
     steps.push({
       kind: 'well-known',
-      label: `Add ${end.wellKnown} well-known word${end.wellKnown === 1 ? '' : 's'}`,
+      label: `Add ${count(end.wellKnown, 'well-known word')}`,
     })
   if (main === 'library' && !end.isPractice) {
     if (days === 0)

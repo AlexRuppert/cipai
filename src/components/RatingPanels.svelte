@@ -11,6 +11,7 @@
     type SelectedRatings,
   } from '@/lib/flashcard/review'
   import type { CardDirection } from '@/server/db/schema'
+  import MainButton from './MainButton.svelte'
 
   interface Props {
     directions: ReviewItem['directions']
@@ -103,14 +104,12 @@
     {/each}
   </div>
   {#if hasConfirm}
-    <button
-      type="button"
-      class="btn h-14 w-full max-w-sm self-center rounded-full preset-filled-primary-500 text-base"
-      disabled={!canConfirm}
+    <MainButton
+      isDisabled={!canConfirm}
       onmousedown={keepFocus}
       onclick={() => handleTap(onConfirm)}
     >
       Confirm
-    </button>
+    </MainButton>
   {/if}
 </div>

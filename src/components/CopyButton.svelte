@@ -2,7 +2,7 @@
   import { toaster } from '@/components/Toaster.svelte'
   import { convertPinyinToToneMarks } from '@/lib/dictionary/pinyin'
   import type { CustomElement } from '@/lib/svelte.svelte'
-  import { searchInDictionary } from '@/stores/dictionary-link'
+  import { searchInDictionary } from '@/stores/links'
   import { Menu } from '@skeletonlabs/skeleton-svelte'
   import CardIcon from './CardIcon.svelte'
   import LazyPopup from './LazyPopup.svelte'

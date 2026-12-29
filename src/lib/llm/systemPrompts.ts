@@ -20,6 +20,8 @@ import * as grammarSentencesTs from '@/../llm/system-prompts/grammar-sentences.t
 import * as grammarSentences from '@/../llm/system-prompts/grammar-sentences.md?raw'
 import * as mixedPracticeTs from '@/../llm/system-prompts/mixed-practice.ts?raw'
 import * as mixedPractice from '@/../llm/system-prompts/mixed-practice.md?raw'
+import * as readDrawingTs from '@/../llm/system-prompts/read-drawing.ts?raw'
+import * as readDrawing from '@/../llm/system-prompts/read-drawing.md?raw'
 import { withTypes } from './with-types'
 
 export const systemPrompts = {
@@ -42,5 +44,6 @@ export const systemPrompts = {
     grammarSentences.default,
   ),
   mixedPractice: withTypes(mixedPracticeTs.default, mixedPractice.default),
+  readDrawing: withTypes(readDrawingTs.default, readDrawing.default),
   writeText: withTypes(writeTextTs.default, writeText.default),
 }

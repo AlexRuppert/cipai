@@ -1,6 +1,5 @@
 <!-- After an answer in mixed practice: what is right, with its meaning. -->
 <script lang="ts">
-  import { scrollToShow, takeFocus } from '@/lib/focus'
   import type { GrammarWords } from '@/lib/grammar/grammar-words.svelte'
   import {
     allWords,
@@ -10,6 +9,7 @@
     type MixedQuestion,
   } from '@/lib/mixed-practice/round'
   import Trash2 from '@lucide/svelte/icons/trash-2'
+  import AnswerBox from './AnswerBox.svelte'
   import GrammarSentence from './GrammarSentence.svelte'
   import { aiBadge } from './InfoCard.svelte'
   import NewWords from './NewWords.svelte'
@@ -31,20 +31,7 @@
   <GrammarSentence marked={zh} {words} translation={en} />
 {/snippet}
 
-<section
-  class="animate-rise-in grid grid-cols-[minmax(0,1fr)] gap-2 rounded-lg bg-surface-500/10 p-4 pb-1"
-  {@attach scrollToShow}
->
-  <h2
-    class={[
-      'font-medium outline-none',
-      isRight ? 'text-success-300' : 'text-error-300',
-    ]}
-    tabindex="-1"
-    {@attach takeFocus}
-  >
-    {isRight ? 'Right' : 'Not quite'}
-  </h2>
+<AnswerBox {isRight} class="pb-1">
   {#each mistakes as { zh, why } (zh)}
     <div class="border-l-2 border-error-400 pl-3">
       <GrammarSentence marked={zh} {words} isWrong />
@@ -105,4 +92,4 @@
       Remove question
     </button>
   </div>
-</section>
+</AnswerBox>

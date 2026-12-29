@@ -1,5 +1,5 @@
 import type { SelectionDto } from '@/server/api/flashcards/flashcards.schema'
-import { count } from '../statistics/texts'
+import { count } from '../count'
 
 type Selection = Pick<
   SelectionDto,

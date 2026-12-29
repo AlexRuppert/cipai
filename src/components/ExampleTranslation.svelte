@@ -7,15 +7,14 @@
   } from '@/lib/reader/sentence-explanation'
   import type { SentencePiece } from '@/lib/reader/sentence-parts'
   import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
-  import { llmApiKey } from '@/stores/app'
   import {
     deleteExampleExplanation,
     exampleState,
     explainExample,
   } from '@/stores/example-explanations'
-  import Sparkles from '@lucide/svelte/icons/sparkles'
   import type { Snippet } from 'svelte'
-  import AiKeyNeeded from './AiKeyNeeded.svelte'
+  import AiAskButton from './AiAskButton.svelte'
+  import AiProblem from './AiProblem.svelte'
   import { aiBadge } from './InfoCard.svelte'
   import LoadingBar from './LoadingBar.svelte'
   import SentenceDetails from './SentenceDetails.svelte'
@@ -29,26 +28,38 @@
   let { phrase, pieces }: Props = $props()
 
   const status = $derived(exampleState(phrase))
-  const explanation = $derived(status.explanation)
+  const explanation = $derived(status.answer)
   const charText = $derived(phrase.example?.charText ?? '')
 </script>
 
+{#snippet popup(
+  entry: PhraseDto.Output.Get | null | undefined,
+  content: Snippet,
+)}
+  {#if entry}
+    <WordPopup phrase={entry} class="min-h-11 text-left">
+      {@render content()}
+    </WordPopup>
+  {:else}
+    <p>{@render content()}</p>
+  {/if}
+{/snippet}
+
 {#snippet wordElement(word: string, content: Snippet)}
-  <svelte:boundary>
-    <!-- AI names no pinyin, so the most frequent reading is found -->
-    {const entry = $derived(
-      await LocalDictionaryApi.findWord({ charText: word, pinyinText: '' }),
-    )}
-    {#if entry}
-      <WordPopup phrase={entry} class="min-h-11 text-left">
-        {@render content()}
-      </WordPopup>
-    {:else}
-      <p>{@render content()}</p>
-    {/if}
-    {#snippet pending()}<p class="min-h-11">{@render content()}</p>{/snippet}
-    {#snippet failed()}<p>{@render content()}</p>{/snippet}
-  </svelte:boundary>
+  {const known = $derived(pieces.find(({ text }) => text === word)?.entry)}
+  {#if known}
+    {@render popup(known, content)}
+  {:else}
+    <svelte:boundary>
+      <!-- AI names no pinyin, so the most frequent reading is found -->
+      {const entry = $derived(
+        await LocalDictionaryApi.findWord({ charText: word, pinyinText: '' }),
+      )}
+      {@render popup(entry, content)}
+      {#snippet pending()}<p class="min-h-11">{@render content()}</p>{/snippet}
+      {#snippet failed()}<p>{@render content()}</p>{/snippet}
+    </svelte:boundary>
+  {/if}
 {/snippet}
 
 {#snippet details(explanation: SentenceExplanation)}
@@ -70,18 +81,13 @@
       {phrase.example?.translation}
     </p>
     {#if !explanation && canExplain(charText)}
-      <button
-        type="button"
-        class="flex h-11 shrink-0 items-center gap-1.5 px-2 text-violet-200 opacity-80 transition-opacity disabled:opacity-40"
-        aria-label={status.isLoading
-          ? 'Explaining the sentence'
-          : 'Explain the sentence'}
-        disabled={status.isLoading}
+      <AiAskButton
+        label="Explain"
+        busyLabel="Explaining…"
+        title="Explain the sentence"
+        isBusy={status.isLoading}
         onclick={() => explainExample(phrase)}
-      >
-        <Sparkles class="size-4" />
-        {status.isLoading ? 'Explaining…' : 'Explain'}
-      </button>
+      />
     {/if}
   </div>
   {#if status.isLoading}<LoadingBar />{/if}
@@ -90,11 +96,5 @@
       {@render details(explanation)}
     </div>
   {/if}
-  {#if status.needsKey && !llmApiKey.value}
-    <AiKeyNeeded />
-  {:else if status.error}
-    <p class="animate-rise-in text-sm text-error-100" role="alert">
-      {status.error}
-    </p>
-  {/if}
+  <AiProblem {status} />
 </div>

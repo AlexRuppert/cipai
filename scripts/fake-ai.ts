@@ -97,7 +97,11 @@ export const FAKE_AI = `(() => {
     const { messages } = JSON.parse(init.body)
     calls.push(messages[1].content)
     await new Promise((resolve) => setTimeout(resolve, 200))
-    const content = JSON.stringify(answer(JSON.parse(messages[1].content)))
+    // only drawings are sent as an image; the second one is unreadable
+    const isDrawing = Array.isArray(messages[1].content)
+    const content = JSON.stringify(isDrawing
+      ? { c: calls.length === 2 ? '' : '银行很狠跟根限恨艮眼' }
+      : answer(JSON.parse(messages[1].content)))
     return Response.json({ choices: [{ message: { content } }] })
   }
 })()`

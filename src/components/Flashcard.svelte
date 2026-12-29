@@ -12,7 +12,7 @@
   import PhraseCard from './PhraseCard.svelte'
   import type { TagCreateInput } from './TagsPicker.svelte'
   import { FlashcardsApi } from '@/lib/api/flashcards'
-  import { TagsApi } from '@/lib/api/tags'
+  import { createTag } from '@/stores/tags'
   import { shortDate } from '@/lib/short-date'
   import { noteOf } from '@/stores/notes'
 
@@ -70,7 +70,7 @@
 
   async function handleCreateTags(tagInputs: TagCreateInput[]) {
     const createdTags = await Promise.all(
-      tagInputs.map((input) => TagsApi.create(input)),
+      tagInputs.map((input) => createTag(input)),
     )
     const validTags = createdTags.filter(
       (tag): tag is TagDto.Output.Get => tag !== null,

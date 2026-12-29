@@ -1,7 +1,7 @@
 <!-- How many words have each level. A tap shows them in the library. -->
 <script lang="ts">
   import { LEVEL_COLORS, LEVEL_NAMES } from '@/lib/flashcard/knowledge'
-  import { count } from '@/lib/statistics/texts'
+  import { count } from '@/lib/count'
   import ChevronRight from '@lucide/svelte/icons/chevron-right'
 
   interface Props {

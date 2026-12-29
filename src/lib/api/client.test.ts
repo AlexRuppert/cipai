@@ -751,7 +751,7 @@ test('what AI just said about a character is not hidden by the cache', async () 
   await CharactersService.addCharacters([
     { char: '休', trad: '休', pinyin: 'xiu1', definitions: ['to rest'] },
   ])
-  const read = async () => (await LocalDictionaryApi.getCharacters(['休']))[0]
+  const read = async () => (await LocalDictionaryApi.getCharacters(['休']))?.[0]
   expect(await read()).toMatchObject({ memoryAid: null, wordFamily: null })
   const character = { key: '休-xiu1', char: '休' }
   expect(await LocalDictionaryApi.saveMemoryAid(character, 'aid')).toBe(true)
@@ -768,6 +768,13 @@ test('what AI just said about a character is not hidden by the cache', async () 
     true,
   )
   expect(await read()).toMatchObject({ memoryAid: 'aid', wordFamily })
+})
+
+test('a failed request for characters is not the same as no details', async () => {
+  const { LocalDictionaryApi } = await import('./dictionary')
+  const read = () => LocalDictionaryApi.getCharacters(['龘'])
+  expect(await withFetch(offline, read)).toBeNull()
+  expect(await read()).toEqual([])
 })
 
 test('texts of the reader can be saved, found, kept and deleted', async () => {

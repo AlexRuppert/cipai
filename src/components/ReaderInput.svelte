@@ -3,7 +3,7 @@
   import { readClipboard } from '@/lib/clipboard'
   import { MAX_TEXT_LENGTH } from '@/lib/reader/reading'
   import { MAX_TITLE_LENGTH } from '@/lib/reader/saved-text'
-  import { keepDraft, readerDrafts } from '@/stores/reader-drafts'
+  import { keepDraft, keepEdit, readerDrafts } from '@/stores/reader-drafts'
   import ClipboardPaste from '@lucide/svelte/icons/clipboard-paste'
   import { untrack } from 'svelte'
 
@@ -29,7 +29,10 @@
   const initial = untrack(() =>
     isNew
       ? { ...readerDrafts.value }
-      : { text: initialText, title: initialTitle },
+      : (readerDrafts.value.edits[initialText] ?? {
+          text: initialText,
+          title: initialTitle,
+        }),
   )
   let text = $state<string>(initial.text)
   let title = $state<string>(initial.title)
@@ -39,8 +42,16 @@
   const format = (count: number) => count.toLocaleString('en')
 
   $effect(() => {
-    if (isNew) keepDraft({ text, title })
+    if (isNew) return void keepDraft({ text, title })
+    const isChanged = text !== initialText || title !== initialTitle
+    const edit = isChanged ? { text, title } : undefined
+    untrack(() => keepEdit(initialText, edit))
   })
+
+  function cancel() {
+    if (!isNew) keepEdit(initialText)
+    onCancel?.()
+  }
 
   async function paste() {
     const pasted = await readClipboard(field)
@@ -49,51 +60,48 @@
 </script>
 
 <form
-  class="animate-rise-in mx-auto flex h-full w-full max-w-2xl flex-col gap-3 p-3"
+  class="animate-rise-in mx-auto flex h-full w-full max-w-2xl flex-col"
   onsubmit={(event) => {
     event.preventDefault()
     if (length && !isSaving) onRead(text, title.trim())
   }}
 >
-  <div>
-    <h1 class="text-lg font-medium">
+  <div class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3">
+    <!-- the keyboard leaves little height, so the text field explains itself -->
+    <h1 class="sr-only">
       {isNew ? 'Read a Chinese text' : 'Change this text'}
     </h1>
-    {#if isNew}
-      <p class="text-sm opacity-70">
-        A message, menu, song or article. You see which words you know, and can
-        tap or add the others.
+    <input
+      bind:value={title}
+      class="input h-11 text-base"
+      type="text"
+      maxlength={MAX_TITLE_LENGTH}
+      aria-label="Title (optional)"
+      placeholder="Title (optional)"
+      autocomplete="off"
+    />
+    <textarea
+      bind:this={field}
+      bind:value={text}
+      class="textarea min-h-32 flex-1 resize-none text-lg"
+      lang="zh"
+      aria-label="Chinese text"
+      placeholder={isNew
+        ? 'Type or paste a message, menu, song or article. You see which words you know, and can tap or add the others.'
+        : 'Type or paste a text'}
+      autocapitalize="off"
+      autocomplete="off"
+      spellcheck="false"></textarea>
+    {#if length > MAX_TEXT_LENGTH}
+      <p class="text-sm text-amber-300" role="status">
+        {format(length)} characters. Only the first {format(MAX_TEXT_LENGTH)} are
+        read and saved.
       </p>
     {/if}
   </div>
-  <input
-    bind:value={title}
-    class="input h-11 text-base"
-    type="text"
-    maxlength={MAX_TITLE_LENGTH}
-    aria-label="Title (optional)"
-    placeholder="Title (optional)"
-    autocomplete="off"
-  />
-  <textarea
-    bind:this={field}
-    bind:value={text}
-    class="textarea min-h-32 flex-1 resize-none text-lg"
-    lang="zh"
-    aria-label="Chinese text"
-    placeholder="Type or paste a text"
-    autocapitalize="off"
-    autocomplete="off"
-    spellcheck="false"></textarea>
-  {#if length > MAX_TEXT_LENGTH}
-    <p class="text-sm text-amber-300" role="status">
-      {format(length)} characters. Only the first {format(MAX_TEXT_LENGTH)} are read
-      and saved.
-    </p>
-  {/if}
-  <div class="flex gap-2">
+  <div class="flex gap-2 border-t border-surface-300-700 p-3">
     {#if onCancel}
-      <button type="button" class="btn preset-tonal h-11" onclick={onCancel}>
+      <button type="button" class="btn preset-tonal h-11" onclick={cancel}>
         Cancel
       </button>
     {/if}

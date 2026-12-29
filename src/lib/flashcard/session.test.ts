@@ -6,7 +6,9 @@ import {
   addWellKnown,
   afterExclude,
   afterFailedSave,
+  afterGuess,
   afterLook,
+  afterMatch,
   afterRating,
   afterSave,
   afterSkip,
@@ -132,6 +134,68 @@ describe('getting to know a new word', () => {
     const session = afterLook(start([item(1, true), ...OTHERS]), true)
     expect(show(session)[0]).toBe('recall 1')
     expect(countSteps(session.steps)).toBe(7)
+  })
+})
+
+describe('a round of new words', () => {
+  const ASK = { kind: 'tones', right: '', wrong: [] } as Try
+  const words = [1, 2, 3, 4].map((id) => {
+    const { flashcard, ...rest } = item(id, true)
+    const phrase = { definitions: [`meaning ${id}`] }
+    return { ...rest, flashcard: { ...flashcard, phrase } } as ReviewItem
+  })
+  const start = (items = words) =>
+    createSession(items, undefined, () => [ASK], {
+      guessFor: ({ flashcard }) => (flashcard.id === 1 ? ASK : null),
+      hasMatch: true,
+    })
+  const total = ({ done, steps }: Session) => done.length + countSteps(steps)
+
+  test('guesses before the first look, which then shows the answer', () => {
+    const session = start()
+    expect(show(session)[0]).toBe('guess 1')
+    const guessed = afterGuess(session)
+    expect(guessed.steps[0]).toMatchObject({ kind: 'look', isGuessed: true })
+    expect(guessed.steps[0]!.tries).toEqual([ASK])
+    expect(total(guessed)).toBe(total(session))
+    const known = afterLook(session, true)
+    expect(show(known)[0]).toBe('recall 1')
+  })
+
+  test('matches all words after the tries and before the first rating', () => {
+    let session = afterGuess(start())
+    const planned = total(session)
+    for (let i = 0; i < 4; i++) session = afterLook(session, false)
+    expect(show(session)).toEqual([
+      'try 1',
+      'try 2',
+      'try 3',
+      'try 4',
+      'match 1',
+    ])
+    session = afterTry(session, false)
+    expect(show(session).at(-1)).toBe('match 1')
+    for (let i = 0; i < 4; i++) session = afterTry(session, true)
+    expect(session.steps[0]!.matches).toHaveLength(4)
+    expect(
+      show(session)
+        .slice(1)
+        .every((s) => s.startsWith('recall')),
+    ).toBe(true)
+    // the wrong try is one more
+    expect(total(session)).toBe(planned + 1)
+    expect(show(afterMatch(session))).toHaveLength(4)
+  })
+
+  test('matches only words that are left and not known, at least three', () => {
+    const known = afterLook(start(), true)
+    const match = ({ steps }: Session) =>
+      steps.find(({ kind }) => kind === 'match')?.matches?.length
+    expect(match(known)).toBe(3)
+    expect(match(afterExclude(afterRating(known, GOOD)))).toBeUndefined()
+    expect(match(start(words.slice(0, 2)))).toBeUndefined()
+    // the first look at a word that is not the first of the match
+    expect(match(afterExclude(start()))).toBe(3)
   })
 })
 

@@ -42,7 +42,14 @@ export const TURNED_OFF_LABELS: Record<TurnedOff, string> = {
 /** The levels in the dictionary. Entries without one have another number. */
 export const HSK_LEVELS = [1, 2, 3, 4, 5, 6, 7]
 
-export const SORTS = ['added', 'due', 'known', 'forgotten', 'pinyin'] as const
+export const SORTS = [
+  'added',
+  'due',
+  'known',
+  'forgotten',
+  'unseen',
+  'pinyin',
+] as const
 export type Sort = (typeof SORTS)[number]
 
 export const SORT_LABELS: Record<Sort, string> = {
@@ -50,6 +57,7 @@ export const SORT_LABELS: Record<Sort, string> = {
   due: 'Next review first',
   known: 'Least known first',
   forgotten: 'Most forgotten first',
+  unseen: 'Longest not seen first',
   pinyin: 'Pinyin A to Z',
 }
 
@@ -170,6 +178,13 @@ function sortKeys(
   if (sort === 'added') return newestFirst
 
   const practiced = counted(card.directions, skill)
+  if (sort === 'unseen') {
+    const seen = Math.max(
+      0,
+      ...practiced.map(({ lastReview }) => lastReview?.getTime() ?? 0),
+    )
+    return [seen || Infinity, ...newestFirst]
+  }
   if (sort === 'known')
     return [weakest(practiced)?.stability ?? -1, ...newestFirst]
   const difficulty = Math.max(0, ...practiced.map((d) => d.difficulty))

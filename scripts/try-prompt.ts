@@ -1,8 +1,11 @@
 // Sends one real request with a prompt from llm/system-prompts, to judge its answer:
 //   bun run ai:try explain-word '{"word":"知道","pinyin":"zhi1dao4","meanings":["to know"],"missing":[]}'
+// For a prompt about an image, give a PNG file instead of the JSON:
+//   bun run ai:try read-drawing --image drawing.png
 // Costs tokens, so it asks once per start and reuses the answer until the prompt or input changes.
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
+import { parseArgs } from 'node:util'
 import { requestJson } from '@/lib/llm/deepseek'
 import { withTypes } from '@/lib/llm/with-types'
 
@@ -16,14 +19,30 @@ function fail(message: string): never {
   process.exit(1)
 }
 
-const [action, input, ...rest] = process.argv.slice(2)
-if (!action || !input || rest.length)
-  fail(`Use: bun run ai:try <name of a prompt in ${PROMPTS}> '<input as JSON>'`)
-try {
-  JSON.parse(input)
-} catch {
-  fail(`The input is not JSON: ${input}`)
+const { values, positionals } = parseArgs({
+  allowPositionals: true,
+  options: { image: { type: 'string' } },
+})
+const [action, input = '', ...rest] = positionals
+if (!action || !input === !values.image || rest.length)
+  fail(
+    `Use: bun run ai:try <name of a prompt in ${PROMPTS}> '<input as JSON>', or --image <PNG file>`,
+  )
+if (input) {
+  try {
+    JSON.parse(input)
+  } catch {
+    fail(`The input is not JSON: ${input}`)
+  }
 }
+
+async function readImage(path: string): Promise<string> {
+  const file = Bun.file(path)
+  if (!(await file.exists())) fail(`There is no file ${path}.`)
+  const data = Buffer.from(await file.arrayBuffer()).toString('base64')
+  return `data:image/png;base64,${data}`
+}
+const image = values.image ? await readImage(values.image) : undefined
 const [types, instructions] = ['ts', 'md'].map((extension) =>
   Bun.file(join(PROMPTS, `${action}.${extension}`)),
 )
@@ -31,15 +50,27 @@ if (!(await types.exists()) || !(await instructions.exists()))
   fail(`There is no prompt ${action} in ${PROMPTS}.`)
 
 const prompt = withTypes(await types.text(), await instructions.text())
-const id = Bun.hash(`${prompt}\n${input}`).toString(36)
+const id = Bun.hash(`${prompt}\n${input}${image ?? ''}`).toString(36)
 const file = Bun.file(join(ANSWERS, `${action}-${id}.json`))
 if (await file.exists()) {
   console.log(`Saved answer, nothing was sent: ${file.name}`)
 } else {
   const key = process.env.DEEPSEEK_API_KEY
   if (!key) fail('Set DEEPSEEK_API_KEY in .env first.')
+  // the app does not need the number of tokens, so it is read on the way
+  const online = globalThis.fetch
+  const withUsage = async (...request: Parameters<typeof fetch>) => {
+    const response = await online(...request)
+    const body = await response
+      .clone()
+      .json()
+      .catch(() => null)
+    console.log('Tokens:', JSON.stringify(body?.usage ?? body))
+    return response
+  }
+  globalThis.fetch = Object.assign(withUsage, online)
   const start = performance.now()
-  const answer = await requestJson(key, prompt, input, MAX_TOKENS)
+  const answer = await requestJson(key, prompt, input, MAX_TOKENS, image)
   mkdirSync(ANSWERS, { recursive: true })
   await Bun.write(file, JSON.stringify(answer, null, 2))
   console.log(

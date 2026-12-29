@@ -52,11 +52,16 @@ to the shared dictionary when it is added to a library if its key does not
 already exist. Saved AI entries keep the source `LLM`, and
 every card of an AI entry carries a robot icon.
 
+The pencil in the field of the dictionary search opens a pad to draw a character that the user cannot type. It is hidden while
+pinyin or English is typed. "Ask AI" sends the drawing to DeepSeek and shows up to ten characters, best first, with their pinyin if the
+dictionary has them. A tap adds one to the search, whose results are there when the pad is closed. The offered characters stay
+while the user draws on. The same drawing is not sent again until the app is closed. AI answers only in simplified characters, also for a traditional one.
+
 The search keeps its text, mode and results while the user is on another screen, until the app is closed. An answer of AI
 also arrives after leaving, and coming back never asks AI again. A link from another screen searches the dictionary.
 
-For a sentence, AI search shows the same words from the dictionary at once, and the answer of AI above them when it arrives. They stay if AI fails or there is no key. The
-words of a dictionary search have "Ask AI" above them, for the sentence as a whole.
+For a sentence, AI search shows the same words from the dictionary at once, and the answer of AI above them when it arrives. They stay if AI fails or there is no key.
+After a dictionary search, the switch in the search field asks AI about the sentence as a whole.
 
 Switching between dictionary and AI repeats the search with the current text. A
 dictionary search without results offers to ask AI. The empty search screen lists the
@@ -69,7 +74,8 @@ once the user leaves the field or submits it. Below them are the suggested words
 used, including a typical mistake, and for up to two similar words. The explanation is saved with the
 entry and seen by everyone. The card shows how the word is used without a tap; the line folds out to the
 similar words, and starts open for a new explanation. A similar word opens its card and can be
-added, if the dictionary has it. Everyone can ask again, which replaces the explanation, or delete it. Review cards offer it only in the [entry opened from them](review.md#review).
+added, if the dictionary has it. Everyone can ask again, which replaces the explanation, or delete it. After deleting an answer of AI, here
+and in the sections below, a message offers "Undo" for a few seconds, which saves the same answer again. Review cards offer it only in the [entry opened from them](review.md#review).
 
 If the entry has no example or no measure word, the answer may add them to the entry. What is already there is
 never replaced, and deleting the explanation keeps the additions. The entry then counts as an AI entry:

@@ -1,15 +1,16 @@
 <!-- New words, to add several to the library at once, also as known. -->
 <script lang="ts" generics="T extends PhraseDto.Output.Get">
+  import { count } from '@/lib/count'
   import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
   import type { TagDto } from '@/server/api/tags/tags.schema'
   import { withCorrection } from '@/stores/corrections'
   import Check from '@lucide/svelte/icons/check'
   import Plus from '@lucide/svelte/icons/plus'
   import TagIcon from '@lucide/svelte/icons/tag'
-  import { Popover } from '@skeletonlabs/skeleton-svelte'
   import { SvelteSet } from 'svelte/reactivity'
   import ActionButton from './ActionButton.svelte'
   import LazyPopup from './LazyPopup.svelte'
+  import PopoverCard from './PopoverCard.svelte'
   import NewWordTags from './NewWordTags.svelte'
   import WordLines from './WordLines.svelte'
 
@@ -70,7 +71,7 @@
   async function save(send: () => Promise<boolean>, done: string) {
     if (isSaving) return
     isSaving = true
-    const words = `${chosen.length} ${chosen.length === 1 ? 'word' : 'words'}`
+    const words = count(chosen.length, 'word')
     const succeeded = await send()
     isSaving = false
     if (!succeeded) return
@@ -152,11 +153,9 @@
             </span>
           {/if}
         {/snippet}
-        <Popover.Content
-          class="w-[min(20rem,calc(100vw-2rem))] rounded-md border border-surface-300-700 bg-surface-50-950 p-3 shadow-lg"
-        >
+        <PopoverCard>
           <NewWordTags {tags} onChange={(next) => (tags = next)} />
-        </Popover.Content>
+        </PopoverCard>
       </LazyPopup>
       <button
         type="button"

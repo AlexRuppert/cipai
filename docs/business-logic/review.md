@@ -85,18 +85,29 @@ rating button shows its interval, calculated by the server when the card was loa
 
 ## Getting to know a new word
 
+- **Guess.** If the user has met every character of a word of two to four, it starts with "What could it mean?" and four meanings, or "I know this". Right or
+  wrong, the first look follows at once, already with the answer, and the question about the meaning is left out.
 - **First look.** The answer also shows the shapes of the tones and, for up to two characters that are in no word the user has reviewed or
   marked as known, their parts with meaning and the [memory aid](dictionary.md#memory-aids-for-characters) or the button for it. "Own note" adds a [note](library.md#notes).
-- **Tries**, in this order. The last tap answers; then the word is shown with pinyin, tones and meaning, and the book opens its dictionary entry.
-  - **Meaning:** the word is shown and read aloud, with four meanings. The wrong ones come from the other new words, then the library, then
-    frequent words, preferably verbs for a verb, and never share a meaning with it.
+  "Words you know" lists up to two reviewed or known words with a character of the word in the same reading, the best known first.
+  The parts and the memory aid are shown again with the answer to a try of that character, and with every answer of the word that is rated in this session.
+- **Tries**, two to four in this order. The last tap answers; then the word is shown with pinyin, tones and meaning, and the book opens its dictionary entry.
+  - **Meaning,** one of two at random: the word is shown and read aloud, with four meanings; or the meaning is shown, with four words.
   - **New characters,** one try each: the word with a gap, its pinyin and meaning. A character made of two or three real parts is built from
     them, with three wrong parts. Any other is found among three that look alike, none of which makes another word of the library.
-  - **Tones:** the Hanzi without sound, and four times the same syllables with other tones, up to four syllables. The way a word is spoken, such as
-    ní hǎo, is never offered as wrong.
+    Without new characters, a word of two to four different ones is put together from them in order, with up to three wrong ones.
+  - **Sound,** one of two at random: the Hanzi without sound, and four times the same syllables with other tones, up to four syllables; or the word is only
+    read aloud, with four words. The way a word is spoken, such as ní hǎo, is never offered as wrong. Without a Chinese voice, or if Listen shows pinyin,
+    only the tones are asked.
+  - **Gap,** if there are fewer than four tries so far and the example of the entry has the word once: the sentence without the word, and four words. The
+    translation follows with the answer. Whether another word would fit too is not checked.
+- **Wrong words** come from the other new words, then the library, then frequent words, preferably verbs for a verb and of the same length. They never share a
+  meaning or the sound with the word.
 - **Left out** is a try for which there is not enough to choose from. If the server cannot be reached for the choices, only the tones are tried.
 - **Distance.** The fewer tries are left, the more steps come in between, from two to four, and five before the first rating. If less is left in the
   session, they come sooner. A wrong try is repeated after two steps until it is right.
+- **Match.** A round of "Learn new words" with at least three new words matches them with their meanings on one screen, after all tries and before the first
+  rating. A wrong pair is marked and can be tried again. Words that the user knows, or that share a meaning with another one, are left out.
 - **"Learn new words"** starts a round of up to five new words and nothing else, in the More menu, at the end of a session while new words wait, and in the
   library as "Learn new" when a filter or search shows some. Its ratings count. Its end offers more new words, then all words or the search.
 
@@ -132,21 +143,29 @@ Each is asked in one skill, the one not reviewed for the longest time. They cont
 
 ## Practice
 
-Words that are often forgotten and still Shaky or Familiar can be practiced on their own. The end
-of a session and the screen shown when nothing is due offer this only if there are such words and nothing is due. In the library, the filter
-"Often forgotten" and any filter by tags have a "Practice" button for the words shown, but not in the scheduled view. It appears if at least one of
-them was reviewed before and is not due.
+Practice asks older words again without any effect on the schedule or the history, and the screen says so. There are three ways to it:
 
-Practice takes as many words as fit in the session length, six in five minutes, most forgotten first. It asks the
-one skill of each word that was forgotten most often. The word is shown with
-its answer first, then asked until it was right twice, with five other steps in between. The
-user only says "I knew it" or "Not yet". Up to two words of the library that are easy to mix up
-with it are shown with the answer: those with the same Hanzi and another reading, those that sound
-the same apart from the tone, or that have one other character. "Compare with similar words" in the menu compares the word
-with all of them at once; see [comparing words](dictionary.md#explaining-and-comparing-words).
+| From | Words | Order |
+| --- | --- | --- |
+| Library, with any filter or search, but not in the scheduled view | those shown | that of the library, such as "Longest not seen first" |
+| "Practice words" in the More menu | all | longest not seen first |
+| End of a session, once nothing is due, and the statistics | often forgotten and still Shaky or Familiar | most forgotten first |
 
-Practice changes neither the schedule nor the history, and the screen says so. A word with
-something due is left out, because its review comes first.
+Only words that were reviewed before are taken. Those due now or within three days are left out, because their review comes first and would be too easy. With
+the filter "Often forgotten", only those due now are left out, as most of these words come back soon. The button in the library appears if one of the words
+loaded there can be practiced.
+
+A round is drawn at random from the first words in that order, three times as many as it has. "Keep practicing" leaves out those of earlier rounds.
+Before the first answer, a switch chooses how to ask, for the same words. It is stored with the account.
+
+- **Questions** (default): one of the [tries](#getting-to-know-a-new-word) for each word, all kinds in turn, also about characters that the user has met. A wrong one comes back
+  after five others until it is right. Five minutes are 15 words, and a round has at most 20.
+- **Show and judge:** six words in five minutes. It asks the one skill of each word that was forgotten most often, or else is weakest. The word is shown with
+  its answer first, then asked until it was right twice, with five other steps in between. The
+  user only says "I knew it" or "Not yet". Up to two words of the library that are easy to mix up
+  with it are shown with the answer: those with the same Hanzi and another reading, those that sound
+  the same apart from the tone, or that have one other character. "Compare with similar words" in the menu compares the word
+  with all of them at once; see [comparing words](dictionary.md#explaining-and-comparing-words).
 
 ## Mixed practice
 
@@ -176,7 +195,7 @@ words; opening the screen asks nothing.
 - **Pinyin and tones** can be switched in the header at any time: all pinyin, only for words that are not known yet, or none, and tone colors or not. The device
   keeps this for mixed practice and [grammar practice](grammar.md#grammar-practice) together, apart from the reader.
 - **The answer** says why each chosen word or reply was wrong, why the absurd word is absurd and why the sentence of the mystery proves the answer, if AI gave a reason. In a sentence to build, the
-  words out of place are marked. New words are listed with a button to add each or all. It shows the right sentence or all clues with their meaning. A tap on a word opens its entry. "Remove question" deletes a bad question and its answer.
+  words out of place are marked. New words are listed with a button to add each or all. It shows the right sentence or all clues with their meaning. A tap on a word opens its entry. "Remove question" deletes a bad question and its answer, and a message offers "Undo" for a few seconds.
 - **What is sent.** A theme chosen by the app, the four words and the similar one with pinyin and meaning, up to 150 random known words and a rough level.
   It takes a key, at least 30 known words and four to ask about.
 - **What is checked.** A question is dropped if its word is missing, a clue has one of its characters, wrong choices are too few, or a sentence is longer than 20

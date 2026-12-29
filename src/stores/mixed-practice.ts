@@ -1,3 +1,4 @@
+import { errorText } from '@/lib/error-text'
 import { FlashcardsApi } from '@/lib/api/flashcards'
 import { onOtherUser } from '@/lib/auth/user-change'
 import { GrammarWords } from '@/lib/grammar/grammar-words.svelte'
@@ -108,7 +109,7 @@ export async function writeRound(
   } catch (error) {
     if (asked === owner)
       roundWriting.value = {
-        error: error instanceof Error ? error.message : 'Unknown error',
+        error: errorText(error),
       }
     return undefined
   }

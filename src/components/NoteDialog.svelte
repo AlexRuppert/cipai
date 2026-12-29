@@ -11,16 +11,15 @@
     withMemoryAid,
   } from '@/lib/flashcard/notes'
   import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
-  import { llmApiKey } from '@/stores/app'
   import {
     memoryAidState,
     suggestMemoryAid,
     takeMemoryAid,
   } from '@/stores/memory-aids'
   import { noteOf, rememberNote } from '@/stores/notes'
-  import Sparkles from '@lucide/svelte/icons/sparkles'
   import { Dialog } from '@skeletonlabs/skeleton-svelte'
-  import AiKeyNeeded from './AiKeyNeeded.svelte'
+  import AiAskButton from './AiAskButton.svelte'
+  import AiProblem from './AiProblem.svelte'
   import FormDialog from './FormDialog.svelte'
   import LoadingBar from './LoadingBar.svelte'
 
@@ -113,26 +112,14 @@
   </label>
   <div class="relative -my-1">
     {#if suggestion?.isLoading}<LoadingBar />{/if}
-    <button
-      type="button"
-      class="flex h-11 items-center gap-1.5 text-violet-200 opacity-80 transition-opacity disabled:opacity-40"
-      disabled={suggestion?.isLoading}
+    <AiAskButton
+      class="-ml-2"
+      label={hasMemoryAid(text) ? 'Suggest another' : 'Suggest a memory aid'}
+      busyLabel="Thinking of a memory aid…"
+      isBusy={suggestion?.isLoading}
       onclick={suggest}
-    >
-      <Sparkles class="size-4" />
-      {#if suggestion?.isLoading}
-        Thinking of a memory aid…
-      {:else}
-        {hasMemoryAid(text) ? 'Suggest another' : 'Suggest a memory aid'}
-      {/if}
-    </button>
-    {#if suggestion?.needsKey && !llmApiKey.value}
-      <AiKeyNeeded onLeave={onClose} />
-    {:else if suggestion?.error}
-      <p class="animate-rise-in text-sm text-error-100" role="alert">
-        {suggestion.error}
-      </p>
-    {/if}
+    />
+    <AiProblem status={suggestion} onLeave={onClose} />
   </div>
   <div class="flex gap-3 text-sm">
     <Dialog.Description class="flex-1 opacity-70">

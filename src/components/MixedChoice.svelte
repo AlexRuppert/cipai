@@ -9,13 +9,13 @@
     textOf,
     type ChoiceQuestion,
   } from '@/lib/mixed-practice/round'
-  import { shortcutKey } from '@/lib/shortcuts'
+  import { answerKeys } from '@/lib/shortcuts'
   import { untrack } from 'svelte'
   import AnswerOptions from './AnswerOptions.svelte'
   import GapSentence from './GapSentence.svelte'
   import GrammarPlain from './GrammarPlain.svelte'
   import MixedAnswer from './MixedAnswer.svelte'
-  import NextButton from './NextButton.svelte'
+  import MainButton from './MainButton.svelte'
   import TrainingStep from './TrainingStep.svelte'
 
   interface Props {
@@ -69,17 +69,16 @@
     if (!isDoubleTap()) shownClues += 1
   }
 
-  function handleKey(event: KeyboardEvent) {
-    const key = shortcutKey(event)
-    if (key === ' ') {
-      event.preventDefault()
+  const handleKey = answerKeys(
+    () => {
       if (isDone) onNext()
       else if (hasMoreClues) showClue()
-      return
-    }
-    const option = options[Number(key) - 1]
-    if (option) choose(joinWords(option))
-  }
+    },
+    (index) => {
+      const option = options[index]
+      if (option) choose(joinWords(option))
+    },
+  )
 </script>
 
 <svelte:window onkeydown={handleKey} />
@@ -126,15 +125,9 @@
       onChoose={choose}
     />
     {#if hasMoreClues && !isDone}
-      <button
-        type="button"
-        class="btn preset-tonal h-14 w-full max-w-sm shrink-0 rounded-full text-base"
-        onclick={showClue}
-      >
-        Next clue
-      </button>
+      <MainButton isSecond onclick={showClue}>Next clue</MainButton>
     {:else}
-      <NextButton label={nextLabel} isShown={isDone} onclick={onNext} />
+      <MainButton isShown={isDone} onclick={onNext}>{nextLabel}</MainButton>
     {/if}
   {/snippet}
 </TrainingStep>

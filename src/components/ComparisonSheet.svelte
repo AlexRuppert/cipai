@@ -4,7 +4,7 @@
   import { llmApiKey } from '@/stores/app'
   import { askComparison, comparisonState } from '@/stores/comparison'
   import { Dialog } from '@skeletonlabs/skeleton-svelte'
-  import AiKeyNeeded from './AiKeyNeeded.svelte'
+  import AiProblem from './AiProblem.svelte'
   import BottomSheet from './BottomSheet.svelte'
   import ExampleSentence from './ExampleSentence.svelte'
   import { aiBadge } from './InfoCard.svelte'
@@ -18,24 +18,23 @@
   let { words, onClose }: Props = $props()
 
   const status = $derived(comparisonState(words))
+  const comparison = $derived(status?.answer)
   const title = $derived(words.map(({ charText }) => charText).join(' · '))
 </script>
 
 <BottomSheet {title} {onClose}>
   <div class="relative min-h-24">
-    {#if !llmApiKey.value && !status}
-      <AiKeyNeeded onLeave={onClose} />
-    {:else if status?.isLoading}
+    {#if status?.isLoading}
       <LoadingBar />
-      <p class="py-8 text-center text-sm opacity-60">Comparing…</p>
-    {:else if status?.error}
-      <p class="animate-rise-in py-4 text-error-100" role="alert">
-        {status.error}
-      </p>
-    {:else if status?.comparison}
+      {#if !comparison}
+        <p class="py-8 text-center text-sm opacity-60">Comparing…</p>
+      {/if}
+    {/if}
+    <AiProblem {status} onLeave={onClose} />
+    {#if comparison}
       <div class="animate-rise-in grid gap-3 wrap-anywhere">
-        <p>{status.comparison.difference} {@render aiBadge()}</p>
-        {#each status.comparison.words as word (word.charText + word.pinyinText)}
+        <p>{comparison.difference} {@render aiBadge()}</p>
+        {#each comparison.words as word (word.charText + word.pinyinText)}
           <section class="grid gap-1 border-t border-surface-500/20 pt-2">
             <TextDisplay
               class="text-2xl"

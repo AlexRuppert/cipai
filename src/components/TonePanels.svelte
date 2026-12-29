@@ -2,6 +2,7 @@
 <script lang="ts">
   import { stateOf, TONE_LOOKS, type Syllable } from '@/lib/tones/answers'
   import { TONE_NAMES, type Tone } from '@/lib/tones/tones'
+  import MainButton from './MainButton.svelte'
   import ToneLabel from './ToneLabel.svelte'
 
   interface Props {
@@ -38,14 +39,5 @@
       </div>
     </div>
   {/each}
-  <button
-    type="button"
-    class={[
-      'btn preset-filled-primary-500 h-14 w-full rounded-full text-base',
-      !isAnswered && 'invisible',
-    ]}
-    onclick={onNext}
-  >
-    {nextLabel}
-  </button>
+  <MainButton isShown={isAnswered} onclick={onNext}>{nextLabel}</MainButton>
 </div>

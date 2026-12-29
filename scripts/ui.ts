@@ -16,6 +16,9 @@ const HELP = `Usage: bun run ui [route] [actions...] [--width 375] [--height 720
 
   click=Text      click the first visible control with this exact text or label
   click=Text#2    the second one, and so on; those in the open dialog or popup come first
+  try=text        click the first control whose text or label contains this, in any case; if there is
+                  none, list the controls and go on, which suits a long run with uncertain labels
+  field=Text      replace what is in the first text field of the screen or open dialog
   drag=A>B        drag the control A to B with a finger; B can also be an image or a position: 180,300
   type=Text       type into the focused field
   file=path       choose this file in the file input of the screen
@@ -191,7 +194,16 @@ async function startApp() {
       measureWord: '座',
       hsk: 1,
     },
-    { ...phraseInput('漂亮', 'piao4 liang5', 'pretty; beautiful'), hsk: 1 },
+    // with an example, which new words are also asked with
+    {
+      ...phraseInput('漂亮', 'piao4 liang5', 'pretty; beautiful'),
+      hsk: 1,
+      example: {
+        charText: '你的猫很漂亮。',
+        pinyinText: 'ni3 de5 mao1 hen3 piao4 liang5 .',
+        translation: 'Your cat is pretty.',
+      },
+    },
     phraseInput('苹果', 'ping2 guo3', 'apple'), // not in the library
     phraseInput('银行', 'yin2 hang2', 'bank'), // marked as known
     phraseInput('行人', 'xing2 ren2', 'pedestrian'), // new, with another reading of 行
@@ -305,7 +317,7 @@ async function tryInBrowser() {
       }
     },
   })
-  const find = (text: string, isControl: boolean) => {
+  const find = (text: string, isControl: boolean, isPart = false) => {
     const [, name, index = '1'] = text.match(/^(.*?)(?:#(\d+))?$/)!
     return view.evaluate<{ x: number; y: number } | null>(`(() => {
       const controls = 'button, a, label, input, select, summary, [role=button], [role^=menuitem], [role=img]'
@@ -320,7 +332,9 @@ async function tryInBrowser() {
           e.ariaLabel, e.title, e.placeholder,
           ...(e.innerText ?? '').split('\\n').map((line) => line.trim())]
         return box.width > 0 && box.height > 0 && (${isControl}
-          ? names.includes(${JSON.stringify(name)})
+          ? ${isPart}
+            ? names.some((n) => n?.toLowerCase().includes(${JSON.stringify(name!.toLowerCase())}))
+            : names.includes(${JSON.stringify(name)})
           : e.innerText?.includes(${JSON.stringify(name)}))
       })[${Number(index) - 1}]
       // a tap on a disabled control does nothing, for example while the screen still loads
@@ -397,6 +411,38 @@ async function tryInBrowser() {
     throw new Error(
       `"${text}" did not appear${isControl ? ' as the whole label of a control that is enabled' : ''}. On the screen: ${visible.slice(0, 600)}`,
     )
+  }
+  const tryClick = async (text: string) => {
+    let position = await find(text, true, true)
+    // the screen may still be loading
+    for (const end = Date.now() + 2000; !position && Date.now() < end;) {
+      await Bun.sleep(50)
+      position = await find(text, true, true)
+    }
+    if (position) {
+      await view.click(position.x, position.y)
+      return await settle()
+    }
+    const labels = await view.evaluate<string>(`
+      [...document.querySelectorAll('button, a, [role^=menuitem]')]
+        .filter((e) => e.checkVisibility({ visibilityProperty: true }) && !e.disabled)
+        .map((e) => (e.ariaLabel || e.innerText).trim().replace(/\\s+/g, ' ').slice(0, 30))
+        .join(' | ')`)
+    console.log(`MISS  "${text}", only: ${labels.slice(0, 500)}`)
+    problems.push(`no control contains "${text}"`)
+  }
+  const fillField = async (text: string) => {
+    const isFound = await view.evaluate<boolean>(`(() => {
+      const open = [...document.querySelectorAll('[role=dialog][data-state=open]')].at(-1)
+      const field = [...(open ?? document.querySelector('main'))
+        .querySelectorAll('textarea, input:not([type=radio], [type=checkbox], [type=file], [type=range])')]
+        .find((e) => e.checkVisibility())
+      field?.focus()
+      field?.select()
+      return !!field
+    })()`)
+    if (!isFound) throw new Error('There is no text field on the screen.')
+    await view.type(text)
   }
   /**
    * Until requests and rendering are done, as far as can be seen from outside, and longer
@@ -646,6 +692,8 @@ async function tryInBrowser() {
       } else if (name === 'goto') await goto(toRoute(value))
       else if (name === 'wait') await waitFor(value, false)
       else if (name === 'type') await view.type(value)
+      else if (name === 'try') await tryClick(value)
+      else if (name === 'field') await fillField(value)
       else if (name === 'file') await chooseFile(value)
       else if (name === 'press') {
         await view.press(value as Bun.WebView.VirtualKey)

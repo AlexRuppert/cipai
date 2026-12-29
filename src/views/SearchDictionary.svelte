@@ -1,4 +1,5 @@
 <script lang="ts">
+  import LoadFailed from '@/components/LoadFailed.svelte'
   import LoadingBar from '@/components/LoadingBar.svelte'
   import Notice from '@/components/Notice.svelte'
   import PhraseCard from '@/components/PhraseCard.svelte'
@@ -9,11 +10,14 @@
   import { LocalDictionaryApi } from '@/lib/api/dictionary'
 
   import { decodeQueryParams, pushWithQueryParams } from '@/lib/query-params'
+  import { hasHanzi } from '@/lib/grammar/grammar'
   import { isText, mayBeText } from '@/lib/reader/reading'
   import { createTypedSearch } from '@/lib/search/typed-search'
   import type { CustomElement } from '@/lib/svelte.svelte'
   import { llmApiKey } from '@/stores/app'
   import { openText } from '@/stores/reader'
+  import { openAiKey } from '@/stores/links'
+  import { errorText } from '@/lib/error-text'
   import { recentSearches, rememberSearch } from '@/stores/recent-searches'
   import { searchState } from '@/stores/search.svelte'
   import {
@@ -29,6 +33,7 @@
   import BookSearch from '@lucide/svelte/icons/book-search'
   import Bot from '@lucide/svelte/icons/bot'
   import History from '@lucide/svelte/icons/history'
+  import PencilLine from '@lucide/svelte/icons/pencil-line'
   import { untrack } from 'svelte'
   import { push, router } from 'svelte-spa-router'
 
@@ -44,14 +49,20 @@
 
   /** The words of a sentence follow the entries for all of it. */
   const shown = $derived([...searchState.results, ...searchState.words])
-  const status = $derived.by(() => {
-    const { results, isSearching, mode } = searchState
-    if (results.length)
-      return `${results.length} result${results.length > 1 ? 's' : ''} found`
-    return isSearching && mode === 'ai'
-      ? 'Asking AI. Meanwhile, the words from the dictionary:'
-      : 'No entry for the whole text, but for its words:'
+  const found = $derived.by(() => {
+    const { length } = searchState.results
+    return length ? `${length} result${length > 1 ? 's' : ''} found` : ''
   })
+  const canRetry = $derived(searchState.hasFailed && shown.length > 0)
+  /** Only what the results do not show themselves. */
+  const status = $derived.by(() => {
+    // after a failure, the buttons need the width
+    if (searchState.results.length || !shown.length || canRetry) return ''
+    return searchState.isSearching && searchState.mode === 'ai'
+      ? 'Asking AI… Until then, its words:'
+      : 'Words of the text:'
+  })
+  const canRead = $derived(isText(searchState.query))
 
   /** While typing, the results before stay until the new ones are there. */
   async function performSearch(input: string, isTyping = false) {
@@ -99,7 +110,7 @@
       if (needsKey) return // the screen says so
       toaster.error({
         title: 'Search failed',
-        description: error instanceof Error ? error.message : 'Unknown error',
+        description: errorText(error),
       })
     } finally {
       if (isCurrent()) searchState.isSearching = false
@@ -143,6 +154,24 @@
   function searchFor(query: string) {
     searchState.query = query
     performSearch(query)
+  }
+
+  let isDrawing = $state<boolean>(false)
+  /** Not while pinyin or English is typed. */
+  const canDraw = $derived(
+    searchState.mode === 'dict' &&
+      (!searchState.query || hasHanzi(searchState.query.slice(-1))),
+  )
+
+  /** Like typing it: only the finished word is worth remembering. */
+  function addDrawn(char: string) {
+    searchState.query += char
+    performSearch(searchState.query, true)
+  }
+
+  function stopDrawing() {
+    isDrawing = false
+    finishTyping()
   }
 
   function changeMode(mode: SearchMode) {
@@ -197,7 +226,21 @@
       { value: 'ai', label: 'AI', icon: Bot },
     ]}
     onChange={changeMode}
+    iconsOnly
   />
+{/snippet}
+
+{#snippet drawButton()}
+  {#if canDraw}
+    <button
+      type="button"
+      class="flex h-full w-11 shrink-0 items-center justify-center opacity-60"
+      aria-label="Draw a character"
+      onclick={() => (isDrawing = true)}
+    >
+      <PencilLine class="size-4" />
+    </button>
+  {/if}
 {/snippet}
 
 {#snippet askButton(query: string)}
@@ -217,7 +260,7 @@
 {#snippet readButton()}
   <button
     type="button"
-    class="btn preset-tonal h-11 rounded-full px-6"
+    class="btn preset-tonal h-11 shrink-0 rounded-full px-4 text-sm"
     onclick={readText}
   >
     <BookOpenText class="size-4" />
@@ -246,6 +289,9 @@
       onType={typedSearch.type}
       onLeave={finishTyping}
       leading={modeSwitch}
+      isLeadingInline
+      withoutIconOnPhones
+      trailing={drawButton}
     />
   </div>
 
@@ -255,30 +301,27 @@
     {#if searchState.isSearching}
       <LoadingBar />
     {/if}
-    {const canRead = $derived(isText(searchState.query))}
-    {const canAsk = $derived(
-      searchState.mode === 'dict' && searchState.words.length > 0,
-    )}
-    {#if canRead || canAsk}
-      <div class="flex flex-wrap justify-center gap-2">
+    <p class="sr-only" role="status">{found}</p>
+    {#if status || canRead || canRetry}
+      <!-- one row, and only while there is something to say -->
+      <div class="flex shrink-0 items-center gap-2">
+        <p class="min-w-0 flex-1 pl-1 text-sm opacity-60" role="status">
+          {status}
+        </p>
+        {#if canRetry}
+          <button
+            type="button"
+            class="btn preset-tonal h-11 shrink-0 rounded-full px-4 text-sm"
+            onclick={() =>
+              needsKey ? openAiKey() : performSearch(searchState.query)}
+          >
+            {needsKey ? 'Add a key to ask AI' : 'Ask AI again'}
+          </button>
+        {/if}
         {#if canRead}{@render readButton()}{/if}
-        {#if canAsk}{@render askButton(searchState.shownQuery)}{/if}
       </div>
     {/if}
     {#if shown.length > 0}
-      <p class="text-center text-sm opacity-60" role="status">
-        {status}
-      </p>
-      {#if searchState.hasFailed}
-        <button
-          type="button"
-          class="btn preset-tonal h-11 self-center rounded-full px-6"
-          onclick={() =>
-            needsKey ? push('/settings') : performSearch(searchState.query)}
-        >
-          {needsKey ? 'Add a key to ask AI' : 'Ask AI again'}
-        </button>
-      {/if}
       <div class="flex-1 min-h-0">
         <!-- new results start at the top -->
         {#key shown}
@@ -304,22 +347,19 @@
         {/key}
       </div>
     {:else if searchState.fruitlessQuery}
-      <div class="animate-rise-in flex flex-col items-center gap-4 pt-8">
-        <p role="status" class="text-center opacity-70 wrap-anywhere">
-          Nothing found for “{searchState.fruitlessQuery}”.
-        </p>
+      <Notice text={`Nothing found for “${searchState.fruitlessQuery}”.`}>
         {#if searchState.mode === 'dict'}
           {@render askButton(searchState.fruitlessQuery)}
         {/if}
         {#if mayBeText(searchState.fruitlessQuery) && !isText(searchState.query)}
           {@render readButton()}
         {/if}
-      </div>
+      </Notice>
     {:else if searchState.hasFailed && needsKey}
       <Notice
         text="Asking AI needs a key from you."
         action="Open settings"
-        onAction={() => push('/settings')}
+        onAction={openAiKey}
       />
     {:else if searchState.hasFailed && searchState.query}
       <Notice
@@ -349,3 +389,17 @@
     {/if}
   </div>
 </div>
+
+{#if isDrawing}
+  <svelte:boundary>
+    {const { default: DrawCharacterSheet } =
+      await import('@/components/DrawCharacterSheet.svelte')}
+    <DrawCharacterSheet
+      text={searchState.query}
+      onChoose={addDrawn}
+      onClose={stopDrawing}
+    />
+    {#snippet pending()}<LoadingBar />{/snippet}
+    {#snippet failed()}<LoadFailed />{/snippet}
+  </svelte:boundary>
+{/if}

@@ -1,5 +1,6 @@
 <!-- Stays at the top of the grammar list, says which chapter is on the screen and opens the menu of all. -->
 <script lang="ts">
+  import { count } from '@/lib/count'
   import type { Chapter } from '@/lib/grammar/grammar'
   import ChevronDown from '@lucide/svelte/icons/chevron-down'
   import { untrack } from 'svelte'
@@ -95,7 +96,7 @@
     options={chapters.map(({ title, points }) => ({
       value: title,
       label: title,
-      detail: `${points.length} ${points.length === 1 ? 'point' : 'points'}`,
+      detail: count(points.length, 'point'),
     }))}
     value={current}
     onChoose={show}

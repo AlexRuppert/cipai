@@ -30,43 +30,46 @@
   )
 </script>
 
-<h1 class="flex items-center gap-1.5 text-lg font-medium">
-  {#if savedText.value.origin === 'ai'}{@render aiBadge()}{/if}
-  {describeText(amounts)}
-</h1>
-{#if amounts.total}
-  <div class="my-1.5">
+<div class="flex flex-col gap-2 pb-4">
+  <h1 class="flex items-center gap-1.5 text-lg font-medium">
+    {#if savedText.value.origin === 'ai'}{@render aiBadge()}{/if}
+    {describeText(amounts)}
+  </h1>
+  {#if amounts.total}
     <KnownBar {...amounts} />
-  </div>
-  <p class="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-    <span>{amounts.distinct.known} known</span>
-    <span
-      class={[
-        'rounded-t-xs border-b-2 px-1',
-        STATUS_MARKS[savedText.value.levels ? 'learning' : 'known'],
-      ]}
-    >
-      {amounts.distinct.learning} learning
-    </span>
-    <span
-      class={[
-        'rounded-t-xs border-b-2 px-1',
-        STATUS_MARKS[savedText.value.levels ? 'new' : 'known'],
-      ]}
-    >
-      {amounts.distinct.new} new
-    </span>
-    {#if savedText.value.levels && hasOtherReadings}
-      <span class="flex items-center gap-1.5">
-        <span class="size-1.5 rounded-full bg-violet-300"></span>
-        known with another reading
+    <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+      <!-- the same height as the others, which have a line below -->
+      <span class="border-b-2 border-transparent">
+        {amounts.distinct.known} known
       </span>
-    {/if}
-  </p>
-{/if}
-{#if isCut}
-  <p class="mb-2 text-sm text-amber-300">
-    This is only the beginning, because the text is longer than
-    {MAX_TEXT_LENGTH.toLocaleString('en')} characters.
-  </p>
-{/if}
+      <span
+        class={[
+          'rounded-t-xs border-b-2 px-1',
+          STATUS_MARKS[savedText.value.levels ? 'learning' : 'known'],
+        ]}
+      >
+        {amounts.distinct.learning} learning
+      </span>
+      <span
+        class={[
+          'rounded-t-xs border-b-2 px-1',
+          STATUS_MARKS[savedText.value.levels ? 'new' : 'known'],
+        ]}
+      >
+        {amounts.distinct.new} new
+      </span>
+      {#if savedText.value.levels && hasOtherReadings}
+        <span class="flex items-center gap-1.5">
+          <span class="size-1.5 rounded-full bg-violet-300"></span>
+          known with another reading
+        </span>
+      {/if}
+    </p>
+  {/if}
+  {#if isCut}
+    <p class="text-sm text-amber-300">
+      This is only the beginning, because the text is longer than
+      {MAX_TEXT_LENGTH.toLocaleString('en')} characters.
+    </p>
+  {/if}
+</div>

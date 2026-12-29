@@ -11,6 +11,8 @@ const WORDS = [
   ['蝴蝶', 'hu2die2', 'butterfly'],
   ['蜈蚣', 'wu2gong1', 'centipede'],
   ['蜘蛛', 'zhi1zhu1', 'spider'],
+  // sounds the same as the first one
+  ['青亭', 'qing1 ting2', 'green pavilion'],
   ['豆娘', 'dou4niang2', 'Dragonfly (small)'],
 ] as const
 
@@ -19,12 +21,12 @@ let bob: TestUser
 /** Ids of Alice's flashcards. */
 const cards: Record<string, number> = {}
 
-const introduce = async (user: TestUser, ids: number[]) =>
+const introduce = async (user: TestUser, ids: number[], isPractice = false) =>
   (
     await user.request<FlashcardDto.Output.Introductions>(
       'POST',
       '/flashcards/introductions',
-      { ids },
+      { ids, isPractice },
     )
   ).body
 
@@ -62,8 +64,13 @@ beforeAll(async () => {
 test('gives wrong meanings that are clearly wrong', async () => {
   const [word] = await introduce(alice, [cards['蜻蜓']!])
   expect(word!.id).toBe(cards['蜻蜓']!)
-  expect(word!.wrongMeanings).toHaveLength(3)
-  const texts = word!.wrongMeanings.flat().map((text) => text.toLowerCase())
+  expect(word!.wrongWords).toHaveLength(3)
+  const texts = word!.wrongWords
+    .flatMap(({ definitions }) => definitions)
+    .map((text) => text.toLowerCase())
+  const others = word!.wrongWords.map(({ charText }) => charText)
+  expect(others).not.toContain('蜻蜓')
+  expect(others).not.toContain('青亭')
   expect(texts.filter((text) => text.startsWith('dragonfly'))).toEqual([])
 })
 
@@ -109,6 +116,23 @@ test('leaves out a character that was met in another word', async () => {
   expect(rated.status).toBe(200)
   const [word] = await introduce(alice, [cards['蜻蜓']!])
   expect(word!.characters.map(({ char }) => char)).toEqual(['蜓'])
+  expect(word!.related).toMatchObject([
+    {
+      charText: '蜻',
+      pinyinText: 'qing1',
+      definitions: ['only the first half'],
+    },
+  ])
+  expect(word!.isGuessable).toBe(false)
+  // the word itself is no help, but its only character is known now
+  const [known] = await introduce(alice, [cards['蜻']!])
+  expect(known).toMatchObject({ related: [], isGuessable: true })
+})
+
+test('practice also asks about characters that were met', async () => {
+  const [word] = await introduce(alice, [cards['蜻蜓']!], true)
+  expect(word!.characters.map(({ char }) => char)).toEqual(['蜻', '蜓'])
+  expect(word!.related).toEqual([])
 })
 
 test('says nothing about the cards of somebody else', async () => {

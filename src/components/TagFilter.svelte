@@ -8,11 +8,12 @@
   import type { TagDto } from '@/server/api/tags/tags.schema'
   import ArrowLeftRight from '@lucide/svelte/icons/arrow-left-right'
   import Plus from '@lucide/svelte/icons/plus'
-  import X from '@lucide/svelte/icons/x'
-  import { Popover } from '@skeletonlabs/skeleton-svelte'
+  import { tagLabel } from '@/lib/tags/arrange-tags'
   import { ACTION_BUTTON } from './ActionButton.svelte'
   import FilterChip from './FilterChip.svelte'
   import LazyPopup from './LazyPopup.svelte'
+  import PopoverCard from './PopoverCard.svelte'
+  import RemovableChip from './RemovableChip.svelte'
   import TagsPicker from './TagsPicker.svelte'
 
   type Tag = TagDto.Output.Get
@@ -63,18 +64,12 @@
     </span>
   {/if}
   {#each chosen as tag (tag.id)}
-    <span class="animate-rise-in order-first max-w-full shrink-0">
-      <FilterChip
-        isOn
-        label={`Remove filter ${tag.name}`}
-        onclick={() => onChange(toggleTag(filter, tag.id))}
-      >
-        <span class="max-w-48 truncate">
-          {tag.emoji ? `${tag.emoji} ` : ''}{tag.name}
-        </span>
-        <X class="size-3.5 shrink-0" />
-      </FilterChip>
-    </span>
+    <RemovableChip
+      isFirst
+      text={tagLabel(tag)}
+      label={`Remove filter ${tag.name}`}
+      onclick={() => onChange(toggleTag(filter, tag.id))}
+    />
   {/each}
 {/snippet}
 
@@ -92,11 +87,7 @@
         <Plus class="size-4" />
         Tag
       {/snippet}
-      <Popover.Content
-        class="w-[min(20rem,calc(100vw-2rem))] rounded-md border border-surface-300-700 bg-surface-50-950 p-3 shadow-lg"
-      >
-        {@render picker()}
-      </Popover.Content>
+      <PopoverCard>{@render picker()}</PopoverCard>
     </LazyPopup>
   {/if}
   {@render chips()}

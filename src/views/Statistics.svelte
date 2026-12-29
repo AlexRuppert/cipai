@@ -5,13 +5,14 @@
   import LoadingBar from '@/components/LoadingBar.svelte'
   import Notice from '@/components/Notice.svelte'
   import RememberedBars from '@/components/RememberedBars.svelte'
+  import SearchModeSwitch from '@/components/SearchModeSwitch.svelte'
   import WordLines from '@/components/WordLines.svelte'
   import { StatisticsApi } from '@/lib/api/statistics'
   import { areaChart, barChart } from '@/lib/charts/options'
   import { planPath } from '@/lib/flashcard/session-plan'
+  import { count } from '@/lib/count'
   import {
     byWeek,
-    count,
     fullDay,
     headline,
     longDay,
@@ -25,7 +26,6 @@
   } from '@/server/api/statistics/statistics.schema'
   import { library } from '@/stores/library'
   import Dumbbell from '@lucide/svelte/icons/dumbbell'
-  import { SegmentedControl } from '@skeletonlabs/skeleton-svelte'
   import { push } from 'svelte-spa-router'
 
   type Range = 'month' | 'year'
@@ -91,11 +91,11 @@
   </span>
 {/snippet}
 
-<div class="relative mx-auto min-h-full w-full max-w-2xl p-4">
+<div class="page">
   {#if isLoading}
     <LoadingBar />
   {/if}
-  <h1 class="pb-4 text-2xl font-semibold">Statistics</h1>
+  <h1 class="page-title pb-4">Statistics</h1>
   {#if data && numbers}
     {const { forecast, growth, forgotten, levels } = $derived(data)}
     <div class="animate-rise-in grid grid-cols-[minmax(0,1fr)] gap-8">
@@ -190,23 +190,15 @@
               .toReversed()}
           >
             {#if data.days.length > MONTH_DAYS}
-              <SegmentedControl
+              <SearchModeSwitch
+                isWide
                 value={range}
-                onValueChange={({ value }) => (range = value as Range)}
-                class="w-full"
-              >
-                <SegmentedControl.Control class="rounded-full border-0 p-0.5">
-                  <SegmentedControl.Indicator class="rounded-full" />
-                  {#each [['month', '30 days'], ['year', '12 months']] as [value, label] (value)}
-                    <SegmentedControl.Item value={value!} class="h-11 flex-1">
-                      <SegmentedControl.ItemText class="text-sm">
-                        {label}
-                      </SegmentedControl.ItemText>
-                      <SegmentedControl.ItemHiddenInput />
-                    </SegmentedControl.Item>
-                  {/each}
-                </SegmentedControl.Control>
-              </SegmentedControl>
+                options={[
+                  { value: 'month', label: '30 days' },
+                  { value: 'year', label: '12 months' },
+                ]}
+                onChange={(next) => (range = next)}
+              />
             {/if}
           </ChartSection>
 

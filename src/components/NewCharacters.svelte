@@ -15,37 +15,41 @@
 
   interface Props {
     characters: Introduction['characters']
-    flashcard: FlashcardDto.Output.Get
+    /** For the button that adds a note. Without it, there is no heading either. */
+    flashcard?: FlashcardDto.Output.Get
   }
   let { characters, flashcard }: Props = $props()
 
   /** For the memory aids. The parts are there without them. */
   let entries = $state.raw<CharacterDto.Output.Get[]>([])
   async function loadEntries() {
-    entries = await LocalDictionaryApi.getCharacters(
-      characters.map(({ char }) => char),
-    )
+    entries =
+      (await LocalDictionaryApi.getCharacters(
+        characters.map(({ char }) => char),
+      )) ?? []
   }
   loadEntries()
 </script>
 
 <section class="mt-1 border-t border-surface-500/20 pt-2 text-sm">
-  <div class="flex items-center justify-between gap-2">
-    <h3 class="heading text-sm">
-      New {characters.length === 1 ? 'character' : 'characters'}
-    </h3>
-    {#if !noteOf(flashcard)}
-      <button
-        type="button"
-        class="-mr-2 flex h-11 items-center gap-1.5 px-2 text-amber-200/80"
-        aria-haspopup="dialog"
-        onclick={() => editNote(flashcard)}
-      >
-        <Lightbulb class="size-4" />
-        Own note
-      </button>
-    {/if}
-  </div>
+  {#if flashcard}
+    <div class="flex items-center justify-between gap-2">
+      <h3 class="heading text-sm">
+        New {characters.length === 1 ? 'character' : 'characters'}
+      </h3>
+      {#if !noteOf(flashcard)}
+        <button
+          type="button"
+          class="-mr-2 flex h-11 items-center gap-1.5 px-2 text-amber-200/80"
+          aria-haspopup="dialog"
+          onclick={() => editNote(flashcard)}
+        >
+          <Lightbulb class="size-4" />
+          Own note
+        </button>
+      {/if}
+    </div>
+  {/if}
   <ul class="grid gap-2">
     {#each characters as { char, pinyin, parts } (char)}
       {const entry = $derived(

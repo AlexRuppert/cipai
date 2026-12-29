@@ -67,6 +67,58 @@ test('offers what is often forgotten, but not what is due', async () => {
   })
 })
 
+test('changes neither the cards nor their history', async () => {
+  const stored = () =>
+    ['flashcards', 'flashcard_directions', 'flashcard_review_logs'].map(
+      (table) => rawDb.query(`SELECT * FROM ${table}`).all(),
+    )
+  const before = stored()
+  const { body } = await alice.request<Page>('GET', '/flashcards/practice')
+  const ids = body.items.map(({ id }) => id)
+  expect(ids.length).toBeGreaterThan(0)
+  await alice.request('POST', '/flashcards/introductions', {
+    ids,
+    isPractice: true,
+  })
+  expect(stored()).toEqual(before)
+})
+
+test('follows the given order', async () => {
+  const seen = (word: string, daysAgo: number) =>
+    rawDb.run(
+      `UPDATE flashcard_directions SET last_review = ? WHERE flashcard_id IN
+         (SELECT f.id FROM flashcards f JOIN phrases p ON p.id = f.phrase_id
+           WHERE p.char_text = ? AND f.user_id = ?)`,
+      [
+        new Date(Date.now() - daysAgo * 86_400_000).toISOString(),
+        word,
+        alice.id,
+      ],
+    )
+  seen('蚌', 1)
+  seen('绑', 9)
+  seen('鳖', 5)
+  expect((await practice(alice, 'sort=unseen')).words).toEqual([
+    '绑',
+    '鳖',
+    '蚌',
+  ])
+})
+
+test('words due within three days wait, unless they are often forgotten', async () => {
+  const query = (dueInDays: number) =>
+    rawDb.run(
+      `UPDATE flashcard_directions SET due = ? WHERE flashcard_id IN
+         (SELECT f.id FROM flashcards f JOIN phrases p ON p.id = f.phrase_id
+           WHERE p.char_text = '蚌' AND f.user_id = ?)`,
+      [new Date(Date.now() + dueInDays * 86_400_000).toISOString(), alice.id],
+    )
+  query(2)
+  expect((await practice(alice, '')).words).not.toContain('蚌')
+  expect((await practice(alice)).words).toContain('蚌')
+  query(5)
+})
+
 test('shows only the words of the user', async () => {
   // his card of the same word was never reviewed, so there is nothing to practice
   expect((await practice(bob)).total).toBe(0)

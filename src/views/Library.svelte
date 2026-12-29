@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { count } from '@/lib/count'
   import BulkTagging from '@/components/BulkTagging.svelte'
   import CompactCard from '@/components/CompactCard.svelte'
   import Flashcard from '@/components/Flashcard.svelte'
@@ -11,7 +12,6 @@
   import SearchModeSwitch from '@/components/SearchModeSwitch.svelte'
   import SelectionHeader from '@/components/SelectionHeader.svelte'
   import { FlashcardsApi } from '@/lib/api/flashcards'
-  import { TagsApi } from '@/lib/api/tags'
   import {
     describeConditions,
     describeLists,
@@ -25,17 +25,16 @@
   import { isExcluded } from '@/lib/flashcard/directions'
   import { groupByDay } from '@/lib/flashcard/knowledge'
   import { isOutdated } from '@/lib/flashcard/outdated'
-  import { canBePracticed } from '@/lib/flashcard/practice'
+  import { canBePracticed, daysBeforeDue } from '@/lib/flashcard/practice'
   import { planPath, type SessionPlan } from '@/lib/flashcard/session-plan'
   import { isNewWord } from '@/lib/flashcard/directions'
   import { pushWithQueryParams } from '@/lib/query-params'
-  import { alignRow, readPlace } from '@/lib/row-place'
+  import { returnToPlace, watchPlace } from '@/lib/row-place'
   import { createLatest } from '@/lib/search/search-state'
   import { countHidden, toggleSelected, type Selected } from '@/lib/selection'
   import type { CustomElement } from '@/lib/svelte.svelte'
-  import { arrangeTags, mergeTags } from '@/lib/tags/arrange-tags'
   import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
-  import type { TagDto } from '@/server/api/tags/tags.schema'
+
   import { bulkTagging } from '@/stores/bulk-tagging'
   import {
     library,
@@ -47,9 +46,9 @@
     setCompact,
     showOnly,
   } from '@/stores/library'
+  import { allTags, loadTags, showTags } from '@/stores/tags'
   import { loadWordLists, wordLists } from '@/stores/word-lists'
   import SvelteVirtualList from '@humanspeak/svelte-virtual-list'
-  import { sleep } from 'radashi'
   import { tick, untrack } from 'svelte'
   import { push } from 'svelte-spa-router'
   import CalendarClock from '@lucide/svelte/icons/calendar-clock'
@@ -58,7 +57,6 @@
   import Sparkles from '@lucide/svelte/icons/sparkles'
   import Sprout from '@lucide/svelte/icons/sprout'
   import SquareLibrary from '@lucide/svelte/icons/square-library'
-  import X from '@lucide/svelte/icons/x'
 
   interface Props extends CustomElement {}
   type LibraryMode = typeof library.value.mode
@@ -86,7 +84,7 @@
   /** Opened with the last tap; only this card is animated, not those that scroll into view. */
   let justOpened = $state<number | null>(null)
   let isTagging = $state<boolean>(false)
-  let tags = $state.raw<TagDto.Output.Get[]>([])
+  const tags = $derived(allTags.value ?? [])
 
   /** Set anew when the user returns, because the day headings depend on the time. */
   let returnedAt = $state.raw<Date>(new Date())
@@ -126,10 +124,10 @@
   const dueCount = $derived(list.isOutdated ? 0 : (list.page?.due ?? 0))
   const canPractice = $derived(
     mode === 'all' &&
-      (!!filter.oftenForgotten || !!filter.tagIds?.length) &&
+      (hasFilter || !!list.shown.phraseQuery) &&
       !list.isOutdated &&
       !!list.page?.items.some(({ directions }) =>
-        canBePracticed(directions, returnedAt),
+        canBePracticed(directions, returnedAt, daysBeforeDue(filter)),
       ),
   )
   const canLearn = $derived(
@@ -145,15 +143,11 @@
   const hasDueButton = $derived(
     dueCount > 0 && (hasFilter || !!list.shown.phraseQuery),
   )
-  const hasStatus = $derived(
+  const hasActions = $derived(
     !selected &&
       !!list.page &&
       !list.hasFailed &&
-      ((hasFilter && total > 0) ||
-        (!!list.shown.phraseQuery && total > 0) ||
-        canPractice ||
-        canLearn ||
-        canTag),
+      (hasDueButton || canPractice || canLearn || canTag),
   )
   /** Without a filter, the number of words needs no row of its own. */
   const placeholder = $derived.by(() => {
@@ -162,7 +156,7 @@
     if (mode === 'scheduled')
       return isCounted ? `Search ${total} scheduled` : 'Search scheduled'
     if (!isCounted) return 'Search library'
-    return `Search ${total} ${total === 1 ? 'word' : 'words'}`
+    return `Search ${count(total, 'word')}`
   })
   const isEmptyLibrary = $derived(
     mode === 'all' &&
@@ -210,33 +204,19 @@
       ? libraryPlace.value
       : null,
   )
-  const PLACE_INTERVAL_MS = 100
-  const MAX_RETURN_MS = 500
 
-  /** Remembers the place while the user scrolls: when the library is left, its rows are gone already. */
   function keepPlace(element: HTMLElement) {
     const list = untrack(() => listKey)
     const start = untrack(() => returningTo)
     libraryPlace.value = start
     if (start) goBackTo(start, element)
-    let timer: ReturnType<typeof setTimeout> | undefined
-    const handleScroll = () => {
-      timer ??= setTimeout(() => {
-        timer = undefined
-        if (returningTo) return
-        const place = readPlace(element)
-        const id = place && rows[place.index]?.card.id
-        // the short rows for selecting have another height
-        const inset = selected ? 0 : (place?.inset ?? 0)
-        libraryPlace.value = place && id ? { ...place, inset, list, id } : null
-      }, PLACE_INTERVAL_MS)
-    }
-    // scrolling does not bubble
-    element.addEventListener('scroll', handleScroll, { capture: true })
-    return () => {
-      clearTimeout(timer)
-      element.removeEventListener('scroll', handleScroll, { capture: true })
-    }
+    return watchPlace(element, (place) => {
+      if (returningTo) return
+      const id = place && rows[place.index]?.card.id
+      // the short rows for selecting have another height
+      const inset = selected ? 0 : (place?.inset ?? 0)
+      libraryPlace.value = place && id ? { ...place, inset, list, id } : null
+    })
   }
 
   async function goBackTo(
@@ -245,17 +225,7 @@
   ) {
     await tick()
     const index = rows.findIndex(({ card }) => card.id === id)
-    if (index >= 0) {
-      const scrolled = virtualList?.scroll({
-        index,
-        smoothScroll: false,
-        shouldThrowOnBounds: false,
-        align: 'top',
-      })
-      // whatever happens, the cards must not stay hidden
-      await Promise.race([scrolled, sleep(MAX_RETURN_MS)])
-      alignRow(element, { index, inset })
-    }
+    if (index >= 0) await returnToPlace(virtualList, element, { index, inset })
     returningTo = null
   }
 
@@ -337,11 +307,9 @@
     load()
   }
 
-  async function loadTags() {
-    const loaded = await TagsApi.load()
-    if (!loaded || isGone) return
-    tags = arrangeTags(loaded)
-    const known = keepKnownTags(filter, loaded)
+  async function refreshTags() {
+    if (!(await loadTags()) || isGone || !allTags.value) return
+    const known = keepKnownTags(filter, allTags.value)
     if (known !== filter) applyFilter(known)
   }
 
@@ -354,7 +322,7 @@
   function handleChanged() {
     if (isGone) return
     reload()
-    loadTags()
+    refreshTags()
   }
 
   function handleRemoved() {
@@ -370,7 +338,7 @@
     lists.all.replace(updated)
     if (isExcluded(updated.directions)) lists.scheduled.remove(updated.id)
     else lists.scheduled.replace(updated)
-    tags = arrangeTags(mergeTags(tags, updated.tags))
+    showTags(updated.tags)
     if (isGone || mode !== 'scheduled') return
     // it was excluded here, and that was undone
     const isBack = !list.page?.items.some(({ id }) => id === updated.id)
@@ -391,7 +359,7 @@
   }
 
   load()
-  loadTags()
+  refreshTags()
   loadLists()
 </script>
 
@@ -408,6 +376,18 @@
     onChange={changeMode}
     iconsOnly
   />
+{/snippet}
+
+{#snippet matches()}
+  {#if !selected && list.page && !list.hasFailed && (hasFilter || list.shown.phraseQuery)}
+    <span
+      class="shrink-0 pr-4 pl-1 text-sm tabular-nums opacity-60"
+      aria-hidden="true"
+      title={count(total, 'word')}
+    >
+      {total}
+    </span>
+  {/if}
 {/snippet}
 
 {#snippet sessionButton(
@@ -443,6 +423,7 @@
       }}
       leading={modeSwitch}
       isLeadingInline
+      trailing={matches}
     />
   </div>
   {#if !isEmptyLibrary}
@@ -488,33 +469,21 @@
       />
     {/if}
     <p class="sr-only" aria-live="polite">
-      {list.page ? `${total} ${total === 1 ? 'word' : 'words'}` : ''}
+      {list.page ? count(total, 'word') : ''}
     </p>
-    {#if hasStatus}
+    {#if hasActions}
       <!-- short enough for one row on a phone, so that the words keep their space -->
       <div
         class="animate-rise-in flex shrink-0 flex-wrap items-center justify-center gap-x-1.5 text-sm"
       >
-        <span class="px-1 opacity-60" aria-hidden="true">
-          {total}
-          {total === 1 ? 'word' : 'words'}
-        </span>
-        {#if hasFilter}
-          <button
-            type="button"
-            class="flex h-11 items-center gap-1 px-1 text-primary-400"
-            aria-label="Clear filters"
-            onclick={() => applyFilter({})}
-          >
-            <X class="size-3.5" />
-            Clear
-          </button>
-        {/if}
         {#if hasDueButton}
           {@render sessionButton(`Review ${dueCount} due`, SquareLibrary)}
         {/if}
         {#if canPractice}
-          {@render sessionButton('Practice', Dumbbell, { isPractice: true })}
+          {@render sessionButton('Practice', Dumbbell, {
+            isPractice: true,
+            sort: list.shown.sort,
+          })}
         {/if}
         {#if canLearn}
           {@render sessionButton('Learn new', Sprout, { isLearning: true })}
