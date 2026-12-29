@@ -5,7 +5,7 @@
   import ReaderWord from '@/components/ReaderWord.svelte'
   import { ReaderApi } from '@/lib/api/reader'
   import type { LoadedText } from '@/lib/reader/loaded-text.svelte'
-  import { readingsOf } from '@/lib/reader/reading'
+  import { readingsOf, wordsWithin } from '@/lib/reader/reading'
   import { TextPlayer } from '@/lib/speech/text-player.svelte'
   import PlayerBar from '@/components/PlayerBar.svelte'
   import { piecesAt } from '@/lib/reader/sentence-parts'
@@ -59,20 +59,34 @@
     player.range ? loaded.tokensIn(player.range) : undefined,
   )
 
-  /** Keeps what is read aloud on the screen. */
-  async function follow([first, last]: [number, number]) {
+  /** Selected, or read aloud. */
+  const highlighted = $derived(
+    selected === null
+      ? spoken
+      : loaded.tokensIn(loaded.sentences[loaded.sentenceOf(selected)]!.range),
+  )
+
+  /** Brings a sentence, or a part of it, on the screen. Returns whether it fits. */
+  async function follow(range: [number, number]): Promise<boolean> {
+    const words = wordsWithin(loaded.tokens, range)
+    if (!words) return false
+    const [first, last] = words
     // only the beginning of a long text is drawn at first
     while (scroller && !elementOf(last) && drawnText?.drawMore()) await tick()
-    const start = (elementOf(first) ?? elementOf(last))?.getBoundingClientRect()
-    const end = (elementOf(last) ?? elementOf(first))?.getBoundingClientRect()
-    if (!scroller || !start || !end) return
+    const start = elementOf(first)?.getBoundingClientRect()
+    const end = elementOf(last)?.getBoundingClientRect()
+    if (!scroller || !start || !end) return false
     const view = scroller.getBoundingClientRect()
-    if (start.top >= view.top && end.bottom <= view.bottom) return
+    if (start.top >= view.top && end.bottom <= view.bottom) return true
+    const room = view.height - (end.bottom - start.top)
+    if (room < 0 && selected !== null) return false
     const isStill = matchMedia('(prefers-reduced-motion: reduce)').matches
     scroller.scrollBy({
-      top: start.top - view.top - 48,
+      // with the line before it, if there is room
+      top: start.top - view.top - Math.max(4, Math.min(48, room)),
       behavior: isStill ? 'auto' : 'smooth',
     })
+    return true
   }
 
   $effect(() => {
@@ -112,16 +126,13 @@
     }
     await tick()
     // the details may cover it
-    scroller
-      ?.querySelector(`[data-token="${selected}"]`)
-      ?.scrollIntoView({ block: 'nearest' })
+    if (selected === null || !highlighted || (await follow(highlighted))) return
+    elementOf(selected)?.scrollIntoView({ block: 'nearest' })
   }
 
   /** The focus goes back to the word, which opened the details. */
   function closeWord() {
-    const word = scroller?.querySelector<HTMLElement>(
-      `[data-token="${selected}"]`,
-    )
+    const word = selected === null ? null : elementOf(selected)
     selected = null
     word?.focus({ preventScroll: true })
   }
@@ -165,8 +176,8 @@
     display={savedText.value}
     {selected}
     onSelect={select}
-    marks={loaded.grammarMarks}
-    {spoken}
+    marks={loaded.marks}
+    {highlighted}
     {scroller}
   />
   {#if savedText.value.id !== null}

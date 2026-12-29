@@ -204,8 +204,10 @@ export function describeText({
 
 /** A word or other piece, with the punctuation that must stay on the same line. */
 export interface LinePart {
-  /** Where the token is; missing for plain text. */
-  index?: number
+  /** Of its token. */
+  index: number
+  /** Otherwise it is plain text, such as a number. */
+  isWord: boolean
   before: string
   text: string
   after: string
@@ -217,31 +219,52 @@ const CLOSING = /^[，。！？、；：”’」』）)》〉】\],.!?;:…%]+/
 const isWord = (token: TextToken | undefined) =>
   !!token && (!!token.wordIds || token.pinyinText !== undefined)
 
+/** The first and last word of a part of the text, which can start or end with punctuation. */
+export function wordsWithin(
+  tokens: TextToken[],
+  [first, last]: [number, number],
+): [number, number] | undefined {
+  while (first <= last && !isWord(tokens[first])) first++
+  while (last >= first && !isWord(tokens[last])) last--
+  return first <= last ? [first, last] : undefined
+}
+
 /** Arranges the tokens in the lines of the text, which are empty between paragraphs. */
 export function arrangeLines(tokens: TextToken[]): LinePart[][] {
   const lines: LinePart[][] = [[]]
   let opening = ''
-  const addPlain = (text: string) => {
-    if (text) lines.at(-1)!.push({ before: '', text, after: '' })
-  }
   tokens.forEach((token, index) => {
     const { text } = token
     if (isWord(token)) {
-      lines.at(-1)!.push({ index, before: opening, text, after: '' })
+      lines.at(-1)!.push({
+        index,
+        isWord: true,
+        before: opening,
+        text,
+        after: '',
+      })
       opening = ''
       return
     }
     text.split('\n').forEach((piece, i, pieces) => {
       if (i > 0) lines.push([])
       const previous = lines.at(-1)!.at(-1)
-      if (previous?.index !== undefined) {
+      if (previous?.isWord) {
         const closing = piece.match(CLOSING)?.[0] ?? ''
         previous.after += closing
         piece = piece.slice(closing.length)
       }
       const isLast = i === pieces.length - 1 && isWord(tokens[index + 1])
       opening = isLast ? (piece.match(OPENING)?.[0] ?? '') : ''
-      addPlain(piece.slice(0, piece.length - opening.length))
+      const plain = piece.slice(0, piece.length - opening.length)
+      if (plain)
+        lines.at(-1)!.push({
+          index,
+          isWord: false,
+          before: '',
+          text: plain,
+          after: '',
+        })
     })
   })
   return lines
@@ -249,7 +272,7 @@ export function arrangeLines(tokens: TextToken[]): LinePart[][] {
 
 /** How many lines to draw after `from`, so that one step has about as many parts. */
 export function nextLines(
-  lines: LinePart[][],
+  lines: readonly unknown[][],
   from: number,
   partsPerStep: number,
 ): number {

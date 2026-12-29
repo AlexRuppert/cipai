@@ -129,7 +129,8 @@ Buttons that stay at the bottom of a screen get `{@attach keepToastsAbove}` from
 ## Look
 
 - Show the useful content without a tap. A fold-out line shows the content itself, shortened, never
-  just a title such as "Explanation"; only details are folded away.
+  just a title such as "Explanation"; only details are folded away. Exception: the translation of a sentence in the
+  reader stays behind a button, because it gives the text away.
 - Headings of a section use the class `heading`, those above the entries of a list `heading-band`, both from
   [app.css](../../src/app.css). Never set text apart only by `opacity` or a shade of gray: on the dark background nobody sees it.
 - Accents that say where one is, such as titles, headings and their icons, use the color of the screen: `text-(--screen)`, or

@@ -241,7 +241,7 @@
   {:else}
     <ReaderToolbar
       {tab}
-      wordCount={loaded.groups.count}
+      toLearn={loaded.countToLearn}
       isPlayerOpen={!!page?.isPlayerOpen()}
       onPlayer={() => page?.togglePlayer()}
       onPrepareAgain={loaded.helpState?.help && !loaded.helpState.isLoading

@@ -207,6 +207,9 @@
 | 2026-12-29 | Words are prepared as a list with everything at a glance, which unfolds to cards one by one or all at once. Going through them card by card was rejected. |
 | 2026-12-29 | Grammar in a text is found by AI and not by rules of the app. New points and those in learning are marked, and each can be hidden. |
 | 2026-12-29 | The reader has a player for the whole text, with parts, a slow voice, time to repeat, and repeating a sentence. |
+| 2026-12-29 | Looking up a word in the reader never shows the translation of its sentence, not even folded to one line. The sentence is marked in the text instead of repeated in the details, which have one row above the word. |
+| 2026-12-29 | Grammar and special meanings have small marks above the word, like characters known with another reading. The legend shows what they mean on a tap. Rejected: frames around the words of a pattern, because they are too loud. |
+| 2026-12-29 | The list of words to prepare before reading also has the grammar of the text that is new or in learning, so that there is one place for both. |
 
 Add a row when a product decision is made or reversed, and update the rules
 in [concepts](../concepts.md) or [AI](ai.md) to match.

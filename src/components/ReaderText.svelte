@@ -11,13 +11,14 @@
     STATUS_MARKS,
     type LinePart,
   } from '@/lib/reader/reading'
-  import { PATTERN_MARKS } from '@/lib/grammar/marked-places'
   import { nearEnd } from '@/lib/near-end'
+  import { READER_MARKS, type ReaderMark } from '@/lib/reader/marks'
   import type { SavedText } from '@/lib/reader/saved-text'
   import type { TextToken } from '@/lib/reader/split-text'
   import type { ReaderDto } from '@/server/api/reader/reader.schema'
   import { knownCharacters } from '@/stores/known-characters'
   import CharacterDisplay from './CharacterDisplay.svelte'
+  import Mark from './ReaderMark.svelte'
 
   interface Props {
     tokens: TextToken[]
@@ -27,10 +28,10 @@
     /** Index of the token whose details are open. */
     selected: number | null
     onSelect: (index: number) => void
-    /** Tokens that belong to a grammar pattern. */
-    marks: ReadonlyMap<number, keyof typeof PATTERN_MARKS>
-    /** The first and last token that is read aloud right now. */
-    spoken?: [number, number]
+    /** The small marks of each token that has some. */
+    marks: ReadonlyMap<number, ReaderMark[]>
+    /** The first and last token of the sentence that is selected or read aloud. */
+    highlighted?: [number, number]
     /** What the text scrolls in. */
     scroller: HTMLElement | undefined
   }
@@ -41,7 +42,7 @@
     selected,
     onSelect,
     marks,
-    spoken,
+    highlighted,
     scroller,
   }: Props = $props()
 
@@ -58,8 +59,14 @@
     return true
   }
 
-  const isSpoken = (index: number) =>
-    !!spoken && index >= spoken[0] && index <= spoken[1]
+  /** The same height for words with and without pinyin, and less than from one line to the next. */
+  const bandOf = (index: number) => [
+    'transition-colors duration-150 motion-reduce:transition-none',
+    highlighted &&
+      index >= highlighted[0] &&
+      index <= highlighted[1] &&
+      'bg-primary-500/25 pb-3',
+  ]
 
   function describe(index: number) {
     const word = words[index]
@@ -110,8 +117,8 @@
   {const { mark, state, pinyinText, viewOptions, dots } = $derived(
     describe(index),
   )}
-  {const pattern = $derived(marks.get(index))}
-  <span class="whitespace-nowrap">
+  {const wordMarks = $derived(marks.get(index) ?? [])}
+  <span class={['whitespace-nowrap', bandOf(index)]}>
     {before}<button
       type="button"
       class={[
@@ -120,29 +127,33 @@
         // the space below can be tapped too
         'after:absolute after:inset-x-0 after:top-0 after:-bottom-3.5',
         mark,
-        pattern && ['-outline-offset-1', PATTERN_MARKS[pattern]],
-        isSpoken(index) && 'bg-primary-500/30!',
-        selected === index && 'bg-primary-500/40!',
+        selected === index &&
+          'border-solid! border-primary-200! bg-primary-500/70!',
       ]}
       data-token={index}
       aria-label={text}
       aria-pressed={selected === index}
-      title={[state, pattern && 'grammar'].filter(Boolean).join(', ') ||
-        undefined}
+      title={[state, ...wordMarks.map((mark) => READER_MARKS[mark].label)]
+        .filter(Boolean)
+        .join(', ') || undefined}
       onclick={() => onSelect(index)}
     >
       {#each tokenizeChinese(text, pinyinText) as { char, pinyin }, place}
         <span class="relative inline-flex">
           <CharacterDisplay {char} {pinyin} {viewOptions} />
           {#if dots[place]}
-            <span
-              class="absolute -top-1 left-1/2 size-1.5 -translate-x-1/2 rounded-full bg-violet-300"
-              role="img"
-              aria-label="known with another reading"
-            ></span>
+            <Mark
+              mark="reading"
+              class="absolute -top-1 left-1/2 -translate-x-1/2"
+            />
           {/if}
         </span>
       {/each}
+      {#if wordMarks.length}
+        <span class="absolute -top-1 -right-1 flex gap-0.5">
+          {#each wordMarks as mark}<Mark {mark} />{/each}
+        </span>
+      {/if}
     </button>{after}
   </span>
 {/snippet}
@@ -152,11 +163,12 @@
   {#each lines.slice(0, lineCount) as line}
     <!-- more space between paragraphs than between the lines of one -->
     <div class="min-h-6 text-[1.5rem] not-first:mt-3">
-      {#each line as part}{#if part.index === undefined}<span
-            class="whitespace-pre-wrap opacity-70"
-          >
-            {part.text}
-          </span>{:else}{@render word(part.index, part)}{/if}{/each}
+      {#each line as part}{#if part.isWord}{@render word(
+            part.index,
+            part,
+          )}{:else}<span class={['whitespace-pre-wrap', bandOf(part.index)]}>
+            <span class="opacity-70">{part.text}</span>
+          </span>{/if}{/each}
     </div>
   {/each}
   <!-- a long text takes seconds to draw, so only what is nearly in view is drawn -->

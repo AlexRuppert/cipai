@@ -1,7 +1,6 @@
 <!-- Details of the piece of text that was tapped. The text stays usable above it. -->
 <script lang="ts">
   import { convertPinyinToToneMarks } from '@/lib/dictionary/pinyin'
-  import { LEVEL_NAMES } from '@/lib/flashcard/knowledge'
   import { pushWithQueryParams } from '@/lib/query-params'
   import { statusOf } from '@/lib/reader/reading'
   import type { SentencePiece } from '@/lib/reader/sentence-parts'
@@ -10,9 +9,11 @@
   import Search from '@lucide/svelte/icons/search'
   import X from '@lucide/svelte/icons/x'
   import FilterChip from './FilterChip.svelte'
+  import LevelDot from './LevelDot.svelte'
   import OtherReadings from './OtherReadings.svelte'
   import PhraseCard from './PhraseCard.svelte'
   import ReaderSentence from './ReaderSentence.svelte'
+  import ReaderSentenceButtons from './ReaderSentenceButtons.svelte'
   import WordInText from './WordInText.svelte'
   import type { LoadedText } from '@/lib/reader/loaded-text.svelte'
   import TextDisplay from './TextDisplay.svelte'
@@ -60,12 +61,15 @@
   /** A word marked before that also added it to the library can still be added. */
   const isAddedAsKnown = $derived(!!word?.isKnown && word.level !== null)
 
-  function describe(shown: ReaderDto.Word) {
-    if (isAddedAsKnown) return 'In your library as known'
-    if (shown.level === 0) return 'In your library, not reviewed yet'
-    if (shown.level !== null)
-      return `In your library: ${LEVEL_NAMES[shown.level]}`
-    return shown.isKnown ? 'You know this word' : 'Not in your library'
+  const place = $derived(`${text} ${sentence}`)
+  /** Where the sentence is explained. It is folded again for the next word. */
+  let explainedPlace = $state<string>()
+  let details = $state<HTMLElement>()
+
+  function openSentence(isOpen: boolean) {
+    explainedPlace = isOpen ? place : undefined
+    // it is above the word
+    if (isOpen) details?.scrollTo({ top: 0 })
   }
 </script>
 
@@ -73,25 +77,26 @@
   class="animate-rise-in flex max-h-[55%] shrink-0 flex-col border-t border-surface-300-700"
   aria-label={`Details of ${text}`}
 >
-  <div class="flex items-center gap-1 pl-3">
-    <p class="min-w-0 flex-1 text-sm opacity-70" aria-live="polite">
-      {#if word}
-        {describe(word)}
-      {:else if pinyinText || help.name}
-        Probably a name
-      {:else}
-        Not in the dictionary
+  <div class="flex items-center pl-3">
+    <div class="flex flex-1 items-center gap-1.5">
+      {#if word && word.level !== null}<LevelDot level={word.level} />{/if}
+      {#if word && (word.isKnown || statusOf(word) === 'new')}
+        <FilterChip
+          isOn={isAddedAsKnown}
+          onclick={() => onKnown(word, !isAddedAsKnown)}
+        >
+          <Check class="size-4" />
+          I know it
+        </FilterChip>
       {/if}
-    </p>
-    {#if word && (word.isKnown || statusOf(word) === 'new')}
-      <FilterChip
-        isOn={isAddedAsKnown}
-        onclick={() => onKnown(word, !isAddedAsKnown)}
-      >
-        <Check class="size-4" />
-        I know it
-      </FilterChip>
-    {/if}
+    </div>
+    <ReaderSentenceButtons
+      {sentence}
+      {pieces}
+      {textId}
+      isOpen={explainedPlace === place}
+      onOpen={openSentence}
+    />
     <button
       type="button"
       class="btn-icon size-11 shrink-0"
@@ -103,9 +108,8 @@
     </button>
   </div>
 
-  <div class="min-h-0 overflow-y-auto pb-2">
-    <!-- an answer is folded again for the next word -->
-    {#key `${text} ${sentence}`}
+  <div bind:this={details} class="min-h-0 overflow-y-auto pb-2">
+    {#if explainedPlace === place}
       <ReaderSentence
         {sentence}
         {pieces}
@@ -114,12 +118,13 @@
         {addedKeys}
         {onAdded}
       />
-    {/key}
+    {/if}
     <WordInText
       help={help.word}
       definitions={word?.definitions}
       name={help.name}
       patterns={help.patterns}
+      expressions={help.expressions}
       class="px-3 pt-2"
     />
     {#if word}
@@ -153,6 +158,11 @@
           {pinyinText}
           characterViewOptions={{ showColor: true, showPinyin: true }}
         />
+        <p class="min-w-0 flex-1 text-sm">
+          {pinyinText || help.name
+            ? 'Probably a name'
+            : 'Not in the dictionary'}
+        </p>
         <button
           type="button"
           class="btn preset-tonal h-11"

@@ -33,8 +33,12 @@ Hanzi, or one with two or more that finds nothing, offers "Read this text".
   the colors and these marks off.
 - **Sound.** A tapped word is read aloud, unless "Read tapped words aloud" in the menu is off.
 - **Known with another reading.** In a word that is not known, a violet dot marks each character that the user
-  [knows](characters.md#characters) with another reading only. "Levels" turns it off too. The details of the word say it in a sentence, such as
+  [knows](characters.md#characters) with another reading only. "Mark new and learning" turns it off too. The details of the word say it in a sentence, such as
   "You know 行 as háng, from 银行. Here it is xíng." The neutral tone does not count as another reading.
+- **Selected sentence.** A tap on a word gives it a strong color and its whole sentence a soft band, and scrolls the sentence into view above the details if it fits.
+  The details have one row above the word: a dot in the color of its level, "I know it", and the buttons for the sentence.
+- **Small marks** above a word say where a tap is worth it: the violet dot, a pink diamond for a [special meaning](#help-for-a-whole-text) and a square for grammar.
+  The line with the numbers of known, learning and new words ends with the marks that the text has; a tap on them unfolds what they mean.
 
 - **Splitting.** The server takes the split with the most frequent words, without AI. Traditional
   characters find the simplified entry. AI entries with more than four Hanzi are left out, because
@@ -46,7 +50,7 @@ Hanzi, or one with two or more that finds nothing, offers "Read this text".
   Learning means any other word in the library. If Read is off for a word, its other skills decide.
 - **Share.** "You know 78% of this text" counts each word as often as it occurs. Names, numbers and
   text in other scripts do not count.
-- **Words to prepare.** The tab with the number of words lists those that are new, the most frequent in general and in the text first, and those being
+- **Words to prepare.** The tab "to learn", with the number of words and grammar points, lists the words that are new, the most frequent in general and in the text first, and those being
   learned, the least known first. A tap unfolds a word to its card with its first sentence in the text, and "Expand all" does that for the whole list.
   Several new ones can be added at once, with tags and the skills for new words, or marked as known; nothing is chosen in advance.
 - **Length.** The first 5,000 characters are read and saved, up to the end of a sentence. The app says so.
@@ -54,7 +58,7 @@ Hanzi, or one with two or more that finds nothing, offers "Read this text".
 ## Hearing a text
 
 The headphones above the text open the player, a row below it, and close it. It starts with the sentence of the tapped word, or else with the first
-word on the screen, highlights what is read and keeps it in view. A tap on a word pauses it and opens the details; closing them brings the player back.
+word on the screen, marks what is read with the band of a selected sentence and keeps it in view. A tap on a word pauses it and opens the details; closing them brings the player back.
 
 - **Parts** reads each part of a sentence, each with a pause as long as the part took, and then the whole sentence. The parts are those of AI if the
   sentence is explained, with short ones joined. Otherwise the app cuts at punctuation and between groups of words.
@@ -69,22 +73,26 @@ more than about 700 characters are sent in several parts, three at a time. What 
 of the text, the button offers only the sentences without help. "Prepare again with AI" is in the menu.
 
 - **Sentences** get what [explaining](#explaining-a-sentence) one gives, and only if useful a note on tone or on who is meant, the reading of characters that are easily read
-  wrong, and a version in easier Chinese. This version is shown first; the English is one tap further.
+  wrong, and a version in easier Chinese. After a tap on "Sentence", this version is shown first; the English is one tap further.
 - **Words** that are new or being learned get, only if useful, their meaning in this text, their literal parts such as "fire + vehicle", how they are used, and a word that is easily confused with them.
   It is in the details of the word and on its card in the list.
-- **The list of words** then starts with the key words, without which the text cannot be understood. Names of people and
+- **The list of words** then starts with the key words, without which the text cannot be understood. After them comes the grammar of the text that is new or in learning, each point once and in the order of the text.
+  A tap opens the point, and its state can be changed there. One marked as known stays until the list is opened again, so that this can be taken back. Patterns outside the catalogue show what they do in the text. Names of people and
   places are at the end, with who or what they are.
-- **Grammar** that AI found is outlined in the text: solid for points in learning, dashed for new ones and for patterns outside the [catalogue](grammar.md#grammar). Known points have no
+- **Grammar** that AI found has a small square above its words in the text: filled for points in learning, hollow for new ones and for patterns outside the [catalogue](grammar.md#grammar). Known points have no
   mark. "Mark grammar in learning" and "Mark new grammar" in the menu turn each off. The details of a marked word start with its grammar.
+- **Special meanings** have a small diamond: words that are not known and mean something here that the dictionary does not say, and idioms, figurative words and fixed combinations, also of
+  known words, at their first word. The details of each of their words say what they mean. "Mark new and learning" turns the diamond off too.
 - **Keeping.** It is saved with the text for this user only and is part of a backup. A change of the text deletes only what belongs to words and sentences that are gone.
 
 ## Explaining a sentence
 
-The details of a tapped word start with the sentence around it, to hear it or to have it explained by DeepSeek. Only the sentence is sent, with the patterns of the grammar points that it could contain. The easiest and obvious ones, such as 吗 or 因为, are left out.
+The row above a tapped word has buttons for its sentence, which is marked in the text: to hear it, to copy it, and "Sentence" to have it explained by DeepSeek. Only the sentence is sent, with the patterns of the grammar points that it could contain. The easiest and obvious ones, such as 吗 or 因为, are left out.
 
 - **Answer.** A translation, and the sentence in parts such as 放在桌子上, each with its meaning here below it. Then, only if there is
   something worth knowing, up to two grammar patterns and up to three idioms or figurative words. A simple sentence has none.
-  The words in the parts have pinyin from the dictionary, not from AI, and open their card. It is open where it was asked for. Other words of the sentence show it folded to the translation.
+  The words in the parts have pinyin from the dictionary, not from AI, and open their card. Once it is there, "Sentence" has an arrow instead of the sparkles and only folds it in and out. It is folded for each word that is tapped, and in the list of words to
+  prepare sentences have no translation, so that looking up a word never gives the sentence away.
   Its words open their card if the text has them as an entry, and a grammar pattern opens its [grammar point](grammar.md#grammar) if AI named one that has a text.
   Explanations from before 2026-12-28 have no parts until they are asked for again.
 - **Keeping.** It is saved with the text, for this user only, and can be deleted or asked for again. An edit that

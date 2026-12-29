@@ -1,7 +1,7 @@
 <!-- What AI says about a word or name in this text. Empty if there is nothing. -->
 <script lang="ts">
   import { pushWithQueryParams } from '@/lib/query-params'
-  import type { Pattern } from '@/lib/reader/helped-text'
+  import type { Expression, Pattern } from '@/lib/reader/helped-text'
   import { isUsualMeaning, type WordHelp } from '@/lib/reader/text-help'
   import type { CustomElement } from '@/lib/svelte.svelte'
   import GrammarNote from './GrammarNote.svelte'
@@ -15,6 +15,8 @@
     name?: { name: string; who: string }
     /** The grammar that the word is a part of. */
     patterns?: Pattern[]
+    /** Idioms and other expressions that the word is a part of. */
+    expressions?: Expression[]
   }
   let {
     class: className,
@@ -22,13 +24,19 @@
     definitions = [],
     name,
     patterns = [],
+    expressions = [],
   }: Props = $props()
 
   const lines = $derived(
     [
       {
         title: 'Here',
-        text: isUsualMeaning(help?.here, definitions) ? undefined : help?.here,
+        text:
+          isUsualMeaning(help?.here, definitions) ||
+          // an idiom that is one word is explained as such already
+          expressions.some(({ word }) => word === help?.word)
+            ? undefined
+            : help?.here,
       },
       { title: 'Literally', text: help?.literal },
       { title: 'Used as', text: help?.frame },
@@ -36,7 +44,7 @@
   )
 </script>
 
-{#if name || patterns.length || lines.length || help?.versus}
+{#if name || patterns.length || expressions.length || lines.length || help?.versus}
   <div class={['flex flex-col gap-1 pb-2 text-sm', className]}>
     {#if name}
       <p>
@@ -46,6 +54,13 @@
       </p>
     {/if}
     {#each patterns as note}<GrammarNote {note} />{/each}
+    {#each expressions as { word, meaning }}
+      <p>
+        {@render aiBadge()}
+        <span class="text-base" lang="zh">{word}</span>
+        : {meaning}
+      </p>
+    {/each}
     {#each lines as { title, text } (title)}
       <p>
         {@render aiBadge()}

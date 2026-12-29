@@ -43,9 +43,3 @@ export function markOf(
   if (state === 'learning') return learning ? state : undefined
   return state === 'new' && isNewShown ? state : undefined
 }
-
-/** Around the words of a pattern. The colors behind and below them say how well a word is known. */
-export const PATTERN_MARKS = {
-  learning: 'outline-2 outline-primary-400',
-  new: 'outline-1 outline-dashed outline-primary-300/80',
-}

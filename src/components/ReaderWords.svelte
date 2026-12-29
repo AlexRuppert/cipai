@@ -1,4 +1,4 @@
-<!-- The words to look at before reading a text: what is new or still being learned, all at once. -->
+<!-- What to look at before reading a text: words and grammar that are new or still being learned. -->
 <script lang="ts">
   import type { LoadedText } from '@/lib/reader/loaded-text.svelte'
   import { nearEnd } from '@/lib/near-end'
@@ -11,6 +11,7 @@
   import ChineseWord from './ChineseWord.svelte'
   import NewWordActions from './NewWordActions.svelte'
   import PrepareText from './PrepareText.svelte'
+  import ReaderGrammar from './ReaderGrammar.svelte'
   import ReaderWordRow from './ReaderWordRow.svelte'
 
   interface Props {
@@ -32,6 +33,11 @@
     sections.flatMap(({ title, entries }) =>
       entries.map((entry, index) => ({ entry, title: index ? '' : title })),
     ),
+  )
+
+  /** After the key words, because the other words can be many; before all if there are only key words. */
+  const grammarPlace = $derived(
+    groups.key.length < rows.length ? groups.key.length : 0,
   )
 
   const chosenIds = new SvelteSet<number>()
@@ -71,6 +77,7 @@
 <div bind:this={scroller} class="min-h-0 flex-1 overflow-y-auto pb-4">
   <div class="px-3 pt-2 pb-2"><PrepareText {loaded} /></div>
   {#if !rows.length}
+    <ReaderGrammar {loaded} />
     <p class="animate-rise-in p-8 text-center opacity-70">
       You know every word of this text.
     </p>
@@ -92,8 +99,9 @@
       {/if}
     </div>
     <ul>
-      {#each rows.slice(0, rowCount) as { entry, title } (entry.word.id)}
+      {#each rows.slice(0, rowCount) as { entry, title }, index (entry.word.id)}
         <li>
+          {#if index === grammarPlace}<ReaderGrammar {loaded} />{/if}
           {#if title}<h2 class="heading-band">{title}</h2>{/if}
           <ReaderWordRow
             {entry}

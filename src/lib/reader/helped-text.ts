@@ -3,7 +3,8 @@ import { placesOf } from '@/lib/grammar/marked-places'
 import { canExplain, type SentenceExplanation } from './sentence-explanation'
 import { overlapping, placesIn, unitsOf, type Range } from './sentences'
 import type { TextToken } from './split-text'
-import type { TextHelp } from './text-help'
+import { statusOf, type ReaderWord } from './reading'
+import { isUsualMeaning, type TextHelp, type WordHelp } from './text-help'
 
 export interface TextSentence {
   range: Range
@@ -14,6 +15,11 @@ export interface TextSentence {
   needsHelp: boolean
 }
 export type Pattern = NonNullable<SentenceExplanation['grammar']>[number]
+/** An idiom, a figurative word or a fixed combination. */
+export type Expression = NonNullable<SentenceExplanation['words']>[number] & {
+  /** The token that it starts with. */
+  first: number
+}
 
 /** The sentences of a text with what AI said about each. */
 export function sentencesWith(
@@ -92,3 +98,54 @@ export function findPatterns(
     }
   return found
 }
+
+export interface PatternInText extends Pattern {
+  /** Its point, or the pattern itself outside the catalogue. */
+  key: string
+  /** How many sentences have it. */
+  count: number
+}
+
+/** Each grammar pattern of a text once, in the order of the text, as its first sentence explains it. */
+export function countPatterns(sentences: TextSentence[]): PatternInText[] {
+  const found = new Map<string, PatternInText>()
+  for (const { explanation } of sentences) {
+    const patterns = (explanation?.grammar ?? []).map(
+      (pattern) => [pattern.point ?? pattern.pattern, pattern] as const,
+    )
+    for (const [key, pattern] of new Map(patterns)) {
+      const known = found.get(key)
+      if (known) known.count++
+      else found.set(key, { ...pattern, key, count: 1 })
+    }
+  }
+  return [...found.values()]
+}
+
+/** The expressions that each token is a part of. */
+export function findExpressions(
+  sentences: TextSentence[],
+  ranges: Range[],
+): Map<number, Expression[]> {
+  const found = new Map<number, Expression[]>()
+  for (const { range, text, explanation } of sentences)
+    for (const { word, meaning } of explanation?.words ?? [])
+      for (const place of placesIn(text, word)) {
+        const indexes = indexesOf(overlapping(ranges, moved(place, range[0])))
+        for (const index of indexes)
+          found.set(index, [
+            ...(found.get(index) ?? []),
+            { word, meaning, first: indexes[0]! },
+          ])
+      }
+  return found
+}
+
+/** Whether a word that is not known means something here that its entry does not say. */
+export const isSpecialHere = (
+  help: WordHelp | undefined,
+  word: Pick<ReaderWord, 'level' | 'isKnown'> & { definitions?: string[] },
+) =>
+  !!help?.here &&
+  statusOf(word) !== 'known' &&
+  !isUsualMeaning(help.here, word.definitions ?? [])

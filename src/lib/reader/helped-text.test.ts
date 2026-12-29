@@ -1,9 +1,12 @@
 import { markOf, placesOf } from '@/lib/grammar/marked-places'
 import { describe, expect, test } from 'bun:test'
 import {
+  countPatterns,
+  findExpressions,
   findNames,
   findPatterns,
   findReadings,
+  isSpecialHere,
   sentencesWith,
 } from './helped-text'
 import { wordOf } from './reading'
@@ -83,6 +86,54 @@ test('readings, names and patterns are found at their words', () => {
     { name: '王明', who: 'nobody' },
   ]
   expect([...findNames(text, names, ranges).keys()]).toEqual([0])
+})
+
+test('an expression is found at all of its words, wherever its sentence has it', () => {
+  const words = [
+    { word: '放在', meaning: 'put on' },
+    { word: '还', meaning: 'not in this sentence' },
+  ]
+  const sentences = sentencesWith(
+    text,
+    new Map([['他把书放在这儿。', explained({ words })]]),
+  )
+  expect([...findExpressions(sentences, ranges)]).toEqual([
+    [9, [{ ...words[0]!, first: 9 }]],
+    [10, [{ ...words[0]!, first: 9 }]],
+  ])
+})
+
+test('each grammar point of a text is listed once, in the order of the text', () => {
+  const pattern = (name: string, point?: string) => ({
+    pattern: name,
+    explanation: `${name} here`,
+    ...(point && { point }),
+  })
+  const sentences = sentencesWith(
+    text,
+    new Map([
+      [
+        '李明还没还钱。',
+        explained({ grammar: [pattern('b'), pattern('x', 'ba')] }),
+      ],
+      // the same point can be described in other words
+      ['他把书放在这儿。', explained({ grammar: [pattern('y', 'ba')] })],
+    ]),
+  )
+  expect(countPatterns(sentences)).toEqual([
+    { ...pattern('b'), key: 'b', count: 1 },
+    { ...pattern('x', 'ba'), key: 'ba', count: 2 },
+  ])
+})
+
+test('a meaning is special if the dictionary lacks it and the word is not known', () => {
+  const word = { level: null, isKnown: false, definitions: ['to open'] }
+  expect(isSpecialHere({ word: '开', here: 'to drive' }, word)).toBe(true)
+  expect(isSpecialHere({ word: '开', here: 'open' }, word)).toBe(false)
+  expect(isSpecialHere({ word: '开' }, word)).toBe(false)
+  expect(
+    isSpecialHere({ word: '开', here: 'to drive' }, { ...word, isKnown: true }),
+  ).toBe(false)
 })
 
 test('the reading of AI is used unless the user chose one', () => {

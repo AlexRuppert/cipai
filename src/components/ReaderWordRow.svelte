@@ -103,7 +103,8 @@
     <WordInText {help} definitions={word.definitions} class="px-3" />
     {#if place}
       <div class="pl-3">
-        <SentenceLine words={place.pieces} translation={place.translation}>
+        <!-- without the translation, which would give the text away -->
+        <SentenceLine words={place}>
           {#snippet word({ text, pinyin, entry })}
             <ChineseWord {text} {pinyin} {entry} />
           {/snippet}

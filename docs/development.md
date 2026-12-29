@@ -189,6 +189,9 @@ case only about a second. Do not start several runs at the same time, or one bes
 
 To search, fill the field: `bun run ui search --test-library "field=学习" "press=Enter" text`.
 
+To open a text in the reader, whose first field is the title: `bun run ui reader --ai "click=New text" "eval=document.querySelector('textarea').focus()" "type=我去图书馆学习。" "click=Read" "wait=known"`.
+Its words are buttons with `data-token`. "Prepare with AI" then gives every sentence fake help.
+
 After a click that opens another screen, `wait=` for a text on it before `field=`: screens load on demand.
 
 When you do not know the exact labels, use `try=` instead of `click=`: a wrong `click=` ends the whole run, while `try=` lists the

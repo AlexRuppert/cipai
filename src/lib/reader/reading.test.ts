@@ -14,6 +14,7 @@ import {
   levelOfText,
   withAdded,
   withKnown,
+  wordsWithin,
   wordOf,
   type ReaderWord,
 } from './reading'
@@ -275,6 +276,21 @@ describe('lines', () => {
     ).toEqual(['(他) (说)： “(好)！”', '', '(我) ( OK)'])
   })
 
+  test('each part knows its token, also if it is not a word', () => {
+    const parts = arrangeLines([
+      { text: '“' },
+      { text: '我', wordIds: [1] },
+      { text: '， OK\n15 ' },
+      { text: '好', wordIds: [1] },
+    ]).flat()
+    expect(parts.map((p) => [p.text, p.index, p.isWord])).toEqual([
+      ['我', 1, true],
+      [' OK', 2, false],
+      ['15 ', 2, false],
+      ['好', 3, true],
+    ])
+  })
+
   test('no text gets lost', () => {
     const texts: (string | [string])[] = [
       '《',
@@ -291,6 +307,19 @@ describe('lines', () => {
       .replaceAll(/[ ()]/g, '')
     expect(joined).toBe('《书》（好）\n““我“')
   })
+})
+
+test('a sentence is found by its words, not by its punctuation', () => {
+  const tokens = [
+    { text: '“' },
+    { text: '我', wordIds: [1] },
+    { text: '，' },
+    { text: '龘', pinyinText: '' },
+    { text: '。' },
+  ]
+  expect(wordsWithin(tokens, [0, 4])).toEqual([1, 3])
+  expect(wordsWithin(tokens, [4, 4])).toBeUndefined()
+  expect(wordsWithin(tokens, [-1, -1])).toBeUndefined()
 })
 
 test('a stored text is used as far as it is valid', () => {

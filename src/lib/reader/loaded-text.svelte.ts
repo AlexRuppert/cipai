@@ -23,11 +23,15 @@ import {
 } from '@/stores/text-help'
 import { SvelteSet } from 'svelte/reactivity'
 import {
+  countPatterns,
+  findExpressions,
   findNames,
   findPatterns,
   findReadings,
+  isSpecialHere,
   sentencesWith,
 } from './helped-text'
+import type { ReaderMark } from './marks'
 import { piecesAt } from './sentence-parts'
 import { joinTokens, overlapping, tokenRanges } from './sentences'
 import { wordsToPrepare } from './words-to-prepare'
@@ -75,6 +79,9 @@ export class LoadedText {
   private readonly patterns = $derived(
     findPatterns(this.sentences, this.ranges),
   )
+  private readonly expressions = $derived(
+    findExpressions(this.sentences, this.ranges),
+  )
   private readonly wordHelp = $derived(
     new Map(this.helpState?.help?.words.map((help) => [help.word, help])),
   )
@@ -106,16 +113,32 @@ export class LoadedText {
       this.helpById.get(id),
     ),
   )
-  /** The words of grammar patterns, by their token. */
-  readonly grammarMarks = $derived.by(() => {
-    const { grammarLearning: learning, grammarNew } = savedText.value
-    const marks = new Map<number, 'learning' | 'new'>()
+  /** All grammar that AI found, also what the user knows. */
+  readonly grammar = $derived(countPatterns(this.sentences))
+  /** How many words and grammar points the user does not know well. */
+  readonly countToLearn = $derived(
+    this.groups.count +
+      this.grammar.filter(({ point }) => !this.isPointKnown(point)).length,
+  )
+  /** The small marks of words, by their token, as far as they are switched on. */
+  readonly marks = $derived.by(() => {
+    const { levels, grammarLearning: learning, grammarNew } = savedText.value
+    const marks = new Map<number, ReaderMark[]>()
+    if (levels)
+      for (const [index, word] of this.words.entries()) {
+        const help = this.wordHelp.get(this.tokens[index]!.text)
+        const isStart = this.expressions
+          .get(index)
+          ?.some(({ first }) => first === index)
+        if (isStart || (word && isSpecialHere(help, word)))
+          marks.set(index, ['meaning'])
+      }
     for (const [index, patterns] of this.patterns) {
       const found = patterns.map(({ point }) =>
         markOf(point, grammarStates.value, { learning, new: grammarNew }),
       )
       const mark = found.includes('learning') ? 'learning' : found.find(Boolean)
-      if (mark) marks.set(index, mark)
+      if (mark) marks.set(index, [...(marks.get(index) ?? []), mark])
     }
     return marks
   })
@@ -142,6 +165,10 @@ export class LoadedText {
     if (loaded) this.show(loaded)
   }
 
+  /** A pattern outside the catalogue cannot be known. */
+  readonly isPointKnown = (point: string | undefined) =>
+    !!point && grammarStates.value?.[point] === 'known'
+
   /** The number of the sentence around a token. */
   readonly sentenceOf = (index: number) => this.sentenceNumbers[index] ?? 0
   /** The first and last token of a part of the text; -1 if there are none. */
@@ -153,6 +180,7 @@ export class LoadedText {
     word: this.wordHelp.get(this.tokens[index]?.text ?? ''),
     name: this.names.get(index),
     patterns: this.patterns.get(index) ?? [],
+    expressions: this.expressions.get(index) ?? [],
   })
 
   /** Costs the user tokens, so call it only for a tap. */
@@ -174,16 +202,11 @@ export class LoadedText {
     })
   }
 
-  /** Where a word is met first, with its translation if there is one. */
+  /** Where a word is met first. */
   readonly firstSentenceWith = (id: number) => {
     const index = this.words.findIndex((word) => word?.id === id)
     const sentence = this.sentences[this.sentenceOf(index)]
-    return (
-      sentence && {
-        pieces: piecesAt(this.tokens, this.words, sentence.range),
-        translation: sentence.explanation?.translation,
-      }
-    )
+    return sentence && piecesAt(this.tokens, this.words, sentence.range)
   }
 
   readonly piecesOfName = (name: string) => {

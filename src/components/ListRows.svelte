@@ -16,12 +16,12 @@
 
 <script lang="ts">
   import { convertPinyinToToneMarks } from '@/lib/dictionary/pinyin'
-  import { LEVEL_COLORS, LEVEL_NAMES } from '@/lib/flashcard/knowledge'
   import type { Selected } from '@/lib/selection'
   import SvelteVirtualList from '@humanspeak/svelte-virtual-list'
   import Check from '@lucide/svelte/icons/check'
   import ChevronRight from '@lucide/svelte/icons/chevron-right'
   import Trash2 from '@lucide/svelte/icons/trash-2'
+  import LevelDot from './LevelDot.svelte'
   import SelectMark from './SelectMark.svelte'
   import WordLines from './WordLines.svelte'
   import WordPopup from './WordPopup.svelte'
@@ -75,15 +75,7 @@
             >
               <WordLines word={entry} />
               {#if level !== null}
-                <span
-                  class={[
-                    'size-2 shrink-0 rounded-full',
-                    LEVEL_COLORS[level] || 'ring-1 ring-surface-500',
-                  ]}
-                  role="img"
-                  aria-label={`In your library: ${LEVEL_NAMES[level]}`}
-                  title={LEVEL_NAMES[level]}
-                ></span>
+                <LevelDot {level} />
               {:else if isKnown}
                 <Check
                   class="size-4 shrink-0 opacity-60"

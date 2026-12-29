@@ -184,10 +184,11 @@ telling similar words apart, and understanding without English.
 AI prepares a text so that the learner can read it: help for each sentence, and for the words that are not known well. A text by AI comes with it. For the user's own text,
 one tap asks for all of it at once, which costs less than many small requests.
 
-- **The user tries first.** The text itself stays Chinese only. The translation is one tap away, and for a hard sentence easier Chinese comes before the English.
-- **All at once, not one by one:** the words to prepare are a list that can be unfolded to cards as a whole.
+- **The user tries first.** The text itself stays Chinese only. The translation is one tap away, never shown just because a word is looked up, and for a hard sentence easier Chinese comes before the English.
+- **All at once, not one by one:** the words to prepare are a list that can be unfolded to cards as a whole, together with the new grammar and that in learning.
 - **Only what helps.** Every kind of help is optional, and most sentences need only a translation and their parts. Known words get none.
 - **Grammar is marked** where it stands in the text, points in learning and new ones. Either can be hidden, and known points are never marked.
+- **Marks are small,** and only where a tap says more: grammar, special meanings, and characters known with another reading. The legend shows only those that the text has, and what they mean on a tap.
 - **The user's choice wins** over AI, such as for the reading of a word.
 - **Left out for now:** an introduction to the text and questions about it.
 
@@ -197,7 +198,7 @@ AI explains one sentence of a reader text: a translation, the sentence in parts 
 that are really worth knowing, linked to their grammar point. Basic or obvious things are left out, so many sentences have only the
 first two.
 
-- **Of the user, only this sentence is sent,** and it is shown next to the button, so that it is obvious.
+- **Of the user, only this sentence is sent,** and it is marked in the text while the button is there, so that it is obvious.
 - **The text stays in view.** The answer is with the details of the tapped word, not in a dialog over the text.
 - **Saved with the text,** for its user only. It is deleted with the text, or when an edit removes the sentence.
 

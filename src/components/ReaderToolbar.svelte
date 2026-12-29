@@ -9,7 +9,6 @@
   import SearchModeSwitch from '@/components/SearchModeSwitch.svelte'
   import { savedText, updateSavedText } from '@/stores/reader'
   import ArrowLeft from '@lucide/svelte/icons/arrow-left'
-  import { count } from '@/lib/count'
   import Headphones from '@lucide/svelte/icons/headphones'
   import Shapes from '@lucide/svelte/icons/shapes'
   import Sparkles from '@lucide/svelte/icons/sparkles'
@@ -20,8 +19,8 @@
 
   interface Props {
     tab: ReaderTab
-    /** How many words the user does not know well. */
-    wordCount: number
+    /** How many words and grammar points the user does not know well. */
+    toLearn: number
     isPlayerOpen: boolean
     /** Asks AI for all help once more; missing if there is none yet. */
     onPrepareAgain?: () => void
@@ -32,7 +31,7 @@
   }
   let {
     tab,
-    wordCount,
+    toLearn,
     isPlayerOpen,
     onTab,
     onBack,
@@ -112,7 +111,7 @@
       value={tab}
       options={[
         { value: 'text', label: 'Text' },
-        { value: 'new', label: count(wordCount, 'word') },
+        { value: 'new', label: `${toLearn} to learn` },
       ]}
       onChange={onTab}
     />
