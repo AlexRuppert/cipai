@@ -1,5 +1,6 @@
 import { hasHanzi } from '@/lib/grammar/grammar'
 import type { TextSentence } from './helped-text'
+import type { AfterSentence } from './saved-text'
 import type { Range } from './sentences'
 
 /** A part that is heard at once. A listener remembers about this many Hanzi. */
@@ -86,30 +87,39 @@ export function partsOf(sentence: TextSentence, words: string[]): Range[] {
 
 export interface PlaybackOptions {
   slow: boolean
-  /** Time to repeat each sentence. */
-  pauses: boolean
+  afterSentence: AfterSentence
   /** Each part with time to repeat it, and then the whole sentence. */
   parts: boolean
 }
 
+/** Time to say it, or to think about it first and then say it. */
+type Pause = 'none' | 'short' | 'say' | 'think'
+
 export interface Step {
   range: Range
-  /** Whether there is time to repeat it. */
-  hasPause: boolean
+  /** What follows it. */
+  pause: Pause
+}
+
+const PAUSES: Record<AfterSentence, Pause> = {
+  go: 'short',
+  wait: 'say',
+  stop: 'none',
+  repeat: 'think',
 }
 
 /** What is heard for one sentence. */
 export function stepsFor(
   sentence: TextSentence,
   words: string[],
-  { pauses, parts }: PlaybackOptions,
+  { afterSentence, parts }: PlaybackOptions,
 ): Step[] {
-  const whole = { range: sentence.range, hasPause: pauses }
+  const whole = { range: sentence.range, pause: PAUSES[afterSentence] }
   const cut = parts ? partsOf(sentence, words) : []
   return cut.length > 1
-    ? [...cut.map((range) => ({ range, hasPause: true })), whole]
+    ? [...cut.map((range) => ({ range, pause: 'say' as const })), whole]
     : // a short sentence is a part itself
-      [{ ...whole, hasPause: pauses || parts }]
+      [parts && afterSentence === 'go' ? { ...whole, pause: 'say' } : whole]
 }
 
 /** The next sentence to be heard in this direction; undefined at the end. */
@@ -123,9 +133,10 @@ export function nextSpoken(
   return undefined
 }
 
-const MIN_PAUSE = 700
-/** As long as it took to say, and a moment to begin. */
-export const pauseAfter = (spokenMs: number) => MIN_PAUSE + spokenMs
-/** Between two sentences without a pause to repeat. */
-export const SHORT_PAUSE = 250
+/** In milliseconds; as long as it took to say, and a moment to begin. */
+export function pauseAfter(pause: Pause, spokenMs: number): number {
+  if (pause === 'none') return 0
+  if (pause === 'short') return 250
+  return pause === 'say' ? 700 + spokenMs : 1000 + 1.5 * spokenMs
+}
 export const SLOW_RATE = 0.6

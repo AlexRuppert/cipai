@@ -1,6 +1,7 @@
 // What the account keeps of a training, one item at a time, and how the device holds it.
 import type { TrainingDto } from '@/server/api/training/training.schema'
 import type { GrammarResults } from '../grammar/results'
+import type { MixUps } from '../mix-ups/mix-ups'
 import type { WithAnswers } from './choices'
 import type { TrainingName } from './trainings'
 
@@ -24,7 +25,7 @@ export function emptyItem(key: string): TrainingItem {
 }
 
 export function itemsOf(
-  training: Exclude<TrainingName, 'grammar'>,
+  training: Exclude<TrainingName, 'grammar' | 'mix-ups'>,
   { answers, soon, leftOut }: WithAnswers,
 ): TrainingItem[] {
   const isSoon = new Set(soon)
@@ -47,7 +48,11 @@ export function withItems<T extends WithAnswers>(
 ): T {
   const answers: Record<string, boolean[]> = {}
   for (const item of items)
-    if (item.training !== 'grammar' && item.answers.length)
+    if (
+      item.training !== 'grammar' &&
+      item.training !== 'mix-ups' &&
+      item.answers.length
+    )
       answers[item.item] = item.answers
   return {
     ...training,
@@ -70,5 +75,21 @@ export const toGrammarResults = (items: TrainingItem[]): GrammarResults =>
   Object.fromEntries(
     items.flatMap((item) =>
       item.training === 'grammar' ? [[item.item, item.answers]] : [],
+    ),
+  )
+
+export const itemsOfMixUps = (mixUps: MixUps): TrainingItem[] =>
+  Object.entries(mixUps).map(([item, answers]) => ({
+    training: 'mix-ups',
+    item,
+    answers: [...answers],
+    isSoon: false,
+    isLeftOut: false,
+  }))
+
+export const toMixUps = (items: TrainingItem[]): MixUps =>
+  Object.fromEntries(
+    items.flatMap((item) =>
+      item.training === 'mix-ups' ? [[item.item, item.answers]] : [],
     ),
   )

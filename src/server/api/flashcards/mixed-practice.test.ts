@@ -200,3 +200,32 @@ test('refuses an unknown source', async () => {
   })
   expect(status).toBe(422)
 })
+
+test('the duel is about words that the user confused, mix-ups before single mistakes', async () => {
+  const user = await createUser()
+  await addCards(user, [
+    { text: '蜻蜓', pinyin: 'qing1 ting2' },
+    { text: '蝴蝶', pinyin: 'hu2 die2' },
+    { text: '蟋蟀', pinyin: 'xi1 shuai4' },
+    { text: '蚯蚓', pinyin: 'qiu1 yin3' },
+  ])
+  const mistake = { day: '2026-12-29', asked: '蜻蜓', isRight: false }
+  const confuse = (item: string, times: number) =>
+    user.request('PUT', '/training', {
+      items: [
+        {
+          training: 'mix-ups',
+          item,
+          answers: Array(times).fill(mistake),
+          isSoon: false,
+          isLeftOut: false,
+        },
+      ],
+    })
+  await confuse('蚯蚓|蜻蜓', 1)
+  await confuse('蝴蝶|蟋蟀', 2)
+  for (let i = 0; i < 5; i++) {
+    const { texts, similar } = await choose(user)
+    expect([texts[0], similar?.word].toSorted()).toEqual(['蝴蝶', '蟋蟀'])
+  }
+})

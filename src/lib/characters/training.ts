@@ -1,3 +1,4 @@
+import { confusedFirst } from '../mix-ups/mix-ups'
 import {
   drawAll,
   levelOf,
@@ -218,6 +219,8 @@ export interface Library {
   texts: ReadonlySet<string>
   /** Pinyin of characters to choose from. */
   sounds: string[]
+  /** What the user confused with a character, which may be whole words. */
+  confusedWith?: (char: string) => string[]
 }
 
 /** A question for each character, of all kinds in turn as far as the characters allow. */
@@ -233,7 +236,7 @@ export function askAbout<T extends TrainingCharacter>(
       [
         { character, kind: 'recall' as const },
         askGap(character, words, library, random),
-        askLookalikes(character, random),
+        askLookalikes(character, library, random),
         askSound(character, library, random),
       ].filter((question) => question !== null),
       random,
@@ -249,9 +252,10 @@ export function askAbout<T extends TrainingCharacter>(
 function askGap<T extends TrainingCharacter>(
   character: T,
   words: ReadonlyMap<number, TrainingWord>,
-  { chars, texts }: Library,
+  library: Library,
   random: () => number,
 ): Question<T> | null {
+  const { chars, texts } = library
   const { char, lookalikes } = character
   const fitting = character.readings
     .flatMap(({ wordIds }) => wordIds)
@@ -269,6 +273,7 @@ function askGap<T extends TrainingCharacter>(
   const isWrong = (other: string) =>
     !word.charText.includes(other) &&
     !texts.has(word.charText.replaceAll(char, other))
+  const confused = confusedChars(char, library).filter(isWrong)
   const alike = lookalikes.filter(isWrong)
   const others: string[] = []
   // a library has thousands of characters, of which the first ones nearly always fit
@@ -276,24 +281,32 @@ function askGap<T extends TrainingCharacter>(
     if (isWrong(other) && !lookalikes.includes(other)) others.push(other)
     if (others.length === OPTIONS - 1) break
   }
-  const wrong = [
+  const wrong = confusedFirst(confused, [
     ...alike.slice(0, LOOKALIKES_IN_GAP),
     ...others,
     ...alike.slice(LOOKALIKES_IN_GAP),
-  ].slice(0, OPTIONS - 1)
+  ]).slice(0, OPTIONS - 1)
   if (wrong.length < OPTIONS - 1) return null
   const options = shuffle([char, ...wrong], random)
   return { character, kind: 'gap', word, options }
 }
 
+/** One of them may be a word that was confused with the character. */
+const confusedChars = (char: string, { confusedWith }: Library) =>
+  (confusedWith?.(char) ?? []).filter((text) => [...text].length === 1)
+
 function askLookalikes<T extends TrainingCharacter>(
   character: T,
+  library: Library,
   random: () => number,
 ): Question<T> | null {
   const { char, lookalikes } = character
   const reading = character.readings.find((r) => r.definitions.length)
   if (!reading || lookalikes.length < OPTIONS - 1) return null
-  const wrong = shuffle(lookalikes, random).slice(0, OPTIONS - 1)
+  const wrong = confusedFirst(
+    confusedChars(char, library),
+    shuffle(lookalikes, random),
+  ).slice(0, OPTIONS - 1)
   const options = shuffle([char, ...wrong], random)
   return { character, kind: 'lookalikes', reading, options }
 }

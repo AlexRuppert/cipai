@@ -169,7 +169,10 @@ basis for every kind of learning and practice, also for later ones.
   is offered again, so that it shows whether it was a guess.
 - **"Untangle"** is a round for words and characters: it shows both side by side with the difference marked, then asks about six quick questions that switch
   between them. It needs no AI and changes no schedule.
-- **Where:** "Mix-ups" is in More under Train, and at the end of a session once nothing is due. It shows only while there are pairs.
+- **A round is about one pair,** the one that needs it most. The user can also start it for a pair of their choice.
+- **Where:** "Mix-ups" is in More under Train, and at the end of a session once nothing is due. It shows only while there are pairs. Its screen lists them side by side,
+  where the user can remove one.
+- **Kept with the account** like the results of the trainings, so they are part of a backup and the same on all devices.
 - **Tones** that are mixed up are practiced only in the tone training.
 - **Not in reviews:** there the user judges their own answer, so the app does not know what was confused. It neither asks nor guesses.
 

@@ -216,6 +216,11 @@
 | 2026-12-29 | A pair is a mix-up once it was confused at least twice, also if the two look or sound alike. It is solved after telling them apart on two different days. |
 | 2026-12-29 | Mixed-up tones are practiced only in the tone training. Rejected: asking in a review what a word was mixed up with, because it is hard to suggest the right words. |
 | 2026-12-29 | Mix-ups come first among the wrong answers in practice and as duels in AI exercises. A round "Untangle" for words and characters follows later, in More and at the end of a session, only while there are pairs. |
+| 2026-12-29 | An open text in the reader hides the footer, as a review does. The arrow above the text leads back to the list, which has it. |
+| 2026-12-29 | What the player does after a sentence is one choice in a menu: go on, wait, stop or repeat. All its controls are in one row. Rejected: a second row with all choices visible, and a sheet for all options. |
+| 2026-12-29 | When the player stops after each sentence, the large button reads the next one and the button for the sentence before reads this one again. An earlier sentence is reached by tapping it. |
+| 2026-12-29 | Mix-ups have a screen of their own in More, which lists the pairs before the round "Untangle" exists. Rejected: a line on the card of each word. They are part of a backup, like other training results. |
+| 2026-12-29 | "Untangle" is about one pair. The screen "Mix-ups" has a large button for the pair that needs it most, and a small one on each pair, although that leaves less room for the words. |
 
 Add a row when a product decision is made or reversed, and update the rules
 in [concepts](../concepts.md) or [AI](ai.md) to match.

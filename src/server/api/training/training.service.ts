@@ -1,4 +1,5 @@
-import { isEmptyItem } from '@/lib/training/items'
+import type { MixUps } from '@/lib/mix-ups/mix-ups'
+import { isEmptyItem, toMixUps } from '@/lib/training/items'
 import db, { type DbExecutor } from '@/server/db/connection'
 import { trainingItemsTable } from '@/server/db/schema'
 import { and, eq, getColumns } from 'drizzle-orm'
@@ -16,6 +17,15 @@ export abstract class TrainingService {
       .where(eq(table.userId, userId))
       .orderBy(table.training, table.item)
       .all() as TrainingDto.Item[]
+  }
+
+  static mixUps(userId: string): MixUps {
+    const items = db
+      .select(omit(getColumns(table), ['userId']))
+      .from(table)
+      .where(and(eq(table.userId, userId), eq(table.training, 'mix-ups')))
+      .all() as TrainingDto.Item[]
+    return toMixUps(items)
   }
 
   /** Replaces what is known about these items, so that sending the same twice is harmless. */

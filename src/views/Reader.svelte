@@ -16,6 +16,7 @@
   import type { TextWishes } from '@/lib/reader/text-wishes'
   import { createLatest } from '@/lib/search/search-state'
   import type { ReaderDto } from '@/server/api/reader/reader.schema'
+  import { isFooterHidden } from '@/stores/app'
   import { pointForText } from '@/stores/grammar'
   import {
     followServer,
@@ -167,6 +168,12 @@
     followServer(texts)
   }
 
+  // more room to read; the arrow above the text leads back to the footer
+  $effect(() => {
+    isFooterHidden.value = mode === 'text' && !!text
+    return () => (isFooterHidden.value = false)
+  })
+
   $effect(() => {
     const wanted = text
     untrack(() => loaded.load(wanted))
@@ -264,7 +271,11 @@
           />
         {/if}
       {:else if tab === 'new'}
-        <ReaderWords {loaded} />
+        <div
+          class="flex min-h-0 flex-1 flex-col pb-[env(safe-area-inset-bottom)]"
+        >
+          <ReaderWords {loaded} />
+        </div>
       {:else}
         <ReaderPage bind:this={page} {loaded} {isSaving} onSave={save} />
       {/if}

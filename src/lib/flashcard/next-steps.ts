@@ -25,6 +25,8 @@ export interface SessionEnd {
   toPractice: number
   /** Words that are not due and can be added to this session. */
   wellKnown: number
+  /** Pairs that the user confuses. */
+  mixUps: number
 }
 
 export interface NextStep {
@@ -36,6 +38,7 @@ export interface NextStep {
     | 'all'
     | 'learn'
     | 'practice'
+    | 'untangle'
     | 'mixed'
     | 'library'
     | 'search'
@@ -133,6 +136,11 @@ export function nextSteps(end: SessionEnd): {
       steps.push({
         kind: 'practice',
         label: `Practice words you often forget (${toPractice})`,
+      })
+    if (end.mixUps > 0)
+      steps.push({
+        kind: 'untangle',
+        label: `Untangle mix-ups (${end.mixUps})`,
       })
     steps.push({ kind: 'mixed', label: 'AI exercises' })
   }

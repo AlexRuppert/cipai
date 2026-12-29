@@ -1,4 +1,5 @@
 import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
+import type { Choice } from '../mix-ups/mix-ups'
 import type { Explanation } from '../dictionary/explanation'
 import { mainMeanings } from '../dictionary/meanings'
 import {
@@ -12,7 +13,6 @@ import type { ReviewItem } from './review'
 
 /** What the server chose to introduce one new word with. */
 export type Introduction = FlashcardDto.Output.Introductions[number]
-type Phrase = ReviewItem['flashcard']['phrase']
 
 /** A small question about a word, which is not rated. */
 export type Try =
@@ -64,11 +64,34 @@ export function meaningOf({
 
 const isHanzi = (text: string) => /^\p{Script=Han}+$/u.test(text)
 
+/**
+ * Which words or characters were told apart or confused by choosing this answer. Null for questions
+ * about tones or parts, and those with several tiles.
+ */
+export function choiceOf(
+  { flashcard: { phrase }, introduction }: ReviewItem,
+  question: Try,
+  option: string,
+): Omit<Choice, 'day'> | null {
+  const { kind, right, wrong } = question
+  if (kind === 'tones' || kind === 'build' || kind === 'order') return null
+  if (kind !== 'meaning')
+    return { asked: right, chosen: option, offered: wrong }
+  // each wrong meaning is the one of a word, in the same order
+  const offered = (introduction?.wrongWords ?? []).map((word) => word.charText)
+  const asked = phrase.charText
+  const chosen = option === right ? asked : offered[wrong.indexOf(option)]
+  return chosen === undefined ? null : { asked, chosen, offered }
+}
+
 /** What stands before and after the word in its example, or null if there is no single gap. */
 export function splitExample({
   charText,
   example,
-}: Phrase): [string, string] | null {
+}: {
+  charText: string
+  example?: { charText: string } | null
+}): [string, string] | null {
   const parts = example?.charText.split(charText) ?? []
   const [before, after] = parts
   // a sentence that is nothing but the word would have nothing to go by

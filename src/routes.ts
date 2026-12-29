@@ -41,6 +41,11 @@ export const routes = {
     'AI exercises',
     () => import('@/views/MixedPractice.svelte'),
   ),
+  '/mix-ups': later('Mix-ups', () => import('@/views/MixUps.svelte')),
+  '/mix-ups/untangle': later(
+    'Untangle',
+    () => import('@/views/Untangle.svelte'),
+  ),
   '/tones': later('Tones', () => import('@/views/ToneTrainer.svelte')),
   '/characters': later('Characters', () => import('@/views/Characters.svelte')),
   '/characters/train': later(

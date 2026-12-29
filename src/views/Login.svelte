@@ -22,6 +22,7 @@
   import '@/stores/grammar-results'
   import '@/stores/parts'
   import '@/stores/library'
+  import '@/stores/mix-ups'
   import '@/stores/mixed-practice'
   import '@/stores/reader'
   import '@/stores/recent-searches'

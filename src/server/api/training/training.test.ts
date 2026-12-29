@@ -24,6 +24,13 @@ const character: TrainingItem = {
   isLeftOut: false,
 }
 
+const mixUp: TrainingItem = {
+  training: 'mix-ups',
+  item: '买|卖',
+  answers: [{ day: '2026-12-29', asked: '买', isRight: false }],
+  ...NO,
+}
+
 const all = async (user: TestUser) =>
   (await user.request<TrainingItem[]>('GET', '/training')).body
 const save = async (user: TestUser, ...items: unknown[]) =>
@@ -55,6 +62,13 @@ test('only the common parts of characters can be trained', async () => {
   expect(await save(user, { ...water, item: '寸' })).toBe(422)
 })
 
+test('a confused pair is kept with what was asked', async () => {
+  const user = await createUser()
+  const tones = { ...mixUp, item: '2-3|2-4' }
+  expect(await save(user, mixUp, tones)).toBe(200)
+  expect(await all(user)).toEqual([tones, mixUp])
+})
+
 test('an item without answers and choices is deleted', async () => {
   const user = await createUser()
   await save(user, hear, character)
@@ -82,6 +96,8 @@ test.each([
   ['an unknown point', { ...grammar, item: 'nothing' }],
   ['a word', { ...character, item: '请问你' }],
   ['answers of another training', { ...hear, answers: grammar.answers }],
+  ['a pair of one', { ...mixUp, item: '买' }],
+  ['a pair without what was asked', { ...mixUp, answers: grammar.answers }],
   ['too many answers', { ...hear, answers: Array(9).fill(true) }],
 ])('%s is refused', async (_, item) => {
   const user = await createUser()

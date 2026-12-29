@@ -11,6 +11,7 @@ import { isNear, MEANING_PARTS } from '@/lib/characters/meaning-parts'
 import { findRelatives, hasPart, soundPart } from '@/lib/characters/roles'
 import { askAbout, type SoundFamily } from '@/lib/characters/training'
 import { isHanzi } from '@/lib/dictionary/pinyin'
+import { confusedTexts } from '@/lib/mix-ups/mix-ups'
 import { statusOf } from '@/lib/reader/reading'
 import {
   collectCharacters,
@@ -33,6 +34,7 @@ import { and, eq, inArray, lt, lte, min } from 'drizzle-orm'
 import { mapProp } from '../collection'
 import { partMeaning, rolesOf } from './character-roles'
 import { ownTexts, ownWords } from '../flashcards/own-words'
+import { TrainingService } from '../training/training.service'
 import type { CharactersDto } from './characters.schema'
 
 /** Characters after these are rare in everyday texts. */
@@ -157,7 +159,12 @@ export abstract class CharacterOverviewService {
         ),
       })),
       new Map(described.map((word) => [word.id, word])),
-      { chars: ownChars, texts, sounds: CharacterOverviewService.sounds() },
+      {
+        chars: ownChars,
+        texts,
+        sounds: CharacterOverviewService.sounds(),
+        confusedWith: confusedTexts(TrainingService.mixUps(userId)),
+      },
     )
 
     const options = [

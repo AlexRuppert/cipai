@@ -4,6 +4,7 @@
   import { convertPinyinToToneMarks } from '@/lib/dictionary/pinyin'
   import { createDoubleTapGuard } from '@/lib/double-tap'
   import { answerKeys } from '@/lib/shortcuts'
+  import { rememberChoice } from '@/stores/mix-ups'
   import type { CharactersDto } from '@/server/api/characters/characters.schema'
   import AnswerBox from './AnswerBox.svelte'
   import AnswerOption from './AnswerOption.svelte'
@@ -49,6 +50,12 @@
     if (chosen || isDoubleTap()) return
     chosen = option
     onAnswer(option === right)
+    if (question.kind !== 'sound')
+      rememberChoice({
+        asked: right,
+        chosen: option,
+        offered: question.options,
+      })
   }
 
   const handleKey = answerKeys(

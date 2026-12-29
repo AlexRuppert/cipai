@@ -18,16 +18,6 @@ The order implies no priority.
 **After reading,** later: a short round from the sentences that AI [prepared](concepts/ai.md#help-for-a-text), made by the app without another request. Such as filling gaps with words of the
 text, or hearing a sentence and putting its parts in order. No schedule changes. The details are still to discuss.
 
-### Reader mode
-
-Wanted next; the details are still to discuss.
-
-- **More room to read:** an open text hides the footer, as a review session does. An arrow at the top left goes back to the list of texts, with the footer.
-- **[Hearing a text](business-logic/reading.md#hearing-a-text),** whose controls are messy today:
-  - A mode that does not go on by itself: it reads a sentence and moves to the next one only when the user says so.
-  - **Repeat** needs a longer pause between the repetitions.
-  - The controls are too crowded on an iPhone and need a new layout.
-
 ### AI
 
 The rules are in [concepts](concepts/ai.md#ai). What they describe is built.
@@ -38,17 +28,6 @@ The intent is in [concepts](concepts.md#grammar). Built: the list with search an
 [catalogue](grammar-catalogue.md).
 
 **Later:** building sentences.
-
-### Mix-ups
-
-Wanted next. The intent is decided and in [concepts](concepts.md#mix-ups); nothing of it is built. Today the app only knows that an answer was wrong. Two steps:
-
-1. **Remember and reuse:** store wrong choices, find the pairs and when they are solved, let the user remove one, and offer them as wrong answers in practice and as duels in AI exercises.
-   Tries choose their wrong words in `IntroductionService.wrongWords`, and [WordTry.svelte](../src/components/WordTry.svelte) passes on only whether the answer was right. Duels take
-   their pairs from `findSimilar` in the [mixed practice service](../src/server/api/flashcards/mixed-practice.service.ts).
-2. **"Untangle"** and its place in More and at the end of a session, once real use shows that enough pairs come together.
-
-To settle when building: where the user sees and removes pairs before step 2, and whether mix-ups are part of a backup.
 
 ### Idea backlog
 

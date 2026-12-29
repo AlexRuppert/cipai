@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test'
 import { sentencesWith } from './helped-text'
-import { nextSpoken, partsOf, stepsFor } from './playback'
+import { nextSpoken, partsOf, pauseAfter, stepsFor } from './playback'
+import type { AfterSentence } from './saved-text'
 
 /** "他|把|书" are the words; the parts of AI, if any, are separate. */
 function cut(words: string, parts?: string[]) {
@@ -51,17 +52,38 @@ test('nothing is lost between the parts', () => {
 test('the whole sentence follows its parts', () => {
   const [sentence] = sentencesWith('他来了，我走了。', new Map())
   const words = ['他', '来', '了', '，', '我', '走', '了', '。']
-  const steps = (pauses: boolean, parts: boolean) =>
-    stepsFor(sentence!, words, { slow: false, pauses, parts }).map(
-      ({ range, hasPause }) => [...range, hasPause],
+  const steps = (afterSentence: AfterSentence, parts: boolean) =>
+    stepsFor(sentence!, words, { slow: false, afterSentence, parts }).map(
+      ({ range, pause }) => [...range, pause],
     )
-  expect(steps(false, false)).toEqual([[0, 8, false]])
-  expect(steps(true, false)).toEqual([[0, 8, true]])
-  expect(steps(false, true)).toEqual([
-    [0, 4, true],
-    [4, 8, true],
-    [0, 8, false],
+  expect(steps('go', false)).toEqual([[0, 8, 'short']])
+  expect(steps('wait', false)).toEqual([[0, 8, 'say']])
+  expect(steps('stop', true)).toEqual([
+    [0, 4, 'say'],
+    [4, 8, 'say'],
+    [0, 8, 'none'],
   ])
+  expect(steps('repeat', true).at(-1)).toEqual([0, 8, 'think'])
+})
+
+test('a sentence that is a part itself leaves time to repeat it', () => {
+  const [sentence] = sentencesWith('好！', new Map())
+  const pause = (afterSentence: AfterSentence) =>
+    stepsFor(sentence!, ['好', '！'], {
+      slow: false,
+      afterSentence,
+      parts: true,
+    }).map((step) => step.pause)
+  expect(pause('go')).toEqual(['say'])
+  expect(pause('stop')).toEqual(['none'])
+  expect(pause('repeat')).toEqual(['think'])
+})
+
+test('repeating leaves more time than saying it takes', () => {
+  expect(pauseAfter('none', 4000)).toBe(0)
+  expect(pauseAfter('short', 4000)).toBe(250)
+  expect(pauseAfter('say', 4000)).toBe(4700)
+  expect(pauseAfter('think', 4000)).toBe(7000)
 })
 
 test('what is not Chinese is skipped', () => {

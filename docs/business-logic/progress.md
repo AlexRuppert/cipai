@@ -49,8 +49,30 @@ change it too.
 
 ## Training results
 
-Answers and choices ("Train soon", "Do not ask") of the character, part, tone and grammar training belong to the account. The device keeps a copy, so an answer never waits
+Answers and choices ("Train soon", "Do not ask") of the character, part, tone and grammar training, and the [mix-ups](#mix-ups), belong to the account. The device keeps a copy, so an answer never waits
 for the connection; what could not be sent is sent with the next answer, when a training is opened, when the app starts, or when the connection or the user returns. Opening a training first loads what was answered on
 other devices. If two devices change the same character, tone or point, the one that sends last counts.
 
 Results from before 2026-12-27 were only on the device. They are added to the account by themselves, except where it already knows something about the same item.
+
+## Mix-ups
+
+The app remembers which wrong answer the user chose, as a pair with the right one and the day.
+
+- **Where from.** Questions for new words and in practice whose answers are words, meanings or characters, matching pairs, the character training, hearing tones, and
+  gaps, duels and riddles of AI exercises. The first guess at a new word does not count, nor does an AI question that was removed. Questions with
+  tiles, about parts, or about how a character is read are left out, because they do not confuse one word or character with another.
+- **State.** A pair that was confused twice is a mix-up, until the two were told apart on two different days. One mistake was a guess if they are told apart the next
+  time. Either way, another mistake makes the pair a mix-up again. Telling apart means that both could be chosen and the answer was right.
+- **Offered again.** In questions for new words, in practice and in the character training, what was confused with the word or character comes first among the wrong answers, also after a single mistake. A word
+  that means or sounds the same is still left out. The duel of a round of AI exercises takes a mix-up if there is one, then a pair confused once, then two similar words. Both words must
+  have been met, and one of them must be among the words that the round may use.
+- **The screen** "Mix-ups" in More lists the pairs of words and characters, the latest first, only while there are any. A tap opens the card of a word. Removing a pair
+  forgets its mistakes, and "Undo" brings them back.
+- **Tones** that were confused are remembered but not shown. The [tone training](tones.md) asks missed tones more often anyway.
+- **Untangle** is a round about one pair, without AI and without changing the schedule. It is started with the large button on the screen, with the small one on a pair, or at the end of a [session](review.md#end-of-a-session) once
+  nothing is due. Unless the user chose the pair, it takes one that was not told apart today, the most often confused first.
+  - It shows both side by side and marks the characters that differ. If only one character differs, its parts are below, with those marked that the other one lacks.
+  - Then come six questions, three with each of the two as the right answer: the word for a meaning, for the sound (or pinyin, without a voice or if Listen shows pinyin) or for a gap in its example
+    sentence with English, and the meaning of a word. What would have two right answers is left out, such as the meaning if both mean the same. If nothing can be asked about one of them, the pair has no button.
+  - The answers count for the pair like all others. The end says whether it is solved or needs another day, and offers the next pair.

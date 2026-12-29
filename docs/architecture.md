@@ -59,6 +59,7 @@ and validation instructions.
 | Import and export | [lists, Anki format, backup format, saving files](../src/lib/transfer), [export service](../src/server/api/flashcards/export.service.ts), [loading a backup](../src/server/api/flashcards/import.service.ts), [import view](../src/views/ImportWords.svelte) |
 | Tone training | [spoken tones](../src/lib/tones/tones.ts), [rounds and progress](../src/lib/tones/training.ts), [choices shared with characters](../src/lib/training/choices.ts), [pitch of a recording](../src/lib/tones/pitch.ts), [verdict and its limits](../src/lib/tones/judge-tones.ts), [microphone](../src/lib/speech/recorder.ts), [progress](../src/stores/tones.ts), [service](../src/server/api/tones/tones.service.ts), [view](../src/views/ToneTrainer.svelte) |
 | Training results in the account | [items](../src/lib/training/items.ts), [device and account](../src/lib/training/sync.ts), [loading all](../src/stores/training.ts), [service](../src/server/api/training/training.service.ts) |
+| Mix-ups | [state of a pair and what to offer](../src/lib/mix-ups/mix-ups.ts), [remembering a choice](../src/stores/mix-ups.ts), [which choice an answer was](../src/lib/flashcard/introduction.ts), `TrainingService.mixUps`, [view](../src/views/MixUps.svelte), [questions of a round](../src/lib/mix-ups/untangle.ts), [round](../src/views/Untangle.svelte) |
 | Tags | [tags controller](../src/server/api/tags/tags.controller.ts), [tags service](../src/server/api/tags/tags.service.ts), [on a card](../src/components/CardTags.svelte), [form to change them](../src/components/TagsPicker.svelte) |
 | Tags | [all tags of the user](../src/stores/tags.ts), [screen](../src/views/Tags.svelte), [service](../src/server/api/tags/tags.service.ts) |
 | Tags by AI | [rules for one and many words](../src/lib/tags/tagging.ts), [request and parser](../src/lib/llm/parseTagging.ts), [one word](../src/stores/tag-suggestions.ts), [many words](../src/stores/bulk-tagging.ts), [dialog](../src/components/BulkTagging.svelte) |
@@ -91,7 +92,8 @@ Better Auth owns users, sessions and accounts. Application tables include:
   of the day, does not count and is replaced by the next. What AI said about
   their sentences is stored with them, and what it said about words and names as one JSON value, such as `{"words":[{"word":"垃圾","isKey":true}]}`. New kinds of help need no migration.
 - **Skipped phrases:** suggestions a user does not want now, with the time until which they stay hidden.
-- **Training items:** the last answers and the choices about one character, part of characters, tone or pair, or grammar point. Such as "hear", "2-4", [true, false].
+- **Training items:** the last answers and the choices about one character, part of characters, tone or pair, or grammar point, and pairs that the user confused. Such as "hear", "2-4", [true, false], or
+  "mix-ups", "买|卖", [{"day":"2026-12-29","asked":"买","isRight":false}].
 - **Tags:** user-owned records joined many-to-many with flashcards.
 - **Word lists:** a list, or a section with the list as its parent, and their words in order. A word is stored as Hanzi and
   pinyin (empty while its reading is open), without a reference to phrases, because the dictionary may not have it yet.

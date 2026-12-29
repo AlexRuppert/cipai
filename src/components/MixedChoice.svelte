@@ -10,6 +10,7 @@
     type ChoiceQuestion,
   } from '@/lib/mixed-practice/round'
   import { answerKeys } from '@/lib/shortcuts'
+  import { rememberChoice } from '@/stores/mix-ups'
   import { untrack } from 'svelte'
   import AnswerOptions from './AnswerOptions.svelte'
   import GapSentence from './GapSentence.svelte'
@@ -65,13 +66,23 @@
     onAnswer(!wrong.length)
   }
 
+  /** Only now, because the answer to a question that is removed does not count. */
+  function goOn() {
+    if (question.kind !== 'reply') {
+      const offered = options.map(joinWords)
+      for (const chosen of wrong.length ? wrong : [right])
+        rememberChoice({ asked: right, chosen, offered })
+    }
+    onNext()
+  }
+
   function showClue() {
     if (!isDoubleTap()) shownClues += 1
   }
 
   const handleKey = answerKeys(
     () => {
-      if (isDone) onNext()
+      if (isDone) goOn()
       else if (hasMoreClues) showClue()
     },
     (index) => {
@@ -127,7 +138,7 @@
     {#if hasMoreClues && !isDone}
       <MainButton isSecond onclick={showClue}>Next clue</MainButton>
     {:else}
-      <MainButton isShown={isDone} onclick={onNext}>{nextLabel}</MainButton>
+      <MainButton isShown={isDone} onclick={goOn}>{nextLabel}</MainButton>
     {/if}
   {/snippet}
 </TrainingStep>

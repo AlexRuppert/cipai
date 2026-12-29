@@ -4,6 +4,7 @@
   import { convertPinyinToToneMarks } from '@/lib/dictionary/pinyin'
   import { createDoubleTapGuard } from '@/lib/double-tap'
   import {
+    choiceOf,
     meaningOf,
     splitExample,
     type Try,
@@ -15,6 +16,7 @@
   import { shuffle } from '@/lib/training/certainty'
   import { withCorrections } from '@/stores/corrections'
   import { withExplanation } from '@/stores/explanations'
+  import { rememberChoice } from '@/stores/mix-ups'
   import AudioButton from './AudioButton.svelte'
   import AnswerBox from './AnswerBox.svelte'
   import AnswerOption from './AnswerOption.svelte'
@@ -129,6 +131,9 @@
     if (!chosen.length && isDoubleTap()) return
     chosen = [...chosen, option]
     if (isDone && !canHearFirst) play()
+    // nobody can know a word that was never shown
+    const choice = isGuess ? null : choiceOf(item, question, option)
+    if (choice) rememberChoice(choice)
   }
 
   function goOn() {

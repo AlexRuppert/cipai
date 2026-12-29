@@ -134,7 +134,7 @@ X leaves a session for the screen from which the user came, or for the library i
 The end screen names the forgotten words, three at first. A tap on one of them, or on a word that reached a
 higher level, opens its dictionary card in place. The screen offers one next step: another session while
 something is due, or all words after a limited session, and below it new words to learn while some wait. Only when nothing is due does it also offer the
-next two days, practice, [AI exercises](#ai-exercises) and a suggested word.
+next two days, practice, "Untangle" while there are [mix-ups](progress.md#mix-ups), [AI exercises](#ai-exercises) and a suggested word.
 
 After a session of eight minutes or more, also if that length was chosen only for this session, the screen offers up to three well-known words as
 well, even while something is due. They are Solid or Strong, not due and not reviewed in the last 24 hours, and
@@ -184,7 +184,7 @@ words; opening the screen asks nothing.
 
 - **Suggested words.** Reviewed at least once, not excluded and not due, with up to four Hanzi. Often forgotten words that are still Shaky or Familiar come first, then
   the least known. Four are drawn from the first twelve. If one of these has a [similar word](#practice) that the user has met, it comes first.
-- **Formats.** Each word is asked in two of them. A word with a similar one has two duels instead, one sentence for each of both. A mini mystery ends the round.
+- **Formats.** Each word is asked in two of them. A word with a similar one, or one that the user [confused](progress.md#mix-ups) with it, has two duels instead, one sentence for each of both. A mini mystery ends the round.
   - **Gap:** a sentence without the word, its English meaning, and four words.
   - **Riddle:** three clues in Chinese, from vague to obvious, and four words. "Next clue" shows the next one, as does a wrong choice. The answer is right if
     there was no wrong choice, however many clues were shown.

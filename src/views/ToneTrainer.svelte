@@ -25,12 +25,14 @@
     countGroups,
     reasonFor,
     soundOf,
+    SOUNDS,
     type Sound,
   } from '@/lib/tones/training'
   import type { Reason } from '@/lib/training/choices'
   import type { TonesDto } from '@/server/api/tones/tones.schema'
   import { isFooterHidden } from '@/stores/app'
   import { saveToneSettings, toneProgress, toneSettings } from '@/stores/tones'
+  import { rememberChoice } from '@/stores/mix-ups'
   import { syncTraining } from '@/stores/training'
   import { loadUserSettings } from '@/stores/user-settings'
   import SlidersHorizontal from '@lucide/svelte/icons/sliders-horizontal'
@@ -198,7 +200,14 @@
             {...shared}
             words={comparable}
             sounds={alike}
-            onAnswer={(isRight) => answer(current, isRight)}
+            onAnswer={(isRight, chosen) => {
+              answer(current, isRight)
+              rememberChoice({
+                asked: soundOf(current)!,
+                chosen,
+                offered: [...SOUNDS],
+              })
+            }}
           />
         {/if}
       {/key}

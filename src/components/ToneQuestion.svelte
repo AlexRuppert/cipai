@@ -17,6 +17,7 @@
     isBeginner,
     nameOfSound,
     toSound,
+    type Sound,
     type Sounds,
   } from '@/lib/tones/training'
   import type { TonesDto } from '@/server/api/tones/tones.schema'
@@ -42,7 +43,7 @@
     /** Why it is asked. Shown with the answer, which it could give away. */
     reason: string
     nextLabel: string
-    onAnswer: (isRight: boolean) => void
+    onAnswer: (isRight: boolean, chosen: Sound) => void
     onNext: () => void
   }
 
@@ -90,7 +91,7 @@
     if (isAnswered || (!isReady && isDoubleTap())) return
     isReady = true
     chosen[index] = tone
-    if (isAnswered) onAnswer(isRight)
+    if (isAnswered) onAnswer(isRight, toSound(answer))
   }
 
   const hear = (rate?: number) => readAloud(word.charText, null, rate)

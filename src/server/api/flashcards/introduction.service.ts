@@ -13,6 +13,7 @@ import {
 import { mainFirst, mainMeanings } from '@/lib/dictionary/meanings'
 import { shareMeaning } from '@/lib/dictionary/synonyms'
 import type { Explanation } from '@/lib/dictionary/explanation'
+import { confusedFirst, confusedTexts } from '@/lib/mix-ups/mix-ups'
 import { hasReading, readingsIn } from '@/lib/suggestions/shared-characters'
 import { isUseful } from '@/lib/suggestions/suggest'
 import { shuffle } from '@/lib/training/certainty'
@@ -28,6 +29,7 @@ import { and, eq, inArray, lte } from 'drizzle-orm'
 import { CharacterOverviewService } from '../characters/characters.service'
 import { partMeaning, rolesOf } from '../characters/character-roles'
 import { mapProp } from '../collection'
+import { TrainingService } from '../training/training.service'
 import type { FlashcardDto } from './flashcards.schema'
 import { ownTexts, ownWords, type LibraryWord } from './own-words'
 
@@ -82,6 +84,8 @@ export abstract class IntroductionService {
       .all()
     if (!words.length) return []
     const library = ownTexts(userId)
+    const confusedWith = confusedTexts(TrainingService.mixUps(userId))
+    const confused = IntroductionService.confused(words, confusedWith)
     const others = IntroductionService.others(words, library)
     const metWords = isPractice
       ? []
@@ -95,11 +99,12 @@ export abstract class IntroductionService {
       mapProp(library, 'charText'),
       met,
       metCharacters,
+      confusedWith,
     )
     const related = IntroductionService.related(words, metWords)
     return words.map((word) => ({
       id: word.id,
-      wrongWords: IntroductionService.wrongWords(word, others),
+      wrongWords: IntroductionService.wrongWords(word, confused(word), others),
       related: related(word),
       isGuessable: [...word.charText].every((char) => met.has(char)),
       characters: characters(word),
@@ -148,6 +153,39 @@ export abstract class IntroductionService {
     return (word) => (idsOf.get(word) ?? []).flatMap((id) => byId.get(id) ?? [])
   }
 
+  /** Looks up everything at once, and returns what the user confused with a word. */
+  private static confused(
+    words: Word[],
+    confusedWith: (text: string) => string[],
+  ): (word: Word) => Word[] {
+    const texts = [
+      ...new Set(words.flatMap(({ charText }) => confusedWith(charText))),
+    ]
+    if (!texts.length) return () => []
+    const found = db
+      .select({
+        charText: phrasesTable.charText,
+        pinyinText: phrasesTable.pinyinText,
+        definitions: phrasesTable.definitions,
+        explanation: phrasesTable.explanation,
+      })
+      .from(phrasesTable)
+      .where(
+        and(
+          inArray(phrasesTable.charText, listed(texts)),
+          eq(phrasesTable.isRetired, false),
+        ),
+      )
+      .orderBy(phrasesTable.rank)
+      .all()
+    const byText = Map.groupBy(
+      IntroductionService.answers(found),
+      ({ charText }) => charText,
+    )
+    return ({ charText }) =>
+      confusedWith(charText).flatMap((text) => byText.get(text) ?? [])
+  }
+
   /** Words that can be offered as wrong ones, the best first. */
   private static others(words: Word[], library: { id: number }[]): Word[] {
     const columns = {
@@ -179,7 +217,16 @@ export abstract class IntroductionService {
       .all()
       .filter(({ definitions, rank }) => isUseful(definitions, rank))
     // the other new words come first, as these are what the user mixes up now
-    return [...shuffle(words), ...shuffle(own), ...shuffle(common)]
+    return IntroductionService.answers([
+      ...shuffle(words),
+      ...shuffle(own),
+      ...shuffle(common),
+    ])
+  }
+
+  /** Those that are short enough to choose, with what they usually mean. */
+  private static answers(words: Word[]): Word[] {
+    return words
       .map(({ charText, pinyinText, ...meanings }) => ({
         charText,
         pinyinText,
@@ -191,7 +238,12 @@ export abstract class IntroductionService {
       )
   }
 
-  private static wrongWords(word: Word, others: Word[]): Word[] {
+  private static wrongWords(
+    word: Word,
+    /** By the user, who has to tell them apart. */
+    confused: Word[],
+    others: Word[],
+  ): Word[] {
     if (!word.definitions.length) return []
     const main = { ...word, definitions: mainMeanings(word) }
     // a single verb among nouns would give itself away, and so would a single long word
@@ -199,7 +251,8 @@ export abstract class IntroductionService {
       Number(isVerb(other) === isVerb(main)) * 2 +
       Number(other.charText.length === word.charText.length)
     const chosen: Word[] = []
-    for (const other of others.toSorted((a, b) => likeness(b) - likeness(a))) {
+    const sorted = others.toSorted((a, b) => likeness(b) - likeness(a))
+    for (const other of [...confused, ...sorted]) {
       if (chosen.length === WRONG) break
       const isClear = [word, ...chosen].every(
         (taken) =>
@@ -220,6 +273,7 @@ export abstract class IntroductionService {
     met: ReadonlySet<string>,
     /** The same with their readings, the best known first. */
     metCharacters: MetCharacter[],
+    confusedWith: (text: string) => string[],
   ): (word: Word) => Character[] {
     const newIn = (word: Word) =>
       [...new Map(readingsIn(word).map((r) => [r.char, r])).values()]
@@ -272,7 +326,12 @@ export abstract class IntroductionService {
           lookalikes:
             lookalikes.length < WRONG
               ? []
-              : shuffle(lookalikes).slice(0, WRONG),
+              : confusedFirst(
+                  confusedWith(char).filter((other) =>
+                    lookalikes.includes(other),
+                  ),
+                  shuffle(lookalikes),
+                ).slice(0, WRONG),
         }
       })
   }

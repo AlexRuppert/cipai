@@ -14,6 +14,7 @@ const end = (state: Partial<SessionEnd>) => {
     dueOverall: 0,
     toPractice: 0,
     wellKnown: 0,
+    mixUps: 0,
     ...state,
   })
   return [text, ...steps.map(({ kind }) => (kind === main ? `*${kind}` : kind))]
@@ -32,6 +33,17 @@ test('a session with all words', () => {
     '*retry',
     'library',
   ])
+})
+
+test('mix-ups are offered once nothing is due', () => {
+  expect(end({ mixUps: 2, days: 2 })).toEqual([
+    'Nothing is due in the next 2 days.',
+    'untangle',
+    'mixed',
+    '*library',
+  ])
+  expect(end({ mixUps: 2, waiting: 4 })).not.toContain('untangle')
+  expect(end({ mixUps: 2, isPractice: true })).not.toContain('untangle')
 })
 
 test('a limited session tells the chosen words from all', () => {

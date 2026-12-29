@@ -105,7 +105,7 @@ The same place exports all words as a text file for Anki. In the library, "More"
 On phones, files are handed to the share sheet; elsewhere they are downloaded.
 
 "Save a backup" writes a ZIP file with readable JSON: words with notes, tags, schedules and all answers, lists, texts with their
-explanations, skipped suggestions, sentences by AI for grammar, and the character, part, tone and grammar training. Settings, the AI key and shared AI
+explanations, skipped suggestions, sentences by AI for grammar, and the character, part, tone and grammar training with the mix-ups. Settings, the AI key and shared AI
 answers are not in it.
 
 "Load a backup" takes such a file, also one of an earlier version of the app, shows how many words and texts it has, and adds it by the

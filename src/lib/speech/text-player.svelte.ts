@@ -2,7 +2,6 @@ import type { TextSentence } from '@/lib/reader/helped-text'
 import {
   nextSpoken,
   pauseAfter,
-  SHORT_PAUSE,
   SLOW_RATE,
   stepsFor,
   type PlaybackOptions,
@@ -25,7 +24,8 @@ export class TextPlayer {
    */
   position = $state<number | null>(null)
   isPlaying = $state<boolean>(false)
-  isRepeating = $state<boolean>(false)
+  /** The sentence was read to its end, and the user decides what comes next. */
+  isDone = $state<boolean>(false)
   /** What is heard right now, or can be repeated. */
   range = $state.raw<Range | null>(null)
 
@@ -37,12 +37,20 @@ export class TextPlayer {
     this.#source = source
   }
 
-  /** Call it in the handler of a tap, or Safari stays silent. */
-  play(position = this.position) {
-    const next = this.#find(position, 0)
+  /**
+   * Starts at this place, or goes on: with the next sentence if this one is done. Call it in the
+   * handler of a tap, or Safari stays silent.
+   */
+  play(position?: number) {
+    const following =
+      position === undefined && this.isDone
+        ? this.#find(this.position, 1)
+        : undefined
+    const next = following ?? this.#find(position ?? this.position, 0)
     if (!next) return
     const [start] = next.range
     if (start !== this.position) this.#step = 0
+    this.isDone = false
     this.position = start
     this.isPlaying = true
     this.#speak()
@@ -58,14 +66,32 @@ export class TextPlayer {
     this.pause()
     this.position = null
     this.range = null
+    this.isDone = false
     this.#step = 0
   }
 
-  /** To the next sentence or the one before. Keeps playing, or stays silent. */
+  /** To the next sentence or the one before. Stays silent only if the user paused. */
   skip(by: 1 | -1) {
     const next = this.#find(this.position, by)
+    if (!next && by === 1) return
+    if (this.isDone) this.isPlaying = true
     // before the first one, it starts again
-    if (next || by === -1) this.#goTo(next ?? this.#find(this.position, 0))
+    this.#goTo(next ?? this.#find(this.position, 0))
+  }
+
+  /** Reads this sentence from its start. */
+  again() {
+    this.isPlaying = true
+    this.restart()
+  }
+
+  /** To the sentence at this place, without reading it. Changes nothing within the same sentence. */
+  moveTo(position: number) {
+    const next = this.#find(position, 0)
+    const here = this.#find(this.position, 0)
+    if (!next || !here || next.range[0] === here.range[0]) return
+    this.pause()
+    this.#goTo(next)
   }
 
   /** After another way to read was chosen: it starts with this sentence. */
@@ -88,6 +114,7 @@ export class TextPlayer {
     this.#halt()
     this.position = sentence.range[0]
     this.#step = 0
+    this.isDone = false
     this.range = sentence.range
     if (this.isPlaying) this.#speak()
   }
@@ -118,10 +145,12 @@ export class TextPlayer {
     const began = performance.now()
     speak(text, this.#source.options().slow ? SLOW_RATE : 1, {
       onEnd: () => {
-        const wait = step.hasPause
-          ? pauseAfter(performance.now() - began)
-          : SHORT_PAUSE
-        this.#timer = setTimeout(() => this.#advance(), wait)
+        // something else may have been chosen meanwhile
+        const { pause } = this.#steps()[this.#step] ?? step
+        this.#timer = setTimeout(
+          () => this.#advance(),
+          pauseAfter(pause, performance.now() - began),
+        )
       },
       onStop: () => this.pause(),
     })
@@ -133,7 +162,12 @@ export class TextPlayer {
       return this.#speak()
     }
     this.#step = 0
-    if (!this.isRepeating) {
+    const { afterSentence } = this.#source.options()
+    if (afterSentence === 'stop') {
+      this.isDone = true
+      return this.pause()
+    }
+    if (afterSentence !== 'repeat') {
       const next = this.#find(this.position, 1)
       if (!next) return this.pause()
       this.position = next.range[0]

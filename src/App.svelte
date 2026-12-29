@@ -12,6 +12,7 @@
   import Settings2 from '@lucide/svelte/icons/settings-2'
   import Shuffle from '@lucide/svelte/icons/shuffle'
   import Sprout from '@lucide/svelte/icons/sprout'
+  import Split from '@lucide/svelte/icons/split'
   import SquareLibrary from '@lucide/svelte/icons/square-library'
   import Tags from '@lucide/svelte/icons/tags'
   import UserRound from '@lucide/svelte/icons/user-round'
@@ -32,9 +33,11 @@
   import { comparedWords } from '@/stores/comparison'
   import { entryToCorrect } from '@/stores/corrections'
   import { openGrammarPoint } from '@/stores/grammar'
+  import { mixUps } from '@/stores/mix-ups'
   import { cardOfOpenNote } from '@/stores/notes'
   import { loadUserSettings } from '@/stores/user-settings'
   import { fitButtons } from '@/lib/footer'
+  import { openMixUps } from '@/lib/mix-ups/mix-ups'
   import { planPath } from '@/lib/flashcard/session-plan'
   import { POPUP_ROOM } from '@/lib/popup-room'
   import { innerWidth } from 'svelte/reactivity/window'
@@ -69,7 +72,7 @@
     { route: '/reader', label: 'Reader', icon: BookOpenText },
   ]
   /** Always reached through More, where three fit in a row. */
-  const MORE_GROUPS: Group[] = [
+  const moreGroups: Group[] = $derived([
     {
       title: 'Words',
       screens: [
@@ -95,6 +98,9 @@
         { route: '/characters', label: 'Characters', icon: Languages },
         { route: '/grammar', label: 'Grammar', icon: Blocks },
         { route: '/tones', label: 'Tones', icon: Ear },
+        ...(openMixUps(mixUps.value).length
+          ? [{ route: '/mix-ups' as const, label: 'Mix-ups', icon: Split }]
+          : []),
       ],
     },
     {
@@ -105,7 +111,7 @@
         { route: '/statistics', label: 'Statistics', icon: ChartColumn },
       ],
     },
-  ]
+  ])
   /** The last row of More, together with the debug tools. */
   const APP_SCREENS: Screen[] = [
     { route: '/settings', label: 'Settings', icon: Settings2 },
@@ -121,7 +127,7 @@
   let activeView = $state<ViewMode>('/search')
   let isMoreOpen = $state<boolean>(false)
   const isMoreActive = $derived(
-    [...MORE_GROUPS.flatMap(({ screens }) => screens), ...lastScreens].some(
+    [...moreGroups.flatMap(({ screens }) => screens), ...lastScreens].some(
       ({ route, path }) => !path && route === activeView,
     ),
   )
@@ -130,6 +136,7 @@
     '/': '/search',
     '/characters/train': '/characters',
     '/characters/parts': '/characters',
+    '/mix-ups/untangle': '/mix-ups',
     '/grammar/practice': '/grammar',
     '/grammar/:id': '/grammar',
     '/lists/suggest': '/lists',
@@ -143,6 +150,7 @@
     '/characters/train',
     '/characters/parts',
     '/grammar/practice',
+    '/mix-ups/untangle',
   ]
   /** Changing it reloads the current view. */
   let viewVersion = $state<number>(0)
@@ -228,7 +236,7 @@
           class="animate-rise-in w-80 max-w-[calc(100vw-1rem)] rounded-xl border border-surface-300-700 bg-surface-50-950 p-2 shadow-lg"
         >
           <nav class="flex flex-col gap-1" aria-label="More">
-            {#each MORE_GROUPS as { title, screens } (title)}
+            {#each moreGroups as { title, screens } (title)}
               <h2 class="heading px-3 pt-1 text-sm">{title}</h2>
               <div class="grid grid-cols-3">
                 {#each screens as screen (screen.label)}

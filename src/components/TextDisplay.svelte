@@ -20,6 +20,8 @@
     pinyinText: string
     characterViewOptions?: CharacterViewOptions
     characterBadge?: Snippet<[index: number]>
+    /** The characters to mark, by their index. */
+    marked?: readonly number[]
   }
   let {
     charText,
@@ -27,6 +29,7 @@
     class: className,
     characterViewOptions,
     characterBadge,
+    marked = [],
   }: Props = $props()
   let textTokens = $derived.by(() => tokenizeChinese(charText, pinyinText))
 
@@ -61,7 +64,10 @@
     {const characters = $derived(loadedCharacters[getKey(char, pinyin ?? '')])}
     <LazyPopup
       kind="popover"
-      class="inline-flex flex-col items-center"
+      class={[
+        'inline-flex flex-col items-center',
+        marked.includes(index) && 'rounded-lg bg-(--screen)/25',
+      ]}
       onOpenChange={(open) => {
         if (!open) return
         if (userSettings.value.readOnTap) readAloud(charText, pinyinText)

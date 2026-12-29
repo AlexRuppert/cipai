@@ -7,6 +7,7 @@ Hanzi, or one with two or more that finds nothing, offers "Read this text".
   shows the text that was left open, or the list if the user had returned to it. What was typed for a new text, or as
   the topic of a text by AI, is still in the form until it is used or cancelled, or the app is closed. The same holds for changes to a saved
   text that were not saved: "Change this text" shows them again, and "Cancel" discards them. The list comes back at the same place.
+  An open text hides the footer; the arrow at the top left leads back to the list, which has it.
 - **My texts.** Up to 500 texts are saved in the account, changed and deleted, also several at once with the list icon. Their number is
   in the search field, and the limit is shown once 90% of it is used.
   A new text is saved by itself; one from the search only with "Save this text". Without room, a text can
@@ -58,12 +59,18 @@ Hanzi, or one with two or more that finds nothing, offers "Read this text".
 ## Hearing a text
 
 The headphones above the text open the player, a row below it, and close it. It starts with the sentence of the tapped word, or else with the first
-word on the screen, marks what is read with the band of a selected sentence and keeps it in view. A tap on a word pauses it and opens the details; closing them brings the player back.
+word on the screen, marks what is read with the band of a selected sentence and keeps it in view. A tap on a word pauses it and opens the details; closing them brings the player back. If the word is in another sentence,
+the player goes on from there.
 
 - **Parts** reads each part of a sentence, each with a pause as long as the part took, and then the whole sentence. The parts are those of AI if the
   sentence is explained, with short ones joined. Otherwise the app cuts at punctuation and between groups of words.
-- **Slow** reads at 60% of the speed. **Wait** gives time to repeat each sentence. These three are remembered on the device.
-- **Repeat** reads the same sentence until it is turned off.
+- **Slow** reads at 60% of the speed.
+- **After a sentence,** a menu with one choice says what happens:
+  - **Go on** reads the next one after a quarter of a second. **Wait** first gives time to repeat it: as long as it took and 0.7 seconds.
+  - **Stop** waits for the user. The large button and the right arrow then read the next sentence, and the left button reads this one again instead of the one before.
+  - **Repeat** reads the same sentence again, after one and a half times as long as it took and a second, until something else is chosen.
+
+All of these are remembered on the device.
 
 ## Help for a whole text
 

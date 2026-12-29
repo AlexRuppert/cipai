@@ -13,6 +13,7 @@
   import { shuffle } from '@/lib/training/certainty'
   import { withCorrections } from '@/stores/corrections'
   import { withExplanation } from '@/stores/explanations'
+  import { rememberChoice } from '@/stores/mix-ups'
   import AnswerOption, { type AnswerState } from './AnswerOption.svelte'
   import MainButton from './MainButton.svelte'
   import TrainingStep from './TrainingStep.svelte'
@@ -47,11 +48,26 @@
   function tap(side: Side, id: number) {
     if (!hasStarted && isDoubleTap()) return
     hasStarted = true
-    const { length } = matching.found
+    const { found } = matching
     matching = tapPair(matching, side, id)
-    const word = words.find((other) => other.id === id)
-    if (word && matching.found.length > length)
-      readAloud(word.phrase.charText, word.phrase.pinyinText)
+    const textOf = (id: number) =>
+      words.find((word) => word.id === id)!.phrase.charText
+    const offered = words
+      .filter((word) => !found.includes(word.id))
+      .map(({ phrase }) => phrase.charText)
+    const { missed } = matching
+    if (missed)
+      rememberChoice({
+        asked: textOf(missed.word),
+        chosen: textOf(missed.meaning),
+        offered,
+      })
+    if (matching.found.length === found.length) return
+    rememberChoice({ asked: textOf(id), chosen: textOf(id), offered })
+    readAloud(
+      textOf(id),
+      words.find((word) => word.id === id)!.phrase.pinyinText,
+    )
   }
 
   /** The digits choose a word first, and then its meaning. */

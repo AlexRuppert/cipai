@@ -195,3 +195,52 @@ test('does not link a new character to those of somebody else', async () => {
 test('says nothing about the cards of somebody else', async () => {
   expect(await introduce(bob, Object.values(cards))).toEqual([])
 })
+
+test('what the user confused with a word is offered first, only to this user', async () => {
+  const user = await createUser()
+  const { body: found } = await user.request<{ id: number; key: string }[]>(
+    'POST',
+    '/dictionary/phrases',
+    {
+      phrases: [
+        phraseInput('蚂蚁', 'ma3yi3', 'ant'),
+        phraseInput('蚊帐', 'wen2zhang4', 'to hang a net'),
+        phraseInput('海豚', 'hai3tun2', 'dolphin'),
+        phraseInput('刺猬', 'ci4wei5', 'hedgehog'),
+        phraseInput('松鼠', 'song1shu3', 'squirrel'),
+      ],
+    },
+  )
+  const cardOf: Record<string, number> = {}
+  for (const { id, key } of found) {
+    const text = key.split('-')[0]!
+    // in the library, wrong answers are sure to be found
+    if (text === '蚊帐') continue
+    const { body } = await user.request<{ id: number }>('POST', '/flashcards', {
+      phraseId: id,
+    })
+    cardOf[text] = body.id
+  }
+  const wrongTexts = async () =>
+    (await introduce(user, [cardOf['蚂蚁']!]))[0]!.wrongWords.map(
+      (w) => w.charText,
+    )
+  // a verb among nouns is otherwise the last choice
+  expect(await wrongTexts()).not.toContain('蚊帐')
+  const confused = (who: TestUser) =>
+    who.request('PUT', '/training', {
+      items: [
+        {
+          training: 'mix-ups',
+          item: '蚂蚁|蚊帐',
+          answers: [{ day: '2026-12-29', asked: '蚂蚁', isRight: false }],
+          isSoon: false,
+          isLeftOut: false,
+        },
+      ],
+    })
+  await confused(bob)
+  expect(await wrongTexts()).not.toContain('蚊帐')
+  await confused(user)
+  expect((await wrongTexts())[0]).toBe('蚊帐')
+})

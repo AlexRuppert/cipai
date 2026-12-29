@@ -108,7 +108,10 @@
     </button>
   </div>
 
-  <div bind:this={details} class="min-h-0 overflow-y-auto pb-2">
+  <div
+    bind:this={details}
+    class="min-h-0 overflow-y-auto pb-[calc(--spacing(2)+env(safe-area-inset-bottom))]"
+  >
     {#if explainedPlace === place}
       <ReaderSentence
         {sentence}

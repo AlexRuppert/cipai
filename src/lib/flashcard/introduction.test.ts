@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test'
 import {
+  choiceOf,
   guessFor,
   meaningOf,
   questionForEach,
@@ -177,4 +178,28 @@ test('a neutral tone stays, and what has no clear tones is not asked', () => {
   expect(toneOptions(word('的', 'de5'))).toBeNull()
   expect(toneOptions(word('一点儿', 'yi4dian3r5'))).toBeNull()
   expect(toneOptions(word('我不知道啊', 'wo3bu4zhi1dao4a5'))).toBeNull()
+})
+
+test('an answer says which words or characters were confused', () => {
+  const item = service({ wrongWords: WRONG })
+  const offered = ['跑', '大树', '蓝色']
+  const meaning = {
+    kind: 'meaning' as const,
+    right: 'to serve',
+    wrong: MEANINGS,
+  }
+  expect(choiceOf(item, meaning, 'tree')).toEqual({
+    asked: '服务',
+    chosen: '大树',
+    offered,
+  })
+  expect(choiceOf(item, meaning, 'to serve')?.chosen).toBe('服务')
+  const find = { kind: 'find' as const, right: '服', wrong: ['报'] }
+  expect(choiceOf(item, find, '报')).toEqual({
+    asked: '服',
+    chosen: '报',
+    offered: ['报'],
+  })
+  const tones = { kind: 'tones' as const, right: 'fú', wrong: ['fù'] }
+  expect(choiceOf(item, tones, 'fù')).toBeNull()
 })

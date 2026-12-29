@@ -9,6 +9,10 @@ export const MAX_TITLE_LENGTH = 100
 export const PINYIN_MODES = ['all', 'unknown', 'none'] as const
 export type PinyinMode = (typeof PINYIN_MODES)[number]
 
+/** What the player does: read the next one, leave time to repeat it first, stop, or read it again. */
+export const AFTER_SENTENCE = ['go', 'wait', 'stop', 'repeat'] as const
+export type AfterSentence = (typeof AFTER_SENTENCE)[number]
+
 /** How the user left a text. */
 interface Place {
   readings: ChosenReadings
@@ -28,10 +32,10 @@ interface Display {
   /** Marks grammar patterns that AI found: points in learning, and new ones. */
   grammarLearning: boolean
   grammarNew: boolean
-  /** The player reads slowly, waits after each sentence, or reads each part first. */
+  /** The player reads slowly, or each part first. */
   slow: boolean
-  pauses: boolean
   parts: boolean
+  afterSentence: AfterSentence
 }
 
 const SWITCHES = [
@@ -41,7 +45,6 @@ const SWITCHES = [
   'grammarLearning',
   'grammarNew',
   'slow',
-  'pauses',
   'parts',
 ] as const satisfies (keyof Display)[]
 
@@ -75,8 +78,8 @@ export const EMPTY_TEXT: SavedText = {
   grammarLearning: true,
   grammarNew: true,
   slow: false,
-  pauses: false,
   parts: false,
+  afterSentence: 'go',
 }
 
 type Stored<T> = Partial<Record<keyof T, unknown>> | null | undefined
@@ -115,6 +118,9 @@ export function parseSavedText(stored: string | null): SavedText {
       ...parsePlace(saved),
       places: Object.fromEntries(places),
       pinyin: PINYIN_MODES.find((m) => m === saved.pinyin) ?? EMPTY_TEXT.pinyin,
+      afterSentence:
+        AFTER_SENTENCE.find((choice) => choice === saved.afterSentence) ??
+        EMPTY_TEXT.afterSentence,
     }
   } catch {
     return EMPTY_TEXT

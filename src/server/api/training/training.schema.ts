@@ -2,6 +2,7 @@ import { MEANING_PARTS } from '@/lib/characters/meaning-parts'
 import { KEPT_ANSWERS as KEPT_OF_PARTS } from '@/lib/characters/part-training'
 import { KEPT_ANSWERS as KEPT_OF_CHARACTERS } from '@/lib/characters/training'
 import { KEPT_DAYS } from '@/lib/grammar/results'
+import { KEPT_ANSWERS as KEPT_OF_PAIR, PAIR_TEXT } from '@/lib/mix-ups/mix-ups'
 import { KEPT_ANSWERS as KEPT_OF_TONES, SOUNDS } from '@/lib/tones/training'
 import { MAX_ITEMS } from '@/lib/training/items'
 import { t, type Static } from 'elysia'
@@ -12,6 +13,10 @@ const choices = { isSoon: t.Boolean(), isLeftOut: t.Boolean() }
 const result = t.Object({
   day: t.String({ pattern: '^\\d{4}-\\d\\d-\\d\\d$' }),
   isRight: t.Boolean(),
+})
+const pairAnswer = t.Object({
+  ...result.properties,
+  asked: t.String({ pattern: `^${PAIR_TEXT}$` }),
 })
 
 /** Everything about one item. Without answers and choices, there is nothing to keep. */
@@ -39,6 +44,12 @@ const item = t.Union([
     training: t.Literal('grammar'),
     item: GrammarDto.pointId,
     answers: t.Array(result, { maxItems: KEPT_DAYS }),
+    ...choices,
+  }),
+  t.Object({
+    training: t.Literal('mix-ups'),
+    item: t.String({ pattern: `^${PAIR_TEXT}\\|${PAIR_TEXT}$` }),
+    answers: t.Array(pairAnswer, { maxItems: KEPT_OF_PAIR }),
     ...choices,
   }),
 ])

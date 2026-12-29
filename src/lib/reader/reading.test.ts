@@ -336,10 +336,13 @@ test('a stored text is used as far as it is valid', () => {
     sound: false,
     tones: false,
     levels: false,
+    afterSentence: 'stop' as const,
   }
   expect(parseSavedText(JSON.stringify(all))).toEqual(all)
   expect(
-    parseSavedText('{"text":"好","readings":{"长":"x"},"pinyin":"?"}'),
+    parseSavedText(
+      '{"text":"好","readings":{"长":"x"},"pinyin":"?","afterSentence":"?"}',
+    ),
   ).toEqual({ ...EMPTY_TEXT, text: '好' })
 })
 

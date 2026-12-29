@@ -33,6 +33,7 @@
   } from '@/stores/mixed-practice'
   import { followPracticeDisplay } from '@/stores/practice-display'
   import { withoutDeleted } from '@/stores/tags'
+  import { syncTraining } from '@/stores/training'
   import { updateUserSettings, userSettings } from '@/stores/user-settings'
   import Bot from '@lucide/svelte/icons/bot'
   import ChevronRight from '@lucide/svelte/icons/chevron-right'
@@ -58,6 +59,8 @@
 
   // what went wrong the last time
   dismissRoundWriting()
+  // the answers here may be about pairs that were confused on another device
+  syncTraining()
 
   $effect(() => () => {
     isGone = true

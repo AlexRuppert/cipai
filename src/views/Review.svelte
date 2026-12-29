@@ -61,7 +61,10 @@
   } from '@/lib/flashcard/session-plan'
   import { MINUTES_FOR_WELL_KNOWN } from '@/lib/flashcard/well-known'
   import { SESSION_MINUTES } from '@/lib/settings/user-settings'
+  import { openMixUps } from '@/lib/mix-ups/mix-ups'
   import { loadKnownCharacters } from '@/stores/known-characters'
+  import { mixUps } from '@/stores/mix-ups'
+  import { syncTraining } from '@/stores/training'
   import { updateUserSettings, userSettings } from '@/stores/user-settings'
   import { createLatest } from '@/lib/search/search-state'
   import { takeFocus } from '@/lib/focus'
@@ -147,6 +150,7 @@
     nextSteps({
       ...left,
       wellKnown: left.wellKnown?.length ?? 0,
+      mixUps: openMixUps(mixUps.value).length,
       hasFailed: !!retry,
       isPractice: !!plan.isPractice,
       isLearning: !!plan.isLearning,
@@ -207,6 +211,9 @@
           onSecond: () => showNext(afterLook(session, true)),
         }
   })
+
+  // the questions here may be about pairs that were confused on another device
+  syncTraining()
 
   /** Prompts due within the given days that do not fit in a session wait for the next. */
   async function startSession(days = 0) {
@@ -334,6 +341,7 @@
     learn: () => changePlan({ ...plan, isLearning: true }),
     practice: () =>
       plan.isPractice ? keepPracticing() : changePlan({ isPractice: true }),
+    untangle: () => goRoute('/mix-ups/untangle'),
     mixed: () => goRoute('/practice'),
     library: () => goRoute('/library'),
     search: () => goRoute('/search'),

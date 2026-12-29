@@ -9,6 +9,7 @@ import type { DayResult } from '@/lib/grammar/results'
 import { GrammarStates } from '@/lib/grammar/states'
 import type { TextHelp } from '@/lib/reader/text-help'
 import { TextOrigins } from '@/lib/reader/text-origin'
+import type { PairAnswer } from '@/lib/mix-ups/mix-ups'
 import { TRAININGS } from '@/lib/training/trainings'
 import { sql } from 'drizzle-orm'
 import {
@@ -422,10 +423,15 @@ export const trainingItemsTable = snakeCase.table(
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
     training: text({ enum: TRAININGS }).notNull(),
-    /** The character or part of characters, the tones such as "2-4", or the id of the grammar point. */
+    /**
+     * The character or part of characters, the tones such as "2-4", the id of the grammar point, or a
+     * confused pair such as "买|卖".
+     */
     item: text().notNull(),
     /** The latest at the end. */
-    answers: text({ mode: 'json' }).$type<boolean[] | DayResult[]>().notNull(),
+    answers: text({ mode: 'json' })
+      .$type<boolean[] | DayResult[] | PairAnswer[]>()
+      .notNull(),
     /** In the next round. */
     isSoon: integer({ mode: 'boolean' }).notNull(),
     /** In no round. */

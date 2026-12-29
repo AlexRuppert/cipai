@@ -119,6 +119,8 @@
 
   async function select(index: number) {
     player.pause()
+    // so that the user can go on from another sentence
+    if (isPlayerOpen()) player.moveTo(loaded.ranges[index]?.[0] ?? 0)
     selected = selected === index ? null : index
     if (selected !== null && savedText.value.sound) {
       const { text, pinyinText } = loaded.tokens[index]!
@@ -165,7 +167,7 @@
 
 <div
   bind:this={scroller}
-  class="min-h-0 flex-1 overflow-y-auto px-3 pt-2 pb-6"
+  class="min-h-0 flex-1 overflow-y-auto px-3 pt-2 pb-[calc(--spacing(6)+env(safe-area-inset-bottom))]"
   onscroll={keepPosition}
 >
   <ReaderSummary {loaded} {isSaving} {onSave} />

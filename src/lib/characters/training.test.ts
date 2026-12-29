@@ -352,3 +352,22 @@ describe('what the user can change', () => {
     )
   })
 })
+
+test('characters that the user confused are always among the wrong answers', () => {
+  const library = {
+    chars: CHARS,
+    texts: new Set<string>(),
+    sounds: [],
+    confusedWith: (char: string) => (char === '电' ? ['瓶', '电脑'] : []),
+  }
+  const [first] = CHARACTERS
+  const kinds = new Set<string>()
+  for (let seed = 1; seed < 30; seed++) {
+    const [question] = askAbout([first!], WORDS, library, seeded(seed * 999))
+    kinds.add(question!.kind)
+    if (!('options' in question!)) continue
+    expect(question.options).toContain('瓶')
+    expect(question.options).not.toContain('电脑')
+  }
+  expect(kinds).toContain('gap')
+})

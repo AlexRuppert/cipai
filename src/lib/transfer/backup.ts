@@ -116,8 +116,8 @@ export interface BackupGrammarSentence extends OwnSentence {
 export interface BackupTraining {
   training: TrainingName
   item: string
-  /** The latest at the end; for grammar with their day. */
-  answers: boolean[] | { day: string; isRight: boolean }[]
+  /** The latest at the end; for grammar and mix-ups with their day. */
+  answers: boolean[] | { day: string; isRight: boolean; asked?: string }[]
   isSoon: boolean
   isLeftOut: boolean
 }
