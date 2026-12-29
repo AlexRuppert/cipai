@@ -35,7 +35,9 @@ test('sends the prompts with the key and returns the parsed answer', async () =>
 
 test('sends an image in the cheapest way, without an empty text', async () => {
   const fake = answerWith(async () => completion('{}'))
-  await requestJson('key', 'system', '', 60, 'data:image/png;base64,AA')
+  await requestJson('key', 'system', '', 60, {
+    image: 'data:image/png;base64,AA',
+  })
   const { messages } = JSON.parse(fake.mock.calls[0][1].body as string)
   expect(messages[1].content).toEqual([
     {

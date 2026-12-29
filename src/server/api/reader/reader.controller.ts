@@ -65,10 +65,16 @@ export const readerController = new Elysia({ prefix: '/reader' })
     { body: ReaderDto.input.texts },
   )
   .get(
-    'texts/:id/explanations',
+    'texts/:id/help',
     ({ params, user, status }) =>
-      ReaderTextsService.explanations(params.id, user.id) ?? status(404),
+      ReaderTextsService.help(params.id, user.id) ?? status(404),
     { params: idColumn },
+  )
+  .put(
+    'texts/:id/help',
+    ({ params, body, user, status }) =>
+      ReaderTextsService.addHelp(params.id, body, user.id) || status(404),
+    { params: idColumn, body: ReaderDto.input.help },
   )
   .put(
     'texts/:id/explanations',

@@ -1,9 +1,9 @@
 <script lang="ts">
   import LoadingBar from '@/components/LoadingBar.svelte'
-  import NewWordsPicker from '@/components/NewWordsPicker.svelte'
   import Notice from '@/components/Notice.svelte'
   import ReaderInput from '@/components/ReaderInput.svelte'
   import ReaderPage from '@/components/ReaderPage.svelte'
+  import ReaderWords from '@/components/ReaderWords.svelte'
   import ReaderTexts from '@/components/ReaderTexts.svelte'
   import ReaderToolbar, {
     type ReaderTab,
@@ -26,7 +26,7 @@
     updateSavedText,
   } from '@/stores/reader'
   import { keepDraft, keepEdit } from '@/stores/reader-drafts'
-  import { saveExplanations } from '@/stores/sentence-explanations'
+  import { saveHelp } from '@/stores/text-help'
   import { updateUserSettings, userSettings } from '@/stores/user-settings'
   import {
     announceWriting,
@@ -52,6 +52,7 @@
   let isOpening = $state<boolean>(false)
   let isSaving = $state<boolean>(false)
   let tab = $state<ReaderTab>('text')
+  let page = $state<ReaderPage>()
 
   /** The list has only the beginning of each text. */
   async function openSaved(id: number) {
@@ -136,7 +137,7 @@
       })
     } else if (id !== 'failed') {
       if (text === saving) updateSavedText({ id })
-      saveExplanations(id, saving)
+      saveHelp(id, saving)
     }
   }
 
@@ -240,11 +241,14 @@
   {:else}
     <ReaderToolbar
       {tab}
-      newCount={loaded.newWords.length}
-      {isSaving}
+      wordCount={loaded.groups.count}
+      isPlayerOpen={!!page?.isPlayerOpen()}
+      onPlayer={() => page?.togglePlayer()}
+      onPrepareAgain={loaded.helpState?.help && !loaded.helpState.isLoading
+        ? () => loaded.prepare(true)
+        : undefined}
       onTab={(next) => (tab = next)}
       onBack={showTexts}
-      onSave={save}
       onEdit={() => {
         if (!isSaving) mode = 'edit'
       }}
@@ -260,13 +264,9 @@
           />
         {/if}
       {:else if tab === 'new'}
-        <NewWordsPicker
-          newWords={loaded.newWords}
-          onAdd={loaded.addAll}
-          onKnown={(chosen) => loaded.setKnown(chosen, true)}
-        />
+        <ReaderWords {loaded} />
       {:else}
-        <ReaderPage {loaded} />
+        <ReaderPage bind:this={page} {loaded} {isSaving} onSave={save} />
       {/if}
     </div>
   {/if}

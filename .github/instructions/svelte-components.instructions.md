@@ -100,6 +100,8 @@ exists only as markup, extract it instead of writing a second version.
 | [AddableWord](../../src/components/AddableWord.svelte) | A word in a list that can be added |
 | [NamedWord](../../src/components/NamedWord.svelte) | A word that AI named, which the dictionary may lack |
 | [SharedAnswer](../../src/components/SharedAnswer.svelte) | What AI says about a character for everyone, with asking again and deleting |
+| [NewWordActions](../../src/components/NewWordActions.svelte) | The buttons below a list of new words: tags, add, and mark as known |
+| [GrammarNote](../../src/components/GrammarNote.svelte), [WordInText](../../src/components/WordInText.svelte) | What AI says about a grammar pattern, and about a word in a text |
 | [NewWords](../../src/components/NewWords.svelte) | The words of a sentence that are not in the library, to add with one tap; for every screen that brings new words |
 | [ChipSection](../../src/components/ChipSection.svelte), [TagChips](../../src/components/TagChips.svelte) | A titled group of chips or a switch, with the same gaps for both, and tags as chips |
 | [DisplayButton](../../src/components/DisplayButton.svelte), [PinyinButton](../../src/components/PinyinButton.svelte) | Switches how Chinese is shown, as in the reader |

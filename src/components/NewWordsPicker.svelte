@@ -1,23 +1,14 @@
 <!-- New words, to add several to the library at once, also as known. -->
 <script lang="ts" generics="T extends PhraseDto.Output.Get">
-  import { count } from '@/lib/count'
   import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
-  import type { TagDto } from '@/server/api/tags/tags.schema'
   import { withCorrection } from '@/stores/corrections'
   import { withExplanation } from '@/stores/explanations'
   import Bot from '@lucide/svelte/icons/bot'
-  import Check from '@lucide/svelte/icons/check'
-  import Plus from '@lucide/svelte/icons/plus'
-  import TagIcon from '@lucide/svelte/icons/tag'
   import type { Snippet } from 'svelte'
   import { SvelteSet } from 'svelte/reactivity'
   import ActionButton from './ActionButton.svelte'
-  import LazyPopup from './LazyPopup.svelte'
-  import PopoverCard from './PopoverCard.svelte'
-  import NewWordTags from './NewWordTags.svelte'
+  import NewWordActions from './NewWordActions.svelte'
   import WordLines from './WordLines.svelte'
-
-  type Tag = Pick<TagDto.Output.Get, 'id' | 'name' | 'color' | 'emoji'>
 
   interface Props {
     /** With the number of times each is in the text. */
@@ -45,21 +36,12 @@
     onKnown,
   }: Props = $props()
 
-  /** From here on it is worth saying that learning them takes a while. */
-  const MANY = 10
-
-  let tags = $state.raw<Tag[]>([])
-  let isSaving = $state<boolean>(false)
-  /** What was just done; a toast would cover the buttons. */
-  let message = $state<string>('')
-
   const chosen = $derived(
     newWords.map(({ word }) => word).filter(({ id }) => chosenIds.has(id)),
   )
   const isAllChosen = $derived(chosen.length === newWords.length)
 
   function toggle(id: number) {
-    message = ''
     if (!chosenIds.delete(id)) chosenIds.add(id)
   }
 
@@ -69,20 +51,8 @@
   }
 
   function chooseNext(amount: number) {
-    message = ''
     chosenIds.clear()
     for (const { word } of newWords.slice(0, amount)) chosenIds.add(word.id)
-  }
-
-  async function save(send: () => Promise<boolean>, done: string) {
-    if (isSaving) return
-    isSaving = true
-    const words = count(chosen.length, 'word')
-    const succeeded = await send()
-    isSaving = false
-    if (!succeeded) return
-    chosenIds.clear()
-    message = `${words} ${done}`
   }
 </script>
 
@@ -143,62 +113,5 @@
     {#if after}<li>{@render after()}</li>{/if}
   </ul>
 
-  <div
-    class="sticky bottom-0 flex flex-col gap-2 border-t border-surface-300-700 bg-surface-50-950 p-2 pt-2 text-sm"
-  >
-    <p class="px-1 opacity-70 empty:hidden" role="status">
-      {#if chosen.length > MANY}
-        New words come a few at a time, after the words that are due.
-      {:else}{message}{/if}
-    </p>
-    <div class="flex gap-2">
-      <LazyPopup
-        kind="popover"
-        class={[
-          'btn h-11 max-w-28 px-3',
-          tags.length ? 'preset-tonal-primary' : 'preset-tonal',
-        ]}
-        aria-label="Tags for these words"
-        title="Tags for these words"
-      >
-        {#snippet trigger()}
-          <TagIcon class="size-4 shrink-0" />
-          {#if tags.length}
-            <span class="truncate">
-              {tags.map(({ name }) => name).join(', ')}
-            </span>
-          {/if}
-        {/snippet}
-        <PopoverCard>
-          <NewWordTags {tags} onChange={(next) => (tags = next)} />
-        </PopoverCard>
-      </LazyPopup>
-      <button
-        type="button"
-        class="btn preset-tonal h-11 px-3"
-        disabled={!chosen.length || isSaving}
-        onclick={() => save(() => onKnown(chosen), 'added as known')}
-      >
-        <Check class="size-4" />
-        I know {chosen.length === 1 ? 'it' : 'them'}
-      </button>
-      <button
-        type="button"
-        class="btn preset-filled-primary-500 h-11 min-w-0 flex-1 px-3"
-        disabled={!chosen.length || isSaving}
-        onclick={() =>
-          save(
-            () =>
-              onAdd(
-                chosen,
-                tags.map(({ name }) => name),
-              ),
-            'added to your library',
-          )}
-      >
-        <Plus class="size-4 shrink-0" />
-        Add {chosen.length || ''}
-      </button>
-    </div>
-  </div>
+  <NewWordActions {chosen} {onAdd} {onKnown} onDone={() => chosenIds.clear()} />
 {/if}

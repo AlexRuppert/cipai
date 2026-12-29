@@ -25,7 +25,25 @@ interface Display {
   tones: boolean
   /** Shows how well each word is known. */
   levels: boolean
+  /** Marks grammar patterns that AI found: points in learning, and new ones. */
+  grammarLearning: boolean
+  grammarNew: boolean
+  /** The player reads slowly, waits after each sentence, or reads each part first. */
+  slow: boolean
+  pauses: boolean
+  parts: boolean
 }
+
+const SWITCHES = [
+  'sound',
+  'tones',
+  'levels',
+  'grammarLearning',
+  'grammarNew',
+  'slow',
+  'pauses',
+  'parts',
+] as const satisfies (keyof Display)[]
 
 /** The open text of the reader. */
 export interface SavedText extends Place, Display {
@@ -54,6 +72,11 @@ export const EMPTY_TEXT: SavedText = {
   sound: true,
   tones: true,
   levels: true,
+  grammarLearning: true,
+  grammarNew: true,
+  slow: false,
+  pauses: false,
+  parts: false,
 }
 
 type Stored<T> = Partial<Record<keyof T, unknown>> | null | undefined
@@ -73,12 +96,17 @@ export function parseSavedText(stored: string | null): SavedText {
   try {
     const saved: Stored<SavedText> = JSON.parse(stored ?? 'null')
     if (typeof saved?.text !== 'string') return EMPTY_TEXT
-    const isOn = (key: 'sound' | 'tones' | 'levels') =>
-      typeof saved[key] === 'boolean' ? saved[key] : EMPTY_TEXT[key]
+    const switches = Object.fromEntries(
+      SWITCHES.flatMap((key) =>
+        typeof saved[key] === 'boolean' ? [[key, saved[key]]] : [],
+      ),
+    )
     const places = Object.entries(saved.places ?? {}).map(
       ([id, place]: [string, Stored<Place>]) => [id, parsePlace(place)],
     )
     return {
+      ...EMPTY_TEXT,
+      ...switches,
       id: typeof saved.id === 'number' ? saved.id : null,
       title: typeof saved.title === 'string' ? saved.title : '',
       text: saved.text,
@@ -87,9 +115,6 @@ export function parseSavedText(stored: string | null): SavedText {
       ...parsePlace(saved),
       places: Object.fromEntries(places),
       pinyin: PINYIN_MODES.find((m) => m === saved.pinyin) ?? EMPTY_TEXT.pinyin,
-      sound: isOn('sound'),
-      tones: isOn('tones'),
-      levels: isOn('levels'),
     }
   } catch {
     return EMPTY_TEXT

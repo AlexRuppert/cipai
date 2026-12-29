@@ -797,16 +797,18 @@ test('texts of the reader can be saved, found, kept and deleted', async () => {
   })
   const sentence = '骆驼在沙漠里。'
   const explanation = { translation: 'The camel is in the desert.' }
-  expect(await ReaderApi.saveExplanation(id, sentence, explanation)).toBe(true)
-  expect(await ReaderApi.getExplanations(id)).toEqual([
-    { sentence, explanation },
-  ])
-  // nothing to do for a sentence that is gone
-  expect(await ReaderApi.saveExplanation(id, '没有。', explanation)).toBe(true)
+  const explanations = [{ sentence, explanation }]
+  const help = { words: [{ word: '沙漠', isKey: true }] }
+  expect(await ReaderApi.addHelp(id, { help, explanations })).toBe(true)
+  expect(await ReaderApi.getHelp(id)).toEqual({ help, explanations })
+  expect(await ReaderApi.deleteExplanation(id, sentence)).toBe(true)
+  expect(await ReaderApi.getHelp(id)).toEqual({ help, explanations: [] })
   const [text] = (await ReaderApi.getTexts())!
   expect(text).toMatchObject({ id, isDaily: false })
   expect(text!.updatedAt).toBeInstanceOf(Date)
   expect(await ReaderApi.removeTexts([id])).toBe(true)
+  // nothing to do for a text that is gone
+  expect(await ReaderApi.addHelp(id, { help, explanations })).toBe(true)
   expect(toastError).not.toHaveBeenCalled()
   expect(await ReaderApi.keepText(id)).toBe('failed')
   expect(toastError).toHaveBeenCalledTimes(1)

@@ -14,7 +14,7 @@
     "build": "bun build:ui && bun build:server && bun seed:generate && bun build:cli",
     "seed:generate": "bun run scripts/generate-seeds.ts",
     "start:server": "NODE_ENV=production bun dist/server.js",
-    "test:server": "bun test",
+    "test:server": "bun test --parallel=4",
     "lint": "oxlint",
     "format": "prettier --write --cache .",
     "tones:check": "bun run scripts/tones-check.ts",

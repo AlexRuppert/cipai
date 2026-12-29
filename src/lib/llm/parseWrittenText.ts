@@ -8,6 +8,8 @@ import {
 } from '@/lib/reader/text-wishes'
 import type { ReaderDto } from '@/server/api/reader/reader.schema'
 import { isRecord, isText, unexpectedFormat } from './checks'
+import { maxTokensForHelp, parseTextHelp } from "./parseTextHelp"
+import type { ExplainedSentence, TextHelp } from "@/lib/reader/text-help"
 import { levelOf } from './parseMemoryAid'
 
 const describe = ({ pattern, title }: CatalogueEntry) => `${pattern} (${title})`
@@ -54,8 +56,8 @@ export function writtenTextRequest(
   }
 }
 
-/** Enough for a text twice as long as wanted; a character is about one token. */
-export const maxTokensFor = (length: number) => 100 + length * 2
+/** Enough for a text twice as long as wanted, with its help. */
+export const maxTokensFor = (length: number) => maxTokensForHelp(length * 2)
 
 /** At least this share must be Hanzi, or it is not a Chinese text. */
 const MIN_HANZI = 0.5
@@ -63,6 +65,9 @@ const MIN_HANZI = 0.5
 export interface WrittenText {
   title: string
   content: string
+  /** For reading it; what AI left out can be asked for later. */
+  help: TextHelp
+  explanations: ExplainedSentence[]
 }
 
 export function parseWrittenText(response: unknown): WrittenText {
@@ -74,5 +79,9 @@ export function parseWrittenText(response: unknown): WrittenText {
     throw unexpectedFormat()
   // the list shows the start of a text without a title
   const title = isText(response.title) ? response.title.trim() : ''
-  return { title: title.length <= MAX_TITLE_LENGTH ? title : '', content }
+  return {
+    title: title.length <= MAX_TITLE_LENGTH ? title : '',
+    content,
+    ...parseTextHelp(response, content),
+  }
 }

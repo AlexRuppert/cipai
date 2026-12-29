@@ -9,7 +9,10 @@
   import SearchModeSwitch from '@/components/SearchModeSwitch.svelte'
   import { savedText, updateSavedText } from '@/stores/reader'
   import ArrowLeft from '@lucide/svelte/icons/arrow-left'
-  import BookmarkPlus from '@lucide/svelte/icons/bookmark-plus'
+  import { count } from '@/lib/count'
+  import Headphones from '@lucide/svelte/icons/headphones'
+  import Shapes from '@lucide/svelte/icons/shapes'
+  import Sparkles from '@lucide/svelte/icons/sparkles'
   import Highlighter from '@lucide/svelte/icons/highlighter'
   import Palette from '@lucide/svelte/icons/palette'
   import Pencil from '@lucide/svelte/icons/pencil'
@@ -17,19 +20,30 @@
 
   interface Props {
     tab: ReaderTab
-    /** How many words of the text are new. */
-    newCount: number
-    isSaving: boolean
+    /** How many words the user does not know well. */
+    wordCount: number
+    isPlayerOpen: boolean
+    /** Asks AI for all help once more; missing if there is none yet. */
+    onPrepareAgain?: () => void
+    onPlayer: () => void
     onTab: (tab: ReaderTab) => void
     onBack: () => void
-    onSave: () => void
     onEdit: () => void
   }
-  let { tab, newCount, isSaving, onTab, onBack, onSave, onEdit }: Props =
-    $props()
+  let {
+    tab,
+    wordCount,
+    isPlayerOpen,
+    onTab,
+    onBack,
+    onEdit,
+    onPlayer,
+    onPrepareAgain,
+  }: Props = $props()
 
   const textActions = $derived.by(() => {
-    const { sound, tones, levels } = savedText.value
+    const { sound, tones, levels, grammarLearning, grammarNew } =
+      savedText.value
     const display = [
       {
         label: 'Read tapped words aloud',
@@ -49,6 +63,18 @@
         isOn: levels,
         onSelect: () => updateSavedText({ levels: !levels }),
       },
+      {
+        label: 'Mark grammar in learning',
+        icon: Shapes,
+        isOn: grammarLearning,
+        onSelect: () => updateSavedText({ grammarLearning: !grammarLearning }),
+      },
+      {
+        label: 'Mark new grammar',
+        icon: Shapes,
+        isOn: grammarNew,
+        onSelect: () => updateSavedText({ grammarNew: !grammarNew }),
+      },
     ]
     return [
       ...(tab === 'text' ? display : []),
@@ -57,6 +83,15 @@
         icon: Pencil,
         onSelect: onEdit,
       },
+      ...(onPrepareAgain
+        ? [
+            {
+              label: 'Prepare again with AI',
+              icon: Sparkles,
+              onSelect: onPrepareAgain,
+            },
+          ]
+        : []),
     ]
   })
 </script>
@@ -77,24 +112,25 @@
       value={tab}
       options={[
         { value: 'text', label: 'Text' },
-        { value: 'new', label: `${newCount} new` },
+        { value: 'new', label: count(wordCount, 'word') },
       ]}
       onChange={onTab}
     />
   </div>
-  {#if savedText.value.id === null}
+  {#if tab === 'text'}
     <button
       type="button"
-      class="btn-icon size-11 shrink-0"
-      aria-label="Save this text"
-      title="Save this text"
-      disabled={isSaving}
-      onclick={onSave}
+      class={[
+        'btn-icon size-11 shrink-0 transition-colors duration-150 motion-reduce:transition-none',
+        isPlayerOpen && 'text-primary-400',
+      ]}
+      aria-label="Hear the text"
+      title="Hear the text"
+      aria-pressed={isPlayerOpen}
+      onclick={onPlayer}
     >
-      <BookmarkPlus class="size-5" />
+      <Headphones class="size-5" />
     </button>
-  {/if}
-  {#if tab === 'text'}
     <PinyinButton
       class="w-15 shrink-0"
       mode={savedText.value.pinyin}

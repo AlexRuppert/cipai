@@ -8,8 +8,11 @@
     deleteSentenceExplanation,
     explainInText,
     sentenceState,
-  } from '@/stores/sentence-explanations'
+  } from '@/stores/text-help'
   import AudioLines from '@lucide/svelte/icons/audio-lines'
+  import { pushWithQueryParams } from '@/lib/query-params'
+  import { ExampleWords } from '@/lib/reader/example-words.svelte'
+  import ChineseWord from './ChineseWord.svelte'
   import AiAskButton from './AiAskButton.svelte'
   import AiProblem from './AiProblem.svelte'
   import CopyButton from './CopyButton.svelte'
@@ -34,6 +37,8 @@
 
   const status = $derived(sentenceState(sentence))
   const explanation = $derived(status?.answer)
+  const easier = $derived(explanation?.simple)
+  const easierWords = $derived(easier ? new ExampleWords(easier, '') : null)
   /** The answer starts open only where the user asked for it. */
   let hasAsked = $state<boolean>(false)
 
@@ -73,13 +78,28 @@
   {#if status?.isLoading}<LoadingBar />{/if}
   {#if explanation}
     <div class="animate-rise-in pl-1">
+      {#if easierWords}
+        <!-- English only after another tap, so that the user stays in Chinese -->
+        <p
+          class="flex flex-wrap items-start gap-1 py-1 pl-2"
+          lang="zh"
+          title="In easier Chinese"
+        >
+          {@render aiBadge()}
+          {#each easierWords.pieces as piece}<ChineseWord {...piece} />{/each}
+        </p>
+      {/if}
       <Disclosure
         open={hasAsked}
         class="line-clamp-2 leading-snug wrap-anywhere group-open:line-clamp-none"
       >
         {#snippet summary()}
-          {@render aiBadge()}
-          {explanation.translation}
+          {#if easier}
+            In English
+          {:else}
+            {@render aiBadge()}
+            {explanation.translation}
+          {/if}
         {/snippet}
         <div class="pl-2">
           <SentenceDetails
@@ -91,6 +111,7 @@
             onAgain={ask}
             onDelete={() => deleteSentenceExplanation(sentence, textId)}
           >
+            {#if easier}<p>{explanation.translation}</p>{/if}
             {#snippet wordElement(word, content)}
               {const entry = $derived(words.find((w) => w.charText === word))}
               {#if entry}
@@ -103,7 +124,14 @@
                   {@render content()}
                 </WordPopup>
               {:else}
-                <p>{@render content()}</p>
+                <button
+                  type="button"
+                  class="min-h-11 text-left"
+                  title="Search"
+                  onclick={() => pushWithQueryParams('/search', { q: word })}
+                >
+                  {@render content()}
+                </button>
               {/if}
             {/snippet}
           </SentenceDetails>

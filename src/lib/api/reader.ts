@@ -65,27 +65,32 @@ export class ReaderApi {
     return errorHandler<ReaderDto.FullText | null>(null, data, error)
   }
 
-  /** What AI said about sentences of a saved text. Empty if it failed. */
-  static async getExplanations(id: number): Promise<ReaderDto.Explained[]> {
-    const { data, error } = await client.api.reader
-      .texts({ id })
-      .explanations.get()
-    return errorHandler<ReaderDto.Explained[]>([], data, error)
+  /** What AI said about a saved text. Null if it failed. */
+  static async getHelp(id: number): Promise<ReaderDto.Help | null> {
+    const { data, error } = await client.api.reader.texts({ id }).help.get()
+    return errorHandler<ReaderDto.Help | null>(null, data, error)
   }
 
-  /**
-   * Null deletes it. Whether nothing is left to do, which is also true if the text or the
-   * sentence is gone.
-   */
-  static async saveExplanation(
+  /** Whether nothing is left to do, which is also true if the text is gone. */
+  static async addHelp(
+    id: number,
+    input: ReaderDto.HelpInput,
+  ): Promise<boolean> {
+    const { error } = await client.api.reader.texts({ id }).help.put(input)
+    if (!error || error.status === 404) return true
+    errorHandler(null, null, error)
+    return false
+  }
+
+  /** Whether it is gone, also with its text. */
+  static async deleteExplanation(
     id: number,
     sentence: string,
-    explanation: ReaderDto.Explained['explanation'] | null,
   ): Promise<boolean> {
     const { error } = await client.api.reader
       .texts({ id })
-      .explanations.put({ sentence, explanation })
-    if (!error || error.status === 404 || error.status === 409) return true
+      .explanations.put({ sentence, explanation: null })
+    if (!error || error.status === 404) return true
     errorHandler(null, null, error)
     return false
   }

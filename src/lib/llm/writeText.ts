@@ -14,6 +14,7 @@ export async function askText(
       'writeText',
       JSON.stringify(request),
       maxTokensFor(request.length),
+      { isLong: true },
     ),
   )
 }

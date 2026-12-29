@@ -1,7 +1,10 @@
 import { isRecord, unexpectedFormat } from './checks'
+import { closeJson } from './close-json'
 
 const COMPLETIONS_URL = 'https://api.deepseek.com/chat/completions'
 const TIMEOUT_MS = 60_000
+/** For a text with its help; 6,000 tokens took about 15 seconds. */
+const LONG_TIMEOUT_MS = 180_000
 
 const STATUS_MESSAGES: Record<number, string> = {
   401: 'DeepSeek rejected the API key. Check it in Settings.',
@@ -10,7 +13,11 @@ const STATUS_MESSAGES: Record<number, string> = {
   503: 'DeepSeek is busy. Try again in a moment.',
 }
 
-async function send(apiKey: string, body: object): Promise<Response> {
+async function send(
+  apiKey: string,
+  body: object,
+  timeout: number,
+): Promise<Response> {
   try {
     return await fetch(COMPLETIONS_URL, {
       method: 'POST',
@@ -19,7 +26,7 @@ async function send(apiKey: string, body: object): Promise<Response> {
         'content-type': 'application/json',
       },
       body: JSON.stringify(body),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeout),
     })
   } catch (error) {
     throw describeNetworkError(error)
@@ -52,16 +59,22 @@ async function readText(response: Response): Promise<string> {
   }
 }
 
+export interface RequestOptions {
+  /** Sent after the text of the user, which may be empty: `data:image/png;base64,…` */
+  image?: string
+  /** For long answers that are useful without their end: waits longer, and keeps what was cut off. */
+  isLong?: boolean
+}
+
 /** Asks for a JSON answer and parses it. Its structure is not checked. */
 export async function requestJson(
   apiKey: string,
   systemPrompt: string,
   userPrompt: string,
   maxTokens: number,
-  /** Sent after the text of the user, which may be empty: `data:image/png;base64,…` */
-  image?: string,
+  { image, isLong = false }: RequestOptions = {},
 ): Promise<unknown> {
-  const response = await send(apiKey, {
+  const body = {
     messages: [
       { role: 'system', content: systemPrompt },
       {
@@ -80,7 +93,12 @@ export async function requestJson(
     thinking: { type: 'disabled' },
     max_completion_tokens: maxTokens,
     response_format: { type: 'json_object' },
-  })
+  }
+  const response = await send(
+    apiKey,
+    body,
+    isLong ? LONG_TIMEOUT_MS : TIMEOUT_MS,
+  )
   if (!response.ok) {
     throw new Error(
       STATUS_MESSAGES[response.status] ??
@@ -94,7 +112,8 @@ export async function requestJson(
     const completion: { choices: { message: { content: string | null } }[] } =
       JSON.parse(text)
     isTooLong = isCutOff(completion)
-    return JSON.parse(completion.choices[0].message.content ?? '[]')
+    const answer = completion.choices[0].message.content ?? '[]'
+    return JSON.parse(isTooLong && isLong ? closeJson(answer) : answer)
   } catch (error) {
     console.error('Unreadable AI answer:', text)
     throw isTooLong

@@ -39,10 +39,10 @@ settings. Saved answers are visible to everyone who may see them, with or withou
 
 | May be sent to the AI provider | Never sent |
 | --- | --- |
-| The word or sentence, the user's known and learning words, tags, the topic of a text, a described situation, a drawn character | Names, account data, notes, saved texts as a whole |
+| The word or sentence, the user's known and learning words, tags, the topic of a text, a described situation, a drawn character, a text to prepare | Names, account data, notes |
 
-A single sentence of a saved text may be sent when the user taps an AI action for it. It must be obvious
-that this sentence goes to AI; nothing is sent secretly in the background.
+A saved text or one sentence of it may be sent when the user taps an AI action for it. It must be obvious
+what goes to AI; nothing is sent secretly in the background.
 
 ## Keeping and sharing
 
@@ -50,7 +50,7 @@ What an answer is based on decides who sees it:
 
 - **Shared:** an answer about a shared entry that uses nothing personal. It is saved for everyone,
   so it is generated and paid for only once.
-- **Private:** an answer that uses learning data or tags, or that is about a sentence of the user's own text. It belongs to the user and cannot be
+- **Private:** an answer that uses learning data or tags, or that is about the user's own text. It belongs to the user and cannot be
   shared. Generated texts go to the user's reader texts.
 
 An action that uses personal data therefore never saves a shared answer.
@@ -147,7 +147,7 @@ topic is optional and has suggestions.
 - **Saved at once,** like the user's own texts, but always recognizable as written by AI, also after the user changed it.
 - **Common words** such as 的 are treated as in every other text: new, until the user knows them.
 - **Text of the day:** a temporary text, also only on a tap. The next one replaces it unless the user keeps it.
-- **No translation** of the whole text for now; single sentences can be [explained](#sentences-of-a-text).
+- **With its help:** the answer also has the [help for reading it](#help-for-a-text), so that no further calls are needed.
 
 ## Sentences for grammar
 
@@ -178,6 +178,18 @@ telling similar words apart, and understanding without English.
 - **No schedule changes,** and nothing becomes due.
 - **On the device only:** the last few rounds can be played again for free. They are not part of a backup.
 - **Not checked by anybody,** so the user can remove a bad question. Its answer then does not count.
+
+## Help for a text
+
+AI prepares a text so that the learner can read it: help for each sentence, and for the words that are not known well. A text by AI comes with it. For the user's own text,
+one tap asks for all of it at once, which costs less than many small requests.
+
+- **The user tries first.** The text itself stays Chinese only. The translation is one tap away, and for a hard sentence easier Chinese comes before the English.
+- **All at once, not one by one:** the words to prepare are a list that can be unfolded to cards as a whole.
+- **Only what helps.** Every kind of help is optional, and most sentences need only a translation and their parts. Known words get none.
+- **Grammar is marked** where it stands in the text, points in learning and new ones. Either can be hidden, and known points are never marked.
+- **The user's choice wins** over AI, such as for the reading of a word.
+- **Left out for now:** an introduction to the text and questions about it.
 
 ## Sentences of a text
 

@@ -1,3 +1,4 @@
+import { sentenceAt } from './sentences'
 import { describe, expect, test } from 'bun:test'
 import {
   arrangeLines,
@@ -9,7 +10,6 @@ import {
   MAX_TEXT_LENGTH,
   measureText,
   nextLines,
-  sentenceAt,
   statusOf,
   levelOfText,
   withAdded,

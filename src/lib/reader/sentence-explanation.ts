@@ -15,9 +15,17 @@ export interface SentenceExplanation {
     explanation: string
     /** Its id in the grammar catalogue, if it is there. */
     point?: string
+    /** The words of the sentence that make up the pattern. Missing before 2026-12-30. */
+    at?: string[]
   }[]
   /** Only those with more to say than `parts` does, written as in the sentence. */
   words?: { word: string; meaning: string }[]
+  /** Who is meant or how it sounds, only if that is not obvious. */
+  note?: string
+  /** A hard sentence in easier Chinese. */
+  simple?: string
+  /** Words with several readings and which one it is here, in the order of the sentence. */
+  readings?: { word: string; pinyin: string }[]
 }
 
 /** One or a few words, such as 放在桌子上. */
@@ -40,6 +48,8 @@ export const SENTENCE_LIMITS = {
   parts: 100,
   grammar: 2,
   words: 3,
+  readings: 20,
+  places: 6,
 }
 
 export const canExplain = (sentence: string) =>

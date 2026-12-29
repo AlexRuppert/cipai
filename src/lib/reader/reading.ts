@@ -86,15 +86,20 @@ export const mayBeText = (query: string) => countHanzi(query) >= 2
 /** Readings that the user chose, by the characters in the dictionary. */
 export type ChosenReadings = Record<string, number>
 
-/** The word of a piece of text, with the chosen reading or else the likely one. */
-export function wordOf<T extends ReaderWord>(
+/** The word of a piece of text: with the chosen reading, or the one that AI says, or the likely one. */
+export function wordOf<T extends ReaderWord & { pinyinText?: string }>(
   token: TextToken,
   words: ReadonlyMap<number, T>,
   chosen: ChosenReadings,
+  pinyinOfAi?: string,
 ): T | undefined {
   const readings = readingsOf(token, words)
   return (
-    readings.find(({ id, charText }) => chosen[charText] === id) ?? readings[0]
+    readings.find(({ id, charText }) => chosen[charText] === id) ??
+    readings.find(
+      ({ pinyinText }) => pinyinText && pinyinText === pinyinOfAi,
+    ) ??
+    readings[0]
   )
 }
 
@@ -196,34 +201,6 @@ export function describeText({
   if (!known) return 'Tap a word to see what it means.'
   return `You know ${percent}% of this text`
 }
-
-/** Closing quotes and repeated marks belong to the sentence before them. */
-const SENTENCE_END = /[。！？!?；;]+[”’」』）)》】]*|\n/g
-
-const joinTokens = (tokens: TextToken[]) =>
-  tokens.map(({ text }) => text).join('')
-
-/** Where the sentence around a token starts and ends in the text, without spaces around it. */
-export function sentenceRange(
-  tokens: TextToken[],
-  index: number,
-): [from: number, to: number] {
-  const start = joinTokens(tokens.slice(0, index))
-  const text = joinTokens(tokens)
-  const before = [...start.matchAll(SENTENCE_END)].at(-1)
-  const [after] = text.slice(start.length).matchAll(SENTENCE_END)
-  const from = before ? before.index + before[0].length : 0
-  const sentence = text.slice(
-    from,
-    after && start.length + after.index + after[0].length,
-  )
-  const spaces = sentence.length - sentence.trimStart().length
-  return [from + spaces, from + spaces + sentence.trim().length]
-}
-
-/** The sentence around a token, for reading it aloud or explaining it. */
-export const sentenceAt = (tokens: TextToken[], index: number) =>
-  joinTokens(tokens).slice(...sentenceRange(tokens, index))
 
 /** A word or other piece, with the punctuation that must stay on the same line. */
 export interface LinePart {

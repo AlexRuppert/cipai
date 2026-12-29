@@ -72,6 +72,10 @@ beforeAll(async () => {
     sentence: '骆驼很高。',
     explanation: { translation: 'Camels are tall.' },
   })
+  await alice.request('PUT', `/reader/texts/${text.body.id}/help`, {
+    help: { words: [{ word: '骆驼', isKey: true }] },
+    explanations: [],
+  })
 })
 
 describe('words for a file', () => {
@@ -132,6 +136,7 @@ describe('backup', () => {
         finishedAt: null,
         createdAt: expect.any(String),
         updatedAt: expect.any(String),
+        help: { words: [{ word: '骆驼', isKey: true }] },
         explanations: [
           {
             sentence: '骆驼很高。',

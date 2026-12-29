@@ -7,6 +7,7 @@ import type {
 import type { OwnSentence } from '@/lib/grammar/own-sentences'
 import type { DayResult } from '@/lib/grammar/results'
 import { GrammarStates } from '@/lib/grammar/states'
+import type { TextHelp } from '@/lib/reader/text-help'
 import { TextOrigins } from '@/lib/reader/text-origin'
 import { TRAININGS } from '@/lib/training/trainings'
 import { sql } from 'drizzle-orm'
@@ -460,6 +461,11 @@ export const readerTextsTable = snakeCase.table(
     origin: text({ enum: TextOrigins }).notNull().default('user'),
     /** The temporary text of the day, which the next one replaces. */
     isDaily: integer({ mode: 'boolean' }).notNull().default(false),
+    /**
+     * What AI said about its words and names: {"words":[{"word":"垃圾","isKey":true}],"names":[]}.
+     * Null until AI was asked. What it says about sentences is in `reader_text_explanations`.
+     */
+    help: text({ mode: 'json' }).$type<TextHelp>(),
     /** When the user said that they have finished it. */
     finishedAt: timestamp(),
     /** Null for texts from before this was stored. */

@@ -1,6 +1,8 @@
 import { tokenizeChinese } from '@/lib/dictionary/pinyin'
 import { countWords, levelOfText, statusOf } from '@/lib/reader/reading'
 import { findTexts, MAX_SAVED_TEXTS } from '@/lib/reader/saved-text'
+import type { SentenceExplanation } from '@/lib/reader/sentence-explanation'
+import { fitHelp, mergeHelp, type TextHelp } from '@/lib/reader/text-help'
 import type { BackupText } from '@/lib/transfer/backup'
 import db from '@/server/db/connection'
 import {
@@ -78,6 +80,7 @@ export abstract class ReaderTextsService {
         content: readerTextsTable.content,
         origin: readerTextsTable.origin,
         isDaily: readerTextsTable.isDaily,
+        help: readerTextsTable.help,
         finishedAt: readerTextsTable.finishedAt,
         createdAt: readerTextsTable.createdAt,
         updatedAt: readerTextsTable.updatedAt,
@@ -162,13 +165,15 @@ export abstract class ReaderTextsService {
     return { ...rest, isFinished: finishedAt !== null }
   }
 
-  /** What AI said about its sentences. Undefined if there is no such text. */
-  static explanations(
-    id: number,
-    userId: string,
-  ): ReaderDto.Explained[] | undefined {
-    if (!ReaderTextsService.get(id, userId)) return undefined
-    return db
+  /** What AI said about it. Undefined if there is no such text. */
+  static help(id: number, userId: string): ReaderDto.Help | undefined {
+    const text = db
+      .select({ help: readerTextsTable.help })
+      .from(readerTextsTable)
+      .where(isOwn(id, userId))
+      .get()
+    if (!text) return undefined
+    const explanations = db
       .select({
         sentence: readerTextExplanationsTable.sentence,
         explanation: readerTextExplanationsTable.explanation,
@@ -176,6 +181,58 @@ export abstract class ReaderTextsService {
       .from(readerTextExplanationsTable)
       .where(eq(readerTextExplanationsTable.textId, id))
       .all()
+    return { ...text, explanations }
+  }
+
+  /** Adds to what AI said before. False if there is no such text. */
+  static addHelp(id: number, input: ReaderDto.HelpInput, userId: string) {
+    return db.transaction((tx) => {
+      const text = tx
+        .select({
+          content: readerTextsTable.content,
+          help: readerTextsTable.help,
+        })
+        .from(readerTextsTable)
+        .where(isOwn(id, userId))
+        .get()
+      if (!text) return false
+      ReaderTextsService.saveHelp(id, text, input)
+      return true
+    })
+  }
+
+  /** Newer help replaces that for the same words and sentences. Call it in a transaction. */
+  private static saveHelp(
+    id: number,
+    { content, help: before }: { content: string; help: TextHelp | null },
+    { help, explanations }: ReaderDto.HelpInput,
+  ) {
+    if (help)
+      db.update(readerTextsTable)
+        // the text may have changed while AI was answering
+        .set({ help: fitHelp(mergeHelp(before, help), content) })
+        .where(eq(readerTextsTable.id, id))
+        .run()
+    for (const { sentence, explanation } of explanations)
+      if (content.includes(sentence))
+        ReaderTextsService.replaceExplanation(id, sentence, explanation)
+  }
+
+  private static replaceExplanation(
+    textId: number,
+    sentence: string,
+    explanation: SentenceExplanation,
+  ) {
+    db.insert(readerTextExplanationsTable)
+      .values({ textId, sentence, explanation })
+      .onConflictDoUpdate({
+        target: [
+          readerTextExplanationsTable.textId,
+          readerTextExplanationsTable.sentence,
+        ],
+        set: { explanation },
+      })
+      .run()
   }
 
   /** Replaces what was there; null deletes it. */
@@ -199,16 +256,7 @@ export abstract class ReaderTextsService {
         return 'saved'
       }
       if (!text.content.includes(sentence)) return 'changed'
-      tx.insert(readerTextExplanationsTable)
-        .values({ textId: id, sentence, explanation })
-        .onConflictDoUpdate({
-          target: [
-            readerTextExplanationsTable.textId,
-            readerTextExplanationsTable.sentence,
-          ],
-          set: { explanation },
-        })
-        .run()
+      ReaderTextsService.replaceExplanation(id, sentence, explanation)
       return 'saved'
     })
   }
@@ -369,7 +417,14 @@ export abstract class ReaderTextsService {
    * if there is no room.
    */
   static create(
-    { content, title, origin = 'user', isDaily = false }: ReaderDto.NewText,
+    {
+      content,
+      title,
+      origin = 'user',
+      isDaily = false,
+      help,
+      explanations = [],
+    }: ReaderDto.NewText,
     userId: string,
   ): { id: number } | undefined {
     return db.transaction((tx) => {
@@ -377,6 +432,7 @@ export abstract class ReaderTextsService {
         .select({
           id: readerTextsTable.id,
           isDaily: readerTextsTable.isDaily,
+          help: readerTextsTable.help,
         })
         .from(readerTextsTable)
         .where(
@@ -397,6 +453,11 @@ export abstract class ReaderTextsService {
             .set({ title: title.trim() })
             .where(eq(readerTextsTable.id, same.id))
             .run()
+        ReaderTextsService.saveHelp(
+          same.id,
+          { content, help: same.help },
+          { help, explanations },
+        )
         return { id: same.id }
       }
       if (isDaily)
@@ -426,13 +487,18 @@ export abstract class ReaderTextsService {
         .returning({ id: readerTextsTable.id })
         .get()
       ReaderTextsService.saveWords(id, counts)
+      ReaderTextsService.saveHelp(
+        id,
+        { content, help: null },
+        { help, explanations },
+      )
       return { id }
     })
   }
 
   /**
    * Adds a text of a backup with its dates. One with the same content stays as it is and only
-   * gets the explanations that it lacks; the text of the day is not replaced.
+   * gets the help that it lacks; the text of the day is not replaced.
    */
   static restore(
     { explanations, ...text }: BackupText,
@@ -441,7 +507,7 @@ export abstract class ReaderTextsService {
     return db.transaction((tx) => {
       const find = (condition: SQL) =>
         tx
-          .select({ id: readerTextsTable.id })
+          .select({ id: readerTextsTable.id, help: readerTextsTable.help })
           .from(readerTextsTable)
           .where(and(eq(readerTextsTable.userId, userId), condition))
           .get()
@@ -459,6 +525,11 @@ export abstract class ReaderTextsService {
           .get().id
         ReaderTextsService.saveWords(id, counts)
       }
+      if (same && !same.help && text.help)
+        tx.update(readerTextsTable)
+          .set({ help: text.help })
+          .where(eq(readerTextsTable.id, same.id))
+          .run()
       for (const { sentence, explanation } of explanations) {
         if (!text.content.includes(sentence)) continue
         tx.insert(readerTextExplanationsTable)
@@ -477,18 +548,19 @@ export abstract class ReaderTextsService {
     userId: string,
   ): boolean {
     return db.transaction((tx) => {
-      const isFound = tx
-        .select({ id: readerTextsTable.id })
+      const before = tx
+        .select({ help: readerTextsTable.help })
         .from(readerTextsTable)
         .where(isOwn(id, userId))
         .get()
-      if (!isFound) return false
+      if (!before) return false
       const { columns, counts } = analyze(ReaderService.split(content))
       tx.update(readerTextsTable)
         .set({
           content,
           ...(title !== undefined && { title: title.trim() || null }),
           ...columns,
+          help: before.help && fitHelp(before.help, content),
           updatedAt: new Date(),
         })
         .where(isOwn(id, userId))

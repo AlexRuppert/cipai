@@ -1,19 +1,36 @@
 import { FlashcardsApi } from '@/lib/api/flashcards'
 import { ReaderApi } from '@/lib/api/reader'
 import { onOtherUser } from '@/lib/auth/user-change'
+import { markOf } from '@/lib/grammar/marked-places'
 import {
   countWords,
-  findNewWords,
+  statusOf,
   withAdded,
   withKnown,
   wordOf,
+  type WordStatus,
 } from '@/lib/reader/reading'
 import { createLatest } from '@/lib/search/search-state'
 import type { ReaderDto } from '@/server/api/reader/reader.schema'
+import { grammarStates, loadGrammarStates } from '@/stores/grammar'
 import { loadKnownCharacters } from '@/stores/known-characters'
 import { savedText } from '@/stores/reader'
-import { loadExplanations } from '@/stores/sentence-explanations'
+import {
+  explanationsIn,
+  loadHelp,
+  prepareText,
+  textHelpState,
+} from '@/stores/text-help'
 import { SvelteSet } from 'svelte/reactivity'
+import {
+  findNames,
+  findPatterns,
+  findReadings,
+  sentencesWith,
+} from './helped-text'
+import { piecesAt } from './sentence-parts'
+import { joinTokens, overlapping, tokenRanges } from './sentences'
+import { wordsToPrepare } from './words-to-prepare'
 
 /** Shown at once when the user returns, while what they know is loaded again. */
 let last: { text: string; result: ReaderDto.Output } | null = null
@@ -27,33 +44,151 @@ export class LoadedText {
   readonly addedKeys = new SvelteSet<string>()
 
   readonly tokens = $derived(this.result?.tokens ?? [])
+  readonly text = $derived(joinTokens(this.tokens))
+  /** Where each token is in the text. */
+  readonly ranges = $derived(tokenRanges(this.tokens))
   readonly wordsById = $derived(
     new Map(this.result?.words.map((word) => [word.id, word])),
   )
+
+  /** What AI said about the whole text. */
+  readonly helpState = $derived(textHelpState(this.text))
+  /** In their order, with what AI said about each. */
+  readonly sentences = $derived(
+    sentencesWith(this.text, explanationsIn(this.text)),
+  )
+  /** The number of the sentence of each token. */
+  private readonly sentenceNumbers = $derived.by(() => {
+    const places = this.sentences.map(({ range }) => range)
+    let first = 0
+    return this.ranges.map((range) => {
+      while (first < places.length - 1 && places[first]![1] <= range[0]) first++
+      return first
+    })
+  })
+  private readonly readings = $derived(
+    findReadings(this.sentences, this.tokens, this.ranges),
+  )
+  private readonly names = $derived(
+    findNames(this.text, this.helpState?.help?.names ?? [], this.ranges),
+  )
+  private readonly patterns = $derived(
+    findPatterns(this.sentences, this.ranges),
+  )
+  private readonly wordHelp = $derived(
+    new Map(this.helpState?.help?.words.map((help) => [help.word, help])),
+  )
+
   /** The word of each token, in the same order. */
   readonly words = $derived(
-    this.tokens.map((token) =>
-      wordOf(token, this.wordsById, savedText.value.readings),
+    this.tokens.map((token, index) =>
+      wordOf(
+        token,
+        this.wordsById,
+        savedText.value.readings,
+        this.readings.get(index),
+      ),
     ),
   )
   readonly counts = $derived(countWords(this.words))
-  readonly newWords = $derived(findNewWords(this.counts))
+  /** By the id of the word, because a text can have the traditional characters. */
+  private readonly helpById = $derived(
+    new Map(
+      this.words.flatMap((word, index) => {
+        const help = this.wordHelp.get(this.tokens[index]!.text)
+        return word && help ? [[word.id, help] as const] : []
+      }),
+    ),
+  )
+  /** What to look at before reading. */
+  readonly groups = $derived(
+    wordsToPrepare(this.counts, this.helpState?.help, ({ id }) =>
+      this.helpById.get(id),
+    ),
+  )
+  /** The words of grammar patterns, by their token. */
+  readonly grammarMarks = $derived.by(() => {
+    const { grammarLearning: learning, grammarNew } = savedText.value
+    const marks = new Map<number, 'learning' | 'new'>()
+    for (const [index, patterns] of this.patterns) {
+      const found = patterns.map(({ point }) =>
+        markOf(point, grammarStates.value, { learning, new: grammarNew }),
+      )
+      const mark = found.includes('learning') ? 'learning' : found.find(Boolean)
+      if (mark) marks.set(index, mark)
+    }
+    return marks
+  })
+  /** Sentences that AI has not explained yet. */
+  readonly unprepared = $derived(
+    this.sentences.filter(({ needsHelp }) => needsHelp),
+  )
 
-  private text = ''
+  private wanted = ''
   private latest = createLatest()
 
   async load(wanted: string) {
     const isCurrent = this.latest.start()
-    this.text = wanted
+    this.wanted = wanted
     this.result = last?.text === wanted ? last.result : null
     if (!wanted) return
     loadKnownCharacters()
-    loadExplanations(savedText.value.id, wanted)
+    if (!grammarStates.value) loadGrammarStates()
+    loadHelp(savedText.value.id, wanted)
     this.isLoading = true
     const loaded = await ReaderApi.read(wanted)
     if (!isCurrent()) return
     this.isLoading = false
     if (loaded) this.show(loaded)
+  }
+
+  /** The number of the sentence around a token. */
+  readonly sentenceOf = (index: number) => this.sentenceNumbers[index] ?? 0
+  /** The first and last token of a part of the text; -1 if there are none. */
+  readonly tokensIn = (range: readonly [number, number]) =>
+    overlapping(this.ranges, range)
+
+  /** What AI says about a token besides its sentence. */
+  readonly helpAt = (index: number) => ({
+    word: this.wordHelp.get(this.tokens[index]?.text ?? ''),
+    name: this.names.get(index),
+    patterns: this.patterns.get(index) ?? [],
+  })
+
+  /** Costs the user tokens, so call it only for a tap. */
+  readonly prepare = (isAgain = false) => {
+    const isFirst = isAgain || !this.helpState?.help
+    const sentences = (isFirst ? this.sentences : this.unprepared)
+      .filter(({ isChinese }) => isChinese)
+      .map(({ text }) => text)
+    const textsOf = (status: WordStatus) => [
+      ...new Set(
+        this.words.flatMap((word, index) =>
+          word && statusOf(word) === status ? this.tokens[index]!.text : [],
+        ),
+      ),
+    ]
+    return prepareText(this.text, savedText.value.id, sentences, {
+      new: textsOf('new'),
+      learning: textsOf('learning'),
+    })
+  }
+
+  /** Where a word is met first, with its translation if there is one. */
+  readonly firstSentenceWith = (id: number) => {
+    const index = this.words.findIndex((word) => word?.id === id)
+    const sentence = this.sentences[this.sentenceOf(index)]
+    return (
+      sentence && {
+        pieces: piecesAt(this.tokens, this.words, sentence.range),
+        translation: sentence.explanation?.translation,
+      }
+    )
+  }
+
+  readonly piecesOfName = (name: string) => {
+    const from = this.text.indexOf(name)
+    return piecesAt(this.tokens, this.words, [from, from + name.length])
   }
 
   readonly markAdded = (key: string) => {
@@ -84,7 +219,7 @@ export class LoadedText {
 
   private show(result: ReaderDto.Output) {
     this.result = result
-    last = { text: this.text, result }
+    last = { text: this.wanted, result }
   }
 
   private change(update: (words: ReaderDto.Word[]) => ReaderDto.Word[]) {

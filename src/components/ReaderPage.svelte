@@ -5,7 +5,9 @@
   import ReaderWord from '@/components/ReaderWord.svelte'
   import { ReaderApi } from '@/lib/api/reader'
   import type { LoadedText } from '@/lib/reader/loaded-text.svelte'
-  import { readingsOf, sentenceAt } from '@/lib/reader/reading'
+  import { readingsOf } from '@/lib/reader/reading'
+  import { TextPlayer } from '@/lib/speech/text-player.svelte'
+  import PlayerBar from '@/components/PlayerBar.svelte'
   import { piecesAt } from '@/lib/reader/sentence-parts'
   import { readAloud } from '@/lib/speech/tts'
   import type { ReaderDto } from '@/server/api/reader/reader.schema'
@@ -16,13 +18,67 @@
 
   interface Props {
     loaded: LoadedText
+    isSaving: boolean
+    onSave: () => void
   }
-  let { loaded }: Props = $props()
+  let { loaded, isSaving, onSave }: Props = $props()
 
   /** Index of the token whose details are open. */
   let selected = $state<number | null>(null)
   let scroller = $state<HTMLElement>()
   let drawnText = $state<ReaderText>()
+
+  const player = new TextPlayer({
+    sentences: () => loaded.sentences,
+    wordsIn: (range) =>
+      piecesAt(loaded.tokens, loaded.words, range).map(({ text }) => text),
+    options: () => savedText.value,
+  })
+  export const isPlayerOpen = () => player.position !== null
+
+  /** Starts with the sentence of the tapped word, or else with the first one on the screen. */
+  export function togglePlayer() {
+    if (isPlayerOpen() && selected === null) return player.close()
+    const token = selected ?? firstVisible()
+    selected = null
+    player.play(loaded.ranges[token]?.[0] ?? 0)
+  }
+
+  const elementOf = (token: number) =>
+    scroller?.querySelector<HTMLElement>(`[data-token="${token}"]`)
+
+  function firstVisible(): number {
+    const top = scroller?.getBoundingClientRect().top ?? 0
+    const element = [
+      ...(scroller?.querySelectorAll<HTMLElement>('[data-token]') ?? []),
+    ].find((word) => word.getBoundingClientRect().top >= top)
+    return Number(element?.dataset.token ?? 0)
+  }
+
+  const spoken = $derived(
+    player.range ? loaded.tokensIn(player.range) : undefined,
+  )
+
+  /** Keeps what is read aloud on the screen. */
+  async function follow([first, last]: [number, number]) {
+    // only the beginning of a long text is drawn at first
+    while (scroller && !elementOf(last) && drawnText?.drawMore()) await tick()
+    const start = (elementOf(first) ?? elementOf(last))?.getBoundingClientRect()
+    const end = (elementOf(last) ?? elementOf(first))?.getBoundingClientRect()
+    if (!scroller || !start || !end) return
+    const view = scroller.getBoundingClientRect()
+    if (start.top >= view.top && end.bottom <= view.bottom) return
+    const isStill = matchMedia('(prefers-reduced-motion: reduce)').matches
+    scroller.scrollBy({
+      top: start.top - view.top - 48,
+      behavior: isStill ? 'auto' : 'smooth',
+    })
+  }
+
+  $effect(() => {
+    if (spoken) untrack(() => void follow(spoken))
+  })
+  $effect(() => () => player.close())
 
   async function restorePosition() {
     const { position } = savedText.value
@@ -48,6 +104,7 @@
   }
 
   async function select(index: number) {
+    player.pause()
     selected = selected === index ? null : index
     if (selected !== null && savedText.value.sound) {
       const { text, pinyinText } = loaded.tokens[index]!
@@ -100,7 +157,7 @@
   class="min-h-0 flex-1 overflow-y-auto px-3 pt-2 pb-6"
   onscroll={keepPosition}
 >
-  <ReaderSummary counts={loaded.counts} />
+  <ReaderSummary {loaded} {isSaving} {onSave} />
   <ReaderText
     bind:this={drawnText}
     tokens={loaded.tokens}
@@ -108,6 +165,8 @@
     display={savedText.value}
     {selected}
     onSelect={select}
+    marks={loaded.grammarMarks}
+    {spoken}
     {scroller}
   />
   {#if savedText.value.id !== null}
@@ -134,13 +193,15 @@
 </div>
 {#if selected !== null && loaded.tokens[selected]}
   {const token = $derived(loaded.tokens[selected]!)}
+  {const sentence = $derived(loaded.sentences[loaded.sentenceOf(selected)]!)}
   <ReaderWord
     text={token.text}
     pinyinText={token.pinyinText}
     word={loaded.words[selected]}
     readings={readingsOf(token, loaded.wordsById)}
-    sentence={sentenceAt(loaded.tokens, selected)}
-    pieces={piecesAt(loaded.tokens, loaded.words, selected)}
+    sentence={sentence.text}
+    pieces={piecesAt(loaded.tokens, loaded.words, sentence.range)}
+    help={loaded.helpAt(selected)}
     textId={savedText.value.id}
     words={loaded.result?.words ?? []}
     addedKeys={loaded.addedKeys}
@@ -149,4 +210,6 @@
     onKnown={(word, isKnown) => loaded.setKnown([word], isKnown)}
     onClose={closeWord}
   />
+{:else if isPlayerOpen()}
+  <PlayerBar {player} />
 {/if}

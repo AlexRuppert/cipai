@@ -9,7 +9,24 @@ export const FAKE_AI = `(() => {
   const online = window.fetch
   window.calls = []
   const example = { sentence: '这是例子。', pinyinToneNumbersText: 'zhe4 shi4 li4zi5.', translation: 'Fake example.' }
+  const helpFor = (sentences, words) => ({
+    words: words.map((word, n) => ({
+      word, key: n === 0, here: 'fake sense here', literal: 'fake + parts',
+      frame: '对…' + word + ' fake frame', versus: ['学校', 'fake difference'],
+    })),
+    names: [['图书馆', 'fake name']],
+    sentences: sentences.map((zh, n) => ({
+      zh,
+      parts: (zh.match(/\\p{Script=Han}{1,3}/gu) ?? []).map((text, i) => [text, 'fake part ' + i]),
+      translation: 'Fake prepared translation ' + n + '.',
+      grammar: [{ point: 'ba', at: [zh.slice(0, 1)], explanation: 'Fake grammar of the text.' }],
+      words: [[zh.slice(1, 3), 'fake phrase']],
+      note: 'Fake note.',
+      ...(n === 0 && { simple: '我学习。' }),
+    })),
+  })
   const answer = (input) => {
+    if (input.sentences) return helpFor(input.sentences, (input.new + ' ' + input.learning).split(' ').filter(Boolean))
     if (input.theme && input.questions) return { mystery: {
       ask: { words: [['谁', 'shei2'], ['？', '']], en: 'Fake question?' },
       answer: 'Fake answer.',
@@ -66,7 +83,10 @@ export const FAKE_AI = `(() => {
       ],
       words: [{ word: input.sentence.slice(0, 2), meaning: 'Fake sense.' }],
     }
-    if (input.kind) return { title: '假的故事', text: '我喜欢学习。\\n我去图书馆' + calls.length + '。' }
+    if (input.kind) {
+      const sentences = ['我喜欢学习。', '我去图书馆' + calls.length + '。']
+      return { title: '假的故事', text: sentences.join('\\n'), ...helpFor(sentences, ['学习']) }
+    }
     if (input.parts) return { aid: (input.not ? 'Another' : 'A') + ' fake picture of ' + input.char + '.' }
     if (input.char) return {
       meaning: 'Fake core meaning ' + calls.length + '.',

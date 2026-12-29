@@ -108,7 +108,8 @@ bun run cli entries delete 旁边的咖啡非常好喝 --force
 
 `bun test` is the base: it takes seconds, uses an in-memory database, and needs no
 `.env`, seeding, browser or running server. Keep it that way. Logic that
-matters should be testable here, outside the component.
+matters should be testable here, outside the component. For several files, add `--parallel=4` as `verify` does: without
+it, they share one database and some server tests fail.
 
 `bun run verify` adds the static checks. The type check is the slowest part; it
 keeps a cache in `.svelte-check`, so the first run takes longer. The folder can be

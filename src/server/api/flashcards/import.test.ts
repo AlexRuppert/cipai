@@ -127,6 +127,10 @@ beforeAll(async () => {
     sentence: '水獭在河里。',
     explanation: { translation: 'The otter is in the river.' },
   })
+  await alice.request('PUT', `/reader/texts/${text.body.id}/help`, {
+    help: { words: [{ word: '水獭', here: 'the otter' }] },
+    explanations: [],
+  })
   rawDb.run('INSERT INTO skipped_phrases VALUES (?, ?, ?)', [
     alice.id,
     idOf('貂'),
@@ -386,6 +390,15 @@ describe('texts', () => {
     expect((await save(user)).texts).toMatchObject([
       { title: null, explanations: [{ sentence: '水獭在河里。' }] },
     ])
+  })
+
+  test('get missing help, but keep their own', async () => {
+    const user = await createUser()
+    await user.request('POST', '/reader/texts', { content: '水獭在河里。' })
+    const helpOf = (here: string) => ({ words: [{ word: '水獭', here }] })
+    for (const help of [{ words: 3 }, helpOf('first'), helpOf('second')])
+      await load(user, { texts: [text('水獭在河里。', { help })] })
+    expect((await save(user)).texts).toMatchObject([{ help: helpOf('first') }])
   })
 
   test('do not replace the text of the day', async () => {

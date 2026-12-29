@@ -13,6 +13,8 @@
   import OtherReadings from './OtherReadings.svelte'
   import PhraseCard from './PhraseCard.svelte'
   import ReaderSentence from './ReaderSentence.svelte'
+  import WordInText from './WordInText.svelte'
+  import type { LoadedText } from '@/lib/reader/loaded-text.svelte'
   import TextDisplay from './TextDisplay.svelte'
 
   interface Props {
@@ -27,6 +29,8 @@
     sentence: string
     /** Its words, as the text shows them. */
     pieces: SentencePiece<ReaderDto.Word>[]
+    /** What AI says about it. */
+    help: ReturnType<LoadedText['helpAt']>
     textId: number | null
     /** Of the whole text. */
     words: ReaderDto.Word[]
@@ -43,6 +47,7 @@
     readings,
     sentence,
     pieces,
+    help,
     textId,
     words,
     addedKeys,
@@ -72,7 +77,7 @@
     <p class="min-w-0 flex-1 text-sm opacity-70" aria-live="polite">
       {#if word}
         {describe(word)}
-      {:else if pinyinText}
+      {:else if pinyinText || help.name}
         Probably a name
       {:else}
         Not in the dictionary
@@ -110,6 +115,13 @@
         {onAdded}
       />
     {/key}
+    <WordInText
+      help={help.word}
+      definitions={word?.definitions}
+      name={help.name}
+      patterns={help.patterns}
+      class="px-3 pt-2"
+    />
     {#if word}
       {#if readings.length > 1}
         <div

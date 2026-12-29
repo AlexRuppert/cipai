@@ -321,7 +321,10 @@ Explanations in English. All ZH simplified. Strict JSON, omit nulls.
   - Look for a saved answer before asking.
 - **Pinyin needs an example in the prompt:** told only "with tone numbers", DeepSeek wrote one number for each word, as in `huoguo3`, which
   `readAiWord` rejects. Say that every syllable ends with its own number, and show `fu2wu4yuan2`.
-- **Images** are the last argument of `invoke`. DeepSeek scales small ones up, so size and `detail` do not change the price: a drawn character
+- **Help for a text** has one prompt part, [text-help](../llm/system-prompts/text-help.md), for writing and preparing a text. A new kind of help needs a field there, in the parser and
+  in [sentence.schema.ts](../src/server/api/sentence.schema.ts). Answers took 7 to 11 tokens per character, 12 seconds for 500 (December 2026).
+- **Long answers** set `isLong`: more time, and [closeJson](../src/lib/llm/close-json.ts) keeps what was complete before a cut.
+- **Images** are an option of `invoke`. DeepSeek scales small ones up, so size and `detail` do not change the price: a drawn character
   took about 345 tokens for prompt and image together, whether it had 128 or 512 pixels (December 2026). Save on the prompt and the answer instead.
 - **Requests live in a store,** such as [explanations.ts](../src/stores/explanations.ts), never in a card:
   lists destroy the cards that are scrolled away, and a paid answer with them.

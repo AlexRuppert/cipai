@@ -69,15 +69,22 @@ test('leaves the choice of grammar to AI and follows the length', () => {
   expect(request).not.toHaveProperty('grammar')
 })
 
+const NO_HELP = { help: { words: [] }, explanations: [] }
+
 test('keeps a text without a usable title', () => {
   const text = '小王：你好！\r\n小李：你好！\n'
   const content = '小王：你好！\n小李：你好！'
   expect(parseWrittenText({ title: ' 你好 ', text })).toEqual({
     title: '你好',
     content,
+    ...NO_HELP,
   })
   for (const title of [undefined, 3, '好'.repeat(101)])
-    expect(parseWrittenText({ title, text })).toEqual({ title: '', content })
+    expect(parseWrittenText({ title, text })).toEqual({
+      title: '',
+      content,
+      ...NO_HELP,
+    })
 })
 
 test('refuses what is not a Chinese text', () => {

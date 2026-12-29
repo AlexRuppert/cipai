@@ -7,6 +7,7 @@ import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { requestJson } from '@/lib/llm/deepseek'
+import { withTextHelp } from '@/lib/llm/text-help-prompt'
 import { withTypes } from '@/lib/llm/with-types'
 
 const PROMPTS = 'llm/system-prompts'
@@ -43,13 +44,19 @@ async function readImage(path: string): Promise<string> {
   return `data:image/png;base64,${data}`
 }
 const image = values.image ? await readImage(values.image) : undefined
-const [types, instructions] = ['ts', 'md'].map((extension) =>
-  Bun.file(join(PROMPTS, `${action}.${extension}`)),
-)
-if (!(await types.exists()) || !(await instructions.exists()))
-  fail(`There is no prompt ${action} in ${PROMPTS}.`)
-
-const prompt = withTypes(await types.text(), await instructions.text())
+async function readPart(name: string) {
+  const [types, instructions] = ['ts', 'md'].map((extension) =>
+    Bun.file(join(PROMPTS, `${name}.${extension}`)),
+  )
+  if (!(await types.exists()) || !(await instructions.exists()))
+    fail(`There is no prompt ${name} in ${PROMPTS}.`)
+  return { types: await types.text(), instructions: await instructions.text() }
+}
+const part = await readPart(action)
+// as in systemPrompts.ts
+const prompt = ['write-text', 'prepare-text'].includes(action)
+  ? withTextHelp(part, await readPart('text-help'))
+  : withTypes(part.types, part.instructions)
 const id = Bun.hash(`${prompt}\n${input}${image ?? ''}`).toString(36)
 const file = Bun.file(join(ANSWERS, `${action}-${id}.json`))
 if (await file.exists()) {
@@ -70,7 +77,10 @@ if (await file.exists()) {
   }
   globalThis.fetch = Object.assign(withUsage, online)
   const start = performance.now()
-  const answer = await requestJson(key, prompt, input, MAX_TOKENS, image)
+  const answer = await requestJson(key, prompt, input, MAX_TOKENS, {
+    image,
+    isLong: true,
+  })
   mkdirSync(ANSWERS, { recursive: true })
   await Bun.write(file, JSON.stringify(answer, null, 2))
   console.log(

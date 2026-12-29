@@ -1,6 +1,6 @@
 import { hasHanzi } from '@/lib/grammar/grammar'
 import { tokenizeChinese } from '../dictionary/pinyin'
-import { sentenceRange } from './reading'
+import type { Range } from './sentences'
 import type { SentencePart } from './sentence-explanation'
 import type { TextToken } from './split-text'
 
@@ -35,13 +35,12 @@ export const piecesOf = <T extends { pinyinText: string }>(
     }
   })
 
-/** Those of the sentence around a token. */
+/** Those of a sentence, or of another part of the text. */
 export function piecesAt<T extends { pinyinText: string }>(
   tokens: TextToken[],
   words: (T | undefined)[],
-  index: number,
+  [from, to]: Range,
 ): SentencePiece<T>[] {
-  const [from, to] = sentenceRange(tokens, index)
   let end = 0
   return piecesOf(tokens, words).flatMap((piece) => {
     const start = end

@@ -4,6 +4,7 @@ import {
   MAX_WORDS_AT_ONCE,
 } from '@/lib/reader/reading'
 import { MAX_SAVED_TEXTS, MAX_TITLE_LENGTH } from '@/lib/reader/saved-text'
+import { HELP_LIMITS } from '@/lib/reader/text-help'
 import { TextOrigins } from '@/lib/reader/text-origin'
 import {
   MAX_LEARNING_WORDS,
@@ -13,7 +14,12 @@ import {
 import { t, type Static } from 'elysia'
 import { PhraseDto } from '../dictionary/phrases/phrases.schema'
 import { oneOf } from '../schema'
-import { sentence, sentenceExplanation } from '../sentence.schema'
+import {
+  explainedSentence,
+  sentence,
+  sentenceExplanation,
+  textHelp,
+} from '../sentence.schema'
 
 const word = t.Composite([
   PhraseDto.output.get,
@@ -24,6 +30,10 @@ const word = t.Composite([
     isKnown: t.Boolean(),
   }),
 ])
+
+const explanations = t.Array(explainedSentence, {
+  maxItems: HELP_LIMITS.explanations,
+})
 
 const content = {
   // something to see
@@ -48,7 +58,11 @@ export const ReaderDto = {
       origin: t.Optional(oneOf(TextOrigins)),
       /** Replaces the text of the day. */
       isDaily: t.Optional(t.Boolean()),
+      help: t.Optional(textHelp),
+      explanations: t.Optional(explanations),
     }),
+    /** Is added to what is there. */
+    help: t.Object({ help: t.Optional(textHelp), explanations }),
     search: t.Object({ query: t.String({ minLength: 1, maxLength: 200 }) }),
     explanation: t.Object({
       sentence,
@@ -129,7 +143,8 @@ export const ReaderDto = {
     origin: oneOf(TextOrigins),
     isFinished: t.Boolean(),
   }),
-  explained: t.Object({ sentence, explanation: sentenceExplanation }),
+  /** What AI said about it. The help is null if only sentences were explained. */
+  help: t.Object({ help: t.Nullable(textHelp), explanations }),
   /** Words of the user from which AI writes a text. */
   material: t.Object({
     /** Whether another text can be saved. */
@@ -152,7 +167,8 @@ export const ReaderDto = {
 
 export namespace ReaderDto {
   export type Content = Static<typeof ReaderDto.input.content>
-  export type Explained = Static<typeof ReaderDto.explained>
+  export type Help = Static<typeof ReaderDto.help>
+  export type HelpInput = Static<typeof ReaderDto.input.help>
   export type ExplanationInput = Static<typeof ReaderDto.input.explanation>
   export type NewText = Static<typeof ReaderDto.input.newText>
   export type MaterialInput = Static<typeof ReaderDto.input.material>

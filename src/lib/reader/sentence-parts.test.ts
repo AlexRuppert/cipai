@@ -35,7 +35,11 @@ describe('the words of a sentence', () => {
 
   test('are only those of this sentence, with entry or pinyin', () => {
     expect(
-      piecesAt(tokens, [undefined, undefined, book, undefined, undefined], 2),
+      piecesAt(
+        tokens,
+        [undefined, undefined, book, undefined, undefined],
+        [3, 9],
+      ),
     ).toEqual([
       plain('“'),
       { text: '书', pinyin: 'shu1', entry: book },

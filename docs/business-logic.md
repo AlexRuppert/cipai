@@ -10,7 +10,7 @@ Read only the part that the task is about:
 | Part | Contents |
 | --- | --- |
 | [Dictionary](business-logic/dictionary.md) | Search, AI entries, corrections, explaining, comparing, memory aids, word families, suggested words |
-| [Reading](business-logic/reading.md) | Reader, explaining a sentence, texts by AI, words the user knows already |
+| [Reading](business-logic/reading.md) | Reader, hearing a text, help for a whole text, explaining a sentence, texts by AI, words the user knows already |
 | [Library](business-logic/library.md) | Cards, filters, selecting many, tags, lists, import and export, notes, skills turned off, excluding, reset |
 | [Review](business-logic/review.md) | Sessions, ratings, end of a session, practice, AI exercises |
 | [Progress](business-logic/progress.md) | Statistics, motivation, training results |

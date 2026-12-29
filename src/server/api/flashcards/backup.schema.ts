@@ -23,8 +23,8 @@ import {
 import { Value } from '@sinclair/typebox/value'
 import { t, type Static, type TSchema } from 'elysia'
 import { GrammarDto } from '../grammar/grammar.schema'
-import { ReaderDto } from '../reader/reader.schema'
 import { oneOf } from '../schema'
+import { explainedSentence, textHelp } from '../sentence.schema'
 import { TagDto } from '../tags/tags.schema'
 import { TrainingDto } from '../training/training.schema'
 import { WordListDto } from '../word-lists/word-lists.schema'
@@ -57,13 +57,14 @@ const schemas = {
   boolean: t.Boolean(),
   definitions: t.Array(visible(2000), { minItems: 1, maxItems: 200 }),
   direction: oneOf(CardDirectionEnum),
-  explained: ReaderDto.explained,
+  explained: explainedSentence,
   example: t.Object({
     charText: visible(1000),
     pinyinText: t.String({ maxLength: 5000 }),
     translation: t.String({ maxLength: 5000 }),
   }),
   hanzi: visible(500),
+  help: textHelp,
   note: t.String({ maxLength: MAX_NOTE_LENGTH }),
   amount: t.Number({ minimum: 0 }),
   whole: t.Integer({ minimum: 0 }),
@@ -256,6 +257,7 @@ export function readText(item: unknown, now: Date): BackupText | undefined {
     finishedAt: readTime(saved.finishedAt) ?? null,
     createdAt: readTime(saved.createdAt) ?? null,
     updatedAt: updatedAt ?? now,
+    help: read('help', saved.help) ?? null,
     explanations: toList(saved.explanations).flatMap(
       (explained) => read('explained', explained) ?? [],
     ),

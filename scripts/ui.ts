@@ -446,11 +446,17 @@ async function tryInBrowser() {
   }
   /**
    * Until requests and rendering are done, as far as can be seen from outside, and longer
-   * than the app ignores the second tap of a double tap.
+   * than the app ignores the second tap of a double tap. A screen that never rests, such as while a
+   * text is read aloud, is not waited for.
    */
   const settle = async () => {
     let before = ''
-    for (let same = 0; same < 6; await Bun.sleep(50)) {
+    const end = performance.now() + 5000
+    for (
+      let same = 0;
+      same < 6 && performance.now() < end;
+      await Bun.sleep(50)
+    ) {
       const now = await view.evaluate<string>('document.body.innerHTML')
       same = now === before ? same + 1 : 0
       before = now

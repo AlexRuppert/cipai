@@ -1,14 +1,11 @@
 <!-- The parts of a sentence and what is worth knowing about it, by AI, with asking again and deleting. -->
 <script lang="ts">
-  import { entryOf, isWritten } from '@/lib/grammar/catalogue'
   import type { SentenceExplanation } from '@/lib/reader/sentence-explanation'
   import type { SentencePiece } from '@/lib/reader/sentence-parts'
   import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
-  import ChevronRight from '@lucide/svelte/icons/chevron-right'
-  import { openGrammarPoint } from '@/stores/grammar'
   import type { Snippet } from 'svelte'
   import AiAnswerActions from './AiAnswerActions.svelte'
-  import GrammarPattern from './GrammarPattern.svelte'
+  import GrammarNote from './GrammarNote.svelte'
   import SentenceParts from './SentenceParts.svelte'
 
   interface Props {
@@ -44,24 +41,8 @@
     {#if explanation.parts}
       <SentenceParts parts={explanation.parts} {pieces} {addedKeys} {onAdded} />
     {/if}
-    {#each explanation.grammar as { pattern, explanation: effect, point }}
-      <div>
-        {#if point && isWritten(point)}
-          <button
-            type="button"
-            class="flex min-h-11 items-center gap-1 text-left font-medium text-primary-300"
-            title={entryOf(point)?.title}
-            onclick={() => (openGrammarPoint.value = point)}
-          >
-            <span class="min-w-0"><GrammarPattern {pattern} /></span>
-            <ChevronRight class="size-4 shrink-0 opacity-60" />
-          </button>
-        {:else}
-          <p class="font-medium"><GrammarPattern {pattern} /></p>
-        {/if}
-        <p>{effect}</p>
-      </div>
-    {/each}
+    {#if explanation.note}<p>{explanation.note}</p>{/if}
+    {#each explanation.grammar as note}<GrammarNote {note} />{/each}
     {#each explanation.words as { word, meaning }}
       {#snippet content()}
         <span class="text-lg" lang="zh">{word}</span>

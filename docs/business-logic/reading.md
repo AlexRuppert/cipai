@@ -27,7 +27,7 @@ Hanzi, or one with two or more that finds nothing, offers "Read this text".
   app is closed; a new text clears search and filters.
 - **Finished.** A button below a saved text marks it as finished, or takes that back. The list shows it.
 - **Display.** Characters have the colors of their tones, with pinyin below all, only the unknown or no words. Pinyin changes with a button at the top;
-  tone colors and the marks for new words and those being learned are in the menu next to it, as is changing the text.
+  tone colors and the marks for words and [grammar](#help-for-a-whole-text) are in the menu next to it, as is changing the text.
   New words have a dark blue background with a dashed line, words being learned or not reviewed yet a dark
   amber one with a solid line, and known words nothing. "Color by tone" and "Mark new and learning" in the menu turn
   the colors and these marks off.
@@ -40,14 +40,43 @@ Hanzi, or one with two or more that finds nothing, offers "Read this text".
   characters find the simplified entry. AI entries with more than four Hanzi are left out, because
   a sentence is not a word. A family name followed by rare characters counts as a name.
 - **Readings.** The usual one is shown, with a few rules for common cases, such as 得 after "I".
-  Another one can be chosen; it then applies to this word in the whole text.
+  With [help by AI](#help-for-a-whole-text), it is the one that AI says for this place. Another one can be chosen; it then applies to this word in
+  the whole text. The share of known words and the search by pinyin always use the usual one.
 - **Status.** Known means that Read is at least Familiar, or that the user said "I know it".
   Learning means any other word in the library. If Read is off for a word, its other skills decide.
 - **Share.** "You know 78% of this text" counts each word as often as it occurs. Names, numbers and
   text in other scripts do not count.
-- **New words** are listed by how frequent they are and how often they occur in the text. Several can
-  be added at once, with tags and the skills for new words; nothing is chosen in advance.
+- **Words to prepare.** The tab with the number of words lists those that are new, the most frequent in general and in the text first, and those being
+  learned, the least known first. A tap unfolds a word to its card with its first sentence in the text, and "Expand all" does that for the whole list.
+  Several new ones can be added at once, with tags and the skills for new words, or marked as known; nothing is chosen in advance.
 - **Length.** The first 5,000 characters are read and saved, up to the end of a sentence. The app says so.
+
+## Hearing a text
+
+The headphones above the text open the player, a row below it, and close it. It starts with the sentence of the tapped word, or else with the first
+word on the screen, highlights what is read and keeps it in view. A tap on a word pauses it and opens the details; closing them brings the player back.
+
+- **Parts** reads each part of a sentence, each with a pause as long as the part took, and then the whole sentence. The parts are those of AI if the
+  sentence is explained, with short ones joined. Otherwise the app cuts at punctuation and between groups of words.
+- **Slow** reads at 60% of the speed. **Wait** gives time to repeat each sentence. These three are remembered on the device.
+- **Repeat** reads the same sentence until it is turned off.
+
+## Help for a whole text
+
+A [text by AI](#texts-written-by-ai) comes with help for each sentence and its less known words, in the same answer. For any other text, "Prepare with AI"
+above the text or the list of words asks for it. This sends the text and which of its words are new or being learned; the line beside the button says so. Texts of
+more than about 700 characters are sent in several parts, three at a time. What arrives is shown and saved at once. If something is missing, after a failure or a change
+of the text, the button offers only the sentences without help. "Prepare again with AI" is in the menu.
+
+- **Sentences** get what [explaining](#explaining-a-sentence) one gives, and only if useful a note on tone or on who is meant, the reading of characters that are easily read
+  wrong, and a version in easier Chinese. This version is shown first; the English is one tap further.
+- **Words** that are new or being learned get, only if useful, their meaning in this text, their literal parts such as "fire + vehicle", how they are used, and a word that is easily confused with them.
+  It is in the details of the word and on its card in the list.
+- **The list of words** then starts with the key words, without which the text cannot be understood. Names of people and
+  places are at the end, with who or what they are.
+- **Grammar** that AI found is outlined in the text: solid for points in learning, dashed for new ones and for patterns outside the [catalogue](grammar.md#grammar). Known points have no
+  mark. "Mark grammar in learning" and "Mark new grammar" in the menu turn each off. The details of a marked word start with its grammar.
+- **Keeping.** It is saved with the text for this user only and is part of a backup. A change of the text deletes only what belongs to words and sentences that are gone.
 
 ## Explaining a sentence
 
@@ -61,6 +90,7 @@ The details of a tapped word start with the sentence around it, to hear it or to
 - **Keeping.** It is saved with the text, for this user only, and can be deleted or asked for again. An edit that
   changes the sentence deletes it, as does deleting the text or replacing the text of the day. For a text that is not saved, it is kept
   until the app is closed, and saved if the text is saved before that.
+- **Sentences that AI took together,** such as a whole quote in the help for a text, count as one here and in the player.
 - **Limit.** More than 300 characters without the end of a sentence cannot be explained.
 
 ## Texts written by AI
@@ -88,6 +118,7 @@ the robot icon in the list and above the text, also after the user changed it.
 - **Result.** The numbers are wishes: AI may use other words, or some only once. The app does not check them against the wishes or ask again; the text shows
   what is known, being learned and new, as every text does.
 - **Conditions.** The user needs a key, 30 known words and room for another text. This is checked before anything is paid for.
+- **Help.** The answer also has the [help for the whole text](#help-for-a-whole-text). If parts of it are unusable or cut off, the text is kept and the rest can be asked for with a tap.
 - **Waiting.** The user can go on. The text opens by itself only if the form is still open; otherwise it is in the list, and on other
   screens a message says so. A text that could not be saved can be saved again until the app is closed.
 - **Text of the day.** The first entry of the list writes one with the last choices and any topic. After "My choice", it has no wished grammar. If no word fits the choice of words, it takes the least

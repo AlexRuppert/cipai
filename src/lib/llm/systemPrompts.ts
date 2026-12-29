@@ -24,7 +24,14 @@ import * as readDrawingTs from '@/../llm/system-prompts/read-drawing.ts?raw'
 import * as readDrawing from '@/../llm/system-prompts/read-drawing.md?raw'
 import * as suggestWordsTs from '@/../llm/system-prompts/suggest-words.ts?raw'
 import * as suggestWords from '@/../llm/system-prompts/suggest-words.md?raw'
+import * as prepareTextTs from "@/../llm/system-prompts/prepare-text.ts?raw"
+import * as prepareText from "@/../llm/system-prompts/prepare-text.md?raw"
+import * as textHelpTs from "@/../llm/system-prompts/text-help.ts?raw"
+import * as textHelp from "@/../llm/system-prompts/text-help.md?raw"
+import { withTextHelp } from "./text-help-prompt"
 import { withTypes } from './with-types'
+
+const help = { types: textHelpTs.default, instructions: textHelp.default }
 
 export const systemPrompts = {
   lookupDictionary: withTypes(
@@ -48,5 +55,12 @@ export const systemPrompts = {
   mixedPractice: withTypes(mixedPracticeTs.default, mixedPractice.default),
   readDrawing: withTypes(readDrawingTs.default, readDrawing.default),
   suggestWords: withTypes(suggestWordsTs.default, suggestWords.default),
-  writeText: withTypes(writeTextTs.default, writeText.default),
+  writeText: withTextHelp(
+    { types: writeTextTs.default, instructions: writeText.default },
+    help,
+  ),
+  prepareText: withTextHelp(
+    { types: prepareTextTs.default, instructions: prepareText.default },
+    help,
+  ),
 }

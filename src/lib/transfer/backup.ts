@@ -10,7 +10,7 @@ import { getKey } from '../dictionary/dictionary'
 import type { OwnSentence } from '../grammar/own-sentences'
 import type { GrammarState } from '../grammar/states'
 import type { TrainingName } from '../training/trainings'
-import type { SentenceExplanation } from '../reader/sentence-explanation'
+import type { ExplainedSentence, TextHelp } from '../reader/text-help'
 import type { TextOrigin } from '../reader/text-origin'
 import { packZip, unpackZip } from './zip'
 
@@ -89,7 +89,9 @@ export interface BackupText {
   finishedAt: Date | null
   createdAt: Date | null
   updatedAt: Date
-  explanations: { sentence: string; explanation: SentenceExplanation }[]
+  /** What AI said about its words and names. Older files have none. */
+  help: TextHelp | null
+  explanations: ExplainedSentence[]
 }
 
 /** A word list. The pinyin is empty while it is not known which reading is meant. */

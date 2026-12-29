@@ -1,5 +1,5 @@
 import { llmApiKey } from '@/stores/app'
-import { requestJson } from './deepseek'
+import { requestJson, type RequestOptions } from './deepseek'
 import type { systemPrompts } from './systemPrompts'
 
 function getApiKey(): string {
@@ -13,7 +13,7 @@ export async function invoke(
   prompt: keyof typeof systemPrompts,
   userPrompt: string,
   maxTokens: number,
-  image?: string,
+  options?: RequestOptions,
 ): Promise<unknown> {
   const apiKey = getApiKey()
   if (!apiKey) {
@@ -22,5 +22,5 @@ export async function invoke(
     )
   }
   const { systemPrompts } = await import('./systemPrompts')
-  return requestJson(apiKey, systemPrompts[prompt], userPrompt, maxTokens, image)
+  return requestJson(apiKey, systemPrompts[prompt], userPrompt, maxTokens, options)
 }

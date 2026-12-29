@@ -15,14 +15,8 @@ The order implies no priority.
 
 ### Reader
 
-Improve and expand the [reader](business-logic/reading.md) with tutoring help and more support for the learner, for example:
-
-- **Reading a sentence aloud part by part,** and as a whole.
-- **Preparing a text:** before reading, an overview of its less known and entirely new words, so that the learner can read it.
-- **Highlighting grammar:** interesting patterns and [grammar points](business-logic/grammar.md) marked in the text. Today they only appear
-  when a sentence is [explained](business-logic/reading.md#explaining-a-sentence).
-
-The details are still to discuss.
+**After reading,** later: a short round from the sentences that AI [prepared](concepts/ai.md#help-for-a-text), made by the app without another request. Such as filling gaps with words of the
+text, or hearing a sentence and putting its parts in order. No schedule changes. The details are still to discuss.
 
 ### AI
 

@@ -239,9 +239,15 @@ describe('saved texts', () => {
       ).status
     const saved = async () =>
       Object.fromEntries(
-        (await user.request<ReaderDto.Explained[]>('GET', path)).body.map(
-          (row) => [row.sentence, row.explanation.translation],
-        ),
+        (
+          await user.request<ReaderDto.Help>(
+            'GET',
+            `/reader/texts/${body.id}/help`,
+          )
+        ).body.explanations.map((row) => [
+          row.sentence,
+          row.explanation.translation,
+        ]),
       )
 
     expect(await save('狐狸来了。', 'first')).toBe(200)
@@ -250,7 +256,6 @@ describe('saved texts', () => {
     expect(await save('不在这里。', 'x')).toBe(409)
     expect(await save('狐狸来了。', 'stolen', bob)).toBe(404)
     expect(await save('狐狸来了。', null, bob)).toBe(404)
-    expect((await bob.request('GET', path)).status).toBe(404)
     expect(await saved()).toEqual({
       '狐狸来了。': 'second',
       '松鼠走了。': 'other',
@@ -283,13 +288,81 @@ describe('saved texts', () => {
         { text: '狐狸', meaning: 'the fox' },
         { text: '来了', meaning: 'has come' },
       ],
-      grammar: [{ pattern: 'x', explanation: 'y', point: 'ba' }],
+      grammar: [{ pattern: 'x', explanation: 'y', point: 'ba', at: ['来'] }],
+      note: 'n',
+      simple: '它来了。',
+      readings: [{ word: '了', pinyin: 'le5' }],
     }
     const sentence = '狐狸来了。'
     await user.request('PUT', path, { sentence, explanation })
-    expect((await user.request('GET', path)).body).toEqual([
-      { sentence, explanation },
-    ])
+    const saved = await user.request('GET', `/reader/texts/${body.id}/help`)
+    expect(saved.body).toEqual({
+      help: null,
+      explanations: [{ sentence, explanation }],
+    })
+  })
+
+  test('collect help in several steps, for their user only', async () => {
+    const user = await createUser()
+    const content = '狐狸来了。松鼠走了。'
+    const explained = (sentence: string, translation: string) => ({
+      sentence,
+      explanation: { translation },
+    })
+    const { body } = await user.request<{ id: number }>(
+      'POST',
+      '/reader/texts',
+      {
+        content,
+        help: { words: [{ word: '狐狸', isKey: true }] },
+        explanations: [explained('狐狸来了。', 'first')],
+      },
+    )
+    const path = `/reader/texts/${body.id}/help`
+    const saved = async () => {
+      const { help, explanations } = (
+        await user.request<ReaderDto.Help>('GET', path)
+      ).body
+      const order = (item: { sentence: string }) =>
+        content.indexOf(item.sentence)
+      return {
+        help,
+        explanations: explanations.toSorted((a, b) => order(a) - order(b)),
+      }
+    }
+    const more = {
+      help: {
+        words: [{ word: '松鼠', literal: 'pine + mouse' }, { word: '猫' }],
+        names: [{ name: '松鼠', who: 'a friend' }],
+      },
+      explanations: [
+        explained('狐狸来了。', 'second'),
+        explained('松鼠走了。', 'other'),
+        explained('不在这里。', 'x'),
+      ],
+    }
+    expect((await bob.request('PUT', path, more)).status).toBe(404)
+    expect((await bob.request('GET', path)).status).toBe(404)
+    expect((await user.request('PUT', path, more)).status).toBe(200)
+    expect(await saved()).toEqual({
+      help: {
+        words: [
+          { word: '狐狸', isKey: true },
+          { word: '松鼠', literal: 'pine + mouse' },
+        ],
+        names: more.help.names,
+      },
+      explanations: more.explanations.slice(0, 2),
+    })
+
+    // a changed text loses what is no longer there
+    await user.request('PUT', `/reader/texts/${body.id}`, {
+      content: '狐狸来了。',
+    })
+    expect(await saved()).toEqual({
+      help: { words: [{ word: '狐狸', isKey: true }] },
+      explanations: more.explanations.slice(0, 1),
+    })
   })
 
   test('keep the date they were added when they change', async () => {

@@ -33,7 +33,6 @@
 | 2026-12-23 | Users choose a retention of 90%, 93% or 95%. 93% is the default and replaces the fixed 90%, whose gaps felt too long. |
 | 2026-12-23 | The app is always dark; there is no light mode. |
 | 2026-12-23 | Users can reset a word, after a confirmation. |
-
 | 2026-12-23 | Adding a word opens the tag selection directly; tags stay optional. |
 | 2026-12-23 | The empty search screen shows the last 10 searches, kept on the device. |
 | 2026-12-23 | Library cards show at a glance how well each direction is known, without opening anything. Reset and Remove are in a menu. |
@@ -202,6 +201,12 @@
 | 2026-12-29 | More is a grid with three entries in a row, in the groups Words, Train and My learning, so that all of it is visible on an iPhone without scrolling. Rejected: a Train tab instead of the Reader, and a shorter list with a tap more for practice and account. |
 | 2026-12-29 | Practice in More is named by its words: "New words" and "Known words". Mixed practice is now called "AI exercises", because its name did not say how it differs. |
 | 2026-12-29 | The start screen of the tone training shows only the progress and one button. Groups and the way of checking the voice are in its options, although that is a tap more, and explanations disappear after ten answers. Rejected: groups on the start screen, and a start screen without the table. |
+| 2026-12-29 | A saved text may be sent to AI as a whole, but only on a tap that says so. One request for all help costs less than many small ones. This relaxes the rule that only single sentences are sent. |
+| 2026-12-29 | Texts by AI come with their help: translation, parts, grammar, notes on tone, easier Chinese, readings, key words, meaning in the text, literal parts, usage, words easily confused, and who is who. Rejected: an introduction, questions about the text, topics of words, opposites, hints to guess, labels for style, and a rating of which new words are worth learning, because AI said yes to nearly all. |
+| 2026-12-29 | The translation of a text is only shown on a tap, sentence by sentence. A switch for all of it was rejected. |
+| 2026-12-29 | Words are prepared as a list with everything at a glance, which unfolds to cards one by one or all at once. Going through them card by card was rejected. |
+| 2026-12-29 | Grammar in a text is found by AI and not by rules of the app. New points and those in learning are marked, and each can be hidden. |
+| 2026-12-29 | The reader has a player for the whole text, with parts, a slow voice, time to repeat, and repeating a sentence. |
 
 Add a row when a product decision is made or reversed, and update the rules
 in [concepts](../concepts.md) or [AI](ai.md) to match.
