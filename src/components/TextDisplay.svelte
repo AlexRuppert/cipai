@@ -7,6 +7,7 @@
 
   import { LocalDictionaryApi } from '@/lib/api/dictionary'
   import { type CharacterViewOptions } from '@/lib/dictionary/character'
+  import { getVoicePlace } from '@/lib/speech/place'
   import { readAloud } from '@/lib/speech/tts'
   import { userSettings } from '@/stores/user-settings'
   import CharacterDisplay from './CharacterDisplay.svelte'
@@ -31,6 +32,7 @@
     characterBadge,
     marked = [],
   }: Props = $props()
+  const place = getVoicePlace('words')
   let textTokens = $derived.by(() => tokenizeChinese(charText, pinyinText))
 
   /** Null if they could not be loaded. */
@@ -70,7 +72,8 @@
       ]}
       onOpenChange={(open) => {
         if (!open) return
-        if (userSettings.value.readOnTap) readAloud(charText, pinyinText)
+        if (userSettings.value.readOnTap)
+          readAloud({ text: charText, pinyin: pinyinText, place })
         loadPopoverContent(char, pinyin ?? '')
       }}
     >

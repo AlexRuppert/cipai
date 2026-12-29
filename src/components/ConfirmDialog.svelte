@@ -4,6 +4,11 @@
     title: string
     description: string
     confirmLabel: string
+    /** Nothing is lost by confirming, so the button is not red. */
+    isHarmless?: boolean
+    cancelLabel?: string
+    /** A third way, which also closes the dialog. */
+    other?: { label: string; onSelect: () => void }
     /** Returns whether it worked. If not, the dialog stays open to try again. */
     onConfirm: () => Promise<boolean>
     /** Called once the dialog is gone, so it may remove what opened it. */
@@ -18,8 +23,17 @@
   interface Props extends Confirmation {
     onClose: () => void
   }
-  let { title, description, confirmLabel, onConfirm, onDone, onClose }: Props =
-    $props()
+  let {
+    title,
+    description,
+    confirmLabel,
+    isHarmless = false,
+    cancelLabel = 'Cancel',
+    other,
+    onConfirm,
+    onDone,
+    onClose,
+  }: Props = $props()
 
   let isSaving = $state<boolean>(false)
 
@@ -53,13 +67,30 @@
       >
         <Dialog.Title class="text-lg font-bold">{title}</Dialog.Title>
         <Dialog.Description>{description}</Dialog.Description>
-        <footer class="flex justify-end gap-2">
+        <footer class="flex flex-wrap justify-end gap-2">
+          {#if other}
+            <button
+              type="button"
+              class="btn preset-tonal h-11"
+              onclick={() => {
+                other.onSelect()
+                onClose()
+              }}
+            >
+              {other.label}
+            </button>
+          {/if}
           <Dialog.CloseTrigger class="btn preset-tonal h-11">
-            Cancel
+            {cancelLabel}
           </Dialog.CloseTrigger>
           <button
             type="button"
-            class="btn preset-filled-error-500 h-11"
+            class={[
+              'btn h-11',
+              isHarmless
+                ? 'preset-filled-primary-500'
+                : 'preset-filled-error-500',
+            ]}
             disabled={isSaving}
             onclick={confirm}
           >

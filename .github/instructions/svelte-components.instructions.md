@@ -112,6 +112,7 @@ exists only as markup, extract it instead of writing a second version.
 | [MainButton](../../src/components/MainButton.svelte) | The large round button at the bottom of a screen; ignores a double tap |
 | [AiAskButton](../../src/components/AiAskButton.svelte), [AiProblem](../../src/components/AiProblem.svelte), [AiAnswerActions](../../src/components/AiAnswerActions.svelte) | Asking AI, a failure or missing key, asking again and deleting; the state comes from `createAnswers` in [ai-answers.ts](../../src/stores/ai-answers.ts) |
 | [WritingState](../../src/components/WritingState.svelte) | AI is writing in the background, failed, or could not save |
+| [SectionNav](../../src/components/SectionNav.svelte) | The bar at the top of a long screen that opens the list of its sections |
 | [SettingsCard](../../src/components/SettingsCard.svelte), [SettingRow](../../src/components/SettingRow.svelte), [SecretInput](../../src/components/SecretInput.svelte) | A group of settings, one setting, and a key or password |
 | [TagDialog](../../src/components/TagDialog.svelte), [TagChoice](../../src/components/TagChoice.svelte), [RemovableChip](../../src/components/RemovableChip.svelte) | Creating or changing a tag, choosing tags, and a chip with an X |
 | [PopoverCard](../../src/components/PopoverCard.svelte), [PickerSearch](../../src/components/PickerSearch.svelte), [PickerRow](../../src/components/PickerRow.svelte), [PickerCreate](../../src/components/PickerCreate.svelte) | The frame of a popover, and the search, rows and "create" of a picker |

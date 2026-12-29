@@ -48,6 +48,7 @@ section that matter instead of whole files, and do not print several large files
 | Edit a `.svelte` file | [Svelte instructions](.github/instructions/svelte-components.instructions.md) |
 | Change CSS, browser APIs, speech, storage or PWA setup | [Safari on iOS](docs/technical-guide.md#safari-on-ios) |
 | Use a Skeleton component | Its page in the [Skeleton index](.github/skeleton/README.md), never the whole folder |
+| Change reading aloud or its voices | [Natural voice](docs/natural-voice.md) |
 | Setup, CLI, deployment | [Development](docs/development.md) |
 | Upgrade dependencies | [Upgrading dependencies](docs/development.md#upgrading-dependencies) |
 

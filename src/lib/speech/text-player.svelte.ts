@@ -7,12 +7,16 @@ import {
   type PlaybackOptions,
 } from '@/lib/reader/playback'
 import type { Range } from '@/lib/reader/sentences'
-import { speak, stopReading } from './tts'
+import type { ReadWord } from './natural/sentence-tones'
+import { prepareReading, speak, stopReading, type Reading } from './tts'
+
+/** What is prepared while something is heard, so that there is no gap, even after skipping. */
+const STEPS_AHEAD = 4
 
 interface Source {
   sentences: () => TextSentence[]
-  /** The words of a sentence, for cutting it into parts. */
-  wordsIn: (range: Range) => string[]
+  /** The words of a sentence or of a part of it, with their pinyin. */
+  wordsIn: (range: Range) => ReadWord[]
   options: () => PlaybackOptions
 }
 
@@ -124,11 +128,43 @@ export class TextPlayer {
     stopReading()
   }
 
-  #steps() {
-    const sentence = this.#find(this.position, 0)
+  /** Creates the first sounds from this place on, so that the player can start at once. */
+  prepare(position: number) {
+    if (!this.isPlaying) prepareReading(this.#readingsFrom(position, 0))
+  }
+
+  #stepsOf(sentence: TextSentence | undefined) {
     if (!sentence) return []
-    const words = this.#source.wordsIn(sentence.range)
+    const words = this.#source.wordsIn(sentence.range).map(({ text }) => text)
     return stepsFor(sentence, words, this.#source.options())
+  }
+
+  #steps() {
+    return this.#stepsOf(this.#find(this.position, 0))
+  }
+
+  #readingOf(sentence: TextSentence, range: Range): Reading {
+    const [start] = sentence.range
+    return {
+      text: sentence.text.slice(range[0] - start, range[1] - start),
+      place: 'reader',
+      words: this.#source.wordsIn(range),
+      rate: this.#source.options().slow ? SLOW_RATE : 1,
+    }
+  }
+
+  /** What is heard from this step of a sentence on. */
+  #readingsFrom(position: number, step: number): Reading[] {
+    const readings: Reading[] = []
+    let sentence = this.#find(position, 0)
+    for (let from = step; sentence; from = 0) {
+      for (const { range } of this.#stepsOf(sentence).slice(from)) {
+        readings.push(this.#readingOf(sentence, range))
+        if (readings.length === STEPS_AHEAD) return readings
+      }
+      sentence = this.#find(sentence.range[0], 1)
+    }
+    return readings
   }
 
   #speak() {
@@ -137,23 +173,18 @@ export class TextPlayer {
     const step = this.#steps()[this.#step]
     if (!sentence || !step) return this.pause()
     this.range = step.range
-    const [start] = sentence.range
-    const text = sentence.text.slice(
-      step.range[0] - start,
-      step.range[1] - start,
-    )
-    const began = performance.now()
-    speak(text, this.#source.options().slow ? SLOW_RATE : 1, {
-      onEnd: () => {
+    speak(this.#readingOf(sentence, step.range), {
+      onEnd: (spokenMs) => {
         // something else may have been chosen meanwhile
         const { pause } = this.#steps()[this.#step] ?? step
         this.#timer = setTimeout(
           () => this.#advance(),
-          pauseAfter(pause, performance.now() - began),
+          pauseAfter(pause, spokenMs),
         )
       },
       onStop: () => this.pause(),
     })
+    prepareReading(this.#readingsFrom(sentence.range[0], this.#step + 1))
   }
 
   #advance() {

@@ -155,7 +155,7 @@
 
   function hear() {
     stopPlaying()
-    readAloud(word.charText)
+    readAloud({ text: word.charText, place: 'tones' })
   }
 
   function hearMyself() {

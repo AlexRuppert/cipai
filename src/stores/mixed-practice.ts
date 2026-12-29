@@ -121,7 +121,7 @@ async function ask(wishedTheme: string): Promise<MixedRound> {
   const [material, own, canHear] = await Promise.all([
     FlashcardsApi.getMixedPractice({ source, tagIds }),
     loadOwnSentences(),
-    hasChineseVoice(),
+    hasChineseVoice('sentences'),
   ])
   if (!material) throw new Error('Your words could not be loaded.')
   if (material.knownWords < MIN_KNOWN_WORDS)

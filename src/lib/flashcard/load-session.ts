@@ -135,7 +135,7 @@ export async function loadDue(
 
 /** Someone who reads instead of listening cannot or does not want to hear a word now. */
 const canAskBySound = async () =>
-  !userSettings.value.listenWithPinyin && (await hasChineseVoice())
+  !userSettings.value.listenWithPinyin && (await hasChineseVoice('review'))
 
 /** Loads what helps to ask about these words, and returns how to add it. */
 async function loadIntroductions(

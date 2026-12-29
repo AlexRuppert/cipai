@@ -7,12 +7,15 @@ import { parseArgs } from 'node:util'
 import { svelte } from '@sveltejs/vite-plugin-svelte'
 import tailwindcss from '@tailwindcss/vite'
 import { FAKE_AI } from './fake-ai'
+import { isolation } from './isolation'
+import { answerVoice, LOCAL_VOICE, localVoiceFiles } from './voice-files'
+import { voiceLog } from './voices'
 import { fakeMicrophone } from './fake-microphone'
-import { build, createServer, preview, type InlineConfig } from 'vite'
+import { build, createServer, type InlineConfig } from 'vite'
 
 const HELP = `Usage: bun run ui [route] [actions...] [--width 375] [--height 720] [--serve] [--test-library]
                           [--large-library] [--empty] [--dictionary] [--slow] [--build] [--reduced-motion] [--ai]
-                          [--mic 1,2-3,silence,refused]
+                          [--mic 1,2-3,silence,refused] [--voice]
 
   click=Text      click the first visible control with this exact text or label
   click=Text#2    the second one, and so on; those in the open dialog or popup come first
@@ -25,6 +28,7 @@ const HELP = `Usage: bun run ui [route] [actions...] [--width 375] [--height 720
   press=Enter     press a key and wait for the result
   wait=Text       wait until the screen shows this text, also as part of a longer one;
                   words in color have a line per Hanzi, so wait for a single one
+  sleep=3         wait three seconds, for what the screen does not show, such as a sound
   text            print the texts and [controls] of the screen, or of the open dialog or
                   popup, with the size of controls below 44 pixels and how much is cut off
   icons           print where the icons of buttons and fold-out lines are: the horizontal center,
@@ -48,6 +52,7 @@ const HELP = `Usage: bun run ui [route] [actions...] [--width 375] [--height 720
 --reduced-motion behaves like a device with that setting.
 --ai sets a key and fakes the answers of AI, which cost nothing; "eval=calls" shows what was asked.
 --mic fakes the microphone: each recording gets the next of these tones in a synthetic voice.
+--voice takes the files of the natural voice from this computer (177 MB, loaded the first time).
 --build uses the optimized code, for measuring speed: development code is slower.`
 
 const { values, positionals } = parseArgs({
@@ -65,6 +70,7 @@ const { values, positionals } = parseArgs({
     build: { type: 'boolean', default: false },
     ai: { type: 'boolean', default: false },
     mic: { type: 'string' },
+    voice: { type: 'boolean', default: false },
     'reduced-motion': { type: 'boolean', default: false },
     help: { type: 'boolean', default: false },
   },
@@ -88,10 +94,17 @@ const TIMEOUT_MS = 5000
 const start = performance.now()
 // Everything starts at the same time; requests wait until the app is ready.
 const app = startApp()
+/** With --build, the real server answers for the UI too, with its headers and its security policy. */
+let builtUi: Promise<{ handle: (request: Request) => Promise<Response> }>
+const isForUi = ({ url }: Request) =>
+  !!values.build && !new URL(url).pathname.startsWith('/api')
 const api = Bun.serve({
   port: 0,
   hostname: '127.0.0.1',
-  fetch: async (request) => (await app)(request),
+  fetch: async (request) =>
+    isForUi(request)
+      ? ((await answerVoice(request)) ?? (await builtUi)!.handle(request))
+      : (await app)(request),
 })
 const web = startWeb()
 
@@ -254,7 +267,7 @@ async function startWeb() {
     configFile: false, // without the certificate and the service worker
     cacheDir: 'node_modules/.vite-ui',
     logLevel: 'error',
-    plugins: [tailwindcss(), svelte()],
+    plugins: [isolation, voiceLog, localVoiceFiles, tailwindcss(), svelte()],
     resolve: { tsconfigPaths: true },
     assetsInclude: ['**/*.ogg'],
   }
@@ -272,12 +285,17 @@ async function startWeb() {
         minify: !positionals.some((action) => action.startsWith('profile=')),
       },
     })
-    const server = await preview({
-      ...shared,
-      build: { outDir },
-      preview: { port, strictPort: true, proxy },
+    builtUi = app.then(async () => {
+      const { createApp } = await import('@/server/app')
+      const ui = createApp({ staticAssets: outDir })
+      await ui.modules
+      return ui
     })
-    return { server, origin }
+    await builtUi
+    return {
+      server: { close: async () => {} },
+      origin: `http://localhost:${api.port}`,
+    }
   }
   const server = await createServer({
     ...shared,
@@ -604,6 +622,7 @@ async function tryInBrowser() {
   await view.cdp('Runtime.enable')
   const fakes = [
     ...(values.ai ? [FAKE_AI] : []),
+    ...(values.voice ? [LOCAL_VOICE] : []),
     ...(values.mic ? [fakeMicrophone(values.mic)] : []),
   ]
   if (fakes.length) await view.cdp('Page.enable')
@@ -697,6 +716,7 @@ async function tryInBrowser() {
         await open()
       } else if (name === 'goto') await goto(toRoute(value))
       else if (name === 'wait') await waitFor(value, false)
+      else if (name === 'sleep') await Bun.sleep(Number(value) * 1000)
       else if (name === 'type') await view.type(value)
       else if (name === 'try') await tryClick(value)
       else if (name === 'field') await fillField(value)

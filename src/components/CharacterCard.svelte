@@ -10,6 +10,7 @@
   import CharacterWords from './CharacterWords.svelte'
 
   import { canHaveAid } from '@/lib/characters/parts'
+  import { getVoicePlace } from '@/lib/speech/place'
   import { readAloud } from '@/lib/speech/tts'
   import { characterAids, wordFamilies } from '@/stores/character-aids'
   import CharacterAid from './CharacterAid.svelte'
@@ -21,6 +22,7 @@
     character: CharacterDto.Output.Get
   }
   let { character, class: className, ...rest }: Props = $props()
+  const place = getVoicePlace('words')
 
   type CharacterComponentNode = {
     char: string
@@ -100,7 +102,8 @@
         class="cursor-pointer self-start"
         aria-label={`Read ${character.char} aloud`}
         title="Read aloud"
-        onclick={() => readAloud(character.char, character.pinyin)}
+        onclick={() =>
+          readAloud({ text: character.char, pinyin: character.pinyin, place })}
       >
         <CharacterDisplay
           class="text-5xl! p-2"

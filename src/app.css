@@ -249,6 +249,21 @@ body {
   }
 }
 
+/* For the button of a sound that is still being created. */
+@utility animate-awaited {
+  animation: awaited 0.6s ease-in-out infinite alternate;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes awaited {
+  to {
+    opacity: 0.4;
+  }
+}
+
 @keyframes pop-in {
   from {
     opacity: 0;

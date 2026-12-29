@@ -9,6 +9,7 @@
     "lib": ["dom", "es2025"],
     "types": ["svelte", "vite/client", "dom-speech-recognition"],
     "allowArbitraryExtensions": true,
+    "allowImportingTsExtensions": true,
     "emitDeclarationOnly": true,
     /**
      * Typecheck JS in `.svelte` and `.js` files by default.

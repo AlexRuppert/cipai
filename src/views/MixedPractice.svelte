@@ -14,14 +14,14 @@
   import {
     allWords,
     isFinished,
-    textOf,
+    readingOf,
     withAnswer,
     withoutQuestion,
     withQuestionAgain,
     type MixedRound,
   } from '@/lib/mixed-practice/round'
   import { offerUndo } from '@/lib/offer-undo'
-  import { readAloud, stopReading } from '@/lib/speech/tts'
+  import { prepareReading, readAloud, stopReading } from '@/lib/speech/tts'
   import { keepToastsAbove } from '@/lib/toast-room'
   import { isFooterHidden } from '@/stores/app'
   import {
@@ -76,7 +76,15 @@
     stopReading()
     position = index
     const next = questions[index]
-    if (next?.kind === 'listen') readAloud(textOf(next.sentence))
+    if (next?.kind === 'listen') readAloud(readingOf(next.sentence))
+    prepareReading(
+      questions
+        .slice(index + 1)
+        .flatMap((question) =>
+          question.kind === 'listen' ? readingOf(question.sentence) : [],
+        )
+        .slice(0, 2),
+    )
   }
 
   /** Goes on where the user left, or starts again once it is finished. */

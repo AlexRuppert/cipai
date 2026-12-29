@@ -77,7 +77,7 @@
   async function load() {
     isLoading = true
     const [hasVoice] = await Promise.all([
-      hasChineseVoice(),
+      hasChineseVoice('words'),
       loadUserSettings(),
       // with what was confused on other devices
       syncTraining(),

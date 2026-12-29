@@ -174,7 +174,7 @@ bun run ui library --width 1000
 bun run ui library --test-library   # the 150 words of the test library
 bun run ui characters --large-library --slow text   # 4,000 known words of the full dictionary
 bun run ui search --empty text      # an empty library; prints the screen as text
-bun run ui search --dictionary --slow --build # full dictionary, slow phone, optimized code
+bun run ui search --dictionary --slow --build # full dictionary, slow phone, optimized code from the real server with its headers
 bun run ui library --test-library --build --slow "profile=code"   # like eval, and says in which functions the time went
 bun run ui library --ai "click=Explain" text   # answers of AI are faked and cost nothing
 bun run ui tones --mic=4,silence,1 "click=Speak" "click=Start"   # a synthetic voice says these tones, one for each recording
@@ -262,6 +262,18 @@ delete the address in Settings > Apps > Safari > Advanced > Website Data and clo
 The certificate changes when the network addresses of the computer do, so this can come back. To
 avoid the warnings, install `rootCA.pem` from `~/.vite-plugin-mkcert` on the phone and turn it on in
 Settings > General > About > Certificate Trust Settings. Never share `rootCA-key.pem` from the same folder.
+
+### The natural voice on a phone
+
+`/voices.html` on the address of `bun run dev:ui --host` tries the [natural voice](natural-voice.md) alone: samples, your own text
+(this needs the server and a login), the times, and whether it is stable. It is not part of the build.
+
+In development, this page and the app write every start, sound and failure of the voice, also from a phone, to
+`node_modules/.cache/voices/log.txt`. It stays on this computer. Look there first when something fails on the iPhone, instead of
+guessing on the computer.
+
+`bun run ui settings --voice "try=Download the natural"` tries it on the computer without the internet, once its files are in
+`node_modules/.cache/natural`. A computer can be several times slower than an iPhone.
 
 ## Upgrading dependencies
 

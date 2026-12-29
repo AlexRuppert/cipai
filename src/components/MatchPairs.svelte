@@ -9,6 +9,7 @@
   import type { ReviewItem } from '@/lib/flashcard/review'
   import { createDoubleTapGuard } from '@/lib/double-tap'
   import { answerKeys } from '@/lib/shortcuts'
+  import { getVoicePlace } from '@/lib/speech/place'
   import { readAloud } from '@/lib/speech/tts'
   import { shuffle } from '@/lib/training/certainty'
   import { withCorrections } from '@/stores/corrections'
@@ -23,6 +24,7 @@
     onNext: () => void
   }
   let { items, onNext }: Props = $props()
+  const place = getVoicePlace('words')
 
   // svelte-ignore state_referenced_locally -- one component per step
   const words = items.map(({ flashcard }) => ({
@@ -64,10 +66,8 @@
       })
     if (matching.found.length === found.length) return
     rememberChoice({ asked: textOf(id), chosen: textOf(id), offered })
-    readAloud(
-      textOf(id),
-      words.find((word) => word.id === id)!.phrase.pinyinText,
-    )
+    const { pinyinText } = words.find((word) => word.id === id)!.phrase
+    readAloud({ text: textOf(id), pinyin: pinyinText, place })
   }
 
   /** The digits choose a word first, and then its meaning. */

@@ -106,5 +106,6 @@ Times are from December 2026, in Edge with the CPU slowed down four times.
 - **AI search:** what a good result looks like, and how to handle wrong or invalid results.
 - **Checking spoken tones:** the limits come from synthetic voices; compare them again after real use, also which level of strictness should be the default, above all for pairs
   and neutral endings.
+- **Natural voice:** compare after real use how clearly it speaks tones, whether six voices are the right ones, and what it costs in battery and heat during a long text.
 - **Pronunciation practice:** whether it stays separate or becomes part of
   Speak reviews.

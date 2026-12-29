@@ -9,7 +9,7 @@
   import { TextPlayer } from '@/lib/speech/text-player.svelte'
   import PlayerBar from '@/components/PlayerBar.svelte'
   import { piecesAt } from '@/lib/reader/sentence-parts'
-  import { readAloud } from '@/lib/speech/tts'
+  import { prepareReading, readAloud } from '@/lib/speech/tts'
   import type { ReaderDto } from '@/server/api/reader/reader.schema'
   import { savedText, updateSavedText } from '@/stores/reader'
   import Check from '@lucide/svelte/icons/check'
@@ -30,8 +30,7 @@
 
   const player = new TextPlayer({
     sentences: () => loaded.sentences,
-    wordsIn: (range) =>
-      piecesAt(loaded.tokens, loaded.words, range).map(({ text }) => text),
+    wordsIn: (range) => piecesAt(loaded.tokens, loaded.words, range),
     options: () => savedText.value,
   })
   export const isPlayerOpen = () => player.position !== null
@@ -124,12 +123,22 @@
     selected = selected === index ? null : index
     if (selected !== null && savedText.value.sound) {
       const { text, pinyinText } = loaded.tokens[index]!
-      readAloud(text, loaded.words[index]?.pinyinText ?? pinyinText)
+      const pinyin = loaded.words[index]?.pinyinText ?? pinyinText
+      // a word is not a sentence: the natural voice says some of them badly
+      readAloud({ text, pinyin, place: 'words' })
     }
+    if (selected !== null) prepareSentence(index)
     await tick()
     // the details may cover it
     if (selected === null || !highlighted || (await follow(highlighted))) return
     elementOf(selected)?.scrollIntoView({ block: 'nearest' })
+  }
+
+  /** Its button is right below. */
+  function prepareSentence(index: number) {
+    const { text, range } = loaded.sentences[loaded.sentenceOf(index)]!
+    const words = piecesAt(loaded.tokens, loaded.words, range)
+    prepareReading([{ text, words, place: 'reader' }])
   }
 
   /** The focus goes back to the word, which opened the details. */
@@ -154,7 +163,10 @@
   }
 
   $effect(() => {
-    untrack(() => void restorePosition())
+    untrack(async () => {
+      await restorePosition()
+      player.prepare(loaded.ranges[firstVisible()]?.[0] ?? 0)
+    })
   })
 </script>
 

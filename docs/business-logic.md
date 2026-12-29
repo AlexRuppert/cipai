@@ -34,13 +34,24 @@ Read only the part that the task is about:
 
 ## Settings and speech
 
+A bar at the top of the settings says which part is reached and opens the list of all, as in the grammar list.
+
 Session length, retention (Relaxed, Normal or Thorough), pinyin for Listen, confirming ratings, the left-handed layout, reading aloud on tap, the skills for new words, how strictly spoken tones are checked, motivation, the weekly rhythm and the choices for texts by AI and for AI exercises are stored with the account and apply on all
 devices. Character display preferences and the optional DeepSeek API key are stored in
-browser local storage on that device, not in the user's server account. The
+browser local storage on that device, not in the user's server account. So is the choice of voices. The
 key is accessible to scripts running in that browser origin and is sent
 directly to DeepSeek for every AI feature.
 
-Phrases can be read aloud with browser speech synthesis. Tapping a character of a headword
+Phrases can be read aloud with browser speech synthesis or, after a download of about 190 MB, with a natural voice that runs in
+the browser. In the card "Voice" of the settings, the voice of the device and six natural voices say the same five examples, from a single word to a
+long sentence; a tap on a natural one also chooses it. For the reader, example sentences, reviews and single words, the user chooses "Natural if
+available" or "This device"; without a choice, the reader and example sentences use the natural one. A word tapped in the reader and its card count as single words. The card warns that the natural voice starts later and can say single words badly. The download is kept when interrupted.
+If files that were on the device are missing where the natural voice should read, the device reads, and a question offers to download them, once after each start of the app. An iPhone without it
+shows a hint once. The device also reads whatever has a character without a known reading or Latin letters, when the natural voice fails, and
+always in the training of tones. After two failures, or two starts during which the app was closed, the natural voice is off until the user turns
+it on again in the settings (after failures, also until the next start of the app).
+
+Tapping a character of a headword
 reads the word and opens the character's details; "Read aloud when tapped" in the
 settings, on by default, turns the sound off. In a review this works only once the answer is shown. Users can also
 practice pronunciation: browser speech recognition transcribes the attempt,

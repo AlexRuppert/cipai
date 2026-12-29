@@ -83,10 +83,21 @@ export function createApp(options: { staticAssets?: string } = {}) {
       elysiaHelmet({
         csp: {
           defaultSrc: [permission.SELF],
-          connectSrc: [permission.SELF, 'https://api.deepseek.com'],
+          // for the natural voice, which runs as WebAssembly
+          scriptSrc: [permission.SELF, "'wasm-unsafe-eval'"],
+          connectSrc: [
+            permission.SELF,
+            'https://api.deepseek.com',
+            // the files of the natural voice, and where it sends the browser for them
+            'https://huggingface.co',
+            'https://*.hf.co',
+          ],
         },
         // for speaking tones; without quotes, unlike `permission.SELF`
         permissionsPolicy: { microphone: ['self'] },
+        // both together allow threads, without which the natural voice is slow
+        coop: 'same-origin',
+        customHeaders: { 'Cross-Origin-Embedder-Policy': 'require-corp' },
       }),
     )
     .use(api)

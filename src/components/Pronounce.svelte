@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { stopReading } from '@/lib/speech/tts'
   import { toaster } from '@/components/Toaster.svelte'
   import {
     describeRecognitionError,
@@ -83,6 +84,8 @@
 
   function toggleRecognition() {
     if (!isRecognizing) {
+      // the microphone stays off while something is read
+      stopReading()
       isRecognizing = startRecognition(
         selfId,
         onRecognize,

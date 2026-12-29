@@ -3,7 +3,6 @@
   import ChoiceSheet from '@/components/ChoiceSheet.svelte'
   import FilterChip from '@/components/FilterChip.svelte'
   import GrammarChapterHeading from '@/components/GrammarChapterHeading.svelte'
-  import GrammarChapterNav from '@/components/GrammarChapterNav.svelte'
   import GrammarLevelSheet from '@/components/GrammarLevelSheet.svelte'
   import GrammarRow from '@/components/GrammarRow.svelte'
   import { GRAMMAR_STATES } from '@/components/GrammarStateButtons.svelte'
@@ -11,6 +10,7 @@
   import LazyPopup from '@/components/LazyPopup.svelte'
   import LoadingBar from '@/components/LoadingBar.svelte'
   import Notice from '@/components/Notice.svelte'
+  import SectionNav from '@/components/SectionNav.svelte'
   import SearchInput from '@/components/SearchInput.svelte'
   import {
     filterChapters,
@@ -281,11 +281,17 @@
         {#each found as entry (entry.id)}{@render row(entry)}{/each}
       </ul>
     {:else}
-      <GrammarChapterNav chapters={visible} />
+      <SectionNav
+        title="Chapters"
+        sections={visible.map(({ title, points }) => ({
+          title,
+          detail: count(points.length, 'point'),
+        }))}
+      />
       {#each visible as { title, points } (title)}
         <!-- the margin leaves room for the chapter that stays at the top -->
         <section
-          data-chapter={title}
+          data-section={title}
           class="animate-rise-in scroll-mt-11 pt-3"
           aria-label={title}
         >

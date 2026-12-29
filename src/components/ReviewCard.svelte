@@ -3,6 +3,7 @@
   import type { ReviewItem } from '@/lib/flashcard/review'
   import { SKILL_ICONS } from '@/lib/flashcard/skill-icons'
   import { shortcutKey } from '@/lib/shortcuts'
+  import { getVoicePlace } from '@/lib/speech/place'
   import { hasChineseVoice, readAloud } from '@/lib/speech/tts'
   import type { CustomElement } from '@/lib/svelte.svelte'
   import { spokenTones } from '@/lib/tones/tones'
@@ -45,6 +46,7 @@
     class: className,
     ...rest
   }: Props = $props()
+  const place = getVoicePlace('review')
 
   let phrase = $derived(withExplanation(withCorrections(item.flashcard.phrase)))
   const tones = $derived(isFirstLook ? spokenTones(phrase) : null)
@@ -59,7 +61,7 @@
 
   /** Each step has its own card, so this runs once per prompt. */
   async function prepareAudio() {
-    hasVoice = await hasChineseVoice()
+    hasVoice = await hasChineseVoice(place)
     const isAudioPrompt =
       item.skill === 'Listen' && !userSettings.value.listenWithPinyin
     // Safari may ignore this until the first tap; the button always works
@@ -68,7 +70,7 @@
   prepareAudio()
 
   function play() {
-    readAloud(phrase.charText, phrase.pinyinText)
+    readAloud({ text: phrase.charText, pinyin: phrase.pinyinText, place })
   }
 
   function handleKey(event: KeyboardEvent) {

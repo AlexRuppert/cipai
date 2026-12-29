@@ -247,7 +247,7 @@ it in [import.service.ts](../src/server/api/flashcards/import.service.ts).
   [adding an AI action](#adding-an-ai-action).
 - **Speech:** [speech-recognition.ts](../src/lib/speech/speech-recognition.ts)
   manages a shared browser recognition instance; [tts.ts](../src/lib/speech/tts.ts)
-  uses browser speech synthesis. Browser support, permissions, voices and
+  reads everything aloud, also with the [natural voice](natural-voice.md). Browser support, permissions, voices and
   local versus remote recognition vary. Test unsupported and failure paths;
   do not assume microphone input is always processed locally. Voices change tones as
   speakers do (nǐ hǎo sounds like ní hǎo), so anything about what is heard must use `heardTones` in
@@ -372,8 +372,9 @@ has to be done by hand. Working in desktop Chrome proves little.
   the focus during the tap; see `editNote` in [notes.ts](../src/stores/notes.ts).
 - **Microphone.** Recording needs no speech recognition, so it should work in the installed app, but this was not tried yet.
   [recorder.ts](../src/lib/speech/recorder.ts) turns the microphone off after each word, because iOS can play other sound quietly
-  while it is on. The content security policy allows neither `blob:` nor `data:` addresses, so sound is decoded and played with
-  the Web Audio API instead of an audio element or a worklet.
+  while it is on. The content security policy allows neither `blob:` nor `data:` addresses, so sound is played with
+  the Web Audio API, not an audio element or a worklet.
+- **Voices and silent mode:** see [natural voice](natural-voice.md#safari-on-the-iphone).
 - **Chinese keyboard.** While pinyin is typed, the field already contains it, and Safari empties the
   field before it inserts the Hanzi. React to typing through
   [typed-text.ts](../src/lib/search/typed-text.ts), which waits for the chosen text.

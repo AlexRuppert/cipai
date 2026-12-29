@@ -3,11 +3,16 @@ import type { PlaybackOptions } from '@/lib/reader/playback'
 import { afterEach, beforeEach, expect, jest, mock, test } from 'bun:test'
 
 let heard: string[] = []
-let handlers: { onEnd: () => void; onStop: () => void }
+/** The texts that were prepared last. */
+let prepared: string[] = []
+let handlers: { onEnd: (spokenMs: number) => void; onStop: () => void }
 mock.module('./tts', () => ({
-  speak: (text: string, _rate: number, given: typeof handlers) => {
+  speak: ({ text }: { text: string }, given: typeof handlers) => {
     heard.push(text)
     handlers = given
+  },
+  prepareReading: (readings: { text: string }[]) => {
+    prepared = readings.map(({ text }) => text)
   },
   stopReading: () => {},
 }))
@@ -22,13 +27,17 @@ async function createPlayer(chosen = {}) {
   const { TextPlayer } = await import('./text-player.svelte')
   return new TextPlayer({
     sentences: () => sentencesWith(text, new Map()),
-    wordsIn: (range) => text.slice(...range).split(''),
+    wordsIn: (range) =>
+      text
+        .slice(...range)
+        .split('')
+        .map((char) => ({ text: char, pinyin: '' })),
     options: () => ({ ...options, ...chosen }) as PlaybackOptions,
   })
 }
 /** The voice has finished, and the pause after it is over. */
 function finish() {
-  handlers.onEnd()
+  handlers.onEnd(1000)
   jest.runAllTimers()
 }
 
@@ -49,6 +58,17 @@ test('reads one Chinese sentence after the other and then stops', async () => {
   player.skip(-1)
   expect(player.position).toBe(0)
   expect(heard).toHaveLength(2)
+})
+
+test('prepares what comes next', async () => {
+  const player = await createPlayer()
+  player.prepare(0)
+  expect(prepared).toEqual(['他来了，我走了。', '好！'])
+  player.play(0)
+  expect(prepared).toEqual(['好！'])
+  const withParts = await createPlayer({ parts: true })
+  withParts.play(0)
+  expect(prepared).toEqual(['我走了。', '他来了，我走了。', '好！'])
 })
 
 test('reads the parts and then the sentence', async () => {

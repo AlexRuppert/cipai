@@ -82,3 +82,24 @@ test('files do not hide the session', async () => {
   expect(response.status).toBe(200)
   expect(await response.json()).toBeNull()
 })
+
+test('all files of the UI keep the page isolated, which the natural voice needs for threads', async () => {
+  for (const path of [
+    '/',
+    '/assets/index-abc123.js',
+    '/assets/large-abc123.js', // compressed
+    '/icon.png',
+  ]) {
+    const { headers } = await app.handle(
+      new Request(`http://localhost${path}`, {
+        headers: { 'accept-encoding': 'gzip' },
+      }),
+    )
+    expect(headers.get('cross-origin-opener-policy')).toBe('same-origin')
+    expect(headers.get('cross-origin-embedder-policy')).toBe('require-corp')
+    expect(headers.get('cross-origin-resource-policy')).toBe('same-origin')
+    const policy = headers.get('content-security-policy')
+    expect(policy).toContain("script-src 'self' 'wasm-unsafe-eval'")
+    expect(policy).toContain('https://huggingface.co https://*.hf.co')
+  }
+})

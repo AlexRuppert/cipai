@@ -26,6 +26,7 @@
   import MoreTile from '@/components/MoreTile.svelte'
   import NoteDialog from '@/components/NoteDialog.svelte'
   import { toaster } from '@/components/Toaster.svelte'
+  import VoiceQuestion from '@/components/VoiceQuestion.svelte'
   import { Popover, Portal, Toast } from '@skeletonlabs/skeleton-svelte'
   import type { Component, Snippet } from 'svelte'
   import Router, { push, router } from 'svelte-spa-router'
@@ -323,6 +324,8 @@
     onClose={() => (cardOfOpenNote.value = null)}
   />
 {/if}
+
+<VoiceQuestion />
 
 <Toast.Group {toaster}>
   {#snippet children(toast)}

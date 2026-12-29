@@ -19,3 +19,9 @@ export function openAiKey() {
   closeSheets()
   pushWithQueryParams('/settings', { at: 'ai-key' })
 }
+
+/** Opens the settings where the voices are. */
+export function openVoiceSettings() {
+  closeSheets()
+  pushWithQueryParams('/settings', { at: 'voice' })
+}

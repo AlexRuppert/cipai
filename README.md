@@ -30,6 +30,7 @@ bun run build  # UI, server, dictionary seed files, and CLI
 - [Grammar catalogue: sources and what was left out](docs/grammar-catalogue.md)
 - [Architecture and data model](docs/architecture.md)
 - [Technical stack and coding guide for agents](docs/technical-guide.md)
+- [Natural voice: how it runs, and voices on the iPhone](docs/natural-voice.md)
 - [Development, configuration, and operations](docs/development.md)
 - [Guidance for coding agents](AGENTS.md)
 

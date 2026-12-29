@@ -1,4 +1,4 @@
-<!-- Settings that belong together. -->
+<!-- Settings that belong together. The SectionNav of the screen lists them by their titles. -->
 <script lang="ts">
   import type { LucideIcon } from '@lucide/svelte'
   import type { Snippet } from 'svelte'
@@ -11,7 +11,10 @@
   let { title, icon: Icon, children }: Props = $props()
 </script>
 
-<article class="card preset-filled-surface-100-900 rounded-lg p-4">
+<article
+  data-section={title}
+  class="card preset-filled-surface-100-900 scroll-mt-15 rounded-lg p-4"
+>
   <header class="mb-3 flex items-center gap-2">
     <Icon class="size-5 text-(--screen)" />
     <h2 class="heading">{title}</h2>

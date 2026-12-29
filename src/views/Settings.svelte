@@ -2,10 +2,12 @@
   import CharacterDisplay from '@/components/CharacterDisplay.svelte'
   import LoadBackup from '@/components/LoadBackup.svelte'
   import SaveFileButton from '@/components/SaveFileButton.svelte'
+  import SectionNav from '@/components/SectionNav.svelte'
   import SecretInput from '@/components/SecretInput.svelte'
   import SettingRow from '@/components/SettingRow.svelte'
   import SettingsCard from '@/components/SettingsCard.svelte'
   import SkillChips from '@/components/SkillChips.svelte'
+  import VoiceSettings from '@/components/VoiceSettings.svelte'
   import ToneStrictness from '@/components/ToneStrictness.svelte'
   import { toaster } from '@/components/Toaster.svelte'
   import {
@@ -44,9 +46,19 @@
   import Volume2 from '@lucide/svelte/icons/volume-2'
   import { router } from 'svelte-spa-router'
 
+  /** By the titles of the cards. */
+  const SECTIONS = [
+    { title: 'Review', detail: 'How often, how long, skills, tones' },
+    { title: 'Motivation', detail: 'What I achieved, weekly rhythm' },
+    { title: 'Characters', detail: 'Pinyin, tone marks, colors' },
+    { title: 'Voice', detail: 'Compare, choose and download voices' },
+    { title: 'Your words', detail: 'Import, export, backup' },
+    { title: 'AI key', detail: 'Also storage on this device' },
+  ]
+
   let apiKeyInput = $state(llmApiKey.value)
-  /** From a hint that AI needs a key. */
-  const isForKey = parseQueryString(router.querystring).get('at') === 'ai-key'
+  /** From a hint that AI needs a key, or that there is a better voice. */
+  const target = parseQueryString(router.querystring).get('at')
   let storagePersisted = $state<boolean | null>(null)
 
   function updateDisplayOption(
@@ -106,8 +118,9 @@
 </script>
 
 <section class="page">
-  <h1 class="page-title pb-4">Settings</h1>
-  <div class="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
+  <h1 class="page-title pb-2">Settings</h1>
+  <SectionNav title="All settings" sections={SECTIONS} />
+  <div class="mt-4 grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
     <SettingsCard title="Review" icon={AudioLines}>
       <SettingRow
         label="How well to remember"
@@ -243,6 +256,15 @@
       </div>
     </SettingsCard>
 
+    <div
+      class="scroll-mt-15"
+      {@attach (element) => {
+        if (target === 'voice') element.scrollIntoView({ block: 'start' })
+      }}
+    >
+      <VoiceSettings />
+    </div>
+
     <SettingsCard title="Your words" icon={LibraryBig}>
       <div class="text-xs">
         <button
@@ -280,7 +302,7 @@
 
     <div
       {@attach (element) => {
-        if (isForKey) element.scrollIntoView({ block: 'center' })
+        if (target === 'ai-key') element.scrollIntoView({ block: 'center' })
       }}
     >
       <SettingsCard title="AI key" icon={KeyRound}>

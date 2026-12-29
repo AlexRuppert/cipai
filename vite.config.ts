@@ -3,6 +3,8 @@ import { svelte } from '@sveltejs/vite-plugin-svelte'
 import tailwindcss from '@tailwindcss/vite'
 import mkcert from 'vite-plugin-mkcert'
 import { VitePWA } from 'vite-plugin-pwa'
+import { isolation } from './scripts/isolation.ts'
+import { voiceLog } from './scripts/voices.ts'
 
 const env = loadEnv(process.env.NODE_ENV!, process.cwd(), '')
 
@@ -37,8 +39,12 @@ export default defineConfig({
     svelte(),
     mkcert(),
     removeDevServiceWorker,
+    isolation,
+    voiceLog,
     VitePWA({
       registerType: 'autoUpdate',
+      // only the natural voice needs them, which few devices use and which keeps them itself
+      workbox: { globIgnores: ['**/*.{wasm,mjs,wav}'] },
       manifest: {
         name: 'Cipai',
         short_name: 'Cipai',

@@ -2,6 +2,7 @@
 <script lang="ts">
   import { AFTER_SENTENCE, type AfterSentence } from '@/lib/reader/saved-text'
   import type { TextPlayer } from '@/lib/speech/text-player.svelte'
+  import { awaitedText } from '@/lib/speech/tts'
   import { keepToastsAbove } from '@/lib/toast-room'
   import { savedText, updateSavedText } from '@/stores/reader'
   import type { LucideIcon } from '@lucide/svelte'
@@ -59,7 +60,10 @@
 {#snippet mainButton(label: string, Icon: LucideIcon, onclick: () => void)}
   <button
     type="button"
-    class="btn-icon preset-filled-primary-500 size-12 shrink-0 rounded-full"
+    class={[
+      'btn-icon preset-filled-primary-500 size-12 shrink-0 rounded-full',
+      awaitedText.value !== null && 'animate-awaited',
+    ]}
     aria-label={label}
     title={label}
     {onclick}

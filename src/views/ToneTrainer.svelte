@@ -16,6 +16,7 @@
   import VoiceHelp from '@/components/VoiceHelp.svelte'
   import WordLines from '@/components/WordLines.svelte'
   import { TonesApi } from '@/lib/api/tones'
+  import { setVoicePlace } from '@/lib/speech/place'
   import { hasChineseVoice, readAloud, stopReading } from '@/lib/speech/tts'
   import { isSettled, resultOf } from '@/lib/tones/attempts'
   import type { Skill } from '@/lib/tones/settings'
@@ -44,6 +45,8 @@
 
   let words = $state.raw<TonesDto.Word[] | null>(null)
   let hasVoice = $state<boolean>(true)
+  // another voice could speak a tone less clearly
+  setVoicePlace('tones')
   const canTrain = $derived(hasVoice || skill === 'speak')
   let isLoading = $state<boolean>(true)
 
@@ -81,7 +84,7 @@
     isLoading = true
     ;[words, hasVoice] = await Promise.all([
       words ?? TonesApi.words(),
-      hasChineseVoice(),
+      hasChineseVoice('tones'),
       loadUserSettings(),
       syncTraining(),
     ])
@@ -129,7 +132,7 @@
   }
 
   function speak() {
-    if (current) readAloud(current.charText)
+    if (current) readAloud({ text: current.charText, place: 'tones' })
     else stopReading()
   }
 

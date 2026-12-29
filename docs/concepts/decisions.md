@@ -221,6 +221,12 @@
 | 2026-12-29 | When the player stops after each sentence, the large button reads the next one and the button for the sentence before reads this one again. An earlier sentence is reached by tapping it. |
 | 2026-12-29 | Mix-ups have a screen of their own in More, which lists the pairs before the round "Untangle" exists. Rejected: a line on the card of each word. They are part of a backup, like other training results. |
 | 2026-12-29 | "Untangle" is about one pair. The screen "Mix-ups" has a large button for the pair that needs it most, and a small one on each pair, although that leaves less room for the words. |
+| 2026-12-29 | A natural voice, the open model Kokoro, runs in the browser after one download. Rejected: cloud voices (an account, costs, and texts sent away), the unofficial voices of Edge (against the terms of Microsoft), sounds created in advance for the whole dictionary (not worth it), and the graphics chip (crashes on the iPhone). |
+| 2026-12-29 | The voice is chosen on each device and for the reader, sentences, reviews and words separately. The first download turned it on in the reader only, until the row below. Training tones keeps the voice of the device: in a check, the natural voices spoke 58 to 79% of 57 words with clear tones, two voices of Windows 86 to 89%. |
+| 2026-12-29 | The download of the voice is offered in the settings, in the help about voices, and once as a hint on an iPhone. If files are missing later, the app asks instead of loading them by itself. |
+| 2026-12-29 | "Natural if available" is chosen from the start for the reader and example sentences, instead of only the reader after the download. It says that the device reads otherwise, so choosing it does not start a download. The settings show all voices in one place, that of the device first. |
+| 2026-12-29 | The settings have a bar that opens a list of their parts, like the chapters of the grammar. |
+| 2026-12-29 | A word tapped in the reader, and its card, follow the choice for single words, not that for the reader: the natural voice says some words badly. The settings warn about it. |
 
 Add a row when a product decision is made or reversed, and update the rules
 in [concepts](../concepts.md) or [AI](ai.md) to match.

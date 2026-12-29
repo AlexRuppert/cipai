@@ -9,6 +9,7 @@
     UntangleQuestion,
   } from '@/lib/mix-ups/untangle'
   import { answerKeys } from '@/lib/shortcuts'
+  import { getVoicePlace } from '@/lib/speech/place'
   import { readAloud } from '@/lib/speech/tts'
   import { rememberChoice } from '@/stores/mix-ups'
   import AnswerBox from './AnswerBox.svelte'
@@ -45,7 +46,9 @@
   /** The second tap on "Next" lands here when the next question appears. */
   const isDoubleTap = createDoubleTapGuard()
 
-  const play = () => readAloud(word.charText, word.pinyinText)
+  const place = getVoicePlace('words')
+  const play = () =>
+    readAloud({ text: word.charText, pinyin: word.pinyinText, place })
   // Safari may ignore this until the first tap; the button always works
   // svelte-ignore state_referenced_locally
   if (question.kind === 'hear') play()

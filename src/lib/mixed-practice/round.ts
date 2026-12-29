@@ -8,6 +8,7 @@ import {
 } from '../grammar/grammar'
 import { writeWord } from '../llm/ai-words'
 import { shuffle } from '../training/certainty'
+import type { Reading } from '../speech/tts'
 import { SAVED_ROUNDS } from './plan'
 
 /** All Chinese is stored with pinyin, as in "我|wo3 知道|zhi1dao4 。". */
@@ -85,6 +86,12 @@ export interface MixedRound {
 }
 
 export const textOf = (marked: string) => joinWords(readWords(marked))
+
+/** For reading a sentence aloud. */
+export function readingOf(marked: string): Reading {
+  const words = readWords(marked)
+  return { text: joinWords(words), words, place: 'sentences' }
+}
 
 export const isFinished = ({ questions, answers }: MixedRound) =>
   answers.length >= questions.length

@@ -6,7 +6,8 @@
 <script lang="ts" generics="T extends MarkedWord">
   import { groupWords, joinWords, type MarkedWord } from '@/lib/grammar/grammar'
   import { GRAMMAR_MARKS } from '@/lib/grammar/marks'
-  import { readAloud } from '@/lib/speech/tts'
+  import { getVoicePlace } from '@/lib/speech/place'
+  import { awaitedText, readAloud } from '@/lib/speech/tts'
   import AudioLines from '@lucide/svelte/icons/audio-lines'
   import type { Snippet } from 'svelte'
   import CopyButton from './CopyButton.svelte'
@@ -28,6 +29,7 @@
     isWrong = false,
   }: Props = $props()
 
+  const place = getVoicePlace('sentences')
   const text = $derived(joinWords(words))
   const pinyin = $derived(words.flatMap(({ pinyin }) => pinyin || []).join(' '))
 </script>
@@ -77,10 +79,13 @@
     {#if !isWrong}
       <button
         type="button"
-        class="btn-icon size-11 shrink-0"
+        class={[
+          'btn-icon size-11 shrink-0',
+          awaitedText.value === text && 'animate-awaited',
+        ]}
         aria-label="Read the sentence aloud"
         title="Read the sentence aloud"
-        onclick={() => readAloud(text)}
+        onclick={() => readAloud({ text, words, place })}
       >
         <AudioLines class="size-5" />
       </button>

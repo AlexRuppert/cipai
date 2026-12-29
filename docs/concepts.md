@@ -277,6 +277,23 @@ clear does not count.
 The app checks the pitch of the voice, or what speech recognition understands if the user prefers that and the
 browser offers it. How strictly the pitch is checked is up to the user, because voices differ and only real use shows what is fair.
 
+## Reading aloud
+
+The voice of the device is always the fallback, and the only one until the user downloads another. On an iPhone it is poor, and web pages cannot use a better one,
+so Cipai offers a natural voice that runs on the device itself. Nothing that is read is sent anywhere.
+
+- The user decides on each device, and separately for the reader, sentences, reviews and single words: the voice of a computer can be good,
+  and for a single word a simple voice is enough.
+- "Natural if available" is a wish, not a demand: it needs no download, and the device reads until the voice is there. Texts and example
+  sentences have it from the start; reviews and words do not, because there a wait disturbs more, and the natural voice says some single words badly. The settings warn about both.
+- In the reader, only its sentences count as the reader. A tapped word and its card are single words, as everywhere else.
+- The voices can be compared before anything is downloaded, and the user chooses among several.
+- The download is large, so it never begins without a tap. If it was interrupted, or the device deleted it, the app asks before it goes on,
+  because the connection may be bad at that moment. Until then, the device reads.
+- An iPhone gets one hint that this voice exists, and no more.
+- The user waits as little as possible: what probably comes next is prepared, and what was heard once is kept.
+- The training of tones always uses the voice of the device, because a tone spoken wrongly would teach the wrong thing.
+
 ## Grammar
 
 A first version exists; see the [roadmap](roadmap.md#grammar) for what is missing. Grammar is a second, small dictionary: a fixed catalogue of grammar points that the rest of the app links to. It
@@ -354,7 +371,7 @@ A retired entry is not a leftover: it is kept on purpose while it is in use.
 ## Where data is kept
 
 - **In the account:** everything a user learned, collected or paid AI for, so that it survives a lost phone and is the same on all devices.
-- **On the device only:** the AI key, how things are shown, where the user stopped in a text and the readings chosen there, recent searches, rounds of AI exercises,
+- **On the device only:** the AI key, how things are shown, the choice of voices and the natural voice itself, where the user stopped in a text and the readings chosen there, recent searches, rounds of AI exercises,
   and what a training needs only for variety, such as the characters asked lately. Losing it costs little.
 - **On the device until it is sent:** answers of reviews and trainings. They never wait for the connection, and are sent on any screen once it is back.
   Without one, the footer says so.

@@ -5,10 +5,10 @@
     isAsHeard,
     mixedPieces,
     piecesOf,
-    textOf,
+    readingOf,
     type ListenQuestion,
   } from '@/lib/mixed-practice/round'
-  import { readAloud } from '@/lib/speech/tts'
+  import { awaitedText, readAloud } from '@/lib/speech/tts'
   import Turtle from '@lucide/svelte/icons/turtle'
   import Volume2 from '@lucide/svelte/icons/volume-2'
   import { untrack } from 'svelte'
@@ -34,7 +34,7 @@
   )
   const tiles = untrack(() => mixedPieces(question.sentence))
   const hear = (rate?: number) =>
-    readAloud(textOf(question.sentence), null, rate)
+    readAloud({ ...readingOf(question.sentence), rate })
 </script>
 
 <TileOrder
@@ -52,7 +52,10 @@
       <div class="flex gap-2">
         <button
           type="button"
-          class="btn preset-tonal h-14 flex-1 rounded-full text-base"
+          class={[
+            'btn preset-tonal h-14 flex-1 rounded-full text-base',
+            awaitedText.value !== null && 'animate-awaited',
+          ]}
           onclick={() => hear()}
         >
           <Volume2 class="size-5" />

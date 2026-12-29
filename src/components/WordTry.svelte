@@ -11,6 +11,7 @@
   } from '@/lib/flashcard/introduction'
   import type { ReviewItem } from '@/lib/flashcard/review'
   import { answerKeys, shortcutKey } from '@/lib/shortcuts'
+  import { getVoicePlace } from '@/lib/speech/place'
   import { readAloud } from '@/lib/speech/tts'
   import { explainChange, spokenTones } from '@/lib/tones/tones'
   import { shuffle } from '@/lib/training/certainty'
@@ -116,7 +117,9 @@
   const canHearFirst = $derived(
     question.kind === 'meaning' || question.kind === 'hear',
   )
-  const play = () => readAloud(phrase.charText, phrase.pinyinText)
+  const place = getVoicePlace('words')
+  const play = () =>
+    readAloud({ text: phrase.charText, pinyin: phrase.pinyinText, place })
   // Safari may ignore this until the first tap; the button always works
   // svelte-ignore state_referenced_locally
   if (question.kind === 'meaning' || question.kind === 'hear') play()

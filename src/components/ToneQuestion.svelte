@@ -94,7 +94,8 @@
     if (isAnswered) onAnswer(isRight, toSound(answer))
   }
 
-  const hear = (rate?: number) => readAloud(word.charText, null, rate)
+  const hear = (rate?: number) =>
+    readAloud({ text: word.charText, place: 'tones', rate })
 
   const handleKey = answerKeys(
     () => (isAnswered ? onNext() : hear()),
@@ -120,7 +121,7 @@
   <button
     type="button"
     class="btn preset-tonal flex h-auto min-h-14 min-w-0 flex-col gap-0.5 rounded-lg px-2 py-2 text-sm whitespace-normal"
-    onclick={() => readAloud(heard.charText)}
+    onclick={() => readAloud({ text: heard.charText, place: 'tones' })}
   >
     <span class="flex items-center gap-1.5">
       <Volume2 class="size-4 shrink-0" />

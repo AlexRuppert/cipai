@@ -70,7 +70,8 @@
   import { takeFocus } from '@/lib/focus'
   import { shortcutKey } from '@/lib/shortcuts'
   import { toaster } from '@/components/Toaster.svelte'
-  import { readAloud } from '@/lib/speech/tts'
+  import { setVoicePlace } from '@/lib/speech/place'
+  import { prepareReading, readAloud, type Reading } from '@/lib/speech/tts'
   import type { CustomElement } from '@/lib/svelte.svelte'
   import { goRoute, leaveTo } from '@/routes'
   import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
@@ -135,6 +136,15 @@
   })
 
   const currentStep = $derived(session.steps.at(0))
+  setVoicePlace('review')
+  /** This card and the next ones, so that nobody waits for a sound. */
+  const soonHeard = $derived(
+    session.steps.slice(0, 3).map(({ item }): Reading => {
+      const { charText, pinyinText } = item.flashcard.phrase
+      return { text: charText, pinyin: pinyinText, place: 'review' }
+    }),
+  )
+  $effect(() => void prepareReading(soonHeard))
   const isRevealed = $derived(
     revealedStepId === currentStep?.id || !!currentStep?.isGuessed,
   )
@@ -181,7 +191,8 @@
     revealedStepId = currentStep.id
     // a new word is heard at once; this is a tap, so Safari allows it
     const { charText, pinyinText } = currentStep.item.flashcard.phrase
-    if (currentStep.kind === 'look') readAloud(charText, pinyinText)
+    if (currentStep.kind === 'look')
+      readAloud({ text: charText, pinyin: pinyinText, place: 'review' })
   }
   /** For steps that are not rated. */
   const buttons = $derived.by(() => {

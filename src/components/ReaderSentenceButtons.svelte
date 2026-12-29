@@ -2,7 +2,7 @@
 <script lang="ts">
   import { canExplain } from '@/lib/reader/sentence-explanation'
   import type { SentencePiece } from '@/lib/reader/sentence-parts'
-  import { readAloud } from '@/lib/speech/tts'
+  import { awaitedText, readAloud } from '@/lib/speech/tts'
   import { explainInText, sentenceState } from '@/stores/text-help'
   import AudioLines from '@lucide/svelte/icons/audio-lines'
   import AiAskButton from './AiAskButton.svelte'
@@ -42,10 +42,13 @@
 {/if}
 <button
   type="button"
-  class="btn-icon size-11 shrink-0"
+  class={[
+    'btn-icon size-11 shrink-0',
+    awaitedText.value === sentence && 'animate-awaited',
+  ]}
   aria-label="Read the sentence aloud"
   title="Read the sentence aloud"
-  onclick={() => readAloud(sentence)}
+  onclick={() => readAloud({ text: sentence, words: pieces, place: 'reader' })}
 >
   <AudioLines class="size-5" />
 </button>
