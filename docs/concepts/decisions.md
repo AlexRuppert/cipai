@@ -229,6 +229,7 @@
 | 2026-12-29 | A word tapped in the reader, and its card, follow the choice for single words, not that for the reader: the natural voice says some words badly. The settings warn about it. |
 | 2026-12-29 | On a computer, holding or tapping Alt shows the keys on their buttons, instead of showing them always or explaining them once. Alt with a digit opens the main screens. |
 | 2026-12-30 | Only tapping Alt shows the keys, no longer holding it, because Alt with Space or an arrow belongs to Windows and the browser. Frequent keys are pressed alone and with one hand: in the reader Space, Q and W. |
+| 2026-12-30 | Missions: a role-play with a goal after the words for a situation, so AI now corrects what the user says there. The user chooses one of three goals, and typing or microphone. The microphone is a trial that may be removed. Help is an English hint, not a Chinese answer. The last five stay on the device. |
 
 Add a row when a product decision is made or reversed, and update the rules
 in [concepts](../concepts.md) or [AI](ai.md) to match.

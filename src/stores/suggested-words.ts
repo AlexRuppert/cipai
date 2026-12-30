@@ -1,4 +1,3 @@
-import { LocalDictionaryApi } from '@/lib/api/dictionary'
 import { ReaderApi } from '@/lib/api/reader'
 import { onOtherUser } from '@/lib/auth/user-change'
 import { errorText } from '@/lib/error-text'
@@ -10,6 +9,7 @@ import {
   MAX_SUGGESTED_WORDS,
   type SuggestedWord,
 } from '@/lib/word-lists/suggested-words'
+import { saveUnsaved } from '@/lib/word-lists/save-unsaved'
 import type { ReaderDto } from '@/server/api/reader/reader.schema'
 import { SvelteSet } from 'svelte/reactivity'
 import { llmApiKey } from './app'
@@ -137,27 +137,13 @@ export async function lookUpSuggested(): Promise<boolean> {
 export async function saveEntries(
   words: ReaderDto.Word[],
 ): Promise<ReaderDto.Word[] | null> {
-  const missing = words.filter(isUnsaved)
-  if (!missing.length || !suggestion.value) return words
+  if (!suggestion.value) return words
   const { lookedUp, chosenIds } = suggestion.value
-  const saved = await LocalDictionaryApi.addPhrases(
-    missing.map((word) => ({
-      ...word,
-      definitions: word.definitions ?? [],
-      segments: [],
-    })),
-  )
-  if (!saved.length) return null
-  LocalDictionaryApi.forgetSearches()
-  if (!(await lookUpSuggested())) return null
-  return words.flatMap((word) => {
-    if (!isUnsaved(word)) return [word]
-    const entry = lookedUp
-      .readingsOf(word.charText)
-      .find(({ key }) => key === word.key)
-    if (!entry) return []
+  const saved = await saveUnsaved(words, lookedUp, lookUpSuggested)
+  for (const { id, key } of words.filter(isUnsaved)) {
+    const entry = saved?.find((word) => word.key === key)
     // the choice stays if the next step fails
-    if (chosenIds.delete(word.id)) chosenIds.add(entry.id)
-    return [entry]
-  })
+    if (entry && chosenIds.delete(id)) chosenIds.add(entry.id)
+  }
+  return saved
 }

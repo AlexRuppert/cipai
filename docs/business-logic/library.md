@@ -72,6 +72,25 @@ import, but none is chosen in advance. "More words" at the end adds others, up t
 were written by AI before; missing ones are saved as entries for everyone when they are added, marked as known or kept. "Keep as list" keeps all
 words, with a name from AI that can be changed. The suggestion stays until the app is closed or the next one arrives.
 
+### Missions
+
+"Mission" above these words asks AI for three goals in the situation, each with a person to talk to. "Other goals" replaces them. If the browser has speech
+recognition, the user chooses typing or microphone first; the device remembers it. A tap on a goal has the mission written:
+
+- **Example dialogue** of up to ten lines. Words open their entry, lines can be heard, and "Translation" shows the English. A line that is unusable ends it; with
+  fewer than four, the user sees an error.
+- **Role-play.** The partner begins. The user answers up to six times, with up to 100 characters. "Hint" shows in English what to say next, "Words" the first 40 words for the situation.
+  The talk ends after the sixth answer or when AI finds that the goal is reached. "Finish" ends it after any answer.
+- **Microphone.** It stops after the first thing it understood, or after 20 seconds, and adds the text to the field. If the browser refuses it, this mission goes on with typing.
+- **Errors.** An answer is saved before AI is asked. "Try again" asks only for the reply, also after a restart.
+- **Corrections,** up to three, only of what the user really said, and not of punctuation alone. For spoken answers, the app leaves out a correction that sounds the same without tones, and
+  lacking words that the user said.
+- **Lacking words,** up to five, each with a plus. Those that the dictionary lacks become shared entries only when they are added. Words that the user has get a check mark.
+- **Your last missions,** below the situation and the goals, has the last five of this device. "Play again" starts a new role-play with the same dialogue.
+
+A mission takes up to nine requests: goals, dialogue, one for each answer, and the corrections. Each sends only the situation, the goal, a rough level, up to 150 known words, the words
+for the situation and the talk so far.
+
 A tap on the name of a list chooses one of its sections, or all together. Below are its words in tabs:
 
 - **All**, in the order of the list, with a dot for how well each is known. A tap opens the entry; words can be removed. "Select several words" in the menu at the top

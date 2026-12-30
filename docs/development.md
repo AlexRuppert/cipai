@@ -185,7 +185,8 @@ bun run ui --serve   # stay open, for your own browser
 `bun run ui tones "click=Speak" text restart "click=Hear" text`. Compiling the app takes most of the time, a further
 case only about a second. Do not start several runs at the same time, or one beside `verify`: they slow each other down, and tests run into their time limit.
 
-"The app did not start" with `reading 'nodes'` right after importing a new icon or package is no bug of the change: Vite was still bundling it. Run it again.
+"The app did not start" with `reading 'nodes'`, or a screen that stays empty, right after importing a new icon or package is no bug of the change: Vite was still bundling it. Run it
+again with `sleep=5` as the only action, because a run that fails early ends before the bundle is saved.
 
 To search, fill the field: `bun run ui search --test-library "field=学习" "press=Enter" text`.
 

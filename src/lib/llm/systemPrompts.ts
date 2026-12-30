@@ -28,6 +28,14 @@ import * as prepareTextTs from "@/../llm/system-prompts/prepare-text.ts?raw"
 import * as prepareText from "@/../llm/system-prompts/prepare-text.md?raw"
 import * as textHelpTs from "@/../llm/system-prompts/text-help.ts?raw"
 import * as textHelp from "@/../llm/system-prompts/text-help.md?raw"
+import * as missionGoalsTs from '@/../llm/system-prompts/mission-goals.ts?raw'
+import * as missionGoals from '@/../llm/system-prompts/mission-goals.md?raw'
+import * as missionDialogueTs from '@/../llm/system-prompts/mission-dialogue.ts?raw'
+import * as missionDialogue from '@/../llm/system-prompts/mission-dialogue.md?raw'
+import * as missionTurnTs from '@/../llm/system-prompts/mission-turn.ts?raw'
+import * as missionTurn from '@/../llm/system-prompts/mission-turn.md?raw'
+import * as missionReviewTs from '@/../llm/system-prompts/mission-review.ts?raw'
+import * as missionReview from '@/../llm/system-prompts/mission-review.md?raw'
 import { withTextHelp } from "./text-help-prompt"
 import { withTypes } from './with-types'
 
@@ -55,6 +63,10 @@ export const systemPrompts = {
   mixedPractice: withTypes(mixedPracticeTs.default, mixedPractice.default),
   readDrawing: withTypes(readDrawingTs.default, readDrawing.default),
   suggestWords: withTypes(suggestWordsTs.default, suggestWords.default),
+  missionGoals: withTypes(missionGoalsTs.default, missionGoals.default),
+  missionDialogue: withTypes(missionDialogueTs.default, missionDialogue.default),
+  missionTurn: withTypes(missionTurnTs.default, missionTurn.default),
+  missionReview: withTypes(missionReviewTs.default, missionReview.default),
   writeText: withTextHelp(
     { types: writeTextTs.default, instructions: writeText.default },
     help,

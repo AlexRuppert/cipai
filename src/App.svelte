@@ -164,6 +164,8 @@
     '/grammar/practice': '/grammar',
     '/grammar/:id': '/grammar',
     '/lists/suggest': '/lists',
+    '/lists/mission': '/lists',
+    '/lists/mission/:id': '/lists',
     '/lists/:id': '/lists',
   }
   /** Where words can be selected to be compared. */

@@ -10,7 +10,13 @@ import {
 } from '@/lib/mixed-practice/round'
 import type { Difficulty } from '@/lib/mixed-practice/wishes'
 import type { MixedPracticeDto } from '@/server/api/flashcards/flashcards.schema'
-import { listOf, readAiWord, writeWord } from './ai-words'
+import {
+  listOf,
+  readAiWord,
+  readSentence,
+  writeWord,
+  writeWords,
+} from './ai-words'
 import { isRecord, isText, unexpectedFormat } from './checks'
 import { levelOf } from './parseMemoryAid'
 
@@ -63,20 +69,6 @@ const STORY_LENGTH = { min: 4, max: 7 }
 /** Endings that say nothing about a word, such as 子 of 筷子. */
 const ENDINGS = new Set(['子', '儿', '头'])
 
-function readSentence(
-  value: unknown,
-  maxLength: number,
-): MarkedWord[] | undefined {
-  const words = listOf(value).map(readAiWord)
-  if (!words.length || !words.every((word) => word !== undefined))
-    return undefined
-  const text = joinWords(words)
-  return hasHanzi(text) && [...text].length <= maxLength
-    ? words.map(({ text, pinyin }) => ({ text, pinyin }))
-    : undefined
-}
-
-const write = (words: MarkedWord[]) => words.map(writeWord).join(' ')
 const count = (words: MarkedWord[], text: string) =>
   words.filter((word) => word.text === text).length
 
@@ -115,7 +107,7 @@ const marked = ({ word, pinyin }: PlannedQuestion['word']) =>
 function readTranslated(value: unknown, maxLength: number) {
   if (!isRecord(value) || !isText(value.en)) return undefined
   const words = readSentence(value.words, maxLength)
-  return words && { words, zh: write(words), en: value.en.trim() }
+  return words && { words, zh: writeWords(words), en: value.en.trim() }
 }
 
 const onlyHanzi = (text: string) => text.replaceAll(/\P{Script=Han}/gu, '')
@@ -240,7 +232,7 @@ function readQuestion(
     return undefined
   const shared = {
     word: marked(word),
-    sentence: write(words),
+    sentence: writeWords(words),
     en: item.en.trim(),
   }
   if (kind === 'listen')

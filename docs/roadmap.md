@@ -36,8 +36,6 @@ The user likes these, but they are not in focus. Do not start them without being
 - **My sentence,** once the learner has made more progress: the user writes a sentence with a given word. AI first marks only where something is wrong, and the user
   tries again. Then it shows the smallest correction, one reason and the grammar point.
 - **Retell a text:** after reading, the user retells it in two or three sentences, with its key words as support. AI says what was missing and corrects at most three things.
-- **A mission,** preferred to a goal text: the words for a situation lead to a short dialogue and then a role-play of about six turns with a goal, such as ordering a mild broth.
-  It ends with up to three corrections and the words that were lacking.
 - **A goal text:** the user picks a text they want to read, and the app offers the words that raise its known share the most, in small portions. AI can write an easier version as a step in between.
 
 ### Not intended for now

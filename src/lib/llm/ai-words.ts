@@ -1,5 +1,9 @@
 import { normalizePinyin } from '@/lib/dictionary/pinyin'
-import type { MarkedWord } from '@/lib/grammar/grammar'
+import {
+  hasHanzi,
+  joinWords,
+  type MarkedWord,
+} from '@/lib/grammar/grammar'
 import { isText } from './checks'
 
 export const listOf = (value: unknown): unknown[] =>
@@ -32,3 +36,21 @@ export function readAiWord(value: unknown): MarkedWord | undefined {
 /** For `readWords`: "朋友|peng2you5". */
 export const writeWord = ({ text, pinyin, part }: MarkedWord) =>
   [text, pinyin, part].filter(Boolean).join('|')
+
+/** For `readWords`, such as "你好|ni3hao3 。". */
+export const writeWords = (words: MarkedWord[]) =>
+  words.map(writeWord).join(' ')
+
+/** A sentence as a list of AI words. Undefined if one is unusable or it is too long. */
+export function readSentence(
+  value: unknown,
+  maxLength: number,
+): MarkedWord[] | undefined {
+  const words = listOf(value).map(readAiWord)
+  if (!words.length || !words.every((word) => word !== undefined))
+    return undefined
+  const text = joinWords(words)
+  return hasHanzi(text) && [...text].length <= maxLength
+    ? words.map(({ text, pinyin }) => ({ text, pinyin }))
+    : undefined
+}

@@ -1,8 +1,8 @@
 # AI
 
 AI adds what the dictionary cannot: entries it lacks, explanations, and material made for the
-user. Later, it may also correct what the user writes in Chinese, but it never gives a score or changes a schedule.
-Until then, AI judges no answers. Open conversation is not part of it for now.
+user. It corrects what the user says in Chinese only in a [mission](#missions), but it never gives a score or changes a schedule.
+Everywhere else, AI judges no answers. Conversation without a goal is not part of it for now.
 
 | Use | What it gives |
 | --- | --- |
@@ -10,6 +10,7 @@ Until then, AI judges no answers. Open conversation is not part of it for now.
 | **Read a drawing** | The characters that a rough drawing may show, for the dictionary search. |
 | **Explain** | Usage, nuance or grammar of a word or sentence, or how similar words differ. |
 | **Create** | Examples, short texts to read, exercises, memory aids or words for a situation. |
+| **Talk** | A role-play with a goal, and corrections after it. |
 
 These rules apply to every AI feature.
 
@@ -40,7 +41,7 @@ settings. Saved answers are visible to everyone who may see them, with or withou
 
 | May be sent to the AI provider | Never sent |
 | --- | --- |
-| The word or sentence, the user's known and learning words, tags, the topic of a text, a described situation, a drawn character, a text to prepare | Names, account data, notes |
+| The word or sentence, the user's known and learning words, tags, the topic of a text, a described situation, a drawn character, a text to prepare, what the user says in a mission | Names, account data, notes |
 
 A saved text or one sentence of it may be sent when the user taps an AI action for it. It must be obvious
 what goes to AI; nothing is sent secretly in the background.
@@ -82,6 +83,23 @@ The user describes a situation, such as going to a hotpot restaurant, and AI sug
 - **Words that the dictionary lacks** can be chosen like the others and are marked as AI. Only when they are added, marked as known or kept in a
   list, they become shared entries, as when adding an AI search result. The entry has only the word, its pinyin and its general meaning,
   nothing about the user or the situation.
+
+## Missions
+
+A mission puts the words for a situation to use: the user chooses a goal, such as ordering a mild broth, reads a short dialogue and
+then reaches the goal in a role-play with AI.
+
+- **Three goals to choose from,** and others on a tap. Nothing has to be typed.
+- **The dialogue is an example,** not the solution: somebody else wants something else at the same place.
+- **Short:** at most six answers. It ends earlier when the goal is reached, or when the user wants.
+- **Typing or microphone,** chosen before. What the microphone understood can be changed before it is sent. If it does not work, the user
+  types on, and nothing is lost. The microphone is a trial: if it is not reliable, it is removed.
+- **Help without the solution:** entries of words, translations, the words for the situation, and a hint in English about what to say.
+- **Missing words are welcome** in English or pinyin. The partner goes on, and does not correct during the talk.
+- **After it, at most three corrections,** each the smallest change with one reason, and only of real mistakes. Then the words that were
+  lacking, to add them. No score.
+- **What was misheard is no mistake:** a word that sounds like the right one was said right.
+- **On the device only:** the last five missions can be continued, read or played again. They are not part of a backup.
 
 ## Memory aids
 

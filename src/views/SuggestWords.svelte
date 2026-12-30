@@ -2,6 +2,7 @@
 <script lang="ts">
   import KeepListDialog from '@/components/KeepListDialog.svelte'
   import ListedWords, { type ListTab } from '@/components/ListedWords.svelte'
+  import MissionList from '@/components/MissionList.svelte'
   import LoadingBar from '@/components/LoadingBar.svelte'
   import Notice from '@/components/Notice.svelte'
   import { toaster } from '@/components/Toaster.svelte'
@@ -15,6 +16,7 @@
     withEntriesByAi,
   } from '@/lib/word-lists/suggested-words'
   import type { ReaderDto } from '@/server/api/reader/reader.schema'
+  import { askForGoals, missionGoals } from '@/stores/missions'
   import {
     askForMore,
     askForWords,
@@ -28,6 +30,7 @@
   } from '@/stores/suggested-words'
   import Bot from '@lucide/svelte/icons/bot'
   import ListPlus from '@lucide/svelte/icons/list-plus'
+  import MessagesSquare from '@lucide/svelte/icons/messages-square'
   import Pencil from '@lucide/svelte/icons/pencil'
   import Sparkles from '@lucide/svelte/icons/sparkles'
   import { push } from 'svelte-spa-router'
@@ -100,6 +103,14 @@
     })
   }
 
+  /** The goals for the same situation are still there after going back. */
+  function openMission() {
+    if (!shown) return
+    if (missionGoals.value?.situation !== shown.situation)
+      askForGoals(shown.situation)
+    push('/lists/mission')
+  }
+
   // a word may have been added or removed elsewhere since
   lookUpSuggested()
   $effect(() => () => (isHere = false))
@@ -155,6 +166,7 @@
           Suggest words
         </button>
       </div>
+      <MissionList />
     </form>
   {:else}
     {#snippet actions()}
@@ -162,10 +174,20 @@
         <button
           type="button"
           class="btn h-11 shrink-0 px-2 text-sm text-primary-400"
+          title="Use the words in a short role-play"
+          onclick={openMission}
+        >
+          <MessagesSquare class="size-4" />
+          Mission
+        </button>
+        <button
+          type="button"
+          class="btn-icon size-11 shrink-0"
+          aria-label="Keep as list"
+          title="Keep as list"
           onclick={() => (isKeeping = true)}
         >
-          <ListPlus class="size-4" />
-          Keep as list
+          <ListPlus class="size-5" />
         </button>
       {/if}
       <button

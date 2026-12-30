@@ -54,6 +54,20 @@ export const FAKE_AI = `(() => {
         ],
         gap: point === 'ba' ? { word: '把', wrong: [['很', 'hen3'], ['也', 'ye3'], ['都', 'dou1']] } : undefined,
       }))) }
+    if (input.mission) {
+      const line = (en) => ({ words: [['我', 'wo3'], ['学习', 'xue2xi2'], ['，', ''], ['图书馆', 'tu2shu1guan3'], ['。', '']], en })
+      if (input.mission === 'goals') return { goals: ['easy', 'normal', 'hard'].map((kind) => ['Fake ' + (input.not ? 'other ' : '') + kind + ' goal', 'the waiter']) }
+      if (input.mission === 'dialogue') return {
+        lines: Array.from({ length: 6 }, (_, n) => ({ ...line('Fake dialogue ' + n + '.'), by: n % 2 ? 'learner' : 'partner' })),
+        opening: { ...line('Fake opening.'), hint: 'Say something fake' },
+      }
+      if (input.mission === 'review') return {
+        corrections: [{ said: input.talk.find((text) => text.startsWith('learner: ')).slice(9), better: '我喜欢猫。', why: 'Fake reason.' }],
+        lacking: [['苹果', 'ping2guo3', 'apple'], ['学不存在', 'xue2bu4cun2zai4', 'fake lacking'], ['猫', 'mao1', 'cat']],
+      }
+      if (input.talk.at(-1) === 'learner: bad' && !window.hasFailed) { window.hasFailed = true; return {} }
+      return { done: input.talk.at(-1) === 'learner: done', ...line('Fake reply, ' + input.left + ' left.'), hint: 'Fake hint ' + input.left }
+    }
     if (input.situation) return input.situation === 'nothing' ? { title: '', words: [] } : {
       title: 'Fake situation',
       words: input.not ? [['银行', 'yin2hang2', 'bank'], ['学不完', 'xue2bu4wan2', 'fake further meaning']] : [

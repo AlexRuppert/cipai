@@ -23,6 +23,12 @@ export const toListed = ({
   hints: [pinyinText, meaning],
 })
 
+export const definitionsOf = ({ meaning }: Pick<SuggestedWord, 'meaning'>) =>
+  meaning
+    .split(';')
+    .map((part) => part.trim())
+    .filter(Boolean)
+
 /** An entry from what AI said, for a word that the dictionary lacks. */
 const toEntry = (
   { charText, pinyinText, meaning }: SuggestedWord,
@@ -36,10 +42,7 @@ const toEntry = (
   source: 'LLM',
   hsk: 999999,
   rank: 999999,
-  definitions: meaning
-    .split(';')
-    .map((part) => part.trim())
-    .filter(Boolean),
+  definitions: definitionsOf({ meaning }),
   measureWord: null,
   segments: [],
   hasFlashcards: false,

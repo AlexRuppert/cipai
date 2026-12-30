@@ -70,6 +70,14 @@ export const routes = {
     'Words for a situation',
     () => import('@/views/SuggestWords.svelte'),
   ),
+  '/lists/mission': later(
+    'Mission',
+    () => import('@/views/MissionStart.svelte'),
+  ),
+  '/lists/mission/:id': later(
+    'Mission',
+    () => import('@/views/Mission.svelte'),
+  ),
   '/lists/:id': later('List', () => import('@/views/WordList.svelte')),
   '/statistics': later('Statistics', () => import('@/views/Statistics.svelte')),
   '/settings': later('Settings', () => import('@/views/Settings.svelte')),

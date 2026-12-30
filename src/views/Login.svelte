@@ -23,6 +23,7 @@
   import '@/stores/parts'
   import '@/stores/library'
   import '@/stores/mix-ups'
+  import '@/stores/missions'
   import '@/stores/mixed-practice'
   import '@/stores/reader'
   import '@/stores/recent-searches'
