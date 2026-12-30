@@ -230,6 +230,11 @@
 | 2026-12-29 | On a computer, holding or tapping Alt shows the keys on their buttons, instead of showing them always or explaining them once. Alt with a digit opens the main screens. |
 | 2026-12-30 | Only tapping Alt shows the keys, no longer holding it, because Alt with Space or an arrow belongs to Windows and the browser. Frequent keys are pressed alone and with one hand: in the reader Space, Q and W. |
 | 2026-12-30 | Missions: a role-play with a goal after the words for a situation, so AI now corrects what the user says there. The user chooses one of three goals, and typing or microphone. The microphone is a trial that may be removed. Help is an English hint, not a Chinese answer. The last five stay on the device. |
+| 2026-12-30 | The dictionary is made from a newer edition of CC-CEDICT, because its texts were from 2019. Words that the new edition lacks are removed, unless someone uses them. |
+| 2026-12-30 | A new edition also renews entries to which AI only added something, so that old errors do not stay in them. What AI added and people corrected stays. Before, these entries were never changed. |
+| 2026-12-30 | Official HSK words show their level, all others an estimate with "≈". Rejected: only official levels, and a rough number for every word that looks official, as before. |
+| 2026-12-30 | A level in the filters finds the official words, and a chip "≈" adds the estimated ones. Rejected: always both, or never the estimated ones. |
+| 2026-12-30 | For the words of HSK 1 to 4, the most important meanings are chosen by hand and only put first. Five are shown as before. Rejected: showing only the chosen ones, as after "Explain". |
 
 Add a row when a product decision is made or reversed, and update the rules
 in [concepts](../concepts.md) or [AI](ai.md) to match.

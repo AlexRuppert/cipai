@@ -1,8 +1,13 @@
 import { getKey } from '@/lib/dictionary/dictionary'
+import { normalizePinyin } from '@/lib/dictionary/pinyin'
+import { newReadingOf } from '@/lib/dictionary/new-reading'
 import type { BackupAnswer, BackupEntry } from '@/lib/transfer/backup'
 import type { RetentionLevel } from '@/lib/settings/user-settings'
 import db, { type DbExecutor } from '@/server/db/connection'
+import { isFromDictionary } from '@/server/db/from-dictionary'
+import { listed } from '@/server/db/listed'
 import {
+  AI_SOURCE,
   flashcardDirectionsTable,
   flashcardReviewLogsTable,
   flashcardsTable,
@@ -13,7 +18,7 @@ import {
   tagsTable,
   type Schedule,
 } from '@/server/db/schema'
-import { and, eq } from 'drizzle-orm'
+import { and, eq, inArray, sql } from 'drizzle-orm'
 import { cluster, omit, unique } from 'radashi'
 import { PhraseMaintenance } from '../dictionary/phrases/phraseMaintenance'
 import { PhrasesService } from '../dictionary/phrases/phrases.service'
@@ -39,8 +44,9 @@ import {
   type ReadWord,
 } from './backup.schema'
 
-const keyOf = (word: { charText: string; pinyinText: string }) =>
-  getKey(word.charText, word.pinyinText)
+type Name = Pick<BackupEntry, 'charText' | 'pinyinText'>
+
+const keyOf = (word: Name) => getKey(word.charText, word.pinyinText)
 
 /** What the file says about a direction, calculated where it says nothing usable. */
 function progressOf(
@@ -94,16 +100,23 @@ export abstract class ImportService {
         return result ?? []
       })
     const tags = readAll(part.tags, readTag)
-    const words = readAll(part.words, readWord)
-    const knownWords = readAll(part.knownWords, readName)
     const texts = readAll(part.texts, readText)
-    const skippedWords = readAll(part.skippedWords, readSkipped)
+    const words = ImportService.withNewReadings(readAll(part.words, readWord))
+    const knownWords = ImportService.withNewReadings(
+      readAll(part.knownWords, readName),
+    )
+    const skippedWords = ImportService.withNewReadings(
+      readAll(part.skippedWords, readSkipped),
+    )
     const lists = readAll(part.lists, readList)
     const grammar = readAll(part.grammar, readGrammar)
     const grammarSentences = readAll(part.grammarSentences, readGrammarSentence)
     const training = readAll(part.training, readTraining)
 
     await ImportService.addMissingEntries(words)
+    // after the words, as a list can have some that only the file has
+    for (const list of lists)
+      list.words = ImportService.withNewReadings(list.words)
     const keys = unique([...words, ...knownWords, ...skippedWords].map(keyOf))
     const ids = new Map(
       (await PhrasesService.getPhraseIdsFromKeys(keys)).map(({ key, id }) => [
@@ -178,6 +191,49 @@ export abstract class ImportService {
       }
       for (const item of training) TrainingService.restore(item, userId, tx)
       return { ...counts, damaged }
+    })
+  }
+
+  /**
+   * Words of a file from before a newer edition of the dictionary, whose reading was corrected
+   * since. One that AI wrote is another word than that of the dictionary, so it stays.
+   */
+  private static withNewReadings<
+    T extends { charText: string; pinyinText?: string; source?: string },
+  >(words: T[]): T[] {
+    const entries = Map.groupBy(
+      db
+        .select({
+          charText: phrasesTable.charText,
+          pinyinText: phrasesTable.pinyinText,
+          isFromDictionary: sql<number>`${isFromDictionary}`,
+        })
+        .from(phrasesTable)
+        .where(
+          inArray(
+            phrasesTable.charText,
+            listed(unique(words.map(({ charText }) => charText))),
+          ),
+        )
+        .all(),
+      ({ charText }) => charText,
+    )
+    return words.map((word) => {
+      if (!word.pinyinText || word.source === AI_SOURCE) return word
+      const name = {
+        charText: word.charText,
+        pinyinText: normalizePinyin(word.pinyinText),
+      }
+      const present = entries.get(word.charText) ?? []
+      if (present.some(({ pinyinText }) => pinyinText === name.pinyinText))
+        return word
+      const pinyinText = newReadingOf(
+        name,
+        present
+          .filter((entry) => entry.isFromDictionary)
+          .map((entry) => entry.pinyinText),
+      )
+      return pinyinText ? { ...word, pinyinText } : word
     })
   }
 

@@ -17,7 +17,7 @@ Hanzi, or one with two or more that finds nothing, offers "Read this text".
 - **In the list,** each text shows the share of known words, a rough HSK level and the date it was added, or
   last changed if it is from before that date was stored. The level is that of HSK 3.0 whose number of most
   frequent words covers 80% of the running words. It is not shown below 20 words of known frequency. The
-  dictionary's own HSK numbers are not used, because they cover nearly every entry and are unreliable.
+  [levels of the words](dictionary.md#levels-and-meanings) are not used, because the syllabus lacks many common ones, such as 你好.
   A text is split into words when it is saved or changed, and its words, pinyin and level are stored. Only
   what the user knows of them is looked up each time. Opening a text also updates what is stored, so that
   entries added to the dictionary since then count in the list too.
@@ -43,8 +43,9 @@ Hanzi, or one with two or more that finds nothing, offers "Read this text".
 
 - **Splitting.** The server takes the split with the most frequent words, without AI. Traditional
   characters find the simplified entry. AI entries with more than four Hanzi are left out, because
-  a sentence is not a word. A family name followed by rare characters counts as a name.
-- **Readings.** The usual one is shown, with a few rules for common cases, such as 得 after "I".
+  a sentence is not a word. A family name followed by rare characters counts as a name. For some words, such as 才能 and 的话, the words
+  beside them decide whether they are one or two.
+- **Readings.** The usual one is shown, with rules for common cases, such as 得 after "I", 空 after 没 and 还 before 钱.
   With [help by AI](#help-for-a-whole-text), it is the one that AI says for this place. Another one can be chosen; it then applies to this word in
   the whole text. The share of known words and the search by pinyin always use the usual one.
 - **Status.** Known means that Read is at least Familiar, or that the user said "I know it".

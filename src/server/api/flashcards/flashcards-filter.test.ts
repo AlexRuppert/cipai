@@ -61,7 +61,10 @@ beforeAll(async () => {
       phrase: { ...phraseInput('狍', 'pao2', 'filtertest deer'), hsk: 7 },
       tags: ['travel'],
     },
-    { phrase: phraseInput('菘', 'song1', 'cabbage'), tags: [] },
+    {
+      phrase: { ...phraseInput('菘', 'song1', 'cabbage'), rank: 8000 },
+      tags: [],
+    },
   ]
   for (const { phrase, tags: tagNames } of words) {
     const [added] = await PhrasesService.addPhrases([phrase])
@@ -110,6 +113,8 @@ test('cards are filtered by tags and other conditions, before paging', async () 
   expect((await list(alice, 'levels=3')).words).toBe('蕨')
   expect((await list(alice, 'hsk=7')).words).toBe('狍')
   expect((await list(alice, 'hsk=5&hsk=7')).words).toBe('狍蕨')
+  // 菘 is not in the syllabus, but its frequency is that of such words
+  expect((await list(alice, 'hsk=7&hskEstimated=true')).words).toBe('菘狍')
   expect((await list(alice, 'levels=0&levels=3')).total).toBe(4)
   expect((await list(alice, 'sort=pinyin')).words).toBe('蕨狍菘鲟')
 })

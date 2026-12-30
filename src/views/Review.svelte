@@ -570,7 +570,7 @@
   >
     {#if currentStep || doneCount > 0 || previous}
       <!-- a choice for the start; later it would only be in the way -->
-      {#if doneCount === 0 && !plan.isPractice && !plan.only && !plan.isLearning && (countHsk(dueCards).length || countTags(dueCards).length || dueCards.some(({ lists }) => lists.length))}
+      {#if doneCount === 0 && !plan.isPractice && !plan.only && !plan.isLearning && (countHsk(dueCards, true).length || countTags(dueCards).length || dueCards.some(({ lists }) => lists.length))}
         <button
           type="button"
           class="btn-icon size-11 shrink-0 hover:preset-tonal rounded-full"

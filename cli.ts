@@ -39,23 +39,41 @@ program
   )
   .version('0.1.0')
 
-async function seedDictionary() {
+async function seedDictionary(update = false) {
   console.log('Loading dictionary seeders...')
 
-  await seedCharacters()
-  await seedPhrases()
+  await seedCharacters(update)
+  await seedPhrases(update)
 }
 
 async function seedCharacters(update = false) {
-  const { createAllCharacters } = await import('./src/seeding/characters')
-  const characters = await createAllCharacters(update)
-  console.log(`Seeded dictionary: ${characters.inserted} characters.`)
+  const { createAllCharacters, updateAllCharacters } =
+    await import('./src/seeding/characters')
+  if (!update) {
+    console.log(`Seeded ${await createAllCharacters()} characters.`)
+    return
+  }
+  const { characters, removed } = await updateAllCharacters()
+  console.log(
+    `Updated ${characters} characters and removed ${removed} readings that the dictionary no longer has.`,
+  )
 }
 
 async function seedPhrases(update = false) {
-  const { createAllPhrases } = await import('./src/seeding/phrases')
-  const phrases = await createAllPhrases(update)
-  console.log(`Seeded dictionary: ${phrases.length} phrases.`)
+  const { createAllPhrases, updateAllPhrases } =
+    await import('./src/seeding/phrases')
+  if (!update) {
+    console.log(`Seeded ${await createAllPhrases()} phrases.`)
+    return
+  }
+  const { added, changed, moved, removed, kept } = await updateAllPhrases()
+  console.log(
+    `Dictionary: ${added} words are new, ${changed} have other contents, ${moved} have another reading, and ${removed} were removed.`,
+  )
+  if (kept.length)
+    console.log(
+      `${kept.length} are no longer in it, but stay because something needs them: ${kept.join(', ')}`,
+    )
 }
 
 async function clearDictionary(force = false) {
@@ -260,23 +278,28 @@ async function runDatabaseMigrations(migrationsPath: string) {
 }
 
 const seedCommand = program.command('seed')
+const UPDATE = [
+  '-u, --update',
+  'Bring a dictionary that exists to the new edition; cards, lists and what AI added stay',
+] as const
 seedCommand
   .command('dictionary')
   .description('Seed the character and phrase dictionary')
-  .action(async () => {
-    await seedDictionary()
+  .option(...UPDATE)
+  .action(async (options) => {
+    await seedDictionary(options.update)
   })
 seedCommand
   .command('characters')
   .description('Seed the character dictionary')
-  .option('-u, --update', 'Force seeding even if data already exists')
+  .option(...UPDATE)
   .action(async (options) => {
     await seedCharacters(options.update)
   })
 seedCommand
   .command('phrases')
   .description('Seed the phrase dictionary')
-  .option('-u, --update', 'Force seeding even if data already exists')
+  .option(...UPDATE)
   .action(async (options) => {
     await seedPhrases(options.update)
   })

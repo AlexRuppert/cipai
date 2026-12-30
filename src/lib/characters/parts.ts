@@ -2,6 +2,7 @@ import { shuffle } from '../training/certainty'
 
 /** The strokes that the dictionary lists as parts of simple characters, such as 丿 in 人. */
 const STROKES = new Set('丿乀丶亅乛丨㇆㇉乁𠃋𠃊')
+export const isStroke = (part: string) => STROKES.has(part)
 /** Rarer ones are missing in the fonts of some devices. */
 const IN_FONTS = /^[\u2e80-\u2fd5\u3400-\u9fff]$/
 export const isInFonts = (char: string) => IN_FONTS.test(char)
@@ -18,11 +19,11 @@ interface Decomposed {
 
 /** The parts that have a shape of their own. */
 export const realParts = (parts: string[]) =>
-  parts.filter((part) => !STROKES.has(part) && isInFonts(part))
+  parts.filter((part) => !isStroke(part) && isInFonts(part))
 
 /** Two real parts make a picture. Of a simple shape such as 人, AI would only invent something. */
 export const canHaveAid = ({ decompositionTree }: Decomposed) =>
-  (decompositionTree?.children ?? []).filter(({ char }) => !STROKES.has(char))
+  (decompositionTree?.children ?? []).filter(({ char }) => !isStroke(char))
     .length >= 2
 
 /** Whether a few real parts are all of the character, so that it can be put together. */

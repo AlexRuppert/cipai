@@ -8,7 +8,6 @@
     matchesHsk,
     matchesLists,
     matchesTags,
-    toggleHsk,
     type CardFilter,
   } from '@/lib/flashcard/filter'
   import {
@@ -22,7 +21,7 @@
   import BottomSheet from './BottomSheet.svelte'
   import { count as countOf } from '@/lib/count'
   import ChipSection from './ChipSection.svelte'
-  import FilterChip from './FilterChip.svelte'
+  import HskFilter from './HskFilter.svelte'
   import ListFilter from './ListFilter.svelte'
   import TagFilter from './TagFilter.svelte'
 
@@ -38,7 +37,7 @@
   let { cards, onChoose, onClose }: Props = $props()
 
   let filter = $state.raw<CardFilter>({})
-  const hasHsk = (card: Card) => matchesHsk(card.phrase.hsk, filter)
+  const hasHsk = (card: Card) => matchesHsk(card.phrase, filter)
   const hasTags = (card: Card) =>
     matchesTags(
       card.tags.map(({ id }) => id),
@@ -47,16 +46,17 @@
   const hasLists = (card: Card) => matchesLists(listIdsOf(card.lists), filter)
 
   const tags = $derived(countTags(cards).map(({ tag }) => tag))
-  const levels = $derived(countHsk(cards))
+  const levels = $derived(countHsk(cards, true))
   const matching = $derived(
     cards.filter((card) => hasHsk(card) && hasTags(card) && hasLists(card)),
   )
   // the numbers of one kind follow what is chosen of the other
   const levelCounts = $derived(
     new Map(
-      countHsk(cards.filter((card) => hasTags(card) && hasLists(card))).map(
-        ({ level, count }) => [level, count],
-      ),
+      countHsk(
+        cards.filter((card) => hasTags(card) && hasLists(card)),
+        filter.hskEstimated,
+      ).map(({ level, count }) => [level, count]),
     ),
   )
   /** If a word needs all tags, only those that leave some words. */
@@ -90,19 +90,14 @@
 <BottomSheet title="Review only some words" {onClose}>
   <div class="grid grid-cols-[minmax(0,1fr)] gap-2">
     {#if levels.length}
-      <ChipSection title="HSK level" level={3}>
-        {#each levels as { level } (level)}
-          {const count = $derived(levelCounts.get(level) ?? 0)}
-          <FilterChip
-            isOn={filter.hsk?.includes(level) ?? false}
-            label={`HSK ${level}, ${count} due`}
-            onclick={() => (filter = toggleHsk(filter, level))}
-          >
-            {level}
-            <span class="text-xs tabular-nums opacity-70">{count}</span>
-          </FilterChip>
-        {/each}
-      </ChipSection>
+      <HskFilter
+        due={levels.map(({ level }) => ({
+          level,
+          count: levelCounts.get(level) ?? 0,
+        }))}
+        {filter}
+        onChange={(next) => (filter = next)}
+      />
     {/if}
     {#if tags.length}
       <ChipSection title="Tags" level={3}>

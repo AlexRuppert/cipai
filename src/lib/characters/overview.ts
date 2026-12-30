@@ -1,3 +1,4 @@
+import { isNote, isOutdated } from '../dictionary/meaning-text'
 import {
   isSameReading,
   readingsIn,
@@ -91,13 +92,10 @@ export function countCommon(
   }
 }
 
-/** What says nothing about the character as it is used today. */
-const MINOR =
-  /^\(?(surname|see|see also|(old|unofficial|erroneous|archaic|japanese|\w+)?\s?variant of|used in|abbr\.|same as|\(archaic\)|\(old\)|\(name\))\b/i
 const MAX_DEFINITIONS = 3
 
-/** The first meanings, without what only refers to another entry if there are others. */
+/** The first meanings that are used today, without mere notes if there is anything else. */
 export function mainDefinitions(definitions: string[]): string[] {
-  const main = definitions.filter((text) => !MINOR.test(text))
+  const main = definitions.filter((text) => !isNote(text) && !isOutdated(text))
   return (main.length ? main : definitions).slice(0, MAX_DEFINITIONS)
 }

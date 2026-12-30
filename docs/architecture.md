@@ -36,6 +36,7 @@ and validation instructions.
 | API clients and browser state | [src/lib/api](../src/lib/api), [src/stores](../src/stores), [ways to other screens](../src/stores/links.ts) |
 | Search and dictionary | [searchDictionary.ts](../src/views/searchDictionary.ts), [entries, or the words of a sentence](../src/lib/search/dictionary-search.ts), [what is shown](../src/stores/search.svelte.ts), [dictionary service](../src/server/api/dictionary/phrases/phrases.service.ts), [dictionary helpers](../src/lib/dictionary) |
 | Order of meanings, what folds out | [rules](../src/lib/dictionary/meanings.ts), [on cards](../src/components/Meanings.svelte) |
+| HSK levels | [official and estimated](../src/lib/dictionary/hsk.ts), [chips of both filters](../src/components/HskFilter.svelte), [where they come from](dictionary-data.md) |
 | Correcting entries | [what may change](../src/lib/dictionary/entry-content.ts), [form](../src/components/CorrectionDialog.svelte), [showing it everywhere](../src/lib/dictionary/corrections.ts), [server](../src/server/api/dictionary/phrases/phraseMaintenance.ts), [CLI](../src/server/admin/entries.ts) |
 | Drawn characters | [strokes](../src/lib/drawing/strokes.ts), [image](../src/lib/drawing/to-image.ts), [asking](../src/stores/drawings.ts), [parser](../src/lib/llm/parseDrawing.ts), [sheet](../src/components/DrawCharacterSheet.svelte), [pad](../src/components/DrawingPad.svelte) |
 | AI lookup | [DeepSeek request](../src/lib/llm/deepseek.ts), [state of all single questions to AI](../src/stores/ai-answers.ts), [lookup mapping](../src/lib/llm/dictionaryLookup.ts), [explain](../src/lib/llm/explainWord.ts), [compare](../src/lib/llm/compareWords.ts), [memory aid for a word](../src/stores/memory-aids.ts), [memory aid and word family of a character](../src/stores/character-aids.ts), [prompt](../llm/system-prompts/lookup-dictionary.md) |
@@ -70,7 +71,7 @@ and validation instructions.
 | Missions | [turns, saved missions, what was misheard](../src/lib/missions/mission.ts), [requests and parsers](../src/lib/llm/parseMissions.ts), [asking and saving on the device](../src/stores/missions.ts), [microphone](../src/lib/speech/listen.ts), [goals](../src/views/MissionStart.svelte), [the mission](../src/views/Mission.svelte), [its role-play](../src/components/MissionTalk.svelte) |
 | Authentication | [src/auth.ts](../src/auth.ts), [login view](../src/views/Login.svelte) |
 | Data and relations | [schema.ts](../src/server/db/schema.ts), [relations.ts](../src/server/db/relations.ts) |
-| Seeds and administration | [cli.ts](../cli.ts), [src/seeding](../src/seeding), [test library](../src/seeding/test-library.ts), [seed generator](../scripts/generate-seeds.ts) |
+| Seeds and administration | [dictionary data](dictionary-data.md), [cli.ts](../cli.ts), [src/seeding](../src/seeding), [update of existing databases](../src/server/admin/update-dictionary.ts), [test library](../src/seeding/test-library.ts) |
 
 ## Data model
 

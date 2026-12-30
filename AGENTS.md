@@ -30,8 +30,9 @@ change. Tests use an in-memory database and never touch real data.
   [browser tests](docs/development.md#browser-tests). Add automatic browser tests only
   when the user asks, never to `verify`.
 - After changing search or its database queries, compare results with
-  `bun run search:snapshot`. Do not write throwaway scripts against the database in
-  `.env`: it holds real data.
+  `bun run search:snapshot`. After changing the dictionary's data, the order of search results or
+  the splitting of texts, run `bun run dictionary:check`. Do not write throwaway scripts against
+  the database in `.env`: it holds real data.
 - The user checks the iPhone without being reminded, so do not ask for it.
 
 ## Read only what the task needs
@@ -44,7 +45,8 @@ section that matter instead of whole files, and do not print several large files
 | Find code | [Architecture](docs/architecture.md), "Where to start" |
 | Change product behavior | [Concepts](docs/concepts.md) (intent; [AI](docs/concepts/ai.md)), the matching part of [business logic](docs/business-logic.md) (today), [roadmap](docs/roadmap.md) (the difference) |
 | Resume earlier work | [Roadmap](docs/roadmap.md), "Open"; keep it current |
-| Change API, database, search, seeds, AI or speech | The matching section of the [technical guide](docs/technical-guide.md) |
+| Change API, database, search, AI or speech | The matching section of the [technical guide](docs/technical-guide.md) |
+| Change dictionary entries, readings, HSK levels or seeds | [Dictionary data](docs/dictionary-data.md) |
 | Edit a `.svelte` file | [Svelte instructions](.github/instructions/svelte-components.instructions.md) |
 | Change CSS, browser APIs, speech, storage or PWA setup | [Safari on iOS](docs/technical-guide.md#safari-on-ios) |
 | Use a Skeleton component | Its page in the [Skeleton index](.github/skeleton/README.md), never the whole folder |

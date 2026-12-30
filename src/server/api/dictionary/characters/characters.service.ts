@@ -48,6 +48,7 @@ export abstract class CharactersService {
             .onConflictDoUpdate({
               target: charactersTable.key,
               set: conflictUpdateAllColumns(charactersTable, [
+                'id',
                 // not in the seeds, so they would be cleared
                 'memoryAid',
                 'wordFamily',

@@ -101,6 +101,9 @@ describe('the characters of the library', () => {
     expect(
       mainDefinitions(['surname Xing', 'to walk', 'old variant of 形[xing2]']),
     ).toEqual(['to walk'])
+    expect(
+      mainDefinitions(['(old) to sail', 'see you later', 'Taiwan pr. [xíng]']),
+    ).toEqual(['see you later'])
     expect(mainDefinitions(['see 的士[di1 shi4]'])).toHaveLength(1)
   })
 })

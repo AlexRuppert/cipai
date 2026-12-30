@@ -1,5 +1,5 @@
 import { format, subDays } from 'date-fns'
-import { describeLevel, HIGHEST_LEVEL, withShare } from './reading'
+import { describeLevel, withShare } from './reading'
 import type { TextOrigin } from './text-origin'
 
 /** Every condition that is set must be met. `{}` lets all texts through. */
@@ -34,8 +34,6 @@ export const TEXT_SORT_LABELS: Record<TextSort, string> = {
   known: 'Most known first',
   level: 'Lowest level first',
 }
-
-export const LEVELS = Array.from({ length: HIGHEST_LEVEL }, (_, i) => i + 1)
 
 /** How much is known, in percent. From about 95% on, a text can be read without help. */
 export const SHARES = [

@@ -123,6 +123,12 @@ test.each([
   ['prostitute', 4000, false],
   ['grape', 6000, true],
   ['variant of 糖', 4000, false],
+  ['mess cook (old)', 9000, false],
+  ['(old) coroner', 9000, false],
+  ['(archaic) stomach rumbling', 9000, false],
+  ['erhua variant of 开花[kāi huā]', 4000, false],
+  ['used in 葡萄[pú tao]', 4000, false],
+  ['see you tomorrow', 4000, true],
   ['(modal particle)', 4, false],
   ['plural marker for pronouns', 160, false],
 ])('%s at rank %d is worth suggesting: %p', (definition, rank, expected) => {
@@ -138,6 +144,8 @@ test('words with a character are chosen by HSK level and frequency together', ()
     { name: '苹果', hsk: 1, rank: 2470 },
     { name: '水果', hsk: 1, rank: 3196 },
     { name: '果子', hsk: 1, rank: 13269 },
+    // not in the syllabus, so it counts as one of HSK 7 to 9
+    { name: '恶果', hsk: 999_999, rank: 12_000 },
   ]
   // the lowest level first; the rare 果子 not before the very common 如果
   expect(chooseEasiest(words, 3).map(({ name }) => name)).toEqual([

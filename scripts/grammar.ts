@@ -5,7 +5,6 @@
 //   bun run grammar missing      the points without a text, by level
 import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { allEntries } from 'chinese-lexicon'
 import chapters from '@/assets/data/grammar/catalogue.json'
 import gaps from '@/assets/data/grammar/gaps.json'
 import {
@@ -20,6 +19,8 @@ import {
   type GrammarPoint,
 } from '@/lib/grammar/grammar'
 import type { Gaps } from '@/lib/grammar/practice'
+import { normalizePinyin } from '@/lib/dictionary/pinyin'
+import { readSource } from '@/seeding/source'
 import { fill } from './grammar-fill'
 
 const POINTS = 'src/assets/data/grammar/points'
@@ -56,16 +57,10 @@ async function choose(ids: string[]) {
 
 const gapsOf = (id: string) => (gaps as Gaps)[id] ?? []
 
-const plain = (pinyin: string) => pinyin.toLowerCase().replace(/[^a-z0-9]/g, '')
-
 function check(points: GrammarPoint[]) {
-  const entries = new Map<string, (typeof allEntries)[number][]>()
-  for (const entry of allEntries)
-    entries.set(entry.simp, [...(entries.get(entry.simp) ?? []), entry])
+  const entries = Map.groupBy(readSource(), ({ simp }) => simp)
   const readings = (word: string) =>
-    (entries.get(word) ?? []).map((e) =>
-      plain(e.pinyinTones.replace(/u:|ü/g, 'v')),
-    )
+    (entries.get(word) ?? []).map(({ pinyin }) => normalizePinyin(pinyin))
   const countWords = (text: string) => text.split(/\s+/).length
 
   for (const point of points) {
@@ -125,7 +120,7 @@ function check(points: GrammarPoint[]) {
           say(`pinyin ${text} ${pinyin}, dictionary ${known} in ${zh}`)
         const rank = Math.min(
           ...(entries.get(text) ?? []).map(
-            (e) => e.statistics?.movieWordRank ?? Infinity,
+            ({ statistics }) => statistics.movieWordRank ?? Infinity,
           ),
         )
         if (known.length && rank > COMMON_RANK) say(`rare: ${text} (${rank})`)

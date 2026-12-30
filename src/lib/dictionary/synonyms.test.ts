@@ -15,6 +15,12 @@ test('ignores what is no meaning', () => {
   expect(
     shareMeaning(['table', 'CL:張|张[zhang1]'], ['chair', 'CL:張|张[zhang1]']),
   ).toBeFalse()
+  expect(
+    shareMeaning(
+      ['tea', 'Taiwan pr. [chā]; old'],
+      ['aged', 'used in 茶几[chá jī]; old'],
+    ),
+  ).toBeFalse()
   expect(shareMeaning([], [])).toBeFalse()
 })
 

@@ -16,6 +16,7 @@ import {
 import { beforeAll, describe, expect, test } from 'bun:test'
 import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
+import { PhrasesService } from '../dictionary/phrases/phrases.service'
 import type { FlashcardDto } from './flashcards.schema'
 
 const NOTHING = {
@@ -371,6 +372,66 @@ describe('entries that the dictionary lacks', () => {
     expect(await load(user, saved)).toMatchObject({ added: 1, damaged: 0 })
     expect(await save(user)).toEqual(saved)
   })
+})
+
+test('words of an old file get the reading that the dictionary has by now', async () => {
+  const user = await createUser()
+  const name = (word: string) => {
+    const [charText = '', pinyinText = ''] = word.split(' ')
+    return { charText, pinyinText }
+  }
+  const nameOf = (word: { charText: string; pinyinText: string }) =>
+    `${word.charText} ${word.pinyinText}`
+  const word = (text: string, source: string): BackupWord => ({
+    ...name(text),
+    definitions: ['x'],
+    measureWord: null,
+    source,
+    note: null,
+    noteChangedAt: new Date(),
+    addedAt: new Date(),
+    tags: [],
+    isKnown: false,
+    directions: [],
+  })
+  await PhrasesService.addPhrases(
+    ['獭兔 ta3tu4', '獭祭 ta3ji4', '獭皮 ta3pi2'].map((text) => ({
+      ...name(text),
+      definitions: ['x'],
+      rank: 50,
+    })),
+  )
+  expect(
+    await load(user, {
+      words: [
+        word('獭兔 ta4tu4', 'CC-CEDICT'),
+        // AI wrote it because the dictionary has another word
+        word('獭皮 ta4pi2', 'LLM'),
+        // a word that the dictionary no longer has
+        word('獭毛 ta3mao2', 'CC-CEDICT'),
+      ],
+      knownWords: [name('獭祭 ta3ji5')],
+      skippedWords: [{ ...name('獭皮 ta3pi5'), until: new Date('2999-01-01') }],
+      lists: [
+        {
+          name: 'Otters',
+          words: [name('獭兔 ta4tu4'), name('獭皮')],
+          sections: [{ name: 'Part', words: [name('獭皮 ta4pi2')] }],
+        },
+      ],
+    }),
+  ).toEqual({ ...NOTHING, added: 3, lists: 1 })
+  const saved = await save(user)
+  expect(saved.words.map(nameOf)).toEqual([
+    '獭兔 ta3tu4',
+    '獭皮 ta4pi2',
+    '獭毛 ta3mao2',
+  ])
+  expect(saved.knownWords.map(nameOf)).toEqual(['獭祭 ta3ji4'])
+  expect(saved.skippedWords.map(nameOf)).toEqual(['獭皮 ta3pi2'])
+  const [list] = saved.lists
+  expect(list!.words.map(nameOf)).toEqual(['獭兔 ta3tu4', '獭皮 '])
+  expect(list!.sections[0]!.words.map(nameOf)).toEqual(['獭皮 ta4pi2'])
 })
 
 describe('texts', () => {

@@ -340,15 +340,27 @@ not its Hanzi or pinyin: those identify the entry, so a different reading is a
 new entry. Correcting original entries and deleting AI or custom entries are
 reserved for the owner, through the CLI.
 
-Seeding the dictionary again never overwrites AI, custom or corrected entries.
-It does bring back any original entry that is missing.
-
 Long entries show only their [most important meanings](concepts/ai.md#the-most-important-meanings) at first; the others are one tap away.
+
+### New editions of the dictionary
+
+The entries come from CC-CEDICT, which keeps changing. The app adds what a learner needs: the usual reading first, the one to three meanings to learn
+first, measure words, HSK levels and the parts of characters. It chooses among the meanings but never rewrites them. When a newer edition is loaded:
+
+- **Users lose nothing.** Cards, marks, lists and texts stay, and follow a word whose reading was corrected.
+- **Corrections stay,** and so does everything that AI or a user wrote. The rest of an entry that AI completed is renewed, so that old errors do not stay in it.
+- **Dropped words** are removed, unless someone uses them. Words that are missing come back.
+
+### HSK levels
+
+- **Official or estimated:** a word of the syllabus has its level. For any other word, the app estimates one from how often it is used, and always marks it with
+  "≈", so that nobody takes it for the official one.
+- **Filters:** a level means its official words. The estimated ones are added only on request.
 
 ### Deleting an entry
 
 Deletion is meant for AI and custom entries. Deleting single original entries
-serves no purpose, since seeding restores them.
+serves no purpose, since the next edition restores them.
 
 - **Not in use:** the entry is removed completely.
 - **In use** by a flashcard or as a segment of another phrase: the entry is

@@ -24,11 +24,3 @@ export function getKey(charText: string, pinyin: string): string {
 export function stripPunctuation(text: string): string {
   return text.normalize('NFKC').replace(/[\p{P}\p{S}\s]+/gu, '')
 }
-
-export class MeasureWordParser {
-  static extractSimplified(str: string): string[] {
-    const matches = str.match(/\|([^\[\]]*?)\[/g)
-    if (!matches) return []
-    return matches.map((m) => m.replace(/\|/, '').replace(/\[$/, ''))
-  }
-}

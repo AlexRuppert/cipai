@@ -1,16 +1,12 @@
-import db, { type DbExecutor } from '@/server/db/connection'
+import db from '@/server/db/connection'
 import {
   characterComponentsTable,
   charactersTable,
-  flashcardsTable,
-  knownPhrasesTable,
   ORIGINAL_SOURCE,
   phrasesTable,
-  phrasesToSegmentsTable,
-  readerTextWordsTable,
-  skippedPhrasesTable,
 } from '@/server/db/schema'
 import { eq, like, or } from 'drizzle-orm'
+import { isUsed } from './uses'
 
 /**
  * What earlier versions stored for ü: "lu54" for lü4 and "lu5e4" for lüe4. A neutral
@@ -19,24 +15,6 @@ import { eq, like, or } from 'drizzle-orm'
 const BROKEN_UMLAUT = /([ln])u5(?=[1-5]|e[1-5])/g
 
 const repair = (text: string) => text.replace(BROKEN_UMLAUT, '$1v')
-
-/** Everything whose rows would disappear together with a phrase. */
-const USES = [
-  { table: flashcardsTable, column: flashcardsTable.phraseId },
-  { table: phrasesToSegmentsTable, column: phrasesToSegmentsTable.segmentId },
-  { table: knownPhrasesTable, column: knownPhrasesTable.phraseId },
-  { table: skippedPhrasesTable, column: skippedPhrasesTable.phraseId },
-  { table: readerTextWordsTable, column: readerTextWordsTable.phraseId },
-]
-
-const isUsed = (executor: DbExecutor, phraseId: number) =>
-  USES.some(({ table, column }) =>
-    executor
-      .select({ id: column })
-      .from(table)
-      .where(eq(column, phraseId))
-      .get(),
-  )
 
 /**
  * Corrects the pinyin of entries saved with a broken ü, keeping their ids and so all
@@ -78,7 +56,7 @@ export function repairUmlautPinyin() {
         if (
           row.source === ORIGINAL_SOURCE &&
           !row.isCorrected &&
-          !isUsed(tx, row.id)
+          !isUsed(tx, row)
         ) {
           tx.delete(phrasesTable).where(eq(phrasesTable.id, row.id)).run()
           removed.push(row.key)

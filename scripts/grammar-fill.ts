@@ -1,5 +1,4 @@
 // Adds the pinyin to a point of grammar from the dictionary, without AI.
-import { allEntries } from 'chinese-lexicon'
 import { normalizePinyin } from '@/lib/dictionary/pinyin'
 import {
   allChinese,
@@ -8,6 +7,7 @@ import {
   readWords,
   type GrammarPoint,
 } from '@/lib/grammar/grammar'
+import { readSource } from '@/seeding/source'
 
 const RARE = 30_000
 const MAX_LENGTH = 5
@@ -31,7 +31,7 @@ const isOneWord = (word: string) =>
 
 /** The usual reading in these texts of words that have several. Any other one is written out in the file. */
 const USUAL: Record<string, string> = Object.fromEntries(
-  '了le5 得de5 着zhe5 过guo5 地de5 的de5 还hai2 都dou1 长chang2 为wei4 只zhi3 种zhong3 行xing2 教jiao1 起来qi3lai5 重zhong4 便宜pian2yi5 不bu4 是shi4 上shang4 下xia4 好hao3 和he2 大da4 要yao4 会hui4 中zhong1 少shao3 几ji3 吧ba5 吗ma5 呢ne5 啊a5 一yi1 没mei2 看kan4 听ting1 说shuo1 给gei3 把ba3 被bei4 比bi3 别bie2 更geng4 离li2 朝chao2 当dang1 差cha4 发fa1 干gan4 空kong1 数shu3 累lei4 谁shei2 那na4 哪na3 这zhe4 个ge4 住zhu4 门men2 钱qian2 出来chu1lai5 记住ji4zhu4 出去chu1qu4 东西dong1xi5 地方di4fang5 告诉gao4su5 时候shi2hou5 才cai2 并bing4 省sheng3 将jiang1 跑pao3 喝he1 远yuan3 见jian4 边bian1 多少duo1shao3 好吃hao3chi1 打da3 骑qi2 车che1 回来hui2lai5 不过bu4guo4 意思yi4si5 想xiang3 难nan2 雨yu3 句ju4 号hao4 王wang2 头tou2 鸟niao3 吓xia4 过来guo4lai5 故事gu4shi5 不是bu4shi4'
+  '了le5 得de5 着zhe5 过guo5 地de5 的de5 还hai2 都dou1 长chang2 为wei4 只zhi3 种zhong3 行xing2 教jiao1 起来qi3lai5 重zhong4 便宜pian2yi5 不bu4 是shi4 上shang4 下xia4 好hao3 和he2 大da4 要yao4 会hui4 中zhong1 少shao3 几ji3 吧ba5 吗ma5 呢ne5 啊a5 一yi1 没mei2 看kan4 听ting1 说shuo1 给gei3 把ba3 被bei4 比bi3 别bie2 更geng4 离li2 朝chao2 当dang1 差cha4 发fa1 干gan4 空kong1 数shu3 累lei4 谁shei2 那na4 哪na3 这zhe4 个ge4 住zhu4 门men2 钱qian2 出来chu1lai2 记住ji4zhu4 出去chu1qu4 东西dong1xi5 地方di4fang5 告诉gao4su5 时候shi2hou5 才cai2 并bing4 省sheng3 将jiang1 跑pao3 喝he1 远yuan3 见jian4 边bian1 多少duo1shao3 好吃hao3chi1 打da3 骑qi2 车che1 回来hui2lai5 不过bu4guo4 意思yi4si5 想xiang3 难nan2 雨yu3 句ju4 号hao4 王wang2 头tou2 鸟niao3 吓xia4 过来guo4lai5 故事gu4shi5 不是bu4shi4'
     .split(' ')
     .map((item) => {
       const [, word = '', pinyin = ''] = /^(\p{Script=Han}+)(.+)$/u.exec(item)!
@@ -39,19 +39,15 @@ const USUAL: Record<string, string> = Object.fromEntries(
     }),
 )
 
-const plain = (pinyin: string) =>
-  normalizePinyin(pinyin.replace(/u:|ü/g, 'v').replace(/\s/g, ''))
-
 const ranks = new Map<string, number>()
 const dictionary = new Map<string, Set<string>>()
-for (const entry of allEntries) {
-  const { simp, pinyinTones, statistics } = entry
+for (const { simp, pinyin, statistics } of readSource()) {
   ranks.set(
     simp,
-    Math.min(ranks.get(simp) ?? RARE, statistics?.movieWordRank ?? RARE),
+    Math.min(ranks.get(simp) ?? RARE, statistics.movieWordRank ?? RARE),
   )
   const readings = dictionary.get(simp) ?? new Set()
-  if (pinyinTones) readings.add(plain(pinyinTones))
+  readings.add(normalizePinyin(pinyin))
   dictionary.set(simp, readings)
 }
 

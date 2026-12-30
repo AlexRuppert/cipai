@@ -6,6 +6,7 @@ import {
   type Skill,
 } from './directions'
 import { knowledgeLevel, LEVEL_NAMES, nextDue } from './knowledge'
+import { hskOf, nameOfLevel, type Leveled } from '../dictionary/hsk'
 import { namesOf, type NamedList } from '../word-lists/word-lists'
 
 /** Every condition that is set must be met. `{}` lets all cards through. */
@@ -23,8 +24,10 @@ export interface CardFilter {
   skill?: Skill
   /** Indexes of `LEVEL_NAMES`, any of them. */
   levels?: number[]
-  /** HSK levels of the dictionary entry, any of them. */
+  /** HSK levels, any of them. Finds only words of the syllabus. */
   hsk?: number[]
+  /** Also other words that are estimated to have one of these levels. */
+  hskEstimated?: boolean
   oftenForgotten?: boolean
   ai?: boolean
   /** Which skills are turned off: all, so that the word is excluded, or only some. */
@@ -38,9 +41,6 @@ export const TURNED_OFF_LABELS: Record<TurnedOff, string> = {
   all: 'Excluded',
   some: 'Some skills off',
 }
-
-/** The levels in the dictionary. Entries without one have another number. */
-export const HSK_LEVELS = [1, 2, 3, 4, 5, 6, 7]
 
 export const SORTS = [
   'added',
@@ -77,6 +77,7 @@ export interface CardOutline {
   pinyin: string
   isAi: boolean
   hsk: number
+  rank: number
   tagIds: number[]
   /** With the list of each section. */
   listIds: number[]
@@ -138,12 +139,16 @@ export function matchesTags(tagIds: number[], filter: CardFilter): boolean {
 export const matchesLists = (listIds: number[], filter: CardFilter) =>
   !filter.listIds?.length || filter.listIds.some((id) => listIds.includes(id))
 
-export const matchesHsk = (level: number, filter: CardFilter) =>
-  !filter.hsk?.length || filter.hsk.includes(level)
+export function matchesHsk(word: Leveled, filter: CardFilter): boolean {
+  if (!filter.hsk?.length) return true
+  const own = hskOf(word)
+  if (!own || (own.isEstimate && !filter.hskEstimated)) return false
+  return filter.hsk.includes(own.level)
+}
 
 export function matchesFilter(card: CardOutline, filter: CardFilter): boolean {
   if (filter.ai && !card.isAi) return false
-  if (!matchesHsk(card.hsk, filter)) return false
+  if (!matchesHsk(card, filter)) return false
   if (!matchesTags(card.tagIds, filter)) return false
   if (!matchesLists(card.listIds, filter)) return false
   if (!matchesTurnedOff(card.directions, filter.turnedOff)) return false
@@ -215,6 +220,7 @@ export function changeFilter(
 ): CardFilter {
   const next = { ...filter, ...patch }
   if ((next.tagIds?.length ?? 0) < 2) delete next.allTags
+  if (!next.hsk?.length) delete next.hskEstimated
   return Object.fromEntries(
     Object.entries(next).filter(([, value]) => isOn(value)),
   )
@@ -253,6 +259,9 @@ export const toggleLevel = (filter: CardFilter, level: number) =>
 
 export const toggleHsk = (filter: CardFilter, level: number) =>
   changeFilter(filter, { hsk: toggled(filter.hsk, level) })
+
+export const toggleHskEstimates = (filter: CardFilter) =>
+  changeFilter(filter, { hskEstimated: !filter.hskEstimated })
 
 export const toggleList = (filter: CardFilter, listId: number) =>
   changeFilter(filter, { listIds: toggled(filter.listIds, listId) })
@@ -318,9 +327,12 @@ export function describeConditions(
       without: toggleLevel(filter, level),
     })),
     ...(filter.hsk ?? []).map((level) => ({
-      label: `HSK ${level}`,
+      label: `HSK ${nameOfLevel(level)}`,
       without: toggleHsk(filter, level),
     })),
+    ...(filter.hskEstimated
+      ? [condition('≈ estimated', { hskEstimated: false })]
+      : []),
     ...(filter.oftenForgotten
       ? [condition('Often forgotten', { oftenForgotten: false })]
       : []),

@@ -22,9 +22,18 @@ test('without a readable plan, all words are asked', () => {
 })
 
 test('HSK levels are counted, without words that have none', () => {
-  const cards = [3, 1, 999999, 3, 0].map((hsk) => ({ phrase: { hsk } }))
+  const cards = [3, 1, 999999, 3, 0].map((hsk) => ({
+    phrase: { hsk, rank: 999999 },
+  }))
   expect(countHsk(cards)).toEqual([
     { level: 1, count: 1 },
+    { level: 3, count: 2 },
+  ])
+  const estimated = { phrase: { hsk: 999999, rank: 1000 } }
+  expect(countHsk([...cards, estimated])).toHaveLength(2)
+  expect(countHsk([...cards, estimated], true)).toEqual([
+    { level: 1, count: 1 },
+    { level: 2, count: 1 },
     { level: 3, count: 2 },
   ])
 })

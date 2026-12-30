@@ -1,13 +1,20 @@
+import { updateCharacters } from '@/server/admin/update-dictionary'
 import { CharactersService } from '@/server/api/dictionary/characters/characters.service'
 import { loadCharacterComponentSeeds, loadCharacterSeeds } from './seed-files'
 
-export async function createAllCharacters(update = false) {
-  const inserted = await CharactersService.addCharacters(
+/** Those that exist stay as they are. */
+export async function createAllCharacters(): Promise<number> {
+  const added = await CharactersService.addCharacters(
     await loadCharacterSeeds(),
-    update,
   )
-  const insertedComponents = await CharactersService.addCharacterComponents(
+  await CharactersService.addCharacterComponents(
     await loadCharacterComponentSeeds(),
   )
-  return { inserted, insertedComponents }
+  return added
 }
+
+export const updateAllCharacters = async () =>
+  updateCharacters(
+    await loadCharacterSeeds(),
+    await loadCharacterComponentSeeds(),
+  )

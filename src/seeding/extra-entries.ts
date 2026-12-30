@@ -4,38 +4,23 @@ import db from '@/server/db/connection'
 import { phrasesTable } from '@/server/db/schema'
 
 /**
- * Words that the dictionary package lacks. The ranks are those of comparable words.
- * Changing an entry here does not change it where it was added before.
+ * Official HSK words that CC-CEDICT lacks. The ranks are those of comparable words. Where
+ * an entry was added before, only `seed phrases --update` changes it.
  */
 export const EXTRA_ENTRIES: PhraseDto.Input.Post[] = [
   {
-    charText: '只有',
-    pinyinText: 'zhi3you3',
-    hsk: 3,
-    rank: 400,
-    definitions: ['only', 'there is only', 'only if (often with 才[cái])'],
+    charText: '致力于',
+    pinyinText: 'zhi4li4yu2',
+    hsk: 7,
+    rank: 9000,
+    definitions: ['to be devoted to; to work for (a goal)'],
   },
   {
-    charText: '大赛',
-    pinyinText: 'da4sai4',
-    hsk: 4,
-    rank: 3500,
-    definitions: ['major competition', 'contest'],
-  },
-  {
-    charText: '电动车',
-    pinyinText: 'dian4dong4che1',
-    hsk: 4,
-    rank: 4300,
-    measureWord: '辆',
-    definitions: ['electric scooter', 'e-bike', 'electric vehicle'],
-  },
-  {
-    charText: '起到',
-    pinyinText: 'qi3dao4',
-    hsk: 4,
-    rank: 3000,
-    definitions: ['to have (an effect)', 'to play (a role)'],
+    charText: '不予',
+    pinyinText: 'bu4yu3',
+    hsk: 7,
+    rank: 15000,
+    definitions: ['to refuse to; not to grant (approval etc)'],
   },
 ]
 

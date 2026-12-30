@@ -403,53 +403,6 @@ describe('correcting a phrase', () => {
   })
 })
 
-describe('seeding with update', () => {
-  const definitions = async (key: string) =>
-    (await PhrasesService.getPhrases([key]))[0].definitions
-
-  test('changes original entries, but not AI, custom or corrected ones', async () => {
-    const original = await addPhrase(phraseInput('卯卯', 'mao3 mao3', 'old'))
-    const corrected = await addPhrase(phraseInput('辰辰', 'chen2 chen2', 'old'))
-    const aiEntry = await addPhrase(ai('巳巳', 'si4 si4', 'old'))
-    const custom = await addPhrase({
-      ...phraseInput('午午', 'wu3 wu3', 'old'),
-      source: 'custom',
-    })
-    PhraseMaintenance.correctPhrase(corrected.key, { definitions: ['mine'] })
-
-    await PhrasesService.addPhrases(
-      [
-        phraseInput('卯卯', 'mao3 mao3', 'new'),
-        phraseInput('辰辰', 'chen2 chen2', 'new'),
-        phraseInput('巳巳', 'si4 si4', 'new'),
-        phraseInput('午午', 'wu3 wu3', 'new'),
-      ],
-      true,
-    )
-    expect(await definitions(original.key)).toEqual(['new'])
-    expect(await definitions(corrected.key)).toEqual(['mine'])
-    expect(await definitions(aiEntry.key)).toEqual(['old'])
-    expect(await definitions(custom.key)).toEqual(['old'])
-  })
-})
-
-test('seeding with update refreshes the rank of original entries, also corrected ones', async () => {
-  const corrected = await addPhrase(phraseInput('戌戌', 'xu1 xu1', 'old'))
-  const aiEntry = await addPhrase(ai('亥亥', 'hai4 hai4', 'old'))
-  PhraseMaintenance.correctPhrase(corrected.key, { definitions: ['mine'] })
-  await PhrasesService.addPhrases(
-    [
-      { ...phraseInput('戌戌', 'xu1 xu1', 'new'), rank: 7 },
-      { ...phraseInput('亥亥', 'hai4 hai4', 'new'), rank: 8 },
-    ],
-    true,
-  )
-  const found = await PhrasesService.getPhrases([corrected.key, aiEntry.key])
-  expect(
-    Object.fromEntries(found.map((p) => [p.charText, [p.rank, p.definitions]])),
-  ).toEqual({ 戌戌: [7, ['mine']], 亥亥: [999999, ['old']] })
-})
-
 test('clients cannot set or see the maintenance flags', async () => {
   const phrase = {
     ...ai('未未', 'wei4 wei4', 'flagword'),

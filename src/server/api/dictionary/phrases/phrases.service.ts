@@ -12,7 +12,6 @@ import { containsHanzi, getKey } from '@/lib/dictionary/dictionary'
 import { rankMatches, singularOf, type SearchCandidate } from './search-ranking'
 import {
   flashcardsTable,
-  ORIGINAL_SOURCE,
   phrasesTable,
   phrasesToSegmentsTable,
   type SegmentsType,
@@ -40,6 +39,7 @@ const candidateColumns = {
   pinyinText: phrasesTable.pinyinText,
   pinyinTextNoTones: phrasesTable.pinyinTextNoTones,
   rank: phrasesTable.rank,
+  hsk: phrasesTable.hsk,
   definitions: phrasesTable.definitions,
 }
 type Candidate = SearchCandidate & { id: number }
@@ -70,7 +70,8 @@ export abstract class PhrasesService {
   static getKey(charText: string, pinyinText: string) {
     return getKey(charText, pinyinText)
   }
-  static async addPhrases(phraseList: PhraseDto.Input.Post[], update = false) {
+  /** Entries that exist already stay as they are. */
+  static async addPhrases(phraseList: PhraseDto.Input.Post[]) {
     function mapExample(phrase: PhraseDto.Input.Post) {
       const examplePinyinText = phrase.example?.charText
         ? normalizePinyin(phrase.example?.pinyinText)
@@ -137,30 +138,17 @@ export abstract class PhrasesService {
         stripToSchema(PhraseDto.row.create, item),
       )
       db.transaction((tx) => {
-        let links = phraseToSegmentLinks
-        if (update) {
-          tx.insert(phrasesTable)
-            .values(phraseItems)
-            .onConflictDoUpdate({
-              target: phrasesTable.key,
-              set: {
-                definitions: sql`CASE WHEN ${phrasesTable.isCorrected} = 0 AND length(excluded.definitions) > 3 THEN excluded.definitions ELSE ${phrasesTable.definitions} END`,
-                rank: sql`excluded.rank`,
-              },
-              setWhere: eq(phrasesTable.source, ORIGINAL_SOURCE),
-            })
-            .run()
-        } else {
-          const added = tx
-            .insert(phrasesTable)
-            .values(phraseItems)
-            .onConflictDoNothing()
-            .returning({ key: phrasesTable.key })
-            .all()
-          const addedKeys = new Set(added.map(({ key }) => key))
-          // an entry that existed before keeps its own segments
-          links = links.filter(({ phraseKey }) => addedKeys.has(phraseKey))
-        }
+        const added = tx
+          .insert(phrasesTable)
+          .values(phraseItems)
+          .onConflictDoNothing()
+          .returning({ key: phrasesTable.key })
+          .all()
+        const addedKeys = new Set(added.map(({ key }) => key))
+        // an entry that existed before keeps its own segments
+        const links = phraseToSegmentLinks.filter(({ phraseKey }) =>
+          addedKeys.has(phraseKey),
+        )
 
         // Only what was asked for: a segment is not added in its own right.
         PhraseMaintenance.restorePhrases(

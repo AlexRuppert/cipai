@@ -73,3 +73,16 @@ declare module 'chinese-lexicon' {
     }
   }
 }
+
+declare module 'chinese-lexicon/statistics/index.js' {
+  import type { Statistics } from 'chinese-lexicon'
+
+  /** Only what is known about the word. */
+  export type WordStatistics = Partial<Statistics>
+  /** The pinyin has tone marks. Its frequency is known only for single characters. */
+  export function getStatistics(entry: {
+    simp: string
+    trad: string
+    pinyin: string
+  }): WordStatistics
+}

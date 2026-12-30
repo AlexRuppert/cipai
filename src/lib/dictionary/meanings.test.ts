@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { mainFirst, mainMeanings, splitMeanings } from './meanings'
+import { findAgain, mainFirst, mainMeanings, splitMeanings } from './meanings'
 
 const seven = ['a', 'b', 'c', 'd', 'e', 'f', 'g']
 const pick = (definitions: string[], ...mainMeanings: string[]) => ({
@@ -31,4 +31,21 @@ test('without picks, a long entry shows five', () => {
   expect(mainFirst({ definitions: seven })).toEqual(seven)
   expect(mainMeanings({ definitions: seven })).toEqual(['a', 'b', 'c'])
   expect(splitMeanings({})).toEqual({ first: [], rest: [] })
+})
+
+test('picked meanings are found again in a new wording', () => {
+  const definitions = [
+    '(coll.) even if',
+    'to estimate; to assess; to reckon',
+    'a collection',
+    'to leave',
+  ]
+  expect(findAgain(['to leave', 'even if'], definitions)).toEqual([
+    'to leave',
+    '(coll.) even if',
+  ])
+  // two that are one now, and one that is gone
+  expect(
+    findAgain(['to reckon', 'to estimate', 'blunt', 'collection'], definitions),
+  ).toEqual(['to estimate; to assess; to reckon', 'a collection'])
 })

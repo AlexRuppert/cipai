@@ -206,6 +206,8 @@ check mark instead of their Add button, also right after adding. The
 parts of a phrase show this only for words added since the search; adding one again
 reuses the existing flashcard.
 
+## Search and filters
+
 The library switches between all cards and a scheduled view, and a text search covers the
 chosen one. It looks in the entries and in the user's notes. The scheduled view has the cards with an active direction due within seven days,
 in the order of their next review, under a heading for each day; what is already due,
@@ -226,8 +228,8 @@ that are set must be met:
 - **Skill:** words in which Read, Speak or Listen is turned on and no longer locked. The
   other conditions and the order then look at this skill only. In the scheduled view, the
   skill itself must be due within the seven days, and the words are grouped by its date.
-- **HSK level:** 1 to 7, one or more, as stored in the dictionary entry and shown on its card. Common words
-  fit well; for rarer ones the dictionary's level is only rough, and AI entries have none.
+- **HSK level:** one or more, where 7 to 9 are one. A level finds the words that the syllabus has in it. The chip "≈", which needs a chosen level, adds the
+  words whose level is only [estimated](dictionary.md#levels-and-meanings). Entries that AI wrote have no level, unless the syllabus has the word.
 - **Often forgotten:** one answer was forgotten at least twice, as counted on the card.
 - **Not reviewed:** "Excluded" words, or those with "Some skills off". "Excluded" and a skill cannot be combined, and
   the scheduled view does not offer it.

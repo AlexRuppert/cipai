@@ -5,12 +5,10 @@
   import {
     changeFilter,
     chooseSkill,
-    HSK_LEVELS,
     isFiltered,
     OFTEN_FORGOTTEN,
     SORT_LABELS,
     SORTS,
-    toggleHsk,
     toggleLevel,
     toggleTurnedOff,
     toggleUntagged,
@@ -27,6 +25,7 @@
   import BottomSheet from './BottomSheet.svelte'
   import ChipSection from './ChipSection.svelte'
   import FilterChip from './FilterChip.svelte'
+  import HskFilter from './HskFilter.svelte'
   import ListFilter from './ListFilter.svelte'
   import TagFilter from './TagFilter.svelte'
 
@@ -104,17 +103,7 @@
       {/each}
     </ChipSection>
 
-    <ChipSection title="HSK level" level={3}>
-      {#each HSK_LEVELS as level (level)}
-        <FilterChip
-          isOn={filter.hsk?.includes(level) ?? false}
-          label={`HSK ${level}`}
-          onclick={() => onChange(toggleHsk(filter, level))}
-        >
-          {level}
-        </FilterChip>
-      {/each}
-    </ChipSection>
+    <HskFilter {filter} {onChange} />
 
     <ChipSection title="Only" level={3}>
       <FilterChip

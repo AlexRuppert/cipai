@@ -11,7 +11,13 @@ const DICTIONARY = `
 得 de5 66|得 de2 236|得 dei3 585|长 zhang3 397|长 chang2 693|跑 pao3 402|快 kuai4 200|头发 tou2fa5 1500|发 fa1 350
 还 hai2 36|还 huan2 43990|钱 qian2 300|只 zhi3 92|只 zhi1 383|猫 mao1 2000|行 xing2 210|行 hang2 2797
 李 li3 2099|王 wang2 944|张 zhang1 297|小 xiao3 96|明 ming2 1360|伟 wei3 8212|桌子 zhuo1zi5 1800
-卡拉 ka3la1 60000|卡拉OK ka3la1ok5 999999|T恤 txu4 999999|哈利·波特 ha1li4bo1te4 999999|着 zhe5 40|著名 zhu4ming2 1900|干 gan4 205|干净 gan1jing4 1700|什么 shen2me5 23
+卡拉 ka3la1 60000|卡拉OK ka3la1ok5 999999|T恤 txu4 999999|哈利·波特 ha1li4bo1te4 999999|着 zhe5 40|著名 zhu4ming2 1900|干 gan4 205|干 gan1 1100|干净 gan1jing4 1700|什么 shen2me5 23
+到 dao4 29|到了 dao4liao3 12000|都 dou1 28|会 hui4 21|都会 du1hui4 9500|多 duo1 60|重 zhong4 600|重 chong2 2500|多重 duo1chong2 9000
+穿 chuan1 700|着 zhao2 2300|穿着 chuan1zhuo2 6500|才 cai2 90|能 neng2 26|才能 cai2neng2 2600|话 hua4 133|的话 de5hua4 780|再 zai4 70
+再说 zai4shuo1 1200|中 zhong1 46|中文 zhong1wen2 4300|文书 wen2shu1 6000|难 nan2 500|难得 nan2de2 4000|来得 lai2de5 8000|过得 guo4de2 9000|背着 bei4zhe5 7000
+过 guo4 140|过 guo5 150|吃 chi1 137|饭 fan4 900|吃饭 chi1fan4 1100|没 mei2 30|年 nian2 95|马路 ma3lu4 4200|时间 shi2jian1 120|几 ji3 80|天 tian1 70
+空 kong1 900|空 kong4 2600|要 yao4 19|要求 yao1qiu2 700|应 ying1 800|应 ying4 1900|背 bei4 1500|背 bei1 2400|包 bao1 1000|睡 shui4 500|假 jia3 1300|假 jia4 4000
+请 qing3 160|两天 liang3tian1 3000|觉 jue2 900|觉 jiao4 1400|漂 piao1 9000|漂 piao4 9001|漂亮 piao4liang5 900|亮 liang4 1500|了解 liao3jie3 800|清楚 qing1chu5 600
 `
   .trim()
   .split(/[|\n]/)
@@ -44,6 +50,23 @@ describe('cutting a text into words', () => {
     ['这个人', '这个 人'],
     ['个人', '个人'],
     ['你好', '你好'],
+    // two words that together would be another one
+    ['他到了', '他 到 了'],
+    ['他们都会说', '他 们 都 会 说'],
+    ['书多重', '书 多 重'],
+    ['他穿着', '他 穿 着'],
+    ['他的穿着', '他 的 穿着'],
+    ['学习才能说', '学习 才 能 说'],
+    ['他的才能', '他 的 才能'],
+    ['他的话', '他 的 话'],
+    ['你去的话', '你 去 的话'],
+    ['再说一本', '再 说 一 本'],
+    ['再说，我不去', '再说 ， 我 不 去'],
+    ['中文书', '中文 书'],
+    ['难得很', '难 得 很'],
+    ['他来得早', '他 来 得 早'],
+    ['他过得好', '他 过 得 好'],
+    ['背着他说', '背着 他 说'],
   ])('%s', (text, expected) => expect(words(text)).toBe(expected))
 
   test('keeps letters, numbers, lines and punctuation', () => {
@@ -97,6 +120,29 @@ describe('the likely reading', () => {
     ['只看猫', '只', 'zhi3'],
     ['来不了', '了', 'liao3'],
     ['他来了', '了', 'le5'],
+    ['我去过北京', '过', 'guo5'],
+    ['吃过饭', '过', 'guo5'],
+    ['没吃过', '过', 'guo5'],
+    ['过马路', '过', 'guo4'],
+    ['我不过年', '过', 'guo4'],
+    ['时间过得很快', '过', 'guo4'],
+    ['没空', '空', 'kong4'],
+    ['空的', '空', 'kong1'],
+    ['应我的要求', '应', 'ying4'],
+    ['应学习', '应', 'ying1'],
+    ['还我钱', '还', 'huan2'],
+    ['还我们的书', '还', 'huan2'],
+    ['他还了解北京', '还', 'hai2'],
+    ['还清楚', '还', 'hai2'],
+    ['背着包', '背', 'bei1'],
+    ['背书', '背', 'bei4'],
+    ['睡不着', '着', 'zhao2'],
+    ['看着书', '着', 'zhe5'],
+    ['请两天假', '假', 'jia4'],
+    ['假的', '假', 'jia3'],
+    ['睡了一觉', '觉', 'jiao4'],
+    ['干干净净', '干', 'gan1'],
+    ['漂漂亮亮', '漂', 'piao4'],
   ])('%s', (text, word, pinyin) => expect(reading(text, word)).toBe(pinyin))
 
   test('comes first, the others after it', () => {

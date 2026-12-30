@@ -84,44 +84,99 @@ const AFTER_NUMBER = new RegExp(`[${NUMBER}这那哪]$`)
 const rarity = (word: FoundWord) =>
   Math.log2(Math.min(Math.max(word.rank, 1), UNRANKED))
 
-/** 两个人 is 两 + 个 + 人, although 个人 is a word too. */
-const isCutMeasureWord = (word: FoundWord, before: string | undefined) =>
-  word.charText.length > 1 &&
-  word.charText.startsWith('个') &&
-  AFTER_NUMBER.test(before ?? '')
-
-/** The usual reading of these words is wrong next to certain others. */
-const READINGS: {
-  charText: string
-  pinyinText: string
+/** What stands before and after a word. Without a pattern, it does not matter. */
+interface Context {
   after?: RegExp
   before?: RegExp
-}[] = [
+}
+/** Enough to tell 还我的钱 from 还我去. */
+const CONTEXT_LENGTH = 4
+
+const fits = ({ after, before }: Context, textBefore: string, rest: string) =>
+  (!after || after.test(textBefore)) && (!before || before.test(rest))
+
+/** More than any word costs that is not cut. */
+const COST_OF_CUT = 12
+/** Words that in these places are two: 到了 as one word means "in the end". */
+const TWO_WORDS = new Map<string, Context>([
+  ['到了', {}],
+  ['都会', {}],
+  ['多重', {}],
+  ['来得', {}],
+  ['过得', {}],
+  ['难得', { before: /^很/ }],
+  ['穿着', { after: /(?<!的)$/ }],
+  ['才能', { after: /(?<![的有种])$/ }],
+  // 背着他 is "behind his back"
+  ['背着', { before: /^(?![我你您他她人别大老妈爸])/ }],
+  ['的话', { after: /[我你您他她们]$/ }],
+  ['再说', { before: /^[一两几]/ }],
+  ['文书', { after: /[中英日法德俄外]$/ }],
+])
+
+/** Also 个人 in 两个人, as in all words with 个 after a number. */
+function isTwoWords(word: string, textBefore: string, rest: string) {
+  const context = TWO_WORDS.get(word)
+  return context
+    ? fits(context, textBefore, rest)
+    : /^个./.test(word) && AFTER_NUMBER.test(textBefore)
+}
+
+/** The usual reading of these words is wrong next to certain others. The first that fits counts. */
+const READINGS: (Context & { charText: string; pinyinText: string })[] = [
   {
     charText: '得',
     pinyinText: 'dei3',
     after: /[我你您他她它们咱谁家就也都又总还]$/,
   },
   { charText: '长', pinyinText: 'chang2', after: /[很太更最多真好挺么不常]$/ },
-  { charText: '还', pinyinText: 'huan2', before: /^[了清掉钱书债]/ },
+  {
+    charText: '还',
+    pinyinText: 'huan2',
+    before:
+      /^(了(?!解)|清(?!楚|醒|洁)|掉|([我你您他她]们?)?的?[钱书债车]|[我你您他她]们?[一两几])/,
+  },
   { charText: '行', pinyinText: 'hang2', after: new RegExp(`[${NUMBER}]$`) },
   { charText: '只', pinyinText: 'zhi1', after: AFTER_NUMBER },
   { charText: '了', pinyinText: 'liao3', after: /[不得]$/ },
   { charText: '地', pinyinText: 'di4', after: /[在这那扫拖的块片]$/ },
   { charText: '干', pinyinText: 'gan1', after: /[很太更晒擦]$/ },
+  { charText: '干', pinyinText: 'gan1', before: /^干?净/ },
   { charText: '种', pinyinText: 'zhong4', before: /^[花树菜地田了]/ },
+  {
+    charText: '过',
+    pinyinText: 'guo4',
+    before: /^(年|节|马路|生日|春节|周末|上)/,
+  },
+  // after a verb, not in 没过几天 or 时间过得很快
+  {
+    charText: '过',
+    pinyinText: 'guo5',
+    after:
+      /(?<![不没再就要会也都才又先快刚能可别以该在好天年节月日间子活人我你您他她们家妈爸儿么样]|一起)(?<=\p{Script=Han})$/u,
+  },
+  { charText: '空', pinyinText: 'kong4', after: /([没有抽得]|有个)$/ },
+  {
+    charText: '应',
+    pinyinText: 'ying4',
+    before: /^([我你您他她邀]|大家|朋友|观众|读者)/,
+  },
+  { charText: '背', pinyinText: 'bei1', before: /^(着|起|包|书包|孩子)/ },
+  { charText: '着', pinyinText: 'zhao2', after: /[不得]$/ },
+  { charText: '假', pinyinText: 'jia4', after: /[请放天周月年个了]$/ },
+  { charText: '觉', pinyinText: 'jiao4', after: /[睡一个时了好]$/ },
+  { charText: '漂', pinyinText: 'piao4', before: /^漂?亮/ },
 ]
 
 function sortReadings(
   words: FoundWord[],
-  before: string | undefined,
-  after: string | undefined,
+  textBefore: string,
+  rest: string,
 ): FoundWord[] {
   const rule = READINGS.find(
     (reading) =>
       reading.charText === words[0]?.charText &&
-      (!reading.after || reading.after.test(before ?? '')) &&
-      (!reading.before || reading.before.test(after ?? '')),
+      fits(reading, textBefore, rest),
   )
   return words.toSorted(
     (a, b) =>
@@ -191,8 +246,16 @@ export function splitText(
         const words = found.get(spelling)
         if (!words?.length) continue
         const usual = words.reduce((a, b) => (a.rank <= b.rank ? a : b))
-        const penalty = isCutMeasureWord(usual, atoms[from - 1]) ? 8 : 0
-        offer(to, rarity(usual) + COST_PER_WORD + penalty, words)
+        const isCut = isTwoWords(
+          usual.charText,
+          atoms.slice(Math.max(0, from - CONTEXT_LENGTH), from).join(''),
+          atoms.slice(to, to + CONTEXT_LENGTH).join(''),
+        )
+        offer(
+          to,
+          rarity(usual) + COST_PER_WORD + (isCut ? COST_OF_CUT : 0),
+          words,
+        )
       }
     }
   }
@@ -205,6 +268,8 @@ export function splitText(
   return toTokens(pieces)
 }
 
+const joined = (pieces: Piece[]) => pieces.map(({ text }) => text).join('')
+
 function toTokens(pieces: Piece[]): TextToken[] {
   const tokens: TextToken[] = []
   for (let index = 0; index < pieces.length; index++) {
@@ -213,15 +278,15 @@ function toTokens(pieces: Piece[]): TextToken[] {
     if (length) {
       const parts = pieces.slice(index, index + length)
       tokens.push({
-        text: parts.map((part) => part.text).join(''),
+        text: joined(parts),
         pinyinText: parts.map((p) => p.words?.[0]?.pinyinText).join(''),
       })
       index += length - 1
     } else if (words) {
       const readings = sortReadings(
         words,
-        pieces[index - 1]?.text,
-        pieces[index + 1]?.text,
+        joined(pieces.slice(Math.max(0, index - CONTEXT_LENGTH), index)),
+        joined(pieces.slice(index + 1, index + 1 + CONTEXT_LENGTH)),
       )
       tokens.push({ text, wordIds: readings.map(({ id }) => id) })
     } else {

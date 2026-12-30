@@ -70,7 +70,8 @@ beforeAll(async () => {
   bob = await createUser()
   await addCards(alice, [
     { text: '蜻蜓', pinyin: 'qing1 ting2' },
-    { text: '蝴蝶', pinyin: 'hu2 die2' },
+    // no other test adds this word, whose meaning is checked
+    { text: '螳螂', pinyin: 'tang2 lang2' },
     { text: '蟋蟀', pinyin: 'xi1 shuai4', stability: 40 },
     { text: '蚯蚓', pinyin: 'qiu1 yin3', dueInDays: -1 },
     { text: '蝌蚪', pinyin: 'ke1 dou3', isNew: true },
@@ -80,11 +81,11 @@ beforeAll(async () => {
 
 test('takes words that were reviewed, are not due and not excluded', async () => {
   const { texts, words, knownWords, known, similar } = await choose(alice)
-  expect(texts.toSorted()).toEqual(['蜻蜓', '蝴蝶', '蟋蟀'].toSorted())
+  expect(texts.toSorted()).toEqual(['蜻蜓', '螳螂', '蟋蟀'].toSorted())
   expect(words).toContainEqual({
-    word: '蝴蝶',
-    pinyin: 'hu2die2',
-    meaning: 'm 蝴蝶',
+    word: '螳螂',
+    pinyin: 'tang2lang2',
+    meaning: 'm 螳螂',
   })
   expect([knownWords, known]).toEqual([1, ['蟋蟀']])
   expect(similar).toBeUndefined()

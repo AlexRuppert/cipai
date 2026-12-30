@@ -5,6 +5,7 @@ import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
 import { createUser, phraseInput, segmentInput } from '@/test/api'
 import { afterEach, describe, expect, test } from 'bun:test'
 import { correctEntry, deleteEntry, describeEntry } from './entries'
+import { refreshEntries } from './update-dictionary'
 
 afterEach(() => expect(findOrphans()).toEqual([]))
 
@@ -51,7 +52,7 @@ describe('correcting an entry', () => {
     })
 
     expect((await correct(true)).after).toEqual(after)
-    await PhrasesService.addPhrases([phraseInput('错', 'cuo4', 'seed')], true)
+    await refreshEntries([phraseInput('错', 'cuo4', 'seed')])
     const saved = await describeEntry('错')
     expect(saved.content).toEqual(after)
     expect(saved.isCorrected).toBe(true)

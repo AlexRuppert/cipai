@@ -116,7 +116,7 @@ rating button shows its interval, calculated by the server when the card was loa
 ## Limited sessions
 
 A session covers all words unless the user limits it. The filter icon at the top of a review
-shows the HSK levels, tags and lists that have due words, with their number, and starts a session with
+shows the HSK levels, tags and lists that have due words, with their number, and "≈" for words with an estimated level, as [in the library](library.md#search-and-filters). It starts a session with
 words that have one of the chosen levels, are in one of the chosen lists, and have any or, after a switch, all of the chosen tags. It is
 only there before the first answer and if a due word has a level or a tag or is in a list. In the library, "Review … due"
 starts a session with the words that fit the filter and text search, if one of them is due; with the

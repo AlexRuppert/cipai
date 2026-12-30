@@ -333,13 +333,13 @@
     "char": "仔",
     "readings": [
       {
-        "pinyin": "zai3",
-        "en": "son, child (in Cantonese)",
+        "pinyin": "zi3",
+        "en": "careful, detailed (in 仔細|仔细)",
         "rank": 1
       },
       {
-        "pinyin": "zi3",
-        "en": "careful, detailed (in 仔細|仔细)",
+        "pinyin": "zai3",
+        "en": "son, child (in Cantonese)",
         "rank": 2
       },
       {
@@ -833,13 +833,13 @@
     "char": "仆",
     "readings": [
       {
-        "pinyin": "pu1",
-        "en": "to fall forward, to prostrate",
+        "pinyin": "pu2",
+        "en": "servant, valet (in 僕|仆 simplified)",
         "rank": 1
       },
       {
-        "pinyin": "pu2",
-        "en": "servant, valet (in 僕|仆 simplified)",
+        "pinyin": "pu1",
+        "en": "to fall forward, to prostrate",
         "rank": 2
       }
     ]
@@ -908,13 +908,13 @@
     "char": "冠",
     "readings": [
       {
-        "pinyin": "guan1",
-        "en": "hat, crown",
+        "pinyin": "guan4",
+        "en": "to put on a hat, to be the best",
         "rank": 1
       },
       {
-        "pinyin": "guan4",
-        "en": "to put on a hat, to be the best",
+        "pinyin": "guan1",
+        "en": "hat, crown",
         "rank": 2
       }
     ]
@@ -1058,13 +1058,13 @@
     "char": "刹",
     "readings": [
       {
-        "pinyin": "cha4",
-        "en": "Buddhist monastery, temple",
+        "pinyin": "sha1",
+        "en": "to brake, to stop",
         "rank": 1
       },
       {
-        "pinyin": "sha1",
-        "en": "to brake, to stop",
+        "pinyin": "cha4",
+        "en": "Buddhist monastery, temple",
         "rank": 2
       }
     ]
@@ -3403,13 +3403,13 @@
     "char": "姥",
     "readings": [
       {
-        "pinyin": "mu3",
-        "en": "old woman, maternal grandmother (in 姥姥 lao3lao3)",
+        "pinyin": "lao3",
+        "en": "grandmother (colloquial)",
         "rank": 1
       },
       {
-        "pinyin": "lao3",
-        "en": "grandmother (colloquial)",
+        "pinyin": "mu3",
+        "en": "old woman, maternal grandmother (in 姥姥 lao3lao3)",
         "rank": 2
       }
     ]
@@ -4073,13 +4073,13 @@
     "char": "厦",
     "readings": [
       {
-        "pinyin": "xia4",
-        "en": "tall building, mansion",
+        "pinyin": "sha4",
+        "en": "used in 厦门 (Xiamen city)",
         "rank": 1
       },
       {
-        "pinyin": "sha4",
-        "en": "used in 厦门 (Xiamen city)",
+        "pinyin": "xia4",
+        "en": "tall building, mansion",
         "rank": 2
       }
     ]
@@ -4443,13 +4443,13 @@
     "char": "悄",
     "readings": [
       {
-        "pinyin": "qiao3",
-        "en": "quiet, silent, secret",
+        "pinyin": "qiao1",
+        "en": "quietly, stealthily (as in 悄悄)",
         "rank": 1
       },
       {
-        "pinyin": "qiao1",
-        "en": "quietly, stealthily (as in 悄悄)",
+        "pinyin": "qiao3",
+        "en": "quiet, silent, secret",
         "rank": 2
       }
     ]
@@ -12545,6 +12545,36 @@
       {
         "pinyin": "ken3",
         "en": "to gnaw, to bite (as in龈咬)",
+        "rank": 2
+      }
+    ]
+  },
+  {
+    "char": "峙",
+    "readings": [
+      {
+        "pinyin": "zhi4",
+        "en": "to stand facing, as in 对峙",
+        "rank": 1
+      },
+      {
+        "pinyin": "shi4",
+        "en": "used in 繁峙",
+        "rank": 2
+      }
+    ]
+  },
+  {
+    "char": "潦",
+    "readings": [
+      {
+        "pinyin": "liao2",
+        "en": "careless, as in 潦草",
+        "rank": 1
+      },
+      {
+        "pinyin": "lao3",
+        "en": "heavy rain",
         "rank": 2
       }
     ]

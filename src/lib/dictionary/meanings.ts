@@ -1,5 +1,6 @@
 import { mainDefinitions } from '@/lib/characters/overview'
 import type { Explanation } from './explanation'
+import { shareMeaning } from './synonyms'
 
 interface Entry {
   definitions?: string[] | null
@@ -15,6 +16,23 @@ const picked = ({ definitions, explanation }: Entry): string[] =>
 
 const without = (texts: string[], gone: string[]) =>
   texts.filter((text) => !gone.includes(text))
+
+/**
+ * Picked meanings as a new edition of the dictionary has them. One that has got another
+ * wording is still the same if they share a translation; one that is gone is left out.
+ */
+export const findAgain = (
+  picked: string[],
+  definitions: string[],
+): string[] => [
+  ...new Set(
+    picked.flatMap((text) =>
+      definitions.includes(text)
+        ? text
+        : (definitions.find((other) => shareMeaning([text], [other])) ?? []),
+    ),
+  ),
+]
 
 /** What to show at once, and what only on a tap. */
 export function splitMeanings(entry: Entry): {

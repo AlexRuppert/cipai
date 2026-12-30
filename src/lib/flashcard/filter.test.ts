@@ -12,6 +12,7 @@ import {
   matchesFilter,
   sortCards,
   toggleHsk,
+  toggleHskEstimates,
   toggleLevel,
   toggleList,
   toggleTag,
@@ -42,6 +43,7 @@ function card(
     pinyin: 'yi1',
     isAi: false,
     hsk: 1,
+    rank: 1,
     tagIds: [],
     listIds: [],
     directions: CardDirectionEnum.map((direction) => ({
@@ -99,12 +101,33 @@ describe('filter', () => {
     const cards = [1, 2, 3, 0].map((hsk, i) => card(i + 1, {}, { hsk }))
     expect(matching(cards, { hsk: [1, 3] })).toEqual([1, 3])
     expect(matching(cards, { hsk: [7] })).toEqual([])
-    const filter = toggleHsk({ hsk: [2] }, 1)
-    expect(filter).toEqual({ hsk: [1, 2] })
+    const filter = toggleHsk({ hsk: [2] }, 7)
+    expect(filter).toEqual({ hsk: [2, 7] })
     expect(describeConditions(filter)).toEqual([
-      { label: 'HSK 1', without: { hsk: [2] } },
-      { label: 'HSK 2', without: { hsk: [1] } },
+      { label: 'HSK 2', without: { hsk: [7] } },
+      { label: 'HSK 7–9', without: { hsk: [2] } },
     ])
+  })
+
+  test('HSK: words that are only estimated to have a chosen level, if wanted', () => {
+    const cards = [
+      card(1, {}, { hsk: 2, rank: 9000 }),
+      card(2, {}, { hsk: 999_999, rank: 900 }),
+      card(3, {}, { hsk: 999_999, rank: 9000 }),
+      card(4, {}, { hsk: 999_999, rank: 999_999 }),
+    ]
+    expect(matching(cards, { hsk: [2] })).toEqual([1])
+    const filter = toggleHskEstimates({ hsk: [2] })
+    expect(matching(cards, filter)).toEqual([1, 2])
+    expect(matching(cards, toggleHsk(filter, 7))).toEqual([1, 2, 3])
+    expect(describeConditions(filter)).toEqual([
+      { label: 'HSK 2', without: {} },
+      { label: '≈ estimated', without: { hsk: [2] } },
+    ])
+    expect(toggleHskEstimates(filter)).toEqual({ hsk: [2] })
+    // without a level, there is nothing to estimate
+    expect(toggleHskEstimates({})).toEqual({})
+    expect(toggleHsk(filter, 2)).toEqual({})
   })
 
   test('a word is known as well as its weakest answer that was reviewed', () => {

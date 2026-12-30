@@ -19,7 +19,7 @@ actual installed versions before using version-specific APIs.
 | UI | Skeleton 5 Svelte components, Tailwind CSS 4, Lucide icons, Rose Pine theme. | [app.css](../src/app.css), [index.html](../index.html), [Skeleton index](../.github/skeleton/README.md) |
 | Server and API | Elysia on Bun, Elysia Eden typed client, TypeBox-based DTOs, Better Auth. | [app.ts](../src/server/app.ts), [src/server/api](../src/server/api), [src/lib/api](../src/lib/api) |
 | Database | Bun SQLite, Drizzle ORM and drizzle-kit; schema and relations are defined separately. | [connection.ts](../src/server/db/connection.ts), [schema.ts](../src/server/db/schema.ts), [relations.ts](../src/server/db/relations.ts) |
-| Learning and language | `ts-fsrs`, `pinyin-tone-tool`, `chinese-lexicon`, character decomposition seeds, browser speech APIs. | [src/lib/dictionary](../src/lib/dictionary), [src/lib/speech](../src/lib/speech), [src/seeding](../src/seeding) |
+| Learning and language | `ts-fsrs`, `pinyin-tone-tool`, browser speech APIs, and packages only for the [dictionary data](dictionary-data.md). | [src/lib/dictionary](../src/lib/dictionary), [src/lib/speech](../src/lib/speech), [src/seeding](../src/seeding) |
 | Charts | Apache ECharts with the SVG renderer, imported only through [echarts.ts](../src/lib/charts/echarts.ts) and only when a chart is shown. | [Chart.svelte](../src/components/Chart.svelte) |
 | AI | A plain `fetch` calls DeepSeek directly from the browser. | [deepseek.ts](../src/lib/llm/deepseek.ts), [dictionaryLookup.ts](../src/lib/llm/dictionaryLookup.ts) |
 
@@ -159,23 +159,17 @@ Preserve the explicitly disabled public sign-up unless requirements change.
   [search-ranking.ts](../src/server/api/dictionary/phrases/search-ranking.ts). Finding reads only
   `phrases_search_idx`, so a new condition on another column makes each search read the whole table.
   Words that should come first are listed in
-  [search-examples.ts](../scripts/search-examples.ts); `bun run search:snapshot` checks them.
+  [search-examples.ts](../scripts/search-examples.ts); `bun run dictionary:check search` checks them and measures the order for all basic words.
 - Preserve phrase identity: [getKey](../src/lib/dictionary/dictionary.ts)
   normalizes Hanzi and pinyin. Use the existing
   [pinyin helpers](../src/lib/dictionary/pinyin.ts) rather than inventing
   another normalization; search queries go through `toSearchPinyin`. A phrase's ordered segments are themselves phrase
   records linked through a junction table.
-- [generate-seeds.ts](../scripts/generate-seeds.ts) transforms installed
-  dictionary data into `dist/seeds`; CLI seed commands load those files into
-  SQLite. If seed shapes change, update generator, loader, DTOs and insertion
-  together. Ensure the schema and FTS are initialized before seeding. Back up
-  data before any operation that clears or replaces shared dictionary rows.
-- Words that the dictionary package lacks are in [extra-entries.ts](../src/seeding/extra-entries.ts). The server adds the missing
-  ones at each start, so a deployment needs no extra step. Entries that exist, also by AI, stay as they are.
-- [character-roles.ts](../scripts/character-roles.ts) writes which parts of a character hint at its meaning and its sound to a file in version
-  control that only the server loads. They often differ from the stored decomposition, which shows how a character is put together.
-- [hsk-lists.ts](../scripts/hsk-lists.ts) writes the words of the ready-made HSK lists and stops if one has no entry. Check
-  words with several readings by hand: the most frequent reading in the dictionary is sometimes the wrong one.
+- What a meaning is, such as a note or an old one, and where its translations end is decided only in
+  [meaning-text.ts](../src/lib/dictionary/meaning-text.ts). HSK levels, official or estimated, come only from [hsk.ts](../src/lib/dictionary/hsk.ts).
+- The seed files, their sources and the update of existing databases are described in [dictionary data](dictionary-data.md). If seed shapes change,
+  update generator, loader, DTOs, insertion and [update-dictionary.ts](../src/server/admin/update-dictionary.ts) together. Ensure the schema and FTS are
+  initialized before seeding. Back up data before any operation that clears or replaces shared dictionary rows.
 
 Some dictionary client calls are kept in memory by
 [item-cache.ts](../src/lib/api/item-cache.ts), with five-minute TTLs configured
@@ -335,7 +329,8 @@ Explanations in English. All ZH simplified. Strict JSON, omit nulls.
   [isFromDictionary](../src/server/db/from-dictionary.ts) for that; it relies on the rank, which only
   seeding may set.
 - **Seeding must spare what AI added.** `addCharacters` updates every column that is not excluded, and a
-  column that the seeds lack would be cleared, so `memoryAid` and `wordFamily` are excluded there. Do the same for a new one.
+  column that the seeds lack would be cleared, so `memoryAid` and `wordFamily` are excluded there. Do the same for a new one, and check
+  `changesOf` in [update-dictionary.ts](../src/server/admin/update-dictionary.ts) for words.
 - **Remove a changed item from the cache** with `forgetCached` in
   [item-cache.ts](../src/lib/api/item-cache.ts) if it is read through `cachedBatch`, as characters are.
   Otherwise the app shows the old one for up to five minutes and offers to pay again.

@@ -1,3 +1,5 @@
+import { isNote } from './meaning-text'
+
 /** Words that some speakers use for each other, or that often both fit. AI offers them as wrong anyway. */
 const ALIKE = [
   '把 给 将',
@@ -17,21 +19,22 @@ const ALIKE = [
 export const areAlike = (one: string, other: string) =>
   ALIKE.some((group) => group.includes(one) && group.includes(other))
 
-/** What only refers to something else. */
-const NO_MEANING = /^(cl:|also pr|see |surname |variant of |old variant |abbr)/
-
 /** "to help", "help (sb)" and "to feel happy", "happy" are the same. */
 const glossesOf = (definitions: string[]) =>
   definitions
+    .filter((text) => !isNote(text))
     .flatMap((text) =>
       text
         .toLowerCase()
         .replaceAll(/\([^)]*\)/g, '')
         .split(/[;,]/),
     )
-    .map((text) => text.trim())
-    .filter((text) => !NO_MEANING.test(text))
-    .map((text) => text.replace(/^(to (be |feel )?|an? |the )/, '').trim())
+    .map((text) =>
+      text
+        .trim()
+        .replace(/^(to (be |feel )?|an? |the )/, '')
+        .trim(),
+    )
     .filter(Boolean)
 
 /** Whether two words have a meaning in common, so that both may fit where one does. */

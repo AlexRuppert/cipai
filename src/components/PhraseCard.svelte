@@ -23,6 +23,7 @@
   import { assign } from 'radashi'
   import Pronounce from './Pronounce.svelte'
   import Check from '@lucide/svelte/icons/check'
+  import { describeHsk } from '@/lib/dictionary/hsk'
   import { convertPinyinToToneMarks } from '@/lib/dictionary/pinyin'
   import { characterDisplayOptions } from '@/stores/app'
   import { withCorrections } from '@/stores/corrections'
@@ -253,5 +254,5 @@
     {/if}
     <WordExplanation {phrase} />
   </div>
-  {@render wordFooterElement(phrase, actions)}
+  {@render wordFooterElement(phrase, describeHsk(phrase), actions)}
 </Card>

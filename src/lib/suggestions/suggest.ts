@@ -1,3 +1,5 @@
+import { HSK_LEVELS, hskOf, type Leveled } from '../dictionary/hsk'
+import { isNote, isOutdated } from '../dictionary/meaning-text'
 import {
   isSameReading,
   readingsIn,
@@ -68,17 +70,16 @@ export function order(
 
 /** How many times more frequent a word must be to come before one of the level below. */
 const PER_HSK_LEVEL = 3
-const HIGHEST_HSK = 7
 
 /**
  * The best words to learn next: easy and frequent. Frequency counts too, because rare words
  * such as 飞天 are in HSK 1 as well. What is chosen starts with the lowest level.
  */
-export function chooseEasiest<T extends { rank: number; hsk: number }>(
+export function chooseEasiest<T extends Leveled>(
   words: T[],
   count: number,
 ): T[] {
-  const level = ({ hsk }: T) => Math.min(hsk, HIGHEST_HSK)
+  const level = (word: T) => hskOf(word)?.level ?? HSK_LEVELS.length
   const difficulty = (word: T) => word.rank * PER_HSK_LEVEL ** level(word)
   return words
     .toSorted((a, b) => difficulty(a) - difficulty(b))
@@ -88,9 +89,6 @@ export function chooseEasiest<T extends { rank: number; hsk: number }>(
 
 const OFFENSIVE =
   /\b(fuck\w*|shit|bullshit|bitch|slut|whore|bastard|scoundrel|hooker|prostitut\w*|brothel|rape|penis|testicles|vagina|expletive|taboo curse|courtesan|make love|sexual|erotic|porn\w*|derog\.?|idiot)\b/i
-/** Entries that only point to another one. */
-const REFERENCE =
-  /^\(?(see|see also|same as|used in|abbr\. (for|of)|\w*\s?variant of|also written|equivalent of)\b/i
 /** What only makes sense inside a sentence, such as 了 or 们. */
 const GRAMMAR =
   /^\([^)]*\)$|\b(particle|suffix|prefix|classifier|plural marker|aspect marker)\b/i
@@ -105,7 +103,7 @@ const MAX_NAME_RANK = 3000
 /** Whether a word is good to learn on its own, as far as its entry tells. */
 export function isUseful(definitions: string[], rank: number): boolean {
   const [first] = definitions
-  if (!first || REFERENCE.test(first)) return false
+  if (!first || isNote(first) || isOutdated(first)) return false
   if (NAME.test(first)) return false
   if (isProperName(first) && rank > MAX_NAME_RANK) return false
   // later meanings are rarer, such as that of 小姐 in slang

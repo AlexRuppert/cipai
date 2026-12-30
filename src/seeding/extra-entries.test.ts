@@ -39,9 +39,6 @@ test('missing entries are added once, and those of AI stay', async () => {
       rank,
       source: ORIGINAL_SOURCE,
     })
-  const [found] = await PhrasesService.searchPhrases(
-    'electric scooter',
-    user.id,
-  )
-  expect(found.charText).toBe('电动车')
+  const [found] = await PhrasesService.searchPhrases('not to grant', user.id)
+  expect(found.charText).toBe('不予')
 })

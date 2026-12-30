@@ -2,20 +2,22 @@
 
 The dictionary holds characters and words/phrases with Hanzi, pinyin and
 definitions. Entries may also have examples, measure words and ordered
-segments; character data includes decomposition information. A phrase's
-identity key combines normalized Hanzi and normalized pinyin.
+segments. A phrase's identity key combines normalized Hanzi and normalized pinyin. How the entries are made is described in
+[dictionary data](../dictionary-data.md).
 
 Tapping a character opens its card. Below the meanings, it lists up to six of the user's
-words with the character, the best known first, and three others that one tap adds. These are chosen by HSK level and frequency together,
+words with the character, the best known first, and three others that one tap adds. These are chosen by [HSK level](#levels-and-meanings) and frequency together,
 where a word must be three times as frequent to come before one of the level below, and are listed with the lowest level first. Words marked as known count as the user's. Only
 words with the same reading are listed; the neutral tone fits every other. A tap on a word opens
-its entry on top, so a review is not left.
+its entry on top, so a review is not left. The parts of the character are shown with a short name, such as 冂 "frame". A character that is one picture, such as 日, or
+consists only of strokes, such as 十, has none.
 
 Dictionary search looks for Hanzi, pinyin (including toneless forms), or
 definition text. Pinyin is searched in its [stored form](../concepts.md#pinyin). It returns up to 50 results. Their
 order weighs how well a word fits against how often it is used: an exact match
 comes before a word that starts with or contains the text, a first meaning before a later
-one, and a frequent word before a rare one. Hanzi typed exactly always come first. A text that is both
+one, and a frequent word before a rare one. In "to speak; to talk", each translation counts by itself. A character that is mostly a part of words, such as 春, comes
+after the word that one says, 春天. Hanzi typed exactly always come first. A space or an apostrophe between syllables counts, so "xi'an" finds 西安 before 先. A text that is both
 pinyin and English, such as "he", finds both. An English plural also finds the singular, after
 the plural itself.
 
@@ -27,21 +29,30 @@ The dictionary is searched while typing, after a pause of a quarter of a second,
 one Hanzi on. AI is only asked on submitting. Results stay in memory for five minutes, or until
 a word is added to or removed from the library.
 
-The number with # on an entry is the place of the word by how often films and books use it. The local dictionary is populated from generated seed files, not
-automatically downloaded at search time.
+## Levels and meanings
+
+An entry shows the HSK level that the syllabus of November 2025 gives the word, such as "3 HSK" or "7–9 HSK". For any other word it shows an estimate, such as
+"≈ 5 HSK": the level whose number of most frequent words includes this one. Without a known frequency, as for 网约车, there is no level. Cards of characters show only official ones.
+The number with # is the place of the word by how often films and books use it.
+
+For the words of HSK 1 to 4, the one to three meanings to learn first come at the start. Notes such as "Taiwan pr." come last. Old meanings and references to variants
+are left out, unless an entry has nothing else. An entry that only names another word, such as 一点儿, also shows the meanings of that one. Words with only old meanings are never suggested.
+
+## Correcting entries
 
 Every user can correct the meanings, example and measure word of an AI entry with the pencil on
 its card, also when its answer is shown in a review. Everyone sees the correction, and the form says so. If two
 people change the same field, the second one sees the other version and chooses; changes of
 different fields are both kept. Original and custom entries are refused. The owner can
 correct any entry and delete AI or custom ones with the
-[`entries` commands](../development.md#correcting-and-deleting-entries). A correction protects the
-entry from seeding. Deleting an AI or custom entry removes it, or
+[`entries` commands](../development.md#correcting-and-deleting-entries). Deleting an AI or custom entry removes it, or
 retires it while a flashcard or longer phrase uses it: dictionary search hides
 it, and existing cards keep working. Adding it again, by its Hanzi and pinyin or
 to a library, restores it. It is removed when nothing uses it anymore. Original
-entries cannot be deleted. Seeding with `--update` replaces the definitions of
-original entries only, unless they were corrected, and the frequency rank of all original entries.
+entries cannot be deleted. A new edition of the dictionary changes neither what was corrected nor what AI or a user wrote, and keeps every word that something uses; see
+[existing databases](../dictionary-data.md#existing-databases).
+
+## AI search
 
 AI search is a separate mode, not a fallback for dictionary search. It sends
 the query from the browser to DeepSeek and maps the generated response into
@@ -87,7 +98,7 @@ never replaced, and deleting the explanation keeps the additions. The entry then
 
 - it has the robot icon, and every user can correct it, including its meanings;
 - the library filter "AI entries" includes it;
-- seeding with `--update` no longer changes its meanings or rank;
+- a new edition of the dictionary still renews its meanings, and its measure word if it knows one, unless they were corrected;
 - the owner can delete it, and seeding brings the original back;
 - it stays in the suggested words, character training and tone training, unlike entries that AI wrote.
 
@@ -121,8 +132,8 @@ is needed and leads to the settings.
 robot icon. The line folds out to "Suggest another", which replaces it for everyone, and "Delete memory aid". Sent are the
 character, its pinyin and meanings, its parts with theirs, and the memory aid to be replaced; nothing about the user.
 
-The button is missing if the dictionary knows fewer than two parts that are more than a stroke, as for 人 or 日. Seeding never
-changes memory aids, also with `--update`. Another user may see a change up to five minutes later, because devices keep
+The button is missing if the dictionary knows fewer than two parts that are more than a stroke, as for 人 or 日. A new edition of the
+dictionary never changes memory aids. Another user may see a change up to five minutes later, because devices keep
 characters that long. Memory aids for words are different: they are private, see [notes](library.md#notes).
 
 ## Word families
@@ -133,8 +144,8 @@ words, and is open for a new answer. A tap on a word opens its entry, and one ta
 
 The answer is saved with this reading of the character and seen by everyone, who can also ask again or delete it. Only the character, its pinyin
 and meanings are sent. Words in which the character is missing or has another reading are dropped; with fewer than two left, an
-error is shown and nothing is saved. The button is missing if the card lists fewer than two words. Seeding and the delay for
-other users are as for memory aids.
+error is shown and nothing is saved. The button is missing if the card lists fewer than two words. New editions of the dictionary and the
+delay for other users are as for memory aids.
 
 ## Suggested words
 

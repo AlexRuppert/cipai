@@ -136,7 +136,7 @@ Some entries have so many meanings that a learner is overwhelmed, even if all ar
 - **Nothing is changed or removed.** The picked ones come first wherever the word is shown, and the others are one tap away.
 - **Part of the explanation:** shared, asked again and deleted with it. There is no button of its own.
 - **No mark:** the meanings are from the entry, AI only chooses. Picks do not make it an AI entry.
-- **Without an explanation,** the first five are shown, in the order of the dictionary.
+- **Without an explanation,** the first five are shown, in the order of the dictionary. For the words of HSK 1 to 4, the most important ones were put first by hand.
 
 ## Filling gaps
 

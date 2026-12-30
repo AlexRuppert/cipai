@@ -1,5 +1,6 @@
 import { arrangeLists, type NamedList } from '../word-lists/word-lists'
-import { HSK_LEVELS, type CardFilter, type Sort } from './filter'
+import { HSK_LEVELS, hskOf, type Leveled } from '../dictionary/hsk'
+import type { CardFilter, Sort } from './filter'
 
 /** What a session is about, kept in the address so that a reload does not lose it. */
 export interface SessionPlan {
@@ -36,13 +37,20 @@ interface Tag {
   name: string
 }
 
-/** The HSK levels that cards have, with the number of cards of each, lowest first. */
+/**
+ * The HSK levels that cards have, with the number of cards of each, lowest first. Words
+ * that are not in the syllabus only count `withEstimates`.
+ */
 export function countHsk(
-  cards: { phrase: { hsk: number } }[],
+  cards: { phrase: Leveled }[],
+  withEstimates = false,
 ): { level: number; count: number }[] {
+  const levels = cards
+    .map(({ phrase }) => hskOf(phrase))
+    .filter((own) => own && (withEstimates || !own.isEstimate))
   return HSK_LEVELS.map((level) => ({
     level,
-    count: cards.filter(({ phrase }) => phrase.hsk === level).length,
+    count: levels.filter((own) => own?.level === level).length,
   })).filter(({ count }) => count > 0)
 }
 

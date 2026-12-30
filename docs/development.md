@@ -59,6 +59,8 @@ configure the browser.
 | `bun run ui` | Try a screen in a real browser with test data; see [browser tests](#browser-tests). |
 | `bun run smoke` | Try the built server, UI and CLI as the Docker image runs them, on an empty temporary database. Build first. |
 | `bun run search:snapshot save`, then `compare` | Show whether a change alters dictionary results or their speed, and which examples do not find the expected word first. Reads a copy of the local database. |
+| `bun run seed:generate` | Make the seed files of the [dictionary](dictionary-data.md) again, in ten seconds. `bun run build` does it too. |
+| `bun run dictionary:check [parts...]` | Check texts, readings, levels and parts in these files, the readings in the reader, and the search. Needs no database. |
 | `bun run ai:try <prompt> '<json>'` | Send one real request to the AI to judge a prompt. Costs tokens; the same request again shows the saved answer. For a prompt about an image, give `--image <PNG file>` instead of the JSON. |
 | `bun run api:timing [path]` | Time API requests on the test library, in memory. `--dictionary` adds the full dictionary, `--large-library` also 4,000 known words, `--lists` a word list with 2,000 words. |
 | `bun run test:server` | Run Bun tests on an in-memory database. |
@@ -74,8 +76,8 @@ configure the browser.
 | `bun run migration:generate` | Generate migrations from the Drizzle schema. |
 | `bun run migration:migrate` | Apply generated migrations using drizzle-kit. |
 
-`seed phrases --update` replaces the definitions and frequency ranks of existing original
-entries with the same Hanzi and pinyin. AI, custom and corrected definitions stay.
+`seed dictionary --update` brings an existing dictionary to the seed files, after `bun run seed:generate`. Cards, lists, corrections and what AI
+wrote stay; see [existing databases](dictionary-data.md#existing-databases).
 
 The CLI also provides user listing, per-dictionary seeding, flashcard repair,
 and an explicit migration command. Two commands
@@ -292,7 +294,9 @@ guessing on the computer.
    `patches/`. It keeps lists whose cards fit the screen at the top when a card grows,
    instead of scrolling to the end. Check if that is fixed (search for a word with one
    result and open its parts); if not, apply it again with `bun patch`.
-6. Bun's version is in the [Dockerfile](../Dockerfile), both workflows and
+6. `cedict-json` is the text of the dictionary. A new version changes thousands of entries, so follow
+   [dictionary data](dictionary-data.md#changing-something).
+7. Bun's version is in the [Dockerfile](../Dockerfile), both workflows and
    `@types/bun`. A test fails if they differ.
 
 ## Changing the schema

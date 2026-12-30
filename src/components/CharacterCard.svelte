@@ -9,7 +9,8 @@
   import CharacterDisplay from './CharacterDisplay.svelte'
   import CharacterWords from './CharacterWords.svelte'
 
-  import { canHaveAid } from '@/lib/characters/parts'
+  import { canHaveAid, describePart } from '@/lib/characters/parts'
+  import { describeHsk, NO_RANK } from '@/lib/dictionary/hsk'
   import { getVoicePlace } from '@/lib/speech/place'
   import { readAloud } from '@/lib/speech/tts'
   import { characterAids, wordFamilies } from '@/stores/character-aids'
@@ -43,9 +44,6 @@
 </script>
 
 {#snippet treeItem(node: CharacterComponentNode, indexPath: number[])}
-  {const definition = $derived(
-    node.definition.includes('radical') ? 'radical' : node.definition,
-  )}
   <CharacterDisplay
     char={node.char}
     pinyin={node.pinyin}
@@ -55,7 +53,7 @@
       showPinyin: true,
     }}
   />
-  <span class="opacity-50 line-clamp-2">{definition}</span>
+  <span class="opacity-50 line-clamp-2">{describePart(node.definition)}</span>
 {/snippet}
 {#snippet treeNode(node: CharacterComponentNode, indexPath: number[])}
   <TreeView.NodeProvider value={{ node, indexPath }}>
@@ -166,8 +164,10 @@
       answers={characterAids}
     />
   {/snippet}
+  <!-- the rank is that among characters, which says nothing about a level -->
   {@render wordFooterElement(
     character,
+    describeHsk({ hsk: character.hsk, rank: NO_RANK }),
     !characterAids.answerFor(character) && canHaveAid(character)
       ? action
       : undefined,

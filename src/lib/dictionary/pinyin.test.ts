@@ -3,6 +3,7 @@ import {
   convertPinyinToToneMarks,
   normalizePinyin,
   removePinyinToneMarks,
+  syllableEnds,
   toSearchPinyin,
 } from './pinyin'
 
@@ -37,7 +38,7 @@ describe('toSearchPinyin', () => {
   test.each(['lvyou', 'lüyou', 'lu:you', 'LV you'])(
     '%s has no tones',
     (query) => {
-      expect(toSearchPinyin(query)).toEqual({
+      expect(toSearchPinyin(query)).toMatchObject({
         pinyin: 'lvyou',
         hasTones: false,
       })
@@ -45,6 +46,21 @@ describe('toSearchPinyin', () => {
   )
 
   test.each(['lv3you2', 'lǚ yóu', 'lu:3 you2'])('%s has tones', (query) => {
-    expect(toSearchPinyin(query)).toEqual({ pinyin: 'lv3you2', hasTones: true })
+    expect(toSearchPinyin(query)).toMatchObject({
+      pinyin: 'lv3you2',
+      hasTones: true,
+    })
+  })
+
+  test('knows where syllables end if that was typed', () => {
+    const endsOf = (query: string) => toSearchPinyin(query).ends
+    for (const query of ["xi'an", 'xi’an', 'xi an', ' Xi  An '])
+      expect(endsOf(query)).toEqual([2])
+    expect(endsOf('nü er')).toEqual([2])
+    expect(endsOf('wo men de')).toEqual([2, 5])
+    expect(endsOf('xian')).toEqual([])
+    // the tones say it already
+    expect(endsOf('xi1 an1')).toEqual([])
+    expect(syllableEnds('xi1an1')).toEqual([2, 4])
   })
 })

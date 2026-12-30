@@ -359,4 +359,24 @@
   <p class="mt-4 hidden text-center text-sm opacity-70 pointer-fine:block">
     Tap Alt on any screen to see its keys.
   </p>
+  <!-- the license wants the source, itself and that something was changed -->
+  <p class="mt-4 text-center text-xs opacity-70">
+    The dictionary is based on
+    <a
+      class="anchor"
+      href="https://cc-cedict.org"
+      target="_blank"
+      rel="noreferrer"
+    >
+      CC-CEDICT
+    </a>, with changes, under the license
+    <a
+      class="anchor"
+      href="https://creativecommons.org/licenses/by-sa/4.0/"
+      target="_blank"
+      rel="noreferrer"
+    >
+      CC BY-SA 4.0
+    </a>.
+  </p>
 </section>

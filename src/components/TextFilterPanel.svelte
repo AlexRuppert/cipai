@@ -1,10 +1,10 @@
 <!-- Open for as long as it exists. Every choice applies at once, behind the panel. -->
 <script lang="ts">
   import { count } from '@/lib/count'
+  import { describeEstimate, HSK_LEVELS } from '@/lib/dictionary/hsk'
   import {
     changeTextFilter,
     isTextFiltered,
-    LEVELS,
     ORIGIN_LABELS,
     PERIODS,
     PROGRESS_LABELS,
@@ -88,13 +88,13 @@
       hint="A rough guess. Short texts have none."
       level={3}
     >
-      {#each LEVELS as level (level)}
+      {#each HSK_LEVELS as level (level)}
         <FilterChip
           isOn={filter.levels?.includes(level) ?? false}
           label={describeLevel(level)}
           onclick={() => onChange(toggleIn(filter, 'levels', level))}
         >
-          {describeLevel(level).replace('≈ HSK ', '')}
+          {describeEstimate(level).replace('≈ ', '')}
         </FilterChip>
       {/each}
     </ChipSection>

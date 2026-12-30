@@ -1,3 +1,4 @@
+import { describeEstimate, levelOfRank, NO_RANK } from '../dictionary/hsk'
 import { KNOWN_LEVEL } from '../flashcard/knowledge'
 import type { TextToken } from './split-text'
 
@@ -161,20 +162,14 @@ export function withShare(amounts: Record<WordStatus, number>) {
   return { known, learning, new: unknown, total, percent }
 }
 
-/** How many words the levels 1 to 6 of HSK 3.0 have together. */
-const HSK_SIZES = [500, 1272, 2245, 3245, 4316, 5456]
-/** Stands for the levels 7 to 9. */
-export const HIGHEST_LEVEL = HSK_SIZES.length + 1
 /** With more than this, single rare words would make everyday texts hard. */
 const LEVEL_SHARE = 0.8
 const MIN_WORDS_FOR_LEVEL = 20
-/** Of entries whose frequency is not known, which are often easy, such as 吃完. */
-const NO_RANK = 999_999
 
 /**
  * Roughly which HSK level a text needs, from 1 to 7: whose number of most frequent words
- * covers most of it. The dictionary has no reliable HSK levels. Null for a short text,
- * where single words would decide.
+ * covers most of it. The syllabus itself lacks too many words of everyday texts. Null for
+ * a short text, where single words would decide.
  */
 export function levelOfText(
   words: (Pick<ReaderWord, 'rank'> | undefined)[],
@@ -184,12 +179,11 @@ export function levelOfText(
     .filter((rank) => rank < NO_RANK)
     .toSorted((a, b) => a - b)
   if (ranks.length < MIN_WORDS_FOR_LEVEL) return null
-  const rank = ranks[Math.ceil(ranks.length * LEVEL_SHARE) - 1]!
-  return 1 + HSK_SIZES.filter((size) => rank > size).length
+  return levelOfRank(ranks[Math.ceil(ranks.length * LEVEL_SHARE) - 1]!)
 }
 
 export const describeLevel = (level: number) =>
-  `≈ HSK ${level >= HIGHEST_LEVEL ? `${HIGHEST_LEVEL}+` : level}`
+  describeEstimate(level).replace('≈', '≈ HSK')
 
 export function describeText({
   known,

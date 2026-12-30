@@ -81,10 +81,26 @@ const isSpacedPinyin = (query: string) =>
 export const hasToneMarks = (text: string) =>
   /\u0300|\u0301|\u0304|\u030c/.test(text.normalize('NFD'))
 
+/** Where the syllables end, without tones: 2 and 4 for "xi1an1". */
+export function syllableEnds(pinyin: string): number[] {
+  let end = 0
+  return tokenizePinyin(pinyin).map((syllable) => (end += syllable.length - 1))
+}
+
+/** The ends of syllables that were typed, as in "xi an" and "xi'an", which are not "xian". */
+const typedEnds = (query: string) =>
+  query
+    .trim()
+    .split(/[\s'’]+/)
+    .map((_, index, parts) => parts.slice(0, index).join(' '))
+    .map((start) => removePinyinToneMarks(start)?.length ?? 0)
+    .filter((end) => end > 0)
+
 /**
  * A search query in the form pinyin is stored in, so every spelling of a syllable finds
- * the same. Without tones, it matches `pinyinTextNoTones`. Empty if the query has
- * spaces and cannot be pinyin, so that English words are not joined.
+ * the same. Without tones, it matches `pinyinTextNoTones`, and `ends` has the borders
+ * between syllables that were typed. Empty if the query has spaces and cannot be pinyin,
+ * so that English words are not joined.
  */
 export function toSearchPinyin(query: string) {
   // a number after a letter, unlike in "1912", or a tone mark
@@ -95,7 +111,7 @@ export function toSearchPinyin(query: string) {
     : hasTones
       ? normalizePinyin(query)
       : (removePinyinToneMarks(query) ?? '')
-  return { pinyin, hasTones }
+  return { pinyin, hasTones, ends: hasTones ? [] : typedEnds(query) }
 }
 
 export function normalizePinyin(pinyin: string | undefined): string {

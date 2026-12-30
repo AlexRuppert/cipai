@@ -815,12 +815,12 @@
     {"zh":"他说出了自己的想法。","word":"出","wrong":["上|shang4","住|zhu4","下|xia4"]}
   ],
   "qilai": [
-    {"zh":"天气热起来了。","word":"起来","wrong":["下来|xia4lai5","出来|chu1lai5","回来|hui2lai5"]},
-    {"zh":"孩子们唱了起来。","word":"起来","wrong":["出来|chu1lai5","回来|hui2lai5","进来|jin4lai2"]},
-    {"zh":"天气暖和起来了。","word":"起来","wrong":["下来|xia4lai5","出来|chu1lai5","回来|hui2lai5"]},
-    {"zh":"大家聊起来了。","word":"起来","wrong":["下来|xia4lai5","出来|chu1lai5","回来|hui2lai5"]},
+    {"zh":"天气热起来了。","word":"起来","wrong":["下来|xia4lai5","出来|chu5lai5","回来|hui2lai5"]},
+    {"zh":"孩子们唱了起来。","word":"起来","wrong":["出来|chu5lai5","回来|hui2lai5","进来|jin4lai2"]},
+    {"zh":"天气暖和起来了。","word":"起来","wrong":["下来|xia4lai5","出来|chu5lai5","回来|hui2lai5"]},
+    {"zh":"大家聊起来了。","word":"起来","wrong":["下来|xia4lai5","出来|chu5lai5","回来|hui2lai5"]},
     {"zh":"听到这个消息，她哭了起来。","word":"起来","wrong":["下来|xia4lai5","回来|hui2lai5","进来|jin4lai2"]},
-    {"zh":"他最近忙起来了。","word":"起来","wrong":["出来|chu1lai5","回来|hui2lai5","进来|jin4lai2"]},
+    {"zh":"他最近忙起来了。","word":"起来","wrong":["出来|chu5lai5","回来|hui2lai5","进来|jin4lai2"]},
     {"zh":"听了这句话，她笑了起来。","word":"起来","wrong":["下来|xia4lai5","回来|hui2lai5","进来|jin4lai2"]}
   ],
   "in-time": [
@@ -964,10 +964,10 @@
     {"zh":"书在桌子上。","word":"上","wrong":["里|li3","下|xia4","外|wai4"]},
     {"zh":"水在杯子里。","word":"里","wrong":["上|shang4","下|xia4","外|wai4"]},
     {"zh":"狗在桌子下面。","word":"下面","wrong":["里面|li3mian4","外面|wai4mian4","上面|shang4mian4"]},
-    {"zh":"学校前面有一条河。","word":"前面","wrong":["后面|hou4mian4","里面|li3mian4","上面|shang4mian4"]},
+    {"zh":"学校前面有一条河。","word":"前面","wrong":["后面|hou4mian5","里面|li3mian4","上面|shang4mian4"]},
     {"zh":"他在我后面。","word":"后面","wrong":["前面|qian2mian4","里面|li3mian4","上面|shang4mian4"]},
     {"zh":"墙上有一张照片。","word":"上","wrong":["里|li3","下|xia4","外|wai4"]},
-    {"zh":"银行在超市旁边。","word":"旁边","wrong":["里面|li3mian4","后面|hou4mian4","上面|shang4mian4"]},
+    {"zh":"银行在超市旁边。","word":"旁边","wrong":["里面|li3mian4","后面|hou4mian5","上面|shang4mian4"]},
     {"zh":"车里有几个人？","word":"里","wrong":["下|xia4","外|wai4","前|qian2"]},
     {"zh":"猫在椅子下面。","word":"下面","wrong":["里面|li3mian4","外面|wai4mian4","上面|shang4mian4"]},
     {"zh":"房间里面有人吗？","word":"里面","wrong":["外面|wai4mian4","上面|shang4mian4","下面|xia4mian4"]}

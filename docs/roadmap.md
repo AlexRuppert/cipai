@@ -18,6 +18,24 @@ The order implies no priority.
 **After reading,** later: a short round from the sentences that AI [prepared](concepts/ai.md#help-for-a-text), made by the app without another request. Such as filling gaps with words of the
 text, or hearing a sentence and putting its parts in order. No schedule changes. The details are still to discuss.
 
+**Listen before reading:** the player always shows the text. A choice in its menu could hide it and show a sentence only on a tap. The evidence is indirect:
+learners of English often [know fewer words by ear than in writing](https://api.drum.lib.umd.edu/server/api/core/bitstreams/742803a6-d5a2-4cd0-adf3-127e98402546/content).
+
+### Listening
+
+So far, only single words, tones and one format of AI exercises train the ear. The details of both are still to discuss.
+
+- **Sound training:** consonants and finals have no training, such as zh/j, ch/q, sh/x or -n/-ng. In [a study of 25 beginners](https://www.mdpi.com/2226-471X/5/2/20),
+  only 29% heard zh correctly, 31% q and 46% x. It could work like the [tone training](business-logic/tones.md): hear a word, then choose between two that differ in one sound.
+  Check first whether the voice of the iPhone is good enough. If not, there are [1,707 syllables recorded by one person](https://github.com/hugolpz/audio-cmn), but the
+  license (CC BY-SA 4.0) requires credit.
+- **Numbers by ear:** hear a price, a date, a phone number or something like 三万五千, then type it. The app can make these without AI. The evidence is one experienced
+  teacher, who needs [twice as long for a phone number](https://www.hackingchinese.com/do-you-really-know-how-to-count-in-chinese/) in Chinese as in English.
+
+### Review
+
+**Without a connection:** answers already wait until the connection is back, but a session cannot start without one. Loading the next one in advance would help on trains and planes.
+
 ### AI
 
 The rules are in [concepts](concepts/ai.md#ai). What they describe is built.
@@ -37,6 +55,14 @@ The user likes these, but they are not in focus. Do not start them without being
   tries again. Then it shows the smallest correction, one reason and the grammar point.
 - **Retell a text:** after reading, the user retells it in two or three sentences, with its key words as support. AI says what was missing and corrects at most three things.
 - **A goal text:** the user picks a text they want to read, and the app offers the words that raise its known share the most, in small portions. AI can write an easier version as a step in between.
+- **Measure words in practice:** "Which one goes with 衣服?" [Learners fall back on 个](https://d.lib.msu.edu/etd/19602). About 870 of the 5,000 most frequent words have one in
+  the dictionary.
+- **Recording oneself** while repeating a sentence, as the [tone training](business-logic/tones.md#speaking-tones) does for words. A
+  [review of studies](https://ora.ox.ac.uk/objects/uuid:3104cae1-3a6b-400a-b173-de44384238d2) found that repeating after a speaker helps to be understood, but is unclear on single sounds.
+
+### To try out
+
+- **A listening round for walking,** only by ear. It is unclear whether iOS goes on playing while the screen is locked, so test that before anything else.
 
 ### Not intended for now
 
@@ -46,8 +72,8 @@ The user decided against these for the time being. Do not suggest them; wait unt
 - **More motivation:** a story in chapters, comparing the known share of a text then and now, or a weekly letter about what was learned.
 - **Selecting in search:** adding several results to the library at once, with the selection that the library has.
 - **Database snapshots for 30 days** on the existing volume in production, instead of five. The setting in `fly.toml` is only for new volumes.
-- **Ready-made lists for HSK 5 to 9:** as for [HSK 1 to 4](business-logic/library.md#lists). Our dictionary lacks 61 of the words, 55 of
-  them in the highest level, which has 4,876 words and would take up most of a user's 200 lists and sections.
+- **Ready-made lists for HSK 5 to 9:** as for [HSK 1 to 4](business-logic/library.md#lists). The dictionary has all the words now, but the highest level has
+  almost 4,900 of them and would take up most of a user's 200 lists and sections.
 - **New words ordered by known parts:** within an HSK level, words whose parts are known first and lookalikes apart.
 - **Writing new characters with a finger:** good for remembering their shape, but it needs stroke data. Left out of the tries for now.
 - **Reading drawn characters on the device:** free and faster than [AI](concepts/ai.md#drawn-characters). `mmah.json` of
@@ -100,8 +126,8 @@ Times are from December 2026, in Edge with the CPU slowed down four times.
   real use.
 - **Custom entries:** should users be able to write their own entries? The app
   has no screen for this today. If so, who may correct them?
-- **Dictionary quality and seeding:** which sources to use, and how good the
-  definitions, examples and ranking need to be.
+- **Dictionary quality:** whether the words of HSK 5 to 9 also need their most important meanings put first by hand, as those of [HSK 1 to 4](dictionary-data.md#files-made-by-hand). So
+  far, only the ones that looked wrong were corrected.
 - **AI features:** which action comes next; whether and where to save comparisons.
 - **AI search:** what a good result looks like, and how to handle wrong or invalid results.
 - **Checking spoken tones:** the limits come from synthetic voices; compare them again after real use, also which level of strictness should be the default, above all for pairs

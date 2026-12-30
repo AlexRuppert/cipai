@@ -36,3 +36,10 @@ bun run build  # UI, server, dictionary seed files, and CLI
 
 Concepts describes how Cipai is meant to work, and the roadmap lists what is
 missing. The other documents describe the current implementation. Consult the linked source files when changing it.
+
+## Sources
+
+- **Dictionary:** [CC-CEDICT](https://cc-cedict.org), with changes, under
+  [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The same license applies to the dictionary files that are made
+  from it.
+- **HSK words:** two lists under the MIT license, named in [their license file](src/assets/data/hsk/LICENSE.txt).

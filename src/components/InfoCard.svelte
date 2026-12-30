@@ -146,22 +146,25 @@
 {/snippet}
 
 {#snippet wordFooterElement(
-  word: Partial<
-    Pick<PhraseDto.Output.Get, 'hsk' | 'rank' | 'measureWord' | 'source'>
-  >,
+  word: Partial<Pick<PhraseDto.Output.Get, 'rank' | 'measureWord' | 'source'>>,
+  hsk: string | null,
   action: Snippet | undefined = undefined,
 )}
   {const isAi = $derived(word.source === 'LLM')}
-  {const hasHsk = $derived(!hideUnknownValues(word.hsk))}
   {const hasRank = $derived(!hideUnknownValues(word.rank))}
-  {#if isAi || hasHsk || hasRank || word.measureWord || action}
+  {#if isAi || hsk || hasRank || word.measureWord || action}
     <div
       class="flex min-h-7 items-center gap-2 bg-secondary-50-950/50 justify-between text-sm px-2"
     >
       {#if isAi}{@render aiBadge()}{/if}
-      {#if hasHsk}
-        <div class="flex shrink-0 gap-1 place-items-baseline">
-          <span class="w-[1ch]">{word.hsk}</span>
+      {#if hsk}
+        <div
+          class="flex shrink-0 gap-1 place-items-baseline"
+          title={hsk.startsWith('≈')
+            ? 'Estimated by how often the word is used'
+            : undefined}
+        >
+          <span>{hsk}</span>
           <span class="text-xs opacity-50 mr-1 tracking-tighter">HSK</span>
         </div>
       {/if}

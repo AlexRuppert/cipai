@@ -178,6 +178,7 @@ export abstract class LibraryService {
           pinyin: phrasesTable.pinyinText,
           source: phrasesTable.source,
           hsk: phrasesTable.hsk,
+          rank: phrasesTable.rank,
         })
         .from(flashcardsTable)
         .innerJoin(phrasesTable, eq(flashcardsTable.phraseId, phrasesTable.id))
