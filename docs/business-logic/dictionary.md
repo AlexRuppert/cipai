@@ -35,7 +35,7 @@ An entry shows the HSK level that the syllabus of November 2025 gives the word, 
 "≈ 5 HSK": the level whose number of most frequent words includes this one. Without a known frequency, as for 网约车, there is no level. Cards of characters show only official ones.
 The number with # is the place of the word by how often films and books use it.
 
-For the words of HSK 1 to 4, the one to three meanings to learn first come at the start. Notes such as "Taiwan pr." come last. Old meanings and references to variants
+For the official HSK words, the one to three meanings to learn first come at the start. For 42 of them, the usual meaning was missing and is added by hand. Notes such as "Taiwan pr." come last. Old meanings and references to variants
 are left out, unless an entry has nothing else. An entry that only names another word, such as 一点儿, also shows the meanings of that one. Words with only old meanings are never suggested.
 
 ## Correcting entries

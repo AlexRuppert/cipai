@@ -62,6 +62,14 @@ export function readMeanings({ simp, definitions }: SourceEntry): string[] {
   return [...all.filter((text) => !isNote(text)), ...all.filter(isNote)]
 }
 
+/** Puts meanings written by hand before those of the source, which lacks them. */
+export function addMeanings(definitions: string[], added: string[]): string[] {
+  const known = added.filter((text) => definitions.includes(text))
+  if (known.length)
+    throw new Error(`The source has these meanings itself: ${known}`)
+  return [...added, ...definitions]
+}
+
 /** Moves the meanings to learn first to the front. Each is given in full or by its start. */
 export function putFirst(definitions: string[], starts: string[]): string[] {
   const main = starts.map((start) => {

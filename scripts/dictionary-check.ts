@@ -1,6 +1,7 @@
 // Checks the generated words and characters in dist/seeds the way a learner meets them:
 //   bun run dictionary:check             everything, in about 30 seconds
 //   bun run dictionary:check reader ...  only some of: entries, parts, reader, search
+//   bun run dictionary:check misses      search, and each translation that finds another word first
 // Run it after a change to the source, the seeds, the reader or the search, after
 // `bun run seed:generate`. Needs no database: the search uses one in memory.
 import '../src/test/preload'
@@ -179,7 +180,7 @@ function wordsByTranslation() {
   return Map.groupBy(words, ({ query }) => query)
 }
 
-async function checkSearch() {
+async function checkSearch(showMisses = false) {
   const { runMigrations } = await import('@/server/db/migration')
   const { initializePhraseDefinitionsFts } = await import('@/server/db/fts')
   const { PhrasesService } =
@@ -205,6 +206,10 @@ async function checkSearch() {
     const [first] = await PhrasesService.searchPhrases(query, '')
     const name = `${first?.charText} ${first?.pinyinText}`
     if (words.some(({ word }) => word === name)) found++
+    else if (showMisses)
+      console.log(
+        `  ${query} finds ${name}, not ${words.map(({ word }) => word).join(', ')}`,
+      )
   }
   console.log(
     `search: ${found} of ${translations.size} translations find their word of HSK 1 to ${BASIC_LEVELS} first.`,
@@ -215,7 +220,8 @@ const checks: Record<string, () => void | Promise<void>> = {
   entries: checkEntries,
   parts: checkParts,
   reader: checkReader,
-  search: checkSearch,
+  search: () => checkSearch(),
+  misses: () => checkSearch(true),
 }
 const chosen = process.argv.slice(2)
 const unknown = chosen.filter((name) => !checks[name])
@@ -225,4 +231,4 @@ if (unknown.length) {
 }
 phrases = [...(await loadPhraseSeeds()), ...EXTRA_ENTRIES]
 for (const [name, check] of Object.entries(checks))
-  if (!chosen.length || chosen.includes(name)) await check()
+  if (chosen.length ? chosen.includes(name) : name !== 'misses') await check()

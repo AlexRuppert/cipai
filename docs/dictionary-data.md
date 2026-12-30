@@ -33,7 +33,8 @@ undo a choice.
 
 | File | Contents |
 | --- | --- |
-| [main-meanings.json](../src/seeding/main-meanings.json) | The one to three meanings to show first, each by its start. No meaning is rewritten or removed. All words of HSK 1 to 4 were checked; those that are missing were fine. |
+| [main-meanings.json](../src/seeding/main-meanings.json) | The one to three meanings to show first, each by its start. It never rewrites or removes one. All official HSK words were checked; those that are missing were fine. |
+| [added-meanings.json](../src/seeding/added-meanings.json) | Usual meanings of official words that the source lacks, such as 夫人 "wife". They come first, unless main-meanings.json names an order. The generator stops once the source has the same text itself; then remove it here. |
 | [measure-words.json](../src/seeding/measure-words.json) | Measure words that the source lacks or has wrong. |
 | [character-parts.json](../src/seeding/character-parts.json) | Parts of characters that the source takes apart wrongly, short names for parts, and forms of the same part, such as 艸 and 艹. |
 | [character-readings.json](../src/assets/data/character-readings.json) | The usual readings of single characters, the first one first. |
@@ -46,7 +47,8 @@ undo a choice.
 1. Change the file or the generator, never `dist/seeds`.
 2. Run `bun run seed:generate`, then `bun run dictionary:check`. It checks the texts, readings, levels and parts, reads all sentences of the grammar with the
    reader, and searches for the [examples](../scripts/search-examples.ts), in about 30 seconds. Three examples do not find the expected word first: delicious, cities and glasses.
-   The last line is a measure of the search beyond the examples: 1,403 of 1,595 translations found their word of HSK 1 to 4 first in December 2026.
+   The last line is a measure of the search beyond the examples: 1,402 of 1,595 translations found their word of HSK 1 to 4 first in December 2026. `bun run dictionary:check misses` lists the
+   others, to compare before and after a change; many are fine, such as 丑 for "ugly".
 3. Add `seed dictionary --update` to the [production to-do](production-todo.md). The user runs it, also for the local database.
 
 For a newer edition of the source, also run `bun run scripts/hsk-lists.ts` before and `bun run grammar check` after step 2.

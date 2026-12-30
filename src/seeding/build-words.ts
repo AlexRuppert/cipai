@@ -5,10 +5,12 @@ import { getKey } from '@/lib/dictionary/dictionary'
 import { normalizePinyin } from '@/lib/dictionary/pinyin'
 import type { CharacterDto } from '@/server/api/dictionary/characters/characters.schema'
 import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
+import addedMeanings from './added-meanings.json'
 import mainMeanings from './main-meanings.json'
 import measureWords from './measure-words.json'
 import { followReferences } from './references'
 import {
+  addMeanings,
   mergeEntries,
   putFirst,
   rankByFrequency,
@@ -49,16 +51,17 @@ export function buildWords(): {
 } {
   const entries = mergeEntries(readSource())
   const ranks = rankByFrequency(entries, usualReadings)
+  const added = byKey<string[]>(addedMeanings)
   const own = new Map(
-    entries.map((entry) => [
-      getKey(entry.simp, entry.pinyin),
-      readMeanings(entry),
-    ]),
+    entries.map((entry) => {
+      const key = getKey(entry.simp, entry.pinyin)
+      return [key, addMeanings(readMeanings(entry), added.get(key) ?? [])]
+    }),
   )
   const main = byKey<string[]>(mainMeanings)
   // null for words that need none, such as 年
   const measures = byKey<string | null>(measureWords)
-  const unknown = [...main.keys(), ...measures.keys()].filter(
+  const unknown = [...added.keys(), ...main.keys(), ...measures.keys()].filter(
     (key) => !own.has(key),
   )
   if (unknown.length) throw new Error(`Not in the dictionary: ${unknown}`)

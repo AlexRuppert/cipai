@@ -345,7 +345,8 @@ Long entries show only their [most important meanings](concepts/ai.md#the-most-i
 ### New editions of the dictionary
 
 The entries come from CC-CEDICT, which keeps changing. The app adds what a learner needs: the usual reading first, the one to three meanings to learn
-first, measure words, HSK levels and the parts of characters. It chooses among the meanings but never rewrites them. When a newer edition is loaded:
+first, measure words, HSK levels and the parts of characters. It chooses among the meanings but never
+rewrites them. Only where the usual meaning of an official word is missing, such as 夫人 "wife", it is added by hand. When a newer edition is loaded:
 
 - **Users lose nothing.** Cards, marks, lists and texts stay, and follow a word whose reading was corrected.
 - **Corrections stay,** and so does everything that AI or a user wrote. The rest of an entry that AI completed is renewed, so that old errors do not stay in it.

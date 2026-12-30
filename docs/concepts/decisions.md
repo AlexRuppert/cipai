@@ -234,7 +234,8 @@
 | 2026-12-30 | A new edition also renews entries to which AI only added something, so that old errors do not stay in them. What AI added and people corrected stays. Before, these entries were never changed. |
 | 2026-12-30 | Official HSK words show their level, all others an estimate with "≈". Rejected: only official levels, and a rough number for every word that looks official, as before. |
 | 2026-12-30 | A level in the filters finds the official words, and a chip "≈" adds the estimated ones. Rejected: always both, or never the estimated ones. |
-| 2026-12-30 | For the words of HSK 1 to 4, the most important meanings are chosen by hand and only put first. Five are shown as before. Rejected: showing only the chosen ones, as after "Explain". |
+| 2026-12-30 | For the official words of all HSK levels, the most important meanings are chosen by hand and only put first. Five are shown as before. Rejected: showing only the chosen ones, as after "Explain". |
+| 2026-12-30 | Where the dictionary lacks the usual meaning of an official word, such as 夫人 "wife", it is added by hand. The existing meanings are still never rewritten. Before, the app only chose among them. |
 
 Add a row when a product decision is made or reversed, and update the rules
 in [concepts](../concepts.md) or [AI](ai.md) to match.

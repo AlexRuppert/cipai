@@ -31,6 +31,9 @@ const USUAL: Record<string, string> = {
   呵: 'he1',
   眯: 'mi1',
   熨: 'yun4',
+  媳妇: 'xi2fu5',
+  下场: 'xia4chang5',
+  烟火: 'yan1huo5',
 }
 /** Chosen by hand: the only reading to learn, where the syllabus names one with another meaning. */
 const MEANT: Record<string, string> = {

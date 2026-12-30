@@ -126,8 +126,6 @@ Times are from December 2026, in Edge with the CPU slowed down four times.
   real use.
 - **Custom entries:** should users be able to write their own entries? The app
   has no screen for this today. If so, who may correct them?
-- **Dictionary quality:** whether the words of HSK 5 to 9 also need their most important meanings put first by hand, as those of [HSK 1 to 4](dictionary-data.md#files-made-by-hand). So
-  far, only the ones that looked wrong were corrected.
 - **AI features:** which action comes next; whether and where to save comparisons.
 - **AI search:** what a good result looks like, and how to handle wrong or invalid results.
 - **Checking spoken tones:** the limits come from synthetic voices; compare them again after real use, also which level of strictness should be the default, above all for pairs

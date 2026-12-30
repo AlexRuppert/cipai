@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test'
 import {
   mergeEntries,
+  addMeanings,
   putFirst,
   rankByFrequency,
   readMeanings,
@@ -156,4 +157,9 @@ test('the meanings to learn first are given in full or by their start', () => {
   ])
   expect(() => putFirst(all, ['a'])).toThrow('2 meanings start with "a"')
   expect(() => putFirst(all, ['x'])).toThrow('0 meanings start with "x"')
+})
+
+test('adds meanings by hand until the source has them itself', () => {
+  expect(addMeanings(['lady'], ['wife'])).toEqual(['wife', 'lady'])
+  expect(() => addMeanings(['lady', 'wife'], ['wife'])).toThrow('wife')
 })
