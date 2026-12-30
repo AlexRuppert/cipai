@@ -16,10 +16,10 @@ function packFile(name: string) {
   return packed
 }
 
-const isTextFile = (value: unknown): value is BunFile =>
+const isPackable = (value: unknown): value is BunFile =>
   value instanceof Blob &&
   'name' in value &&
-  /^text\/|javascript|json|svg/.test(value.type)
+  /^text\/|javascript|json|svg|wasm/.test(value.type)
 
 /**
  * Sends large JSON responses and the files of the UI with gzip. In the server, not left
@@ -32,7 +32,7 @@ export const compression = new Elysia({ name: 'compression' }).mapResponse(
     const isData =
       Array.isArray(responseValue) ||
       Object.getPrototypeOf(responseValue ?? 0) === Object.prototype
-    const isFile = isTextFile(responseValue)
+    const isFile = isPackable(responseValue)
     if (!isData && !isFile) return
     if (!request.headers.get('accept-encoding')?.includes('gzip')) return
     const json = isFile ? '' : JSON.stringify(responseValue)

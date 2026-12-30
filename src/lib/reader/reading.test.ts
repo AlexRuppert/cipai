@@ -10,6 +10,7 @@ import {
   MAX_TEXT_LENGTH,
   measureText,
   nextLines,
+  nextWord,
   statusOf,
   levelOfText,
   withAdded,
@@ -320,6 +321,11 @@ test('a sentence is found by its words, not by its punctuation', () => {
   expect(wordsWithin(tokens, [0, 4])).toEqual([1, 3])
   expect(wordsWithin(tokens, [4, 4])).toBeUndefined()
   expect(wordsWithin(tokens, [-1, -1])).toBeUndefined()
+  // the arrows skip punctuation and stop at both ends
+  expect(nextWord(tokens, 0, 1)).toBe(1)
+  expect(nextWord(tokens, 4, -1)).toBe(3)
+  expect(nextWord(tokens, 3, 1)).toBeUndefined()
+  expect(nextWord(tokens, 1, -1)).toBeUndefined()
 })
 
 test('a stored text is used as far as it is valid', () => {

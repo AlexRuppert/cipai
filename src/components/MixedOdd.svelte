@@ -3,7 +3,7 @@
   import { createDoubleTapGuard } from '@/lib/double-tap'
   import type { GrammarWords } from '@/lib/grammar/grammar-words.svelte'
   import { textOf, withOdd, type OddQuestion } from '@/lib/mixed-practice/round'
-  import { answerKeys } from '@/lib/shortcuts'
+  import { digitKey } from '@/lib/shortcuts'
   import AnswerOption from './AnswerOption.svelte'
   import GrammarPlain from './GrammarPlain.svelte'
   import MainButton from './MainButton.svelte'
@@ -39,16 +39,7 @@
   const choices = $derived(
     shown.flatMap(({ pinyin }, index) => (pinyin ? [index] : [])),
   )
-  const handleKey = answerKeys(
-    () => chosen !== null && onNext(),
-    (index) => {
-      const choice = choices[index]
-      if (choice !== undefined) choose(choice)
-    },
-  )
 </script>
-
-<svelte:window onkeydown={handleKey} />
 
 <TrainingStep label={TITLE}>
   <p class="heading">{TITLE}</p>
@@ -57,6 +48,7 @@
       {#if word.pinyin}
         {const isOdd = $derived(chosen !== null && word.text === odd)}
         <AnswerOption
+          key={digitKey(choices.indexOf(index))}
           class="min-h-12 min-w-11 justify-center px-2 py-1.5"
           state={isOdd ? 'right' : chosen === index ? 'wrong' : null}
           label={word.text}

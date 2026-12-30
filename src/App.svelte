@@ -22,6 +22,7 @@
   import CorrectionDialog from '@/components/CorrectionDialog.svelte'
   import DebugMenu from '@/components/DebugMenu.svelte'
   import GrammarSheet from '@/components/GrammarSheet.svelte'
+  import Hotkeys from '@/components/Hotkeys.svelte'
   import OfflineSign from '@/components/OfflineSign.svelte'
   import MoreTile from '@/components/MoreTile.svelte'
   import NoteDialog from '@/components/NoteDialog.svelte'
@@ -38,6 +39,7 @@
   import { cardOfOpenNote } from '@/stores/notes'
   import { loadUserSettings } from '@/stores/user-settings'
   import { fitButtons } from '@/lib/footer'
+  import { keyHint } from '@/lib/shortcuts'
   import { openMixUps } from '@/lib/mix-ups/mix-ups'
   import { planPath } from '@/lib/flashcard/session-plan'
   import { POPUP_ROOM } from '@/lib/popup-room'
@@ -60,6 +62,8 @@
     path?: string
     /** Its `data-screen` in app.css, if that is not the one of the route. */
     color?: string
+    /** Opens it from More. */
+    key?: string
   }
   interface Group {
     title: string
@@ -80,6 +84,7 @@
         {
           route: '/review',
           label: 'New words',
+          key: 'N',
           icon: Sprout,
           path: planPath({ isLearning: true }),
           color: 'new-words',
@@ -87,36 +92,54 @@
         {
           route: '/review',
           label: 'Known words',
+          key: 'K',
           icon: Dumbbell,
           path: planPath({ isPractice: true, only: {}, sort: 'unseen' }),
         },
-        { route: '/practice', label: 'AI exercises', icon: Shuffle },
+        { route: '/practice', label: 'AI exercises', key: 'E', icon: Shuffle },
       ],
     },
     {
       title: 'Train',
       screens: [
-        { route: '/characters', label: 'Characters', icon: Languages },
-        { route: '/grammar', label: 'Grammar', icon: Blocks },
-        { route: '/tones', label: 'Tones', icon: Ear },
+        {
+          route: '/characters',
+          label: 'Characters',
+          key: 'C',
+          icon: Languages,
+        },
+        { route: '/grammar', label: 'Grammar', key: 'G', icon: Blocks },
+        { route: '/tones', label: 'Tones', key: 'T', icon: Ear },
         ...(openMixUps(mixUps.value).length
-          ? [{ route: '/mix-ups' as const, label: 'Mix-ups', icon: Split }]
+          ? [
+              {
+                route: '/mix-ups' as const,
+                label: 'Mix-ups',
+                key: 'M',
+                icon: Split,
+              },
+            ]
           : []),
       ],
     },
     {
       title: 'My learning',
       screens: [
-        { route: '/lists', label: 'Lists', icon: ListTree },
-        { route: '/tags', label: 'Tags', icon: Tags },
-        { route: '/statistics', label: 'Statistics', icon: ChartColumn },
+        { route: '/lists', label: 'Lists', key: 'L', icon: ListTree },
+        { route: '/tags', label: 'Tags', key: 'A', icon: Tags },
+        {
+          route: '/statistics',
+          label: 'Statistics',
+          key: 'S',
+          icon: ChartColumn,
+        },
       ],
     },
   ])
   /** The last row of More, together with the debug tools. */
   const APP_SCREENS: Screen[] = [
-    { route: '/settings', label: 'Settings', icon: Settings2 },
-    { route: '/login', label: 'Account', icon: UserRound },
+    { route: '/settings', label: 'Settings', key: 'I', icon: Settings2 },
+    { route: '/login', label: 'Account', key: 'U', icon: UserRound },
   ]
   /** As the class `max-w-md`, so that the buttons stay together on a wide screen. */
   const MAX_FOOTER_WIDTH = 448
@@ -167,6 +190,25 @@
     push(path ?? route)
   }
 
+  const isFooterShown = $derived(
+    !isFooterHidden.value && !WITHOUT_FOOTER.includes(router.location),
+  )
+  const MORE_DIGIT = FOOTER.length + 1
+  const digitOf = (route: ViewMode) =>
+    FOOTER.findIndex((screen) => screen.route === route) + 1
+
+  /** Not over a dialog, whose input would be lost. More is one too, but has none. */
+  function openByDigit(digit: number, hasPopup: boolean): boolean {
+    if (hasPopup && !isMoreOpen) return false
+    if (digit === MORE_DIGIT && isFooterShown) {
+      isMoreOpen = !isMoreOpen
+      return true
+    }
+    const screen = FOOTER[digit - 1]
+    if (screen) openFromMore(screen)
+    return !!screen
+  }
+
   const TAB_CLASS =
     'btn relative flex w-full flex-1 flex-col items-center justify-center gap-0.5 p-2 rounded-none text-xs transition-colors'
   function tabColor(isActive: boolean) {
@@ -202,6 +244,7 @@
     data-screen={route}
     class={[TAB_CLASS, tabColor(activeView === route)]}
     aria-current={activeView === route ? 'page' : undefined}
+    {...keyHint(`Alt ${digitOf(route)}`)}
     onclick={() => goRoute(route)}
   >
     {@render tabContent(activeView === route, label, Icon, 'text-(--screen)')}
@@ -209,10 +252,11 @@
 {/snippet}
 
 {#snippet moreTile(screen: Screen)}
-  {const { route, label, icon, path, color } = $derived(screen)}
+  {const { route, label, icon, path, color, key } = $derived(screen)}
   <MoreTile
     {label}
     {icon}
+    {key}
     data-screen={color ?? route}
     isActive={!path && activeView === route}
     onclick={() => openFromMore(screen)}
@@ -228,6 +272,7 @@
     <Popover.Trigger
       data-screen={isMoreActive ? activeView : undefined}
       class={[TAB_CLASS, tabColor(isMoreActive)]}
+      {...keyHint(`Alt ${MORE_DIGIT}`)}
     >
       {@render tabContent(isMoreActive, 'More', Ellipsis)}
     </Popover.Trigger>
@@ -265,6 +310,9 @@
   </Popover>
 {/snippet}
 
+<!-- first, so that it sees a key before the screens do -->
+<Hotkeys onScreen={openByDigit} />
+
 <div
   class="h-svh installed:h-full grid grid-rows-[1fr_auto] pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]"
 >
@@ -277,8 +325,7 @@
   <footer
     class={[
       'border-t border-surface-300-700 bg-surface-50-950/92 shadow-[0_-8px_24px_rgb(0_0_0/0.08)] backdrop-blur-md pb-[env(safe-area-inset-bottom)]',
-      (isFooterHidden.value || WITHOUT_FOOTER.includes(router.location)) &&
-        'hidden',
+      !isFooterShown && 'hidden',
     ]}
   >
     {#if WITH_COMPARISON.includes(router.location)}<CompareBar />{/if}

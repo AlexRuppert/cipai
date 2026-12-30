@@ -1,5 +1,6 @@
 <!-- An entry of the More menu: an icon above a short name, three in a row. -->
 <script lang="ts">
+  import { hotkey } from '@/lib/shortcuts'
   import type { CustomElement } from '@/lib/svelte.svelte'
   import type { Component } from 'svelte'
 
@@ -8,11 +9,14 @@
     icon: Component<{ class?: string }>
     isActive?: boolean
     onclick: () => void
+    /** Opens it while the menu is open. */
+    key?: string
   }
   let {
     label,
     icon: Icon,
     isActive,
+    key,
     class: className,
     ...rest
   }: Props = $props()
@@ -26,6 +30,7 @@
     className,
   ]}
   aria-current={isActive ? 'page' : undefined}
+  {...key ? hotkey(key) : {}}
   {...rest}
 >
   <Icon class="size-5.5 text-(--screen)" />

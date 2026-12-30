@@ -12,7 +12,7 @@
     takeOut,
     type Places,
   } from '@/lib/grammar/places'
-  import { answerKeys } from '@/lib/shortcuts'
+  import { digitKey, hotkey } from '@/lib/shortcuts'
   import GrammarPlain from './GrammarPlain.svelte'
   import MainButton from './MainButton.svelte'
   import TrainingStep from './TrainingStep.svelte'
@@ -122,19 +122,14 @@
     if (isRight === null) check()
     else if (!isDoubleTap()) onNext()
   }
-
-  const handleKey = answerKeys(goOn, (index) => {
-    if (tiles[index]) put(index)
-  })
 </script>
-
-<svelte:window onkeydown={handleKey} />
 
 {#snippet tile(
   number: number,
   isOut: boolean,
   onclick: () => void,
   isWrong = false,
+  key?: string,
 )}
   {const { words: group } = $derived(tiles[number]!)}
   <button
@@ -147,6 +142,7 @@
     ]}
     aria-label={joinWords(group) + (isWrong ? ', does not belong here' : '')}
     disabled={isOut || isRight !== null}
+    {...key ? hotkey(key) : {}}
     {onclick}
     {@attach draggable({
       canDrag: () => !isOut && isRight === null && !drag,
@@ -231,7 +227,13 @@
         aria-label="Parts"
       >
         {#each tiles as _, index}
-          {@render tile(index, places.includes(index), () => put(index))}
+          {@render tile(
+            index,
+            places.includes(index),
+            () => put(index),
+            false,
+            digitKey(index),
+          )}
         {/each}
       </div>
     {/if}

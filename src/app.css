@@ -230,6 +230,41 @@ body {
   }
 }
 
+/* Skeleton leaves no space between the parts of an item and spreads them over its width. */
+[data-scope='menu'][data-part='item'] {
+  @apply justify-start gap-3 px-3;
+}
+
+/* A tint in the color of the text, for a control under the mouse: `hover:tint-12` is 12%. */
+@utility tint-* {
+  background-image: linear-gradient(
+    color-mix(in oklab, currentcolor calc(--value(integer) * 1%), transparent) 0
+      0
+  );
+}
+
+/* Skeleton changes the brightness of controls under the mouse with a filter. While a filter changes,
+   the browser draws the page around it in other layers, and all text jitters. */
+.btn,
+.btn-icon,
+.chip,
+.chip-icon,
+button.card,
+a.card,
+[data-scope='radio-group'][data-part='item'],
+[data-scope='toast'] button {
+  @variant hover {
+    filter: none;
+
+    &:not(:disabled) {
+      @apply tint-12;
+    }
+  }
+}
+.checkbox:hover {
+  filter: none;
+}
+
 /* For popups and content that appears. With reduced motion they only fade. */
 @utility animate-rise-in {
   --rise: 0.5rem;
@@ -279,4 +314,9 @@ body {
     opacity: 0;
     transform: translateY(var(--rise));
   }
+}
+
+/* The card that the arrow keys have reached. Inside, because the list cuts off what is around it. */
+[data-svl-item]:focus {
+  @apply rounded-lg outline-2 -outline-offset-2 outline-primary-400;
 }

@@ -5,7 +5,8 @@
   import ReaderWord from '@/components/ReaderWord.svelte'
   import { ReaderApi } from '@/lib/api/reader'
   import type { LoadedText } from '@/lib/reader/loaded-text.svelte'
-  import { readingsOf, wordsWithin } from '@/lib/reader/reading'
+  import { nextWord, readingsOf, wordsWithin } from '@/lib/reader/reading'
+  import { openPopup, shortcutKey } from '@/lib/shortcuts'
   import { TextPlayer } from '@/lib/speech/text-player.svelte'
   import PlayerBar from '@/components/PlayerBar.svelte'
   import { piecesAt } from '@/lib/reader/sentence-parts'
@@ -34,6 +35,8 @@
     options: () => savedText.value,
   })
   export const isPlayerOpen = () => player.position !== null
+  /** The details of a word take its place. */
+  export const isPlayerShown = () => isPlayerOpen() && selected === null
 
   /** Starts with the sentence of the tapped word, or else with the first one on the screen. */
   export function togglePlayer() {
@@ -141,11 +144,51 @@
     prepareReading([{ text, words, place: 'reader' }])
   }
 
-  /** The focus goes back to the word, which opened the details. */
+  /** From within the details, the focus goes back to the word, which opened them. */
   function closeWord() {
     const word = selected === null ? null : elementOf(selected)
+    const focused = document.activeElement
+    const isInDetails =
+      focused !== document.body && !scroller?.contains(focused)
     selected = null
-    word?.focus({ preventScroll: true })
+    if (isInDetails) word?.focus({ preventScroll: true })
+  }
+
+  /** To the next word or the one before; from no word, to the first one on the screen. */
+  async function moveSelection(by: 1 | -1) {
+    const next =
+      selected === null ? firstVisible() : nextWord(loaded.tokens, selected, by)
+    if (next === undefined) return
+    // otherwise Space would press the word that was focused before
+    if (document.activeElement instanceof HTMLElement)
+      document.activeElement.blur()
+    await select(next)
+  }
+
+  /** Q and W are next to each other and near Space, so that one hand is enough. */
+  const STEP_KEYS: Record<string, 1 | -1> = {
+    q: -1,
+    w: 1,
+    arrowleft: -1,
+    arrowright: 1,
+  }
+
+  /** The keys that have no button here at the moment. */
+  function handleKey(event: KeyboardEvent) {
+    if (event.key === 'Escape') {
+      if (event.defaultPrevented || openPopup()) return
+      if (selected !== null) closeWord()
+      else if (isPlayerOpen()) player.close()
+      return
+    }
+    const key = shortcutKey(event)?.toLowerCase()
+    if (!key) return
+    const by = STEP_KEYS[key]
+    if (by) {
+      event.preventDefault()
+      if (isPlayerShown()) player.skip(by)
+      else if (selected !== null || by === 1) moveSelection(by)
+    } else if (key === 'r' && isPlayerShown()) player.again()
   }
 
   function chooseReading({ charText, id }: ReaderDto.Word) {
@@ -170,12 +213,7 @@
   })
 </script>
 
-<svelte:window
-  onkeydown={(event) => {
-    if (event.key === 'Escape' && !event.defaultPrevented && selected !== null)
-      closeWord()
-  }}
-/>
+<svelte:window onkeydown={handleKey} />
 
 <div
   bind:this={scroller}

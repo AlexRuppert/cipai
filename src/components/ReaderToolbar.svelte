@@ -7,6 +7,7 @@
   import ActionMenu from '@/components/ActionMenu.svelte'
   import PinyinButton from '@/components/PinyinButton.svelte'
   import SearchModeSwitch from '@/components/SearchModeSwitch.svelte'
+  import { hotkey } from '@/lib/shortcuts'
   import { savedText, updateSavedText } from '@/stores/reader'
   import ArrowLeft from '@lucide/svelte/icons/arrow-left'
   import Headphones from '@lucide/svelte/icons/headphones'
@@ -22,6 +23,8 @@
     /** How many words and grammar points the user does not know well. */
     toLearn: number
     isPlayerOpen: boolean
+    /** Whether its row with the buttons is on the screen. */
+    isPlayerShown: boolean
     /** Asks AI for all help once more; missing if there is none yet. */
     onPrepareAgain?: () => void
     onPlayer: () => void
@@ -33,6 +36,7 @@
     tab,
     toLearn,
     isPlayerOpen,
+    isPlayerShown,
     onTab,
     onBack,
     onEdit,
@@ -125,6 +129,7 @@
       ]}
       aria-label="Hear the text"
       title="Hear the text"
+      {...isPlayerShown ? {} : hotkey('Space', 'Hear the text')}
       aria-pressed={isPlayerOpen}
       onclick={onPlayer}
     >

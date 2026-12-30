@@ -3,6 +3,7 @@
   import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
   import type { RecognitionAttemptResult } from '@/lib/speech/speech-recognition'
 
+  import { hotkey } from '@/lib/shortcuts'
   import AddToLibraryButton from './AddToLibraryButton.svelte'
   import Card from './Card.svelte'
   import {
@@ -158,6 +159,7 @@
           charText={phrase.charText}
           pinyinText={phrase.pinyinText}
           class="btn-icon-xl"
+          key="P"
         />
         {#if enableAddToLibrary}
           <AddToLibraryButton
@@ -165,6 +167,7 @@
             {isInLibrary}
             {isJustAdded}
             onAdded={() => onAdded?.(phrase.key)}
+            {...hotkey('A', 'Add to library')}
             class="btn-icon-xl"
           />
         {/if}

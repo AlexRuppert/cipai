@@ -10,6 +10,7 @@
     type ReviewRating,
     type SelectedRatings,
   } from '@/lib/flashcard/review'
+  import { keyHint } from '@/lib/shortcuts'
   import type { CardDirection } from '@/server/db/schema'
   import MainButton from './MainButton.svelte'
 
@@ -18,6 +19,8 @@
     selected: SelectedRatings
     /** Outlined, because the keyboard rates it next. */
     marked?: CardDirection
+    /** The same, also before a key was pressed. */
+    keyed?: CardDirection
     hasConfirm?: boolean
     canConfirm?: boolean
     onRate: (direction: CardDirection, rating: ReviewRating) => void
@@ -27,6 +30,7 @@
     directions,
     selected,
     marked,
+    keyed,
     hasConfirm = false,
     canConfirm = false,
     onRate,
@@ -69,7 +73,7 @@
           {name}
         </p>
         <div class="mt-0.5 grid grid-cols-[1fr_1.4fr_1fr] gap-0.5">
-          {#each RATINGS as rating (rating)}
+          {#each RATINGS as rating, index (rating)}
             {const {
               label,
               icon: Icon,
@@ -79,11 +83,12 @@
             <button
               type="button"
               class={[
-                'flex h-20 flex-col items-center justify-center text-xs outline-none transition-[background-color,opacity,filter] duration-150 hover:brightness-125 focus-visible:brightness-150 active:brightness-150 motion-reduce:transition-none',
+                'flex h-20 flex-col items-center justify-center text-xs outline-none transition-[background-color,opacity] duration-150 hover:tint-12 focus-visible:tint-25 active:tint-25 motion-reduce:transition-none',
                 chosen === rating ? chosenClass : colors.part,
                 chosen && chosen !== rating && 'opacity-60',
               ]}
               aria-label={label}
+              {...keyed === direction ? keyHint(String(index + 1)) : {}}
               aria-pressed={chosen === rating}
               onmousedown={keepFocus}
               onclick={() => handleTap(() => onRate(direction, rating))}
@@ -106,6 +111,7 @@
   {#if hasConfirm}
     <MainButton
       isDisabled={!canConfirm}
+      keys={keyHint('Space')}
       onmousedown={keepFocus}
       onclick={() => handleTap(onConfirm)}
     >

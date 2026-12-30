@@ -29,6 +29,7 @@
   caption={CAPTIONS[mode]}
   label={`Pinyin: ${mode}`}
   title="Which words have pinyin"
+  key="Y"
   onclick={change}
 >
   <span class="text-base leading-5 font-medium" aria-hidden="true">pīn</span>

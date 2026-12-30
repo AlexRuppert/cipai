@@ -3,7 +3,7 @@
   import { splitAtGap, type TrainingWord } from '@/lib/characters/training'
   import { convertPinyinToToneMarks } from '@/lib/dictionary/pinyin'
   import { createDoubleTapGuard } from '@/lib/double-tap'
-  import { answerKeys } from '@/lib/shortcuts'
+  import { digitKey } from '@/lib/shortcuts'
   import { rememberChoice } from '@/stores/mix-ups'
   import type { CharactersDto } from '@/server/api/characters/characters.schema'
   import AnswerBox from './AnswerBox.svelte'
@@ -57,17 +57,7 @@
         offered: question.options,
       })
   }
-
-  const handleKey = answerKeys(
-    () => chosen && onNext(),
-    (index) => {
-      const option = question.options[index]
-      if (option) choose(option)
-    },
-  )
 </script>
-
-<svelte:window onkeydown={handleKey} />
 
 <TrainingStep
   label={question.kind === 'sound'
@@ -156,10 +146,11 @@
   {/if}
   {#snippet actions()}
     <div class="grid w-full max-w-sm grid-cols-4 gap-2">
-      {#each question.options as option (option)}
+      {#each question.options as option, index (option)}
         {const isRight = $derived(!!chosen && option === right)}
         {const isWrong = $derived(option === chosen && option !== right)}
         <AnswerOption
+          key={digitKey(index)}
           class={[
             'h-20 justify-center',
             question.kind === 'sound' ? 'text-lg' : 'text-4xl',

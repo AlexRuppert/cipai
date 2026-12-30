@@ -32,6 +32,7 @@ and validation instructions.
 | --- | --- |
 | UI routes and views | [src/routes.ts](../src/routes.ts), [src/views](../src/views) |
 | Reusable UI | [src/components](../src/components) |
+| Keys | [rules, and which button has a key](../src/lib/shortcuts.ts), [pressing and showing them](../src/components/Hotkeys.svelte), [arrows in lists](../src/lib/list-keys.ts) |
 | API clients and browser state | [src/lib/api](../src/lib/api), [src/stores](../src/stores), [ways to other screens](../src/stores/links.ts) |
 | Search and dictionary | [searchDictionary.ts](../src/views/searchDictionary.ts), [entries, or the words of a sentence](../src/lib/search/dictionary-search.ts), [what is shown](../src/stores/search.svelte.ts), [dictionary service](../src/server/api/dictionary/phrases/phrases.service.ts), [dictionary helpers](../src/lib/dictionary) |
 | Order of meanings, what folds out | [rules](../src/lib/dictionary/meanings.ts), [on cards](../src/components/Meanings.svelte) |

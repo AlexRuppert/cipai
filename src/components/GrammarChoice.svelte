@@ -4,7 +4,6 @@
   import { joinWords, readWords } from '@/lib/grammar/grammar'
   import type { GrammarWords } from '@/lib/grammar/grammar-words.svelte'
   import type { GapQuestion, PickQuestion } from '@/lib/grammar/practice'
-  import { answerKeys } from '@/lib/shortcuts'
   import AnswerOptions from './AnswerOptions.svelte'
   import GapSentence from './GapSentence.svelte'
   import GrammarAnswer from './GrammarAnswer.svelte'
@@ -43,17 +42,7 @@
     chosen = option
     onAnswer(option === right)
   }
-
-  const handleKey = answerKeys(
-    () => chosen && onNext(),
-    (index) => {
-      const option = options[index]
-      if (option) choose(joinWords(option))
-    },
-  )
 </script>
-
-<svelte:window onkeydown={handleKey} />
 
 <TrainingStep
   label={isGap ? 'Which word is missing?' : 'Which sentence is right?'}

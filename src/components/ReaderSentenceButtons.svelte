@@ -2,6 +2,7 @@
 <script lang="ts">
   import { canExplain } from '@/lib/reader/sentence-explanation'
   import type { SentencePiece } from '@/lib/reader/sentence-parts'
+  import { hotkey } from '@/lib/shortcuts'
   import { awaitedText, readAloud } from '@/lib/speech/tts'
   import { explainInText, sentenceState } from '@/stores/text-help'
   import AudioLines from '@lucide/svelte/icons/audio-lines'
@@ -35,6 +36,7 @@
     label="Sentence"
     busyLabel="Asking…"
     title="Explain the sentence"
+    key="T"
     isBusy={status?.isLoading}
     isOpen={isExplained ? isOpen : undefined}
     onclick={explain}
@@ -47,7 +49,7 @@
     awaitedText.value === sentence && 'animate-awaited',
   ]}
   aria-label="Read the sentence aloud"
-  title="Read the sentence aloud"
+  {...hotkey('R', 'Read the sentence aloud')}
   onclick={() => readAloud({ text: sentence, words: pieces, place: 'reader' })}
 >
   <AudioLines class="size-5" />

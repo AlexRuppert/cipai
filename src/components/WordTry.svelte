@@ -10,7 +10,7 @@
     type Try,
   } from '@/lib/flashcard/introduction'
   import type { ReviewItem } from '@/lib/flashcard/review'
-  import { answerKeys, shortcutKey } from '@/lib/shortcuts'
+  import { digitKey, hotkey } from '@/lib/shortcuts'
   import { getVoicePlace } from '@/lib/speech/place'
   import { readAloud } from '@/lib/speech/tts'
   import { explainChange, spokenTones } from '@/lib/tones/tones'
@@ -142,20 +142,7 @@
   function goOn() {
     if (isDone && !isDisabled) onNext(isRight)
   }
-
-  const handleAnswerKey = answerKeys(goOn, (index) => {
-    const option = options[index]
-    if (option) choose(option)
-  })
-
-  function handleKey(event: KeyboardEvent) {
-    if ((isDone || canHearFirst) && shortcutKey(event)?.toLowerCase() === 'p')
-      play()
-    else handleAnswerKey(event)
-  }
 </script>
-
-<svelte:window onkeydown={handleKey} />
 
 {#snippet pinyinAndMeaning()}
   <p class="text-center">
@@ -229,7 +216,11 @@
     <div class="flex items-center justify-center gap-1">
       <p class="text-center text-5xl" lang="zh">{phrase.charText}</p>
       {#if question.kind === 'meaning'}
-        <ReadButton charText={phrase.charText} pinyinText={phrase.pinyinText} />
+        <ReadButton
+          charText={phrase.charText}
+          pinyinText={phrase.pinyinText}
+          key="P"
+        />
       {/if}
     </div>
   {/if}
@@ -253,6 +244,7 @@
         {#if tones}<ToneContour {tones} class="h-8 shrink-0" />{/if}
         <ReadButton
           class="ml-auto"
+          key="P"
           charText={phrase.charText}
           pinyinText={phrase.pinyinText}
         />
@@ -280,13 +272,14 @@
           'grid-cols-3',
       ]}
     >
-      {#each options as option (option)}
+      {#each options as option, index (option)}
         {const isChosen = $derived(chosen.includes(option))}
         {const isGood = $derived(
           isDone && right.includes(option) && (!isChosen || isInPlace(option)),
         )}
         {const isBad = $derived(isDone && isChosen && !isGood)}
         <AnswerOption
+          key={digitKey(index)}
           class={[
             'justify-center px-7 py-2',
             isTile
@@ -318,7 +311,9 @@
       {/each}
     </div>
     {#if onKnown && !isDone}
-      <MainButton isSecond onclick={onKnown}>I know this</MainButton>
+      <MainButton isSecond keys={hotkey('K')} onclick={onKnown}>
+        I know this
+      </MainButton>
     {:else}
       <MainButton isShown={isDone} onclick={goOn}>
         {isGuess ? 'Show me more' : 'Next'}

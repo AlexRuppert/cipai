@@ -8,7 +8,7 @@
     type ReviewRating,
     type SelectedRatings,
   } from '@/lib/flashcard/review'
-  import { shortcutKey } from '@/lib/shortcuts'
+  import { keyHint, shortcutKey } from '@/lib/shortcuts'
   import type { CardDirection } from '@/server/db/schema'
   import { userSettings } from '@/stores/user-settings'
   import MainButton from './MainButton.svelte'
@@ -109,6 +109,7 @@
     directions,
     selected,
     marked: usesKeyboard ? marked : undefined,
+    keyed: marked,
     hasConfirm,
     canConfirm: !!ratings && !isDisabled,
     onRate: rate,
@@ -120,5 +121,7 @@
     <RatingDial {...shared} isLeft={userSettings.value.leftHanded} />
   {/if}
 {:else}
-  <MainButton onclick={handleReveal}>Show answer</MainButton>
+  <MainButton keys={keyHint('Space')} onclick={handleReveal}>
+    Show answer
+  </MainButton>
 {/if}

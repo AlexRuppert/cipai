@@ -8,7 +8,7 @@
     UntangleKind,
     UntangleQuestion,
   } from '@/lib/mix-ups/untangle'
-  import { answerKeys } from '@/lib/shortcuts'
+  import { digitKey } from '@/lib/shortcuts'
   import { getVoicePlace } from '@/lib/speech/place'
   import { readAloud } from '@/lib/speech/tts'
   import { rememberChoice } from '@/stores/mix-ups'
@@ -64,17 +64,7 @@
     onAnswer(option === question.right)
     if (question.kind !== 'hear') play()
   }
-
-  const handleKey = answerKeys(
-    () => isDone && onNext(),
-    (index) => {
-      const option = question.options[index]
-      if (option !== undefined) choose(option)
-    },
-  )
 </script>
-
-<svelte:window onkeydown={handleKey} />
 
 <TrainingStep label={title}>
   <p class="text-center text-sm opacity-70">{title}</p>
@@ -106,7 +96,11 @@
       {#each [word, pair[question.right ? 0 : 1]] as shown, index (index)}
         <div class={['flex items-center gap-3', index && 'opacity-70']}>
           <WordLines word={shown} />
-          <ReadButton charText={shown.charText} pinyinText={shown.pinyinText} />
+          <ReadButton
+            charText={shown.charText}
+            pinyinText={shown.pinyinText}
+            key={index ? undefined : 'P'}
+          />
         </div>
       {/each}
     </AnswerBox>
@@ -114,8 +108,9 @@
 
   {#snippet actions()}
     <div class="grid w-full max-w-sm grid-cols-2 gap-2">
-      {#each question.options as option (option)}
+      {#each question.options as option, index (option)}
         <AnswerOption
+          key={digitKey(index)}
           class={[
             'min-h-20 justify-center px-7 py-2',
             isAboutMeaning ? '' : 'text-3xl',

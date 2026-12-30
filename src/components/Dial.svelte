@@ -105,6 +105,7 @@
             aria-label={part.label}
             aria-pressed={part.isPressed}
             title={part.label}
+            {...part.keys}
             disabled={part.disabled}
             onmousedown={keepFocus}
             onclick={part.onclick}
@@ -129,6 +130,7 @@
         style={place(shape)}
         aria-label={hub.label}
         title={hub.label}
+        {...hub.keys}
         disabled={hub.disabled}
         onmousedown={keepFocus}
         onclick={hub.onclick}

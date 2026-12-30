@@ -82,8 +82,8 @@
       {/each}
     </dl>
     <p class="pt-3 text-xs opacity-70">
-      For new words and practice, Space presses the main button and 1 the other
-      one.
+      On every screen, tap Alt to see the keys on their buttons. Alt with a
+      digit opens Search, Library, Review and Reader.
     </p>
   </div>
 </BottomSheet>

@@ -3,6 +3,7 @@
   import { dialHeight } from '@/lib/dial'
   import { takeFocus } from '@/lib/focus'
   import type { SessionStep } from '@/lib/flashcard/session'
+  import { keyHint } from '@/lib/shortcuts'
   import { keepToastsAbove } from '@/lib/toast-room'
   import { userSettings } from '@/stores/user-settings'
   import type { ComponentProps, Snippet } from 'svelte'
@@ -111,6 +112,7 @@
             userSettings.value.leftHanded ? 'right-0' : 'left-0',
           ]}
           disabled={isBusy}
+          {...keyHint('S')}
           onclick={onSkip}
         >
           Skip for now

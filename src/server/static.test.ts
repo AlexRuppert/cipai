@@ -13,6 +13,7 @@ const FILES = {
   'sw.js': '',
   'assets/index-abc123.js': '1',
   'assets/large-abc123.js': SCRIPT,
+  'assets/voice-abc123.wasm': SCRIPT,
   'icon.png': SCRIPT,
 }
 let app: ReturnType<typeof createApp>
@@ -33,7 +34,7 @@ async function cacheControl(path: string) {
   return response.headers.get('cache-control')
 }
 
-test('scripts are compressed, pictures are not', async () => {
+test('scripts and WebAssembly are compressed, pictures are not', async () => {
   const get = (path: string, encoding = 'gzip, br') =>
     app.handle(
       new Request(`http://localhost${path}`, {
@@ -49,6 +50,9 @@ test('scripts are compressed, pictures are not', async () => {
     const bytes = new Uint8Array(await packed.arrayBuffer())
     expect(new TextDecoder().decode(Bun.gunzipSync(bytes))).toBe(SCRIPT)
   }
+  const program = await get('/assets/voice-abc123.wasm')
+  expect(program.headers.get('content-encoding')).toBe('gzip')
+  expect(program.headers.get('content-type')).toBe('application/wasm')
   const plain = await get('/assets/large-abc123.js', 'identity')
   expect(plain.headers.get('content-encoding')).toBeNull()
   expect(await plain.text()).toBe(SCRIPT)

@@ -2,6 +2,7 @@
 <script lang="ts">
   import { AFTER_SENTENCE, type AfterSentence } from '@/lib/reader/saved-text'
   import type { TextPlayer } from '@/lib/speech/text-player.svelte'
+  import { hotkey } from '@/lib/shortcuts'
   import { awaitedText } from '@/lib/speech/tts'
   import { keepToastsAbove } from '@/lib/toast-room'
   import { savedText, updateSavedText } from '@/stores/reader'
@@ -45,12 +46,17 @@
   }
 </script>
 
-{#snippet button(label: string, Icon: LucideIcon, onclick: () => void)}
+{#snippet button(
+  label: string,
+  Icon: LucideIcon,
+  key: string,
+  onclick: () => void,
+)}
   <button
     type="button"
     class="btn-icon h-12 min-w-0 flex-1"
     aria-label={label}
-    title={label}
+    {...hotkey(key, label)}
     {onclick}
   >
     <Icon class="size-5" />
@@ -65,7 +71,7 @@
       awaitedText.value !== null && 'animate-awaited',
     ]}
     aria-label={label}
-    title={label}
+    {...hotkey('Space', label)}
     {onclick}
   >
     <Icon class="size-6" />
@@ -84,7 +90,7 @@
     onSelect={choose}
     class="flex h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-xs whitespace-nowrap text-primary-400"
     aria-label={`After a sentence: ${choice.label}`}
-    title="After a sentence"
+    {...hotkey('F', 'After a sentence')}
   >
     {#snippet trigger()}
       <choice.icon class="size-5" />
@@ -112,22 +118,23 @@
     </Menu.Content>
   </LazyPopup>
   {#if afterSentence === 'stop'}
-    {@render button('Hear it again', RotateCcw, () => player.again())}
+    {@render button('Hear it again', RotateCcw, 'R', () => player.again())}
   {:else}
-    {@render button('Previous sentence', SkipBack, () => player.skip(-1))}
+    {@render button('Previous sentence', SkipBack, 'Q', () => player.skip(-1))}
   {/if}
   {#if player.isPlaying}
     {@render mainButton('Pause', Pause, () => player.pause())}
   {:else}
     {@render mainButton('Play', Play, () => player.play())}
   {/if}
-  {@render button('Next sentence', SkipForward, () => player.skip(1))}
+  {@render button('Next sentence', SkipForward, 'W', () => player.skip(1))}
   <DisplayButton
     class="flex-1"
     isOn={savedText.value.slow}
     isPressed={savedText.value.slow}
     caption="Slow"
     label="Read slowly"
+    key="S"
     onclick={() => {
       updateSavedText({ slow: !savedText.value.slow })
       player.restart()
@@ -141,6 +148,7 @@
     isPressed={savedText.value.parts}
     caption="Parts"
     label="Each part before the whole sentence"
+    key="D"
     onclick={() => {
       updateSavedText({ parts: !savedText.value.parts })
       player.restart()

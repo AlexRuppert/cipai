@@ -8,6 +8,7 @@
     readingOf,
     type ListenQuestion,
   } from '@/lib/mixed-practice/round'
+  import { hotkey } from '@/lib/shortcuts'
   import { awaitedText, readAloud } from '@/lib/speech/tts'
   import Turtle from '@lucide/svelte/icons/turtle'
   import Volume2 from '@lucide/svelte/icons/volume-2'
@@ -56,6 +57,7 @@
             'btn preset-tonal h-14 flex-1 rounded-full text-base',
             awaitedText.value !== null && 'animate-awaited',
           ]}
+          {...hotkey('P')}
           onclick={() => hear()}
         >
           <Volume2 class="size-5" />
@@ -64,6 +66,7 @@
         <button
           type="button"
           class="btn preset-tonal h-14 flex-1 rounded-full text-base"
+          {...hotkey('L')}
           onclick={() => hear(SLOW)}
         >
           <Turtle class="size-5" />

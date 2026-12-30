@@ -72,6 +72,8 @@ the player goes on from there.
 
 All of these are remembered on the device.
 
+With a [keyboard](keyboard.md), Space plays and pauses, and Q and W or the arrows go from sentence to sentence, or from word to word while the details of one are open.
+
 ## Help for a whole text
 
 A [text by AI](#texts-written-by-ai) comes with help for each sentence and its less known words, in the same answer. For any other text, "Prepare with AI"

@@ -1,5 +1,6 @@
 <!-- Asks AI something, in a row that is there anyway. -->
 <script lang="ts">
+  import { hotkey } from '@/lib/shortcuts'
   import type { CustomElement } from '@/lib/svelte.svelte'
   import CardIcon from './CardIcon.svelte'
 
@@ -13,6 +14,7 @@
     /** Set once the answer is there: the button then only folds it in and out. */
     isOpen?: boolean
     class?: CustomElement['class']
+    key?: string
     onclick: () => void
   }
   let {
@@ -22,6 +24,7 @@
     isBusy = false,
     isOpen,
     class: className,
+    key,
     onclick,
   }: Props = $props()
 </script>
@@ -35,6 +38,7 @@
   aria-label={isBusy ? undefined : title}
   aria-expanded={isOpen}
   disabled={isBusy}
+  {...key ? hotkey(key) : {}}
   {onclick}
 >
   {#if isOpen === undefined}

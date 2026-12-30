@@ -21,6 +21,7 @@
   import { chapters } from '@/lib/grammar/catalogue'
   import { grammarPoints } from '@/lib/grammar/points'
   import { searchPoints } from '@/lib/grammar/search'
+  import { scrollSteadily, topWithin } from '@/lib/steady-scroll'
   import {
     GrammarStates,
     suggestPoint,
@@ -129,15 +130,50 @@
 
   let screen = $state<HTMLElement>()
 
+  const rowsIn = (list: HTMLElement) => [
+    ...list.querySelectorAll<HTMLElement>('[data-point]'),
+  ]
+
+  function readPosition() {
+    const main = screen?.closest('main')
+    if (!screen || !main) return { scrollTop: 0, firstPoint: null }
+    const { scrollTop } = main
+    const first = rowsIn(screen).find(
+      (row) => topWithin(main, row) >= scrollTop,
+    )
+    const id = first?.dataset.point
+    return {
+      scrollTop,
+      firstPoint:
+        first && id && scrollTop
+          ? { id, top: topWithin(main, first) - scrollTop }
+          : null,
+    }
+  }
+
   function open(id: string) {
-    change({ scrollTop: screen?.closest('main')?.scrollTop ?? 0 })
+    change(readPosition())
     push(`/grammar/${id}`)
   }
 
   const restorePosition = (list: HTMLElement) =>
-    untrack(() =>
-      list.closest('main')?.scrollTo({ top: grammarList.value.scrollTop }),
-    )
+    untrack(() => {
+      const main = list.closest('main')
+      const { scrollTop, firstPoint } = grammarList.value
+      // missing if it does not fit the filter anymore
+      const first = rowsIn(list).find(
+        ({ dataset }) => dataset.point === firstPoint?.id,
+      )
+      if (!main) return
+      scrollSteadily(() =>
+        main.scrollTo({
+          top:
+            first && firstPoint
+              ? topWithin(main, first) - firstPoint.top
+              : scrollTop,
+        }),
+      )
+    })
 
   function change(part: Partial<typeof shownList>) {
     if ('level' in part || 'state' in part) changedIds.clear()

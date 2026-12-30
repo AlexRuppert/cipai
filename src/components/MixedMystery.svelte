@@ -4,7 +4,7 @@
   import { joinWords, readWords } from '@/lib/grammar/grammar'
   import type { GrammarWords } from '@/lib/grammar/grammar-words.svelte'
   import type { MysteryQuestion } from '@/lib/mixed-practice/round'
-  import { answerKeys } from '@/lib/shortcuts'
+  import { digitKey, hotkey } from '@/lib/shortcuts'
   import GrammarPlain from './GrammarPlain.svelte'
   import MainButton from './MainButton.svelte'
   import MixedAnswer from './MixedAnswer.svelte'
@@ -32,16 +32,7 @@
     chosen = index
     onAnswer(index === question.proof)
   }
-
-  const handleKey = answerKeys(
-    () => chosen !== null && onNext(),
-    (index) => {
-      if (sentences[index]) choose(index)
-    },
-  )
 </script>
-
-<svelte:window onkeydown={handleKey} />
 
 <TrainingStep label={TITLE}>
   <p class="heading">{TITLE}</p>
@@ -50,10 +41,12 @@
     <ol class="grid grid-cols-[minmax(0,1fr)] gap-2">
       {#each sentences as sentence, index}
         <li>
+          {const key = digitKey(index)}
           <button
             type="button"
             class="flex min-h-12 w-full items-center rounded-lg bg-surface-500/10 px-3.5 py-2 text-left ring-1 ring-surface-300-700 ring-inset"
             aria-label={joinWords(sentence)}
+            {...key ? hotkey(key) : {}}
             onclick={() => choose(index)}
           >
             <GrammarPlain words={sentence} />

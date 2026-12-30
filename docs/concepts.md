@@ -22,6 +22,10 @@ Cipai is used mostly on iPhones, as a web app opened from the home screen.
 Safari on iOS therefore decides whether a feature works; desktop browsers come
 second. Only the latest iOS version matters: everyone keeps their phone updated.
 
+On a computer, everything frequent can be done with the keyboard. Nobody has to know the keys: tapping Alt shows each on its button.
+All keys are pressed alone, except Alt with a digit for the main screens, and the most frequent ones can be reached with one hand.
+Phones show nothing of this.
+
 The app is always dark, whatever the device prefers.
 
 Height is scarce on a phone and belongs to the content. Controls above it take one row, a second one only while there is

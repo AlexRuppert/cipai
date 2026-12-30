@@ -4,6 +4,7 @@
  * its bottom side.
  */
 import type { ClassValue } from 'svelte/elements'
+import type { KeyAttributes } from './shortcuts'
 
 /** Far enough out that the thumb need not curl; its outer edge is the part that is tapped. */
 const HUB_RADIUS = 120
@@ -40,6 +41,7 @@ export interface DialButton {
   class: ClassValue
   isPressed: boolean
   disabled?: boolean
+  keys?: KeyAttributes
   onclick: () => void
 }
 
@@ -54,7 +56,10 @@ export interface DialRing<Button extends DialButton = DialButton> {
 }
 
 /** The button in the corner. */
-export type DialHub = Pick<DialButton, 'label' | 'disabled' | 'onclick'> & {
+export type DialHub = Pick<
+  DialButton,
+  'label' | 'disabled' | 'keys' | 'onclick'
+> & {
   class: string
 }
 

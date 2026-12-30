@@ -4,6 +4,7 @@
 -->
 <script lang="ts">
   import { createDoubleTapGuard } from '@/lib/double-tap'
+  import { hotkey, type KeyAttributes } from '@/lib/shortcuts'
   import type { Snippet } from 'svelte'
   import type { MouseEventHandler } from 'svelte/elements'
 
@@ -13,6 +14,8 @@
     /** It keeps its place while it is not shown, so that nothing moves. */
     isShown?: boolean
     isDisabled?: boolean
+    /** Its key, if that is not Space, or 1 for the second button. */
+    keys?: KeyAttributes
     onmousedown?: MouseEventHandler<HTMLButtonElement>
     onclick: () => void
     children: Snippet
@@ -21,6 +24,7 @@
     isSecond = false,
     isShown = true,
     isDisabled = false,
+    keys = hotkey(isSecond ? '1' : 'Space'),
     onmousedown,
     onclick,
     children,
@@ -32,11 +36,12 @@
 <button
   type="button"
   class={[
-    'btn h-14 w-full max-w-sm shrink-0 self-center rounded-full text-base',
+    'btn h-14 w-full max-w-sm shrink-0 self-center justify-self-center rounded-full text-base',
     isSecond ? 'preset-tonal' : 'preset-filled-primary-500',
     !isShown && 'invisible',
   ]}
   disabled={isDisabled}
+  {...keys}
   {onmousedown}
   onclick={() => {
     if (!isDoubleTap()) onclick()

@@ -55,7 +55,7 @@ AI entry and exclude the word.
 Screens at least 768 pixels wide have a rectangular panel per answer below the card instead of the rings. The last rating moves on by itself. With "Confirm ratings with a button",
 at the top of a review and in the settings, ratings can be changed until the button in the corner is tapped;
 leaving before that saves nothing. With a keyboard, Space shows the answer and later confirms, but never rates,
-1 to 3 rate the outlined answer, the left and right arrows outline another one and Enter also confirms. "?" also lists all shortcuts.
+1 to 3 rate the outlined answer, the left and right arrows outline another one and Enter also confirms. "?" also lists all keys; see [keyboard](keyboard.md).
 
 The server reschedules each rated direction and adds the rating to its history, all
 or nothing. The next card is shown while the answer is saved. If saving fails, the card

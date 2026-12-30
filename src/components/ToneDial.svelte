@@ -9,6 +9,7 @@
     type Syllable,
     type ToneState,
   } from '@/lib/tones/answers'
+  import { hotkey } from '@/lib/shortcuts'
   import { TONE_NAMES, type Tone } from '@/lib/tones/tones'
   import ArrowRight from '@lucide/svelte/icons/arrow-right'
   import Dial from './Dial.svelte'
@@ -30,6 +31,9 @@
     state: ToneState
   }
 
+  /** The digits choose the tone of this syllable. */
+  const next = $derived(syllables.findIndex(({ chosen }) => chosen === null))
+
   const rings = $derived<DialRing<Part>[]>(
     ringOrder(syllables.length, isLeft).map((index) => {
       const syllable = syllables[index]!
@@ -48,6 +52,7 @@
             class: TONE_LOOKS[state],
             isPressed: syllable.chosen === tone,
             disabled: isAnswered,
+            keys: index === next ? hotkey(String(tone)) : undefined,
             onclick: () => onChoose(index, tone),
           }
         }),
@@ -60,6 +65,7 @@
       ? 'preset-filled-primary-500 active:brightness-125'
       : 'bg-surface-100-900',
     disabled: !isAnswered,
+    keys: hotkey('Space'),
     onclick: onNext,
   })
 </script>

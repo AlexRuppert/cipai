@@ -68,7 +68,7 @@
   import { updateUserSettings, userSettings } from '@/stores/user-settings'
   import { createLatest } from '@/lib/search/search-state'
   import { takeFocus } from '@/lib/focus'
-  import { shortcutKey } from '@/lib/shortcuts'
+  import { hotkey, shortcutKey } from '@/lib/shortcuts'
   import { toaster } from '@/components/Toaster.svelte'
   import { setVoicePlace } from '@/lib/speech/place'
   import { prepareReading, readAloud, type Reading } from '@/lib/speech/tts'
@@ -500,10 +500,7 @@
 
   function handleKey(event: KeyboardEvent) {
     const key = shortcutKey(event)?.toLowerCase()
-    if (key === 'z') handleUndo()
-    else if (key === '?') isShowingHelp = true
-    else if (key === 'c' && currentStep && !plan.isPractice) toggleConfirm()
-    else if (key === 's' && currentStep?.isRepeat && !buttons) skipRepeat()
+    if (key === 's' && currentStep?.isRepeat && !buttons) skipRepeat()
   }
 </script>
 
@@ -595,7 +592,7 @@
           ]}
           aria-label="Confirm ratings with a button"
           aria-pressed={userSettings.value.confirmRatings}
-          title="Confirm ratings with a button"
+          {...hotkey('C', 'Confirm ratings with a button')}
           onclick={toggleConfirm}
         >
           <CircleCheckBig class="size-5" />
@@ -605,7 +602,7 @@
         type="button"
         class="btn-icon size-11 shrink-0 rounded-full hover:preset-tonal"
         aria-label="Help"
-        title="Help and keyboard shortcuts (?)"
+        {...hotkey('?', 'Help and keyboard shortcuts')}
         onclick={() => (isShowingHelp = true)}
       >
         <CircleQuestionMark class="size-5" />
@@ -614,7 +611,7 @@
         type="button"
         class="btn-icon size-11 shrink-0 hover:preset-tonal rounded-full"
         aria-label="Undo last answer"
-        title="Undo last answer"
+        {...hotkey('Z', 'Undo last answer')}
         disabled={!canUndo}
         onclick={handleUndo}
       >

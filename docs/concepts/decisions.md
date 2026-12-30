@@ -227,6 +227,8 @@
 | 2026-12-29 | "Natural if available" is chosen from the start for the reader and example sentences, instead of only the reader after the download. It says that the device reads otherwise, so choosing it does not start a download. The settings show all voices in one place, that of the device first. |
 | 2026-12-29 | The settings have a bar that opens a list of their parts, like the chapters of the grammar. |
 | 2026-12-29 | A word tapped in the reader, and its card, follow the choice for single words, not that for the reader: the natural voice says some words badly. The settings warn about it. |
+| 2026-12-29 | On a computer, holding or tapping Alt shows the keys on their buttons, instead of showing them always or explaining them once. Alt with a digit opens the main screens. |
+| 2026-12-30 | Only tapping Alt shows the keys, no longer holding it, because Alt with Space or an arrow belongs to Windows and the browser. Frequent keys are pressed alone and with one hand: in the reader Space, Q and W. |
 
 Add a row when a product decision is made or reversed, and update the rules
 in [concepts](../concepts.md) or [AI](ai.md) to match.

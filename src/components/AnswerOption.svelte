@@ -4,6 +4,7 @@
 </script>
 
 <script lang="ts">
+  import { hotkey } from '@/lib/shortcuts'
   import type { CustomElement } from '@/lib/svelte.svelte'
   import Check from '@lucide/svelte/icons/check'
   import X from '@lucide/svelte/icons/x'
@@ -21,6 +22,8 @@
     isDimmed?: boolean
     /** Too small for a mark inside, which is then on its corner. */
     isSmall?: boolean
+    /** The key that chooses it. */
+    key?: string
     class?: CustomElement['class']
     onclick: () => void
     children: Snippet
@@ -32,6 +35,7 @@
     isOver = false,
     isDimmed = false,
     isSmall = false,
+    key,
     class: className,
     onclick,
     children,
@@ -60,6 +64,7 @@
   aria-label={label}
   aria-pressed={isPressed}
   aria-disabled={isOver}
+  {...key ? hotkey(key) : {}}
   {onclick}
 >
   {@render children()}

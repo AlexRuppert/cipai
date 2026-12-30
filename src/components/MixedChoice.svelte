@@ -9,7 +9,7 @@
     textOf,
     type ChoiceQuestion,
   } from '@/lib/mixed-practice/round'
-  import { answerKeys } from '@/lib/shortcuts'
+  import { hotkey } from '@/lib/shortcuts'
   import { rememberChoice } from '@/stores/mix-ups'
   import { untrack } from 'svelte'
   import AnswerOptions from './AnswerOptions.svelte'
@@ -79,20 +79,7 @@
   function showClue() {
     if (!isDoubleTap()) shownClues += 1
   }
-
-  const handleKey = answerKeys(
-    () => {
-      if (isDone) goOn()
-      else if (hasMoreClues) showClue()
-    },
-    (index) => {
-      const option = options[index]
-      if (option) choose(joinWords(option))
-    },
-  )
 </script>
-
-<svelte:window onkeydown={handleKey} />
 
 <TrainingStep label={TITLES[question.kind]}>
   <p class="heading">{TITLES[question.kind]}</p>
@@ -136,7 +123,9 @@
       onChoose={choose}
     />
     {#if hasMoreClues && !isDone}
-      <MainButton isSecond onclick={showClue}>Next clue</MainButton>
+      <MainButton isSecond keys={hotkey('Space')} onclick={showClue}>
+        Next clue
+      </MainButton>
     {:else}
       <MainButton isShown={isDone} onclick={goOn}>{nextLabel}</MainButton>
     {/if}

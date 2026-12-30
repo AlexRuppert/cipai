@@ -1,5 +1,6 @@
 <script lang="ts">
   import { createTypedText } from '@/lib/search/typed-text'
+  import { hotkey } from '@/lib/shortcuts'
   import type { CustomElement } from '@/lib/svelte.svelte'
   import Search from '@lucide/svelte/icons/search'
   import X from '@lucide/svelte/icons/x'
@@ -111,6 +112,7 @@
         autocorrect="off"
         spellcheck="false"
         aria-label={placeholder}
+        {...hotkey('/')}
         {placeholder}
         bind:value={searchQuery}
         oninput={(event) => typedText.input(event.currentTarget.value)}

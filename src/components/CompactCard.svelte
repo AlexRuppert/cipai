@@ -3,6 +3,7 @@
   import { isExcluded, SKILLS } from '@/lib/flashcard/directions'
   import { knowledgeLevel, LEVEL_NAMES } from '@/lib/flashcard/knowledge'
   import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
+  import { hotkey } from '@/lib/shortcuts'
   import { withCorrections } from '@/stores/corrections'
   import { withExplanation } from '@/stores/explanations'
   import CardIcon from './CardIcon.svelte'
@@ -41,6 +42,7 @@
   ]}
   aria-pressed={isSelected}
   aria-expanded={isSelected === undefined ? false : undefined}
+  {...hotkey('Enter')}
   onclick={onTap}
 >
   {#if isSelected !== undefined}

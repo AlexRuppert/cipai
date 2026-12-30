@@ -189,6 +189,8 @@ case only about a second. Do not start several runs at the same time, or one bes
 
 To search, fill the field: `bun run ui search --test-library "field=学习" "press=Enter" text`.
 
+To try hotkeys: `bun run ui review keys "keys=Space,2" keys`. `keys` lists the keys that work now with their buttons, and `keys=` presses some.
+
 To open a text in the reader, whose first field is the title: `bun run ui reader --ai "click=New text" "eval=document.querySelector('textarea').focus()" "type=我去图书馆学习。" "click=Read" "wait=known"`.
 Its words are buttons with `data-token`. "Prepare with AI" then gives every sentence fake help.
 

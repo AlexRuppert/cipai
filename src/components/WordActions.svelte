@@ -8,6 +8,7 @@
   import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
   import { wordsToCompare } from '@/stores/comparison'
   import { explain, explanationState } from '@/stores/explanations'
+  import { hotkey } from '@/lib/shortcuts'
   import AiAskButton from './AiAskButton.svelte'
   import CardIcon from './CardIcon.svelte'
   import CorrectButton from './CorrectButton.svelte'
@@ -34,6 +35,7 @@
   {#if !phrase.explanation}
     <AiAskButton
       label="Explain"
+      key="E"
       busyLabel="Explaining…"
       isBusy={explanationState(phrase.key)?.isLoading}
       onclick={() => explain(phrase)}
@@ -48,7 +50,7 @@
         isChosen && 'text-primary-400',
       ]}
       aria-label={`Select ${phrase.charText} to compare`}
-      title="Select to compare"
+      {...hotkey('C', 'Select to compare')}
       aria-pressed={isChosen}
       onclick={toggle}
     >

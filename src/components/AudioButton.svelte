@@ -1,5 +1,6 @@
 <!-- The large button for a word that is only heard. -->
 <script lang="ts">
+  import { hotkey } from '@/lib/shortcuts'
   import { awaitedText } from '@/lib/speech/tts'
   import AudioLines from '@lucide/svelte/icons/audio-lines'
 
@@ -16,6 +17,7 @@
     awaitedText.value !== null && 'animate-awaited',
   ]}
   aria-label="Play audio"
+  {...hotkey('P')}
   onclick={(event) => {
     event.stopPropagation() // around it, a tap can show the answer
     onPlay()

@@ -45,6 +45,13 @@ plain `Props` interface.
 - A class with state that outlives its screen, such as [CardList](../../src/lib/flashcard/card-list.svelte.ts), needs getters
   instead of `$derived`, which ends with the screen that created it. Only `bun run ui` shows this, as the warning `derived_inert`.
 
+## Keys
+
+Give a button its key with `hotkey('P', title)` from [shortcuts.ts](../../src/lib/shortcuts.ts), or the `key` or `keys` prop of a shared button, never
+with a new `keydown` handler. [Hotkeys.svelte](../../src/components/Hotkeys.svelte) presses the first visible, enabled button with the key and shows it after a tap
+on Alt, so both always agree. Only a key without a button, such as the arrows between words, needs `shortcutKey`; if it has a button after all, mark that with `keyHint`.
+`MainButton` has Space by itself: use Enter on a screen that scrolls or where it starts a request to AI.
+
 ## Mobile Safari
 
 The app is mostly used on iPhones, installed on the home screen.
@@ -145,6 +152,8 @@ Buttons that stay at the bottom of a screen get `{@attach keepToastsAbove}` from
 - A page uses the classes `page` and `page-title` from [app.css](../../src/app.css). Numbers with a noun come from `count` in [count.ts](../../src/lib/count.ts).
 - Weight follows use: the action a screen is mainly for is the only filled button (`preset-filled-primary-500`). What is used once or twice
   goes into a "More actions" menu, not next to it in the same style. [Grammar](../../src/views/Grammar.svelte) has both.
+- Under the mouse, a control gets a tint (`hover:tint-12`, which `btn` and `chip` have already) and never a changing `filter`
+  such as `hover:brightness-125`: in desktop browsers, all text of the page jitters meanwhile.
 - Nothing scrolls sideways. Let chips wrap, and open a [ChoiceSheet](../../src/components/ChoiceSheet.svelte) for choices
   that need more than two rows.
 - Height is scarce on a phone. Do not give a single action a row of its own: put it in an existing

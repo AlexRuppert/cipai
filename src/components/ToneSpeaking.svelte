@@ -16,7 +16,7 @@
     type Recording,
   } from '@/lib/speech/recorder'
   import { readAloud, stopReading } from '@/lib/speech/tts'
-  import { shortcutKey } from '@/lib/shortcuts'
+  import { hotkey } from '@/lib/shortcuts'
   import { isSettled, promptFor } from '@/lib/tones/attempts'
   import { isRightTake, judgeRecording, type Take } from '@/lib/tones/takes'
   import { explainChange, heardTones } from '@/lib/tones/tones'
@@ -166,22 +166,13 @@
   function goOn() {
     if (!isDoubleNext()) onNext()
   }
-
-  function handleKey(event: KeyboardEvent) {
-    const key = shortcutKey(event)
-    if (key !== ' ' && key !== 'Enter') return
-    event.preventDefault()
-    if (key === ' ') record()
-    else if (phase === 'idle') goOn()
-  }
 </script>
-
-<svelte:window onkeydown={handleKey} />
 
 {#snippet sideButton(
   label: string,
   Icon: typeof Volume2,
   isShown: boolean,
+  key: string,
   onclick: () => void,
 )}
   <!-- hidden ones keep the large button in the middle -->
@@ -192,7 +183,7 @@
       !isShown && 'invisible',
     ]}
     aria-label={label}
-    title={label}
+    {...hotkey(key, label)}
     disabled={phase !== 'idle'}
     {onclick}
   >
@@ -225,7 +216,7 @@
   {#snippet actions()}
     <p class="text-sm opacity-80" role="status">{status}</p>
     <div class="flex items-center justify-center gap-8">
-      {@render sideButton('Hear it', Volume2, hasVoice, hear)}
+      {@render sideButton('Hear it', Volume2, hasVoice, 'P', hear)}
       <RecordButton
         label={phase === 'recording' ? 'Stop' : take ? 'Try again' : 'Say it'}
         isRecording={phase === 'recording'}
@@ -238,10 +229,15 @@
         'Hear yourself',
         AudioLines,
         take?.method === 'pitch' && take.samples.length > 0,
+        'Y',
         hearMyself,
       )}
     </div>
-    <MainButton isSecond={!isDone} onclick={goOn}>
+    <MainButton
+      isSecond={!isDone}
+      keys={phase === 'idle' ? hotkey('Enter') : {}}
+      onclick={goOn}
+    >
       {attempts.length ? nextLabel : 'Skip'}
     </MainButton>
   {/snippet}

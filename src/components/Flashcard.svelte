@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { hotkey } from '@/lib/shortcuts'
   import type { CustomElement } from '@/lib/svelte.svelte'
   import type { FlashcardDto } from '@/server/api/flashcards/flashcards.schema'
   import type { TagDto } from '@/server/api/tags/tags.schema'
@@ -117,7 +118,7 @@
           type="button"
           class="btn-icon -mr-2 size-11 shrink-0 sm:mr-0"
           aria-label={`Close ${flashcard.phrase.charText}`}
-          title="Close"
+          {...hotkey('Enter', 'Close')}
           aria-expanded="true"
           onclick={onCollapse}
         >

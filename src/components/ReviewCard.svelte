@@ -2,7 +2,6 @@
   import { convertPinyinToToneMarks } from '@/lib/dictionary/pinyin'
   import type { ReviewItem } from '@/lib/flashcard/review'
   import { SKILL_ICONS } from '@/lib/flashcard/skill-icons'
-  import { shortcutKey } from '@/lib/shortcuts'
   import { getVoicePlace } from '@/lib/speech/place'
   import { hasChineseVoice, readAloud } from '@/lib/speech/tts'
   import type { CustomElement } from '@/lib/svelte.svelte'
@@ -72,17 +71,7 @@
   function play() {
     readAloud({ text: phrase.charText, pinyin: phrase.pinyinText, place })
   }
-
-  function handleKey(event: KeyboardEvent) {
-    if (shortcutKey(event)?.toLowerCase() !== 'p') return
-    // the sound must not give the answer away
-    const isPrompt =
-      item.skill === 'Listen' && !userSettings.value.listenWithPinyin
-    if (isRevealed || isPrompt) play()
-  }
 </script>
-
-<svelte:window onkeydown={handleKey} />
 
 {#snippet hanzi()}
   <!-- a tap on a character opens its details, which must not give the answer away -->
@@ -160,6 +149,7 @@
             class="size-11 text-secondary-200"
             charText={phrase.charText}
             pinyinText={phrase.pinyinText}
+            key="P"
           />
           <EntryButton {phrase} class="text-secondary-200" />
           {@render menu?.()}

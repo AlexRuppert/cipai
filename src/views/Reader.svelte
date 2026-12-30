@@ -250,6 +250,7 @@
       {tab}
       toLearn={loaded.countToLearn}
       isPlayerOpen={!!page?.isPlayerOpen()}
+      isPlayerShown={!!page?.isPlayerShown()}
       onPlayer={() => page?.togglePlayer()}
       onPrepareAgain={loaded.helpState?.help && !loaded.helpState.isLoading
         ? () => loaded.prepare(true)

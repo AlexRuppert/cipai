@@ -15,7 +15,12 @@
   let { entry, missing, onOpen, onChanged }: Props = $props()
 </script>
 
-<li class="flex items-center">
+<!-- Only what is near the screen is laid out, as all points take seconds. The height is that of a
+  point whose texts fit in one line each. -->
+<li
+  class="flex items-center [contain-intrinsic-height:auto_4.75rem] [content-visibility:auto]"
+  data-point={entry.id}
+>
   <button
     type="button"
     class="min-h-14 min-w-0 flex-1 py-2 pl-3.5 text-left"

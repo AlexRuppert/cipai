@@ -74,7 +74,7 @@ Eden turns every text in a response that looks like a date, also `2026-12-24`, i
 while its type stays `string`. Convert it back in the API client, as in
 [statistics.ts](../src/lib/api/statistics.ts).
 
-JSON responses and files of the UI of 1 KB and more are sent with gzip, in development too; see
+JSON, text and WebAssembly of 1 KB and more are sent with gzip, in development too; see
 [compression.ts](../src/server/api/compression.ts).
 
 The normal flow is view/component -> `src/lib/api` Eden client -> Elysia

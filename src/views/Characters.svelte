@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { hotkey } from '@/lib/shortcuts'
   import CharacterBands from '@/components/CharacterBands.svelte'
   import CharacterSheet from '@/components/CharacterSheet.svelte'
   import CharacterTiles from '@/components/CharacterTiles.svelte'
@@ -117,7 +118,10 @@
             </p>
           {/if}
           {#if canTrain}
-            <MainButton onclick={() => goRoute('/characters/train')}>
+            <MainButton
+              keys={hotkey('Enter')}
+              onclick={() => goRoute('/characters/train')}
+            >
               Train characters
             </MainButton>
           {/if}

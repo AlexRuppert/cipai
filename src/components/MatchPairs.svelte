@@ -8,7 +8,7 @@
   } from '@/lib/flashcard/match-pairs'
   import type { ReviewItem } from '@/lib/flashcard/review'
   import { createDoubleTapGuard } from '@/lib/double-tap'
-  import { answerKeys } from '@/lib/shortcuts'
+  import { digitKey } from '@/lib/shortcuts'
   import { getVoicePlace } from '@/lib/speech/place'
   import { readAloud } from '@/lib/speech/tts'
   import { shuffle } from '@/lib/training/certainty'
@@ -71,19 +71,10 @@
   }
 
   /** The digits choose a word first, and then its meaning. */
-  const handleKey = answerKeys(
-    () => {
-      if (isDone) onNext()
-    },
-    (index) => {
-      const side = matching.chosen.word === undefined ? 'word' : 'meaning'
-      const word = columns[side][index]
-      if (word) tap(side, word.id)
-    },
+  const sideOfKeys = $derived<Side>(
+    matching.chosen.word === undefined ? 'word' : 'meaning',
   )
 </script>
-
-<svelte:window onkeydown={handleKey} />
 
 {#snippet column(side: Side, name: string)}
   <div
@@ -91,9 +82,10 @@
     role="group"
     aria-label={name}
   >
-    {#each columns[side] as { id, phrase } (id)}
+    {#each columns[side] as { id, phrase }, index (id)}
       {const isFound = $derived(matching.found.includes(id))}
       <AnswerOption
+        key={side === sideOfKeys ? digitKey(index) : undefined}
         class={[
           'min-h-14 justify-center px-7 py-1.5',
           side === 'word' ? 'text-2xl' : 'text-sm',

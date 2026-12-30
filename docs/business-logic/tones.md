@@ -53,4 +53,4 @@ Words, rounds, groups, "Train soon", leaving out and certainty work as for heari
 - **What counts.** The best of the first two clear attempts, saved once it is certain: a first right one at once, a first wrong one after
   the second attempt or when moving on. An unclear recording is no attempt, and a word without any is not saved.
   The line above the microphone says whether the next try still counts. The microphone is the main button until the result is certain, then the way on is.
-- **Keys.** Space records, Enter goes on.
+- **Keys.** Space records, Enter goes on, P plays the word and Y the user's own voice.

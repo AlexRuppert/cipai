@@ -1,5 +1,6 @@
 <!-- One text in the list, with how hard it is for the user. -->
 <script lang="ts">
+  import { hotkey } from '@/lib/shortcuts'
   import { describeLevel, withShare } from '@/lib/reader/reading'
   import { addedAt } from '@/lib/reader/text-filter'
   import { shortDate } from '@/lib/short-date'
@@ -62,6 +63,7 @@
     class={['min-w-0 flex-1 py-2 pl-3 text-left', !onDelete && 'pr-3']}
     aria-current={isCurrent || undefined}
     aria-pressed={isSelected}
+    {...hotkey('Enter')}
     onclick={onOpen}
   >
     <span class="flex items-center gap-1.5">

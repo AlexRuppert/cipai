@@ -1,5 +1,6 @@
 <!-- The pairs of words and characters that the user confused more than once, side by side. -->
 <script lang="ts">
+  import { hotkey } from '@/lib/shortcuts'
   import LoadingBar from '@/components/LoadingBar.svelte'
   import MainButton from '@/components/MainButton.svelte'
   import Notice from '@/components/Notice.svelte'
@@ -121,7 +122,10 @@
       class="flex shrink-0 justify-center px-4 py-2"
       {@attach keepToastsAbove}
     >
-      <MainButton onclick={() => goRoute('/mix-ups/untangle')}>
+      <MainButton
+        keys={hotkey('Enter')}
+        onclick={() => goRoute('/mix-ups/untangle')}
+      >
         Untangle
       </MainButton>
     </div>

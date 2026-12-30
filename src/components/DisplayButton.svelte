@@ -1,5 +1,6 @@
 <!-- Changes how a text is shown. Flat, with a line through its icon while it is off. -->
 <script lang="ts">
+  import { hotkey } from '@/lib/shortcuts'
   import type { CustomElement } from '@/lib/svelte.svelte'
   import type { Snippet } from 'svelte'
 
@@ -11,6 +12,7 @@
     title?: string
     /** Only for a button with two states. */
     isPressed?: boolean
+    key: string
     onclick: () => void
     /** The icon. */
     children: Snippet
@@ -22,6 +24,7 @@
     label,
     title = label,
     isPressed,
+    key,
     onclick,
     children,
   }: Props = $props()
@@ -36,7 +39,7 @@
   ]}
   aria-pressed={isPressed}
   aria-label={label}
-  {title}
+  {...hotkey(key, title)}
   {onclick}
 >
   <span class="relative">

@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { CustomElement } from '@/lib/svelte.svelte'
   import { getVoicePlace } from '@/lib/speech/place'
+  import { hotkey } from '@/lib/shortcuts'
   import { awaitedText, readAloud } from '@/lib/speech/tts'
   import CardIcon from './CardIcon.svelte'
 
@@ -8,8 +9,10 @@
     charText: string
     /** Leave it out to have a single character read as it is. */
     pinyinText?: string
+    /** Only for the main word of a card or question. */
+    key?: string
   }
-  let { charText, pinyinText, class: className }: Props = $props()
+  let { charText, pinyinText, key, class: className }: Props = $props()
   const place = getVoicePlace('words')
 </script>
 
@@ -21,6 +24,7 @@
     className,
   ]}
   aria-label={`Read ${charText} aloud`}
+  {...key ? hotkey(key) : {}}
   onclick={() => {
     readAloud({ text: charText, pinyin: pinyinText, place })
   }}

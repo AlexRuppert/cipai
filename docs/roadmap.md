@@ -92,6 +92,8 @@ Times are from December 2026, in Edge with the CPU slowed down four times.
   become wrong after undo, reset or changed time, so there is none.
 - **A smaller start.** The start code is 570 kB (184 kB compressed). The library and review are loaded right after it. The
   largest parts are Svelte, Skeleton and the virtual list, which the search needs too.
+- **Review with thousands of due words.** With 4,000 due, `/flashcards/scheduled` takes 1.3 s on a desktop without slowing it down, instead of 0.2 s
+  without `intervals`: it calculates the next intervals of all cards in advance. Normal daily reviews do not notice it.
 
 ### Concept topics still to discuss
 

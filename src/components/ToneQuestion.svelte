@@ -11,7 +11,7 @@
     type Tone,
     type TonedWord,
   } from '@/lib/tones/tones'
-  import { answerKeys } from '@/lib/shortcuts'
+  import { hotkey } from '@/lib/shortcuts'
   import {
     compareWith,
     isBeginner,
@@ -97,20 +97,9 @@
   const hear = (rate?: number) =>
     readAloud({ text: word.charText, place: 'tones', rate })
 
-  const handleKey = answerKeys(
-    () => (isAnswered ? onNext() : hear()),
-    (digit) => {
-      const index = syllables.findIndex((syllable) => syllable.chosen === null)
-      const tone = syllables[index]?.tones.find((t) => t === digit + 1)
-      if (tone) choose(index, tone)
-    },
-  )
-
   /** Inside a sentence. */
   const nameOf = (tones: Tone[]) => nameOfSound(toSound(tones)).toLowerCase()
 </script>
-
-<svelte:window onkeydown={handleKey} />
 
 {#snippet compareButton(
   label: string,
@@ -233,7 +222,7 @@
         type="button"
         class="btn-icon preset-tonal-secondary size-14 rounded-full"
         aria-label="Hear it again"
-        title="Hear it again"
+        {...hotkey(isAnswered ? 'P' : 'Space', 'Hear it again')}
         onclick={() => hear()}
       >
         <Volume2 class="size-7" />
@@ -242,7 +231,7 @@
         type="button"
         class="btn-icon preset-tonal size-12 rounded-full"
         aria-label="Hear it slowly"
-        title="Hear it slowly"
+        {...hotkey('L', 'Hear it slowly')}
         onclick={() => hear(SLOW)}
       >
         <Turtle class="size-5" />

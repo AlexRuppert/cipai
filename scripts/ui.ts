@@ -26,6 +26,8 @@ const HELP = `Usage: bun run ui [route] [actions...] [--width 375] [--height 720
   type=Text       type into the focused field
   file=path       choose this file in the file input of the screen
   press=Enter     press a key and wait for the result
+  keys            list the keys that work now, each with its button
+  keys=Space,2,p  press these keys one after the other, as hotkeys
   wait=Text       wait until the screen shows this text, also as part of a longer one;
                   words in color have a line per Hanzi, so wait for a single one
   sleep=3         wait three seconds, for what the screen does not show, such as a sound
@@ -54,6 +56,15 @@ const HELP = `Usage: bun run ui [route] [actions...] [--width 375] [--height 720
 --mic fakes the microphone: each recording gets the next of these tones in a synthetic voice.
 --voice takes the files of the natural voice from this computer (177 MB, loaded the first time).
 --build uses the optimized code, for measuring speed: development code is slower.`
+
+/** Bun can only press named keys, and not all of them reach the page. */
+const pressInPage = (key: string) =>
+  `void document.activeElement.dispatchEvent(new KeyboardEvent('keydown', {
+    key: ${JSON.stringify(key === 'Space' ? ' ' : key)}, bubbles: true, cancelable: true }))`
+
+const LIST_KEYS = `import('/src/lib/shortcuts.ts').then(({ reachableKeys }) =>
+  [...reachableKeys()].map(([key, element]) => key + ': ' +
+    (element.ariaLabel || element.textContent.trim())).join('\\n'))`
 
 const { values, positionals } = parseArgs({
   args: Bun.argv.slice(2),
@@ -724,6 +735,12 @@ async function tryInBrowser() {
       else if (name === 'press') {
         await view.press(value as Bun.WebView.VirtualKey)
         await settle()
+      } else if (name === 'keys') {
+        for (const key of value ? value.split(',') : []) {
+          await view.evaluate(pressInPage(key))
+          await settle()
+        }
+        if (!value) console.log(await view.evaluate(LIST_KEYS))
       } else if (name === 'eval') console.log(await view.evaluate(value))
       else if (name === 'profile') console.log(await profile(value))
       else if (name === 'answer') {

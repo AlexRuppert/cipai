@@ -2,6 +2,7 @@
 <script lang="ts">
   import ChevronDown from '@lucide/svelte/icons/chevron-down'
   import { untrack } from 'svelte'
+  import { scrollSteadily } from '@/lib/steady-scroll'
   import ChoiceSheet from './ChoiceSheet.svelte'
 
   interface Props {
@@ -31,9 +32,8 @@
   function show(title: string) {
     chosen = title
     update()
-    elements()
-      .find(({ dataset }) => dataset.section === title)
-      ?.scrollIntoView()
+    const section = elements().find(({ dataset }) => dataset.section === title)
+    scrollSteadily(() => section?.scrollIntoView())
   }
 
   /** The last section that has come up to here, or the last of all at the end of the screen. */

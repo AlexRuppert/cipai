@@ -3,7 +3,7 @@
   import type { PartQuestion } from '@/lib/characters/part-training'
   import { convertPinyinToToneMarks } from '@/lib/dictionary/pinyin'
   import { createDoubleTapGuard } from '@/lib/double-tap'
-  import { answerKeys } from '@/lib/shortcuts'
+  import { digitKey } from '@/lib/shortcuts'
   import AnswerBox from './AnswerBox.svelte'
   import AnswerOption from './AnswerOption.svelte'
   import MainButton from './MainButton.svelte'
@@ -44,17 +44,7 @@
     chosen = option
     onAnswer(option === right)
   }
-
-  const handleKey = answerKeys(
-    () => chosen && onNext(),
-    (index) => {
-      const option = options[index]
-      if (option) choose(option)
-    },
-  )
 </script>
-
-<svelte:window onkeydown={handleKey} />
 
 <TrainingStep label={title}>
   <p class="text-center text-sm opacity-70">{title}</p>
@@ -92,8 +82,9 @@
         isAboutMeaning ? 'grid-cols-2' : 'grid-cols-4',
       ]}
     >
-      {#each options as option (option)}
+      {#each options as option, index (option)}
         <AnswerOption
+          key={digitKey(index)}
           class={[
             'justify-center',
             isAboutMeaning ? 'min-h-14 px-3' : 'h-20 text-4xl',

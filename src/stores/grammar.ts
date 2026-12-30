@@ -34,6 +34,8 @@ const START = {
   /** Null shows all. */
   state: null as GrammarState | 'new' | null,
   scrollTop: 0,
+  /** The first point on the screen and how far it is from the edge: heights above it are estimated. */
+  firstPoint: null as { id: string; top: number } | null,
 }
 
 /** What the list of grammar points shows, for coming back from one of them. */

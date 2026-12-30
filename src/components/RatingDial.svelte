@@ -11,6 +11,7 @@
     type ReviewRating,
     type SelectedRatings,
   } from '@/lib/flashcard/review'
+  import { keyHint } from '@/lib/shortcuts'
   import type { CardDirection } from '@/server/db/schema'
   import ArrowRight from '@lucide/svelte/icons/arrow-right'
   import Dial from './Dial.svelte'
@@ -20,6 +21,8 @@
     selected: SelectedRatings
     /** Outlined, because the keyboard rates it next. */
     marked?: CardDirection
+    /** The same, also before a key was pressed. */
+    keyed?: CardDirection
     isLeft?: boolean
     hasConfirm?: boolean
     canConfirm?: boolean
@@ -30,6 +33,7 @@
     directions,
     selected,
     marked,
+    keyed,
     isLeft = false,
     hasConfirm = false,
     canConfirm = false,
@@ -60,7 +64,7 @@
         isMarked: marked === direction,
         legClass: `text-white ${colors.cap}`,
         legText: symbol,
-        parts: RATINGS.map((rating) => ({
+        parts: RATINGS.map((rating, index) => ({
           rating,
           interval: intervals?.[rating],
           label: RATING_LOOKS[rating].label,
@@ -71,6 +75,7 @@
             chosen && chosen !== rating && 'opacity-60',
           ],
           isPressed: chosen === rating,
+          keys: keyed === direction ? keyHint(String(index + 1)) : undefined,
           onclick: () => handleTap(() => onRate(direction, rating)),
         })),
       }
@@ -84,6 +89,7 @@
             ? 'preset-filled-primary-500 active:brightness-125'
             : 'bg-surface-100-900',
           disabled: !canConfirm,
+          keys: keyHint('Space'),
           onclick: () => handleTap(onConfirm),
         }
       : undefined,

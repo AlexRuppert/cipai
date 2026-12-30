@@ -229,6 +229,17 @@ export function wordsWithin(
   return first <= last ? [first, last] : undefined
 }
 
+/** The word after this place, or the one before it. */
+export function nextWord(
+  tokens: TextToken[],
+  from: number,
+  by: 1 | -1,
+): number | undefined {
+  let next = from + by
+  while (tokens[next] && !isWord(tokens[next])) next += by
+  return tokens[next] && next
+}
+
 /** Arranges the tokens in the lines of the text, which are empty between paragraphs. */
 export function arrangeLines(tokens: TextToken[]): LinePart[][] {
   const lines: LinePart[][] = [[]]

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { hotkey } from '@/lib/shortcuts'
   import AiProblem from '@/components/AiProblem.svelte'
   import MainButton from '@/components/MainButton.svelte'
   import MixedChoice from '@/components/MixedChoice.svelte'
@@ -162,6 +163,7 @@
   </div>
   <MainButton
     isSecond={!isMain}
+    keys={hotkey('Enter')}
     isDisabled={roundWriting.value.isBusy || lacksTags}
     onclick={write}
   >

@@ -83,6 +83,7 @@
       {#if word && (word.isKnown || statusOf(word) === 'new')}
         <FilterChip
           isOn={isAddedAsKnown}
+          key="K"
           onclick={() => onKnown(word, !isAddedAsKnown)}
         >
           <Check class="size-4" />

@@ -1,6 +1,7 @@
 <!-- The tones in a row for each syllable, with a button below; for wide screens. -->
 <script lang="ts">
   import { stateOf, TONE_LOOKS, type Syllable } from '@/lib/tones/answers'
+  import { hotkey } from '@/lib/shortcuts'
   import { TONE_NAMES, type Tone } from '@/lib/tones/tones'
   import MainButton from './MainButton.svelte'
   import ToneLabel from './ToneLabel.svelte'
@@ -13,6 +14,9 @@
     onNext: () => void
   }
   let { syllables, isAnswered, nextLabel, onChoose, onNext }: Props = $props()
+
+  /** The digits choose the tone of this syllable. */
+  const next = $derived(syllables.findIndex(({ chosen }) => chosen === null))
 </script>
 
 <div class="grid w-full max-w-sm gap-3">
@@ -25,12 +29,13 @@
           <button
             type="button"
             class={[
-              'flex h-16 min-w-0 flex-col items-center justify-center gap-1 rounded-lg transition-[background-color,opacity,filter] duration-150 enabled:hover:brightness-125 motion-reduce:transition-none',
+              'flex h-16 min-w-0 flex-col items-center justify-center gap-1 rounded-lg transition-[background-color,opacity] duration-150 enabled:hover:tint-12 motion-reduce:transition-none',
               TONE_LOOKS[state],
             ]}
             disabled={isAnswered}
             aria-pressed={syllable.chosen === tone}
             aria-label={TONE_NAMES[tone]}
+            {...index === next ? hotkey(String(tone)) : {}}
             onclick={() => onChoose(index, tone)}
           >
             <ToneLabel {tone} {state} />

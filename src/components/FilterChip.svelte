@@ -1,5 +1,6 @@
 <!-- A choice that is on or off. The touch area is taller than what is drawn. -->
 <script lang="ts">
+  import { hotkey } from '@/lib/shortcuts'
   import type { Snippet } from 'svelte'
 
   interface Props {
@@ -9,6 +10,7 @@
     /** Color of the outline while it is off. */
     color?: string
     isDisabled?: boolean
+    key?: string
     onclick: () => void
     children: Snippet
   }
@@ -17,6 +19,7 @@
     label,
     color,
     isDisabled = false,
+    key,
     onclick,
     children,
   }: Props = $props()
@@ -28,6 +31,7 @@
   disabled={isDisabled}
   aria-pressed={isOn}
   aria-label={label}
+  {...key ? hotkey(key) : {}}
   {onclick}
 >
   <span

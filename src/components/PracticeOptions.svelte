@@ -22,6 +22,7 @@
     isPressed={tones}
     caption="Tones"
     label="Color the characters by tone"
+    key="T"
     onclick={() => updatePracticeDisplay({ tones: !tones })}
   >
     <Palette class="size-5" />

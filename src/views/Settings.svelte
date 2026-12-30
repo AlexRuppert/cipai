@@ -356,4 +356,7 @@
       </SettingsCard>
     </div>
   </div>
+  <p class="mt-4 hidden text-center text-sm opacity-70 pointer-fine:block">
+    Tap Alt on any screen to see its keys.
+  </p>
 </section>

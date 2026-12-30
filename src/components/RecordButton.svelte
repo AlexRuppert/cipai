@@ -1,5 +1,6 @@
 <!-- Starts and stops a recording. A ring around it follows the loudness of the voice. -->
 <script lang="ts">
+  import { hotkey } from '@/lib/shortcuts'
   import Mic from '@lucide/svelte/icons/mic'
   import Square from '@lucide/svelte/icons/square'
 
@@ -37,7 +38,7 @@
         : 'preset-filled-primary-500',
   ]}
   aria-label={label}
-  title={label}
+  {...hotkey('Space', label)}
   disabled={isDisabled}
   {onclick}
 >
