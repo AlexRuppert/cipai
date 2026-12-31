@@ -14,7 +14,9 @@ with four cores, it needs about 0.6 s for one second of speech, 2.7 s for five, 
   lexicon of the model, nearly all words of our dictionary have the same syllables; it had more neutral tones.
 - **Files** come from Hugging Face, with the revision and checksums in [model.ts](../src/lib/speech/natural/model.ts), in parts of 8 MB, so an
   interrupted download goes on. The program comes from our own server, because it runs with the rights of the page. The service
-  worker must not load any of it for everyone; see `globIgnores` in [vite.config.ts](../vite.config.ts).
+  worker must not load any of it for everyone; see `globIgnores` in [vite.config.ts](../vite.config.ts). It must pass on the requests
+  to Hugging Face itself, or Safari asks for the whole model instead of a part ("The server answered 200"). `dev:ui` has no service worker, so it does
+  not show such errors.
 - **Headers:** threads need an isolated page, so all files have `Cross-Origin-Embedder-Policy: require-corp`. Anything loaded from another site
   must therefore allow it with CORS. Without isolation, the model uses one thread and is slow.
 - **Memory:** the model is closed in the background and after five minutes. A start that never ended is counted, so that an app that iOS

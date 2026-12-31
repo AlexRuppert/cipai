@@ -76,9 +76,11 @@ try {
   const { text: html } = await request('/')
   const script = html.match(/\/assets\/[^"]+\.js/)?.[0]
   if (!script) throw new Error('index.html loads no script.')
-  for (const path of [script, '/sw.js', '/manifest.webmanifest']) {
-    await request(path)
-  }
+  for (const path of [script, '/manifest.webmanifest']) await request(path)
+  const { text: serviceWorker } = await request('/sw.js')
+  // see vite.config.ts
+  if (!serviceWorker.includes('huggingface'))
+    throw new Error('The natural voice does not load in Safari.')
   await request('/api/tags', 401)
 
   const user = { username: 'test_smoke', password: 'smoke-password' }

@@ -44,7 +44,17 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       // only the natural voice needs them, which few devices use and which keeps them itself
-      workbox: { globIgnores: ['**/*.{wasm,mjs,wav}'] },
+      workbox: {
+        globIgnores: ['**/*.{wasm,mjs,wav}'],
+        runtimeCaching: [
+          {
+            // Changes nothing but who asks. Safari forgets the header `Range` at the redirect of Hugging Face
+            // if a service worker leaves the request to it: https://github.com/WebKit/WebKit/pull/86348
+            urlPattern: /^https:\/\/huggingface\.co\//,
+            handler: 'NetworkOnly',
+          },
+        ],
+      },
       manifest: {
         name: 'Cipai',
         short_name: 'Cipai',
