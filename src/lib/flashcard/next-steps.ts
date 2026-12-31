@@ -27,6 +27,8 @@ export interface SessionEnd {
   wellKnown: number
   /** Pairs that the user confuses. */
   mixUps: number
+  /** Without a connection, only what this device kept can go on. */
+  isOffline?: boolean
 }
 
 export interface NextStep {
@@ -137,12 +139,12 @@ export function nextSteps(end: SessionEnd): {
         kind: 'practice',
         label: `Practice words you often forget (${toPractice})`,
       })
-    if (end.mixUps > 0)
+    if (end.mixUps > 0 && !end.isOffline)
       steps.push({
         kind: 'untangle',
         label: `Untangle mix-ups (${end.mixUps})`,
       })
-    steps.push({ kind: 'mixed', label: 'AI exercises' })
+    if (!end.isOffline) steps.push({ kind: 'mixed', label: 'AI exercises' })
   }
   steps.push({ kind: 'library', label: 'Back to Library' })
   return { text: describe(end), steps, main }

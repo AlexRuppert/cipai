@@ -5,6 +5,7 @@
   import ReaderWord from '@/components/ReaderWord.svelte'
   import { ReaderApi } from '@/lib/api/reader'
   import type { LoadedText } from '@/lib/reader/loaded-text.svelte'
+  import { MIN_QUESTIONS, planTextRound } from '@/lib/reader/after-reading'
   import { nextWord, readingsOf, wordsWithin } from '@/lib/reader/reading'
   import { openPopup, shortcutKey } from '@/lib/shortcuts'
   import { TextPlayer } from '@/lib/speech/text-player.svelte'
@@ -15,14 +16,17 @@
   import { savedText, updateSavedText } from '@/stores/reader'
   import Check from '@lucide/svelte/icons/check'
   import Circle from '@lucide/svelte/icons/circle'
+  import Dumbbell from '@lucide/svelte/icons/dumbbell'
   import { tick, untrack } from 'svelte'
 
   interface Props {
     loaded: LoadedText
     isSaving: boolean
     onSave: () => void
+    /** Opens the round about the text. */
+    onPractice: () => void
   }
-  let { loaded, isSaving, onSave }: Props = $props()
+  let { loaded, isSaving, onSave, onPractice }: Props = $props()
 
   /** Index of the token whose details are open. */
   let selected = $state<number | null>(null)
@@ -46,6 +50,11 @@
     player.play(loaded.ranges[token]?.[0] ?? 0)
   }
 
+  /** Whether AI has prepared enough of the text. */
+  const canPractice = $derived(
+    planTextRound(loaded.prepared, { canHear: true }).length >= MIN_QUESTIONS,
+  )
+
   const elementOf = (token: number) =>
     scroller?.querySelector<HTMLElement>(`[data-token="${token}"]`)
 
@@ -55,6 +64,23 @@
       ...(scroller?.querySelectorAll<HTMLElement>('[data-token]') ?? []),
     ].find((word) => word.getBoundingClientRect().top >= top)
     return Number(element?.dataset.token ?? 0)
+  }
+
+  /** Where the sentences start that were tapped while the text is hidden. */
+  let shown = $state.raw<ReadonlySet<number>>(new Set())
+  const isTextHidden = $derived(
+    savedText.value.listenFirst && player.position !== null,
+  )
+  const startOf = (token: number) =>
+    loaded.sentences[loaded.sentenceOf(token)]?.range[0] ?? 0
+  const isHidden = (token: number) => isTextHidden && !shown.has(startOf(token))
+  // each time it is heard, the text is hidden again
+  $effect(() => {
+    if (!isTextHidden) shown = new Set()
+  })
+
+  function switchHidden(start: number) {
+    if (isTextHidden) shown = shown.symmetricDifference(new Set([start]))
   }
 
   const spoken = $derived(
@@ -120,6 +146,8 @@
   }
 
   async function select(index: number) {
+    // it goes on reading; the next tap opens the word
+    if (isHidden(index)) return switchHidden(startOf(index))
     player.pause()
     // so that the user can go on from another sentence
     if (isPlayerOpen()) player.moveTo(loaded.ranges[index]?.[0] ?? 0)
@@ -189,6 +217,7 @@
       if (isPlayerShown()) player.skip(by)
       else if (selected !== null || by === 1) moveSelection(by)
     } else if (key === 'r' && isPlayerShown()) player.again()
+    else if (key === 'e' && isPlayerShown()) switchHidden(player.position!)
   }
 
   function chooseReading({ charText, id }: ReaderDto.Word) {
@@ -230,11 +259,12 @@
     onSelect={select}
     marks={loaded.marks}
     {highlighted}
+    isHidden={isTextHidden ? isHidden : undefined}
     {scroller}
   />
-  {#if savedText.value.id !== null}
-    {const { isFinished } = $derived(savedText.value)}
-    <div class="flex justify-center pt-6">
+  <div class="flex flex-wrap justify-center gap-2 pt-6">
+    {#if savedText.value.id !== null}
+      {const { isFinished } = $derived(savedText.value)}
       <button
         type="button"
         class={[
@@ -251,8 +281,18 @@
         {/if}
         Finished
       </button>
-    </div>
-  {/if}
+    {/if}
+    {#if canPractice}
+      <button
+        type="button"
+        class="btn preset-tonal h-11 rounded-full px-6"
+        onclick={onPractice}
+      >
+        <Dumbbell class="size-4" />
+        Practice the text
+      </button>
+    {/if}
+  </div>
 </div>
 {#if selected !== null && loaded.tokens[selected]}
   {const token = $derived(loaded.tokens[selected]!)}

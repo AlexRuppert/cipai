@@ -3,6 +3,7 @@
   import Blocks from '@lucide/svelte/icons/blocks'
   import ChartColumn from '@lucide/svelte/icons/chart-column'
   import Dumbbell from '@lucide/svelte/icons/dumbbell'
+  import AudioLines from '@lucide/svelte/icons/audio-lines'
   import Ear from '@lucide/svelte/icons/ear'
   import Ellipsis from '@lucide/svelte/icons/ellipsis'
   import Languages from '@lucide/svelte/icons/languages'
@@ -110,6 +111,12 @@
         },
         { route: '/grammar', label: 'Grammar', key: 'G', icon: Blocks },
         { route: '/tones', label: 'Tones', key: 'T', icon: Ear },
+        {
+          route: '/listening',
+          label: 'Listening',
+          key: 'H',
+          icon: AudioLines,
+        },
         ...(openMixUps(mixUps.value).length
           ? [
               {

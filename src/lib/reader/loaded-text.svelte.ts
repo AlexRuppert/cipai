@@ -142,6 +142,19 @@ export class LoadedText {
     }
     return marks
   })
+  /** What AI has explained, to practice after reading. */
+  readonly prepared = $derived(
+    this.sentences.flatMap(({ text, range, explanation }) =>
+      explanation?.parts
+        ? {
+            text,
+            translation: explanation.translation,
+            parts: explanation.parts,
+            pieces: piecesAt(this.tokens, this.words, range),
+          }
+        : [],
+    ),
+  )
   /** Sentences that AI has not explained yet. */
   readonly unprepared = $derived(
     this.sentences.filter(({ needsHelp }) => needsHelp),

@@ -93,7 +93,7 @@
         {const isAdded = $derived(!!addedKeys?.has(segment.key))}
         <AddToLibraryButton
           phrase={addAbleSegment}
-          isInLibrary={isAdded}
+          isInLibrary={isAdded || segment.hasFlashcards}
           isJustAdded={isAdded}
           onAdded={() => onAdded?.(segment.key)}
           class="btn-icon-xl"

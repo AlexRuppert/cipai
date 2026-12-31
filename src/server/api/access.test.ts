@@ -186,7 +186,7 @@ describe('unusual input', () => {
     ['a very long text', 'a'.repeat(60_000)],
     ['a very long Chinese text', '测'.repeat(60_000)],
   ])('a search for %s finds nothing', async (_, text) => {
-    expect(await search(text)).toEqual({ status: 200, body: [] })
+    expect(await search(text)).toMatchObject({ status: 200, body: [] })
     const query = encodeURIComponent(text)
     const library = await alice.request(
       'GET',

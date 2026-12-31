@@ -112,6 +112,8 @@ const TWO_WORDS = new Map<string, Context>([
   ['的话', { after: /[我你您他她们]$/ }],
   ['再说', { before: /^[一两几]/ }],
   ['文书', { after: /[中英日法德俄外]$/ }],
+  // otherwise a name of Paris
+  ['花都', { before: /^[开很谢]/ }],
 ])
 
 /** Also 个人 in 两个人, as in all words with 个 after a number. */
@@ -127,7 +129,8 @@ const READINGS: (Context & { charText: string; pinyinText: string })[] = [
   {
     charText: '得',
     pinyinText: 'dei3',
-    after: /[我你您他她它们咱谁家就也都又总还]$/,
+    // no verb before it
+    after: /(^|[，。！？；我你您他她它们咱谁家就也都又总还])$/,
   },
   { charText: '长', pinyinText: 'chang2', after: /[很太更最多真好挺么不常]$/ },
   {
@@ -138,9 +141,33 @@ const READINGS: (Context & { charText: string; pinyinText: string })[] = [
   },
   { charText: '行', pinyinText: 'hang2', after: new RegExp(`[${NUMBER}]$`) },
   { charText: '只', pinyinText: 'zhi1', after: AFTER_NUMBER },
-  { charText: '了', pinyinText: 'liao3', after: /[不得]$/ },
-  { charText: '地', pinyinText: 'di4', after: /[在这那扫拖的块片]$/ },
-  { charText: '干', pinyinText: 'gan1', after: /[很太更晒擦]$/ },
+  { charText: '长', pinyinText: 'zhang3', before: /^[高大胖出得满]/ },
+  { charText: '重', pinyinText: 'chong2', before: /^[写做读建]/ },
+  // 跑得了 is "can run", but 获得了 is "got"
+  {
+    charText: '了',
+    pinyinText: 'liao3',
+    after: /(不|(?<![获取赢夺觉懂记认晓舍值])得)$/,
+  },
+  {
+    charText: '儿',
+    pinyinText: 'r5',
+    after: /(?<![我你您他她大二三])\p{Script=Han}$/u,
+  },
+  { charText: '花儿', pinyinText: 'hua1r5' },
+  { charText: '倒', pinyinText: 'dao3', after: /[刮摔推撞跌]$/ },
+  {
+    charText: '为',
+    pinyinText: 'wei2',
+    after: /选(?!择)\p{Script=Han}{1,2}$/u,
+  },
+  { charText: '相', pinyinText: 'xiang4', after: /[张个]$/ },
+  { charText: '地', pinyinText: 'di4', after: /[在这那扫拖的块片把]$/ },
+  {
+    charText: '干',
+    pinyinText: 'gan1',
+    after: /([很太更晒擦]|(衣服|头发|毛巾)(还|都|也|已经|快|没)*)$/,
+  },
   { charText: '干', pinyinText: 'gan1', before: /^干?净/ },
   { charText: '种', pinyinText: 'zhong4', before: /^[花树菜地田了]/ },
   {

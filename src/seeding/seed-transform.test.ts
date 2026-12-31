@@ -78,6 +78,19 @@ test('the reading to learn first gets the largest share, whatever was counted', 
   ])
 })
 
+test('a reading that is not taught gets little, even if nothing was counted', () => {
+  const readings = [
+    entry('女人', 'nv3ren2', { share: 0.1 }),
+    entry('女人', 'nv3ren5', { share: 0.1 }),
+    entry('妻子', 'qi1zi5', { share: 0.02 }),
+  ]
+  expect(order(readings, ['女人-nv3ren2', '妻子-qi1zi5'])).toEqual([
+    '女人nv3ren2',
+    '妻子qi1zi5',
+    '女人nv3ren5',
+  ])
+})
+
 const merge = (...forms: [pinyin: string, definitions: string[]][]) =>
   mergeEntries(
     forms.map(([pinyin, definitions]) => entry('里', pinyin, { definitions })),

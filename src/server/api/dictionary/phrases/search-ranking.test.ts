@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
 import { removePinyinToneMarks } from '@/lib/dictionary/pinyin'
-import { rankMatches, singularOf } from './search-ranking'
+import { rankMatches } from './search-ranking'
 
 /** As in the database for words that are not in the syllabus. */
 const NO_LEVEL = 999_999
@@ -94,23 +94,6 @@ test.each([
 ])('%s finds %s first', (query, expected) => {
   const [first] = rankMatches(WORDS, query)
   expect(`${first.charText} ${first.pinyinText}`).toBe(expected)
-})
-
-test.each([
-  ['shoes', 'shoe'],
-  ['Running shoes', 'running shoe'],
-  ['cities', 'city'],
-  ['boxes', 'box'],
-  ['glasses', 'glass'],
-  ['apples', 'apple'],
-  ['this', null],
-  ['his', null],
-  ['bus', null],
-  ['glass', null],
-  ['shoe', null],
-  ['鞋', null],
-])('the singular of %s is %p', (query, expected) => {
-  expect(singularOf(query)).toBe(expected)
 })
 
 test('a query that is pinyin and English finds both', () => {

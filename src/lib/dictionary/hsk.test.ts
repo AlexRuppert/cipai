@@ -1,5 +1,6 @@
+import levels from '@/assets/data/hsk/levels.json'
 import { expect, test } from 'bun:test'
-import { describeHsk, hskOf, nameOfLevel } from './hsk'
+import { describeHsk, hskOf, nameOfLevel, OFFICIAL_SIZES } from './hsk'
 
 test('a word of the syllabus has its level, others an estimate by frequency', () => {
   const cases: [hsk: number, rank: number, text: string | null][] = [
@@ -25,4 +26,14 @@ test('a word of the syllabus has its level, others an estimate by frequency', ()
 
 test('the highest level stands for three', () => {
   expect([1, 6, 7].map(nameOfLevel)).toEqual(['1', '6', '7–9'])
+})
+
+test('the sizes are those of the syllabus', () => {
+  // some words are taught with a second reading, which is no word of its own
+  const sizes = Object.values(levels).map(
+    (words) => new Set(words.map((word) => word.split(' ')[0])).size,
+  )
+  sizes.forEach((size, index) =>
+    expect(Math.abs(size - OFFICIAL_SIZES[index]!)).toBeLessThan(40),
+  )
 })

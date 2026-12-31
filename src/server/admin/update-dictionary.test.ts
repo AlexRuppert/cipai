@@ -296,6 +296,58 @@ describe('contents', () => {
     expect(rowsOf('邻居')[0]!.explanation).toEqual({ usage: 'Common.' })
   })
 
+  test('come with an example, which replaces none of AI or a person', async () => {
+    const sentence = (translation: string) => ({ ...example, translation })
+    const names = [
+      '近邻 jin4lin2',
+      '远邻 yuan3lin2',
+      '左邻 zuo3lin2',
+      '右邻 you4lin2',
+    ]
+    const edition = (rest: Partial<Word>) =>
+      names.map((name) => {
+        const [charText, pinyinText] = name.split(' ')
+        return word(charText!, pinyinText!, ['neighbor'], rest)
+      })
+    await add(...edition({}))
+    PhraseMaintenance.saveExplanation('远邻-yuan3lin2', undefined, {
+      example: sentence('AI'),
+    })
+    PhraseMaintenance.saveExplanation('左邻-zuo3lin2', undefined, {
+      measureWord: '位',
+    })
+    PhraseMaintenance.correctPhrase('右邻-you4lin2', {
+      example: sentence('person'),
+    })
+    const texts = names.map((name) => name.split(' ')[0]!)
+    const updateTo = (translation: string) =>
+      update(
+        texts.join(' '),
+        ...edition({
+          example: sentence(translation),
+          partsOfSpeech: ['noun', 'verb'],
+        }),
+      )
+    const translations = () =>
+      texts.map((text) => rowsOf(text)[0]!.exampleTranslation)
+    await updateTo('first')
+    expect(translations()).toEqual(['first', 'AI', 'first', 'person'])
+    expect(rowsOf('近邻')[0]).toMatchObject({
+      source: ORIGINAL_SOURCE,
+      isCorrected: false,
+      exampleCharText: example.charText,
+      partsOfSpeech: ['noun', 'verb'],
+    })
+    expect(await updateTo('first')).toEqual(NOTHING)
+
+    await updateTo('second')
+    expect(translations()).toEqual(['second', 'AI', 'first', 'person'])
+    // the example is no reason to keep an entry
+    const { removed } = await update(texts.join(' '))
+    expect(removed).toBe(1)
+    expect(rowsOf('近邻')).toEqual([])
+  })
+
   test('start again if the entry was deleted while a card needed it', async () => {
     const texts = ['酉酉', '戌戌']
     const keys = ['酉酉-you3you3', '戌戌-xu1xu1']

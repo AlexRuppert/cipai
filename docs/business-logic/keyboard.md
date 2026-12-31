@@ -10,8 +10,9 @@ Alt and a digit work. While a dialog or popover is open, only its own keys do; m
 | Questions | 1 to 9 choose, Space presses the large button, P plays the word again, L slowly. When matching pairs, the digits choose a word and then its meaning. |
 | Before and after a round | Space presses the large button, 1 the second one. Enter instead of Space where the screen scrolls or AI writes a round. |
 | Review | See [review](review.md): Space, Enter, 1 to 3, arrows, P, S, Z, C and "?" |
+| Typing a number | The digits, "." for the sign between two parts, Backspace deletes; Space plays the number, and checks once something is typed |
 | Saying a tone | Space records, Enter goes on, P plays the word, Y the user's own voice |
-| Reader | Space opens the player, plays and pauses; Y changes the pinyin. In the player: Q and W or the left and right arrow for the sentences, R again, S slowly, D in parts, F what follows a sentence, Escape closes it. |
+| Reader | Space opens the player, plays and pauses; Y changes the pinyin. In the player: Q and W or the left and right arrow for the sentences, R again, S slowly, D in parts, F what follows a sentence, E shows or hides it if the text is hidden, Escape closes it. |
 | A word in the reader | Q and W or the left and right arrow for the words, P plays it, R its sentence, T explains the sentence, E the word, K "I know it", A adds it, Escape closes it. Without a player or an open word, W or the right arrow opens the first word on the screen. |
 | Practices with sentences | Y changes the pinyin, T the colors of the tones |
 | Lists of words and texts | Up and down arrow go from row to row, also from the search field; Enter opens or closes the row |

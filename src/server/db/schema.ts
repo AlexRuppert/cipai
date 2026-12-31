@@ -136,6 +136,8 @@ export const phrasesTable = snakeCase.table(
     hsk: integer().notNull().default(999999),
     rank: integer().notNull().default(999999),
     definitions: text({ mode: 'json' }).$type<string[]>().notNull().default([]),
+    /** Of the words in the syllabus and of idioms, the main one first. */
+    partsOfSpeech: text({ mode: 'json' }).$type<SegmentsType[]>(),
     measureWord: text(),
     exampleCharText: text(),
     examplePinyinText: text(),

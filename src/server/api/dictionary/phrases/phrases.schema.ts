@@ -74,7 +74,10 @@ const exampleExplanation = t.Composite([
   t.Object({ sentence: t.String() }),
 ])
 
+const partsOfSpeech = t.Union([t.Array(oneOf(SegmentsTypeEnum)), t.Null()])
+
 const phraseRowCreate = createInsertSchema(phrasesTable, {
+  partsOfSpeech: t.Optional(partsOfSpeech),
   explanation: t.Optional(t.Union([explanation, t.Null()])),
   exampleExplanation: t.Optional(t.Union([exampleExplanation, t.Null()])),
 })
@@ -82,6 +85,7 @@ const phraseRowCreate = createInsertSchema(phrasesTable, {
 const phraseRow = {
   create: t.Omit(phraseRowCreate, ['id']),
   select: createSelectSchema(phrasesTable, {
+    partsOfSpeech,
     explanation: t.Union([explanation, t.Null()]),
     exampleExplanation: t.Union([exampleExplanation, t.Null()]),
   }),
@@ -100,9 +104,10 @@ const phraseInputPostNoSegments = t.Intersect([
 ])
 
 const phraseOutputGetNoSegments = t.Composite([
-  t.Omit(phraseRow.select, [...phraseRemovedProperties]),
+  t.Omit(phraseRow.select, [...phraseRemovedProperties, 'partsOfSpeech']),
   t.Partial(phraseRedefinedProperties),
   t.Object({
+    partsOfSpeech: t.Optional(partsOfSpeech),
     explanation: t.Optional(t.Union([explanation, t.Null()])),
     exampleExplanation: t.Optional(t.Union([exampleExplanation, t.Null()])),
   }),
@@ -119,6 +124,7 @@ const segmentInputPost = t.Intersect([
 const segmentOutputGet = t.Composite([
   phraseOutputGetNoSegments,
   t.Object({
+    hasFlashcards: t.Optional(t.Boolean()),
     order: t.Number(),
     pos: oneOf(SegmentsTypeEnum),
   }),

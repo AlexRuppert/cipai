@@ -1,5 +1,6 @@
 import { cleanCorrection, findProblem } from '@/lib/dictionary/entry-content'
 import { cleanMemoryAid } from '@/lib/dictionary/memory-aid'
+import { SEARCHED_FOR } from '@/lib/search/searched-for'
 import { Elysia, t } from 'elysia'
 import { CharactersService } from './characters/characters.service'
 import { PhraseMaintenance } from './phrases/phraseMaintenance'
@@ -178,11 +179,15 @@ export const dictionaryController = new Elysia({ prefix: '/dictionary' })
   )
   .get(
     '/search',
-    async ({ query, user }) =>
-      stripToSchema(
-        phraseList,
-        await PhrasesService.searchPhrases(query.q, user.id),
-      ),
+    async ({ query, user, set }) => {
+      const { results, searchedFor } = await PhrasesService.search(
+        query.q,
+        user.id,
+      )
+      // not in the body, because apps from before an update still read a list
+      if (searchedFor) set.headers[SEARCHED_FOR] = searchedFor
+      return stripToSchema(phraseList, results)
+    },
     {
       query: t.Object({
         q: t.String(),

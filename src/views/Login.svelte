@@ -22,6 +22,7 @@
   import '@/stores/grammar-results'
   import '@/stores/parts'
   import '@/stores/library'
+  import '@/stores/offline-cards'
   import '@/stores/mix-ups'
   import '@/stores/missions'
   import '@/stores/mixed-practice'
@@ -29,7 +30,9 @@
   import '@/stores/recent-searches'
   import '@/stores/suggestions'
   import '@/stores/tones'
+  import '@/stores/listening'
   import '@/stores/training-sync'
+  import '@/stores/user-settings'
 
   let username = $state('')
   let password = $state('')

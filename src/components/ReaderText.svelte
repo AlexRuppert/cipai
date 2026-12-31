@@ -32,6 +32,8 @@
     marks: ReadonlyMap<number, ReaderMark[]>
     /** The first and last token of the sentence that is selected or read aloud. */
     highlighted?: [number, number]
+    /** Whether only the place of a token is shown, while the user listens. */
+    isHidden?: (index: number) => boolean
     /** What the text scrolls in. */
     scroller: HTMLElement | undefined
   }
@@ -43,6 +45,7 @@
     onSelect,
     marks,
     highlighted,
+    isHidden = () => false,
     scroller,
   }: Props = $props()
 
@@ -118,6 +121,7 @@
     describe(index),
   )}
   {const wordMarks = $derived(marks.get(index) ?? [])}
+  {const isCovered = $derived(isHidden(index))}
   <span class={['whitespace-nowrap', bandOf(index)]}>
     {before}<button
       type="button"
@@ -126,16 +130,19 @@
         'relative mx-px mb-3.5 inline-flex items-start gap-px rounded-t-xs border-b-2 text-[1rem] leading-none transition-colors duration-150 motion-reduce:transition-none',
         // the space below can be tapped too
         'after:absolute after:inset-x-0 after:top-0 after:-bottom-3.5',
-        mark,
+        // the whole word looks the same, so that nothing is given away
+        isCovered ? 'border-transparent! bg-surface-300-700 *:opacity-0' : mark,
         selected === index &&
           'border-solid! border-primary-200! bg-primary-500/70!',
       ]}
       data-token={index}
-      aria-label={text}
+      aria-label={isCovered ? 'Show the sentence' : text}
       aria-pressed={selected === index}
-      title={[state, ...wordMarks.map((mark) => READER_MARKS[mark].label)]
-        .filter(Boolean)
-        .join(', ') || undefined}
+      title={isCovered
+        ? undefined
+        : [state, ...wordMarks.map((mark) => READER_MARKS[mark].label)]
+            .filter(Boolean)
+            .join(', ') || undefined}
       onclick={() => onSelect(index)}
     >
       {#each tokenizeChinese(text, pinyinText) as { char, pinyin }, place}
@@ -167,7 +174,14 @@
             part.index,
             part,
           )}{:else}<span class={['whitespace-pre-wrap', bandOf(part.index)]}>
-            <span class="opacity-70">{part.text}</span>
+            <!-- punctuation stays, as it can be heard -->
+            <span
+              class={isHidden(part.index) && /[\p{L}\p{N}]/u.test(part.text)
+                ? 'opacity-0'
+                : 'opacity-70'}
+            >
+              {part.text}
+            </span>
           </span>{/if}{/each}
     </div>
   {/each}

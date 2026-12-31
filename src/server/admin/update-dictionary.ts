@@ -187,9 +187,11 @@ function changesOf(present: Entry, word: Word): Partial<Entry> | undefined {
   // see `isFromDictionary`; the others were written by AI or users
   const isKnown = isOriginal || entry.rank < UNRANKED
   const isOpen = isKnown && !entry.isCorrected
+  const { example } = word
   const next: Partial<Entry> = {
     ...blank,
     hsk: word.hsk ?? UNRANKED,
+    partsOfSpeech: word.partsOfSpeech ?? null,
     ...(isKnown && { rank: word.rank ?? UNRANKED }),
     ...(isOpen &&
       word.definitions?.length && { definitions: word.definitions }),
@@ -197,6 +199,14 @@ function changesOf(present: Entry, word: Word): Partial<Entry> | undefined {
     ...(isOpen &&
       (isOriginal || word.measureWord !== undefined) && {
         measureWord: word.measureWord ?? null,
+      }),
+    // once AI adds an example, the entry is not original any more
+    ...(isOpen &&
+      example &&
+      (isOriginal || !entry.exampleCharText) && {
+        exampleCharText: example.charText,
+        examplePinyinText: normalizePinyin(example.pinyinText),
+        exampleTranslation: example.translation,
       }),
   }
   const changes = Object.entries(next).filter(
@@ -291,7 +301,7 @@ function removeDropped(
         ...names,
         hsk: phrasesTable.hsk,
         isOwn: sql<number>`${phrasesTable.source} = ${ORIGINAL_SOURCE} AND NOT ${phrasesTable.isCorrected}
-          AND ${phrasesTable.explanation} IS NULL AND coalesce(${phrasesTable.exampleCharText}, '') = ''`,
+          AND ${phrasesTable.explanation} IS NULL`,
       })
       .from(phrasesTable)
       .where(isGone)

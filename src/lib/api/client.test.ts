@@ -181,10 +181,11 @@ test('a review is saved once, and a failure can be told from a conflict', async 
     throw new Error('offline')
   }) as unknown as typeof fetch
   expect(await FlashcardsApi.review(card!.id, ratings)).toMatchObject({
-    status: 'failed',
+    status: 'waiting',
   })
   globalThis.fetch = online
-  expect(toastError).toHaveBeenCalledTimes(1)
+  // the review screen says it, and only once
+  expect(toastError).not.toHaveBeenCalled()
 
   expect(await FlashcardsApi.review(card!.id, ratings)).toMatchObject({
     status: 'saved',
@@ -503,7 +504,7 @@ test('an answer that could not be saved is sent later, as of when it was given',
     'bu3 jiao1',
   )
   await withFetch(offline, async () => {
-    expect((await FlashcardsApi.review(id, ratings)).status).toBe('failed')
+    expect((await FlashcardsApi.review(id, ratings)).status).toBe('waiting')
     await FlashcardsApi.sendUnsent()
   })
   expect((await read()).reps).toBe(0)
@@ -534,7 +535,7 @@ test('an answer whose confirmation got lost is not counted twice', async () => {
     'chong2 fu4',
   )
   await withFetch(lost, async () => {
-    expect((await FlashcardsApi.review(id, ratings)).status).toBe('failed')
+    expect((await FlashcardsApi.review(id, ratings)).status).toBe('waiting')
   })
   expect((await read()).reps).toBe(1)
   await FlashcardsApi.sendUnsent()
@@ -663,6 +664,74 @@ test('the same question answered again replaces the unsent answer', async () => 
     flashcard!.directions.find((d) => d.direction === 'hanzi_to_meaning'),
   ).toMatchObject({ reps: 1, state: 'learning' })
   expect(JSON.parse([...saved.values()][0]!)).toEqual([])
+})
+
+test('a session goes on without a connection, and all its answers arrive', async () => {
+  const forgotten = await newWord('地铁站', 'di4 tie3 zhan4')
+  const taken = await newWord('山洞', 'shan1 dong4')
+  const { FlashcardsApi, id, ratings } = forgotten
+  const { advance } = await import('@/lib/flashcard/offline-cards')
+  const { prepareOffline } = await import('@/lib/flashcard/prepare-offline')
+  const { offlineCards } = await import('@/stores/offline-cards')
+  offlineCards.clear()
+  expect(await withFetch(offline, () => FlashcardsApi.getDue(0))).toBeNull()
+  await prepareOffline()
+  expect(offlineCards.get()!.introductions.map((word) => word.id)).toContain(id)
+
+  const directionOf = (card: { directions: { direction: string }[] }) =>
+    card.directions.find((d) => d.direction === 'hanzi_to_meaning')
+  await withFetch(offline, async () => {
+    const due = (await FlashcardsApi.getDue(0))!
+    expect(due.isOffline).toBe(true)
+    const card = due.items.find((item) => item.id === id)!
+    const again = [{ ...ratings[0]!, rating: 'again' as const }]
+    expect(await FlashcardsApi.review(id, again)).toEqual({
+      status: 'waiting',
+      flashcard: null,
+    })
+    // asked again in the same session
+    const { reps } = advance(card, again, due.now).directions[0]!
+    expect(reps).toBe(1)
+    await FlashcardsApi.review(id, [
+      { direction: 'hanzi_to_meaning', rating: 'good', reps },
+    ])
+    // the next session on the train knows both
+    const later = (await FlashcardsApi.getDue(0))!
+    expect(
+      directionOf(later.items.find((item) => item.id === id)!),
+    ).toMatchObject({ reps: 2 })
+
+    // an answer can be taken back as long as it is only here
+    const other = due.items.find((item) => item.id === taken.id)!
+    await FlashcardsApi.review(taken.id, taken.ratings)
+    expect(FlashcardsApi.takeBackWaiting(other, taken.ratings)).toBe(true)
+    expect(FlashcardsApi.takeBackWaiting(other, taken.ratings)).toBe(false)
+  })
+
+  await FlashcardsApi.sendUnsent()
+  expect((await forgotten.read()).reps).toBe(2)
+  expect((await taken.read()).reps).toBe(0)
+  expect(
+    offlineCards.get()!.items.find((item) => item.id === id),
+  ).toMatchObject({
+    directions: expect.arrayContaining([
+      expect.objectContaining({ reps: 2, lastReview: expect.any(Date) }),
+    ]),
+  })
+  offlineCards.clear()
+})
+
+test('an answer waits for the one before it to the same word', async () => {
+  const { FlashcardsApi, id, ratings, read } = await newWord('等', 'deng3')
+  const again = [{ ...ratings[0]!, rating: 'again' as const }]
+  await withFetch(offline, () => FlashcardsApi.review(id, again))
+  const next = {
+    direction: 'hanzi_to_meaning',
+    rating: 'good',
+    reps: 1,
+  } as const
+  expect((await FlashcardsApi.review(id, [next])).status).toBe('saved')
+  expect((await read()).reps).toBe(2)
 })
 
 test('a reset also drops an answer that was not sent yet', async () => {
@@ -910,6 +979,18 @@ test('sentences for grammar are kept and removed', async () => {
   expect(await GrammarApi.removeSentence(added!.id)).toBe(true)
   expect(await GrammarApi.removeSentence(added!.id)).toBe(true)
   expect(await GrammarApi.sentences()).toEqual([])
+})
+
+test('a search says what it searched instead of a typing error', async () => {
+  const { LocalDictionaryApi } = await import('./dictionary')
+  const { findInDictionary } = await import('@/lib/search/dictionary-search')
+  await LocalDictionaryApi.addPhrases([
+    phraseInput('食肆', 'shi2si4', 'restaurant'),
+  ])
+  LocalDictionaryApi.forgetSearches()
+  const found = await findInDictionary('restaraunt')
+  expect(found?.results.map(({ charText }) => charText)).toEqual(['食肆'])
+  expect(found?.searchedFor).toBe('restaurant')
 })
 
 test('a sentence is searched by its words, but whatever is an entry stays whole', async () => {

@@ -17,6 +17,7 @@
     nextSteps,
     type NextStep,
   } from '@/lib/flashcard/next-steps'
+  import { advance } from '@/lib/flashcard/offline-cards'
   import { isOutdated } from '@/lib/flashcard/outdated'
   import {
     afterPractice,
@@ -66,6 +67,7 @@
   import { mixUps } from '@/stores/mix-ups'
   import { syncTraining } from '@/stores/training'
   import { updateUserSettings, userSettings } from '@/stores/user-settings'
+  import { patiently } from '@/lib/patience'
   import { createLatest } from '@/lib/search/search-state'
   import { takeFocus } from '@/lib/focus'
   import { hotkey, shortcutKey } from '@/lib/shortcuts'
@@ -120,6 +122,8 @@
     session: Session
     /** What to take back on the server; empty after a first look and until it is saved. */
     answers: Parameters<typeof FlashcardsApi.undoReview>[1]
+    /** Instead of these, an answer that waits for the connection. */
+    waiting?: Ratings
     /** The skills to turn on again if the step excluded the word. */
     skills?: Skill[]
     /** The message that also offers to undo it. */
@@ -130,6 +134,8 @@
   /** The user can change the plan while a session is loading. */
   const latest = createLatest()
   let isGone = false
+  /** The last answer waits for the connection, which was said once. */
+  let isCutOff = false
   $effect(() => () => {
     isGone = true
     latest.start()
@@ -176,6 +182,7 @@
       !retry &&
       !plan.isPractice &&
       !left.hasNoWords &&
+      !left.isOffline &&
       left.waiting === 0 &&
       left.dueOverall === 0,
   )
@@ -235,7 +242,7 @@
     if (doneCount > 0) chosenMinutes = null
     session = createSession([])
     await saving // what was just answered is no longer due
-    await FlashcardsApi.sendUnsent()
+    await patiently(FlashcardsApi.sendUnsent())
     const next = plan.isPractice
       ? await loadPractice(plan, practiced)
       : await loadDue(plan, { days, minutes: chosenMinutes })
@@ -247,7 +254,8 @@
       return
     }
     session = next.session
-    if (session.steps.some(({ item }) => item.isNewWord)) loadKnownCharacters()
+    if (!next.isOffline && session.steps.some(({ item }) => item.isNewWord))
+      loadKnownCharacters()
     left = next
     dueCards = next.dueCards ?? dueCards
     loadedDays = days
@@ -316,7 +324,7 @@
     left = next
     dueCards = next.dueCards ?? dueCards
     loadedDays = 0
-    if (!isEncouraging) return
+    if (!isEncouraging || next.isOffline) return
     const loaded = await StatisticsApi.getProgress()
     if (isCurrent()) progress = loaded
   }
@@ -425,9 +433,16 @@
   async function takeBack({
     session,
     answers,
+    waiting,
     skills,
   }: NonNullable<typeof previous>) {
-    const { id } = session.steps[0].item.flashcard
+    const { flashcard } = session.steps[0].item
+    const { id } = flashcard
+    if (waiting) {
+      if (FlashcardsApi.takeBackWaiting(flashcard, waiting)) return 'undone'
+      toaster.info({ title: 'This answer is saved already.' })
+      return 'conflict'
+    }
     if (skills) {
       const saved = await FlashcardsApi.setSkills(id, skills).catch(() => null)
       return saved ? 'undone' : 'failed'
@@ -441,10 +456,21 @@
     { status, flashcard }: Awaited<ReturnType<typeof FlashcardsApi.review>>,
   ) {
     if (isGone) return
+    const isWaiting = status === 'waiting'
+    const card = isWaiting
+      ? advance(step.item.flashcard, ratings, new Date())
+      : flashcard
+    if (isWaiting && !left.isOffline && !isCutOff)
+      toaster.info({
+        id: 'offline',
+        title: 'No connection',
+        description: 'Go on: your answers are sent later.',
+      })
+    isCutOff = isWaiting
     const update = (old: Session) =>
       status === 'failed'
         ? afterFailedSave(old, step)
-        : afterSave(old, step.id, flashcard)
+        : afterSave(old, step.id, card)
 
     const wasFinished = !currentStep
     session = update(session)
@@ -453,10 +479,11 @@
     if (!previous) return
     const isLastAnswer = previous.session.steps[0].id === step.id
     // Saved earlier, on another device or not at all: nothing certain to return to.
-    if (isLastAnswer && status !== 'saved') previous = null
+    if (isLastAnswer && status !== 'saved' && !isWaiting) previous = null
     else {
       previous = {
         session: update(previous.session),
+        waiting: isLastAnswer && isWaiting ? ratings : previous.waiting,
         answers:
           isLastAnswer && flashcard
             ? buildUndo(ratings, flashcard)
@@ -489,7 +516,7 @@
       !plan.isPractice &&
       !isChoosingWords &&
       (!currentStep || doneCount === 0) &&
-      isOutdated(loadedAt)
+      (isOutdated(loadedAt) || (left.isOffline && navigator.onLine))
     )
       startSession()
   }
@@ -509,6 +536,11 @@
   {#if left.isBack && isEncouraging && doneCount === 0}
     <p class="animate-rise-in px-4 text-center text-sm">
       Welcome back! One session is enough for today.
+    </p>
+  {/if}
+  {#if left.isOffline && doneCount === 0}
+    <p class="animate-rise-in px-4 text-center text-sm text-amber-300">
+      No connection. Your answers are sent later.
     </p>
   {/if}
   {#if (plan.only || plan.isLearning) && !plan.isPractice}

@@ -17,6 +17,11 @@ export function initializePhraseDefinitionsFts() {
       tokenize = 'unicode61'
     )
   `)
+  // The words of the index, to correct what was typed. It stores nothing itself.
+  rawDb.run(`
+    CREATE VIRTUAL TABLE IF NOT EXISTS phrases_definitions_words
+    USING fts5vocab(phrases_definitions_fts, row)
+  `)
   rawDb.run(`
     CREATE TRIGGER IF NOT EXISTS phrases_definitions_fts_ai
     AFTER INSERT ON phrases BEGIN

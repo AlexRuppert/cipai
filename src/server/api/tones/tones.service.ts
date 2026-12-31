@@ -154,8 +154,8 @@ export abstract class TonesService {
     return pinyin.flatMap((p) => fitting.find((c) => c.pinyin === p) ?? [])
   }
 
-  /** Leaves out what cannot be asked fairly. */
-  private static load(
+  /** The words by their id, without those that cannot be asked fairly by sound. */
+  static load(
     words: { id: number; charText: string }[],
     ownIds: Set<number>,
   ): Map<number, TonesDto.Word> {

@@ -15,13 +15,19 @@ export interface UnsentAnswer {
   at: number
 }
 
-const isSame = (a: UnsentAnswer, b: UnsentAnswer) =>
-  a.flashcardId === b.flashcardId && a.at === b.at
-
-/** Two answers to the same question, of which only the later one counts. */
+/**
+ * Two answers to the same question, of which only the later one counts. With more `reps`, the
+ * word was asked again after the first one, and both count.
+ */
 const isReplacedBy = (old: UnsentAnswer, next: UnsentAnswer) =>
   old.flashcardId === next.flashcardId &&
-  old.ratings.some((a) => next.ratings.some((b) => a.direction === b.direction))
+  old.ratings.some((a) =>
+    next.ratings.some((b) => a.direction === b.direction && a.reps === b.reps),
+  )
+
+/** The time alone does not tell apart two answers of the same millisecond. */
+export const isSame = (a: UnsentAnswer, b: UnsentAnswer) =>
+  a.at === b.at && isReplacedBy(a, b)
 
 /**
  * Not affected if the clock of the device is wrong, unlike the time itself. Not rounded,

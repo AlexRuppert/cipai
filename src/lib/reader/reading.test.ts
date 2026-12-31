@@ -343,6 +343,7 @@ test('a stored text is used as far as it is valid', () => {
     tones: false,
     levels: false,
     afterSentence: 'stop' as const,
+    listenFirst: true,
   }
   expect(parseSavedText(JSON.stringify(all))).toEqual(all)
   expect(

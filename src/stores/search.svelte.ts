@@ -14,6 +14,8 @@ class SearchState {
   results = $state.raw<PhraseDto.Output.Get[]>([])
   /** The words of a sentence that has no entry itself, below the results. */
   words = $state.raw<PhraseDto.Output.Get[]>([])
+  /** What was searched instead of the typed text, or empty. */
+  searchedFor = $state<string>('')
   isSearching = $state<boolean>(false)
   /** After an error only the search button tries again, not each typed letter. */
   hasFailed = $state<boolean>(false)
@@ -32,6 +34,7 @@ class SearchState {
   clearResults() {
     this.results = []
     this.words = []
+    this.searchedFor = ''
     this.shownQuery = ''
     this.fruitlessQuery = ''
     this.addedKeys.clear()

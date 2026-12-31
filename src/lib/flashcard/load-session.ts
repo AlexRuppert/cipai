@@ -15,6 +15,7 @@ import {
 } from './practice'
 import { inPractice, isNewWord } from './directions'
 import { guessFor, triesFor } from './introduction'
+import { patiently } from '@/lib/patience'
 import { hasChineseVoice } from '@/lib/speech/tts'
 import {
   buildSession,
@@ -52,6 +53,8 @@ export interface LoadedSession {
   hasNoWords?: boolean
   /** The user has not learned for a while. */
   isBack?: boolean
+  /** There is no connection, so the words are those that this device kept. */
+  isOffline?: boolean
 }
 
 export const sessionMinutes = () =>
@@ -74,13 +77,17 @@ export async function loadDue(
   } = {},
 ): Promise<LoadedSession | null> {
   const isLimited = !!only || !!isLearning
-  const early = isOnlyCount ? loadOthers(isLimited) : null
-  const [due, wellKnown] = await Promise.all([
-    FlashcardsApi.getScheduledFlashcards(days, only),
-    withWellKnown ? loadWellKnown(only) : undefined,
-    loadUserSettings(),
+  // messages about each of them would only repeat that there is no connection
+  const hasConnection = navigator.onLine !== false
+  const early = isOnlyCount && hasConnection ? loadOthers(isLimited) : null
+  const more = withWellKnown && hasConnection ? loadWellKnown(only) : undefined
+  const [due] = await Promise.all([
+    FlashcardsApi.getDue(days, only),
+    hasConnection && patiently(loadUserSettings()),
   ])
   if (!due) return null
+  const { isOffline } = due
+  const wellKnown = isOffline ? undefined : await more
   const cards = isLearning
     ? due.items.filter(({ directions }) => isNewWord(directions))
     : due.items
@@ -93,7 +100,9 @@ export async function loadDue(
   // for the longest session, so that another length needs no further request
   const introduced = isOnlyCount ? [] : newWordsIn(choose(longest).items)
   const [introduce, canHear] = await Promise.all([
-    loadIntroductions(introduced),
+    isOffline
+      ? introduceWith(due.introductions)
+      : loadIntroductions(introduced),
     introduced.length > 0 && canAskBySound(),
   ])
   const build = (limit: number) => {
@@ -116,9 +125,10 @@ export async function loadDue(
     : isLearning
       ? build(longest)
       : resize(minutes ?? sessionMinutes())
-  const others = session.steps.length
-    ? { dueOverall: 0, toPractice: 0 }
-    : await (early ?? loadOthers(isLimited))
+  const others =
+    session.steps.length || isOffline
+      ? { dueOverall: 0, toPractice: 0 }
+      : await (early ?? loadOthers(isLimited))
   return {
     session,
     waiting,
@@ -129,13 +139,23 @@ export async function loadDue(
     // a word that was never answered is due at once
     hasNoWords: !only && !due.items.length && !due.lastAnswer,
     isBack: isBackAfterPause(due.lastAnswer, due.now),
-    ...(!only && days === 0 && { dueCards: due.items }),
+    isOffline,
+    // to choose from, which needs a connection
+    ...(!only && days === 0 && { dueCards: isOffline ? [] : due.items }),
   }
 }
 
 /** Someone who reads instead of listening cannot or does not want to hear a word now. */
 const canAskBySound = async () =>
   !userSettings.value.listenWithPinyin && (await hasChineseVoice('review'))
+
+const introduceWith = (loaded: FlashcardDto.Output.Introductions) => {
+  const byId = new Map(loaded.map((found) => [found.id, found]))
+  return (item: ReviewItem): ReviewItem => ({
+    ...item,
+    introduction: byId.get(item.flashcard.id),
+  })
+}
 
 /** Loads what helps to ask about these words, and returns how to add it. */
 async function loadIntroductions(
@@ -144,9 +164,9 @@ async function loadIntroductions(
 ): Promise<(item: ReviewItem) => ReviewItem> {
   const ids = words.slice(0, MAX_INTRODUCED)
   if (!ids.length) return (item) => item
-  const loaded = await FlashcardsApi.getIntroductions({ ids, isPractice })
-  const byId = new Map(loaded.map((found) => [found.id, found]))
-  return (item) => ({ ...item, introduction: byId.get(item.flashcard.id) })
+  return introduceWith(
+    await FlashcardsApi.getIntroductions({ ids, isPractice }),
+  )
 }
 
 async function loadWellKnown(

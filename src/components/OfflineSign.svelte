@@ -10,6 +10,11 @@
 
   function sendWaiting() {
     FlashcardsApi.sendUnsent()
+      // when nothing waits any more, and later, because it is not needed now
+      .then(() => new Promise((resolve) => setTimeout(resolve, 3000)))
+      .then(() => import('@/lib/flashcard/prepare-offline'))
+      .then(({ prepareOffline }) => prepareOffline())
+      .catch(() => {})
     // later, so that the app starts with less code
     import('@/stores/training')
       .then(({ sendTraining }) => sendTraining())

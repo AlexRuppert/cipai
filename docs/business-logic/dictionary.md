@@ -7,7 +7,7 @@ segments. A phrase's identity key combines normalized Hanzi and normalized pinyi
 
 Tapping a character opens its card. Below the meanings, it lists up to six of the user's
 words with the character, the best known first, and three others that one tap adds. These are chosen by [HSK level](#levels-and-meanings) and frequency together,
-where a word must be three times as frequent to come before one of the level below, and are listed with the lowest level first. Words marked as known count as the user's. Only
+where a word must be three times as frequent to come before one of the level below and an estimated level counts as one higher, and are listed with the lowest level first. Words marked as known count as the user's. Only
 words with the same reading are listed; the neutral tone fits every other. A tap on a word opens
 its entry on top, so a review is not left. The parts of the character are shown with a short name, such as 冂 "frame". A character that is one picture, such as 日, or
 consists only of strokes, such as 十, has none.
@@ -18,14 +18,24 @@ order weighs how well a word fits against how often it is used: an exact match
 comes before a word that starts with or contains the text, a first meaning before a later
 one, and a frequent word before a rare one. In "to speak; to talk", each translation counts by itself. A character that is mostly a part of words, such as 春, comes
 after the word that one says, 春天. Hanzi typed exactly always come first. A space or an apostrophe between syllables counts, so "xi'an" finds 西安 before 先. A text that is both
-pinyin and English, such as "he", finds both. An English plural also finds the singular, after
-the plural itself.
+pinyin and English, such as "he", finds both. Words of HSK 1 to 4 come a little earlier, and a reading that is not taught comes after the one that is.
+
+More than the text itself is searched, but its own matches come first:
+
+- **Other forms of English words:** "shoes" finds "shoe", "bought" finds "to buy" and "running" finds "to run".
+- **Other words for the same thing,** such as "fridge" for "refrigerator" and British spellings.
+- **ü typed as u:** "nu er" finds 女儿.
+- **Other tones,** if no word has exactly the typed ones: "ni3 hao" and "bú shì" find 你好 and 不是.
+
+If nothing is found, the first of these that helps is searched instead, and a line above the results says so, such as "Results for “restaurant”":
+traditional characters in simplified ones, the English word that is not finished yet ("beautif"), typing errors, the text without words such as "I am", and only the most
+telling of its words ("play basketball" finds 篮球). The first two need no such line.
 
 A Chinese text that has no entry itself, such as a sentence, is also split into its words, as in the [reader](reading.md). They are listed in the order of the text, each once with its
 likely reading, below entries that contain the whole text. Idioms, sayings and everything else with an entry of its own are found as before and never split, also if
 a full stop was copied along or the entry lacks the comma that was typed. Idioms inside a sentence stay whole, up to eight characters. Texts of more than 300 characters are only for the reader.
 
-The dictionary is searched while typing, after a pause of a quarter of a second, from two letters or
+The dictionary is searched while typing, after a pause of 0.15 seconds, from two letters or
 one Hanzi on. AI is only asked on submitting. Results stay in memory for five minutes, or until
 a word is added to or removed from the library.
 
@@ -34,6 +44,11 @@ a word is added to or removed from the library.
 An entry shows the HSK level that the syllabus of November 2025 gives the word, such as "3 HSK" or "7–9 HSK". For any other word it shows an estimate, such as
 "≈ 5 HSK": the level whose number of most frequent words includes this one. Without a known frequency, as for 网约车, there is no level. Cards of characters show only official ones.
 The number with # is the place of the word by how often films and books use it.
+
+Beside the level stand the parts of speech, such as "verb, noun", for the official words and for idioms. Others show none.
+
+All words of HSK 1 to 4 have an example sentence that comes with the app, mostly with words of the same level or below. These have no robot, users cannot change them, and mistakes in
+them are corrected for everyone with a new edition of the dictionary. An example that AI or a person wrote before stays.
 
 For the official HSK words, the one to three meanings to learn first come at the start. For 42 of them, the usual meaning was missing and is added by hand. Notes such as "Taiwan pr." come last. Old meanings and references to variants
 are left out, unless an entry has nothing else. An entry that only names another word, such as 一点儿, also shows the meanings of that one. Words with only old meanings are never suggested.
@@ -156,7 +171,8 @@ shows three words, one after a session, more on request, and can be folded away,
   and not marked as known. All characters, or all but one, are known in the same reading. The 1,500 most frequent words are
   suggested without that, but later. A character counts as known if a word with it was reviewed at least
   once or marked as known.
-- **Order.** By frequency. A word with a new character comes after others that are up to 3 times rarer,
+- **Order.** By frequency. The user's level is the highest one of which they know at least half of the official words. A word without an official level comes three times later for
+  each level that its estimate is below that, because 这个 and 看到 are no news to somebody who knows HSK 4. A word with a new character comes after others that are up to 3 times rarer,
   a single character known from a word up to 4 times, and a word without known characters up to 40 times.
 - **Left out.** Insults and sexual words, names (common ones such as countries stay), references to other entries,
   words that are only grammar, and single characters after rank 1,000. This goes by the wording of the entry.

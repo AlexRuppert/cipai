@@ -8,7 +8,6 @@ import {
   countGroups,
   EMPTY_TRAINING,
   findExample,
-  isBeginner,
   PAIRS,
   nameOfSound,
   parseTraining,
@@ -16,10 +15,11 @@ import {
   ROUND_LENGTH,
   SINGLES,
   soundOf,
-  summarize,
+  SOUNDS,
   type Training,
   type TrainingWord,
 } from './training'
+import { isBeginner, summarize } from '../training/rounds'
 
 /** Always the same numbers, so that a failure can be repeated. */
 function seeded(seed = 1) {
@@ -180,7 +180,7 @@ describe('what the user can change', () => {
 
   test('the summary counts each sound once, and what is left out only there', () => {
     expect(
-      summarize({
+      summarize(SOUNDS, {
         ...EMPTY_TRAINING,
         answers: {
           1: [true, true, true, true],

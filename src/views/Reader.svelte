@@ -8,6 +8,7 @@
   import ReaderToolbar, {
     type ReaderTab,
   } from '@/components/ReaderToolbar.svelte'
+  import TextRound from '@/components/TextRound.svelte'
   import { toaster } from '@/components/Toaster.svelte'
   import WriteTextForm from '@/components/WriteTextForm.svelte'
   import { ReaderApi } from '@/lib/api/reader'
@@ -45,7 +46,7 @@
 
   const loaded = new LoadedText()
   /** What is shown. It starts with the texts, and returns to one that was left open. */
-  let mode = $state<'text' | 'texts' | 'new' | 'write' | 'edit'>(
+  let mode = $state<'text' | 'practice' | 'texts' | 'new' | 'write' | 'edit'>(
     isTextOpen.value && savedText.value.text.trim() ? 'text' : 'texts',
   )
   /** Grammar points that the text by AI should use, from where the user came. */
@@ -115,7 +116,7 @@
   async function showWritten(request: Promise<SavedWrittenText | undefined>) {
     const written = await request
     if (written) keepDraft({ topic: '' })
-    if (!isHere || mode === 'text' || mode === 'edit' || mode === 'new')
+    if (!isHere || ['text', 'practice', 'edit', 'new'].includes(mode))
       announceWriting(written)
     else if (written && mode === 'write')
       open(written.content, { ...written, origin: 'ai' })
@@ -170,7 +171,7 @@
 
   // more room to read; the arrow above the text leads back to the footer
   $effect(() => {
-    isFooterHidden.value = mode === 'text' && !!text
+    isFooterHidden.value = (mode === 'text' || mode === 'practice') && !!text
     return () => (isFooterHidden.value = false)
   })
 
@@ -245,6 +246,8 @@
       onSaveAgain={() => showWritten(saveWrittenAgain())}
       onTexts={handleTexts}
     />
+  {:else if mode === 'practice'}
+    <TextRound {loaded} onLeave={() => (mode = 'text')} />
   {:else}
     <ReaderToolbar
       {tab}
@@ -278,7 +281,13 @@
           <ReaderWords {loaded} />
         </div>
       {:else}
-        <ReaderPage bind:this={page} {loaded} {isSaving} onSave={save} />
+        <ReaderPage
+          bind:this={page}
+          {loaded}
+          {isSaving}
+          onSave={save}
+          onPractice={() => (mode = 'practice')}
+        />
       {/if}
     </div>
   {/if}

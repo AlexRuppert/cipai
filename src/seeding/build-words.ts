@@ -1,13 +1,17 @@
 import { sort, unique } from 'radashi'
 import characterReadings from '@/assets/data/character-readings.json'
 import levels from '@/assets/data/hsk/levels.json'
+import officialParts from '@/assets/data/hsk/parts-of-speech.json'
 import { getKey } from '@/lib/dictionary/dictionary'
 import { normalizePinyin } from '@/lib/dictionary/pinyin'
 import type { CharacterDto } from '@/server/api/dictionary/characters/characters.schema'
 import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
+import type { SegmentsType } from '@/server/db/schema'
 import addedMeanings from './added-meanings.json'
+import examples from './examples.json'
 import mainMeanings from './main-meanings.json'
 import measureWords from './measure-words.json'
+import addedParts from './parts-of-speech.json'
 import { followReferences } from './references'
 import {
   addMeanings,
@@ -61,9 +65,14 @@ export function buildWords(): {
   const main = byKey<string[]>(mainMeanings)
   // null for words that need none, such as 年
   const measures = byKey<string | null>(measureWords)
-  const unknown = [...added.keys(), ...main.keys(), ...measures.keys()].filter(
-    (key) => !own.has(key),
-  )
+  const sentences = byKey<string[]>(examples)
+  const parts = byKey({ ...officialParts, ...addedParts } as Record<
+    string,
+    SegmentsType[]
+  >)
+  const unknown = [added, main, measures, sentences, parts]
+    .flatMap((chosen) => [...chosen.keys()])
+    .filter((key) => !own.has(key))
   if (unknown.length) throw new Error(`Not in the dictionary: ${unknown}`)
 
   const words = entries.map((entry) => {
@@ -81,16 +90,33 @@ export function buildWords(): {
     }
   })
   return {
-    phrases: words.map(({ entry, key, hsk, definitions }) => ({
-      charText: entry.simp,
-      pinyinText: normalizePinyin(entry.pinyin),
-      hsk,
-      rank: ranks.get(entry),
-      measureWord: measures.has(key)
-        ? measures.get(key)
-        : entry.measureWords[0],
-      definitions,
-    })),
+    phrases: words.map(({ entry, key, hsk, definitions }) => {
+      const [charText, pinyinText, translation] = sentences.get(key) ?? []
+      return {
+        charText: entry.simp,
+        pinyinText: normalizePinyin(entry.pinyin),
+        hsk,
+        rank: ranks.get(entry),
+        partsOfSpeech:
+          parts.get(key) ??
+          (definitions.some((text) => text.includes('(idiom)'))
+            ? ['idiom']
+            : undefined),
+        measureWord: measures.has(key)
+          ? measures.get(key)
+          : entry.measureWords[0],
+        definitions,
+        ...(charText &&
+          pinyinText &&
+          translation && {
+            example: {
+              charText,
+              pinyinText: normalizePinyin(pinyinText),
+              translation,
+            },
+          }),
+      }
+    }),
     // the usual reading of each comes first
     characters: sort(
       words.filter(({ entry }) => entry.simp.length === 1),

@@ -5,7 +5,8 @@ them when done and confirmed, and delete them after that deployment.
 
 ## Next deployment
 
-- [ ] **Bring the dictionary to its new edition,** with right readings, meanings, measure words, HSK levels and parts of characters. What stays is in
+- [ ] **Bring the dictionary to its new edition,** with right readings, meanings, measure words, HSK levels and parts of characters, and with
+      examples and parts of speech. What stays is in
       [dictionary data](dictionary-data.md#existing-databases).
       1. Before deploying, run `fly volumes list`, then `fly volumes snapshots create <volume-id>`.
       2. Deploy, and open the app so that its machine runs.

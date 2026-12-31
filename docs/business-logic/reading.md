@@ -71,9 +71,22 @@ the player goes on from there.
   - **Stop** waits for the user. The large button and the right arrow then read the next sentence, and the left button reads this one again instead of the one before.
   - **Repeat** reads the same sentence again, after one and a half times as long as it took and a second, until something else is chosen.
 
+- **Hide the text until I tap it,** in the same menu, trains the ear: while the player is open, each word is a gray field, and only punctuation stays. A tap
+  on a sentence shows it without stopping the voice, and the next tap opens a word. Closing the player shows the text again.
+
 All of these are remembered on the device.
 
-With a [keyboard](keyboard.md), Space plays and pauses, and Q and W or the arrows go from sentence to sentence, or from word to word while the details of one are open.
+With a [keyboard](keyboard.md), Space plays and pauses, E shows or hides the sentence, and Q and W or the arrows go from sentence to sentence, or from word to word while the details of one are open.
+
+## Practicing a text
+
+Below a text of which AI has explained enough sentences, "Practice the text" starts a round of three to eight questions, made by the app without asking AI again. It changes neither
+the schedule nor the history, and nothing about it is stored.
+
+- **Build what you hear:** a sentence is read aloud, also slowly, and its parts are put in order by tapping or dragging. Only sentences with three to eight parts.
+- **Which word is missing?** The translation is shown and four words of the text to choose from, those of the same part of speech first. A word that the user does not know well is asked
+  before others; the most frequent words and those with the same meaning are not used. Without a Chinese voice, all questions are of this kind.
+- Both come in turns, each sentence once, in the order of the text. The answer shows the sentence in its parts with the translation, and the end lists the sentences that were missed.
 
 ## Help for a whole text
 

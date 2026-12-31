@@ -57,6 +57,8 @@
   /** Only what the results do not show themselves. */
   const status = $derived.by(() => {
     // after a failure, the buttons need the width
+    if (searchState.searchedFor)
+      return `Results for “${searchState.searchedFor}”:`
     if (searchState.results.length || !shown.length || canRetry) return ''
     return searchState.isSearching && searchState.mode === 'ai'
       ? 'Asking AI… Until then, its words:'
@@ -97,6 +99,7 @@
       }
       searchState.results = found.results
       searchState.words = found.words
+      searchState.searchedFor = found.searchedFor ?? ''
       searchState.foundAt = LocalDictionaryApi.changes
       searchState.shownQuery = query
       if (!found.results.length && !found.words.length)

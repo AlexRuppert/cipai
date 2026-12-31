@@ -14,18 +14,16 @@ test('every spelling of ü finds the same words and characters', async () => {
     return body.map((phrase) => phrase.charText)
   }
 
-  for (const query of ['lvbo', 'lübo', 'lu:bo', 'lv bo', 'lv3bo2', 'lǚ bó']) {
+  const spellings = ['lvbo', 'lübo', 'lu:bo', 'lv bo', 'lv3bo2', 'lǚ bó']
+  // many type u instead, and the tones may be wrong or missing for a syllable
+  const others = ['lubo', 'lu bo', 'lv4bo2', 'lv3 bo']
+  for (const query of [...spellings, ...others]) {
     expect([query, await search(query)]).toEqual([
       query,
       expect.arrayContaining(['铝箔']),
     ])
   }
-  for (const query of ['lubo', 'lv4bo2', '%']) {
-    expect([query, await search(query)]).not.toEqual([
-      query,
-      expect.arrayContaining(['铝箔']),
-    ])
-  }
+  expect(await search('%')).not.toContain('铝箔')
 })
 
 test('typed tones also count in definitions, which are indexed without them', async () => {
@@ -98,4 +96,23 @@ test('a rare word is found by its exact text among many more frequent ones', asy
       expect.arrayContaining(['鱻']),
     ])
   }
+})
+
+test('other tones only count if no word has the typed ones', async () => {
+  const user = await createUser()
+  await user.request('POST', '/dictionary/phrases', {
+    phrases: [
+      phraseInput('锇锫', 'e2pei2', 'osmium test'),
+      phraseInput('恶锫', 'e4pei2', 'another test'),
+    ],
+  })
+  const search = async (query: string) => {
+    const { body } = await user.request<{ charText: string }[]>(
+      'GET',
+      `/dictionary/search?q=${encodeURIComponent(query)}`,
+    )
+    return body.map((phrase) => phrase.charText)
+  }
+  expect(await search('e2pei2')).toEqual(['锇锫'])
+  expect((await search('é pěi')).sort()).toEqual(['恶锫', '锇锫'])
 })

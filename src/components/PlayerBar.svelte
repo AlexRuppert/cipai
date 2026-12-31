@@ -8,6 +8,7 @@
   import { savedText, updateSavedText } from '@/stores/reader'
   import type { LucideIcon } from '@lucide/svelte'
   import ArrowRight from '@lucide/svelte/icons/arrow-right'
+  import Ear from '@lucide/svelte/icons/ear'
   import Check from '@lucide/svelte/icons/check'
   import Hourglass from '@lucide/svelte/icons/hourglass'
   import OctagonPause from '@lucide/svelte/icons/octagon-pause'
@@ -37,10 +38,13 @@
     stop: { caption: 'Stop', label: 'Stop until I tap', icon: OctagonPause },
     repeat: { caption: 'Repeat', label: 'Read it again', icon: Repeat1 },
   }
-  const { afterSentence } = $derived(savedText.value)
+  const { afterSentence, listenFirst } = $derived(savedText.value)
+  const LISTEN_FIRST = 'listen-first'
   const choice = $derived(CHOICES[afterSentence])
 
   function choose(value: string) {
+    if (value === LISTEN_FIRST)
+      return updateSavedText({ listenFirst: !listenFirst })
     const next = AFTER_SENTENCE.find((known) => known === value)
     if (next) updateSavedText({ afterSentence: next })
   }
@@ -115,6 +119,17 @@
           </Menu.Item>
         {/each}
       </Menu.ItemGroup>
+      <Menu.Separator class="my-2" />
+      <Menu.Item
+        value={LISTEN_FIRST}
+        class="h-11"
+        role="menuitemcheckbox"
+        aria-checked={listenFirst}
+      >
+        <Ear class="size-4" />
+        <Menu.ItemText>Hide the text until I tap it</Menu.ItemText>
+        <Check class={['ml-auto size-4', !listenFirst && 'invisible']} />
+      </Menu.Item>
     </Menu.Content>
   </LazyPopup>
   {#if afterSentence === 'stop'}

@@ -6,9 +6,11 @@ import {
 } from './shared-characters'
 import {
   chooseEasiest,
+  delayOfEasy,
   describeReason,
   explain,
   isUseful,
+  levelOfUser,
   order,
 } from './suggest'
 
@@ -112,6 +114,28 @@ test('known characters come before a new one, and that before all new', () => {
   ]
   expect(orders).toEqual(orders.toSorted((a, b) => a - b))
   expect(new Set(orders).size).toBe(3)
+})
+
+const NOT_OFFICIAL = 999_999
+
+test('the level of a user is the highest one that they mostly know', () => {
+  const known = (level: number, count: number) =>
+    Array.from({ length: count }, () => ({ hsk: level, rank: 1 }))
+  expect(levelOfUser([])).toBe(0)
+  expect(levelOfUser(known(1, 147))).toBe(0)
+  expect(levelOfUser([...known(1, 148), ...known(2, 101)])).toBe(1)
+  expect(levelOfUser([...known(1, 280), ...known(3, 246)])).toBe(3)
+  expect(levelOfUser(known(NOT_OFFICIAL, 9000))).toBe(0)
+})
+
+test('words without an official level wait if they are far below the one of the user', () => {
+  const thisOne = { hsk: NOT_OFFICIAL, rank: 49 }
+  expect(delayOfEasy(thisOne, 0)).toBe(1)
+  expect(delayOfEasy(thisOne, 1)).toBe(1)
+  expect(delayOfEasy(thisOne, 4)).toBe(27)
+  expect(delayOfEasy({ hsk: NOT_OFFICIAL, rank: 6000 }, 6)).toBe(1)
+  // a gap in what the syllabus teaches is worth closing
+  expect(delayOfEasy({ hsk: 1, rank: 49 }, 6)).toBe(1)
 })
 
 test.each([

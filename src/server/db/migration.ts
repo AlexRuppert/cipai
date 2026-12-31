@@ -1,5 +1,6 @@
 import { migrate } from 'drizzle-orm/bun-sqlite/migrator'
 import db, { rawDb } from './connection'
+import { copyBeforeMigrating } from './copy-database'
 
 /** True when the tables exist but drizzle has no record of creating them. */
 function isUntrackedExistingDatabase(error: unknown): boolean {
@@ -15,6 +16,7 @@ function isUntrackedExistingDatabase(error: unknown): boolean {
 }
 
 export async function runMigrations(migrationsFolder = './drizzle/migrations') {
+  copyBeforeMigrating(rawDb, migrationsFolder)
   // A migration that rebuilds a table drops the old one, which would cascade.
   // The setting cannot change inside the migration's own transaction.
   rawDb.run('PRAGMA foreign_keys = OFF;')

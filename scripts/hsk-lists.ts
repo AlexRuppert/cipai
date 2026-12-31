@@ -1,6 +1,8 @@
-// Writes the official HSK words, for the levels in the dictionary and for the ready-made lists:
+// Writes the official HSK words, for the levels and parts of speech in the dictionary and for the
+// ready-made lists:
 //   bun run scripts/hsk-lists.ts
 // Only needed to change them. The results are in version control.
+import type { SegmentsType } from '@/server/db/schema'
 import { getKey } from '@/lib/dictionary/dictionary'
 import { normalizePinyin } from '@/lib/dictionary/pinyin'
 import { EXTRA_ENTRIES } from '@/seeding/extra-entries'
@@ -47,6 +49,21 @@ const MEANT: Record<string, string> = {
 /** Where a level teaches another reading than the usual one. */
 const LISTED: Record<string, string> = { 过: 'guo5' }
 
+/** The names in the older syllabus. It also has some for parts of words, which say nothing here. */
+const PARTS_OF_SPEECH: Record<string, SegmentsType> = {
+  N: 'noun',
+  V: 'verb',
+  Adj: 'adjective',
+  Adv: 'adverb',
+  Pron: 'pronoun',
+  Prep: 'preposition',
+  Conj: 'conjunction',
+  Aux: 'particle',
+  M: 'measure word',
+  Intj: 'interjection',
+  Num: 'numeral',
+}
+
 interface Reading {
   pinyin: string
   /** How usual it is, 1 for the most frequent word. */
@@ -71,13 +88,19 @@ for (const { charText, pinyinText, rank } of EXTRA_ENTRIES)
 
 /** The lowest level of each reading in the older syllabus, by its key. */
 const olderLevels = new Map<string, number>()
+/** The parts of speech of each reading there, the main one first. */
+const partsOfSpeech = new Map<string, Set<SegmentsType>>()
 for (const line of (await (await load(READINGS)).text()).split('\n').slice(1)) {
   // the last column has 愛|爱[ai4], or several of them with slashes between
-  const [, , , , , levelText] = line.split(',')
+  const [, , , , posText = '', levelText] = line.split(',')
   const level = Number.parseInt(levelText)
   for (const [, word, pinyin] of line.matchAll(/\|([^|[\]/,]+)\[([^\]]+)\]/g)) {
     const key = getKey(word, pinyin)
     olderLevels.set(key, Math.min(olderLevels.get(key) ?? level, level))
+    const parts = partsOfSpeech.get(key) ?? new Set()
+    for (const name of posText.split('/'))
+      if (PARTS_OF_SPEECH[name]) parts.add(PARTS_OF_SPEECH[name])
+    if (parts.size) partsOfSpeech.set(key, parts)
   }
 }
 
@@ -138,6 +161,18 @@ const save = (name: string, value: unknown) =>
   )
 save('levels', levels)
 save('words', lists)
+save(
+  'parts-of-speech',
+  Object.fromEntries(
+    Object.values(levels)
+      .flat()
+      .flatMap((word) => {
+        const [charText = '', pinyin = ''] = word.split(' ')
+        const parts = partsOfSpeech.get(getKey(charText, pinyin))
+        return parts ? [[word, [...parts]]] : []
+      }),
+  ),
+)
 console.log(
   LEVELS.map((level, i) => `HSK ${level}: ${words[i].length}`).join('\n'),
 )

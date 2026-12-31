@@ -107,12 +107,13 @@ export abstract class ReaderService {
     })
     const levels = await ReaderService.levels(ids, userId)
     const known = ReaderService.findKnown(ids, userId)
-    return phrases.map((phrase) => ({
+    const words = phrases.map((phrase) => ({
       ...PhrasesService.mapDbToDtoPhrase(phrase),
       hasFlashcards: levels.has(phrase.id),
       level: levels.get(phrase.id) ?? null,
       isKnown: known.has(phrase.id),
     }))
+    return PhrasesService.withOwnParts(words, userId)
   }
 
   /** Those of the words that the user said they know. */

@@ -47,6 +47,7 @@ export const routes = {
     () => import('@/views/Untangle.svelte'),
   ),
   '/tones': later('Tones', () => import('@/views/ToneTrainer.svelte')),
+  '/listening': later('Listening', () => import('@/views/Listening.svelte')),
   '/characters': later('Characters', () => import('@/views/Characters.svelte')),
   '/characters/train': later(
     'Train characters',

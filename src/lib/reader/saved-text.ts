@@ -36,6 +36,8 @@ interface Display {
   slow: boolean
   parts: boolean
   afterSentence: AfterSentence
+  /** Hides the text while the player is open; a tap shows a sentence. */
+  listenFirst: boolean
 }
 
 const SWITCHES = [
@@ -46,6 +48,7 @@ const SWITCHES = [
   'grammarNew',
   'slow',
   'parts',
+  'listenFirst',
 ] as const satisfies (keyof Display)[]
 
 /** The open text of the reader. */
@@ -80,6 +83,7 @@ export const EMPTY_TEXT: SavedText = {
   slow: false,
   parts: false,
   afterSentence: 'go',
+  listenFirst: false,
 }
 
 type Stored<T> = Partial<Record<keyof T, unknown>> | null | undefined

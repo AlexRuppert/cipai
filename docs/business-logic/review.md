@@ -15,8 +15,8 @@ A new word counts as five prompts, so a session of five minutes starts at most t
 the answers of one prompt give away the next. The end screen shows how many words were
 reviewed, lists those forgotten at least once, tells how many prompts are still due and
 offers another session or, if there are none, the next two days. What is due
-follows the server's clock, not that of the device. If loading fails, it
-says so, offers to try again, and tries by itself when the connection or the user returns. When
+follows the server's clock, not that of the device. If loading fails and
+nothing is [kept for later](#without-a-connection), it says so, offers to try again, and tries by itself when the connection or the user returns. When
 the app is opened again after midnight or half an hour or more, a session not started yet and the end
 screen are loaded again, and so is the library; a session in progress stays as it is.
 
@@ -58,12 +58,13 @@ leaving before that saves nothing. With a keyboard, Space shows the answer and l
 1 to 3 rate the outlined answer, the left and right arrows outline another one and Enter also confirms. "?" also lists all keys; see [keyboard](keyboard.md).
 
 The server reschedules each rated direction and adds the rating to its history, all
-or nothing. The next card is shown while the answer is saved. If saving fails, the card
+or nothing. The next card is shown while the answer is saved. Without a connection, or if the server takes longer than
+six seconds, the session [goes on](#without-a-connection). If saving fails otherwise, the card
 comes back after the current one and is rated again. From the moment of the rating until the server confirms the answer, it is
 also kept on the device. If it is not rated again, for example because the app was closed, it is
 sent when the app, the next session or a new login starts, or when the connection or the user returns, on any screen, and counts from the time it was given. Leaving
 right after the last rating saves it too. An answer that has to be repeated
-cannot be rated before it is saved. An answer counts once: the server refuses it if the direction was
+cannot be rated before it is saved or waits on the device. An answer counts once: the server refuses it if the direction was
 reviewed, reset or removed since the card was loaded, for example on another device, and
 the app moves on. It also refuses an answer that was given before the last undo or reset of the
 direction but arrives later. The word then simply comes up again. The device keeps an unsent
@@ -126,6 +127,19 @@ A limited session names its tags, lists or conditions above the button that show
 normal session with one tap. Its end screen counts what is still due in the chosen words
 and in all words. The limit is part of the address and ends when the session is left: the Review
 tab always starts with all words.
+
+## Without a connection
+
+After the start of the app, and once waiting answers are sent, the device keeps the first 100 words due within two days, with what helps to introduce new ones. If
+the server cannot be reached, or takes longer than six seconds, a session starts from these. One line on the first card says that the answers are sent later.
+
+- **Answers** wait on the device and are sent in order. Until then, it estimates when a word is due next, only to choose what to ask: a word answered Again
+  comes back in the same session, and the next session does not ask the same words. The server decides, as for any [late answer](#review).
+- **Undo** takes back an answer that still waits. One that was sent meanwhile is undone on the server, which needs a connection.
+- **Left out** is what needs the server: limited sessions, practice, suggestions and progress. Explanations open only if they are on the device.
+- **Settings** such as the length of a session are the last ones seen on this device.
+- **When the connection returns** before the first answer, the session is loaded again. A session in progress goes on as it is.
+- Another user who signs in deletes these words from the device.
 
 ## End of a session
 

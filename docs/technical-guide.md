@@ -156,10 +156,10 @@ Preserve the explicitly disabled public sign-up unless requirements change.
   the FTS index, existing data, trigger synchronization and upgrade behavior,
   not just new database creation. The matches are found in
   [phrases.service.ts](../src/server/api/dictionary/phrases/phrases.service.ts) and ordered in
-  [search-ranking.ts](../src/server/api/dictionary/phrases/search-ranking.ts). Finding reads only
-  `phrases_search_idx`, so a new condition on another column makes each search read the whole table.
-  Words that should come first are listed in
-  [search-examples.ts](../scripts/search-examples.ts); `bun run dictionary:check search` checks them and measures the order for all basic words.
+  [search-ranking.ts](../src/server/api/dictionary/phrases/search-ranking.ts); what else a text can mean is in
+  [search-forms.ts](../src/server/api/dictionary/phrases/search-forms.ts). Finding reads only
+  `phrases_search_idx`, so a new condition on another column makes each search read the whole table. Looking through all pinyin is by far the slowest part and only
+  done if the text can be syllables. A corrected text is named in a header, so older installed apps still get a list. `bun run dictionary:check search` measures whether the right words come first.
 - Preserve phrase identity: [getKey](../src/lib/dictionary/dictionary.ts)
   normalizes Hanzi and pinyin. Use the existing
   [pinyin helpers](../src/lib/dictionary/pinyin.ts) rather than inventing

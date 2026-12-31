@@ -4,6 +4,8 @@ import { KEPT_ANSWERS as KEPT_OF_CHARACTERS } from '@/lib/characters/training'
 import { KEPT_DAYS } from '@/lib/grammar/results'
 import { KEPT_ANSWERS as KEPT_OF_PAIR, PAIR_TEXT } from '@/lib/mix-ups/mix-ups'
 import { KEPT_ANSWERS as KEPT_OF_TONES, SOUNDS } from '@/lib/tones/training'
+import { CONTRAST_IDS } from '@/lib/listening/contrasts'
+import { NUMBER_KINDS } from '@/lib/listening/numbers'
 import { MAX_ITEMS } from '@/lib/training/items'
 import { t, type Static } from 'elysia'
 import { GrammarDto } from '../grammar/grammar.schema'
@@ -37,6 +39,18 @@ const item = t.Union([
   t.Object({
     training: oneOf(['hear', 'speak']),
     item: oneOf([...SOUNDS] as [string, ...string[]]),
+    answers: t.Array(t.Boolean(), { maxItems: KEPT_OF_TONES }),
+    ...choices,
+  }),
+  t.Object({
+    training: t.Literal('sounds'),
+    item: oneOf(CONTRAST_IDS as [string, ...string[]]),
+    answers: t.Array(t.Boolean(), { maxItems: KEPT_OF_TONES }),
+    ...choices,
+  }),
+  t.Object({
+    training: t.Literal('numbers'),
+    item: oneOf([...NUMBER_KINDS] as [string, ...string[]]),
     answers: t.Array(t.Boolean(), { maxItems: KEPT_OF_TONES }),
     ...choices,
   }),

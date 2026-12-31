@@ -11,6 +11,8 @@ export interface Found {
   results: Phrase[]
   /** Of a sentence that has no entry itself, in its order. */
   words: Phrase[]
+  /** What was searched instead, if the text itself found nothing. */
+  searchedFor?: string
 }
 
 const essence = (text: string) => text.replaceAll(/[^\p{L}\p{N}]/gu, '')
@@ -24,11 +26,12 @@ const withoutOuterMarks = (query: string) =>
 /** Entries for the text. If none of them is the text itself, also its words. Null if it failed. */
 export async function findInDictionary(query: string): Promise<Found | null> {
   const text = withoutOuterMarks(query)
-  const results = await LocalDictionaryApi.search(text)
-  if (!results) return null
+  const found = await LocalDictionaryApi.find(text)
+  if (!found) return null
+  const { results } = found
   const isEntry = (phrase: Phrase) => essence(phrase.charText) === essence(text)
   if (results.some(isEntry) || !isSplittable(text))
-    return { results, words: [] }
+    return { ...found, words: [] }
 
   // most sayings of two halves are in the dictionary without their comma
   if (essence(text) !== text) {

@@ -5,8 +5,10 @@ import {
 } from '@/lib/suggestions/shared-characters'
 import {
   chooseEasiest,
+  delayOfEasy,
   explain,
   isUseful,
+  levelOfUser,
   MAX_RANK,
   order,
   type Candidate,
@@ -16,6 +18,7 @@ import db from '@/server/db/connection'
 import { contains } from '@/server/db/contains'
 import { phrasesTable, skippedPhrasesTable } from '@/server/db/schema'
 import { isFromDictionary } from '@/server/db/from-dictionary'
+import { listed } from '@/server/db/listed'
 import { addDays } from 'date-fns'
 import { and, between, eq, gt, inArray, lte } from 'drizzle-orm'
 import { mapProp } from '../collection'
@@ -51,9 +54,11 @@ export abstract class SuggestionsService {
   static async list(userId: string): Promise<SuggestionsDto.List> {
     const own = ownWords(userId)
     const isStart = !own.some(({ hasFlashcards }) => hasFlashcards)
-    const characters = collectCharacters(
-      own.filter(({ isReviewed, isMarked }) => isReviewed || isMarked),
+    const known = own.filter(
+      ({ isReviewed, isMarked }) => isReviewed || isMarked,
     )
+    const characters = collectCharacters(known)
+    const userLevel = SuggestionsService.levelOf(known)
     const ownTexts = new Set(mapProp(own, 'charText'))
     const skippedIds = SuggestionsService.skippedIds(userId)
     const limit = isStart ? SUGGESTED_AT_START : SUGGESTED
@@ -66,10 +71,16 @@ export abstract class SuggestionsService {
         const reason = explain(word, characters)
         if (!reason) return []
         ownTexts.add(word.charText) // its rarer readings would look like a repetition
-        return [{ ...word, reason, order: order(word, reason) }]
+        return [{ ...word, reason }]
       })
-      const useful = SuggestionsService.usefulIds(fitting)
-      found = [...found, ...fitting.filter(({ id }) => useful.has(id))]
+      const useful = SuggestionsService.usefulWords(fitting)
+      const next = fitting.flatMap((word) => {
+        const hsk = useful.get(word.id)
+        if (hsk === undefined) return []
+        const delay = delayOfEasy({ hsk, rank: word.rank }, userLevel)
+        return [{ ...word, order: order(word, word.reason) * delay }]
+      })
+      found = [...found, ...next]
         .toSorted((a, b) => a.order - b.order)
         .slice(0, limit)
       // the order is never smaller than the rank, so nothing better can follow
@@ -205,12 +216,25 @@ export abstract class SuggestionsService {
       .all()
   }
 
-  private static usefulIds(words: { id: number }[]): Set<number> {
-    if (!words.length) return new Set()
+  private static levelOf(known: { id: number }[]): number {
+    if (!known.length) return 0
+    return levelOfUser(
+      db
+        .select({ hsk: phrasesTable.hsk, rank: phrasesTable.rank })
+        .from(phrasesTable)
+        .where(inArray(phrasesTable.id, listed(mapProp(known, 'id'))))
+        .all(),
+    )
+  }
+
+  /** The useful ones of these words with their official level. */
+  private static usefulWords(words: { id: number }[]): Map<number, number> {
+    if (!words.length) return new Map()
     const rows = db
       .select({
         id: phrasesTable.id,
         rank: phrasesTable.rank,
+        hsk: phrasesTable.hsk,
         definitions: phrasesTable.definitions,
       })
       .from(phrasesTable)
@@ -222,11 +246,10 @@ export abstract class SuggestionsService {
         ),
       )
       .all()
-    return new Set(
-      mapProp(
-        rows.filter(({ definitions, rank }) => isUseful(definitions, rank)),
-        'id',
-      ),
+    return new Map(
+      rows
+        .filter(({ definitions, rank }) => isUseful(definitions, rank))
+        .map(({ id, hsk }) => [id, hsk]),
     )
   }
 

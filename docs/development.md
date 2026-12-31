@@ -113,7 +113,7 @@ bun run cli entries delete 旁边的咖啡非常好喝 --force
 matters should be testable here, outside the component. For several files, add `--parallel=4` as `verify` does: without
 it, they share one database and some server tests fail.
 
-`bun run verify` adds the static checks. The type check is the slowest part; it
+`bun run verify` adds the static checks. For the types alone, use `bun run check:ui`: a plain `tsc --noEmit` checks nothing here and always succeeds. The type check is the slowest part; it
 keeps a cache in `.svelte-check`, so the first run takes longer. The folder can be
 deleted at any time.
 
@@ -218,9 +218,8 @@ To start with something stored on the device, set it and reload; stores read it 
 To practice grammar, put a point into learning first, then reload and use `goto=grammar/practice`:
 `"eval=fetch('/api/grammar/states',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({changes:[{id:'ba',state:'learning'}]})}).then(r=>r.text())"`.
 
-To lose the connection, replace `fetch` before the screen is opened, and set `off` to 0 to get it back:
-`"eval=(window.send=window.fetch, window.off=1, window.fetch=(...a)=>window.off?Promise.reject(new TypeError('Load failed')):window.send(...a), 1)"`.
-A promise that never resolves imitates a request that hangs.
+To lose the connection, use `offline`, and `online` to get it back: `bun run ui library --test-library sleep=4 offline goto=review text online sleep=2 text`. For a request that hangs, replace
+`window.fetch` in `eval=` with a function whose promise never resolves.
 
 `wait=` finds only texts, not placeholders or labels of fields. A card that asks for two answers needs `"click=Good" "click=Good#2"`.
 
@@ -333,6 +332,9 @@ code. The manually started "Fly Deploy" GitHub workflow verifies, builds and dep
 the chosen branch instead. "Verify" only runs the checks, builds and smoke test. Neither starts by itself,
 which a test enforces. For a risky migration, first run
 `fly volumes snapshots create <volume-id>`.
+
+Before a migration, the server copies the database to `db.sqlite.before-migration` in the same folder, if there is room, and replaces the copy of the time before. To go back, deploy the
+older code, stop the server and put the copy in place of `db.sqlite` without its `-wal` and `-shm` files. Everything since then is lost.
 
 The [Dockerfile](../Dockerfile) expects `bun run build` output in `dist` and
 copies the UI, server, CLI, seeds and migrations into the image. It starts

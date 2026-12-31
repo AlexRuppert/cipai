@@ -11,12 +11,16 @@ import type {
 } from '@/server/api/flashcards/flashcards.schema'
 import type { Skill } from '../flashcard/directions'
 import type { CardFilter } from '../flashcard/filter'
+import { offlineCards } from '@/stores/offline-cards'
 import {
   ageInSeconds,
   createUnsentAnswers,
+  isSame,
   type UnsentAnswer,
 } from '../flashcard/unsent-answers'
 import type { BackupLists } from '../transfer/backup'
+import type { DueCards } from '../flashcard/offline-cards'
+import { patiently } from '../patience'
 import { getKey } from '../dictionary/dictionary'
 import { assign } from 'radashi'
 
@@ -34,20 +38,51 @@ function inTurn<T>(send: () => Promise<T>): Promise<T> {
   return result
 }
 
+/** What the server may be saving right now, which is too late to take back. */
+let beingSent: UnsentAnswer | null = null
+
 async function sendAnswer(answer: UnsentAnswer) {
   const { flashcardId, ratings } = answer
+  beingSent = answer
   const { data, error } = await client.api
     .flashcards({ id: flashcardId })
     .reviews.post({ ratings, secondsAgo: ageInSeconds(answer, Date.now()) })
   const status = error ? failureStatus(error.status) : 'saved'
+  beingSent = null
   const isUndecided = error?.status === 404 && unsent.mayBelongToOther(answer)
   if (status !== 'failed' && !isUndecided) unsent.forget(answer)
+  if (data) offlineCards.update(data)
+  else if (status === 'conflict') offlineCards.forget(flashcardId)
   return { status, data, error } as const
 }
 
+/** With those before it to the same word, which the server has to know first. */
+async function sendInOrder(answer: UnsentAnswer) {
+  for (const older of unsent.all()) {
+    if (isSame(older, answer)) break
+    if (older.flashcardId !== answer.flashcardId) continue
+    const result = await sendAnswer(older)
+    if (result.status === 'failed') return result
+  }
+  return sendAnswer(answer)
+}
+
+type RequestError = { status: unknown; value?: unknown } | null
+const hasNoConnection = (error: RequestError) => error?.value instanceof Error
 /** The next answer would fail too: there is no connection, or nobody is signed in. */
-const isCutOff = (error: { status: unknown; value?: unknown } | null) =>
-  !!error && (error.value instanceof Error || error.status === 401)
+const isCutOff = (error: RequestError) =>
+  hasNoConnection(error) || error?.status === 401
+
+/** Words whose schedule changed otherwise: what waits here about them is no longer true. */
+function forgetCards(ids: number[]) {
+  unsent.forgetCards(ids)
+  for (const id of ids) offlineCards.forget(id)
+}
+
+/** Enough for some of the longest sessions. */
+const MAX_FOR_LATER = 100
+/** Also what the end of a session offers. */
+const DAYS_FOR_LATER = 2
 
 export class FlashcardsApi {
   static async createFlashcard(
@@ -168,7 +203,7 @@ export class FlashcardsApi {
   /** Makes words new again and deletes their history. Returns how many, or null. */
   static async resetMany(ids: number[]): Promise<number | null> {
     const { data, error } = await client.api.flashcards.many.reset.post({ ids })
-    if (!error) unsent.forgetCards(ids)
+    if (!error) forgetCards(ids)
     return errorHandler<number | null>(null, data?.count, error)
   }
 
@@ -178,7 +213,7 @@ export class FlashcardsApi {
       ids,
     })
     LocalDictionaryApi.forgetSearches()
-    if (!error) unsent.forgetCards(ids)
+    if (!error) forgetCards(ids)
     return errorHandler<number | null>(null, data?.count, error)
   }
 
@@ -245,6 +280,33 @@ export class FlashcardsApi {
     return data
   }
 
+  /**
+   * What is due. Without a connection, or with a weak one, what this device kept for that; its
+   * own answers count there already. Null if it failed.
+   */
+  static async getDue(
+    dueInDays: number,
+    only?: CardFilter & { phraseQuery?: string },
+  ): Promise<(DueCards & { isOffline: boolean }) | null> {
+    const kept = only ? null : offlineCards.get()
+    const request = client.api.flashcards.scheduled.get({
+      query: { dueInDays, ...only },
+    })
+    const answer = await (kept ? patiently(request) : request)
+    if (kept && (!answer || hasNoConnection(answer.error)))
+      return { ...kept, isOffline: true }
+    const due = errorHandler(null, answer?.data, answer?.error)
+    return due && { ...due, introductions: [], isOffline: false }
+  }
+
+  /** What to keep for a session without a connection. Null, without a word, if it failed. */
+  static async getDueForLater() {
+    const { data } = await client.api.flashcards.scheduled.get({
+      query: { dueInDays: DAYS_FOR_LATER, limit: MAX_FOR_LATER },
+    })
+    return data
+  }
+
   /** Words for extra practice, most forgotten first. Null if it failed. */
   static async getPractice(query: FlashcardDto.Input.PracticeQuery) {
     const { data, error } = await client.api.flashcards.practice.get({ query })
@@ -280,20 +342,48 @@ export class FlashcardsApi {
   /**
    * `conflict` means that the answer was already saved, for example when only the
    * response got lost, or that the card was changed or removed on another device.
-   * A `failed` answer is kept for `sendUnsent`, unless the same is answered again.
+   * A `failed` answer is kept for `sendUnsent`, unless the same is answered again. One that is
+   * `waiting` is kept too, but there is no connection, so asking again would not help.
    */
   static async review(
     flashcardId: number,
     ratings: FlashcardDirectionsDto.Input.Review[],
   ): Promise<{
-    status: 'saved' | 'conflict' | 'failed'
+    status: 'saved' | 'conflict' | 'failed' | 'waiting'
     flashcard: FlashcardDto.Output.Get | null
   }> {
     const answer = { flashcardId, ratings, at: Date.now() }
     unsent.keep(answer)
-    const { status, data, error } = await inTurn(() => sendAnswer(answer))
+    const result = await patiently(inTurn(() => sendInOrder(answer)))
+    if (!result || hasNoConnection(result.error)) {
+      offlineCards.answer(flashcardId, ratings)
+      return { status: 'waiting', flashcard: null }
+    }
+    const { status, data, error } = result
     if (error) errorHandler(null, null, error)
     return { status, flashcard: data }
+  }
+
+  /**
+   * Takes back an answer that waits for the connection. `card` is as it was before. False if
+   * the server may have it by now.
+   */
+  static takeBackWaiting(
+    card: FlashcardDto.Output.Get,
+    ratings: FlashcardDirectionsDto.Input.Review[],
+  ): boolean {
+    const answer = unsent
+      .all()
+      .findLast(
+        ({ flashcardId, ratings: [first] }) =>
+          flashcardId === card.id &&
+          first?.direction === ratings[0]?.direction &&
+          first?.reps === ratings[0]?.reps,
+      )
+    if (!answer || (beingSent && isSame(answer, beingSent))) return false
+    unsent.forget(answer)
+    offlineCards.update(card)
+    return true
   }
 
   /**
@@ -320,6 +410,7 @@ export class FlashcardsApi {
     const { error } = await client.api
       .flashcards({ id: flashcardId })
       .reviews.undo.post({ answers })
+    offlineCards.forget(flashcardId)
     if (!error) return 'undone'
     errorHandler(null, null, error)
     return failureStatus(error.status)
@@ -330,7 +421,7 @@ export class FlashcardsApi {
     let { data, error } = await client.api
       .flashcards({ id: flashcardId })
       .reset.post()
-    if (!error) unsent.forgetCards([flashcardId])
+    if (!error) forgetCards([flashcardId])
     data = errorHandler(null, data, error)
     return data
   }
@@ -355,6 +446,7 @@ export class FlashcardsApi {
     const { data, error } = await client.api
       .flashcards({ id: flashcardId })
       .skills.put({ skills })
+    if (data) offlineCards.update(data)
     return errorHandler<FlashcardDto.Output.Get | null>(null, data, error)
   }
 
@@ -372,7 +464,7 @@ export class FlashcardsApi {
     const { error } = await client.api.flashcards({ id: flashcardId }).delete()
     LocalDictionaryApi.forgetSearches()
     if (!error || error.status === 404) {
-      unsent.forgetCards([flashcardId])
+      forgetCards([flashcardId])
       return true
     }
     errorHandler(null, null, error)

@@ -86,6 +86,28 @@ describe('phrases', () => {
     expect(second.body).toEqual(first.body)
   })
 
+  test('say which of their parts are in the own library', async () => {
+    const partsFor = async (user: TestUser) => {
+      const [hello] = await search(user, '你好')
+      const { body } = await user.request<{
+        words: { charText: string; segments: Phrase['segments'] }[]
+      }>('POST', '/reader', { text: '你好' })
+      const inText = body.words.find(({ charText }) => charText === '你好')!
+      return [hello!, inText].map(({ segments }) =>
+        segments.map(({ hasFlashcards }) => hasFlashcards),
+      )
+    }
+    const [you] = (await search(alice, '你好'))[0]!.segments
+    await alice.request('POST', '/flashcards', { phraseId: you!.id })
+    expect(await partsFor(alice)).toEqual([
+      [true, false],
+      [true, false],
+    ])
+    expect(await partsFor(bob)).toEqual([
+      [false, false],
+      [false, false],
+    ])
+  })
   test('keep their ordered segments', async () => {
     const [hello] = await search(alice, '你好')
     expect(hello.segments.map((s) => [s.charText, s.pos])).toEqual([

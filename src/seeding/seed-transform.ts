@@ -84,7 +84,7 @@ export function putFirst(definitions: string[], starts: string[]): string[] {
 
 /** A reading without a count of its own, among others that have one. */
 const RARE_READING = 0.5
-/** A reading of a word without any counts, if another one has more meanings. */
+/** A reading of a word without any counts, if another one is taught or has more meanings. */
 const LESSER_READING = 0.05
 
 /**
@@ -104,13 +104,18 @@ export function rankByFrequency(
     ...Map.groupBy(entries, ({ simp }) => simp).values(),
   ].flatMap((readings) => {
     const isCounted = readings.some((r) => r.statistics.pinyinFrequency)
+    // the ones that are taught, or else those with the most meanings
+    const taught = readings.filter((r) => usual.has(getKey(r.simp, r.pinyin)))
     const most = Math.max(...readings.map((r) => r.definitions.length))
+    const main = taught.length
+      ? taught
+      : readings.filter((r) => r.definitions.length === most)
     const weighted = readings
       .map((entry) => ({
         entry,
         weight: isCounted
           ? entry.statistics.pinyinFrequency || RARE_READING
-          : entry.definitions.length === most
+          : main.includes(entry)
             ? 1
             : LESSER_READING,
       }))

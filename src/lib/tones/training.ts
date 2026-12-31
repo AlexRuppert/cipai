@@ -4,7 +4,6 @@ import {
   pickWeighted,
   shuffle,
   WEIGHTS,
-  type Certainty,
 } from '../training/certainty'
 import {
   NO_CHOICES,
@@ -13,8 +12,8 @@ import {
   without,
   type Choices,
   type Reason,
-  type TrainingGroup,
 } from '../training/choices'
+import { countGroups as countIn, isInGroup } from '../training/rounds'
 import { tokenizePinyin } from '../dictionary/pinyin'
 import { heardTones, TONE_NAMES, type Tone, type TonedWord } from './tones'
 
@@ -114,46 +113,8 @@ export interface TrainingWord extends TonedWord {
   isOwn: boolean
 }
 
-function isIn(
-  group: TrainingGroup,
-  sound: Sound,
-  { answers, leftOut }: Training,
-): boolean {
-  if (leftOut.includes(sound)) return false
-  const level = levelOf(answers[sound])
-  return group === 'all' || level === (group === 'missed' ? 'unsure' : group)
-}
-
 /** How many sounds each group has. */
-export function countGroups(training: Training): Record<TrainingGroup, number> {
-  const count = (group: TrainingGroup) =>
-    [...SOUNDS].filter((sound) => isIn(group, sound, training)).length
-  return {
-    all: count('all'),
-    missed: count('missed'),
-    learning: count('learning'),
-    new: count('new'),
-  }
-}
-
-/** How well a sound is known, or that it is not asked. */
-export type Level = Certainty | 'leftOut'
-
-export const levelIn = ({ answers, leftOut }: Training, sound: Sound): Level =>
-  leftOut.includes(sound) ? 'leftOut' : levelOf(answers[sound])
-
-/** How many sounds are on each level; together all of them. */
-export function summarize(training: Training): Record<Level, number> {
-  const counts = { certain: 0, learning: 0, unsure: 0, new: 0, leftOut: 0 }
-  for (const sound of SOUNDS) counts[levelIn(training, sound)] += 1
-  return counts
-}
-
-const BEGINNER_ANSWERS = 10
-
-/** Whether the screens still explain themselves. */
-export const isBeginner = ({ answers }: Training): boolean =>
-  Object.values(answers).flat().length < BEGINNER_ANSWERS
+export const countGroups = (training: Training) => countIn(SOUNDS, training)
 
 /** Ask before the round, because the answers change it. */
 export const reasonFor = (sound: Sound, training: Training): Reason =>
@@ -207,8 +168,8 @@ export function chooseRound<T extends TrainingWord>(
 
   for (const sound of soon) if (missing() > 0) add(sound)
 
-  const isAllowed = (sound: Sound) => isIn('all', sound, training)
-  const isWanted = (sound: Sound) => isIn(group, sound, training)
+  const isAllowed = (sound: Sound) => isInGroup('all', sound, training)
+  const isWanted = (sound: Sound) => isInGroup(group, sound, training)
   const isUncertain = (sound: Sound) =>
     certaintyOf(answers[sound]) !== 'certain'
   const room = () => Math.min(MAX_SINGLES - singles.length, missing())

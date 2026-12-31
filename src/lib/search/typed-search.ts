@@ -1,7 +1,7 @@
 import { containsHanzi } from '@/lib/dictionary/dictionary'
 
 /** Long enough that quick typing asks the server only once. */
-const PAUSE_MS = 250
+const PAUSE_MS = 150
 
 /** One Hanzi is a word, but one letter says nothing yet. */
 export const isWorthSearching = (text: string) =>

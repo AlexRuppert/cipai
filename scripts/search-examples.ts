@@ -1,3 +1,5 @@
+import everyday from './everyday-words.txt' with { type: 'text' }
+
 /**
  * What a learner types, and which words may come first: `query = 词 pin1yin1, 词`. Pinyin
  * tells readings of the same characters apart. `bun run search:snapshot` checks them.
@@ -125,7 +127,7 @@ left = 左, 左边
 right = 右, 对, 右边
 year = 年
 restaurant = 饭店, 餐厅, 饭馆
-toilet = 厕所
+toilet = 厕所, 洗手间
 shoes = 鞋, 鞋子
 books = 书
 cities = 城市
@@ -133,21 +135,35 @@ news = 新闻, 消息
 glasses = 眼镜
 `
 
-export const searchExamples = EXAMPLES.trim()
-  .split('\n')
-  .map((line) => {
-    const [query, words] = line.split(' = ')
-    const expected = words.split(', ').map((word) => {
-      const [charText, pinyinText] = word.split(' ')
-      return { charText, pinyinText }
+interface SearchExample {
+  query: string
+  expected: { charText: string; pinyinText?: string }[]
+}
+
+const readExamples = (lines: string): SearchExample[] =>
+  lines
+    .trim()
+    .split('\n')
+    .map((line) => {
+      const [query, words] = line.split(' = ')
+      const expected = words.split(', ').map((word) => {
+        const [charText, pinyinText] = word.split(' ')
+        return { charText, pinyinText }
+      })
+      return { query, expected }
     })
-    return { query, expected }
-  })
+
+export const searchExamples = readExamples(EXAMPLES)
+/**
+ * About 1,150 English words and phrases of everyday life, written without looking at the entries. Not
+ * all of them can come first, but their number shows what a change does.
+ */
+export const everydayWords = readExamples(everyday)
 
 type Word = { charText: string; pinyinText: string }
 
 export const isExpected = (
-  { expected }: (typeof searchExamples)[number],
+  { expected }: SearchExample,
   found: Word | undefined,
 ) =>
   expected.some(

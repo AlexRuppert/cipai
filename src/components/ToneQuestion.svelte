@@ -14,12 +14,12 @@
   import { hotkey } from '@/lib/shortcuts'
   import {
     compareWith,
-    isBeginner,
     nameOfSound,
     toSound,
     type Sound,
     type Sounds,
   } from '@/lib/tones/training'
+  import { isBeginner } from '@/lib/training/rounds'
   import type { TonesDto } from '@/server/api/tones/tones.schema'
   import { toneProgress } from '@/stores/tones'
   import { userSettings } from '@/stores/user-settings'
@@ -27,6 +27,7 @@
   import Volume2 from '@lucide/svelte/icons/volume-2'
   import { MediaQuery } from 'svelte/reactivity'
   import AnswerBox from './AnswerBox.svelte'
+  import ItemReason from './ItemReason.svelte'
   import TextDisplay from './TextDisplay.svelte'
   import ToneContour from './ToneContour.svelte'
   import ToneDial from './ToneDial.svelte'
@@ -71,9 +72,6 @@
       chosen: chosen[index] ?? null,
       right: isAnswered ? tone : null,
     })),
-  )
-  const isLeftOut = $derived(
-    toneProgress.hear.training.leftOut.includes(toSound(right)),
   )
   const needsHelp = $derived(isBeginner(toneProgress.hear.training))
   const change = $derived(explainChange(word))
@@ -192,18 +190,7 @@
           second tone.
         </p>
       {/if}
-      <div class="-mb-2 flex items-center justify-between gap-3 text-sm">
-        <p class="text-surface-300">
-          {isLeftOut ? 'Will not be asked again' : `Why: ${reason}`}
-        </p>
-        <button
-          type="button"
-          class="h-11 min-w-11 shrink-0 text-right text-primary-300"
-          onclick={() => toneProgress.hear.switchLeftOut(toSound(right))}
-        >
-          {isLeftOut ? 'Undo' : 'Do not ask again'}
-        </button>
-      </div>
+      <ItemReason item={toSound(right)} {reason} progress={toneProgress.hear} />
     </AnswerBox>
   {/if}
   {#snippet actions()}

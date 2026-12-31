@@ -26,6 +26,7 @@ password.hash = (text) => {
 
 export interface TestResponse<T> {
   status: number
+  headers: Headers
   body: T
 }
 
@@ -73,7 +74,8 @@ export async function createUser() {
       } catch {
         // plain-text and empty bodies stay strings
       }
-      return { status: response.status, body: parsed as T }
+      const { status, headers } = response
+      return { status, headers, body: parsed as T }
     },
   }
 }

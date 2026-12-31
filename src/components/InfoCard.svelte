@@ -146,13 +146,19 @@
 {/snippet}
 
 {#snippet wordFooterElement(
-  word: Partial<Pick<PhraseDto.Output.Get, 'rank' | 'measureWord' | 'source'>>,
+  word: Partial<
+    Pick<
+      PhraseDto.Output.Get,
+      'rank' | 'partsOfSpeech' | 'measureWord' | 'source'
+    >
+  >,
   hsk: string | null,
   action: Snippet | undefined = undefined,
 )}
   {const isAi = $derived(word.source === 'LLM')}
   {const hasRank = $derived(!hideUnknownValues(word.rank))}
-  {#if isAi || hsk || hasRank || word.measureWord || action}
+  {const parts = $derived(word.partsOfSpeech?.join(', '))}
+  {#if isAi || hsk || hasRank || parts || word.measureWord || action}
     <div
       class="flex min-h-7 items-center gap-2 bg-secondary-50-950/50 justify-between text-sm px-2"
     >
@@ -171,6 +177,9 @@
       <div
         class={['flex min-w-0 grow gap-2 place-items-center justify-center']}
       >
+        {#if parts}
+          <span class="truncate text-xs opacity-70" title={parts}>{parts}</span>
+        {/if}
         {#if word.measureWord}
           <TextDisplay
             class="text-xs!"

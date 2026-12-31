@@ -6,10 +6,10 @@
   import ToneGroups from '@/components/ToneGroups.svelte'
   import SearchModeSwitch from '@/components/SearchModeSwitch.svelte'
   import ToneQuestion from '@/components/ToneQuestion.svelte'
-  import ToneSheet from '@/components/ToneSheet.svelte'
   import ToneSpeaking from '@/components/ToneSpeaking.svelte'
   import ToneStart from '@/components/ToneStart.svelte'
   import ToneTrainingSheet from '@/components/ToneTrainingSheet.svelte'
+  import TrainingItemSheet from '@/components/TrainingItemSheet.svelte'
   import TrainingHeader from '@/components/TrainingHeader.svelte'
   import MainButton from '@/components/MainButton.svelte'
   import RoundResult from '@/components/RoundResult.svelte'
@@ -24,6 +24,7 @@
   import {
     chooseRound,
     countGroups,
+    nameOfSound,
     reasonFor,
     soundOf,
     SOUNDS,
@@ -305,5 +306,11 @@
 {/if}
 
 {#if open}
-  <ToneSheet {skill} sound={open} onClose={() => (open = null)} />
+  <TrainingItemSheet
+    item={open}
+    name={nameOfSound(open)}
+    unknown={wording.unknown}
+    {progress}
+    onClose={() => (open = null)}
+  />
 {/if}

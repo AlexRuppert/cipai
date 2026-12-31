@@ -15,7 +15,7 @@
   </li>
   <li>
     Cipai has a natural voice of its own to download, for everything but the
-    training of tones:
+    training of tones and listening:
     <button type="button" class="underline" onclick={openVoiceSettings}>
       choose a voice
     </button>.

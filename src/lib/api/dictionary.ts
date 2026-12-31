@@ -1,6 +1,7 @@
 import type { WordFamily } from '@/lib/characters/word-family'
 import type { Correction, EntryContent } from '@/lib/dictionary/entry-content'
 import { getKey } from '@/lib/dictionary/dictionary'
+import { SEARCHED_FOR } from '@/lib/search/searched-for'
 import { createResultCache } from '@/lib/search/result-cache'
 import type { ExplainAnswer } from '@/lib/llm/parseExplanation'
 import type { SentenceExplanation } from '@/lib/reader/sentence-explanation'
@@ -16,7 +17,13 @@ const TTL = {
   search: 5 * 60 * 1000,
 }
 
-const searches = createResultCache<PhraseDto.Output.Get[]>({
+interface FoundEntries {
+  results: PhraseDto.Output.Get[]
+  /** What was searched instead, if the text itself found nothing. */
+  searchedFor?: string
+}
+
+const searches = createResultCache<FoundEntries>({
   size: 30,
   ttl: TTL.search,
 })
@@ -82,13 +89,22 @@ export class LocalDictionaryApi {
     return found ?? []
   }
   /** Null if the search failed, unlike one that finds nothing. */
-  static async search(query: string) {
+  static async find(query: string): Promise<FoundEntries | null> {
     return searches.get(query, async () => {
-      const { data, error } = await client.api.dictionary.search.get({
+      const { data, error, response } = await client.api.dictionary.search.get({
         query: { q: query },
       })
-      return errorHandler<PhraseDto.Output.Get[] | null>(null, data, error)
+      const results = errorHandler<PhraseDto.Output.Get[] | null>(
+        null,
+        data,
+        error,
+      )
+      const searchedFor = response?.headers.get(SEARCHED_FOR) ?? undefined
+      return results && { results, searchedFor }
     })
+  }
+  static async search(query: string) {
+    return (await LocalDictionaryApi.find(query))?.results ?? null
   }
   /** The entry of a word named by AI, whose pinyin may differ from the dictionary. */
   static async findWord(word: { charText: string; pinyinText: string }) {

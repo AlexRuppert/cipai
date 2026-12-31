@@ -3,6 +3,8 @@ export const HSK_LEVELS = [1, 2, 3, 4, 5, 6, 7]
 const HIGHEST = HSK_LEVELS.length
 /** How many words the levels 1 to 6 have together. */
 const SIZES = [500, 1272, 2245, 3245, 4316, 5456]
+/** How many words the syllabus has at each level itself. */
+export const OFFICIAL_SIZES = [295, 203, 492, 984, 1554, 1695, 4900]
 /** Of entries whose frequency is not known, which are often easy, such as 吃完. */
 export const NO_RANK = 999_999
 

@@ -281,6 +281,14 @@ clear does not count.
 The app checks the pitch of the voice, or what speech recognition understands if the user prefers that and the
 browser offers it. How strictly the pitch is checked is up to the user, because voices differ and only real use shows what is fair.
 
+## Listening
+
+Sounds that are easily confused and numbers are trained by ear, on one screen beside the tones. Reading helps with neither: who reads 四十 and 十四 without
+effort may still miss them in a shop. Like the tones, they come in short rounds without due dates.
+
+- **Sounds** are asked with two real words that differ in nothing else, never with single syllables made up for it. So the voice of the device is enough, and there are no recordings.
+- **Numbers** are typed, not chosen: a choice would give away most of the answer.
+
 ## Reading aloud
 
 The voice of the device is always the fallback, and the only one until the user downloads another. On an iPhone it is poor, and web pages cannot use a better one,
@@ -296,7 +304,7 @@ so Cipai offers a natural voice that runs on the device itself. Nothing that is 
   because the connection may be bad at that moment. Until then, the device reads.
 - An iPhone gets one hint that this voice exists, and no more.
 - The user waits as little as possible: what probably comes next is prepared, and what was heard once is kept.
-- The training of tones always uses the voice of the device, because a tone spoken wrongly would teach the wrong thing.
+- The training of tones and listening always uses the voice of the device, because a sound spoken wrongly would teach the wrong thing.
 
 ## Grammar
 
@@ -330,8 +338,10 @@ is not a course. It helps first to **understand** sentences; looking up how to b
 Pinyin is stored in one form: lowercase, tone numbers, no spaces, and ü written as `v`.
 Search brings what the user types into the same form, so tone marks, numbers, spaces and
 `ü`, `u:` or `v` all work. Spaces are ignored only if every part can be pinyin, so
-English words are not joined. `u` does not match ü: they are different sounds. Without
-tones, every tone matches.
+English words are not joined. `u` and ü are different sounds, but as many keyboards lack ü, `u` finds it too, later than its
+own matches. Without tones, every tone matches; wrong tones only help if no word has the typed ones.
+
+A text that finds nothing is searched as what was probably meant, and one line says so. What finds something is never corrected.
 
 ## Maintaining shared entries
 
@@ -339,6 +349,8 @@ Any user may correct an AI entry's definitions, example and measure word, but
 not its Hanzi or pinyin: those identify the entry, so a different reading is a
 new entry. Correcting original entries and deleting AI or custom entries are
 reserved for the owner, through the CLI.
+
+The words of HSK 1 to 4 come with an example sentence. Like the grammar, Claude writes these while the app is developed, and they are corrected in the app's data.
 
 Long entries show only their [most important meanings](concepts/ai.md#the-most-important-meanings) at first; the others are one tap away.
 
@@ -392,6 +404,7 @@ A retired entry is not a leftover: it is kept on purpose while it is in use.
   and what a training needs only for variety, such as the characters asked lately. Losing it costs little.
 - **On the device until it is sent:** answers of reviews and trainings. They never wait for the connection, and are sent on any screen once it is back.
   Without one, the footer says so.
+- **On the device as well:** the words due next and the settings, so that a review also starts on a train or a plane. The account stays the truth.
 - **Not kept:** what was not saved, such as results of AI search, comparisons, tags still to be reviewed and typed drafts. It is gone once the app is closed, also if the
   phone closes it by itself.
 
@@ -415,7 +428,7 @@ Loading **adds** to what is there. It never deletes words, tags, lists, notes or
 | List with the same name | The words and sections of both |
 | "I know it" | The app, unless the word or its progress comes from the file |
 | Text | The app; explanations that it lacks are added |
-| Training of characters, tones and grammar | The app, unless it knows nothing about the character, tone or grammar point |
+| Training of characters, tones, listening and grammar | The app, unless it knows nothing about the character, tone or grammar point |
 
 - **Settings** are not part of a backup.
 - **Shared entries** are never changed. An entry that the dictionary lacks is created again.

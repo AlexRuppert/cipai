@@ -13,6 +13,7 @@ import { settingsController } from '@/server/api/settings/settings.controller'
 import { statisticsController } from '@/server/api/statistics/statistics.controller'
 import { suggestionsController } from '@/server/api/suggestions/suggestions.controller'
 import { tagsController } from '@/server/api/tags/tags.controller'
+import { listeningController } from '@/server/api/listening/listening.controller'
 import { tonesController } from '@/server/api/tones/tones.controller'
 import { trainingController } from '@/server/api/training/training.controller'
 import { wordListsController } from '@/server/api/word-lists/word-lists.controller'
@@ -61,6 +62,7 @@ export function createApp(options: { staticAssets?: string } = {}) {
     .use(flashcardsController)
     .use(tagsController)
     .use(tonesController)
+    .use(listeningController)
     .use(trainingController)
     .use(wordListsController)
     .use(readerController)

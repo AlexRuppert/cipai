@@ -236,6 +236,15 @@
 | 2026-12-30 | A level in the filters finds the official words, and a chip "≈" adds the estimated ones. Rejected: always both, or never the estimated ones. |
 | 2026-12-30 | For the official words of all HSK levels, the most important meanings are chosen by hand and only put first. Five are shown as before. Rejected: showing only the chosen ones, as after "Explain". |
 | 2026-12-30 | Where the dictionary lacks the usual meaning of an official word, such as 夫人 "wife", it is added by hand. The existing meanings are still never rewritten. Before, the app only chose among them. |
+| 2026-12-30 | Words of HSK 1 to 4 get an example sentence that comes with the app, written by Claude like the grammar. It has no robot and is corrected in the app's data, not by users. Examples by AI or a person stay. |
+| 2026-12-30 | If a search finds nothing, the app searches the most likely text instead and says so in one line. It never corrects a text that finds something. |
+| 2026-12-30 | Suggested words follow the user's level: what is easier than that and not in the syllabus, such as 这个, comes later. Nothing is left out for it. |
+| 2026-12-30 | Cards show the part of speech where the syllabus names it and for idioms, as small words in the existing last line. |
+| 2026-12-30 | A review works without a connection, with the 100 words due next. They are loaded by themselves; there is no button to prepare it. The hint is one line, and the server decides about each answer later. *By Claude while the user was away.* |
+| 2026-12-30 | The player of the reader can hide the text until a tap. It is a choice in its menu, off at first, not a mode of its own: listening first is a way to read, not another exercise. *By Claude while the user was away.* |
+| 2026-12-30 | Similar sounds and numbers are trained on one screen, "Listening", apart from the tones but built like them. Sounds are asked with two real words, spoken by the device, without recordings. *By Claude while the user was away.* |
+| 2026-12-30 | Numbers by ear are typed on digits of the app, not chosen. The kind of number is shown before, as one knows in a shop that a price comes. *By Claude while the user was away.* |
+| 2026-12-30 | After reading, a text that AI prepared can be practiced in a short round: build a sentence by ear, or fill a gap. The button is at the end of the text, not a step that everyone passes. Nothing is stored, as the text itself is the material. *By Claude while the user was away.* |
 
 Add a row when a product decision is made or reversed, and update the rules
 in [concepts](../concepts.md) or [AI](ai.md) to match.

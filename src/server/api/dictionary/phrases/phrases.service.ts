@@ -5,11 +5,22 @@ import {
   hasToneMarks,
 } from '@/lib/dictionary/pinyin'
 import db from '@/server/db/connection'
-import { unique } from 'radashi'
+import { sort, unique } from 'radashi'
 import { PhraseDto, PhraseToSegmentsDto } from './phrases.schema'
 
 import { containsHanzi, getKey } from '@/lib/dictionary/dictionary'
-import { rankMatches, singularOf, type SearchCandidate } from './search-ranking'
+import {
+  canBePinyin,
+  essence,
+  correct,
+  formsOf,
+  isPinyinWord,
+  simplify,
+  withoutFillers,
+  withUmlaut,
+  type SearchForm,
+} from './search-forms'
+import { rankMatches, type SearchCandidate } from './search-ranking'
 import {
   flashcardsTable,
   phrasesTable,
@@ -17,9 +28,14 @@ import {
   type SegmentsType,
 } from '@/server/db/schema'
 import { contains } from '@/server/db/contains'
+import { listed } from '@/server/db/listed'
 import { unfoldJunction } from '@/server/db/junction'
-import { and, eq, inArray, sql, type SQL } from 'drizzle-orm'
-import { doInChunks, normalizeQueryStringArray } from '../../collection'
+import { and, eq, inArray, or, sql, type SQL } from 'drizzle-orm'
+import {
+  doInChunks,
+  mapProp,
+  normalizeQueryStringArray,
+} from '../../collection'
 import { PhraseMaintenance } from './phraseMaintenance'
 import type { FlashcardDto } from '../../flashcards/flashcards.schema'
 import { stripToSchema } from '../../response'
@@ -32,6 +48,12 @@ export const withSegments = {
 const MAX_RESULTS = 50
 /** Of each kind of match, the most frequent words; the best of them are the results. */
 const MAX_CANDIDATES = 500
+/** Letters of a word before its end or its errors are guessed. */
+const MIN_START = 4
+/** The most frequent words that start with what was typed. */
+const MAX_ENDINGS = 4
+/** Longer texts are sentences, for the reader. */
+const MAX_GUESSED_LENGTH = 80
 
 const candidateColumns = {
   id: phrasesTable.id,
@@ -48,14 +70,13 @@ type Candidate = SearchCandidate & { id: number }
 const comparable = (text: string) =>
   text.normalize('NFC').replaceAll('\u200b', '').toLowerCase()
 
-/** All words that were typed, or their singular. */
-function literalFtsQuery(input: string) {
-  const all = [input, singularOf(input) ?? '']
-    .map(allTerms)
+/** Any of the texts, each with all of its words. */
+const anyOf = (forms: SearchForm[]) =>
+  forms
+    .map(({ text }) => allTerms(text))
     .filter(Boolean)
     .map((terms) => `(${terms})`)
-  return all.join(' OR ')
-}
+    .join(' OR ')
 
 function allTerms(input: string) {
   return input
@@ -242,6 +263,34 @@ export abstract class PhrasesService {
       segments: [],
     }
   }
+  /** Says for each part of the phrases whether the user has it. */
+  static withOwnParts<T extends Pick<PhraseDto.Output.Get, 'segments'>>(
+    phrases: T[],
+    userId: string,
+  ): T[] {
+    const parts = phrases.flatMap(({ segments }) => segments)
+    if (!parts.length) return phrases
+    const own = new Set(
+      db
+        .select({ id: flashcardsTable.phraseId })
+        .from(flashcardsTable)
+        .where(
+          and(
+            eq(flashcardsTable.userId, userId),
+            inArray(flashcardsTable.phraseId, listed(mapProp(parts, 'id'))),
+          ),
+        )
+        .all()
+        .map(({ id }) => id),
+    )
+    return phrases.map((phrase) => ({
+      ...phrase,
+      segments: phrase.segments.map((segment) => ({
+        ...segment,
+        hasFlashcards: own.has(segment.id),
+      })),
+    }))
+  }
   static async getPhrases(
     queryItems: string[],
   ): Promise<PhraseDto.Output.Get[]> {
@@ -279,18 +328,29 @@ export abstract class PhrasesService {
    * Two conditions that together find what was typed: in the characters or the pinyin, and
    * in the definitions. Apart from each other each can use its own index.
    */
-  private static matchConditions(query: string) {
+  private static matchConditions(query: string, forms: SearchForm[]) {
     if (containsHanzi(query)) {
       return { inText: contains(phrasesTable.charText, query) }
     }
     const { pinyin, hasTones } = toSearchPinyin(query)
+    const letters = removePinyinToneMarks(pinyin) ?? ''
     const column = hasTones
       ? phrasesTable.pinyinText
       : phrasesTable.pinyinTextNoTones
+    const other = withUmlaut(pinyin)
+    // the typed words as they are, because the forms are without brackets and the like
+    const terms = anyOf([{ text: query, penalty: 0 }, ...forms])
     return {
       // an empty pattern would match every phrase
-      inText: pinyin ? contains(column, pinyin) : undefined,
-      inDefinitions: sql`${phrasesTable.id} IN (SELECT rowid FROM phrases_definitions_fts WHERE phrases_definitions_fts MATCH ${literalFtsQuery(query)})`,
+      inText: canBePinyin(letters)
+        ? or(
+            contains(column, pinyin),
+            other ? contains(column, other) : undefined,
+          )
+        : undefined,
+      inDefinitions: terms
+        ? sql`${phrasesTable.id} IN (SELECT rowid FROM phrases_definitions_fts WHERE phrases_definitions_fts MATCH ${terms})`
+        : undefined,
     }
   }
 
@@ -299,10 +359,14 @@ export abstract class PhrasesService {
     query: string,
     scope: SQL | undefined,
     limit = -1,
+    forms = formsOf(query),
   ): Candidate[] {
     query = query.replaceAll('\0', '').trim() // the index fails at a NUL
     if (query.length === 0) return []
-    const { inText, inDefinitions } = PhrasesService.matchConditions(query)
+    const { inText, inDefinitions } = PhrasesService.matchConditions(
+      query,
+      forms,
+    )
     // reads only what the index on the rank contains, so common syllables stop early
     const find = (condition: SQL) =>
       db
@@ -329,6 +393,84 @@ export abstract class PhrasesService {
       })
     }
     return unique([...byText, ...byDefinition], ({ id }) => id)
+  }
+
+  /** What the typed tones find, or without them if no word has exactly these. */
+  private static findWithTones(
+    query: string,
+    scope: SQL | undefined,
+    limit: number,
+    forms: SearchForm[],
+  ): Candidate[] {
+    const found = PhrasesService.findMatches(query, scope, limit, forms)
+    const { pinyin, hasTones } = toSearchPinyin(query)
+    if (!hasTones || containsHanzi(query)) return found
+    if (found.some(({ pinyinText }) => pinyinText === pinyin)) return found
+    const letters = removePinyinToneMarks(pinyin) ?? ''
+    if (!canBePinyin(letters)) return found
+    const others = PhrasesService.findMatches(letters, scope, limit, [])
+    return unique([...found, ...others], ({ id }) => id)
+  }
+
+  /** The words of the meanings in which `condition` holds, with the number of their entries. */
+  private static knownWords(condition: SQL): { term: string; count: number }[] {
+    return db.all(
+      sql`SELECT term, doc AS count FROM phrases_definitions_words WHERE ${condition}`,
+    )
+  }
+
+  /**
+   * Other texts to try if nothing was found, the most similar one first. `isGuess` means that the
+   * user should see what was searched instead.
+   */
+  private static *alternatives(
+    query: string,
+  ): Generator<{ query: string; forms?: SearchForm[]; isGuess: boolean }> {
+    const simplified = simplify(query)
+    if (simplified) yield { query: simplified, isGuess: false }
+    const words = essence(query).split(' ')
+    if (containsHanzi(query) || !words.every((word) => /^[a-z'-]+$/.test(word)))
+      return
+
+    // pinyin of a sentence, such as "duo shao qian", is not a wrong English word
+    if (words.length > 1 && words.every(isPinyinWord)) return
+
+    const last = words.at(-1)!
+    if (last.length >= MIN_START) {
+      const longer = PhrasesService.knownWords(
+        sql`term > ${last} AND term < ${`${last}{`} ORDER BY doc DESC LIMIT ${MAX_ENDINGS}`,
+      ).map(({ term }) => words.with(-1, term).join(' '))
+      yield {
+        query,
+        forms: longer.map((text) => ({ text, penalty: 0 })),
+        isGuess: false,
+      }
+    }
+
+    const corrected = words.map((word) => {
+      if (word.length < MIN_START) return word
+      const [known] = PhrasesService.knownWords(sql`term = ${word}`)
+      if (known) return word
+      // the first letter is almost always right, which leaves few words to compare
+      const start = word[0]!
+      const next = String.fromCharCode(start.charCodeAt(0) + 1)
+      const similar = PhrasesService.knownWords(
+        sql`term >= ${start} AND term < ${next}`,
+      )
+      return correct(word, similar) ?? word
+    })
+    if (corrected.join(' ') !== words.join(' '))
+      yield { query: corrected.join(' '), isGuess: true }
+
+    const telling = withoutFillers(corrected)
+    if (telling.length < 1 || words.length < 2) return
+    if (telling.length < corrected.length)
+      yield { query: telling.join(' '), isGuess: true }
+    const counts = telling.flatMap((word) =>
+      PhrasesService.knownWords(sql`term = ${word}`),
+    )
+    const [rarest] = sort(counts, ({ count }) => count)
+    if (rarest) yield { query: rarest.term, isGuess: true }
   }
 
   /** Words written or pronounced exactly like the query, however rare they are. */
@@ -359,27 +501,58 @@ export abstract class PhrasesService {
     return PhrasesService.findMatches(query, inLibrary).map(({ id }) => id)
   }
 
-  /** Searches the dictionary, which hides retired phrases. */
-  static async searchPhrases(
-    query: string,
-    userId: string,
-  ): Promise<PhraseDto.Output.Get[]> {
-    const candidates = PhrasesService.findMatches(
+  /** The best matches in the dictionary, which hides retired phrases. */
+  private static findBest(query: string, forms = formsOf(query)): number[] {
+    const candidates = PhrasesService.findWithTones(
       query,
       eq(phrasesTable.isRetired, false),
       MAX_CANDIDATES,
+      forms,
     )
     if (candidates.length >= MAX_CANDIDATES) {
       candidates.push(...PhrasesService.findExact(query))
     }
-    const ids = rankMatches(
+    return rankMatches(
       unique(candidates, ({ id }) => id),
       query,
+      forms,
     )
       .slice(0, MAX_RESULTS)
       .map(({ id }) => id)
-    if (ids.length === 0) return []
+  }
 
+  static async searchPhrases(
+    query: string,
+    userId: string,
+  ): Promise<PhraseDto.Output.Get[]> {
+    return (await PhrasesService.search(query, userId)).results
+  }
+
+  /** Searches the dictionary. `searchedFor` is set if the text found nothing, but a similar one did. */
+  static async search(
+    query: string,
+    userId: string,
+  ): Promise<{ results: PhraseDto.Output.Get[]; searchedFor?: string }> {
+    const ids = PhrasesService.findBest(query)
+    if (ids.length)
+      return { results: await PhrasesService.loadResults(ids, userId) }
+    if (!query.trim() || query.length > MAX_GUESSED_LENGTH)
+      return { results: [] }
+    for (const other of PhrasesService.alternatives(query)) {
+      const found = PhrasesService.findBest(other.query, other.forms)
+      if (!found.length) continue
+      return {
+        results: await PhrasesService.loadResults(found, userId),
+        ...(other.isGuess && { searchedFor: other.query }),
+      }
+    }
+    return { results: [] }
+  }
+
+  private static async loadResults(
+    ids: number[],
+    userId: string,
+  ): Promise<PhraseDto.Output.Get[]> {
     // only the results that are sent get their segments and flashcards
     const hydrated = await db.query.phrasesTable.findMany({
       where: { id: { in: ids } },
@@ -396,10 +569,11 @@ export abstract class PhrasesService {
       },
     })
     const byId = new Map(hydrated.map((phrase) => [phrase.id, phrase]))
-    return ids
+    const results = ids
       .map((id) => byId.get(id))
       .filter((phrase) => !!phrase)
       .map((phrase) => PhrasesService.mapDbToDtoPhrase(phrase))
+    return PhrasesService.withOwnParts(results, userId)
   }
   static async clearPhrases() {
     await db.delete(phrasesToSegmentsTable).execute()

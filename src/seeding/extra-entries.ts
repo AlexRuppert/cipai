@@ -13,6 +13,7 @@ export const EXTRA_ENTRIES: PhraseDto.Input.Post[] = [
     pinyinText: 'zhi4li4yu2',
     hsk: 7,
     rank: 9000,
+    partsOfSpeech: ['verb'],
     definitions: ['to be devoted to; to work for (a goal)'],
   },
   {
@@ -20,6 +21,7 @@ export const EXTRA_ENTRIES: PhraseDto.Input.Post[] = [
     pinyinText: 'bu4yu3',
     hsk: 7,
     rank: 15000,
+    partsOfSpeech: ['verb'],
     definitions: ['to refuse to; not to grant (approval etc)'],
   },
 ]

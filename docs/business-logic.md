@@ -17,6 +17,7 @@ Read only the part that the task is about:
 | [Grammar](business-logic/grammar.md) | List, cards, practice, sentences by AI |
 | [Characters](business-logic/characters.md) | Character screen and training |
 | [Tones](business-logic/tones.md) | Tone training and speaking |
+| [Listening](business-logic/listening.md) | Similar sounds and numbers by ear |
 | [Keyboard](business-logic/keyboard.md) | Keys on a computer, and how the app shows them |
 
 ## Accounts and ownership

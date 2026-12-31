@@ -209,6 +209,7 @@ one tap asks for all of it at once, which costs less than many small requests.
 - **Grammar is marked** where it stands in the text, points in learning and new ones. Either can be hidden, and known points are never marked.
 - **Marks are small,** and only where a tap says more: grammar, special meanings, and characters known with another reading. The legend shows only those that the text has, and what they mean on a tap.
 - **The user's choice wins** over AI, such as for the reading of a word.
+- **Practice afterwards** uses what was prepared, without another request: sentences to build by ear, and gaps.
 - **Left out for now:** an introduction to the text and questions about it.
 
 ## Sentences of a text

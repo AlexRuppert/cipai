@@ -42,6 +42,7 @@ const HELP = `Usage: bun run ui [route] [actions...] [--width 375] [--height 720
   answer=5        answer five review cards with Good; answer=all goes on to the end of the session
   shot            save a screenshot (also done at the end)
   goto=library    change the route (without a slash, which Git Bash would turn into a path)
+  offline         lose the connection: all requests fail, until the action online or a reload
   restart         open the first route again with empty browser storage, to try another case
                   without compiling again; what the server saved stays
 
@@ -94,11 +95,21 @@ if (values.help) {
 const toRoute = (text: string) =>
   `/${text.replace(/^[A-Z]:\/.*\//i, '').replace(/^\//, '')}`
 const isAction = (text: string) =>
-  ['shot', 'text', 'icons', 'edges', 'restart'].includes(text) ||
-  /^[a-z]+=/.test(text)
+  ['shot', 'text', 'icons', 'edges', 'restart', 'offline', 'online'].includes(
+    text,
+  ) || /^[a-z]+=/.test(text)
 const route = toRoute(
   positionals[0] && !isAction(positionals[0]) ? positionals.shift()! : 'review',
 )
+
+/** Only requests of the app itself fail: Vite would reload the page after a real loss. */
+const connectionScript = (isOnline: boolean) => `(
+  window.realFetch ??= window.fetch,
+  window.fetch = ${isOnline ? 'window.realFetch' : "() => Promise.reject(new TypeError('Load failed'))"},
+  Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => ${isOnline} }),
+  dispatchEvent(new Event('${isOnline ? 'online' : 'offline'}')),
+  undefined
+)`
 
 const OUTPUT = join('node_modules', '.cache', 'ui')
 const TIMEOUT_MS = 5000
@@ -721,6 +732,8 @@ async function tryInBrowser() {
         console.log(await readScreen())
       } else if (name === 'icons') console.log(await readIcons())
       else if (name === 'edges') console.log(await readEdges())
+      else if (name === 'offline' || name === 'online')
+        await view.evaluate(connectionScript(name === 'online'))
       else if (name === 'restart') {
         await view.evaluate('localStorage.clear()')
         await view.navigate('about:blank') // or only the hash would change

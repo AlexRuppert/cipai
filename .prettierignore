@@ -12,3 +12,4 @@ src/assets
 *.md
 *.yml
 index.html
+src/seeding/examples.json

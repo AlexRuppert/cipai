@@ -1,0 +1,1 @@
+ALTER TABLE `phrases` ADD `parts_of_speech` text;

@@ -1,4 +1,9 @@
-import { HSK_LEVELS, hskOf, type Leveled } from '../dictionary/hsk'
+import {
+  HSK_LEVELS,
+  hskOf,
+  OFFICIAL_SIZES,
+  type Leveled,
+} from '../dictionary/hsk'
 import { isNote, isOutdated } from '../dictionary/meaning-text'
 import {
   isSameReading,
@@ -59,6 +64,9 @@ export function explain(
   return rank <= EVERYDAY_RANK ? { known: [], newText: charText } : null
 }
 
+/** How many times more frequent a word must be to come before one of the level below. */
+const PER_HSK_LEVEL = 3
+
 /** The smaller, the earlier: frequent words first, those of known characters before others. */
 export function order(
   { rank, charText }: Candidate,
@@ -68,8 +76,26 @@ export function order(
   return rank * (known.length ? NEW_CHARACTER : ALL_NEW)
 }
 
-/** How many times more frequent a word must be to come before one of the level below. */
-const PER_HSK_LEVEL = 3
+/** The highest HSK level of which the user knows at least half of the words, or 0. */
+export function levelOfUser(known: Leveled[]): number {
+  const counts = Map.groupBy(known, ({ hsk }) => hsk)
+  return (
+    HSK_LEVELS.findLast(
+      (level) =>
+        (counts.get(level)?.length ?? 0) * 2 >= OFFICIAL_SIZES[level - 1]!,
+    ) ?? 0
+  )
+}
+
+/**
+ * How many times later a word comes because the user surely knows it. The syllabus leaves out what
+ * its words explain, such as 这个 and 看到: too easy for someone who is levels further.
+ */
+export function delayOfEasy(word: Leveled, userLevel: number): number {
+  const own = hskOf(word)
+  if (!own?.isEstimate) return 1
+  return PER_HSK_LEVEL ** Math.max(0, userLevel - own.level)
+}
 
 /**
  * The best words to learn next: easy and frequent. Frequency counts too, because rare words
@@ -79,7 +105,14 @@ export function chooseEasiest<T extends Leveled>(
   words: T[],
   count: number,
 ): T[] {
-  const level = (word: T) => hskOf(word)?.level ?? HSK_LEVELS.length
+  const level = (word: T) => {
+    const { level, isEstimate } = hskOf(word) ?? {
+      level: HSK_LEVELS.length,
+      isEstimate: true,
+    }
+    // official words are more useful than others that are as frequent, such as 开枪
+    return isEstimate ? level + 1 : level
+  }
   const difficulty = (word: T) => word.rank * PER_HSK_LEVEL ** level(word)
   return words
     .toSorted((a, b) => difficulty(a) - difficulty(b))

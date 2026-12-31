@@ -17,6 +17,7 @@ const DICTIONARY = `
 再说 zai4shuo1 1200|中 zhong1 46|中文 zhong1wen2 4300|文书 wen2shu1 6000|难 nan2 500|难得 nan2de2 4000|来得 lai2de5 8000|过得 guo4de2 9000|背着 bei4zhe5 7000
 过 guo4 140|过 guo5 150|吃 chi1 137|饭 fan4 900|吃饭 chi1fan4 1100|没 mei2 30|年 nian2 95|马路 ma3lu4 4200|时间 shi2jian1 120|几 ji3 80|天 tian1 70
 空 kong1 900|空 kong4 2600|要 yao4 19|要求 yao1qiu2 700|应 ying1 800|应 ying4 1900|背 bei4 1500|背 bei1 2400|包 bao1 1000|睡 shui4 500|假 jia3 1300|假 jia4 4000
+画 hua4 700|刮 gua1 3000|倒 dao4 700|倒 dao3 900|选 xuan3 600|为 wei4 50|为 wei2 60|儿 er2 595|儿 r5 3012|相 xiang1 1145|相 xiang4 7801|照 zhao4 900|获得 huo4de2 480|衣服 yi1fu5 900|高 gao1 200|孩子 hai2zi5 180|扫 sao3 2000|把 ba3 60|地 de5 40|地 di4 90
 请 qing3 160|两天 liang3tian1 3000|觉 jue2 900|觉 jiao4 1400|漂 piao1 9000|漂 piao4 9001|漂亮 piao4liang5 900|亮 liang4 1500|了解 liao3jie3 800|清楚 qing1chu5 600
 `
   .trim()
@@ -112,14 +113,26 @@ describe('names', () => {
 describe('the likely reading', () => {
   test.each([
     ['我得走了', '得', 'dei3'],
+    ['我胖了，得走', '得', 'dei3'],
     ['跑得很快', '得', 'de5'],
     ['头发很长', '长', 'chang2'],
+    ['孩子长高了', '长', 'zhang3'],
+    ['重写', '重', 'chong2'],
+    ['画画儿', '儿', 'r5'],
+    ['把地扫了', '地', 'di4'],
+    ['照一张相', '相', 'xiang4'],
+    ['刮倒了', '倒', 'dao3'],
+    ['选他为', '为', 'wei2'],
+    ['衣服还没干', '干', 'gan1'],
+    ['他还没干', '干', 'gan4'],
     ['还钱', '还', 'huan2'],
     ['还在看', '还', 'hai2'],
     ['三只猫', '只', 'zhi1'],
     ['只看猫', '只', 'zhi3'],
     ['来不了', '了', 'liao3'],
     ['他来了', '了', 'le5'],
+    ['跑得了', '了', 'liao3'],
+    ['获得了', '了', 'le5'],
     ['我去过北京', '过', 'guo5'],
     ['吃过饭', '过', 'guo5'],
     ['没吃过', '过', 'guo5'],

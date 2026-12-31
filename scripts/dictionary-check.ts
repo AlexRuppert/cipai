@@ -1,6 +1,6 @@
 // Checks the generated words and characters in dist/seeds the way a learner meets them:
 //   bun run dictionary:check             everything, in about 30 seconds
-//   bun run dictionary:check reader ...  only some of: entries, parts, reader, search
+//   bun run dictionary:check reader ...  only some of: entries, parts, reader, suggestions, search
 //   bun run dictionary:check misses      search, and each translation that finds another word first
 // Run it after a change to the source, the seeds, the reader or the search, after
 // `bun run seed:generate`. Needs no database: the search uses one in memory.
@@ -24,7 +24,7 @@ import {
   loadPhraseSeeds,
 } from '@/seeding/seed-files'
 import type { PhraseDto } from '@/server/api/dictionary/phrases/phrases.schema'
-import { isExpected, searchExamples } from './search-examples'
+import { everydayWords, isExpected, searchExamples } from './search-examples'
 
 const POINTS = 'src/assets/data/grammar/points'
 const UNRANKED = 1_000_000
@@ -117,10 +117,11 @@ function syllablesOf(words: { text: string; pinyin: string }[]) {
   })
 }
 
+const isHanzi = (char: string) => /\p{Script=Han}/u.test(char)
 const isNeutral = (a: string, b: string) =>
   a.slice(0, -1) === b.slice(0, -1) && (a.endsWith('5') || b.endsWith('5'))
 
-/** Reads the sentences of the grammar, whose pinyin is written by hand. */
+/** Reads the sentences of the grammar and the examples of the words, whose pinyin is written by hand. */
 async function checkReader() {
   const words: FoundWord[] = phrases.map((phrase, id) => ({
     ...phrase,
@@ -131,15 +132,31 @@ async function checkReader() {
   const points: GrammarPoint[] = await Promise.all(
     readdirSync(POINTS).map((file) => Bun.file(join(POINTS, file)).json()),
   )
-  const sentences = new Map(
-    points.flatMap((point) =>
-      correctOf(point).map((zh) => [zh, point.marked[zh] ?? ''] as const),
+  const sentences = new Map([
+    ...points.flatMap((point) =>
+      correctOf(point).map(
+        (zh) => [zh, syllablesOf(readWords(point.marked[zh] ?? ''))] as const,
+      ),
     ),
-  )
+    ...phrases.flatMap(({ example }) =>
+      example
+        ? [
+            [
+              example.charText,
+              syllablesOf([
+                {
+                  text: example.charText.replaceAll(/\P{Script=Han}/gu, ''),
+                  pinyin: example.pinyinText,
+                },
+              ]),
+            ] as const,
+          ]
+        : [],
+    ),
+  ])
   let total = 0
   const wrong: string[] = []
-  for (const [zh, marked] of sentences) {
-    const right = syllablesOf(readWords(marked))
+  for (const [zh, right] of sentences) {
     const read = syllablesOf(
       splitText(findCandidates(zh), found).map((token) => ({
         text: token.text,
@@ -147,14 +164,16 @@ async function checkReader() {
           token.pinyinText ??
           (token.wordIds ? words[token.wordIds[0]!]!.pinyinText : ''),
       })),
-    )
-    right.forEach(({ char, pinyin }, index) => {
-      const own = read[index]?.pinyin
-      if (!pinyin || !own) return
-      total++
-      if (pinyin !== own && !isNeutral(pinyin, own))
-        wrong.push(`${char} is ${pinyin}, not ${own}: ${zh}`)
-    })
+    ).filter(({ char }) => isHanzi(char))
+    right
+      .filter(({ char }) => isHanzi(char))
+      .forEach(({ char, pinyin }, index) => {
+        const own = read[index]?.pinyin
+        if (!pinyin || !own) return
+        total++
+        if (pinyin !== own && !isNeutral(pinyin, own))
+          wrong.push(`${char} is ${pinyin}, not ${own}: ${zh}`)
+      })
   }
   report('reader', total, wrong.toSorted())
 }
@@ -180,14 +199,60 @@ function wordsByTranslation() {
   return Map.groupBy(words, ({ query }) => query)
 }
 
-async function checkSearch(showMisses = false) {
-  const { runMigrations } = await import('@/server/db/migration')
-  const { initializePhraseDefinitionsFts } = await import('@/server/db/fts')
+/** The dictionary in memory, only once. */
+let database: Promise<unknown> | undefined
+async function openDatabase() {
   const { PhrasesService } =
     await import('@/server/api/dictionary/phrases/phrases.service')
-  await runMigrations()
-  initializePhraseDefinitionsFts()
-  await PhrasesService.addPhrases(phrases)
+  database ??= (async () => {
+    const { runMigrations } = await import('@/server/db/migration')
+    const { initializePhraseDefinitionsFts } = await import('@/server/db/fts')
+    await runMigrations()
+    initializePhraseDefinitionsFts()
+    await PhrasesService.addPhrases(phrases)
+  })()
+  await database
+  return PhrasesService
+}
+
+/** Words that only repeat what somebody at this level knows. */
+const TOO_EASY = ['这个', '一个', '是的', '不是', '看看', '看到']
+
+/** Suggests words to somebody who knows all words up to a level. */
+async function checkSuggestions() {
+  await openDatabase()
+  const { createUser } = await import('@/test/api')
+  const { default: db } = await import('@/server/db/connection')
+  const { knownPhrasesTable, phrasesTable } = await import('@/server/db/schema')
+  const { SuggestionsService } =
+    await import('@/server/api/suggestions/suggestions.service')
+  const { lte } = await import('drizzle-orm')
+  const { cluster } = await import('radashi')
+  const problems: string[] = []
+  const levels = [1, 2, 3, 4, 6]
+  for (const level of levels) {
+    const { id: userId } = await createUser()
+    const known = db
+      .select({ phraseId: phrasesTable.id })
+      .from(phrasesTable)
+      .where(lte(phrasesTable.hsk, level))
+      .all()
+    for (const some of cluster(known, 200))
+      db.insert(knownPhrasesTable)
+        .values(some.map((word) => ({ ...word, userId })))
+        .run()
+    const { words } = await SuggestionsService.list(userId)
+    const first = words.slice(0, 10).map(({ charText }) => charText)
+    console.log(`suggestions: after HSK ${level}: ${first.join(', ')}`)
+    const easy = first.filter((text) => TOO_EASY.includes(text))
+    if (level >= 3 && easy.length)
+      problems.push(`too easy after HSK ${level}: ${easy.join(', ')}`)
+  }
+  report('suggestions', levels.length, problems)
+}
+
+async function checkSearch(showMisses = false) {
+  const PhrasesService = await openDatabase()
   const missed: string[] = []
   for (const example of searchExamples) {
     const results = await PhrasesService.searchPhrases(example.query, '')
@@ -198,6 +263,34 @@ async function checkSearch(showMisses = false) {
     missed.push(`${example.query} finds ${first.join(', ')}`)
   }
   report('search', searchExamples.length, missed)
+
+  const known = new Set(phrases.map(({ charText }) => charText))
+  const possible = everydayWords.filter(({ expected }) =>
+    expected.some(({ charText }) => known.has(charText)),
+  )
+  let first = 0
+  let near = 0
+  let milliseconds = 0
+  for (const example of possible) {
+    const start = performance.now()
+    const results = await PhrasesService.searchPhrases(example.query, '')
+    milliseconds += performance.now() - start
+    const place = results.findIndex((result) => isExpected(example, result))
+    if (place === 0) first++
+    if (place >= 0 && place < 3) near++
+    else if (showMisses)
+      console.log(
+        `  ${example.query} finds ${results
+          .slice(0, 3)
+          .map(({ charText }) => charText)
+          .join(
+            ', ',
+          )}, not ${example.expected.map(({ charText }) => charText).join(', ')}`,
+      )
+  }
+  console.log(
+    `search: ${first} of ${possible.length} everyday words find the expected one first, ${near} among the first three, in ${(milliseconds / possible.length).toFixed(1)} ms each.`,
+  )
 
   // Not all can come first, but the number shows what a change does beyond the examples.
   const translations = wordsByTranslation()
@@ -220,6 +313,7 @@ const checks: Record<string, () => void | Promise<void>> = {
   entries: checkEntries,
   parts: checkParts,
   reader: checkReader,
+  suggestions: checkSuggestions,
   search: () => checkSearch(),
   misses: () => checkSearch(true),
 }
