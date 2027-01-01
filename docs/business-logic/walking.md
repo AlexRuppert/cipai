@@ -29,7 +29,7 @@ More, "Walking" plays words or a text that are only heard, also while the phone 
   voice (0.5 MB) is loaded with the first round, so that one needs a connection.
 - **No waiting.** The sounds are created from the moment the screen opens, and "Start" plays as soon as the first word exists. The others are created while the user listens, those needed next first,
   also while the phone is locked. The screen stays on only until the start.
-- **Progress.** A bar above "Start" shows how much is created. While walking, the same bar shows what was heard in front of what is created, as in a video player.
+- **Progress.** A bar above "Start" shows how much is created. While walking, the same bar shows which word or sentence is heard, in front of what is created, as in a video player.
 - Of a long text, 40 sentences are created ahead, and more once fewer than 15 are left.
 
 ## While walking
@@ -40,15 +40,19 @@ The buttons of the headphones, of the locked screen and of the app do the same:
 - **Next** skips to the next one, without any mark.
 - **Pause** can last up to ten minutes. After that, only opening the app helps, to save the battery.
 
+The **bar** in the app goes to any word or sentence, with a tap on it or by moving the knob, such as back to the first third. Its steps are words and sentences and not seconds, as nobody knows how long a
+sound is before it is created. The round goes on there once the finger is lifted, also after a pause. This marks and lists nothing. In a text, the bar is there before the start too, to begin in the middle.
+What was heard before plays at once; the rest is created in a moment.
+
 Leaving the screen ends the round without a summary.
 
 ## The summary
 
 After the last word or sentence, or "End":
 
-- **Words:** all that were heard, those marked as hard first. A flag on each sets or removes the mark, and a tap opens the entry.
-- **Text:** how far the user got, and the repeated sentences with their translation. A tap opens the sentence in the reader. They are not kept afterwards.
-- "Hear it again" repeats the same, "New round" or "Go on with the text" leads to the next one. Afterwards, "Repeat the last round" is offered beside "Start" until the app is closed.
+- **Words:** all that were heard, without those that a jump left out, those marked as hard first. A flag on each sets or removes the mark, and a tap opens the entry.
+- **Text:** which sentences were heard, and the repeated sentences with their translation. A tap opens the sentence in the reader. They are not kept afterwards.
+- "Hear it again" repeats the same from where it began, "New round" or "Go on with the text" leads to the next one. Afterwards, "Repeat the last round" is offered beside "Start" until the app is closed.
   Both play at once: the last 600 sounds are kept on the device, together with those of the reader, and a round of words needs at most 120.
 
 ## Marked words

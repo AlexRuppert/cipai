@@ -15,6 +15,7 @@
   import { createLatest } from '@/lib/search/search-state'
   import { stopReading } from '@/lib/speech/tts'
   import { keepToastsAbove } from '@/lib/toast-room'
+  import { describeHeard } from '@/lib/walking/seek'
   import { sentenceItem, wordItem } from '@/lib/walking/items'
   import { WalkRound } from '@/lib/walking/walk-round.svelte'
   import { naturalVoice } from '@/stores/natural-voice'
@@ -121,13 +122,13 @@
       })
     }
     const { textId, text, first } = content
-    const sentences = text.sentences.slice(first)
+    const { sentences } = text
     if (!sentences.length) return null
     return new WalkRound({
       items: sentences.map((sentence) => sentenceItem(sentence, voice)),
-      title: (index) =>
-        `Sentence ${first + index + 1} of ${text.sentences.length}`,
-      onStart: () => (lastRound.value = content),
+      first,
+      title: (index) => `Sentence ${index + 1} of ${sentences.length}`,
+      onStart: (first) => (lastRound.value = { ...content, first }),
       onItem: (index) => savePlace(textId, sentences[index]!.start),
       onEnd: () => savePlace(textId, null),
     })
@@ -156,9 +157,12 @@
     round = createRound(again)
     start()
   }
-  function fromTheStart() {
-    if (text) savePlace(text.textId, null)
-    prepare()
+  /** In a text, before the round starts. */
+  function startAt(index: number) {
+    const sentence = text?.text.sentences[index]
+    if (!text || !sentence) return
+    round?.goTo(index)
+    savePlace(text.textId, index ? sentence.start : null)
   }
   const headingOf = (id: number) =>
     savedTexts.value?.find((saved) => saved.id === id)?.heading ?? 'Text'
@@ -184,16 +188,15 @@
               : '“Back” on your headphones repeats a word and marks it as hard.'}
           />
         {:else if round?.phase === 'over' && words}
-          <WalkingSummary words={words.slice(0, round.reached)} />
+          <WalkingSummary words={words.filter((_, i) => round?.heard.has(i))} />
         {:else if round?.phase === 'over' && text}
-          {const sentences = $derived(text.text.sentences.slice(text.first))}
+          {const { sentences } = $derived(text.text)}
           <WalkingSummary
             text={{
               id: text.textId,
               heading: headingOf(text.textId),
-              total: text.text.sentences.length,
-              first: text.first,
-              heard: sentences.slice(0, round.reached),
+              about: describeHeard(round.heard, sentences.length),
+              last: sentences[round.position]?.start ?? null,
               repeated: sentences.filter((_, i) => round?.repeated.has(i)),
             }}
           />
@@ -227,9 +230,9 @@
           {:else}
             <WalkingTextChoice
               text={text?.text ?? null}
-              first={text?.first ?? 0}
+              isInside={!!round?.position}
               onChoose={() => (isChoosing = true)}
-              onFromStart={fromTheStart}
+              onFromStart={() => startAt(0)}
               onPrepared={prepare}
             />
           {/if}
@@ -262,7 +265,7 @@
       {#if round?.phase === 'playing'}
         <MainButton isSecond onclick={() => round?.close()}>End</MainButton>
       {:else if round?.phase === 'over'}
-        <MainButton isSecond onclick={() => content && repeat(content)}>
+        <MainButton isSecond onclick={() => repeatable && repeat(repeatable)}>
           Hear it again
         </MainButton>
         <MainButton onclick={prepare}>
@@ -275,11 +278,21 @@
       {:else}
         {#if round && !round.hasFailed}
           <div class="w-full max-w-sm">
-            <WalkingProgress
-              created={round.created}
-              total={round.wanted}
-              what={text ? 'sentence' : 'word'}
-            />
+            {#if text}
+              <WalkingProgress
+                position={round.position}
+                created={round.created}
+                total={round.total}
+                what="Sentence"
+                onSeek={startAt}
+              />
+            {:else}
+              <WalkingProgress
+                created={round.created}
+                total={round.wanted}
+                what="Word"
+              />
+            {/if}
           </div>
         {/if}
         {#if repeatable}

@@ -12,28 +12,35 @@ const item = (signs: string): Item => [
 const settle = () => new Promise((resolve) => setTimeout(resolve))
 
 /** Creates sounds only when the test says so. */
-function createSounds(items: Item[]) {
+function createSounds(items: Item[], first?: number) {
   const asked: string[] = []
   const progress: [created: number, wanted: number][] = []
   const failures: unknown[] = []
+  /** By their signs. */
+  const kept = new Set<string>()
   let answer: ((sound: Int16Array<ArrayBuffer> | Error) => void) | undefined
-  const sounds = new RoundSounds(items, {
-    makeSound: ({ signs }: SoundRequest) => {
-      asked.push(signs)
-      return new Promise((resolve, reject) => {
-        answer = (sound) =>
-          sound instanceof Error ? reject(sound) : resolve(sound)
-      })
+  const sounds = new RoundSounds(
+    items,
+    {
+      makeSound: ({ signs }: SoundRequest) => {
+        asked.push(signs)
+        return new Promise((resolve, reject) => {
+          answer = (sound) =>
+            sound instanceof Error ? reject(sound) : resolve(sound)
+        })
+      },
+      findKept: async ({ signs }) => (kept.has(signs) ? second : undefined),
+      onProgress: (...now) => progress.push(now),
+      beforeRetry: async () => {},
+      onFail: (error) => failures.push(error),
     },
-    onProgress: (...now) => progress.push(now),
-    beforeRetry: async () => {},
-    onFail: (error) => failures.push(error),
-  })
+    first,
+  )
   const reply = async (sound: Int16Array<ArrayBuffer> | Error = second) => {
     answer!(sound)
     await settle()
   }
-  return { sounds, asked, progress, failures, reply }
+  return { sounds, asked, progress, failures, kept, reply }
 }
 
 it('has the first item while the others are still created', async () => {
@@ -79,6 +86,45 @@ it('creates first what the user skipped to', async () => {
 
   expect(asked.slice(0, 2)).toEqual(['a', 'c'])
   expect(await third).toHaveLength(1)
+})
+
+it('begins in the middle, and goes back to what was not created', async () => {
+  const { sounds, asked, progress, reply } = createSounds(
+    ['a', 'b', 'c', 'd'].map(item),
+    2,
+  )
+  await reply()
+  await reply()
+  expect(asked).toEqual(['c', 'd'])
+  expect(progress.at(-1)).toEqual([4, 4])
+
+  sounds.moveTo(0)
+  expect(progress.at(-1)).toEqual([0, 4])
+  const first = sounds.get(0, 0)
+  await reply()
+  expect(await first).toHaveLength(1)
+  await reply()
+  expect(asked.slice(0, 4)).toEqual(['c', 'd', 'a', 'b'])
+  expect(progress.at(-1)).toEqual([4, 4])
+})
+
+it('plays what is kept right after a jump, while another sound is still created', async () => {
+  const { sounds, asked, kept, reply } = createSounds(
+    [[...item('a'), ...item('b')], item('c')],
+    1,
+  )
+  kept.add('a')
+  sounds.moveTo(0)
+  const first = sounds.get(0, 0)
+  await settle()
+  expect(asked).toEqual(['c'])
+  expect(sounds.has(0, 0)).toBe(true)
+  expect(await first).toHaveLength(1)
+
+  await reply()
+  expect(asked).toEqual(['c', 'b'])
+  await reply()
+  expect(sounds.has(0, 1)).toBe(true)
 })
 
 it('creates a long text in portions, so that the model does not start for each sentence', async () => {

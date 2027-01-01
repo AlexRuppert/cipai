@@ -20,12 +20,12 @@
 </script>
 
 <div class="flex flex-col items-center gap-3">
-  <p class="text-lg tabular-nums">{what} {position + 1} of {total}</p>
   <WalkingProgress
-    heard={position + 1}
+    {position}
     created={round.created}
     {total}
-    what={what.toLowerCase()}
+    {what}
+    onSeek={(index) => round.goTo(index)}
   />
   <div class="flex items-center gap-6">
     <button

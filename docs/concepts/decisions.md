@@ -255,6 +255,8 @@
 | 2027-01-01 | The text for a walk is chosen in the list of the reader with its search, not in a menu, with the text read last on top. Which one that is stays on the device and is not stored in the database. |
 | 2027-01-01 | Texts that lack translations for a walk are marked, and the user is offered to let AI add them there. |
 | 2027-01-01 | While the sounds of a walk are created, a bar shows the progress. A round that was just finished can be repeated at once from sounds kept on the device. |
+| 2027-01-01 | The progress bar of a walk can be moved, as in a video player, to begin in the middle or to hear a part again. |
+| 2027-01-01 | The bar of a walk is moved only in the app. The locked screen keeps its buttons back, pause and next as they are. |
 
 Add a row when a product decision is made or reversed, and update the rules
 in [concepts](../concepts.md) or [AI](ai.md) to match.

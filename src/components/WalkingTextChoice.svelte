@@ -17,15 +17,15 @@
   interface Props {
     /** The chosen one; null while it is loaded. */
     text: WalkingDto.Text | null
-    /** The number of the sentence that comes next, from 0. */
-    first: number
+    /** It does not begin with the first sentence. */
+    isInside: boolean
     /** Opens the list of texts. */
     onChoose: () => void
     onFromStart: () => void
     /** AI has added translations. */
     onPrepared: () => void
   }
-  let { text, first, onChoose, onFromStart, onPrepared }: Props = $props()
+  let { text, isInside, onChoose, onFromStart, onPrepared }: Props = $props()
 
   let hasFailed = $state<boolean>(false)
   const texts = $derived(savedTexts.value)
@@ -67,7 +67,7 @@
     <ActionButton onclick={onChoose}>
       <BookOpen class="size-4" /> Other text
     </ActionButton>
-    {#if first}
+    {#if isInside}
       <ActionButton onclick={onFromStart}>
         <RotateCcw class="size-4" /> From the start
       </ActionButton>
@@ -78,8 +78,6 @@
       <p role="status">
         {#if !sentences.length}
           The voice cannot read this text.
-        {:else if first}
-          Goes on with sentence {first + 1} of {sentences.length}.
         {:else}
           {count(sentences.length, 'sentence')}.
         {/if}

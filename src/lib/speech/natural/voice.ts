@@ -3,7 +3,7 @@ import { closeEngine, makeSound, startEngine } from './engine'
 import { keepSound, readKept } from './kept-sounds'
 import { isPlaying, openPlayer, playSounds, stopPlaying } from './player'
 import { cutSigns } from './signs'
-import { Sounds, type SoundRequest } from './sounds'
+import { keyOf, Sounds, type SoundRequest } from './sounds'
 
 export interface Speech {
   /** All of it; see `toSpokenSigns`. */
@@ -38,6 +38,9 @@ export function readNatural(
 
 /** For something that is played later, one after the other. Those of earlier visits need no model. */
 export const makeKeptSound = (request: SoundRequest) => sounds.get(request)
+
+/** A sound of before, without creating it. */
+export const findKeptSound = (request: SoundRequest) => readKept(keyOf(request))
 
 /** What is probably read next, in this order. Replaces what was wanted before. */
 export function prepareNatural(speeches: Speech[]) {

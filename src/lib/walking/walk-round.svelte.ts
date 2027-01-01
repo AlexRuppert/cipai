@@ -1,7 +1,7 @@
 import { closeEngine } from '../speech/natural/engine'
 import { isPlaying } from '../speech/natural/player'
 import { describe, report } from '../speech/natural/report'
-import { makeKeptSound } from '../speech/natural/voice'
+import { findKeptSound, makeKeptSound } from '../speech/natural/voice'
 import { becomesVisible, keepScreenOn } from '../visible'
 import type { Item } from './items'
 import { playRound, type RoundControls } from './round-player'
@@ -9,10 +9,12 @@ import { RoundSounds } from './round-sounds'
 
 interface Plan {
   items: Item[]
+  /** Where it starts, from 0. */
+  first?: number
   /** Of an item, from 0, on the locked screen. */
   title: (index: number) => string
-  /** The round begins to play. */
-  onStart?: () => void
+  /** The round begins to play, with this item. */
+  onStart?: (first: number) => void
   onItem?: (index: number) => void
   /** The user wants to hear it again. */
   onBack?: (index: number) => void
@@ -23,8 +25,8 @@ interface Plan {
 export class WalkRound {
   #phase = $state<'before' | 'playing' | 'over'>('before')
   #position = $state(0)
-  /** How many were heard or skipped. */
-  #reached = $state(0)
+  /** Those that began. */
+  #heard = $state.raw<ReadonlySet<number>>(new Set())
   #repeated = $state.raw<ReadonlySet<number>>(new Set())
   #isPlaying = $state(false)
   #isWaiting = $state(false)
@@ -39,19 +41,25 @@ export class WalkRound {
 
   constructor(plan: Plan) {
     this.#plan = plan
-    this.#sounds = new RoundSounds(plan.items, {
-      makeSound: makeKeptSound,
-      onProgress: (created, wanted) => this.#showProgress(created, wanted),
-      // once at once, also in the background, where creating goes on while the round plays
-      beforeRetry: (tries) =>
-        isPlaying() && tries === 1 ? Promise.resolve() : becomesVisible(),
-      onFail: (error) => {
-        console.warn('The round could not be created', error)
-        report('round: failed', { error: describe(error) })
-        this.#hasFailed = true
-        this.close()
+    this.#position = plan.first ?? 0
+    this.#sounds = new RoundSounds(
+      plan.items,
+      {
+        makeSound: makeKeptSound,
+        findKept: findKeptSound,
+        onProgress: (created, wanted) => this.#showProgress(created, wanted),
+        // once at once, also in the background, where creating goes on while the round plays
+        beforeRetry: (tries) =>
+          isPlaying() && tries === 1 ? Promise.resolve() : becomesVisible(),
+        onFail: (error) => {
+          console.warn('The round could not be created', error)
+          report('round: failed', { error: describe(error) })
+          this.#hasFailed = true
+          this.close()
+        },
       },
-    })
+      this.#position,
+    )
   }
 
   get phase() {
@@ -64,8 +72,9 @@ export class WalkRound {
   get total() {
     return this.#plan.items.length
   }
-  get reached() {
-    return this.#reached
+  /** Also those that were skipped one by one, but not what a jump left out. */
+  get heard() {
+    return this.#heard
   }
   get repeated() {
     return this.#repeated
@@ -99,14 +108,15 @@ export class WalkRound {
     // from here on, creating goes on while the phone is locked
     this.#letScreenOff?.()
     this.#letScreenOff = null
-    this.#plan.onStart?.()
+    this.#plan.onStart?.(this.#position)
     this.#controls = playRound({
       total: this.total,
+      first: this.#position,
       sounds: this.#sounds,
       title: this.#plan.title,
       onItem: (index) => {
         this.#position = index
-        this.#reached = Math.max(this.#reached, index + 1)
+        this.#heard = new Set([...this.#heard, index])
         this.#plan.onItem?.(index)
       },
       onBack: (index) => {
@@ -120,6 +130,13 @@ export class WalkRound {
         this.close()
       },
     })
+  }
+
+  /** To any item, also before the start. */
+  goTo(index: number) {
+    if (this.#phase !== 'before') return this.#controls?.goTo(index)
+    this.#position = index
+    this.#sounds.moveTo(index)
   }
 
   /** Ends it where it is. */
@@ -139,6 +156,7 @@ export class WalkRound {
     this.#isResting = isDone
     report('round: progress', { created, wanted })
     if (isDone) this.#rest()
+    else if (this.#phase === 'before') this.#letScreenOff ??= keepScreenOn()
   }
 
   /** The model needs much memory and the screen much of the battery. */

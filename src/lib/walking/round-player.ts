@@ -17,6 +17,8 @@ const ELEMENT_SECONDS = 60
 
 interface Options {
   total: number
+  /** The item that is heard first, from 0. */
+  first: number
   sounds: Pick<RoundSounds, 'moveTo' | 'has' | 'get'>
   /** On the locked screen, such as "Word 1 of 10". */
   title: (index: number) => string
@@ -36,6 +38,8 @@ export interface RoundControls {
   pause: () => void
   next: () => void
   back: () => void
+  /** To any item, without `onBack`. */
+  goTo: (index: number) => void
   /** Ends it without `onEnd`. */
   stop: () => void
 }
@@ -74,8 +78,8 @@ function createElement() {
 
 /** Call it directly in a tap, or Safari stays silent. */
 export function playRound(options: Options): RoundControls {
-  const { total, sounds, title, onItem, onBack, onPlaying, onWaiting, onEnd } =
-    options
+  const { total, first, sounds, title } = options
+  const { onItem, onBack, onPlaying, onWaiting, onEnd } = options
   holdSpeaker()
   const awake = new AudioContext()
   playQuietly(awake)
@@ -252,12 +256,13 @@ export function playRound(options: Options): RoundControls {
   }
 
   play()
-  void goTo(0)
+  void goTo(first)
   return {
     play,
     pause,
     next: buttons.nexttrack,
     back: buttons.previoustrack,
+    goTo: (index) => jump(() => void goTo(index))(),
     stop,
   }
 }

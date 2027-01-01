@@ -11,6 +11,8 @@ export interface Spoken {
 
 interface Options {
   makeSound: (request: SoundRequest) => Promise<Sound>
+  /** A sound of before, without creating it. */
+  findKept: (request: SoundRequest) => Promise<Sound | undefined>
   /**
    * Up to which item all are created, with the created share of the next one such as 3.5, and how many are
    * created for now: equal once nothing is left to do.
@@ -38,16 +40,18 @@ export class RoundSounds {
   #ready = new Map<number, Spoken[][]>()
   /** By item and part, such as "3/0". */
   #waiting = new Map<string, (spoken: Spoken[]) => void>()
-  #position = 0
+  #position: number
   /** Up to here, sounds are created for now. */
   #limit: number
   #isBusy = false
   #isClosed = false
 
-  constructor(items: Item[], options: Options) {
+  /** Begins with this item. */
+  constructor(items: Item[], options: Options, first = 0) {
     this.#items = items
     this.#options = options
-    this.#limit = Math.min(items.length, AHEAD)
+    this.#position = first
+    this.#limit = Math.min(items.length, first + AHEAD)
     void this.#work()
   }
 
@@ -62,6 +66,9 @@ export class RoundSounds {
       this.#limit = Math.min(this.#items.length, index + AHEAD)
     for (const old of this.#ready.keys())
       if (old < index - BEHIND || old >= this.#limit) this.#ready.delete(old)
+    // it may still be busy with a sound that was needed before
+    if (!this.#isClosed) this.#report()
+    if (this.#isBusy) void this.#takeKept(index)
     void this.#work()
   }
 
@@ -116,10 +123,7 @@ export class RoundSounds {
         const parts = this.#ready.get(next) ?? []
         const spoken = await this.#create(this.#items[next]![parts.length]!)
         tries = 0
-        this.#ready.set(next, [...parts, spoken])
-        const key = `${next}/${parts.length}`
-        this.#waiting.get(key)?.(spoken)
-        this.#waiting.delete(key)
+        this.#add(next, parts.length, spoken)
       } catch (error) {
         if (this.#isClosed) break
         if (++tries >= MAX_TRIES) {
@@ -132,12 +136,48 @@ export class RoundSounds {
     this.#isBusy = false
   }
 
-  async #create({ signs, voice, pause }: Part): Promise<Spoken[]> {
+  /** Unless it is there already. */
+  #add(index: number, part: number, spoken: Spoken[]) {
+    const parts = this.#ready.get(index) ?? []
+    if (parts.length !== part) return
+    this.#ready.set(index, [...parts, spoken])
+    const key = `${index}/${part}`
+    this.#waiting.get(key)?.(spoken)
+    this.#waiting.delete(key)
+  }
+
+  /** What was created before must not wait for the sound that is being created. */
+  async #takeKept(index: number) {
+    const item = this.#items[index]!
+    const find = async (request: SoundRequest) => {
+      const sound = await this.#options.findKept(request)
+      if (!sound) throw new Error('Not kept')
+      return sound
+    }
+    try {
+      for (let part = 0; part < item.length; part++) {
+        if (this.has(index, part)) continue
+        const spoken = await this.#speak(item[part]!, find)
+        // the user went on meanwhile
+        if (this.#position !== index) return
+        this.#add(index, part, spoken)
+      }
+    } catch {
+      // the rest is created in its turn
+    }
+  }
+
+  #create = (part: Part) => this.#speak(part, this.#options.makeSound)
+
+  async #speak(
+    { signs, voice, pause }: Part,
+    makeSound: Options['makeSound'],
+  ): Promise<Spoken[]> {
     const spoken: Spoken[] = []
     let seconds = 0
     for (const some of cutSigns(signs)) {
       const request = { signs: some, voice, speed: 1 }
-      const sound = await this.#options.makeSound(request)
+      const sound = await makeSound(request)
       if (this.#isClosed) throw new Error('No longer needed')
       seconds += sound.length / SAMPLE_RATE
       spoken.push({ sound, pause: 0 })

@@ -17,10 +17,10 @@
     text?: {
       id: number
       heading: string
-      total: number
-      /** The number of the first one that was heard, from 0. */
-      first: number
-      heard: WalkingDto.Sentence[]
+      /** What was heard, such as "Sentences 3 to 9 of 20 heard". */
+      about: string
+      /** Where the one heard last starts in the text. */
+      last: number | null
       /** Those that the user went back to. */
       repeated: WalkingDto.Sentence[]
     }
@@ -54,15 +54,11 @@
       type="button"
       class="text-left text-lg underline decoration-dotted underline-offset-4"
       lang="zh"
-      onclick={() => read(text.heard.at(-1)?.start ?? null)}
+      onclick={() => read(text.last)}
     >
       {text.heading}
     </button>
-    <p>
-      {text.heard.length === text.total
-        ? `All ${count(text.total, 'sentence')} heard`
-        : `Sentences ${text.first + 1} to ${text.first + text.heard.length} of ${text.total} heard`}
-    </p>
+    <p>{text.about}</p>
   </div>
   {#if text.repeated.length}
     <h2 class="heading">Repeated</h2>
