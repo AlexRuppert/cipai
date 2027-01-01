@@ -257,6 +257,11 @@
 | 2027-01-01 | While the sounds of a walk are created, a bar shows the progress. A round that was just finished can be repeated at once from sounds kept on the device. |
 | 2027-01-01 | The progress bar of a walk can be moved, as in a video player, to begin in the middle or to hear a part again. |
 | 2027-01-01 | The bar of a walk is moved only in the app. The locked screen keeps its buttons back, pause and next as they are. |
+| 2027-01-01 | The listening training can use the natural voice, off at first, and the voice can be changed during a round without changing it elsewhere. This reverses the rule that it always uses the device; tones still do. |
+| 2027-01-01 | Sounds and numbers can also be spoken: in rounds with progress of their own, and sounds also right after an answer without changing the result. Only with speech recognition, without judging oneself. |
+| 2027-01-01 | When a sound is spoken, the user can have its tones checked too. Off at first. |
+| 2027-01-01 | Large numbers are not only round ones: some have a digit in every place, such as 187,223. |
+| 2027-01-01 | After a mistyped number, the digits that were wrong are marked instead of the whole number. |
 
 Add a row when a product decision is made or reversed, and update the rules
 in [concepts](../concepts.md) or [AI](ai.md) to match.

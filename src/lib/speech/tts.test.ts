@@ -4,7 +4,7 @@ import { beforeEach, expect, mock, test } from 'bun:test'
 let naturalPlaces: Place[]
 let failures: number
 let offered: Place[]
-let natural: { signs: string; rate: number }[]
+let natural: { signs: string; voice: string; rate: number }[]
 let prepared: string[][]
 /** Ends or breaks what the natural voice reads. */
 let finish: (spokenMs: number | null) => void
@@ -23,7 +23,7 @@ mock.module('@/lib/svelte.svelte', () => ({
   writable: <T>(value: T) => ({ value }),
 }))
 mock.module('./natural/voice', () => ({
-  readNatural: (speech: { signs: string; rate: number }) => {
+  readNatural: (speech: (typeof natural)[0]) => {
     natural.push(speech)
     return new Promise((resolve, reject) => {
       finish = resolve
@@ -79,6 +79,18 @@ test('each place has its own voice', () => {
   expect(natural).toHaveLength(1)
   expect(device.map(({ text }) => text)).toEqual(['你好'])
   expect(offered).toEqual(['words'])
+})
+
+test('a reading can have a voice of its own', () => {
+  readAloud({ ...HELLO, place: 'reader' })
+  readAloud({ ...HELLO, place: 'reader', voice: 'zm_011' })
+  expect(natural.map(({ voice }) => voice)).toEqual(['zf_001', 'zm_011'])
+})
+
+test('the device gets a single character as it is if only its words are known', () => {
+  const words = [{ text: '主', pinyin: 'zhu3' }]
+  readAloud({ text: '主', words, place: 'listening' })
+  expect(device.map(({ text }) => text)).toEqual(['主'])
 })
 
 test('the device reads what has no known reading', () => {

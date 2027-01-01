@@ -122,6 +122,16 @@ describe('numbers to hear', () => {
         expect(Number(answer.split(':')[0])).toBeLessThan(24)
   })
 
+  test('some large numbers are not round', () => {
+    const all = Array.from({ length: 1000 }, () =>
+      Number(makeNumber('large').answers[0]),
+    )
+    const full = all.filter((n) => n % 100 > 5)
+    expect(full.length).toBeGreaterThan(200)
+    expect(full.length).toBeLessThan(500)
+    expect(Math.max(...full)).toBeLessThan(1_000_000)
+  })
+
   test('the same kind does not come twice in a row', () => {
     const kinds = spread(['time', 'time', 'time', 'date', 'price', 'phone'])
     expect(kinds).toHaveLength(6)

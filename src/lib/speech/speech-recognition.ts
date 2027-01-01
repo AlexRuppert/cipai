@@ -44,23 +44,27 @@ export interface RecognitionAttemptResult {
   matches: PinyinMatch[]
 }
 
+/** All readings of each character, without punctuation. */
+export async function readingsOf(transcript: string) {
+  const chars = tokenizeChinese(stripPunctuation(transcript), '').map(
+    (token) => token.char,
+  )
+  const lookup = await LocalDictionaryApi.getCharactersPinyin(
+    chars.filter(isHanzi),
+  )
+  return chars.map((char) => ({
+    char,
+    pinyins: unique(lookup.filter((l) => l.char === char).map((l) => l.pinyin)),
+  }))
+}
+
 export async function recognitionAttempt(
   targetPinyin: string,
   result: { transcript: string; confidence: number },
 ): Promise<RecognitionAttemptResult> {
   const sanitizedTranscript = stripPunctuation(result.transcript)
   const targetPinyinTokens = tokenizePinyin(normalizePinyin(targetPinyin))
-  const chars = tokenizeChinese(sanitizedTranscript, '').map(
-    (token) => token.char,
-  )
-
-  const lookup = await LocalDictionaryApi.getCharactersPinyin(
-    chars.filter(isHanzi),
-  )
-  const mappedChars = chars.map((char) => ({
-    char,
-    pinyins: unique(lookup.filter((l) => l.char === char).map((l) => l.pinyin)),
-  }))
+  const mappedChars = await readingsOf(result.transcript)
 
   const matches = targetPinyinTokens.map((pinyin, index) => {
     const isMatched = mappedChars[index]?.pinyins.includes(pinyin) ?? false

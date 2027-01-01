@@ -197,6 +197,8 @@ To try hotkeys: `bun run ui review keys "keys=Space,2" keys`. `keys` lists the k
 To open a text in the reader, whose first field is the title: `bun run ui reader --ai "click=New text" "eval=document.querySelector('textarea').focus()" "type=我去图书馆学习。" "click=Read" "wait=known"`.
 Its words are buttons with `data-token`. "Prepare with AI" then gives every sentence fake help.
 
+`--hear 会长,silence,refused` fakes speech recognition; `"eval=heardTexts=['三百']"` changes what it understands next.
+
 What takes longer than five seconds, such as sounds with `--voice`, needs `waitlong=`. A large button that has just appeared ignores a click, so put `sleep=1` before it.
 A Chinese text that the natural voice reads needs `--dictionary`, as it says nothing about unknown words. Do not run two commands with `--voice` at once: each slows the other down until they fail.
 

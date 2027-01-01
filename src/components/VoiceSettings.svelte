@@ -1,6 +1,13 @@
 <!-- The voices of this device: hearing and choosing them, the download, and which one reads where. -->
 <script lang="ts">
   import type { NaturalPlace } from '@/lib/speech/voice-settings'
+  import { NATURAL_VOICES } from '@/lib/speech/natural/voices'
+  import {
+    chooseListeningVoice,
+    chosenNatural,
+    nameOfChoice,
+    type NaturalChoice,
+  } from '@/stores/listening-voice'
   import { naturalVoice, setNatural } from '@/stores/natural-voice'
   import { voiceSettings } from '@/stores/voice-settings'
   import TriangleAlert from '@lucide/svelte/icons/triangle-alert'
@@ -15,6 +22,7 @@
     { place: 'sentences', label: 'Example sentences' },
     { place: 'review', label: 'Reviews' },
     { place: 'words', label: 'Single words' },
+    { place: 'listening', label: 'Listening training' },
   ]
 
   const isAvailable = $derived(
@@ -40,6 +48,25 @@
       </select>
     </SettingRow>
   {/each}
+  {#if voiceSettings.value.naturalIn.listening}
+    <div class="animate-rise-in">
+      <SettingRow
+        label="Natural voice for listening"
+        hint="“Mixed” takes another voice for each question."
+      >
+        <select
+          class="select h-11 w-auto text-base"
+          value={chosenNatural()}
+          onchange={(event) =>
+            chooseListeningVoice(event.currentTarget.value as NaturalChoice)}
+        >
+          {#each [...NATURAL_VOICES, 'mixed'] as const as choice (choice)}
+            <option value={choice}>{nameOfChoice(choice)}</option>
+          {/each}
+        </select>
+      </SettingRow>
+    </div>
+  {/if}
   <div class="flex gap-2 rounded-lg bg-warning-500/15 p-3 text-sm">
     <TriangleAlert class="mt-0.5 size-4 shrink-0" />
     <div class="grid gap-1.5">

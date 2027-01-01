@@ -166,8 +166,10 @@ export function makeNumber(
       return whole(between(11, 999))
     },
     large() {
-      const zeros = between(2, 6)
-      const n = between(11, 999) * 10 ** zeros + (isOften(0.2) ? 5 : 0)
+      // some with a digit in every place, such as 187,223; longer ones are too much to remember
+      const n = isOften(0.35)
+        ? between(10_001, 999_999)
+        : between(11, 999) * 10 ** between(2, 6) + (isOften(0.2) ? 5 : 0)
       const [high, low] = [Math.floor(n / 1e4), n % 1e4]
       return whole(
         n,

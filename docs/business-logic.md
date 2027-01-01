@@ -17,7 +17,7 @@ Read only the part that the task is about:
 | [Grammar](business-logic/grammar.md) | List, cards, practice, sentences by AI |
 | [Characters](business-logic/characters.md) | Character screen and training |
 | [Tones](business-logic/tones.md) | Tone training and speaking |
-| [Listening](business-logic/listening.md) | Similar sounds and numbers by ear |
+| [Listening](business-logic/listening.md) | Similar sounds and numbers, by ear and spoken |
 | [Walking](business-logic/walking.md) | Words or a text to hear with the phone locked, and the words marked as hard |
 | [Keyboard](business-logic/keyboard.md) | Keys on a computer, and how the app shows them |
 
@@ -47,7 +47,7 @@ directly to DeepSeek for every AI feature.
 
 Phrases can be read aloud with browser speech synthesis or, after a download of about 190 MB, with a natural voice that runs in
 the browser. In the card "Voice" of the settings, the voice of the device and six natural voices say the same five examples, from a single word to a
-long sentence; a tap on a natural one also chooses it. For the reader, example sentences, reviews and single words, the user chooses "Natural if
+long sentence; a tap on a natural one also chooses it. For the reader, example sentences, reviews, single words and the [listening training](business-logic/listening.md), the user chooses "Natural if
 available" or "This device"; without a choice, the reader and example sentences use the natural one. A word tapped in the reader and its card count as single words. The card warns that the natural voice starts later and can say single words badly. The download is kept when interrupted.
 If files that were on the device are missing where the natural voice should read, the device reads, and a question offers to download them, once after each start of the app. An iPhone without it
 shows a hint once. The device also reads whatever has a character without a known reading or Latin letters, when the natural voice fails, and

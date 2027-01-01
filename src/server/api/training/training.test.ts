@@ -54,6 +54,20 @@ test('items are replaced as a whole, and sending them twice changes nothing', as
   ])
 })
 
+test('sounds and numbers are kept apart for hearing and saying them', async () => {
+  const [alice, bob] = [await createUser(), await createUser()]
+  const items = [
+    { training: 'numbers', item: 'large', answers: [true], ...NO },
+    { training: 'say-numbers', item: 'large', answers: [false], ...NO },
+    { training: 'say-sounds', item: 'zh-j', answers: [false], ...NO },
+    { training: 'sounds', item: 'zh-j', answers: [true], ...NO },
+  ]
+  expect(await save(alice, ...items)).toBe(200)
+  expect(await all(alice)).toEqual(items as TrainingItem[])
+  expect(await all(bob)).toEqual([])
+  expect(await save(alice, { ...items[1], item: 'zh-j' })).toBe(422)
+})
+
 test('only the common parts of characters can be trained', async () => {
   const user = await createUser()
   const water = { training: 'parts', item: '氵', answers: [true], ...NO }

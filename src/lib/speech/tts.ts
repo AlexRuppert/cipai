@@ -18,7 +18,8 @@ import {
   type Speech,
 } from './natural/voice'
 import { singleCharPinyinToCharMap } from './tts-tonemap'
-import type { Place } from './voice-settings'
+import type { NaturalVoice } from './natural/voices'
+import { naturalVoiceIn, type Place } from './voice-settings'
 
 const LANG = 'zh-CN'
 const PREFERRED_VOICES = ['Microsoft 晓晓 Online', 'Tingting']
@@ -58,6 +59,8 @@ export interface Reading {
   pinyin?: string | null
   /** Those of a sentence, for the natural voice. */
   words?: ReadWord[]
+  /** Another natural voice than the one of the place. */
+  voice?: NaturalVoice
   rate?: number
 }
 
@@ -89,13 +92,12 @@ function toSpeech({
   place,
   pinyin,
   words = pinyin ? [{ text, pinyin }] : undefined,
+  voice = naturalVoiceIn(voiceSettings.value, place),
   rate = 1,
 }: Reading): Speech | undefined {
   if (!words || !isNaturalIn(place)) return undefined
   const signs = toSpokenSigns(words)
-  return signs
-    ? { signs, voice: voiceSettings.value.naturalVoice, rate }
-    : undefined
+  return signs ? { signs, voice, rate } : undefined
 }
 
 /** Kept, because browsers forget the end of an utterance that nothing refers to. */

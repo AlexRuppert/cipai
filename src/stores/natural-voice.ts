@@ -10,10 +10,12 @@ import {
   deleteFiles,
   deleteOldFiles,
   downloadFiles,
+  findVoices,
   readRuntime,
+  readStyle,
 } from '@/lib/speech/natural/files'
 import { deleteKept } from '@/lib/speech/natural/kept-sounds'
-import type { NaturalVoice } from '@/lib/speech/natural/voices'
+import { NATURAL_VOICES, type NaturalVoice } from '@/lib/speech/natural/voices'
 import {
   DEFAULT_PLACES,
   PLACES,
@@ -58,6 +60,9 @@ const showProgress = ({ done, total }: { done: number; total: number }) =>
     totalMB: Math.round((total + RUNTIME_BYTES) / MB),
   })
 
+/** The voices on this device, apart from the model that all of them need. */
+export const keptVoices = writable<NaturalVoice[]>([])
+
 /** Whether the question about missing files is shown. */
 export const isAskingForVoice = writable<boolean>(false)
 
@@ -65,6 +70,7 @@ async function lookForFiles() {
   try {
     void deleteOldFiles()
     const kept = await checkFiles(voiceSettings.value.naturalVoice)
+    keptVoices.value = await findVoices(NATURAL_VOICES)
     if (naturalVoice.value.files === 'loading') return
     showProgress(kept)
     if (kept.done) updateVoiceSettings({ hadFiles: true })
@@ -130,6 +136,7 @@ export async function downloadNaturalVoice(): Promise<boolean> {
       throw new Error('This device has too little free space.')
     await loadWhileVisible(voiceSettings.value.naturalVoice, control.signal)
     updateVoiceSettings({ hadFiles: true })
+    keptVoices.value = await findVoices(NATURAL_VOICES)
     update({ files: 'ready' })
     if (!isFirst) return true
     // these screens show it themselves, and the message would cover the switches
@@ -171,6 +178,7 @@ export async function deleteNaturalVoice() {
   await Promise.all([deleteFiles(), deleteKept()])
   forgetCrashes()
   updateVoiceSettings({ hadFiles: false })
+  keptVoices.value = []
   update({ files: 'missing', doneMB: 0, problem: null })
 }
 
@@ -193,6 +201,18 @@ export async function chooseNaturalVoice(voice: NaturalVoice) {
   if (naturalVoice.value.files !== 'ready') return
   if (!(await downloadNaturalVoice()))
     updateVoiceSettings({ naturalVoice: before })
+}
+
+/** Loads the voices that are missing, without the model. False if none of them is there afterwards. */
+export async function loadVoices(voices: NaturalVoice[]): Promise<boolean> {
+  try {
+    for (const voice of voices)
+      if (!keptVoices.value.includes(voice)) await readStyle(voice)
+  } catch (error) {
+    console.warn('A voice could not be loaded', error)
+  }
+  keptVoices.value = await findVoices(NATURAL_VOICES)
+  return voices.some((voice) => keptVoices.value.includes(voice))
 }
 
 let failures = 0

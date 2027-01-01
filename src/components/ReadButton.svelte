@@ -3,7 +3,7 @@
   import { getVoicePlace } from '@/lib/speech/place'
   import type { Place } from '@/lib/speech/voice-settings'
   import { hotkey } from '@/lib/shortcuts'
-  import { awaitedText, readAloud } from '@/lib/speech/tts'
+  import { awaitedText, readAloud, type Reading } from '@/lib/speech/tts'
   import CardIcon from './CardIcon.svelte'
 
   interface Props extends CustomElement {
@@ -14,12 +14,15 @@
     key?: string
     /** What it is, if the screen does not say it. */
     place?: Place
+    /** Instead of the pinyin and the place, if it has a voice of its own. */
+    reading?: Reading
   }
   let {
     charText,
     pinyinText,
     key,
     place: own = 'words',
+    reading,
     class: className,
   }: Props = $props()
   // svelte-ignore state_referenced_locally
@@ -36,7 +39,7 @@
   aria-label={`Read ${charText} aloud`}
   {...key ? hotkey(key) : {}}
   onclick={() => {
-    readAloud({ text: charText, pinyin: pinyinText, place })
+    readAloud(reading ?? { text: charText, pinyin: pinyinText, place })
   }}
 >
   <CardIcon name="volume-2" class="size-4" />

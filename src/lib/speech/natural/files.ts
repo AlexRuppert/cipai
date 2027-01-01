@@ -190,6 +190,14 @@ export async function readRuntime(url: string): Promise<ArrayBuffer> {
   return bytes
 }
 
+/** Those that can read without a connection, if the model is there. */
+export async function findVoices(voices: NaturalVoice[]) {
+  const missing = new Set(
+    (await findMissing(voices.map(styleOf))).map(({ url }) => url),
+  )
+  return voices.filter((voice) => !missing.has(styleOf(voice).url))
+}
+
 export const deleteFiles = () => caches.delete(CACHE_NAME)
 
 /** Of another revision of the model. */

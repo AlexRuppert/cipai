@@ -43,7 +43,7 @@ section that matter instead of whole files, and do not print several large files
 | Task | Read |
 | --- | --- |
 | Find code | [Architecture](docs/architecture.md), "Where to start" |
-| Change product behavior | [Concepts](docs/concepts.md) (intent; [AI](docs/concepts/ai.md)), the matching part of [business logic](docs/business-logic.md) (today), [roadmap](docs/roadmap.md) (the difference) |
+| Change product behavior | [Concepts](docs/concepts.md) (intent; [AI](docs/concepts/ai.md), [training](docs/concepts/training.md)), the matching part of [business logic](docs/business-logic.md) (today), [roadmap](docs/roadmap.md) (the difference) |
 | Resume earlier work | [Roadmap](docs/roadmap.md), "Open"; keep it current |
 | Change API, database, search, AI or speech | The matching section of the [technical guide](docs/technical-guide.md) |
 | Change dictionary entries, readings, HSK levels or seeds | [Dictionary data](docs/dictionary-data.md) |

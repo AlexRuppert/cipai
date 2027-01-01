@@ -41,6 +41,8 @@ The user likes these, but they are not in focus. Do not start them without being
 
 - **The voice of the iPhone in the [listening training](business-logic/listening.md):** whether it says zh and j, or -n and -ng, clearly enough apart. In
   [a study of 25 beginners](https://www.mdpi.com/2226-471X/5/2/20), only 29% heard zh correctly, 31% q and 46% x, so mistakes alone do not tell.
+  The natural voice can be chosen there too; compare whether it is clearer.
+- **Speech recognition in the listening training:** whether the browser writes down what was really said, or rather the more common word.
 
 ### Not intended for now
 

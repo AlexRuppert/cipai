@@ -15,6 +15,8 @@ export type Question = {
   reason: Reason
   /** What the voice says. */
   text: string
+  /** From 0 to 1, for a voice by chance that stays the same. */
+  draw: number
 } & (
   | { kind: 'sound'; pair: ListeningDto.Pair; asked: 0 | 1 }
   | { kind: 'number'; number: SpokenNumber }
@@ -47,7 +49,7 @@ export function planSounds(
     const asked = random() < 0.5 ? 0 : 1
     const { charText: text } = pair.words[asked]
     const reason = reasonFor(item, training)
-    return [{ kind: 'sound', item, reason, text, pair, asked }]
+    return [{ kind: 'sound', item, reason, text, pair, asked, draw: random() }]
   })
 }
 
@@ -59,5 +61,6 @@ export const planNumbers = (
   spread(kinds, random).map((item) => {
     const number = makeNumber(item as NumberKind, random)
     const reason = reasonFor(item, training)
-    return { kind: 'number', item, reason, text: number.charText, number }
+    const { charText: text } = number
+    return { kind: 'number', item, reason, text, number, draw: random() }
   })

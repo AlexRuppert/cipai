@@ -44,13 +44,13 @@ const item = t.Union([
     ...choices,
   }),
   t.Object({
-    training: t.Literal('sounds'),
+    training: oneOf(['sounds', 'say-sounds']),
     item: oneOf(CONTRAST_IDS as [string, ...string[]]),
     answers: t.Array(t.Boolean(), { maxItems: KEPT_OF_TONES }),
     ...choices,
   }),
   t.Object({
-    training: t.Literal('numbers'),
+    training: oneOf(['numbers', 'say-numbers']),
     item: oneOf([...NUMBER_KINDS] as [string, ...string[]]),
     answers: t.Array(t.Boolean(), { maxItems: KEPT_OF_TONES }),
     ...choices,

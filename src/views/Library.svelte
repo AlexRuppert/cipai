@@ -446,13 +446,13 @@
     </div>
   {/if}
   <div
-    class="flex flex-col gap-1 px-2 relative flex-1 min-h-0 w-full max-w-5xl mx-auto"
+    class="flex flex-col gap-1 px-2 pt-1.5 relative flex-1 min-h-0 w-full max-w-5xl mx-auto"
   >
     {#if list.isLoading}
       <LoadingBar />
     {/if}
     {#if selected}
-      <div class="flex shrink-0 flex-wrap gap-1.5 pt-1.5 pb-1">
+      <div class="flex shrink-0 flex-wrap gap-1.5 pb-1">
         <SelectionHeader
           {selected}
           shown={shownIds}

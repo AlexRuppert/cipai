@@ -1,6 +1,10 @@
 <!-- A number to hear and to type. Created anew for each question. -->
 <script lang="ts">
   import {
+    compareNumber,
+    describeMistakes,
+  } from '@/lib/listening/compare-number'
+  import {
     isRightNumber,
     KIND_NAMES,
     type SpokenNumber,
@@ -12,6 +16,7 @@
   import HearAgain from './HearAgain.svelte'
   import ItemReason from './ItemReason.svelte'
   import MainButton from './MainButton.svelte'
+  import NumberComparison from './NumberComparison.svelte'
   import NumberPad from './NumberPad.svelte'
   import TextDisplay from './TextDisplay.svelte'
   import TrainingStep from './TrainingStep.svelte'
@@ -19,19 +24,22 @@
 
   interface Props {
     number: SpokenNumber
+    /** For its voice. */
+    draw: number
     reason: string
     nextLabel: string
     onAnswer: (isRight: boolean) => void
     onNext: () => void
   }
-  let { number, reason, nextLabel, onAnswer, onNext }: Props = $props()
+  let { number, draw, reason, nextLabel, onAnswer, onNext }: Props = $props()
 
   const MAX_LENGTH = 12
   const kind = $derived(KIND_NAMES[number.kind])
-  const progress = listeningProgress.numbers
+  const progress = listeningProgress.hear.numbers
   let typed = $state('')
   let isAnswered = $state<boolean>(false)
   const isRight = $derived(isRightNumber(typed, number))
+  const columns = $derived(compareNumber(typed, number))
   /** Large numbers are easier to check in groups. */
   const shownTyped = $derived(
     kind.separator || number.kind === 'phone'
@@ -49,10 +57,9 @@
   {#if isAnswered}
     <AnswerBox
       {isRight}
-      note={isRight
-        ? number.shown
-        : `It was ${number.shown}, you typed ${shownTyped}`}
+      note={isRight ? number.shown : describeMistakes(columns)}
     >
+      {#if !isRight}<NumberComparison {columns} label="You typed" />{/if}
       <TextDisplay
         class="cursor-pointer text-2xl"
         charText={number.charText}
@@ -81,17 +88,28 @@
     {/if}
   {/if}
   {#snippet actions()}
-    <HearAgain text={number.charText} isMainKeyFree={!isAnswered && !typed} />
-    {#if isAnswered}
-      <MainButton onclick={onNext}>{nextLabel}</MainButton>
-    {:else}
+    {#if !isAnswered}
       <NumberPad
         bind:value={typed}
         separator={kind.separator}
         maxLength={MAX_LENGTH}
         isDisabled={false}
       />
-      <MainButton isDisabled={!typed} onclick={check}>Check</MainButton>
     {/if}
+    <div class="flex w-full max-w-sm items-center gap-3">
+      <HearAgain
+        word={number}
+        {draw}
+        isMainKeyFree={!isAnswered && !typed}
+        isSmall
+      />
+      <div class="min-w-0 flex-1">
+        {#if isAnswered}
+          <MainButton onclick={onNext}>{nextLabel}</MainButton>
+        {:else}
+          <MainButton isDisabled={!typed} onclick={check}>Check</MainButton>
+        {/if}
+      </div>
+    </div>
   {/snippet}
 </TrainingStep>

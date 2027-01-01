@@ -11,11 +11,12 @@ import { isolation } from './isolation'
 import { answerVoice, LOCAL_VOICE, localVoiceFiles } from './voice-files'
 import { voiceLog } from './voices'
 import { fakeMicrophone } from './fake-microphone'
+import { fakeRecognition } from './fake-recognition'
 import { build, createServer, type InlineConfig } from 'vite'
 
 const HELP = `Usage: bun run ui [route] [actions...] [--width 375] [--height 720] [--serve] [--test-library]
                           [--large-library] [--empty] [--dictionary] [--slow] [--build] [--reduced-motion] [--ai]
-                          [--mic 1,2-3,silence,refused] [--voice]
+                          [--mic 1,2-3,silence,refused] [--hear 会长,silence,refused] [--voice]
 
   click=Text      click the first visible control with this exact text or label
   click=Text#2    the second one, and so on; those in the open dialog or popup come first
@@ -56,6 +57,7 @@ const HELP = `Usage: bun run ui [route] [actions...] [--width 375] [--height 720
 --reduced-motion behaves like a device with that setting.
 --ai sets a key and fakes the answers of AI, which cost nothing; "eval=calls" shows what was asked.
 --mic fakes the microphone: each recording gets the next of these tones in a synthetic voice.
+--hear fakes speech recognition: each time, it understands the next of these texts.
 --voice takes the files of the natural voice from this computer (177 MB, loaded the first time).
 --build uses the optimized code, for measuring speed: development code is slower.`
 
@@ -83,6 +85,7 @@ const { values, positionals } = parseArgs({
     build: { type: 'boolean', default: false },
     ai: { type: 'boolean', default: false },
     mic: { type: 'string' },
+    hear: { type: 'string' },
     voice: { type: 'boolean', default: false },
     'reduced-motion': { type: 'boolean', default: false },
     help: { type: 'boolean', default: false },
@@ -652,6 +655,7 @@ async function tryInBrowser() {
     ...(values.ai ? [FAKE_AI] : []),
     ...(values.voice ? [LOCAL_VOICE] : []),
     ...(values.mic ? [fakeMicrophone(values.mic)] : []),
+    ...(values.hear ? [fakeRecognition(values.hear)] : []),
   ]
   if (fakes.length) await view.cdp('Page.enable')
   for (const source of fakes)
