@@ -1,4 +1,5 @@
 import { tokenizeChinese } from '@/lib/dictionary/pinyin'
+import { countPrepared } from '@/lib/reader/helped-text'
 import { countWords, levelOfText, statusOf } from '@/lib/reader/reading'
 import { findTexts, MAX_SAVED_TEXTS } from '@/lib/reader/saved-text'
 import type { SentenceExplanation } from '@/lib/reader/sentence-explanation'
@@ -182,6 +183,38 @@ export abstract class ReaderTextsService {
       .where(eq(readerTextExplanationsTable.textId, id))
       .all()
     return { ...text, explanations }
+  }
+
+  /** The texts with sentences that AI has not explained, and how many. Each needs its whole content. */
+  static unprepared(userId: string) {
+    const explained = Map.groupBy(
+      db
+        .select({
+          textId: readerTextExplanationsTable.textId,
+          sentence: readerTextExplanationsTable.sentence,
+        })
+        .from(readerTextExplanationsTable)
+        .innerJoin(
+          readerTextsTable,
+          eq(readerTextExplanationsTable.textId, readerTextsTable.id),
+        )
+        .where(eq(readerTextsTable.userId, userId))
+        .all(),
+      ({ textId }) => textId,
+    )
+    return db
+      .select({ id: readerTextsTable.id, content: readerTextsTable.content })
+      .from(readerTextsTable)
+      .where(eq(readerTextsTable.userId, userId))
+      .all()
+      .map(({ id, content }) => ({
+        id,
+        ...countPrepared(
+          content,
+          new Set(mapProp(explained.get(id) ?? [], 'sentence')),
+        ),
+      }))
+      .filter(({ missing }) => missing > 0)
   }
 
   /** Adds to what AI said before. False if there is no such text. */

@@ -8,7 +8,7 @@ import {
   TOKENIZER,
   type FilePart,
 } from './model'
-import { styleOf, type NaturalVoice } from './voices'
+import { styleOf, type ENGLISH_VOICE, type NaturalVoice } from './voices'
 
 const ATTEMPTS = 3
 
@@ -169,7 +169,7 @@ export async function readVocabulary(): Promise<Record<string, number>> {
   return JSON.parse(text).model.vocab
 }
 
-export const readStyle = async (voice: NaturalVoice) =>
+export const readStyle = async (voice: NaturalVoice | typeof ENGLISH_VOICE) =>
   new Float32Array((await readPart(styleOf(voice))).buffer)
 
 /**

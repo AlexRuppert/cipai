@@ -14,6 +14,7 @@ import { statisticsController } from '@/server/api/statistics/statistics.control
 import { suggestionsController } from '@/server/api/suggestions/suggestions.controller'
 import { tagsController } from '@/server/api/tags/tags.controller'
 import { listeningController } from '@/server/api/listening/listening.controller'
+import { walkingController } from '@/server/api/walking/walking.controller'
 import { tonesController } from '@/server/api/tones/tones.controller'
 import { trainingController } from '@/server/api/training/training.controller'
 import { wordListsController } from '@/server/api/word-lists/word-lists.controller'
@@ -63,6 +64,7 @@ export function createApp(options: { staticAssets?: string } = {}) {
     .use(tagsController)
     .use(tonesController)
     .use(listeningController)
+    .use(walkingController)
     .use(trainingController)
     .use(wordListsController)
     .use(readerController)
@@ -77,6 +79,10 @@ export function createApp(options: { staticAssets?: string } = {}) {
   const handleAuth = ({ request }: { request: Request }) =>
     auth.handler(request)
 
+  // The sound of a round for walking, which the app creates itself. Apart, as the types of the package do not know
+  // this rule.
+  const forMedia = { mediaSrc: [permission.SELF, 'blob:'] }
+
   return root
     .post('/api/auth/sign-up/email', ({ status }) => status(501)) //disallow sign up for now by overriding the default sign up route
     .get('/api/auth/*', handleAuth)
@@ -87,6 +93,7 @@ export function createApp(options: { staticAssets?: string } = {}) {
           defaultSrc: [permission.SELF],
           // for the natural voice, which runs as WebAssembly
           scriptSrc: [permission.SELF, "'wasm-unsafe-eval'"],
+          ...forMedia,
           connectSrc: [
             permission.SELF,
             'https://api.deepseek.com',

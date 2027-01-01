@@ -33,6 +33,7 @@
   import '@/stores/listening'
   import '@/stores/training-sync'
   import '@/stores/user-settings'
+  import '@/stores/walking'
 
   let username = $state('')
   let password = $state('')

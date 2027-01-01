@@ -18,12 +18,14 @@ import { nextDue } from '@/lib/flashcard/knowledge'
 import { matchesNote } from '@/lib/flashcard/notes'
 import { PAGE_SIZE } from '@/lib/flashcard/pages'
 import { mainFirst } from '@/lib/dictionary/meanings'
+import { hardKey } from '@/lib/walking/words'
 import { shortMeaning, type TaggableWord } from '@/lib/tags/tagging'
 import { addDays } from 'date-fns'
 import { count, getColumns, max, notExists } from 'drizzle-orm'
 import { and, desc, eq, isNotNull } from 'drizzle-orm/sqlite-core/expressions'
 import { PhrasesService } from '../dictionary/phrases/phrases.service'
 import { SettingsService } from '../settings/settings.service'
+import { TrainingService } from '../training/training.service'
 import { WordListsService } from '../word-lists/word-lists.service'
 import type { FlashcardDto } from './flashcards.schema'
 import { FlashcardsService } from './flashcards.service'
@@ -168,6 +170,7 @@ export abstract class LibraryService {
   private static outlines(userId: string) {
     const isOwn = eq(flashcardsTable.userId, userId)
     const listIdsOf = WordListsService.createLookup(userId)
+    const hard = TrainingService.hardWords(userId)
     const cards = new Map(
       db
         .select({
@@ -189,6 +192,7 @@ export abstract class LibraryService {
           {
             ...card,
             isAi: source === AI_SOURCE,
+            isHard: hard.has(hardKey({ charText, pinyinText: card.pinyin })),
             tagIds: [] as number[],
             listIds: listIdsOf({ charText, pinyinText: card.pinyin }),
             directions: [] as CardOutline['directions'],

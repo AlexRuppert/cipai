@@ -42,6 +42,7 @@ function card(
     createdAt: new Date(2026, 0, id),
     pinyin: 'yi1',
     isAi: false,
+    isHard: false,
     hsk: 1,
     rank: 1,
     tagIds: [],

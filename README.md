@@ -43,3 +43,4 @@ missing. The other documents describe the current implementation. Consult the li
   [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The same license applies to the dictionary files that are made
   from it.
 - **HSK words:** two lists under the MIT license, named in [their license file](src/assets/data/hsk/LICENSE.txt).
+- **How English words are spoken:** `us_gold.json` and a part of `us_silver.json` of [misaki](https://github.com/hexgrad/misaki), under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).

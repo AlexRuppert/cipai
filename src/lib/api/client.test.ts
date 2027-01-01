@@ -1074,3 +1074,15 @@ test('a word that only AI knows can be saved as it was suggested', async () => {
   expect(await FlashcardsApi.createMany([saved[0]!.id])).toBe(1)
   expect((await find()).hasFlashcards).toBe(true)
 })
+
+test('a round for walking gets its words, but not those of the round before first', async () => {
+  const { WalkingApi } = await import('./walking')
+  const kind = 'mixed' as const
+  expect(await WalkingApi.round({ kind, last: [1, 2] })).toBeArray()
+  // a single one is easily read as a number instead of a list
+  expect(await WalkingApi.round({ kind, last: [1] })).toBeArray()
+  expect(await WalkingApi.round({ kind, last: [] })).toBeArray()
+  expect(await withFetch(offline, () => WalkingApi.round({ kind }))).toBe(null)
+  expect(await WalkingApi.text(1)).toBe(null)
+  expect(await WalkingApi.unprepared()).toBeArray()
+})

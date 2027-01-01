@@ -7,6 +7,7 @@ import { SAMPLE_RATE } from '@/lib/speech/natural/model'
 import { recordingName, samples } from '@/lib/speech/natural/samples'
 import { cutSigns, toSpokenSigns } from '@/lib/speech/natural/signs'
 import { NATURAL_VOICES } from '@/lib/speech/natural/voices'
+import { toWav } from '@/lib/speech/wav'
 import { MODEL_PATH, voiceFile } from './voice-files'
 
 const STYLE_SIZE = 256
@@ -29,7 +30,7 @@ for (const voice of NATURAL_VOICES) {
     const path = `src/assets/voices/${recordingName(voice, id)}`
     if (existsSync(path)) continue
     const samplesOfVoice = await speak(toIds(words), new Float32Array(bytes))
-    await Bun.write(path, toWav(samplesOfVoice))
+    await Bun.write(path, toWav(toBits(samplesOfVoice)))
     const seconds = samplesOfVoice.length / SAMPLE_RATE
     console.log(`  ${id}: ${seconds.toFixed(1)} s`)
   }
@@ -52,24 +53,9 @@ async function speak(ids: number[], styles: Float32Array) {
   return Object.values(output)[0]!.data as Float32Array
 }
 
-/** Samples from -1 to 1, as a sound file with 16 bits. */
-function toWav(samples: Float32Array): Uint8Array {
-  const wav = Buffer.alloc(44 + samples.length * 2)
-  wav.write('RIFF', 0)
-  wav.writeUInt32LE(wav.length - 8, 4)
-  wav.write('WAVEfmt ', 8)
-  wav.writeUInt32LE(16, 16)
-  wav.writeUInt16LE(1, 20)
-  wav.writeUInt16LE(1, 22)
-  wav.writeUInt32LE(SAMPLE_RATE, 24)
-  wav.writeUInt32LE(SAMPLE_RATE * 2, 28)
-  wav.writeUInt16LE(2, 32)
-  wav.writeUInt16LE(16, 34)
-  wav.write('data', 36)
-  wav.writeUInt32LE(samples.length * 2, 40)
-  samples.forEach((sample, i) => {
-    const value = Math.max(-1, Math.min(1, sample))
-    wav.writeInt16LE(Math.round(value * 32767), 44 + i * 2)
-  })
-  return wav
+/** From samples between -1 and 1 to 16 bits. */
+function toBits(samples: Float32Array): Int16Array {
+  return Int16Array.from(samples, (sample) =>
+    Math.round(Math.max(-1, Math.min(1, sample)) * 32767),
+  )
 }

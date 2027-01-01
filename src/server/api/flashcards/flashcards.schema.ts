@@ -42,6 +42,7 @@ const cardsQuery = {
   ),
   hskEstimated: t.Optional(t.Boolean()),
   oftenForgotten: t.Optional(t.Boolean()),
+  hard: t.Optional(t.Boolean()),
   ai: t.Optional(t.Boolean()),
   turnedOff: t.Optional(oneOf(TURNED_OFF)),
 }

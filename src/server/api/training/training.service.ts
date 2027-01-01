@@ -28,6 +28,22 @@ export abstract class TrainingService {
     return toMixUps(items)
   }
 
+  /** The keys of the words marked as hard in a round for walking. */
+  static hardWords(userId: string): Set<string> {
+    const rows = db
+      .select({ item: table.item })
+      .from(table)
+      .where(
+        and(
+          eq(table.userId, userId),
+          eq(table.training, 'walking'),
+          eq(table.isSoon, true),
+        ),
+      )
+      .all()
+    return new Set(rows.map(({ item }) => item))
+  }
+
   /** Replaces what is known about these items, so that sending the same twice is harmless. */
   static save(items: TrainingDto.Item[], userId: string) {
     db.transaction((tx) => {

@@ -238,12 +238,14 @@
         else open(savedText.value.text, savedText.value)
       }}
       onNew={() => leaveTexts('new')}
-      onWrite={() => startWriting()}
-      onWriteDaily={() =>
-        showWritten(
-          writeText(userSettings.value.textWishes, { isDaily: true }),
-        )}
-      onSaveAgain={() => showWritten(saveWrittenAgain())}
+      ai={{
+        onWrite: () => startWriting(),
+        onWriteDaily: () =>
+          showWritten(
+            writeText(userSettings.value.textWishes, { isDaily: true }),
+          ),
+        onSaveAgain: () => showWritten(saveWrittenAgain()),
+      }}
       onTexts={handleTexts}
     />
   {:else if mode === 'practice'}

@@ -1,4 +1,4 @@
-<!-- Where the reader starts: the texts of the user, to open, search or delete some. -->
+<!-- Where the reader starts: the texts of the user, to open, search or delete some. Also to choose one elsewhere. -->
 <script lang="ts">
   import { ReaderApi } from '@/lib/api/reader'
   import { shortDate } from '@/lib/short-date'
@@ -28,6 +28,7 @@
     writtenCount,
   } from '@/stores/written-text'
   import SvelteVirtualList from '@humanspeak/svelte-virtual-list'
+  import ArrowLeft from '@lucide/svelte/icons/arrow-left'
   import Bot from '@lucide/svelte/icons/bot'
   import ListChecks from '@lucide/svelte/icons/list-checks'
   import Plus from '@lucide/svelte/icons/plus'
@@ -51,30 +52,40 @@
     /** The text that was opened last; it may be empty or not saved. */
     current: Pick<SavedText, 'id' | 'title' | 'text'>
     /** A text is being loaded to open it. */
-    isOpening: boolean
+    isOpening?: boolean
+    /** One that is offered before the others, with the reason. */
+    first?: { id: number; label: string }
+    /** What AI has to do in a text, by its id. */
+    notes?: ReadonlyMap<number, string>
     /** Null for the text that is not saved. */
     onOpen: (id: number | null) => void
     onNew: () => void
-    onWrite: () => void
-    onWriteDaily: () => void
-    onSaveAgain: () => void
+    /** Writing with AI. Without it, a text can only be chosen: none is added, kept or deleted. */
+    ai?: {
+      onWrite: () => void
+      onWriteDaily: () => void
+      onSaveAgain: () => void
+    }
+    /** Leaves without a choice. */
+    onBack?: () => void
     /** All texts, after loading and after deleting one. */
     onTexts: (texts: ReaderDto.SavedText[]) => void
   }
   let {
     current,
-    isOpening,
+    isOpening = false,
+    first,
+    notes,
     onOpen,
     onNew,
-    onWrite,
-    onWriteDaily,
-    onSaveAgain,
+    ai,
     onTexts,
+    onBack,
   }: Props = $props()
 
   type Text = ReaderDto.SavedText
   type Row =
-    | { key: string; text: Text; isDaily?: boolean }
+    | { key: string; text: Text; label?: string }
     | { key: 'today' | 'unsaved'; text?: undefined }
 
   /** While typing, so that not every letter is a request. */
@@ -140,13 +151,17 @@
     const rows: Row[] = []
     const isPlain = !isLimited && !selected
     const { isBusy, unsaved: isUnsaved } = writing.value
-    if (isPlain && isDailyOld && !isBusy && !isUnsaved)
+    const offered = isPlain && texts?.find(({ id }) => id === first?.id)
+    if (offered)
+      rows.push({ key: `${offered.id}`, text: offered, label: first?.label })
+    if (ai && isPlain && isDailyOld && !isBusy && !isUnsaved)
       rows.push({ key: 'today' })
-    if (isPlain && daily)
-      rows.push({ key: `${daily.id}`, text: daily, isDaily: true })
+    if (isPlain && daily && daily !== offered)
+      rows.push({ key: `${daily.id}`, text: daily })
     if (unsaved && !selected) rows.push({ key: 'unsaved' })
     for (const text of found)
-      if (!isPlain || !text.isDaily) rows.push({ key: `${text.id}`, text })
+      if (!isPlain || (!text.isDaily && text !== offered))
+        rows.push({ key: `${text.id}`, text })
     return rows
   })
 
@@ -256,7 +271,7 @@
   })
 </script>
 
-<h1 class="sr-only">My texts</h1>
+<h1 class="sr-only">{ai ? 'My texts' : 'Choose a text'}</h1>
 <div class="mx-auto w-full max-w-5xl p-3 pb-2">
   <!-- its frame reaches the edges of the cards -->
   <SearchInput
@@ -289,6 +304,12 @@
         Delete
       </ActionButton>
     {:else}
+      {#if onBack}
+        <ActionButton onclick={onBack}>
+          <ArrowLeft class="size-4" />
+          Back
+        </ActionButton>
+      {/if}
       {#if texts?.length}
         <button
           type="button"
@@ -301,15 +322,17 @@
           <SlidersHorizontal class="size-4" />
         </button>
       {/if}
-      <ActionButton onclick={onNew}>
-        <Plus class="size-4" />
-        New text
-      </ActionButton>
-      <ActionButton label="Write a text with AI" onclick={onWrite}>
-        <Bot class="size-4" />
-        Write
-      </ActionButton>
-      {#if texts?.length}
+      {#if ai}
+        <ActionButton onclick={onNew}>
+          <Plus class="size-4" />
+          New text
+        </ActionButton>
+        <ActionButton label="Write a text with AI" onclick={ai.onWrite}>
+          <Bot class="size-4" />
+          Write
+        </ActionButton>
+      {/if}
+      {#if ai && texts?.length}
         <button
           type="button"
           class="btn-icon ml-auto size-11 shrink-0 hover:preset-tonal"
@@ -355,12 +378,14 @@
       {/if}
     </div>
   {/if}
-  <WritingState
-    status={writing.value}
-    name="your text"
-    {onSaveAgain}
-    onDismiss={dismissWriting}
-  />
+  {#if ai}
+    <WritingState
+      status={writing.value}
+      name="your text"
+      onSaveAgain={ai.onSaveAgain}
+      onDismiss={dismissWriting}
+    />
+  {/if}
   {#if texts && hasSearchFailed}
     <Notice
       text="The search did not work."
@@ -387,23 +412,25 @@
         >
           {#snippet renderItem({ key, ...row })}
             {#if row.text}
-              {const { text } = $derived(row)}
+              {const { text, label } = $derived(row)}
               <ReaderTextCard
                 title={text.heading}
                 excerpt={text.excerpt}
                 saved={text}
-                label={text.isDaily
-                  ? isToday(addedAt(text))
-                    ? "Today's text"
-                    : `Text of ${shortDate(addedAt(text))}`
-                  : undefined}
+                label={label ??
+                  (text.isDaily
+                    ? isToday(addedAt(text))
+                      ? "Today's text"
+                      : `Text of ${shortDate(addedAt(text))}`
+                    : undefined)}
+                note={notes?.get(text.id)}
                 isCurrent={text.id === current.id}
                 isSelected={selected?.has(text.id)}
                 onOpen={() => (selected ? toggle(text.id) : onOpen(text.id))}
-                onKeep={text.isDaily && !selected
+                onKeep={ai && text.isDaily && !selected
                   ? () => keep(text.id)
                   : undefined}
-                onDelete={selected
+                onDelete={selected || !ai
                   ? undefined
                   : () => (deleting = { ids: [text.id], title: text.heading })}
               />
@@ -411,7 +438,7 @@
               <button
                 type="button"
                 class="card preset-tonal mb-2 flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left"
-                onclick={onWriteDaily}
+                onclick={ai?.onWriteDaily}
               >
                 <Bot class="size-5 shrink-0 text-violet-300" />
                 <span class="min-w-0">

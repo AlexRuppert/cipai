@@ -21,6 +21,18 @@ export type Expression = NonNullable<SentenceExplanation['words']>[number] & {
   first: number
 }
 
+const isExplainable = (sentence: string) =>
+  hasHanzi(sentence) && canExplain(sentence)
+
+/** How many sentences of a text AI can explain, and how many of them it has not explained yet. */
+export function countPrepared(text: string, explained: ReadonlySet<string>) {
+  const sentences = unitsOf(text, explained)
+    .map((range) => text.slice(...range))
+    .filter(isExplainable)
+  const missing = sentences.filter((sentence) => !explained.has(sentence))
+  return { sentences: sentences.length, missing: missing.length }
+}
+
 /** The sentences of a text with what AI said about each. */
 export function sentencesWith(
   text: string,
@@ -29,7 +41,7 @@ export function sentencesWith(
   return unitsOf(text, explanations.keys()).map((range) => {
     const sentence = text.slice(...range)
     const explanation = explanations.get(sentence)
-    const isChinese = hasHanzi(sentence) && canExplain(sentence)
+    const isChinese = isExplainable(sentence)
     return {
       range,
       text: sentence,

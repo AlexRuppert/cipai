@@ -245,6 +245,16 @@
 | 2026-12-30 | Similar sounds and numbers are trained on one screen, "Listening", apart from the tones but built like them. Sounds are asked with two real words, spoken by the device, without recordings. *By Claude while the user was away.* |
 | 2026-12-30 | Numbers by ear are typed on digits of the app, not chosen. The kind of number is shown before, as one knows in a shop that a price comes. *By Claude while the user was away.* |
 | 2026-12-30 | After reading, a text that AI prepared can be practiced in a short round: build a sentence by ear, or fill a gap. The button is at the end of the text, not a step that everyone passes. Nothing is stored, as the text itself is the material. *By Claude while the user was away.* |
+| 2026-12-31 | A listening round for walking has due and recently learned words, each with a silence, the English meaning and an example sentence. It changes no schedule; a button of the headphones marks hard words for later. |
+| 2026-12-31 | A round for walking needs the natural voice and is created with one tap before leaving, which may take some minutes. |
+| 2026-12-31 | In a round for walking, "back" repeats a word and marks it as hard, and English is spoken by the voice Maple. |
+| 2026-12-31 | A round for walking has 10, 20, 30 or 40 words. Marked words are listed, can be practiced with one tap without changing the schedule, and stay until the user removes them. |
+| 2027-01-01 | Waiting for the sounds of a round for walking is unacceptable, even for 10 words. It starts at once, and the rest is created while it is heard. This replaces the creation before leaving. |
+| 2027-01-01 | The user chooses between mixed, recent, hard and problem words for a walk. Words with problems are preferred. The words are not shown before the round, which would spoil it, but in a summary at its end. |
+| 2027-01-01 | A walk can also have a saved text: each sentence, a silence, and its translation, or the sentence again without one. "Back" repeats a sentence, and the summary lists it with a link to the reader; it is not kept. |
+| 2027-01-01 | The text for a walk is chosen in the list of the reader with its search, not in a menu, with the text read last on top. Which one that is stays on the device and is not stored in the database. |
+| 2027-01-01 | Texts that lack translations for a walk are marked, and the user is offered to let AI add them there. |
+| 2027-01-01 | While the sounds of a walk are created, a bar shows the progress. A round that was just finished can be repeated at once from sounds kept on the device. |
 
 Add a row when a product decision is made or reversed, and update the rules
 in [concepts](../concepts.md) or [AI](ai.md) to match.

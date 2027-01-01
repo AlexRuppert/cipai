@@ -5,6 +5,7 @@ import './listening'
 import './mix-ups'
 import './parts'
 import './tones'
+import './walking'
 import { trainingSync } from './training-sync'
 
 /** Takes over what was trained on other devices. False if the account could not be reached. */

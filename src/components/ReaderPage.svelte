@@ -13,7 +13,7 @@
   import { piecesAt } from '@/lib/reader/sentence-parts'
   import { prepareReading, readAloud } from '@/lib/speech/tts'
   import type { ReaderDto } from '@/server/api/reader/reader.schema'
-  import { savedText, updateSavedText } from '@/stores/reader'
+  import { savedText, startOfReading, updateSavedText } from '@/stores/reader'
   import Check from '@lucide/svelte/icons/check'
   import Circle from '@lucide/svelte/icons/circle'
   import Dumbbell from '@lucide/svelte/icons/dumbbell'
@@ -134,6 +134,18 @@
     }
   }
 
+  /** Opens the sentence that the user came for. */
+  async function showStart() {
+    const start = startOfReading.value
+    startOfReading.value = null
+    if (start === null) return
+    const token = loaded.ranges.findIndex(([, end]) => end > start)
+    if (token < 0) return
+    selected = token
+    await tick()
+    if (highlighted) await follow(highlighted)
+  }
+
   let positionTimer: ReturnType<typeof setTimeout> | undefined
   function keepPosition() {
     clearTimeout(positionTimer)
@@ -237,6 +249,7 @@
   $effect(() => {
     untrack(async () => {
       await restorePosition()
+      await showStart()
       player.prepare(loaded.ranges[firstVisible()]?.[0] ?? 0)
     })
   })

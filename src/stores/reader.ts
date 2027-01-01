@@ -44,6 +44,9 @@ function store() {
  */
 export const isTextOpen = writable<boolean>(false)
 
+/** Where the reader opens the text, such as at a sentence heard on a walk. Null for where the user was. */
+export const startOfReading = writableRaw<number | null>(null)
+
 /** What the list of texts shows, as the user left it, until the app is closed. */
 export const textList = writable<{
   query: string

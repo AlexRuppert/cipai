@@ -63,6 +63,7 @@ and validation instructions.
 | Tone training | [spoken tones](../src/lib/tones/tones.ts), [rounds and progress](../src/lib/tones/training.ts), [choices shared with characters](../src/lib/training/choices.ts), [pitch of a recording](../src/lib/tones/pitch.ts), [verdict and its limits](../src/lib/tones/judge-tones.ts), [microphone](../src/lib/speech/recorder.ts), [progress](../src/stores/tones.ts), [service](../src/server/api/tones/tones.service.ts), [view](../src/views/ToneTrainer.svelte) |
 | Practicing a text | [questions](../src/lib/reader/after-reading.ts), [round](../src/components/TextRound.svelte) |
 | Listening training | [pairs of sounds](../src/lib/listening/contrasts.ts), [numbers](../src/lib/listening/numbers.ts), [questions of a round](../src/lib/listening/round.ts), [rounds shared with tones](../src/lib/training/rounds.ts), [progress](../src/stores/listening.ts), [service](../src/server/api/listening/listening.service.ts), [view](../src/views/Listening.svelte) |
+| Round for walking | [kinds and order of the words](../src/lib/walking/words.ts), [service](../src/server/api/walking/walking.service.ts) for words and texts, [signs for English](../src/lib/speech/english), [what is heard for each](../src/lib/walking/items.ts), [creating it ahead](../src/lib/walking/round-sounds.ts), [playing while locked](../src/lib/walking/round-player.ts), [state of a round](../src/lib/walking/walk-round.svelte.ts), [choices and marked words](../src/stores/walking.ts), [view](../src/views/Walking.svelte), [choice of a text](../src/components/WalkingTextPicker.svelte), [summary](../src/components/WalkingSummary.svelte) |
 | Training results in the account | [items](../src/lib/training/items.ts), [device and account](../src/lib/training/sync.ts), [loading all](../src/stores/training.ts), [service](../src/server/api/training/training.service.ts) |
 | Mix-ups | [state of a pair and what to offer](../src/lib/mix-ups/mix-ups.ts), [remembering a choice](../src/stores/mix-ups.ts), [which choice an answer was](../src/lib/flashcard/introduction.ts), `TrainingService.mixUps`, [view](../src/views/MixUps.svelte), [questions of a round](../src/lib/mix-ups/untangle.ts), [round](../src/views/Untangle.svelte) |
 | Tags | [tags controller](../src/server/api/tags/tags.controller.ts), [tags service](../src/server/api/tags/tags.service.ts), [on a card](../src/components/CardTags.svelte), [form to change them](../src/components/TagsPicker.svelte) |
@@ -115,7 +116,7 @@ contains seed data: generation and insertion are separate operations.
 
 Controllers and DTOs live under [src/server/api](../src/server/api); services
 perform database operations. Main API groups are `/api/dictionary`, `/api/characters`,
-`/api/flashcards`, `/api/reader`, `/api/suggestions`, `/api/tags`, `/api/word-lists`, `/api/tones`, `/api/listening`, `/api/training`, `/api/statistics`, `/api/settings` and `/api/debug`, alongside `/api/auth`. The backend resolves
+`/api/flashcards`, `/api/reader`, `/api/suggestions`, `/api/tags`, `/api/word-lists`, `/api/tones`, `/api/listening`, `/api/walking`, `/api/training`, `/api/statistics`, `/api/settings` and `/api/debug`, alongside `/api/auth`. The backend resolves
 the Better Auth session for application API calls; user-owned operations use
 the resolved user. Public sign-up is explicitly disabled by the server.
 

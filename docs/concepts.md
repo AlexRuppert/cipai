@@ -289,6 +289,16 @@ effort may still miss them in a shop. Like the tones, they come in short rounds 
 - **Sounds** are asked with two real words that differ in nothing else, never with single syllables made up for it. So the voice of the device is enough, and there are no recordings.
 - **Numbers** are typed, not chosen: a choice would give away most of the answer.
 
+**A round for walking** is heard only, with the phone locked in the pocket.
+
+- It has words or one of the saved texts. Words that the user has problems with are the best candidates, so they are half of a mixed round, beside due and recently learned ones. The user can also choose only recent, hard or problem words, and between 10 and 40.
+- Before the start, the app says why words were chosen, but not which, as that would spoil the training. Afterwards, a summary shows them.
+- A word is followed by a silence to remember it, its meaning in English and a short example sentence if there is one. A sentence of a text is followed by a silence and its translation, or by itself if there is none.
+- A text is chosen in the same list as in the reader, with the one read last on top. A text without translations is marked, and AI can add them on the spot, on a tap as everywhere.
+- The round that was just finished can be repeated at once.
+- It is practice and changes no schedule, because nobody can check an answer while walking. The button "back" of the headphones repeats a word and marks it as hard, and the marked words are found in the app afterwards, to practice them with one tap. They stay until the user removes them. "Next" only skips.
+- Nobody waits for the sounds: the round starts at once, and the rest is created meanwhile. It needs the natural voice, as the voice of the device stops when the screen is locked.
+
 ## Reading aloud
 
 The voice of the device is always the fallback, and the only one until the user downloads another. On an iPhone it is poor, and web pages cannot use a better one,

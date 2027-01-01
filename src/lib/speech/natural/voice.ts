@@ -36,6 +36,9 @@ export function readNatural(
   return playSounds(parts, onStart)
 }
 
+/** For something that is played later, one after the other. Those of earlier visits need no model. */
+export const makeKeptSound = (request: SoundRequest) => sounds.get(request)
+
 /** What is probably read next, in this order. Replaces what was wanted before. */
 export function prepareNatural(speeches: Speech[]) {
   // the model starts even if all of it is kept, because more will follow
@@ -48,7 +51,7 @@ export function stopNatural() {
   stopPlaying()
 }
 
-// iOS ends apps in the background that need much memory
+// iOS ends apps in the background that need much memory, unless they play something
 if (typeof document !== 'undefined')
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden' && !isPlaying()) closeEngine()

@@ -31,12 +31,18 @@ const VOICES = {
   },
 }
 export type NaturalVoice = keyof typeof VOICES
+/** Of the same model, for the round for walking only. It reads the signs of src/lib/speech/english. */
+export const ENGLISH_VOICE = 'af_maple'
+const ENGLISH_SHA256 =
+  'bd5b230b916ea98c67a3a7a833a3ce43e535ce56a81503f4166ee9390b9ddeeb'
 export const NATURAL_VOICES = Object.keys(VOICES) as NaturalVoice[]
 export const nameOfVoice = (voice: NaturalVoice) => VOICES[voice].name
 
 /** The sound of a voice: a row of numbers for each length of a text. */
-export const styleOf = (voice: NaturalVoice): FilePart => ({
+export const styleOf = (
+  voice: NaturalVoice | typeof ENGLISH_VOICE,
+): FilePart => ({
   url: `${SOURCE}voices/${voice}.bin`,
   size: 522_240,
-  sha256: VOICES[voice].sha256,
+  sha256: voice === ENGLISH_VOICE ? ENGLISH_SHA256 : VOICES[voice].sha256,
 })

@@ -29,6 +29,8 @@ export interface CardFilter {
   /** Also other words that are estimated to have one of these levels. */
   hskEstimated?: boolean
   oftenForgotten?: boolean
+  /** Marked as hard in a round for walking. */
+  hard?: boolean
   ai?: boolean
   /** Which skills are turned off: all, so that the word is excluded, or only some. */
   turnedOff?: TurnedOff
@@ -76,6 +78,7 @@ export interface CardOutline {
   createdAt: Date
   pinyin: string
   isAi: boolean
+  isHard: boolean
   hsk: number
   rank: number
   tagIds: number[]
@@ -148,6 +151,7 @@ export function matchesHsk(word: Leveled, filter: CardFilter): boolean {
 
 export function matchesFilter(card: CardOutline, filter: CardFilter): boolean {
   if (filter.ai && !card.isAi) return false
+  if (filter.hard && !card.isHard) return false
   if (!matchesHsk(card, filter)) return false
   if (!matchesTags(card.tagIds, filter)) return false
   if (!matchesLists(card.listIds, filter)) return false
@@ -336,6 +340,7 @@ export function describeConditions(
     ...(filter.oftenForgotten
       ? [condition('Often forgotten', { oftenForgotten: false })]
       : []),
+    ...(filter.hard ? [condition('Hard on a walk', { hard: false })] : []),
     ...(filter.untagged ? [condition('Untagged', { untagged: false })] : []),
     ...(filter.ai ? [condition('AI', { ai: false })] : []),
     ...(filter.turnedOff

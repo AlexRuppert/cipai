@@ -22,6 +22,7 @@ import {
   type Place,
 } from '@/lib/speech/voice-settings'
 import { writable } from '@/lib/svelte.svelte'
+import { workWhileVisible } from '@/lib/visible'
 import { keepStorage } from './app'
 import { openVoiceSettings } from './links'
 import { updateVoiceSettings, voiceSettings } from './voice-settings'
@@ -97,37 +98,12 @@ export async function willBeNatural(place: Place) {
 
 let download: AbortController | null = null
 
-const becomesVisible = () =>
-  new Promise<void>((resolve) => {
-    const look = () => {
-      if (document.visibilityState !== 'visible') return
-      document.removeEventListener('visibilitychange', look)
-      resolve()
-    }
-    document.addEventListener('visibilitychange', look)
-    look()
-  })
-
-/** Goes on by itself when the user returns to the app: iOS cuts connections in the background. */
-async function loadWhileVisible(voice: NaturalVoice, signal: AbortSignal) {
-  for (;;) {
-    let wasHidden = document.visibilityState === 'hidden'
-    const look = () => (wasHidden ||= document.visibilityState === 'hidden')
-    document.addEventListener('visibilitychange', look)
-    // the screen would turn off, and that ends the download
-    const lock = await navigator.wakeLock?.request('screen').catch(() => null)
-    try {
-      await readRuntime(new URL(runtimeUrl, location.href).href)
-      return await downloadFiles(voice, showProgress, signal)
-    } catch (error) {
-      if (signal.aborted || !wasHidden) throw error
-    } finally {
-      document.removeEventListener('visibilitychange', look)
-      void lock?.release()
-    }
-    await becomesVisible()
-  }
-}
+/** iOS cuts connections in the background. */
+const loadWhileVisible = (voice: NaturalVoice, signal: AbortSignal) =>
+  workWhileVisible(async () => {
+    await readRuntime(new URL(runtimeUrl, location.href).href)
+    await downloadFiles(voice, showProgress, signal)
+  }, signal)
 
 async function hasRoom() {
   try {
@@ -156,8 +132,8 @@ export async function downloadNaturalVoice(): Promise<boolean> {
     updateVoiceSettings({ hadFiles: true })
     update({ files: 'ready' })
     if (!isFirst) return true
-    // the settings show it themselves, and the message would cover the switches
-    if (!location.hash.startsWith('#/settings'))
+    // these screens show it themselves, and the message would cover the switches
+    if (!/^#\/(settings|walking)/.test(location.hash))
       toaster.success({
         title: 'The natural voice is ready',
         description: 'Choose in the settings where it reads.',

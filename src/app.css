@@ -160,6 +160,9 @@ body {
 [data-screen='/tones'] {
   --screen: var(--color-pink-300);
 }
+[data-screen='/walking'] {
+  --screen: var(--color-orange-200);
+}
 [data-screen='/mix-ups'] {
   --screen: var(--color-yellow-200);
 }

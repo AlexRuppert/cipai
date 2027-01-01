@@ -367,8 +367,8 @@ has to be done by hand. Working in desktop Chrome proves little.
   the focus during the tap; see `editNote` in [notes.ts](../src/stores/notes.ts).
 - **Microphone.** Recording needs no speech recognition, so it should work in the installed app, but this was not tried yet.
   [recorder.ts](../src/lib/speech/recorder.ts) turns the microphone off after each word, because iOS can play other sound quietly
-  while it is on. The content security policy allows neither `blob:` nor `data:` addresses, so sound is played with
-  the Web Audio API, not an audio element or a worklet.
+  while it is on. The content security policy allows neither `blob:` nor `data:` addresses except `blob:` for media, which only the
+  [round for walking](natural-voice.md#safari-on-the-iphone) uses. All other sound is played with the Web Audio API, not an audio element or a worklet.
 - **Voices and silent mode:** see [natural voice](natural-voice.md#safari-on-the-iphone).
 - **Chinese keyboard.** While pinyin is typed, the field already contains it, and Safari empties the
   field before it inserts the Hanzi. React to typing through

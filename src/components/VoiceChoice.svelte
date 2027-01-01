@@ -4,11 +4,8 @@
 -->
 <script lang="ts">
   import { loadRecording, playSounds } from '@/lib/speech/natural/player'
-  import {
-    recordingName,
-    samples,
-    type SampleId,
-  } from '@/lib/speech/natural/samples'
+  import { recordingUrl } from '@/lib/speech/natural/recordings'
+  import { samples } from '@/lib/speech/natural/samples'
   import {
     NATURAL_VOICES,
     nameOfVoice,
@@ -21,16 +18,6 @@
   import ChevronRight from '@lucide/svelte/icons/chevron-right'
   import Volume2 from '@lucide/svelte/icons/volume-2'
   import { toaster } from './Toaster.svelte'
-
-  const RECORDINGS = import.meta.glob<string>('@/assets/voices/*.wav', {
-    query: '?url',
-    import: 'default',
-    eager: true,
-  })
-  const urlOf = (voice: NaturalVoice, id: SampleId) =>
-    Object.entries(RECORDINGS).find(([path]) =>
-      path.endsWith(`/${recordingName(voice, id)}`),
-    )?.[1]
 
   const settings = $derived(voiceSettings.value)
   let index = $state<number>(0)
@@ -66,7 +53,7 @@
 
   async function hearNatural(voice: NaturalVoice) {
     const end = begin(voice)
-    const url = urlOf(voice, sample.id)
+    const url = recordingUrl(voice, sample.id)
     try {
       if (url) await playSounds([loadRecording(url)])
     } catch (error) {

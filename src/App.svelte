@@ -6,6 +6,7 @@
   import AudioLines from '@lucide/svelte/icons/audio-lines'
   import Ear from '@lucide/svelte/icons/ear'
   import Ellipsis from '@lucide/svelte/icons/ellipsis'
+  import Footprints from '@lucide/svelte/icons/footprints'
   import Languages from '@lucide/svelte/icons/languages'
   import LibraryBig from '@lucide/svelte/icons/library-big'
   import ListTree from '@lucide/svelte/icons/list-tree'
@@ -117,6 +118,7 @@
           key: 'H',
           icon: AudioLines,
         },
+        { route: '/walking', label: 'Walking', key: 'W', icon: Footprints },
         ...(openMixUps(mixUps.value).length
           ? [
               {

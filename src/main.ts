@@ -5,14 +5,15 @@ import { loadMainScreens } from './routes'
 import { keepStorage } from './stores/app'
 
 // The code of a screen is missing once a new version was installed in the background. The
-// new version has it. A review is not interrupted: there, only a detail is missing.
+// new version has it. A review or a round for walking is not interrupted: there, only a detail is missing.
 let isOutdated = false
 const { serviceWorker } = navigator
 if (serviceWorker?.controller) {
   serviceWorker.addEventListener('controllerchange', () => (isOutdated = true))
 }
 window.addEventListener('vite:preloadError', () => {
-  if (isOutdated && !location.hash.startsWith('#/review')) location.reload()
+  if (isOutdated && !/^#\/(review|walking)/.test(location.hash))
+    location.reload()
 })
 
 // An installed app is resumed for days without loading the page, which is when the browser

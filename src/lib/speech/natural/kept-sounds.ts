@@ -2,8 +2,8 @@
 import { SOUNDS_NAME } from './model'
 import type { Sound } from './sounds'
 
-/** About 60 MB. */
-const MAX_KEPT = 400
+/** About 90 MB. A round for walking has up to 120. */
+const MAX_KEPT = 600
 /** Cleaning up looks at all of them, so it is not done each time. */
 const CLEAN_EVERY = 20
 

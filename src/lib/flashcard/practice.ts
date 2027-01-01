@@ -43,10 +43,10 @@ export const wordsPerPractice = (minutes: number, style: PracticeStyle) =>
 
 /**
  * A word that is due soon waits for its review, which would be too easy after practice.
- * Those often forgotten have short intervals, so that hardly any would be left.
+ * Those often forgotten or marked as hard have short intervals, so that hardly any would be left.
  */
-export const daysBeforeDue = ({ oftenForgotten }: CardFilter) =>
-  oftenForgotten ? 0 : 3
+export const daysBeforeDue = ({ oftenForgotten, hard }: CardFilter) =>
+  oftenForgotten || hard ? 0 : 3
 
 /** Whether practice may take a word: it was reviewed before, and nothing of it is due within the days. */
 export function canBePracticed(

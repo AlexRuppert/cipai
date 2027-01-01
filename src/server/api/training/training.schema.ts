@@ -7,6 +7,7 @@ import { KEPT_ANSWERS as KEPT_OF_TONES, SOUNDS } from '@/lib/tones/training'
 import { CONTRAST_IDS } from '@/lib/listening/contrasts'
 import { NUMBER_KINDS } from '@/lib/listening/numbers'
 import { MAX_ITEMS } from '@/lib/training/items'
+import { HARD_KEY } from '@/lib/walking/words'
 import { t, type Static } from 'elysia'
 import { GrammarDto } from '../grammar/grammar.schema'
 import { oneOf } from '../schema'
@@ -58,6 +59,13 @@ const item = t.Union([
     training: t.Literal('grammar'),
     item: GrammarDto.pointId,
     answers: t.Array(result, { maxItems: KEPT_DAYS }),
+    ...choices,
+  }),
+  t.Object({
+    training: t.Literal('walking'),
+    item: t.String({ pattern: HARD_KEY }),
+    // a word is marked or not
+    answers: t.Array(t.Boolean(), { maxItems: 0 }),
     ...choices,
   }),
   t.Object({

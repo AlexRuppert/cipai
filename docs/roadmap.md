@@ -41,7 +41,6 @@ The user likes these, but they are not in focus. Do not start them without being
 
 - **The voice of the iPhone in the [listening training](business-logic/listening.md):** whether it says zh and j, or -n and -ng, clearly enough apart. In
   [a study of 25 beginners](https://www.mdpi.com/2226-471X/5/2/20), only 29% heard zh correctly, 31% q and 46% x, so mistakes alone do not tell.
-- **A listening round for walking,** only by ear. It is unclear whether iOS goes on playing while the screen is locked, so test that before anything else.
 
 ### Not intended for now
 

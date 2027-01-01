@@ -91,6 +91,7 @@ const BODIES: Record<string, unknown> = {
   'PUT /reader/texts/:id/finished': { isFinished: true },
   'PUT /reader/texts/:id/keep': undefined,
   'DELETE /reader/texts/:id': undefined,
+  'GET /walking/text/:id': undefined,
   'GET /word-lists/:id/words': undefined,
   'PUT /word-lists/:id': { name: 'stolen' },
   'POST /word-lists/:id/words': { words: [{ charText: '偷' }] },
@@ -126,6 +127,7 @@ test('no endpoint reads or changes a record of another user', async () => {
       tags: tagId,
       grammar: sentenceId,
       reader: textId,
+      walking: textId,
       'word-lists': listId,
     }
     const id = ids[path.split('/')[1] as keyof typeof ids]

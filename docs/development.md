@@ -197,6 +197,9 @@ To try hotkeys: `bun run ui review keys "keys=Space,2" keys`. `keys` lists the k
 To open a text in the reader, whose first field is the title: `bun run ui reader --ai "click=New text" "eval=document.querySelector('textarea').focus()" "type=我去图书馆学习。" "click=Read" "wait=known"`.
 Its words are buttons with `data-token`. "Prepare with AI" then gives every sentence fake help.
 
+What takes longer than five seconds, such as sounds with `--voice`, needs `waitlong=`. A large button that has just appeared ignores a click, so put `sleep=1` before it.
+A Chinese text that the natural voice reads needs `--dictionary`, as it says nothing about unknown words. Do not run two commands with `--voice` at once: each slows the other down until they fail.
+
 After a click that opens another screen, `wait=` for a text on it before `field=`: screens load on demand.
 
 When you do not know the exact labels, use `try=` instead of `click=`: a wrong `click=` ends the whole run, while `try=` lists the
@@ -271,6 +274,7 @@ Settings > General > About > Certificate Trust Settings. Never share `rootCA-key
 
 `/voices.html` on the address of `bun run dev:ui --host` tries the [natural voice](natural-voice.md) alone: samples, your own text
 (this needs the server and a login), the times, and whether it is stable. It is not part of the build.
+The [round for walking](business-logic/walking.md) writes each step to the same log.
 
 In development, this page and the app write every start, sound and failure of the voice, also from a phone, to
 `node_modules/.cache/voices/log.txt`. It stays on this computer. Look there first when something fails on the iPhone, instead of

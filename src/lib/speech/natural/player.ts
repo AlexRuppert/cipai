@@ -11,10 +11,24 @@ let releaseTimer: ReturnType<typeof setTimeout> | undefined
 /** Ends what is playing. */
 let halt: (() => void) | null = null
 
+/** Something else plays by itself, such as a round for walking. */
+let isHeld = false
+
 /** `playback` is heard in silent mode too, but keeps the microphone off. Only Safari knows it. */
 function useSpeaker(isPlaying: boolean) {
   const { audioSession } = navigator as { audioSession?: { type: string } }
-  if (audioSession) audioSession.type = isPlaying ? 'playback' : 'auto'
+  if (audioSession)
+    audioSession.type = isPlaying || isHeld ? 'playback' : 'auto'
+}
+
+/** Until `releaseSpeaker`, for something that plays by itself. */
+export function holdSpeaker() {
+  isHeld = true
+  useSpeaker(true)
+}
+export function releaseSpeaker() {
+  isHeld = false
+  useSpeaker(false)
 }
 
 /** Call it directly in a tap, or Safari stays silent. */
@@ -25,7 +39,7 @@ export function openPlayer() {
   if (context.state !== 'running') void context.resume().catch(() => {})
 }
 
-export const isPlaying = () => halt !== null
+export const isPlaying = () => halt !== null || isHeld
 
 export function stopPlaying() {
   halt?.()

@@ -105,5 +105,6 @@ test('all files of the UI keep the page isolated, which the natural voice needs 
     const policy = headers.get('content-security-policy')
     expect(policy).toContain("script-src 'self' 'wasm-unsafe-eval'")
     expect(policy).toContain('https://huggingface.co https://*.hf.co')
+    expect(policy).toContain("media-src 'self' blob:")
   }
 })

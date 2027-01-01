@@ -30,6 +30,7 @@ const HELP = `Usage: bun run ui [route] [actions...] [--width 375] [--height 720
   keys=Space,2,p  press these keys one after the other, as hotkeys
   wait=Text       wait until the screen shows this text, also as part of a longer one;
                   words in color have a line per Hanzi, so wait for a single one
+  waitlong=Text   the same for up to 90 seconds instead of five, such as for sounds of --voice
   sleep=3         wait three seconds, for what the screen does not show, such as a sound
   text            print the texts and [controls] of the screen, or of the open dialog or
                   popup, with the size of controls below 44 pixels and how much is cut off
@@ -113,6 +114,7 @@ const connectionScript = (isOnline: boolean) => `(
 
 const OUTPUT = join('node_modules', '.cache', 'ui')
 const TIMEOUT_MS = 5000
+const LONG_TIMEOUT_MS = 90_000
 const start = performance.now()
 // Everything starts at the same time; requests wait until the app is ready.
 const app = startApp()
@@ -436,8 +438,12 @@ async function tryInBrowser() {
           + [...names].slice(0, 4).join(' | '))]
       return [...print('Texts start at', texts), ...print('Boxes', boxes)].join('\\n')
     })()`)
-  const waitFor = async (text: string, isControl: boolean) => {
-    const end = Date.now() + TIMEOUT_MS
+  const waitFor = async (
+    text: string,
+    isControl: boolean,
+    timeout = TIMEOUT_MS,
+  ) => {
+    const end = Date.now() + timeout
     while (Date.now() < end) {
       const position = await find(text, isControl)
       if (position) return position
@@ -740,6 +746,7 @@ async function tryInBrowser() {
         await open()
       } else if (name === 'goto') await goto(toRoute(value))
       else if (name === 'wait') await waitFor(value, false)
+      else if (name === 'waitlong') await waitFor(value, false, LONG_TIMEOUT_MS)
       else if (name === 'sleep') await Bun.sleep(Number(value) * 1000)
       else if (name === 'type') await view.type(value)
       else if (name === 'try') await tryClick(value)

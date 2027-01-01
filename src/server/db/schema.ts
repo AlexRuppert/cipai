@@ -427,7 +427,7 @@ export const trainingItemsTable = snakeCase.table(
     training: text({ enum: TRAININGS }).notNull(),
     /**
      * The character or part of characters, the tones such as "2-4", the id of the grammar point, or a
-     * confused pair such as "买|卖".
+     * confused pair such as "买|卖", or a word such as "行|hang2".
      */
     item: text().notNull(),
     /** The latest at the end. */

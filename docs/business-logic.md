@@ -18,6 +18,7 @@ Read only the part that the task is about:
 | [Characters](business-logic/characters.md) | Character screen and training |
 | [Tones](business-logic/tones.md) | Tone training and speaking |
 | [Listening](business-logic/listening.md) | Similar sounds and numbers by ear |
+| [Walking](business-logic/walking.md) | Words or a text to hear with the phone locked, and the words marked as hard |
 | [Keyboard](business-logic/keyboard.md) | Keys on a computer, and how the app shows them |
 
 ## Accounts and ownership

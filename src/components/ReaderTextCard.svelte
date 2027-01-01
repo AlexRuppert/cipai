@@ -6,6 +6,7 @@
   import { shortDate } from '@/lib/short-date'
   import type { ReaderDto } from '@/server/api/reader/reader.schema'
   import Check from '@lucide/svelte/icons/check'
+  import Sparkles from '@lucide/svelte/icons/sparkles'
   import Trash2 from '@lucide/svelte/icons/trash-2'
   import { aiBadge } from './InfoCard.svelte'
   import KnownBar from './KnownBar.svelte'
@@ -20,6 +21,8 @@
     isCurrent: boolean
     /** Said before the other facts, such as "Today's text". */
     label?: string
+    /** What AI has to do in it. */
+    note?: string
     /** Set while several texts are being selected; a tap then calls `onOpen` too. */
     isSelected?: boolean
     onOpen: () => void
@@ -33,6 +36,7 @@
     saved,
     isCurrent,
     label,
+    note,
     isSelected,
     onOpen,
     onKeep,
@@ -86,6 +90,14 @@
         </span>
       {/if}
     </span>
+    {#if note}
+      <span
+        class="animate-rise-in flex items-center gap-1 text-sm text-violet-200"
+      >
+        <Sparkles class="size-3.5" />
+        {note}
+      </span>
+    {/if}
   </button>
   {#if isSelected !== undefined}
     <span

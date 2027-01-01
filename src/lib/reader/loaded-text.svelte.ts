@@ -161,21 +161,29 @@ export class LoadedText {
   )
 
   private wanted = ''
+  /** Of the saved text, if it is not the one open in the reader. */
+  private ownId: number | undefined
   private latest = createLatest()
 
-  async load(wanted: string) {
+  /** The text that is open in the reader, or another one with its id. */
+  async load(wanted: string, id?: number) {
+    this.ownId = id
     const isCurrent = this.latest.start()
     this.wanted = wanted
     this.result = last?.text === wanted ? last.result : null
     if (!wanted) return
     loadKnownCharacters()
     if (!grammarStates.value) loadGrammarStates()
-    loadHelp(savedText.value.id, wanted)
+    loadHelp(this.textId, wanted)
     this.isLoading = true
     const loaded = await ReaderApi.read(wanted)
     if (!isCurrent()) return
     this.isLoading = false
     if (loaded) this.show(loaded)
+  }
+
+  private get textId() {
+    return this.ownId ?? savedText.value.id
   }
 
   /** A pattern outside the catalogue cannot be known. */
@@ -209,7 +217,7 @@ export class LoadedText {
         ),
       ),
     ]
-    return prepareText(this.text, savedText.value.id, sentences, {
+    return prepareText(this.text, this.textId, sentences, {
       new: textsOf('new'),
       learning: textsOf('learning'),
     })
