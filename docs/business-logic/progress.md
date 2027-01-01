@@ -49,7 +49,7 @@ change it too.
 
 ## Training results
 
-Answers and choices ("Train soon", "Do not ask") of the character, part, tone, listening and grammar training, the words [marked on a walk](walking.md#marked-words), and the [mix-ups](#mix-ups), belong to the account. The device keeps a copy, so an answer never waits
+Answers and choices ("Train soon", "Do not ask") of the character, part, tone, listening, grammar and measure word training, the words [marked on a walk](walking.md#marked-words), and the [mix-ups](#mix-ups), belong to the account. The device keeps a copy, so an answer never waits
 for the connection; what could not be sent is sent with the next answer, when a training is opened, when the app starts, or when the connection or the user returns. Opening a training first loads what was answered on
 other devices. If two devices change the same character, tone or point, the one that sends last counts.
 

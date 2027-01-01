@@ -10,7 +10,7 @@ documentation differ.
 | Command | Use |
 | --- | --- |
 | `bun test <file>` | Fast loop while editing. |
-| `bun run verify` | Types, lint, formatting, migrations and all tests, in parallel. Run before finishing. Prints details only for failures. |
+| `bun run verify` | Types, lint, formatting, migrations and all tests, in parallel. Run before finishing. Prints details only for failures. Run it alone: beside other heavy checks, its tests time out. |
 | `bun run format` | Fix formatting. |
 
 All checks pass on a clean checkout, so any failure comes from the current

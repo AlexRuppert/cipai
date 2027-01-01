@@ -1,4 +1,4 @@
-# Training characters, tones and listening
+# Training characters, tones, measure words and listening
 
 What is intended for practice beside the reviews. None of it changes a schedule.
 
@@ -38,6 +38,16 @@ clear does not count.
 
 The app checks the pitch of the voice, or what speech recognition understands if the user prefers that and the
 browser offers it. How strictly the pitch is checked is up to the user, because voices differ and only real use shows what is fair.
+
+## Measure words
+
+Learners [fall back on 个](https://d.lib.msu.edu/etd/19602), so the measure words have a training of their own inside the grammar, in short rounds without due dates.
+
+- **The measure word is learned, not each noun.** A mistake with 一条裤子 brings 条 back, also with other nouns, because its idea explains most of them.
+- **The idea comes first:** a new one is shown with what it is used for and some examples before it is asked.
+- **个 is a wrong answer where another word is usual,** and is often offered, as it is the habit to break. The answer says that people understand it.
+- **Only fair questions:** what can be said too, such as 瓶 for 酒 beside 杯, is never offered as wrong. Where 个 is fine, neither is 个.
+- **Words the user has met** come first.
 
 ## Listening
 

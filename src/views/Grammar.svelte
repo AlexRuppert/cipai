@@ -38,6 +38,7 @@
   import Dumbbell from '@lucide/svelte/icons/dumbbell'
   import EllipsisVertical from '@lucide/svelte/icons/ellipsis-vertical'
   import Plus from '@lucide/svelte/icons/plus'
+  import { practiceMeasureWords } from '@/stores/links'
   import { Menu } from '@skeletonlabs/skeleton-svelte'
   import { goRoute } from '@/routes'
   import { push } from 'svelte-spa-router'
@@ -231,6 +232,16 @@
   <div class="flex items-center justify-between gap-2 pb-3">
     <h1 class="page-title pl-3.5">Grammar</h1>
     <div class="flex items-center">
+      <!-- short, as the row has no room for more -->
+      <button
+        type="button"
+        class="btn preset-tonal mr-2 h-11 px-3.5"
+        aria-label="Practice measure words"
+        title="Practice measure words"
+        onclick={practiceMeasureWords}
+      >
+        <span lang="zh">个?</span>
+      </button>
       <button
         type="button"
         class="btn preset-filled-primary-500 h-11 px-5"

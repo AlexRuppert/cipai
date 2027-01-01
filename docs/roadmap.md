@@ -32,8 +32,6 @@ The user likes these, but they are not in focus. Do not start them without being
   tries again. Then it shows the smallest correction, one reason and the grammar point.
 - **Retell a text:** after reading, the user retells it in two or three sentences, with its key words as support. AI says what was missing and corrects at most three things.
 - **A goal text:** the user picks a text they want to read, and the app offers the words that raise its known share the most, in small portions. AI can write an easier version as a step in between.
-- **Measure words in practice:** "Which one goes with 衣服?" [Learners fall back on 个](https://d.lib.msu.edu/etd/19602). All nouns of HSK 1 to 4 have one in
-  the dictionary now, and about 920 of its 5,000 most frequent words.
 - **Recording oneself** while repeating a sentence, as the [tone training](business-logic/tones.md#speaking-tones) does for words. A
   [review of studies](https://ora.ox.ac.uk/objects/uuid:3104cae1-3a6b-400a-b173-de44384238d2) found that repeating after a speaker helps to be understood, but is unclear on single sounds.
 

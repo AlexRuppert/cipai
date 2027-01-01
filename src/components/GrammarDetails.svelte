@@ -14,9 +14,11 @@
     loadGrammarStates,
     startTextWith,
   } from '@/stores/grammar'
+  import { practiceMeasureWords } from '@/stores/links'
   import Bot from '@lucide/svelte/icons/bot'
   import Check from '@lucide/svelte/icons/check'
   import ChevronRight from '@lucide/svelte/icons/chevron-right'
+  import Dumbbell from '@lucide/svelte/icons/dumbbell'
   import Lightbulb from '@lucide/svelte/icons/lightbulb'
   import X from '@lucide/svelte/icons/x'
   import { prefersReducedMotion } from 'svelte/motion'
@@ -100,7 +102,19 @@
   </nav>
 
   <div class="animate-rise-in grid grid-cols-[minmax(0,1fr)] gap-4 pt-3">
-    <GrammarSection name="meaning">
+    {#snippet practice()}
+      <ActionButton
+        label="Practice measure words"
+        onclick={practiceMeasureWords}
+      >
+        <Dumbbell class="size-4" />
+        Practice
+      </ActionButton>
+    {/snippet}
+    <GrammarSection
+      name="meaning"
+      action={point.id === 'measure-words' ? practice : undefined}
+    >
       <p class="font-medium">
         <GrammarText text={point.summary} {marked} {words} />
       </p>

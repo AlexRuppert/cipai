@@ -43,6 +43,22 @@ About 30 very basic words, such as 我, 的 or 不, never count as missing; they
 - **Mark as known?** If the last two of these days were good, the result of the round offers it. It can be undone there. A point put into
   learning starts without results.
 
+## Practicing measure words
+
+The button "个?" beside "Practice" and the one on the point "Counting things" start a round about 38 measure words. It changes neither the schedule nor the state of a point.
+
+- **A round** has five measure words and ten questions: those missed last come first, then new ones, the most useful first, then others to refresh. The second question
+  about each comes at the end, with another noun.
+- **New ones** are shown before they are asked, with what they are used for and three examples.
+- **Questions.** Mostly a noun with its meaning and four measure words, in about a third "一张 ?" and four nouns. Wrong answers are those easily confused first, such as 根 and 支 for 条.
+  个 is offered in about two of three questions where it is wrong. What is right too, such as 瓶 for 酒, is never offered as wrong.
+- **Nouns** of the library and those marked as known come first, then the easiest. All are official HSK words.
+- **The answer** shows the whole phrase to hear, what the measure word is used for and which others are right too. After 个, it says that people understand it. In reversed
+  questions, the other nouns are shown with theirs. A new noun can be added.
+- **The end** lists the missed phrases and says how many measure words are known, meaning that the last two answers were right.
+- **Pinyin and tones** follow the same switches as the grammar practice. The last five answers for each are stored with the [account](progress.md#training-results). Without a
+  connection, a round works too, but does not know which nouns the user has met. Wrong answers are not added to the [mix-ups](progress.md#mix-ups).
+
 ## Sentences by AI
 
 DeepSeek writes sentences for grammar points from the user's words, only on a tap and with the user's key.

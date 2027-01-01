@@ -6,6 +6,8 @@ import { KEPT_ANSWERS as KEPT_OF_PAIR, PAIR_TEXT } from '@/lib/mix-ups/mix-ups'
 import { KEPT_ANSWERS as KEPT_OF_TONES, SOUNDS } from '@/lib/tones/training'
 import { CONTRAST_IDS } from '@/lib/listening/contrasts'
 import { NUMBER_KINDS } from '@/lib/listening/numbers'
+import { MEASURE_WORDS } from '@/lib/measure-words/measure-words'
+import { KEPT_ANSWERS as KEPT_OF_MEASURE_WORDS } from '@/lib/measure-words/round'
 import { MAX_ITEMS } from '@/lib/training/items'
 import { HARD_KEY } from '@/lib/walking/words'
 import { t, type Static } from 'elysia'
@@ -35,6 +37,12 @@ const item = t.Union([
     training: t.Literal('parts'),
     item: oneOf(MEANING_PARTS.map(({ char }) => char) as [string, ...string[]]),
     answers: t.Array(t.Boolean(), { maxItems: KEPT_OF_PARTS }),
+    ...choices,
+  }),
+  t.Object({
+    training: t.Literal('measure-words'),
+    item: oneOf(MEASURE_WORDS.map(({ text }) => text) as [string, ...string[]]),
+    answers: t.Array(t.Boolean(), { maxItems: KEPT_OF_MEASURE_WORDS }),
     ...choices,
   }),
   t.Object({

@@ -37,6 +37,7 @@ undo a choice.
 | [main-meanings.json](../src/seeding/main-meanings.json) | The one to three meanings to show first, each by its start. It never rewrites or removes one. All official HSK words were checked; those that are missing were fine. |
 | [added-meanings.json](../src/seeding/added-meanings.json) | Usual meanings of official words that the source lacks, such as 夫人 "wife". They come first, unless main-meanings.json names an order. The generator stops once the source has the same text itself; then remove it here. |
 | [measure-words.json](../src/seeding/measure-words.json) | Measure words that the source lacks or has wrong. All nouns of HSK 1 to 4 were decided. |
+| [measure-words.ts](../src/lib/measure-words/measure-words.ts) | Not for the dictionary, but for the [training of measure words](business-logic/grammar.md#practicing-measure-words): nouns with all measure words that are right, as the dictionary stores only one. `bun run dictionary:check measures` compares both. |
 | [examples.json](../src/seeding/examples.json) | One sentence for each word of HSK 1 to 4, with its pinyin and translation. Written by Claude, checked by a test and by the reader. |
 | [parts-of-speech.json](../src/seeding/parts-of-speech.json) | The parts of speech of official words for which the syllabus names none. |
 | [character-parts.json](../src/seeding/character-parts.json) | Parts of characters that the source takes apart wrongly, short names for parts, and forms of the same part, such as 艸 and 艹. |

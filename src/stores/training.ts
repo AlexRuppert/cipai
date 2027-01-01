@@ -2,6 +2,7 @@
 import './characters'
 import './grammar-results'
 import './listening'
+import './measure-words'
 import './mix-ups'
 import './parts'
 import './tones'

@@ -53,3 +53,35 @@ export function* drawAll<T>(items: T[], random: () => number = Math.random) {
     yield item
   }
 }
+
+/** Right answers in a row after which something counts as learned: those of one round. */
+const LEARNED_ANSWERS = 2
+
+export const isLearned = (answers: boolean[] = []) =>
+  answers.length >= LEARNED_ANSWERS &&
+  answers.slice(-LEARNED_ANSWERS).every(Boolean)
+
+/** What a round of a fixed set is about: those missed lately first, then new ones in their order, then others to refresh. */
+export function chooseForRound<T>(
+  items: T[],
+  answersOf: (item: T) => boolean[] | undefined,
+  length: number,
+  random: () => number = Math.random,
+): T[] {
+  const byLevel = Map.groupBy(items, (item) => levelOf(answersOf(item)))
+  const chosen = [
+    ...shuffle(byLevel.get('unsure') ?? [], random),
+    ...(byLevel.get('new') ?? []),
+  ].slice(0, length)
+  const left = new Set(items.filter((item) => !chosen.includes(item)))
+  while (chosen.length < length && left.size) {
+    const item = pickWeighted(
+      [...left],
+      (one) => WEIGHTS[levelOf(answersOf(one))],
+      random,
+    )
+    left.delete(item)
+    chosen.push(item)
+  }
+  return chosen
+}

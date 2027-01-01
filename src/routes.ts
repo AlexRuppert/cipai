@@ -64,6 +64,10 @@ export const routes = {
     'Practice grammar',
     () => import('@/views/GrammarPractice.svelte'),
   ),
+  '/grammar/practice/measure-words': later(
+    'Practice measure words',
+    () => import('@/views/MeasureWordTrainer.svelte'),
+  ),
   '/grammar/:id': later('Grammar', () => import('@/views/GrammarPoint.svelte')),
   '/tags': later('Tags', () => import('@/views/Tags.svelte')),
   '/lists': later('Lists', () => import('@/views/WordLists.svelte')),

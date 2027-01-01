@@ -15,5 +15,6 @@ export const TRAININGS = [
   'grammar',
   'mix-ups',
   'walking',
+  'measure-words',
 ] as const
 export type TrainingName = (typeof TRAININGS)[number]

@@ -426,7 +426,7 @@ export const trainingItemsTable = snakeCase.table(
       .references(() => user.id, { onDelete: 'cascade' }),
     training: text({ enum: TRAININGS }).notNull(),
     /**
-     * The character or part of characters, the tones such as "2-4", the id of the grammar point, or a
+     * The character or part of characters, the tones such as "2-4", the id of the grammar point, a measure word, a
      * confused pair such as "买|卖", or a word such as "行|hang2".
      */
     item: text().notNull(),

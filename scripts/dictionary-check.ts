@@ -1,6 +1,6 @@
 // Checks the generated words and characters in dist/seeds the way a learner meets them:
 //   bun run dictionary:check             everything, in about 30 seconds
-//   bun run dictionary:check reader ...  only some of: entries, parts, reader, suggestions, search
+//   bun run dictionary:check reader ...  only some of: entries, measures, parts, reader, suggestions, search
 //   bun run dictionary:check misses      search, and each translation that finds another word first
 // Run it after a change to the source, the seeds, the reader or the search, after
 // `bun run seed:generate`. Needs no database: the search uses one in memory.
@@ -11,6 +11,7 @@ import levels from '@/assets/data/hsk/levels.json'
 import { isInFonts } from '@/lib/characters/parts'
 import { translationsOf } from '@/lib/dictionary/meaning-text'
 import { tokenizePinyin } from '@/lib/dictionary/pinyin'
+import { MEASURE_WORDS } from '@/lib/measure-words/measure-words'
 import { correctOf, readWords, type GrammarPoint } from '@/lib/grammar/grammar'
 import {
   findCandidates,
@@ -75,6 +76,32 @@ function checkEntries() {
         return `${charText} ${pinyinText} has ${own?.hsk}, not ${level}`
       return isUsual && own !== all[0]
         ? `${charText} is usually ${pinyinText}, not ${all[0]!.pinyinText}`
+        : []
+    }),
+  )
+}
+
+/** The nouns of the training, which are written by hand. Each should allow what the dictionary says. */
+function checkMeasures() {
+  const byWord = Map.groupBy(
+    phrases,
+    ({ charText, pinyinText }) => `${charText} ${pinyinText}`,
+  )
+  const trained = new Set(MEASURE_WORDS.map(({ text }) => text))
+  const nouns = MEASURE_WORDS.flatMap(({ text: usual, nouns }) =>
+    nouns.map((noun) => ({ ...noun, right: usual + noun.also })),
+  )
+  report(
+    'measures',
+    nouns.length,
+    nouns.flatMap(({ text, pinyin, right }) => {
+      const entry = byWord.get(`${text} ${pinyin}`)?.[0]
+      if (!entry) return `${text} ${pinyin} is not in the dictionary`
+      const { measureWord } = entry
+      return measureWord &&
+        trained.has(measureWord) &&
+        !right.includes(measureWord)
+        ? `${text} has ${measureWord}, not only ${right}`
         : []
     }),
   )
@@ -311,6 +338,7 @@ async function checkSearch(showMisses = false) {
 
 const checks: Record<string, () => void | Promise<void>> = {
   entries: checkEntries,
+  measures: checkMeasures,
   parts: checkParts,
   reader: checkReader,
   suggestions: checkSuggestions,

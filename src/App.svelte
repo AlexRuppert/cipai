@@ -171,6 +171,7 @@
     '/characters/parts': '/characters',
     '/mix-ups/untangle': '/mix-ups',
     '/grammar/practice': '/grammar',
+    '/grammar/practice/measure-words': '/grammar',
     '/grammar/:id': '/grammar',
     '/lists/suggest': '/lists',
     '/lists/mission': '/lists',
@@ -185,6 +186,7 @@
     '/characters/train',
     '/characters/parts',
     '/grammar/practice',
+    '/grammar/practice/measure-words',
     '/mix-ups/untangle',
   ]
   /** Changing it reloads the current view. */

@@ -14,7 +14,7 @@ Read only the part that the task is about:
 | [Library](business-logic/library.md) | Cards, filters, selecting many, tags, lists, import and export, notes, skills turned off, excluding, reset |
 | [Review](business-logic/review.md) | Sessions, ratings, end of a session, practice, AI exercises |
 | [Progress](business-logic/progress.md) | Statistics, motivation, training results, mix-ups |
-| [Grammar](business-logic/grammar.md) | List, cards, practice, sentences by AI |
+| [Grammar](business-logic/grammar.md) | List, cards, practice, measure words, sentences by AI |
 | [Characters](business-logic/characters.md) | Character screen and training |
 | [Tones](business-logic/tones.md) | Tone training and speaking |
 | [Listening](business-logic/listening.md) | Similar sounds and numbers, by ear and spoken |

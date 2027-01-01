@@ -262,6 +262,10 @@
 | 2027-01-01 | When a sound is spoken, the user can have its tones checked too. Off at first. |
 | 2027-01-01 | Large numbers are not only round ones: some have a digit in every place, such as 187,223. |
 | 2027-01-01 | After a mistyped number, the digits that were wrong are marked instead of the whole number. |
+| 2027-01-01 | Measure words are practiced inside the grammar, from its screen and from the point "Counting things". Rejected: a tile of their own in More, and questions among the known words. |
+| 2027-01-01 | Progress is kept for each measure word, not for each noun. |
+| 2027-01-01 | 个 is offered as an answer and counts as wrong where another measure word is usual, but never where it is fine too. Rejected: asking again, and not offering it. |
+| 2027-01-01 | Most questions ask for the measure word of a noun, about a third for the noun. Rejected: judging oneself without choices. |
 
 Add a row when a product decision is made or reversed, and update the rules
 in [concepts](../concepts.md) or [AI](ai.md) to match.

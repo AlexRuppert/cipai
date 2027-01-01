@@ -76,6 +76,15 @@ test('only the common parts of characters can be trained', async () => {
   expect(await save(user, { ...water, item: '寸' })).toBe(422)
 })
 
+test('only measure words of the training can be saved', async () => {
+  const [alice, bob] = [await createUser(), await createUser()]
+  const long = { training: 'measure-words', item: '条', answers: [true], ...NO }
+  expect(await save(alice, long)).toBe(200)
+  expect(await all(alice)).toEqual([long as TrainingItem])
+  expect(await all(bob)).toEqual([])
+  expect(await save(alice, { ...long, item: '水' })).toBe(422)
+})
+
 test('a confused pair is kept with what was asked', async () => {
   const user = await createUser()
   const tones = { ...mixUp, item: '2-3|2-4' }

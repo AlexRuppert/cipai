@@ -23,6 +23,7 @@
   import '@/stores/parts'
   import '@/stores/library'
   import '@/stores/offline-cards'
+  import '@/stores/measure-words'
   import '@/stores/mix-ups'
   import '@/stores/missions'
   import '@/stores/mixed-practice'

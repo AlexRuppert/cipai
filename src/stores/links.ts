@@ -1,4 +1,5 @@
 import { pushWithQueryParams } from '@/lib/query-params'
+import { push } from 'svelte-spa-router'
 import { comparedWords } from './comparison'
 import { openGrammarPoint } from './grammar'
 
@@ -18,6 +19,12 @@ export function searchInDictionary(text: string) {
 export function openAiKey() {
   closeSheets()
   pushWithQueryParams('/settings', { at: 'ai-key' })
+}
+
+/** Also from the grammar point about them, which may lie over another screen. */
+export function practiceMeasureWords() {
+  closeSheets()
+  push('/grammar/practice/measure-words')
 }
 
 /** Opens the settings where the voices are. */

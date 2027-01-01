@@ -1,10 +1,9 @@
 // The training of common parts, such as 氵 for water: which ones a round is about, and its steps.
 import {
+  chooseForRound,
   drawAll,
-  levelOf,
-  pickWeighted,
+  isLearned,
   shuffle,
-  WEIGHTS,
 } from '../training/certainty'
 import { NO_CHOICES, parseChoices, type WithAnswers } from '../training/choices'
 import { isNear, MEANING_PARTS, type MeaningPart } from './meaning-parts'
@@ -14,8 +13,6 @@ export const KEPT_ANSWERS = 5
 const OPTIONS = 4
 /** New parts are shown and asked in small groups, as five at once are too many. */
 const NEW_AT_ONCE = 2
-/** Right answers after which a part counts as learned: those of one round. */
-const LEARNED_ANSWERS = 2
 
 export const EMPTY_PART_TRAINING: WithAnswers = { answers: {}, ...NO_CHOICES }
 
@@ -68,37 +65,19 @@ export const addPartAnswer = (
   },
 })
 
-export const isLearned = (answers: boolean[] = []) =>
-  answers.length >= LEARNED_ANSWERS &&
-  answers.slice(-LEARNED_ANSWERS).every(Boolean)
-
 export const countLearned = ({ answers }: WithAnswers) =>
   MEANING_PARTS.filter(({ char }) => isLearned(answers[char])).length
 
-/** Those missed lately first, then new ones in their order, then others to refresh. */
-export function chooseParts(
+export const chooseParts = (
   { answers }: WithAnswers,
-  random: () => number = Math.random,
-): MeaningPart[] {
-  const byLevel = Map.groupBy(MEANING_PARTS, ({ char }) =>
-    levelOf(answers[char]),
+  random?: () => number,
+): MeaningPart[] =>
+  chooseForRound(
+    MEANING_PARTS,
+    ({ char }) => answers[char],
+    PARTS_PER_ROUND,
+    random,
   )
-  const chosen = [
-    ...shuffle(byLevel.get('unsure') ?? [], random),
-    ...(byLevel.get('new') ?? []),
-  ].slice(0, PARTS_PER_ROUND)
-  const left = new Set(MEANING_PARTS.filter((part) => !chosen.includes(part)))
-  while (chosen.length < PARTS_PER_ROUND && left.size) {
-    const part = pickWeighted(
-      [...left],
-      ({ char }) => WEIGHTS[levelOf(answers[char])],
-      random,
-    )
-    left.delete(part)
-    chosen.push(part)
-  }
-  return chosen
-}
 
 function askMeaning(
   part: MeaningPart,

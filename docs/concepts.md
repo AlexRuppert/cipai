@@ -6,7 +6,7 @@ intended behavior that is not built yet. For what the app does today, see
 the [roadmap](roadmap.md).
 
 Three parts are in their own files: what is intended for [AI](concepts/ai.md) and for the [training](concepts/training.md) of
-characters, tones and listening, and the dated [decisions](concepts/decisions.md). Search the decisions for a topic instead of reading them all.
+characters, tones, measure words and listening, and the dated [decisions](concepts/decisions.md). Search the decisions for a topic instead of reading them all.
 
 ## Purpose and audience
 
